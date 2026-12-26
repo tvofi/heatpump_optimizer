@@ -1,65 +1,75 @@
-One new number setting, "Allowed drop below the minimum at night" (`night_min_offset`, K, 0 to 3 in steps of 0.1, default 0.5, today's behaviour), beside the minimum temperature in setup and options, six languages. No migration and no stored version change. The constant 0.5 in `OptimizationConfig.get_temp_bounds` is replaced by the setting, read there only; the widened-floor 15 C clamp uses the same value.
+One new number setting, "Allowed drop below the minimum at night" (`night_min_offset`, K, 0 to 3 in steps of 0.1, default 0.5), beside the minimum temperature in setup and options, six languages. No migration and no stored version change. The night limit is the minimum temperature less this setting. The form and `apply_schedule` accept a night comfort temperature down to the night limit, and refuse one under it with `night_below_limit`; a zone group keeps such a night figure too instead of raising it to the minimum. The day temperature is unchanged.
 
-Base: 1a1ffae66528975692628821187f5be7e50d9f2c (batch D2 candidate, not yet in main). probe/d2-gate has since moved to ca2af75a9d; a merge-tree of it with this head is clean, but nothing below was re-run on it. Merge main once D2 lands and re-run.
+Base: 1a1ffae66528975692628821187f5be7e50d9f2c (batch D2 candidate, not yet in main). The repair starts from 3721011e6220c5e4a4a92e7bb10b6c9ba0c3cdbf. Merge main once D2 lands and re-run.
 
-Owner question (pending): the form already refused a night comfort temperature under the MINIMUM (comfort_outside_band). That refusal is unchanged; only a night temperature under the night LIMIT now gets its own message (night_below_limit). A night temperature between the limit and the minimum is still refused. Should it be allowed?
+Ruling applied (coordinator for tvofi, 2026-12-26): a night temperature between the night limit and the minimum is now accepted.
 
-Release note: How far the house may fall below the coldest acceptable temperature at night is now a setting (0.5 K unless changed).
+Release note: How far the house may fall below the coldest acceptable temperature at night is now a setting (0.5 K unless changed), and the night temperature may be set that far under the minimum.
 
-Readers of the night limit, all through `get_temp_bounds`: the solve's bounds (optimizer.py, including each zone group, whose configuration carries the field), the room margins (rooms.py), the holiday setback (slot_drivers.py), the curve-comfort tracking floor (coordinator.py). Diagnostics shows the key through its live `config` view. The card shows no night floor (it reads `min_temperature`), so it is unchanged. `_power_to_setpoints` maps between `min_temp` and `max_temp`, not the night limit: unchanged.
+Behaviour change at the default: a night temperature from `min - 0.5` up to `min` was refused and is now accepted; a stored zone-group night figure under the house minimum is now raised to `min - 0.5` rather than to `min`. A configuration with a minimum of 24.5 (limit 24, the night selector's top) now has the night limit demanded, where it was exempt.
+
+Readers of the night comfort value: `get_comfort_temp` and the solve's targets pass it through; `get_temp_bounds` lowers the night floor by the same setting, so a target in the band is not under it; the solver's comfort normaliser already floors `target - floor` at 1 K (margins and the mold floor can raise the floor above a night target, as they can above any target); away sets the night target with its own floor; holiday figures are exempt as before; `zone_solver` clamped group and house night figures to the minimum: fixed. `rooms`, `slot_drivers`, curve tracking read floors or pass the value through. Card shows no night floor.
 
 Rules and constants added:
-- `DEFAULT_NIGHT_MIN_OFFSET = 0.5`: the previous literal; without it default installs would change.
+- `DEFAULT_NIGHT_MIN_OFFSET = 0.5`: the previous literal.
 - Selector 0..3 step 0.1 K: the brief's range.
-- `night_below_limit`: the plain message the brief asks for; without it the older band sentence is shown. It does not change which saves are refused.
+- `night_below_limit`: the plain message; without it the older band sentence is shown.
 - `round(..., 2)` on the limit: 19 - 0.1 in binary must not call 18.9 below the limit.
+- One rule in `zone_solver`: a night figure's lower edge is the band's less the night offset. Without it a zoned install silently raises the accepted value to the minimum.
+- Night limit demanded only while the night selector reaches it: the existing satisfiability rule, now keyed on the limit.
 
 ## Head
 
-3721011e6220c5e4a4a92e7bb10b6c9ba0c3cdbf
+69f18b8c44f2c5e201aa3f7c1819791f08ab8103
 
 ## Mutation proof
 
-Hand mutants, each restored, `tests/features_model.py` (2 checks fail there at base too):
-- `under` uses 0.5: red "the night floor is min_temperature less night_min_offset", "a widened night floor stops ... at a 1 K offset", "a holiday setback below the night floor still wins at a 3 K offset".
-- widened floor back to `- 0.5`: red "a widened night floor stops ... at a 1 K offset".
-- `night < night_limit` to `<=`: red "from the night limit up to the minimum ... comfort_outside_band", "a night temperature on a limit that rounds in binary (19 - 0.1) is not below it".
-- `night_min_offset=` dropped from `from_mapping`: red "the night floor ...", "every zone group's configuration carries the house's night_min_offset".
+Failing first, on 3721011e: `features_model` (band values refused; zone night raised to 19; day case also carrying the night refusal) and `config_flow_steps` (4 checks) were red.
 
-The CI mutant list also draws a CONST_SWAP of the rounding digits (2 to 3), which is equivalent for 0.5/0.1 step inputs: unpinned, disposition equivalent.
+Hand mutants, each restored, against the night-limit block of `tests/features_model.py` (null run: 0 red):
+- a group's own night figure clamped at the minimum again: 1 red (zone groups keep a night figure down to the limit).
+- the house night figure clamped at the minimum again: 1 red (same check).
+- the day figure gets the night offset: 1 red (day figure still kept at the minimum).
+- `night < night_limit` to `<=`: 2 red.
+- a night under the minimum refused again: 3 red.
+- the holiday pair given the night limit: 1 red.
+
+Six pins of lines that no longer exist are removed from `tests/mutation_ledger/killed_by/comfort_band.py/`; the new lines are unpinned here and left to CI's pin autofix.
 
 ## Null control
 
-At the default, day is `min - 0.0` and night `min - 0.5`, the same floating operations as before. `tests/env_drift.py --all 1a1ffae665` moved only `config_flow` (the new field); every plan fixture was byte-identical or did not move.
+No plan input moves for an install whose night temperatures are at or above its minimum: `tests/golden.py` in drift mode against 3721011e exits 0, no fixture claimed. The day temperature's refusal under the minimum is unchanged (test).
 
-Combination matrix (D12): the setting enters only through `get_temp_bounds`, a comfort bound.
+Combination matrix (D12). The value enters a solve as a comfort target and, through the setting, as the night floor.
 
-| axis | how it is served |
-|---|---|
-| one zone, two zones / zone groups | every group's configuration carries the field (test) |
-| emitter kinds, valves, stores, heat sources, actuators | none reads the setting; they consume the bounds. Unchanged |
-| hot water | own limits; unchanged |
-| heating / cooling | floor only; the maximum is not touched |
-| optional sensors | not read; mold floor applies on top as before |
-| modes: economy widening, open window, away, holiday | same order as before, at 0 and 1 K (tests on the widened clamp and holiday) |
-| setup, options, services | setup temperature step and options comfort page carry the field; no service writes it |
+| axis | how it is served | test or reason it stays |
+|---|---|---|
+| one zone | target passed through, floor `min - offset` | features_model night-limit checks |
+| zone groups without own night figure or minimum | house value kept | zone check, group a |
+| zone groups with own night figure | kept down to the limit | zone check, groups b, c |
+| zone groups with own minimum | house night kept down to group minimum less offset; the stored group spec still requires its own night at or above its own minimum | zone check, group d; the spec is not written by the setup or options form |
+| day figures, per group | clamped at the minimum | zone check |
+| weekend pair | as everyday | config_flow_steps weekend checks |
+| holiday pair | no lower edge, as before | holiday check |
+| away, economy widening, open window | setback and widening order unchanged | away clamps targets and floor together; widened clamp test |
+| emitter kinds, valves, stores, heat sources, actuators, hot water, cooling, optional sensors | none reads the night comfort value or the minimum differently | unchanged |
+| `apply_schedule`, repair notice | same rule (`comfort_band.violations`) | entities band cases, features_plan variants |
+| climate target slider | judges the target only | unchanged |
 
-Not done: no independent-plant before/after per matrix row for non-default values. At the default the rows are identical by construction; a user-chosen value moves the night bound by that amount.
+Not done: no independent-plant before/after per row for a night value in the band. No row's plan moves for a previously accepted configuration except a zone group whose own night figure is under the house minimum and has no own minimum.
 
 ## Figures
 
-- scoped gate on 9ff7b179: `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=1a1ffae665 ./tests/run.sh` had red scripts; the later commits fix the ones below as mine.
-- structure: `python3 tests/structure.py` class_excess_loc base +109 over budget, head +111; module_excess_loc base +322, head +331. No budget raised or re-recorded.
-- typing: `python3 tests/typing_ruler.py` reports 3 errors, none on a changed line, the same 3 with mypy on the base.
-- architecture score: not measured. `python3 tools/audit/archscore/score.py --diff 1a1ffae665`, and `vector.py` on the base tree alone, were killed for lack of memory on a 15 GB box.
+- Scoped gate at b08d953bb1 (`GOLDEN_REF=3721011e`, 42 scripts, 2 scoped out): 13 scripts red. Each red script except `arch_score_head` was run on 3721011e too (`typing_ruler`, `structure`, `doc_claims`, `optimality`, `stress`, `entities`, `features*`): the one check red only here (`features_plan` comfort-contradiction variants) is fixed, and `features_plan` then fails the same names as the base. `entities` on the base ended with exit 137 after its checks. `arch_score_head` was killed for memory: unverified.
+- At head: `config_flow_steps` green, `features_model` 2 red (both on base), `features_plan` 9 red (same as base), `doc_claims` 1 red (on base).
+- structure: class_excess_loc +111, module_excess_loc +331 over budget, as before this repair; base D2 +109 / +322. No budget raised or re-recorded.
+- architecture score, 1a1ffae6 to head: `Architecture score: dS +0.0000 NULL`. Run one metric group per process (`score.py --diff` is killed for memory on a 15 GB box). `hub_solve_writes` is killed on both trees even alone: not measured. A first measure read -0.1699 (`params_over_10` 7 to 8, `_pair_violations`); folding `floored` into an optional `night_limit` removed it.
 
 ## Red checks
 
-- `structure` (class_excess_loc, module_excess_loc): red at base; this change adds 2 and 9 lines. Not paid: a new setting needs its constant, key, field and bound lines, and a raise needs the owner.
-- `typing_ruler`, comment ratchet in `doc_claims`, the feature scripts and `entities`: the failing check names after the fixes are all in the base run of the same scripts.
-- `optimality` (3 checks) and `stress` (memory peaks): not run on the base; plan fixtures did not move, so judged inherited, unverified.
-- The older night-comfort checks, the exception-key census, the one-home doc rule and the D6 header counts were red from this change and are fixed; the cheaper detector is the scoped script itself, run before handoff.
-- `arch_score_head`: ended without a summary (exit 247); unverified.
+- `structure`, `typing_ruler`, `doc_claims` (combi repair's README home), `optimality`, `stress`, `entities`, `features`, `features_surface`, `features_inputs`, `features_model`, `features_dhw`, `features_plan`: red at the base 3721011e with the same check names (see Figures).
+- `features_plan` comfort-contradiction variants: red from this change, fixed; the cheaper detector is that script, run by the scoped gate before handoff.
+- `arch_score_head`: killed for memory; unverified.
 
 ## Forward-carry
 
@@ -67,7 +77,7 @@ none
 
 ## Friction
 
-none
+`tools/audit/archscore/score.py --diff` needs more than 15 GB on this tree.
 
 ## Contribution licence
 
