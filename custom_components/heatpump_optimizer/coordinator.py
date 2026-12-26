@@ -7436,17 +7436,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if stored is None:
             return
         stored = without_swapped(stored, stored.get("learner_entities"), learner_entities(_ctx_of(self)._config))
-        ctx = _ctx_of(self)
-        # What held the switch since the save is lost with the restart: no prediction filed before it stands.
-        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), standing=not ctx._config.heat_pump_switch_entity)
+        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"))
         # Additive keys: an older store has none; an older build ignores extras.
-        self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"), standing=not ctx._config.heat_pump_switch_entity)
+        self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
         _publish_params(self, defrost_derate=self._defrost)
         self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
         if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
             self._mode = stored_mode
             boost.note_mode_change(self, None, stored_mode)  # ADR-005: boost is told a restored mode
+        ctx = _ctx_of(self)
         self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
         self._apply_comfort_weight()
         self._sysid.restore_state(
@@ -8980,12 +8979,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         interval_h = ctx._config.optimization_interval / 60.0
         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
-        if indoor_frozen is None:
-            self._accuracy.score_lead_predictions(now, actual_now, window_hours=interval_h, departures=frost_hold.departures(self))
+        if actual_now is not None and indoor_frozen is None:
+            self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h)
 
-        # v5.2.0: the same for the hot-water tank, on the measured probe: `_dhw_probe_temperature` carries the whole
-        # gate (configured, read, usable), so a house with no tank probe scores nothing and its band never appears.
-        self._dhw_accuracy.score_lead_predictions(now, self._dhw_probe_temperature(), window_hours=interval_h, departures=frost_hold.departures(self))
+        # v5.2.0: and the same settlement for the hot-water tank, against
+        # the measured probe. `_dhw_probe_temperature` carries the whole
+        # gate — configured, read, usable this interval — so a house with
+        # no tank probe scores nothing and its band never appears.
+        dhw_now = self._dhw_probe_temperature()
+        if dhw_now is not None:
+            self._dhw_accuracy.score_lead_predictions(now, dhw_now, window_hours=interval_h)
 
         if pending is not None:
             elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
@@ -9112,9 +9115,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
            the learner's ``async_learn_dynamics`` uses, so the accuracy record and the
            tank's own learners admit exactly the same intervals.
         """
+        if not getattr(self, "_ctx", self)._config.dhw_temp_entity:
+            return None
         value = finite_float(self._dhw_temperature)
-        if (value is not None and getattr(self, "_ctx", self)._config.dhw_temp_entity
-                and self._learning_frozen(CONF_DHW_TEMP_ENTITY, sample=learning_freeze.Sample.PLANT) is None):
+        if value is not None and self._learning_frozen(CONF_DHW_TEMP_ENTITY, sample=learning_freeze.Sample.PLANT) is None:
             return value
         return None
 

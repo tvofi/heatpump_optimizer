@@ -11837,8 +11837,8 @@ from heatpump_optimizer import learning_freeze as _lb_lf  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _lb_pa  # noqa: E402
 from heatpump_optimizer import supply_hold as _lb_sh  # noqa: E402
 from heatpump_optimizer import sysid as _lb_sysid  # noqa: E402
-from heatpump_optimizer.accuracy import AccuracyTracker as _LbTracker  # noqa: E402
 from plants import _SA_T0, _ShClock  # noqa: E402
+from heatpump_optimizer.accuracy import LEAD_BUCKETS as _LB_LEADS  # noqa: E402
 
 
 
@@ -11892,34 +11892,29 @@ for _lb_name in ("tank", "buffer"):
                 _lb_got == _lb_want, f"{_lb_got}")
 
 
-def _lb_lead(filed, hold, tank=False):
-    """How often a prediction filed at minute ``filed`` for minute 90 is scored there; ``hold``: a hold's first minute."""
+def _lb_daily(hold, tank=False):
+    """Longest-lead predictions scored over three days of 30 min cycles; ``hold``: one held write a day."""
     with _ShClock() as clock:
         coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in")
         coord._dhw_temperature = 50.0
         tracker = coord._dhw_accuracy if tank else coord._accuracy
-        if hold is not None and hold < filed:
-            _lb_hold(coord, clock, hold)
-        clock.to(filed)
-        tracker.note_lead_prediction(_SA_T0 + timedelta(minutes=90), (90 - filed) / 60.0, 21.0)
-        if hold is not None and hold >= filed:
-            _lb_hold(coord, clock, hold)
-        # The cycle at 60 closed the interval before the one this score's own cycle asks about.
-        _lb_pa.state_for(coord).interval_from = _SA_T0 + timedelta(minutes=60)
-        coord._pending_prediction = {"when": _SA_T0 + timedelta(minutes=60)}
-        clock.to(90)
-        coord._record_accuracy()
-        return sum(tracker.lead_counts.values())
+        lead = _LB_LEADS[-1]
+        for minute in range(0, 3 * 24 * 60, 30):
+            clock.to(minute)
+            coord._close_fabric_interval()
+            coord._pending_prediction = {"when": clock.at - timedelta(minutes=30)}
+            coord._record_accuracy()
+            tracker.note_lead_prediction(clock.at + timedelta(hours=lead), lead, 21.0)
+            if hold and minute % (24 * 60) == 300:
+                _lb_hold(coord, clock, minute)
+        return tracker.lead_counts.get(lead, 0)
 
 
-for _lb_name, _lb_got, _lb_want in (
-    ("room: a hold between filing and target, long over at the score", _lb_lead(0, 10), 0),
-    ("room: null control, no hold", _lb_lead(0, None), 1),
-    ("room: a hold that ended before the filing", _lb_lead(30, 5), 1),
-    ("tank: a hold between filing and target", _lb_lead(0, 10, tank=True), 0),
-    ("tank: null control, no hold", _lb_lead(0, None, tank=True), 1),
-):
-    R.check(f"lead prediction, {_lb_name}: scored {_lb_want} times", _lb_got == _lb_want, f"{_lb_got}")
+# Lead sigma records how far the house lands from what the plan promised, recurring holds included: no hold freezes it.
+for _lb_name, _lb_tank_side in (("room", False), ("tank", True)):
+    _lb_got, _lb_want = _lb_daily(True, _lb_tank_side), _lb_daily(False, _lb_tank_side)
+    R.check(f"one held write a day leaves the {_lb_name}'s 24 h lead bucket what it is with none",
+            _lb_want > 0 and _lb_got == _lb_want, f"held {_lb_got}, null {_lb_want}")
 
 
 def _lb_pair(hold):
@@ -11999,20 +11994,6 @@ with _ShClock() as _lb_clock:
         R.check(f"{_lb_why}: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not",
                 _lb_got == (True, True, True, False), f"{_lb_got}")
 
-_lb_track = _LbTracker()
-for _lb_min in (9, 10, 11):
-    _lb_track.note_lead_prediction(_SA_T0 + timedelta(minutes=_lb_min + 60), 1.0, 21.0)
-_lb_track.score_lead_predictions(_SA_T0 + timedelta(minutes=20), 21.0, departures=(
-    (_lb_sh.FREEZE_HELD, None), (_lb_fh.FREEZE_FROST, _SA_T0 + timedelta(minutes=10))))
-R.check("a departure at minute 10 drops the predictions filed at 9 and 10, not the one at 11",
-        [row[0] for row in _lb_track.lead_pending] == [_SA_T0 + timedelta(minutes=71)], f"{_lb_track.lead_pending}")
-
-for _lb_name, _lb_read in (("nothing", None), ("a number that is none", float("nan"))):
-    _lb_track.score_lead_predictions(_SA_T0 + timedelta(minutes=71), _lb_read)
-    R.check(f"a cycle that read {_lb_name} settles no prediction and keeps the one due",
-            (len(_lb_track.lead_pending), _lb_track.lead_counts) == (1, {}), f"{_lb_track.lead_pending} {_lb_track.lead_counts}")
-
-
 def _lb_asks(run):
     """The start each ask states, by sample kind, while ``run(coord, clock)`` runs; the answers are the real ones."""
     with _ShClock() as clock:
@@ -12089,26 +12070,6 @@ with _ShClock() as _lb_clock:
         _lb_ec._exempt = _lb_real
     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
 
-
-def _lb_reload(**config):
-    """Lead predictions standing after a restart loads one."""
-    coord = _t2_coord(**config)
-    kept = _LbTracker()
-    kept.note_lead_prediction(_SA_T0 + timedelta(hours=1), 1.0, 21.0)
-
-    async def stored(*_a, **_k):
-        return {"accuracy": kept.as_dict(), "dhw_accuracy": kept.as_dict()}
-    real, _lb_cm.load_mapping = _lb_cm.load_mapping, stored
-    try:
-        _asyncio.run(coord._async_load_accuracy())
-    finally:
-        _lb_cm.load_mapping = real
-    return len(coord._accuracy.lead_pending), len(coord._dhw_accuracy.lead_pending)
-
-
-R.check("a restart forgets what held the switch, so the predictions filed before it go", _lb_reload(heat_pump_switch_entity="switch.hp") == (0, 0),
-        f"{_lb_reload(heat_pump_switch_entity='switch.hp')}")
-R.check("null control: with no power switch nothing was held and they stay", _lb_reload() == (1, 1), f"{_lb_reload()}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
