@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp GUARD_OFF 3ece2be5": {
+    "killed_by": "tests/features.py",
+    "old": "        if self._mode not in SOLVING_MODES:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy GUARD_OFF 3ef8845e": {
+    "killed_by": "tests/features.py",
+    "old": "        if pending is not None and pending.get(\"split\") is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy GUARD_OFF bd1b7bde": {
     "killed_by": "tests/features_inputs.py",
     "old": "            if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):",
@@ -8,6 +18,11 @@
     "killed_by": "tests/features_surface.py",
     "old": "    if not BUFFER_COOLING_MIN_SAMPLE_HOURS <= dt_h <= longest_h:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not BUFFER_COOLING_MIN_SAMPLE_HOURS < dt_h <= longest_h:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:interval_cost GUARD_OFF 4ff3e42d": {
+    "killed_by": "tests/features.py",
+    "old": "    if draw_kw is None or (price := interval_paid_price(pending, parts, draw_kw)) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/sysid.py:HousePlant.delivered_heat RETURN_DEL c8ff1eef": {
     "killed_by": "tests/typing_ruler.py",

@@ -66,3 +66,8 @@
 04:12:37 KILLED custom_components/heatpump_optimizer/sysid.py:1496 GUARD_OFF by tests/guard_pins.py (10s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D
 04:15:55 harmless comment under tests/features_inputs.py: LIVES 63s
 04:15:55 KILLED custom_components/heatpump_optimizer/coordinator.py:8799 GUARD_OFF by tests/features_inputs.py (38s): the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading; the settled interval of a pump that runs at every read
+04:17:05 unchanged tests/features.py: rc=0 failed=0 1115s
+04:17:05 harmless comment under tests/features.py: LIVES 1113s
+04:17:05 KILLED custom_components/heatpump_optimizer/coordinator.py:8738 GUARD_OFF by tests/features.py (810s): a hot-water dwell under a space plan folds no running-draw sample; an all-space dwell and an unobserved interval fold one each (nulls)
+04:17:05 KILLED custom_components/heatpump_optimizer/coordinator.py:8943 GUARD_OFF by tests/features.py (24s): a stale plan trajectory is not offered as a prediction in boost mode
+04:17:05 KILLED custom_components/heatpump_optimizer/ledger.py:383 GUARD_OFF by tests/features.py (107s): the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state
