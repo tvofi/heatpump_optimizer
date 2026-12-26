@@ -1,0 +1,16 @@
+main's model install water rows 194 worse 194 better 0 median/max worsening (108.62, 232.7)
+main's model install starts rows 194 worse 140 better 16 median/max worsening (2.5, 5.0)
+main's model install cold rows 194 worse 0 better 0 median/max worsening None
+main's model install bill rows 194 worse 0 better 194 median/max worsening None
+main's model table water rows 51 worse 51 better 0 median/max worsening (63.96, 198.7)
+main's model table starts rows 51 worse 20 better 6 median/max worsening (1.75, 4.5)
+main's model table cold rows 51 worse 0 better 0 median/max worsening None
+main's model table bill rows 51 worse 0 better 51 median/max worsening None
+spike's model install water rows 194 worse 142 better 36 median/max worsening (0.16, 5.49)
+spike's model install starts rows 194 worse 140 better 16 median/max worsening (2.5, 5.0)
+spike's model install cold rows 194 worse 0 better 15 median/max worsening None
+spike's model install bill rows 194 worse 0 better 194 median/max worsening None
+spike's model table water rows 51 worse 27 better 3 median/max worsening (0.32, 4.99)
+spike's model table starts rows 51 worse 20 better 6 median/max worsening (1.75, 4.5)
+spike's model table cold rows 51 worse 0 better 51 median/max worsening None
+spike's model table bill rows 51 worse 0 better 51 median/max worsening None

@@ -1,0 +1,20 @@
+presets {'internal_coil': (0.85, 30.0), 'tank_in_tank': (0.95, 150.0), 'external_station': (0.75, 0.0)} potable limit 3.0
+kind | asked/min/disinfect | written | floor the tap needs | ready cap (np.clip as dhw_planner._dhw_... :957-962) | cycle temp | hard max | everyday max
+internal_coil (45, 40, 60) 50.0 45.3 45.0 60.0 60.0 50.0 READY<FLOOR
+internal_coil (50, 45, 60) 55.9 51.2 50.0 60.0 60.0 55.9 READY<FLOOR
+internal_coil (55, 45, 60) 55.9 51.2 54.2 60.0 60.0 55.9
+internal_coil (50, 45, 55) 55.9 51.2 50.0 60.0 60.0 55.9 READY<FLOOR
+internal_coil (45, 45, 60) 55.9 51.2 45.0 60.0 60.0 55.9 READY<FLOOR
+internal_coil (55, 50, 60) 61.8 57.1 55.0 60.0 60.0 61.8 READY<FLOOR CYCLE<EVERYDAY HARDMAX<MAX
+tank_in_tank (45, 40, 60) 45.8 41.6 44.6 60.0 60.0 45.8
+tank_in_tank (50, 45, 60) 51.1 46.8 49.8 60.0 60.0 51.1
+tank_in_tank (55, 45, 60) 55.0 46.8 49.8 60.0 60.0 55.0
+tank_in_tank (50, 45, 55) 51.1 46.8 49.8 60.0 60.0 51.1
+tank_in_tank (45, 45, 60) 51.1 46.8 45.0 60.0 60.0 51.1 READY<FLOOR
+tank_in_tank (55, 50, 60) 56.3 52.1 55.0 60.0 60.0 56.3
+external_station (45, 40, 60) 55.3 50.0 45.0 None 55.3 55.3 READY<FLOOR
+external_station (50, 45, 60) 62.0 56.7 50.0 None 62.0 62.0 READY<FLOOR
+external_station (55, 45, 60) 62.0 56.7 55.0 None 62.0 62.0 READY<FLOOR
+external_station (50, 45, 55) 62.0 56.7 50.0 None 62.0 62.0 READY<FLOOR
+external_station (45, 45, 60) 62.0 56.7 45.0 None 62.0 62.0 READY<FLOOR
+external_station (55, 50, 60) 68.7 63.3 55.0 None 68.7 68.7 READY<FLOOR

@@ -1,0 +1,4 @@
+97 215 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True wood modelled True | heat below 1.17 kWh, lower zone gains 0.00 kWh, wood tank warms 2.01 K
+119 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True wood modelled True | heat below 1.17 kWh, lower zone gains 0.00 kWh, wood tank warms 2.01 K
+363 673 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True wood modelled True | heat below 1.17 kWh, lower zone gains 0.00 kWh, wood tank warms 2.01 K
+active installs 194 heat below lands in the wood tank on 37

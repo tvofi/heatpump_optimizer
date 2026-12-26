@@ -1,0 +1,4 @@
+main plant=mixed setup=d12-363 arm=today1 every=8 layout=two_tank_4way wood=True miss=0.0 cold=2.29 need=10.4 room_low=0.0 net=-71.96 starts=6 written=55.0
+design plant=mixed setup=d12-363 arm=r3xone@0.7 every=8 layout=two_tank_4way wood=True miss=0.14 cold=3.66 need=10.4 room_low=0.0 net=-72.46 starts=7 written=55.0
+design plant=mixed setup=d12-363 arm=r3one every=8 layout=two_tank_4way wood=True miss=4.23 cold=10.44 need=10.4 room_low=0.0 net=-82.79 starts=9 written=55.0
+design, ready cap at dhw_tank_setpoint plant=lay50 setup=station arm=r3one every=4 layout=single_tank_valve wood=False miss=0.0 cold=0.0 need=6.5 room_low=0.26 net=-121.74 starts=6 written=55.3
