@@ -5,7 +5,7 @@ target=7c9b851d86a3c764b2b44f85272e6134d5fb1b69
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=273f38b00528bbbd63237eb98f564c197a3fb8dc
 
-self-test steps: NOT RUN to its end yet: running for 34 min, last line: == prepr
+self-test steps: NOT RUN to its end yet: running for 37 min, last line: == prepr
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
