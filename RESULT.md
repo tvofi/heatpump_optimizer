@@ -90,14 +90,14 @@ self-test mutant-router rc=0 (0 s, logs/081.log)
 self-test ci-probe-instrument rc=0 (3 s, logs/082.log)
 self-test ci-predictor rc=0 (340 s, logs/083.log)
 self-test prepr rc=0 (95 s, logs/084.log)
-self-test open-pr: NOT RUN
-self-test pr-args: NOT RUN
-self-test beatd: NOT RUN
-self-test update-pr: NOT RUN
-self-test dev-controls: NOT RUN
-self-test seat-controls: NOT RUN
-self-test selftest-scope: NOT RUN
-self-test selftest-scope-mutants: NOT RUN
+self-test open-pr rc=0 (0 s, logs/085.log)
+self-test pr-args rc=0 (0 s, logs/086.log)
+self-test beatd rc=0 (0 s, logs/087.log)
+self-test update-pr rc=0 (0 s, logs/088.log)
+self-test dev-controls rc=0 (0 s, logs/089.log)
+self-test seat-controls rc=0 (3 s, logs/090.log)
+self-test selftest-scope rc=0 (14 s, logs/091.log)
+self-test selftest-scope-mutants rc=0 (124 s, logs/092.log)
 self-test unread: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
