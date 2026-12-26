@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-gov-selftest-refusals",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T13:19:53Z"
+  "updated_at": "2026-12-26T15:36:36Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-gov-selftest-refusals@76bdc70197dc919e1489dde94bd73622c3a6bcfd",
+    "refs/heads/handoff-body/r12-gov-selftest-refusals@4094d640e3587052c1942366f9aea7e85b13b95f"
+  ],
+  "note": "body_push.sh exit 0; 35/35 refusal mutants killed; 11/11 --null green; r10_deeplink_mutants.py 626/626; scorecard/selftest_scope/selftest_wiring/check_scopes/mutant_guard/ref_privacy all exit 0."
 }
