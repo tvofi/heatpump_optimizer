@@ -5,13 +5,13 @@ target=33a9a0e73d92e8fcc9f8fa9d3b9668a3e374b916
 main=0bba75592750000e6ef6c349aba9be5db8cb853a
 tree=720dc762ec99fc86e60968626b29423f6e5bde3b
 
-fold_ledger check rc=0 (4 s, logs/000.log)
+fold_ledger check rc=0 (3 s, logs/000.log)
 wave-script: Restore the check source from the base commit rc=0 (0 s, logs/001.log)
-wave-script: Drive the wave script's branching rc=1 (23 s, logs/002.log)
-wave-script: Refuse two readers of one concept that disagree rc=0 (155 s, logs/003.log)
-wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (6 s, logs/004.log)
-wave-script: Check the bug-class register against the rounds in the tree: NOT RUN
-policy_restore: NOT RUN
+wave-script: Drive the wave script's branching rc=1 (21 s, logs/002.log)
+wave-script: Refuse two readers of one concept that disagree rc=0 (161 s, logs/003.log)
+wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (5 s, logs/004.log)
+wave-script: Check the bug-class register against the rounds in the tree rc=0 (11 s, logs/005.log)
+policy_restore rc=0 (0 s, logs/006.log)
 policy_lint: NOT RUN
 hooks_test: NOT RUN
 structure: NOT RUN
@@ -175,6 +175,7 @@ self-test mutant-driver-anchors: NOT RUN
 self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
+wave-script rc=1 (5 of 5 steps)
 
     FAIL the stamp, triage and decomposition drives threw: ENOENT: no such file or directory, open '$TMP/wave/.claude/workflows/web-decomp-stage.js'
     -- Every workflow script is driven
