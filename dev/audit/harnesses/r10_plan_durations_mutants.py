@@ -87,13 +87,11 @@ MUTANTS = [
 
 
 def main(argv: list[str]) -> int:
-    want = set(argv)
+    chosen = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     mutant_guard.arm([SIZES])
     survived = 0
     path = ROOT / SIZES
-    for name, old, new in MUTANTS:
-        if want and name not in want:
-            continue
+    for name, old, new in chosen:
         orig = path.read_bytes()
         try:
             if old is not None:

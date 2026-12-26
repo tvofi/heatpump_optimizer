@@ -14,6 +14,9 @@ Null control: the NULL mutant changes a comment only and must print SURVIVED;
 a harness that kills it is failing for a reason of its own.
 """
 import subprocess, sys, os
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 W = sys.argv[1]
 CC = os.path.join(W, "custom_components/heatpump_optimizer")
 M = [
@@ -62,9 +65,9 @@ M = [
  ("M43 the notice is never raised", "setpoint_check.py", "        bool(params.dhw_enabled) and start is not None and floor > start,\n", "        False,\n"),
  ("NULL comment-only change", "dhw_start.py", "    on = plan > 0.0\n    for i in", "    on = plan > 0.0  # null mutant\n    for i in"),
 ]
-only = sys.argv[2:] 
-for name, f, old, new in M:
-    if only and name.split()[0] not in only: continue
+chosen = mutant_guard.select(M, sys.argv[2:], name=lambda m: m[0].split()[0])
+mutant_guard.arm(sorted({"custom_components/heatpump_optimizer/" + m[1] for m in M}), root=Path(W).resolve())
+for name, f, old, new in chosen:
     p = os.path.join(CC, f); src = open(p).read()
     if src.count(old) != 1:
         print(f"{name}: ANCHOR x{src.count(old)}"); continue

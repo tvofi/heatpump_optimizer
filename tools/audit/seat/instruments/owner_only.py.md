@@ -34,8 +34,10 @@
     other way refuses. The work-tree question is asked with none of git's
     own variables in the environment (`GIT_DIR` and
     `GIT_CEILING_DIRECTORIES` cannot hide a tree), then as the session's git
-    is configured. A credential-named variable is a segment ending with a
-    word of `CREDENTIAL_WORD`, singular or plural; the rule errs to
+    is configured. A credential-named variable has a segment ending with a
+    word of `CREDENTIAL_WORD`, singular or plural, though `PAT`, `PEM` and
+    `NETRC` count only as a whole segment. A `TOKEN_VAR` name (such as
+    `HPO_PUSH_URL`) matches by its whole name. The rule errs to
     refusing (`MONKEY` ends with `KEY`). A line names a path or a variable,
     never a content. Both workflow drivers run it again in Prepare.
   - What the probe cannot see is in the script's docstring: a credential in

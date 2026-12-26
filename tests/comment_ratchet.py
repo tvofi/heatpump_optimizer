@@ -12,7 +12,7 @@ The ratchet is derived, never stored: it measures the worktree and the ratchet b
 when a file present at both ends has more long units at HEAD, or when the scope's total rises. A
 file new at HEAD is counted only by the total, so a split that moves a docstring passes. A base the
 checkout cannot read refuses, so a shallow clone fails closed. Each refusal quotes the unit's first
-words, because text_ledger's JavaScript line numbers are unreliable.
+words, which still find it after a line move.
 
 SCOPE is the one list the comment groups extend: tracked `tests/` files ending `.py`, `.mjs` or `.sh`
 (R11-SEAM-comments-tests), and the package's top-level modules and the card's script
@@ -290,6 +290,17 @@ LONG41 = " ".join(["word"] * 40) + " end."
 SHORT40 = " ".join(["word"] * 39) + " end."
 
 
+def plant_runs(text, sentence):
+    """(runs, text): `sentence` planted as a paragraph of its own under each run of whole-line `//` comments."""
+    out, runs, lines = [], 0, text.split("\n")
+    for ln, after in zip(lines, lines[1:] + [""]):
+        out.append(ln)
+        if ln.lstrip().startswith("//") and not after.lstrip().startswith("//"):
+            out += ["//", f"// {sentence}"]
+            runs += 1
+    return runs, "\n".join(out)
+
+
 def self_test(out=print):
     fails = []
 
@@ -327,6 +338,15 @@ def self_test(out=print):
             for planted in (f"\n// {LONG41}\n", f"\n/* {LONG41}\n * end. */\n")))
     arm("a 40-word sentence in the card's script (the null control) is accepted",
         not decide(prod, {**prod, card: long_units(card, card_src + f"\n// {SHORT40}\n")}))
+    # D5-s8-10: a quote in a regex literal hid the comments after it, 352 in card.mjs and 87 in the card.
+    for f in ("tests/card.mjs", card):
+        plain = (ROOT / f).read_text(encoding="utf-8")
+        (runs, planted), (_runs, short) = (plant_runs(plain, t) for t in (LONG41, SHORT40))
+        read = sum(body.count(LONG41) for _u, _l, _k, body in text_ledger.units_of(f, planted, "D5"))
+        own, long, null = (len(long_units(f, t)) for t in (plain, planted, short))
+        arm(f"a 41-word sentence planted at each line-comment run of {f} is read: {read} of {runs}",
+            read == runs > 200 and long > own)
+        arm(f"a 40-word sentence planted there (the null control) adds no long unit: {own} to {null}", null == own)
     arm("SCOPE is the tests, the package's top-level modules and the card, and no other path",
         in_scope(mode) and in_scope(card) and in_scope("tests/edge.py")
         and not any(in_scope(p) for p in (PKG + "sub/x.py", PKG + "www/other.js", PKG + "manifest.json",

@@ -30,10 +30,13 @@ THE RULES.
     `--tree`'s first-parent line; mean and max over those PRs.
   merge-to-merge re-reviews of unchanged code. A bus verdict in the window
     whose PR's previous verdict was `merge`, both heads present locally, and
-    whose PR diff (git patch-id of merge-base(head, tree)..head) equals the
-    previous head's: the review of code a merge verdict already passed. A
-    pair whose heads git does not hold is printed `unresolved`, never
-    counted either way.
+    whose PR diff equals the previous head's: the review of code a merge
+    verdict already passed. The diff is the git patch-id of
+    merge-base(head, base)..head, base being the first parent of the PR's
+    merge, or the tip of `--tree` while it is unmerged: a merged head is an
+    ancestor of the tip, where its diff is empty (D13-s1-01). A pair whose
+    heads git does not hold, or with a head that has no diff, is printed
+    `unresolved`, never counted either way; one head read twice is counted.
   share of hours with a merge. The window's whole hours [from + k h, +1 h)
     holding at least one of its first-parent PR merges, records included.
 """
@@ -44,7 +47,7 @@ import json
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -97,12 +100,13 @@ def absorbs(repo: Path, m: dict, mainline: set) -> int:
     return n
 
 
-def pr_patch(repo: Path, tree: str, head: str) -> str:
-    mb = rs.git(repo, "merge-base", head, tree, check=False).strip()
+def pr_patch(repo: Path, base: str, head: str) -> str | None:
+    """The patch-id of what `head` adds to `base`, or None when that is nothing."""
+    mb = rs.git(repo, "merge-base", head, base, check=False).strip()
     diff = rs.git(repo, "diff", mb, head, check=False) if mb else ""
     p = subprocess.run(["git", "-C", str(repo), "patch-id", "--stable"], input=diff,
                        capture_output=True, text=True)
-    return (p.stdout.split() or [""])[0]
+    return (p.stdout.split() or [None])[0]
 
 
 def measure(repo: Path, remote: str, tree: str, roster: str, prefix: str, record: str,
@@ -110,7 +114,9 @@ def measure(repo: Path, remote: str, tree: str, roster: str, prefix: str, record
     hours = (b - a).total_seconds() / 3600
     ref, path = roster.split(":", 1)
     added, closed = roster_events(repo, ref, path, prefix, a, b)
-    ms = merges(repo, tree, a, b)
+    all_merges = merges(repo, tree, *(t.replace(tzinfo=timezone.utc) for t in (datetime.min, datetime.max)))
+    base = {m["pr"]: f"{m['sha']}^1" for m in all_merges}
+    ms = [m for m in all_merges if a <= m["t"] < b]
     fixes = [m for m in ms if not m["branch"].startswith(record)]
     verdicts, _ = rs.load(repo, remote)
     first = {}
@@ -128,8 +134,12 @@ def measure(repo: Path, remote: str, tree: str, roster: str, prefix: str, record
             continue
         if not (has(repo, p["head"]) and has(repo, v["head"])):
             unresolved += 1
-        elif p["head"] == v["head"] or pr_patch(repo, tree, p["head"]) == pr_patch(repo, tree, v["head"]):
+        elif p["head"] == v["head"]:
             rereview += 1
+        else:
+            old, new = (pr_patch(repo, base.get(v["pr"], tree), x["head"]) for x in (p, v))
+            unresolved += old is None or new is None
+            rereview += old == new is not None
     whole = int(hours)
     lit = {int((m["t"] - a).total_seconds() // 3600) for m in ms}
     return dict(hours=hours, added=added, closed=closed, merges=len(ms), records=len(ms) - len(fixes),
@@ -272,6 +282,10 @@ def self_test() -> int:
         check("a merge verdict on a changed diff is not a re-review of unchanged code", r["rereview"] == 1)
         r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", a, rs.when(T(5, 10)))
         check("[from, until): a merge at until is outside the window", r["merges"] == 2 and r["whole"] == 4)
+        r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", rs.when(T(2, 30)), b)
+        check("[from, until): a merge at from is inside it", r["merges"] == 3)
+        check("two heads with no common commit have no patch, and no failure",
+              pr_patch(R, m0, mk("", {"z": "1\n"}, "unrelated", T(1))) is None)
         r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", a, rs.when(T(5, 30)))
         check("hours: the partial last hour (05:00-05:30, holding #2's merge) is not a whole hour",
               (r["lit"], r["whole"]) == (1, 4))
@@ -282,6 +296,36 @@ def self_test() -> int:
         r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", a, rs.when(T(12)))
         check("first-pass: a PR first reviewed after its merge is unjudged, never a first pass (#4)",
               (r["judged"], r["unjudged"]) == (2, 1))
+        # What was read again (D13-s1-01): each head against the first parent of its pull request's merge. #5's
+        # second verdict re-reads a changed diff, #6's the same diff after an absorb; both merged since, #6 at
+        # 14:00, past the window. #7 never merged: the tree's tip, and a head with no diff is unresolved.
+        tip = rs.git(R, "rev-parse", "refs/remotes/origin/main").strip()
+        top = {"a": "2\n", "f1": "1\n", "rec": "1\n", "f2": "2\n", "f4": "4\n"}
+        b5 = mk(tip, {**top, "f5": "5\n"}, "pr5 work", T(12, 1))
+        b5b = mk(b5, {**top, "f5": "55\n"}, "pr5 changed", T(12, 3))
+        b6 = mk(tip, {**top, "f6": "6\n"}, "pr6 work", T(12, 1))
+        M5 = mk(f"{tip} {b5b}", {**top, "f5": "55\n"}, "Merge pull request #5 from o/fix/r1-e", T(12, 10))
+        b6b = mk(f"{b6} {M5}", {**top, "f5": "55\n", "f6": "6\n"}, "Merge branch 'main'", T(12, 20))
+        M6 = mk(f"{M5} {b6b}", {**top, "f5": "55\n", "f6": "6\n"}, "Merge pull request #6 from o/fix/r1-f", T(14))
+        b7 = mk(M5, {**top, "f5": "55\n", "f7": "7\n"}, "pr7 work", T(12, 11))
+        b7b = mk(f"{b7} {M6}", {**top, "f5": "55\n", "f6": "6\n", "f7": "7\n"}, "Merge branch 'main'", T(12, 40))
+        g("update-ref", "refs/remotes/origin/main", M6)
+
+        def reread(*verdicts: tuple) -> tuple[int, int]:
+            for v in verdicts:
+                verdict(*v)
+            r = measure(R, "origin", "origin/main", "origin/roster:ro.json", "R1-", "record/", rs.when(T(12)), rs.when(T(13)))
+            return r["rereview"], r["unresolved"]
+        check("re-review: a diff changed after its merge verdict is none once both heads are merged (#5)",
+              reread((5, "merge", b5, T(12, 2)), (5, "merge", b5b, T(12, 4))) == (0, 0))
+        check("re-review: an unchanged diff still counts, its merge after the window (#6)",
+              reread((6, "merge", b6, T(12, 2)), (6, "merge", b6b, T(12, 21))) == (1, 0))
+        check("re-review: an unmerged pull request is read against the tree's tip (#7)",
+              reread((7, "merge", b7, T(12, 12)), (7, "merge", b7b, T(12, 41))) == (2, 0))
+        check("re-review: a head with no diff of its own is unresolved, never equal to another (#7)",
+              reread((7, "merge", M5, T(12, 42)), (7, "merge", tip, T(12, 43))) == (2, 2))
+        check("re-review: the same head read twice counts without a diff (#7)",
+              reread((7, "merge", tip, T(12, 44))) == (3, 2))
     print(f"flow_metrics self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

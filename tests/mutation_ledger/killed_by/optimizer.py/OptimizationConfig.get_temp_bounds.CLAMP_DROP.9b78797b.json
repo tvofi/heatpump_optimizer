@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CLAMP_DROP 9b78797b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)",
+  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`return (floor if (setback := self.holiday_setback(hour, when)) is None else (floor), self.max_temp)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

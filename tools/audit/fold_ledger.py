@@ -258,11 +258,17 @@ def rule_records(root, led):
     return out
 
 
+def write_ledger(path, led):
+    """The register as every writer leaves it: tools/merge/ledger_merge.py writes the same bytes."""
+    with open(path, "w") as f:
+        f.write(json.dumps(led, indent=2, ensure_ascii=False) + "\n")
+
+
 def refresh(root):
     lp = os.path.join(root, LEDGER)
     led = json.load(open(lp))
     settle(led)
-    open(lp, "w").write(json.dumps(led, indent=2, ensure_ascii=False))
+    write_ledger(lp, led)
     return 0
 
 
@@ -647,7 +653,7 @@ def fold(root, rnd, dry=False):
               f"(round total {derive(led[cid])['per_round'].get(f'R{rnd}', 0)}){' NEW (nearest ' + led[cid]['nearest_existing'] + ')' if cid in new else ''}")
     if dry:
         return 0
-    open(lp, "w").write(json.dumps(led, indent=2, ensure_ascii=False))
+    write_ledger(lp, led)
     if new:
         sp = os.path.join(root, SCHEMA)
         txt = open(sp).read()
@@ -784,6 +790,12 @@ def self_test():
         import contextlib
         with contextlib.redirect_stdout(io.StringIO()):
             rc2 = check(t)
+    with tempfile.TemporaryDirectory() as t:
+        _plant(t, dict(clean, _status="g\u00e4llt"))
+        refresh(t)
+        text = open(os.path.join(t, LEDGER)).read()
+        expect("refresh ends the register with one newline, as the merge driver writes it (D5-s6-01)",
+               text == json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n")
     expect("a status moved by a barrier PR leaves the carried trigger stale (DRIFT), and refresh clears it", "DRIFT: P1.trigger.barriered_any" in out and rc2 == 0)
     rc, out = run_check(_settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"]), "_rca": {}}), J)
     expect("three instances in one round with no barrier and no rca is OWED", "OWED: P1" in out)
@@ -898,6 +910,7 @@ def self_test():
     err, led, _, raw = run_fold(base, jv, sw)
     expect("fold appends each survivor and each beyond_finding seam, and not a refuted verdict or a judged-site seam",
            err is None and led["P1"]["instances"] == ["R2 D1-01", "R2 D1-02", "R2 sw:a.py::f"] and led["P1"]["total"] == 3 and led["P1"]["per_round"] == {"R2": 3})
+    expect("fold ends the register with one newline (D5-s6-01)", bool(raw) and raw.endswith("}\n"))
     expect("and recomputes the trigger it feeds: P1 now has three in round 2", led and led["P1"]["trigger"]["per_round"] is True)
     with tempfile.TemporaryDirectory() as t:
         _plant(t, base, jv, sw)

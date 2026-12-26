@@ -36,6 +36,8 @@ never `rerun-failed-jobs`, which re-tests B.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import re
 import subprocess
@@ -306,6 +308,31 @@ def self_test() -> int:
     check("unreadable: a run older than the history read is UNREAD rc 2, never CLEAR", rc == 2)
     check("run_always reads tests/run.sh's always-run scripts", "tests/layout.py" in run_always("."))
     check("family strips the matrix suffix only", family("tests / fast (3.14, 1/4)") == "tests / fast" and family("gate") == "gate")
+    def stubbed(answer, call):
+        """<call> with subprocess.run answering <answer>(cmd) -> (rc, stdout): what it returned or raised."""
+        held = subprocess.run
+        subprocess.run = lambda cmd, **k: subprocess.CompletedProcess(cmd, *answer(cmd), "boom")
+        try:
+            return call()
+        except Exception as e:
+            return f"{type(e).__name__}: {e}"
+        finally:
+            subprocess.run = held
+
+    got = stubbed(lambda cmd: (1, ""), lambda: gh("repos/x"))
+    check("gh() refuses a non-zero gh exit, naming the path", got == "OSError: gh api repos/x: boom")
+    check("null: gh() returns both of two concatenated pages",
+          stubbed(lambda cmd: (0, '{"a": 1}\n{"a": 2}\n'), lambda: gh("repos/x")) == [{"a": 1}, {"a": 2}])
+    empty = '{"check_runs": [], "workflow_runs": []}'
+    got = stubbed(lambda cmd: (1, "") if cmd[0] == "git" else (0, empty),
+                  lambda: live(".", "h" * 40, T("20:00:00"), REPO))
+    check("live() refuses an unreadable origin/main history",
+          got == "OSError: cannot read origin/main's first-parent history")
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        rc = stubbed(lambda cmd: (1, ""), lambda: main([".", "h" * 40]))
+    check("main prints such a refusal as UNREAD and returns 2",
+          rc == 2 and printed.getvalue().startswith("UNREAD gh api "))
     print(f"inherited_red self-test: {'OK' if not fails else f'{fails} FAILED'}")
     return 1 if fails else 0
 

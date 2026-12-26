@@ -21,6 +21,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 BOOST = pathlib.Path("custom_components/heatpump_optimizer/boost.py")
 START = "# #1935 follow-up (R10-OUTSIDE-LEARNER-ROBUSTNESS-P2)"
 END = "# A hot-water charge inside a counter span (the dwell saw it)"
@@ -109,6 +112,7 @@ def main() -> int:
         subprocess.run([sys.executable, "tools/audit/seat/features_block.py", START, END,
                         "--emit-prelude", str(out)], check=True, capture_output=True, timeout=600)
         prelude = out.read_text()
+    mutant_guard.arm([str(BOOST)], root=pathlib.Path.cwd())
     orig = BOOST.read_text()
     status = 0
     for name, (a, b) in MUTANTS.items():

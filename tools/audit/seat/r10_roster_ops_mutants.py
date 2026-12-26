@@ -101,7 +101,7 @@ Null control: `--null` runs the self-test with no plant, which must print
 rc=0 fails=0. `--self-test` does not run the plants -- one costs the target's
 own minute -- and pins instead the preconditions the sweep rests on: every
 anchor occurs exactly once in the target as it stands, every mutant parses,
-and report()/select() keep their shapes.
+report() keeps its shape, and the shared selector refuses an unknown plant.
 """
 import contextlib
 import io
@@ -111,6 +111,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 TARGET = "tools/audit/seat/roster_edit.py"
 DROP = '    del g["carry"][_carry_index(g, index, match, "drop-carry")]\n'
 RQ = "tools/audit/seat/roster_queue.py"
@@ -371,12 +373,6 @@ def report(name, rc, fails, tail):
         print("    crash tail:", *tail, sep="\n      ")
 
 
-def select(names):
-    """The plants a run names, and any name the table does not hold."""
-    chosen = names or list(PLANTS)
-    return chosen, [n for n in chosen if n not in PLANTS]
-
-
 def self_test():
     passed = failed = 0
 
@@ -414,10 +410,17 @@ def self_test():
        rendered(0, [], ["x"]) == ["RESULT mutant=X rc=0 fails=0"])
     ck("an indented FAIL line is read; an ok line naming FAIL is not",
        fail_lines("  FAIL a\nFAIL b\n  ok   FAIL-free c\n") == ["FAIL a", "FAIL b"])
-    ck("no names selects every plant", select([]) == (list(PLANTS), []))
-    ck("a named plant is kept", select(["A1"]) == (["A1"], []))
-    ck("an unknown plant is returned for refusal",
-       select(["ZZ"]) == (["ZZ"], ["ZZ"]))
+    def refusal(names):
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                mutant_guard.select(PLANTS, names)
+            except SystemExit as err:
+                return err.code
+        return 0
+
+    ck("no names selects every plant", mutant_guard.select(PLANTS, []) == list(PLANTS))
+    ck("a named plant is kept", mutant_guard.select(PLANTS, ["A1"]) == ["A1"])
+    ck("an unknown plant is refused rc 2", refusal(["ZZ"]) == 2)
 
     print(f"r10_roster_ops_mutants self-test: {passed + failed} checks, "
           f"{failed} failed")
@@ -436,10 +439,8 @@ def main(argv):
         for target in targets:
             report(f"null {target}", *target_self_test(target))
         return 0
-    names, unknown = select(argv)
-    if unknown:
-        print(f"unknown plant(s): {unknown}", file=sys.stderr)
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
+    mutant_guard.arm(targets, root=ROOT)
     originals = {t: (ROOT / t).read_bytes() for t in targets}
     survivors = []
     try:
