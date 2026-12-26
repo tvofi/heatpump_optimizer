@@ -22,3 +22,4 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:152 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 360.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP", "driver": "tests/validate.py", "seconds": 29.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 44.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP", "driver": "tests/backtest.py", "seconds": 118.8, "verdict": "killed", "detail": "storage pays where the spread is wide, beyond any arm asymmetry", "rc": 1, "failed": 1, "ended_early": false}

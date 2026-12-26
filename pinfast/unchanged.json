@@ -9,7 +9,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 88.6,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/block_duty.py": {
   "rc": 0,

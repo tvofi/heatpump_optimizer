@@ -24,6 +24,11 @@
     "old": "    return named",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP ef1206c8": {
+    "killed_by": "tests/backtest.py",
+    "old": "            goal = own + max(0.0, need) / zone.slab_transfer + 2.0 * (own - air[k])",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`goal = own + (0.0) / zone.slab_transfer + 2.0 * (own - air[k])`) took tests/backtest.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:widened_floor RETURN_DEL 74e3d501": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))",
