@@ -1790,7 +1790,7 @@ def _tr_emitter_drawn(room):
     """The mean draw, kW, an hour's fall of the tank from 40 to 36 °C is read as."""
     from heatpump_optimizer import emitter_evidence
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
-                wood_furnace=False, second_source=False, dhw_combi_tank_enabled=False)
+                second_source=False, dhw_combi_tank_enabled=False)
     learner = emitter_evidence.EmitterEvidence()
     for i, tank in enumerate((40.0, 38.0, 36.0)):
         learner.observe(p, emitter_evidence.Reading(i / 2.0, tank, tank, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
@@ -11894,7 +11894,7 @@ for _oe_name, _oe_p in (("two zones", _oe_two), ("one zone", _oe_one)):
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
-    "combi": dict(dhw_combi_tank_enabled=True), "wood": dict(wood_furnace=True), "second_source": dict(second_source=True),
+    "combi": dict(dhw_combi_tank_enabled=True), "second_source": dict(second_source=True),
     "emitters_unanswered": dict(upper_floor_emitter=None), "one_kind_two_floors": dict(upper_floor_emitter="floor"),
 }
 for _oe_why, _oe_fields in _oe_stays.items():
@@ -11918,15 +11918,15 @@ _oe_entry = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "n
              "upper_floor_emitter": "radiators", "lower_floor_emitter": "sideways"}
 _oe_read = _oe_P.from_config(_oe_entry)
 R.check("from the entry: the answers as given, an unknown one as none, and a flow the plan writes",
-        (_oe_read.upper_floor_emitter, _oe_read.lower_floor_emitter, _oe_read.valve_flow_written, _oe_read.wood_furnace, _oe_read.second_source)
-        == ("radiators", None, True, False, False))
+        (_oe_read.upper_floor_emitter, _oe_read.lower_floor_emitter, _oe_read.valve_flow_written, _oe_read.second_source)
+        == ("radiators", None, True, False))
 R.check("a valve that is only read, one with nothing to write to, and one written a room target are not written a flow",
         not any(_oe_P.from_config({**_oe_entry, **f}).valve_flow_written for f in (
             {"mixing_valve_mode": "smart_read"}, {"mixing_valve_write_entity": None}, {"mixing_valve_write_target_kind": _oe_mv.WRITE_TARGET_INDOOR})))
-R.check("a wood furnace, a hybrid source and a room source each reach the stay from the entry",
+R.check("a hybrid source and a room source each reach the stay from the entry",
         [_oe_em.evidence_stay(_oe_P.from_config({"mixing_valve_mode": "manual", **f})) for f in (
-            {"wood_furnace_enabled": True}, {"hybrid_source_enabled": True}, {"room_source_a_kind": "stove", "room_source_a_power_entity": "sensor.stove"})]
-        == ["wood", "second_source", "second_source"])
+            {"hybrid_source_enabled": True}, {"room_source_a_kind": "stove", "room_source_a_power_entity": "sensor.stove"})]
+        == ["second_source", "second_source"])
 
 # Section 2: the first value.
 _oe_half = 0.5 ** (0.3 / 1.3)
@@ -12119,8 +12119,8 @@ R.check("the most the outlet stood over the plan's curve in the last day, 0 wher
 _oe_view = _oe_ev.diagnostics_view(_oe_weak_house, _oe_two)
 R.check("diagnostics: the position, both ends and what stands still; a stay outranks what was learned",
         (_oe_view["position"], _oe_view["stands_still"], _oe_view["cold_floor_c"], len(_oe_view["nameplate_kw_per_k"])) == (1.0, None, 19.0, 2)
-        and (_oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, wood_furnace=True))["position"],
-             _oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, wood_furnace=True))["stands_still"]) == (0.0, "wood"))
+        and (_oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, second_source=True))["position"],
+             _oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, second_source=True))["stands_still"]) == (0.0, "second_source"))
 
 _oe_stiff = _oe_replace(_oe_two, upper_floor_thermal_mass=0.05, emitter_evidence=0.5)
 R.check("the step's stability count reads the moved split between the circuits",
@@ -12135,7 +12135,7 @@ R.check("one or two windows move nothing, however clear", {n for n, moved in _oe
 _oe_edited = _oe_done()[0]
 _oe_play(_oe_edited, p=_oe_replace(_oe_two, lower_floor_heat_loss=0.2), start=30.0, hours=0.1)
 R.check("a loss edited while it runs starts the evidence again at the nameplate figure", (_oe_edited.index, _oe_edited.windows) == (0, 0))
-R.check("a stay is named over the learner's own reason", _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_replace(_oe_two, wood_furnace=True))["stands_still"] == "wood")
+R.check("a stay is named over the learner's own reason", _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_replace(_oe_two, second_source=True))["stands_still"] == "second_source")
 
 
 _oe_tank = _oe_replace(_oe_one, buffer_cooling_rate=0.3)
@@ -12240,7 +12240,7 @@ _oe_rows = [(0.0, 1.0)]
 _oe_ev._keep_day(_oe_rows, (_oe_ev.DAY_H, 2.0))
 R.check("a reading exactly a day old leaves the day", _oe_rows == [(_oe_ev.DAY_H, 2.0)])
 R.check("a house with a stay learns nothing from its own readings, and says which",
-        (lambda x: (x.windows, x.reason))(_oe_cycles(0.0, 1.0, p=_oe_replace(_oe_tank, wood_furnace=True))) == (0, "wood"))
+        (lambda x: (x.windows, x.reason))(_oe_cycles(0.0, 1.0, p=_oe_replace(_oe_tank, second_source=True))) == (0, "second_source"))
 _oe_three = _oe_ev.EmitterEvidence()
 _oe_three.windows, _oe_three.scores = 3, _oe_np.array([-9.0] * 10 + [0.0])
 _oe_three._day = [(float(h), 30.0 + h, 25.0) for h in range(int(_oe_ev.MIN_PAIR_H) + 1)]
@@ -12402,6 +12402,88 @@ _oy_open = _oy_live._window = _oy_ev._Window(1.0, 30.0)
 _oy_back._load_t4b_learners(_oy_saved)
 R.check("a restore into a live record keeps its open window and takes the stored position",
         _oy_ev.record_of(_oy_back) is _oy_live and _oy_live._window is _oy_open and _oy_live.position == _oy_moved)
+
+
+# A wood furnace is no stay: what a fire or a warm wood tank puts into the emitters is refused cycle by cycle.
+for _oy_zones, _oy_two in (("one zone", False), ("two zones", True)):
+    for _oy_layout, _oy_probes in (("the folded layout", {}), ("the wood tank's own", {
+            "wood_tank_top_entity": "sensor.wtop", "wood_tank_bottom_entity": "sensor.wbot"})):
+        _oy_p = _oe_P.from_config({**_oy_entry, "two_zone_mode": "on" if _oy_two else "off", "wood_furnace_enabled": True, **_oy_probes})
+        R.check(f"a wood furnace in {_oy_zones}, {_oy_layout}, gives no stay: evidence moves the emitters",
+                (_oe_em.evidence_stay(_oy_p), _oy_p.two_zone_enabled, _oy_p.wood_tank_configured) == (None, _oy_two, bool(_oy_probes))
+                and _oe_em.emitter_circuits(_oe_at(_oy_p, 1.0)).total != _oe_em.emitter_circuits(_oy_p).total,
+                str((_oe_em.evidence_stay(_oy_p), _oy_p.wood_tank_configured)))
+
+
+def _oy_fire(name, fire=lambda i: False, wood_c=None, hours=12, **extra):
+    """The coordinator's cycle in a wood house: per cycle the detector's (active, fading, wood kWh) beside the reading's refusal."""
+    seen, real = [], _oy_ev.step
+    coord = _oy_coord(name, wood_furnace_enabled=True, external_heat_detection_enabled=True, external_heat_entity="binary_sensor.fire", **extra)
+
+    def spy(owner, p, r):
+        state = owner._external_heat.state
+        out = real(owner, p, r)
+        seen.append((state.active, state.fading, state.wood_energy_kwh or 0.0, r.refused, _oy_ev.record_of(owner)._window is None))
+        return out
+
+    def feed(c, i):
+        at = _oy_t0 + timedelta(minutes=30 * i)
+        c.hass.states._states["binary_sensor.fire"] = FakeState("on" if fire(i) else "off", last_updated=at)
+        for key in ("wtop", "wbot") if wood_c is not None else ():
+            c.hass.states._states[f"sensor.{key}"] = FakeState(str(wood_c), attributes={"unit_of_measurement": "°C"}, last_updated=at)
+
+    _oy_ev.step = spy
+    try:
+        _oy_run(coord, hours=hours, before=feed)
+    finally:
+        _oy_ev.step = real
+    return seen, _oy_ev.record_of(coord).windows
+
+
+_oy_probes = {"wood_tank_top_entity": "sensor.wtop", "wood_tank_bottom_entity": "sensor.wbot"}
+_oy_lit, _oy_lit_n = _oy_fire("oy-lit", fire=lambda i: True)
+R.check("while the detector is active each reading is refused and no window is open",
+        _oy_lit_n == 0 and all(a and refused and void for a, _f, _w, refused, void in _oy_lit), f"{_oy_lit_n} {_oy_lit[:3]}")
+_oy_dying, _ = _oy_fire("oy-dying", fire=lambda i: 8 <= i < 12, external_heat_decay_minutes=360)
+_oy_fading = [row for row in _oy_dying if row[1] and not row[0]]
+R.check("a fire lit mid-run is refused in the cycle that sees it, and each cycle of its fading",
+        len(_oy_fading) >= 2 and all(refused and void for *_x, refused, void in _oy_fading)
+        and [row[3] for row in _oy_dying[:9]] == [False] * 8 + [True], f"{_oy_dying[:24]}")
+_oy_warm, _oy_warm_n = _oy_fire("oy-wood-warm", wood_c=70.0, **_oy_probes)
+R.check("a wood tank warmer than the pump's, with no fire, is refused each cycle",
+        _oy_warm_n == 0 and all(not a and not f and w > 0.0 and refused and void for a, f, w, refused, void in _oy_warm), f"{_oy_warm_n} {_oy_warm[:3]}")
+_oy_quiet, _oy_quiet_n = _oy_fire("oy-wood-cold", wood_c=20.0, **_oy_probes)
+R.check("null: no fire, none fading and a wood tank no warmer than the pump's: every reading counts",
+        _oy_quiet_n > 0 and not any(a or f or w or refused for a, f, w, refused, _v in _oy_quiet), f"{_oy_quiet_n} {_oy_quiet[:3]}")
+
+from heatpump_optimizer.external_heat import ExternalHeatState as _oy_heat
+
+for _oy_name, _oy_fields, _oy_want in (
+        ("an active fire", dict(active=True), True), ("a fading fire", dict(fading=True), True),
+        ("a displacement", dict(displacement=0.1), True), ("free heat", dict(free_heat_kw=0.1), True),
+        ("energy left in the wood tank", dict(wood_energy_kwh=0.1), True), ("an empty wood tank", dict(wood_energy_kwh=0.0), False),
+        ("no wood tank sensed", dict(wood_energy_kwh=None), False)):
+    R.check(f"feeds_store with {_oy_name}: {_oy_want}", _oy_heat(**_oy_fields).feeds_store() is _oy_want)
+
+
+# Each zone's conductance behind a valve has one owner: groups, two floors, one zone.
+def _oy_groups(n):
+    return tuple(_tr_zg.ZoneGroupSpec(
+        f"g{k}", f"g{k}", emitter_share=1.0 / 3.0 + 0.7 * k, ua_share=1.0 + k, area_share=2.0 + k,
+        **({"emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.6} if k % 2 else {}),
+        bypasses_valve=k % 3 == 2) for k in range(n))
+
+
+for _oy_n in (1, 3, 8):
+    _oy_p = _oe_replace(_oe_two, emitter_evidence=0.7, max_electrical_power=4.7, zone_groups=_oy_groups(_oy_n))
+    _oy_got = _oe_em.zone_conductances(_oy_p)
+    _oy_want = (_oe_vs.valve_ua(_oy_p) * _tr_zg.zone_arrays(_oy_p.zone_groups).emitter_share).tolist()
+    R.check(f"{_oy_n} zone groups: each conductance is the total times the group's share, to the bit",
+            isinstance(_oy_got, list) and [x.hex() for x in _oy_got] == [x.hex() for x in _oy_want], f"{_oy_got} {_oy_want}")
+_oy_c = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.7))
+R.check("two floors: the radiators' and the floor's figures; one zone: its total",
+        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == [_oy_c.radiators, _oy_c.floor]
+        and _oe_em.zone_conductances(_oe_at(_oe_one, 0.7)) == [_oe_em.emitter_circuits(_oe_at(_oe_one, 0.7)).total])
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

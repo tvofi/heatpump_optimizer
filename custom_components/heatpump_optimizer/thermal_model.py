@@ -244,7 +244,6 @@ class ThermalParameters:
     #: The emitter answers as given; None: never answered, and no default stands in.
     upper_floor_emitter: str | None = None
     lower_floor_emitter: str | None = None
-    wood_furnace: bool = False
     second_source: bool = False  # on the flow or in a room
     valve_flow_written: bool = False  # the plan's flow target is what the valve is written with
 

@@ -27,6 +27,7 @@ import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
+from .emitters import zone_conductances
 from .valve_store import (
     SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
@@ -131,7 +132,7 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
             flow_kw_k = (coupling_phi(p, c_buf, c_w) * p.max_electrical_power * p.cop_nominal_floored
                          / coupling_spread_k(p.charge_offset_space_k))
             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
-    worst = max(tanks, float((ua * zones.emitter_share / zones.c_node).max()))
+    worst = max(tanks, float((np.array(zone_conductances(p)) / zones.c_node).max()))
     return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
 
 

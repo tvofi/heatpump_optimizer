@@ -16,7 +16,7 @@ from .const import (
     CONF_HYBRID_SOURCE_ENABLED, CONF_LOWER_EMITTER, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER, EMITTER_FLOOR, EMITTER_RADIATORS,
 )
 from .room_source import configured as room_source_configured
-from .wood_fuel import wood_furnace_on
+from .zone_groups import zone_arrays
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
@@ -55,7 +55,6 @@ def evidence_stay(p: ThermalParameters) -> str | None:
         ("zone_groups", p.nzone_active),
         ("direct_slab", p.slab_fed_direct),
         ("combi", p.dhw_combi_tank_enabled),
-        ("wood", p.wood_furnace),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and None in answers),
         ("one_kind_two_floors", p.two_zone_enabled and (answers[0] == answers[1] or not 0.0 < share < 1.0)),
@@ -109,13 +108,21 @@ def radiator_share(p: ThermalParameters) -> float:
     return p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
 
 
+def zone_conductances(p: ThermalParameters) -> list[float]:
+    """Each zone's conductance behind a valve, kW/K, in the zones' order: the stored groups' shares of the nameplate
+    total (groups are a stay), two floors' circuits, or one zone's total. Readers take it, so a split has one owner."""
+    circuits = emitter_circuits(p)
+    if p.nzone_active:
+        return [circuits.total * share for share in zone_arrays(p.zone_groups).emitter_share.tolist()]
+    return [circuits.radiators, circuits.floor] if p.two_zone_enabled else [circuits.total]
+
+
 def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
     """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
     upper, lower = (a if (a := config.get(key)) in (EMITTER_FLOOR, EMITTER_RADIATORS) else None for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER))
     return {
         "upper_floor_emitter": upper,
         "lower_floor_emitter": lower,
-        "wood_furnace": wood_furnace_on(config),
         "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source_configured(config),
         "valve_flow_written": config.get(CONF_MIXING_VALVE_MODE) == mixing_valve.MODE_SMART_WRITE
         and bool(parsed.mixing_valve_write_entity)

@@ -21,7 +21,7 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
-from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits, nameplate_emitters, radiator_share
+from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits, nameplate_emitters, radiator_share, zone_conductances
 from .zone_groups import (
     ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -393,7 +393,7 @@ def _valve_draw_circuits(
     p = model.params
     if p.nzone_active:
         zones = zone_arrays(p.zone_groups)
-        ua_k = valve_ua(p) * zones.emitter_share
+        ua_k = np.array(zone_conductances(p))
         flow = nzone_flow_set(
             p, zone_loss(model, [wind_speed], [precipitation]), [outdoor_temp], None)[0]
         return list(zip(
@@ -1203,7 +1203,7 @@ def nzone_flow_set(
     :func:`_zone_balance`. A circuit around the valve is taken at the curve too.
     ``zone_loss_kw_k`` and ``room_heat_kw`` are ``[n, K]``."""
     zones = zone_arrays(p.zone_groups)
-    matrix, series = _zone_balance(zones, zone_loss_kw_k, valve_ua(p) * zones.emitter_share)
+    matrix, series = _zone_balance(zones, zone_loss_kw_k, np.array(zone_conductances(p)))
     weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
     weights = weights / sum_groups(weights)[:, None]
     free_kw = zones.area_share * p.internal_gains
@@ -1263,7 +1263,7 @@ def nzone_valve_delivery(
     circuits' sum down to the coldest of them, and a shortfall is shared in
     proportion. ``source`` is a step's second source where the plant lifts one."""
     zones = zone_arrays(p.zone_groups)
-    ua = valve_ua(p) * zones.emitter_share
+    ua = np.array(zone_conductances(p))
     T_buf, T_wood = tanks
     q_buf_loss, floor_temp = buffer_loss_kw(p, T_buf), node.min(axis=1)
     if source is not None:

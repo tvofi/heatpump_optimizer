@@ -1196,7 +1196,7 @@ async def _async_learn_emitters(coord: Any, reader: Any) -> None:
         reader, coord._thermal_model, ctx._current_state, ctx._config.min_temperature, dt_util.now().timestamp() / 3600.0,
         functools.partial(pump_heat_now_kw, coord._thermal_model, coord._flow_bias.heat_output_kw, ctx._current_state.outdoor_temperature, coord._measured_power),
         heat_energy.meter_of(coord).attribution(split))
-    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)
+    refused = coord._immersion_active or coord._external_heat.state.feeds_store() or slab_seed.loop_stopped(reader) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)  # feeds_store: heat outside the tank's balance, seen earlier this cycle
     position, closed = emitter_evidence.step(coord, ctx._thermal_params, reading._replace(refused=reading.refused or refused))
     if position != ctx._thermal_params.emitter_evidence:
         _publish_params(coord, emitter_evidence=position)

@@ -56,8 +56,8 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import emitter_circuits
-from .valve_store import floor_weighted_room, valve_ua
+from .emitters import emitter_circuits, zone_conductances
+from .valve_store import floor_weighted_room
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -292,7 +292,7 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     valved = is_throttling(p.mixing_valve_mode)
     gives = zones.emitter_share
     if valved:
-        ua = gives * valve_ua(p)
+        ua = np.array(zone_conductances(p))
         gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
         balance = balance + np.diag(gives)
     rest, per_unit = np.linalg.solve(balance, np.stack([free, gives], axis=1)).T
