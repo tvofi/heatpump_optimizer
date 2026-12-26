@@ -42,3 +42,4 @@
 1798250824 HB alive
 1798251434 HB alive
 1798251448 HB JOB REQUEST haiku: tests/entities.py ALONE at 3e6c2b6c9ff36f67912289961e6e7bf463390bc2 (GATE env: PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 python3 tests/entities.py); it was killed for memory here twice beside other scripts, over 29 min
+1798251451 HB FINDING for D2 ca2af75a: tools/audit/archscore metric hub_solve_writes does not finish on D2's tree (100 s limit; full run killed near 14 GB), also with main's scorer; main itself 48 s. arch-score would hang on D2's pull request. tests/stress.py fails 4 of 136 there too
