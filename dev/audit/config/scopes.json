@@ -381,7 +381,13 @@
     },
     {
      "files": [
-      "tools/release/**"
+      "tools/release/**",
+      "tests/features_s*",
+      "custom_components/heatpump_optimizer/w*.py",
+      "tests/fi*",
+      "tests/a*",
+      "tests/env_drift.py",
+      "tools/plan/**"
      ],
      "steps": [
       "M1",
@@ -406,7 +412,7 @@
     {
      "files": [
       "dev/audit/harnesses/{g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}**",
-      "tests/features_{m,p,s}*",
+      "tests/features_{m,p}*",
       "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
@@ -434,7 +440,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v,w,x,y,z}*.py",
+      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v,x,y,z}*.py",
       "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
@@ -466,7 +472,6 @@
      "files": [
       "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*",
       "tools/audit/*",
-      "tests/fi*",
       "tools/{ci,coverage,devices,merge,replay,site}/**"
      ],
      "steps": [
@@ -493,7 +498,7 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fr,m,r}*",
+      "tests/{b,c,d,fr,m,r}*",
       "tests/features_i*"
      ],
      "steps": [
@@ -520,7 +525,6 @@
      "files": [
       ".claude/hooks/*.sh",
       ".claude/workflows/*.js",
-      "tools/plan/**",
       "tools/policy/**",
       "tests/features_{a,c,d}*",
       "tests/g*",
