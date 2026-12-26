@@ -29,3 +29,6 @@
 1798261395 HB waits for done-whole
 1798261526 HB alive
 1798261532 INBOX acked through 1
+1798261538 HALT ended the run 25243
+1798261538 HALT ciproxy/archtime-7d02d97e-bf4db539 stays as the box published it, dac1f3fc44b7
+1798261538 DONE STOPPED: answer is read (222 equal, 654 of 654); end now
