@@ -2,12 +2,13 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-text-tests-readme",
-    "fix-r12-text-dev-docs"
+    "fix-r12-text-dev-docs",
+    "fix-r12-text-comments-tooling-tests"
   ],
-  "updated_at": "2026-12-26T15:36:36Z",
-  "load_avg": 3.3,
-  "mem_free_mb": 12751
+  "updated_at": "2026-12-26T15:36:58Z",
+  "load_avg": 2.93,
+  "mem_free_mb": 12746
 }
