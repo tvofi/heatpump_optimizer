@@ -146,7 +146,7 @@ self-test ci-prelude rc=0 (0 s, logs/137.log)
 self-test ci-shards rc=0 (0 s, logs/138.log)
 self-test gate-predicate rc=0 (0 s, logs/139.log)
 self-test gate-sweep rc=0 (0 s, logs/140.log)
-self-test code-scanning-alert-lister: NOT RUN
+self-test code-scanning-alert-lister rc=0 (0 s, logs/141.log)
 self-test ruleset-cut-over-instrument: NOT RUN
 self-test sweep-driver: NOT RUN
 self-test gantt-and-verdict-audit: NOT RUN
