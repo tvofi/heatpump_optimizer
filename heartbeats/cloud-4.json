@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T16:23:09Z",
+  "updated_at": "2026-12-26T16:30:42Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "fix-r12-owner-circulation-planning-r2",
-    "review-r12-gov-selftest-refusals-76bdc701",
     "review-r12-batch-tools-2-cdaeb417"
   ],
-  "load_avg": "2.72",
-  "mem_free_mb": 13425,
-  "note": "full (3/3 active)"
+  "load_avg": "4.42",
+  "mem_free_mb": 14563,
+  "note": "completed review-r12-gov-selftest-refusals-76bdc701 (merge); 2/3 active"
 }

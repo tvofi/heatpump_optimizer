@@ -1,7 +1,12 @@
 {
   "id": "review-r12-gov-selftest-refusals-76bdc701",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T15:47:40Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T16:30:42Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-gov-selftest-refusals-76bdc701-local"
+  ],
+  "commit": "45d19e2f13e66b08649c367bfcae124bdf7ce456",
+  "verdict": "MERGE",
+  "note": "Fix review: merge 76bdc70197dc919e1489dde94bd73622c3a6bcfd (pending-ci: gate)"
 }
