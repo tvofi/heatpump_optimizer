@@ -1,0 +1,347 @@
+ROW install  draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 24.075 optimal runs 0 nit 0 nfev 0
+    space price None s 1.9 arm both warm False value 20.793 optimal runs 10 nit 76 nfev 334
+      descent nit 8 nfev 34 CONVERGENCE: value 20.817 s with its neighbours 0.2 within 1/.1/.01/.001 after [4, 9, 20, 20] way [24.745]
+      descent nit 0 nfev 16 ABNORMAL: value 20.817 s with its neighbours 0.08 within 1/.1/.01/.001 after [16, 16, 16, 16] way []
+      descent nit 12 nfev 43 CONVERGENCE: value 20.793 s with its neighbours 0.24 within 1/.1/.01/.001 after [6, 11, 17, 17] way [33.546, 20.793]
+      descent nit 0 nfev 16 ABNORMAL: value 20.793 s with its neighbours 0.08 within 1/.1/.01/.001 after [16, 16, 16, 16] way []
+      descent nit 16 nfev 73 CONVERGENCE: value 20.812 s with its neighbours 0.41 within 1/.1/.01/.001 after [9, 43, 58, 58] way [47.533, 20.853]
+      descent nit 1 nfev 4 CONVERGENCE: value 20.812 s with its neighbours 0.02 within 1/.1/.01/.001 after [4, 4, 4, 4] way [20.812]
+      descent nit 10 nfev 59 CONVERGENCE: value 20.841 s with its neighbours 0.33 within 1/.1/.01/.001 after [6, 12, 17, 17] way [29.155]
+      descent nit 0 nfev 19 ABNORMAL: value 20.841 s with its neighbours 0.1 within 1/.1/.01/.001 after [19, 19, 19, 19] way []
+      descent nit 28 nfev 59 CONVERGENCE: value 20.794 s with its neighbours 0.36 within 1/.1/.01/.001 after [14, 21, 42, 50] way [1321.676, 21.07, 20.827]
+      descent nit 1 nfev 11 CONVERGENCE: value 20.794 s with its neighbours 0.05 within 1/.1/.01/.001 after [11, 11, 11, 11] way [20.794]
+  whole solve 1 ends, s 2.3 value 399.202
+ROW ends: s 2.3 whole solves 1 space solves 2 taking s 1.91 descents 10 iterations 76 evaluations 334
+ROW install  draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 24.073 optimal runs 0 nit 0 nfev 0
+    space price None s 1.53 arm both warm False value 20.79 optimal runs 10 nit 70 nfev 257
+      descent nit 11 nfev 40 CONVERGENCE: value 20.795 s with its neighbours 0.22 within 1/.1/.01/.001 after [13, 18, 25, 25] way [24.775, 20.795]
+      descent nit 1 nfev 5 CONVERGENCE: value 20.795 s with its neighbours 0.02 within 1/.1/.01/.001 after [5, 5, 5, 5] way [20.795]
+      descent nit 7 nfev 26 CONVERGENCE: value 21.142 s with its neighbours 0.15 within 1/.1/.01/.001 after [7, 12, 12, 12] way [33.821]
+      descent nit 0 nfev 21 ABNORMAL: value 21.142 s with its neighbours 0.11 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 16 nfev 58 CONVERGENCE: value 20.79 s with its neighbours 0.34 within 1/.1/.01/.001 after [10, 46, 46, 53] way [47.411, 21.134]
+      descent nit 0 nfev 21 ABNORMAL: value 20.79 s with its neighbours 0.12 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 15 nfev 33 CONVERGENCE: value 20.792 s with its neighbours 0.21 within 1/.1/.01/.001 after [6, 15, 18, 23] way [29.153, 20.828]
+      descent nit 1 nfev 4 CONVERGENCE: value 20.792 s with its neighbours 0.02 within 1/.1/.01/.001 after [4, 4, 4, 4] way [20.792]
+      descent nit 18 nfev 42 CONVERGENCE: value 20.816 s with its neighbours 0.25 within 1/.1/.01/.001 after [14, 19, 28, 28] way [1321.676, 21.005]
+      descent nit 1 nfev 7 CONVERGENCE: value 20.816 s with its neighbours 0.04 within 1/.1/.01/.001 after [7, 7, 7, 7] way [20.816]
+  whole solve 1 ends, s 1.87 value 395.125
+ROW ends: s 1.87 whole solves 1 space solves 2 taking s 1.54 descents 10 iterations 70 evaluations 257
+ROW install  draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 14.749 optimal runs 0 nit 0 nfev 0
+    space price None s 0.45 arm both warm False value 14.417 optimal runs 14 nit 31 nfev 62
+      descent nit 5 nfev 9 CONVERGENCE: value 14.417 s with its neighbours 0.08 within 1/.1/.01/.001 after [4, 9, 9, 9] way [15.96]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 5 nfev 11 CONVERGENCE: value 14.417 s with its neighbours 0.09 within 1/.1/.01/.001 after [8, 11, 11, 11] way [17.464]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 2 nfev 3 CONVERGENCE: value 14.417 s with its neighbours 0.02 within 1/.1/.01/.001 after [3, 3, 3, 3] way [23.819]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 4 nfev 10 CONVERGENCE: value 14.417 s with its neighbours 0.08 within 1/.1/.01/.001 after [6, 10, 10, 10] way [30.751]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 6 nfev 10 CONVERGENCE: value 14.417 s with its neighbours 0.08 within 1/.1/.01/.001 after [6, 10, 10, 10] way [57.788]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 5 nfev 6 CONVERGENCE: value 14.417 s with its neighbours 0.04 within 1/.1/.01/.001 after [5, 6, 6, 6] way [192.038]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 4 nfev 6 CONVERGENCE: value 14.417 s with its neighbours 0.03 within 1/.1/.01/.001 after [5, 6, 6, 6] way [227.309]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+  whole solve 1 ends, s 0.82 value 70.273
+ROW ends: s 0.82 whole solves 1 space solves 2 taking s 0.46 descents 14 iterations 31 evaluations 62
+ROW install  draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 14.749 optimal runs 0 nit 0 nfev 0
+    space price None s 1.0 arm both warm False value 14.417 optimal runs 14 nit 35 nfev 126
+      descent nit 4 nfev 10 CONVERGENCE: value 14.417 s with its neighbours 0.08 within 1/.1/.01/.001 after [7, 10, 10, 10] way [16.895]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 5 nfev 12 CONVERGENCE: value 14.417 s with its neighbours 0.09 within 1/.1/.01/.001 after [7, 12, 12, 12] way [18.338]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 2 nfev 3 CONVERGENCE: value 14.417 s with its neighbours 0.02 within 1/.1/.01/.001 after [3, 3, 3, 3] way [25.182]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 2 nfev 3 CONVERGENCE: value 14.417 s with its neighbours 0.02 within 1/.1/.01/.001 after [3, 3, 3, 3] way [31.814]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 15 nfev 62 CONVERGENCE: value 14.883 s with its neighbours 0.53 within 1/.1/.01/.001 after [12, 26, 33, 33] way [102.404, 14.917]
+      descent nit 0 nfev 21 ABNORMAL: value 14.883 s with its neighbours 0.15 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 4 nfev 5 CONVERGENCE: value 14.417 s with its neighbours 0.03 within 1/.1/.01/.001 after [4, 5, 5, 5] way [192.038]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+      descent nit 3 nfev 4 CONVERGENCE: value 14.417 s with its neighbours 0.02 within 1/.1/.01/.001 after [3, 4, 4, 4] way [227.309]
+      descent nit 0 nfev 1 CONVERGENCE: value 14.417 s with its neighbours 0.0 within 1/.1/.01/.001 after [1, 1, 1, 1] way []
+  whole solve 1 ends, s 1.34 value 70.268
+ROW ends: s 1.34 whole solves 1 space solves 2 taking s 1.0 descents 14 iterations 35 evaluations 126
+ROW install  draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.01 arm off warm False value 21.5 optimal runs 0 nit 0 nfev 0
+    space price None s 4.59 arm both warm False value 18.893 optimal runs 10 nit 89 nfev 387
+      descent nit 9 nfev 35 CONVERGENCE: value 18.92 s with its neighbours 0.34 within 1/.1/.01/.001 after [3, 3, 6, 28] way [21.789]
+      descent nit 0 nfev 20 ABNORMAL: value 18.92 s with its neighbours 0.3 within 1/.1/.01/.001 after [20, 20, 20, 20] way []
+      descent nit 9 nfev 27 CONVERGENCE: value 18.929 s with its neighbours 0.28 within 1/.1/.01/.001 after [3, 6, 6, 16] way [28.596]
+      descent nit 14 nfev 52 CONVERGENCE: value 18.918 s with its neighbours 0.97 within 1/.1/.01/.001 after [2, 2, 4, 48] way [18.929, 18.92]
+      descent nit 14 nfev 61 CONVERGENCE: value 18.92 s with its neighbours 0.61 within 1/.1/.01/.001 after [7, 45, 45, 47] way [71.494, 18.928]
+      descent nit 0 nfev 21 ABNORMAL: value 18.92 s with its neighbours 0.24 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 12 nfev 34 CONVERGENCE: value 18.943 s with its neighbours 0.37 within 1/.1/.01/.001 after [8, 9, 14, 22] way [32.721, 18.943]
+      descent nit 0 nfev 21 ABNORMAL: value 18.943 s with its neighbours 0.22 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 21 nfev 85 CONVERGENCE: value 18.903 s with its neighbours 0.88 within 1/.1/.01/.001 after [7, 14, 63, 63] way [1303.021, 18.942, 18.903]
+      descent nit 10 nfev 31 CONVERGENCE: value 18.893 s with its neighbours 0.3 within 1/.1/.01/.001 after [2, 2, 2, 8] way [18.902]
+  whole solve 1 ends, s 4.98 value 52.928
+ROW ends: s 4.99 whole solves 1 space solves 2 taking s 4.59 descents 10 iterations 89 evaluations 387
+ROW install  draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 21.495 optimal runs 0 nit 0 nfev 0
+    space price None s 3.53 arm both warm False value 18.899 optimal runs 10 nit 77 nfev 290
+      descent nit 7 nfev 42 CONVERGENCE: value 18.899 s with its neighbours 0.42 within 1/.1/.01/.001 after [3, 4, 7, 19] way [21.285]
+      descent nit 1 nfev 14 CONVERGENCE: value 18.899 s with its neighbours 0.13 within 1/.1/.01/.001 after [14, 14, 14, 14] way [18.899]
+      descent nit 9 nfev 33 CONVERGENCE: value 18.924 s with its neighbours 0.34 within 1/.1/.01/.001 after [3, 6, 6, 19] way [28.671]
+      descent nit 10 nfev 50 CONVERGENCE: value 18.915 s with its neighbours 0.53 within 1/.1/.01/.001 after [2, 2, 2, 37] way [18.924]
+      descent nit 12 nfev 44 CONVERGENCE: value 19.281 s with its neighbours 0.49 within 1/.1/.01/.001 after [7, 10, 28, 28] way [71.584, 19.281]
+      descent nit 7 nfev 21 CONVERGENCE: value 18.915 s with its neighbours 0.23 within 1/.1/.01/.001 after [2, 6, 7, 9] way [19.243]
+      descent nit 12 nfev 44 CONVERGENCE: value 18.938 s with its neighbours 0.8 within 1/.1/.01/.001 after [8, 9, 14, 35] way [32.716, 18.938]
+      descent nit 1 nfev 2 CONVERGENCE: value 18.938 s with its neighbours 0.02 within 1/.1/.01/.001 after [2, 2, 2, 2] way [18.938]
+      descent nit 17 nfev 35 CONVERGENCE: value 18.905 s with its neighbours 0.43 within 1/.1/.01/.001 after [7, 13, 22, 29] way [1303.019, 18.931]
+      descent nit 1 nfev 5 CONVERGENCE: value 18.905 s with its neighbours 0.06 within 1/.1/.01/.001 after [5, 5, 5, 5] way [18.905]
+  whole solve 1 ends, s 3.94 value 82.025
+ROW ends: s 3.95 whole solves 1 space solves 2 taking s 3.53 descents 10 iterations 77 evaluations 290
+ROW table [300.0, 0.18, 9.0, 'steps', 24, 21.2, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 536.788 optimal runs 0 nit 0 nfev 0
+    space price None s 3.21 arm both warm False value 41.484 optimal runs 10 nit 127 nfev 511
+      descent nit 36 nfev 144 CONVERGENCE: value 41.57 s with its neighbours 0.85 within 1/.1/.01/.001 after [30, 70, 104, 104] way [133.609, 120.031, 41.967, 41.625]
+      descent nit 1 nfev 7 CONVERGENCE: value 41.57 s with its neighbours 0.04 within 1/.1/.01/.001 after [7, 7, 7, 7] way [41.57]
+      descent nit 15 nfev 38 CONVERGENCE: value 70.264 s with its neighbours 0.24 within 1/.1/.01/.001 after [10, 14, 27, 27] way [121.391, 70.359]
+      descent nit 1 nfev 20 CONVERGENCE: value 70.264 s with its neighbours 0.12 within 1/.1/.01/.001 after [20, 20, 20, 20] way [70.264]
+      descent nit 12 nfev 56 CONVERGENCE: value 42.262 s with its neighbours 0.42 within 1/.1/.01/.001 after [25, 40, 40, 40] way [519.931, 42.262]
+      descent nit 1 nfev 9 CONVERGENCE: value 42.262 s with its neighbours 0.06 within 1/.1/.01/.001 after [9, 9, 9, 9] way [42.262]
+      descent nit 24 nfev 99 CONVERGENCE: value 41.818 s with its neighbours 0.6 within 1/.1/.01/.001 after [37, 67, 72, 83] way [1621.948, 43.341, 41.828]
+      descent nit 0 nfev 19 ABNORMAL: value 41.818 s with its neighbours 0.12 within 1/.1/.01/.001 after [19, 19, 19, 19] way []
+      descent nit 36 nfev 112 CONVERGENCE: value 41.484 s with its neighbours 0.69 within 1/.1/.01/.001 after [45, 59, 71, 104] way [1653.341, 43.203, 42.022, 41.513]
+      descent nit 1 nfev 7 CONVERGENCE: value 41.484 s with its neighbours 0.04 within 1/.1/.01/.001 after [7, 7, 7, 7] way [41.484]
+  whole solve 1 ends, s 7.15 value 1634.978
+ROW ends: s 7.15 whole solves 1 space solves 2 taking s 3.21 descents 10 iterations 127 evaluations 511
+ROW table [300.0, 0.18, 9.0, 'steps', 24, 21.2, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 535.513 optimal runs 0 nit 0 nfev 0
+    space price None s 2.8 arm both warm False value 41.459 optimal runs 10 nit 99 nfev 463
+      descent nit 25 nfev 96 CONVERGENCE: value 41.767 s with its neighbours 0.55 within 1/.1/.01/.001 after [57, 62, 67, 67] way [131.877, 43.403, 42.006]
+      descent nit 1 nfev 16 CONVERGENCE: value 41.767 s with its neighbours 0.09 within 1/.1/.01/.001 after [16, 16, 16, 16] way [41.767]
+      descent nit 27 nfev 90 CONVERGENCE: value 41.604 s with its neighbours 0.55 within 1/.1/.01/.001 after [26, 57, 72, 72] way [204.062, 42.731, 41.634]
+      descent nit 1 nfev 8 CONVERGENCE: value 41.604 s with its neighbours 0.04 within 1/.1/.01/.001 after [8, 8, 8, 8] way [41.604]
+      descent nit 11 nfev 45 CONVERGENCE: value 41.459 s with its neighbours 0.27 within 1/.1/.01/.001 after [24, 25, 32, 32] way [1441.582, 41.459]
+      descent nit 0 nfev 21 ABNORMAL: value 41.459 s with its neighbours 0.12 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 12 nfev 62 CONVERGENCE: value 42.223 s with its neighbours 0.38 within 1/.1/.01/.001 after [21, 28, 28, 46] way [1621.951, 42.223]
+      descent nit 1 nfev 8 CONVERGENCE: value 42.223 s with its neighbours 0.05 within 1/.1/.01/.001 after [8, 8, 8, 8] way [42.223]
+      descent nit 21 nfev 96 CONVERGENCE: value 42.466 s with its neighbours 0.57 within 1/.1/.01/.001 after [30, 66, 76, 88] way [1653.341, 43.376, 42.466]
+      descent nit 0 nfev 21 ABNORMAL: value 42.466 s with its neighbours 0.12 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+  whole solve 1 ends, s 6.13 value 1631.896
+ROW ends: s 6.13 whole solves 1 space solves 2 taking s 2.8 descents 10 iterations 99 evaluations 463
+ROW table [300.0, 0.2, 9.0, 'flat', 24, 21.2, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1268.903 optimal runs 0 nit 0 nfev 0
+    space price None s 3.75 arm both warm False value 33.541 optimal runs 10 nit 154 nfev 613
+      descent nit 43 nfev 142 CONVERGENCE: value 33.541 s with its neighbours 0.85 within 1/.1/.01/.001 after [60, 87, 105, 118] way [139.156, 111.325, 39.056, 34.742, 33.541]
+      descent nit 0 nfev 21 ABNORMAL: value 33.541 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 24 nfev 87 CONVERGENCE: value 33.993 s with its neighbours 0.52 within 1/.1/.01/.001 after [22, 42, 46, 61] way [471.603, 34.208, 33.994]
+      descent nit 3 nfev 34 CONVERGENCE: value 33.974 s with its neighbours 0.19 within 1/.1/.01/.001 after [18, 18, 18, 18] way [33.974]
+      descent nit 26 nfev 84 CONVERGENCE: value 34.318 s with its neighbours 0.52 within 1/.1/.01/.001 after [30, 37, 62, 62] way [148.918, 49.505, 34.459]
+      descent nit 1 nfev 7 CONVERGENCE: value 34.318 s with its neighbours 0.04 within 1/.1/.01/.001 after [7, 7, 7, 7] way [34.318]
+      descent nit 18 nfev 65 CONVERGENCE: value 33.943 s with its neighbours 0.39 within 1/.1/.01/.001 after [31, 44, 60, 60] way [1604.096, 34.905]
+      descent nit 2 nfev 23 CONVERGENCE: value 33.942 s with its neighbours 0.14 within 1/.1/.01/.001 after [11, 11, 11, 11] way [33.942]
+      descent nit 37 nfev 129 CONVERGENCE: value 33.854 s with its neighbours 0.8 within 1/.1/.01/.001 after [78, 97, 110, 110] way [1629.472, 37.652, 34.972, 34.244]
+      descent nit 0 nfev 21 ABNORMAL: value 33.854 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+  whole solve 1 ends, s 7.44 value 1602.469
+ROW ends: s 7.45 whole solves 1 space solves 2 taking s 3.76 descents 10 iterations 154 evaluations 613
+ROW table [300.0, 0.2, 9.0, 'flat', 24, 21.2, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1259.138 optimal runs 0 nit 0 nfev 0
+    space price None s 3.51 arm both warm False value 33.338 optimal runs 10 nit 122 nfev 543
+      descent nit 16 nfev 45 CONVERGENCE: value 33.373 s with its neighbours 0.27 within 1/.1/.01/.001 after [15, 16, 30, 30] way [51.548, 33.464]
+      descent nit 0 nfev 21 ABNORMAL: value 33.373 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 36 nfev 141 CONVERGENCE: value 33.338 s with its neighbours 0.93 within 1/.1/.01/.001 after [31, 64, 101, 127] way [112.627, 34.849, 33.509, 33.345]
+      descent nit 0 nfev 21 ABNORMAL: value 33.338 s with its neighbours 0.21 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 20 nfev 59 CONVERGENCE: value 33.5 s with its neighbours 0.4 within 1/.1/.01/.001 after [21, 23, 44, 44] way [1608.059, 34.666]
+      descent nit 1 nfev 13 CONVERGENCE: value 33.5 s with its neighbours 0.08 within 1/.1/.01/.001 after [13, 13, 13, 13] way [33.5]
+      descent nit 22 nfev 85 CONVERGENCE: value 34.418 s with its neighbours 0.58 within 1/.1/.01/.001 after [19, 52, 60, 60] way [1604.184, 34.915, 34.418]
+      descent nit 1 nfev 8 CONVERGENCE: value 34.418 s with its neighbours 0.07 within 1/.1/.01/.001 after [8, 8, 8, 8] way [34.418]
+      descent nit 26 nfev 129 ABNORMAL: value 34.362 s with its neighbours 0.8 within 1/.1/.01/.001 after [26, 68, 69, 85] way [1629.47, 36.188, 34.373]
+      descent nit 0 nfev 21 ABNORMAL: value 34.362 s with its neighbours 0.0 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+  whole solve 1 ends, s 7.15 value 1562.964
+ROW ends: s 7.16 whole solves 1 space solves 2 taking s 3.51 descents 10 iterations 122 evaluations 543
+ROW table [250.0, 0.2, 5.0, 'wide steps', 24, 21.5, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 7608.466 optimal runs 0 nit 0 nfev 0
+    space price None s 3.55 arm both warm False value 132.046 optimal runs 10 nit 138 nfev 561
+      descent nit 33 nfev 103 CONVERGENCE: value 133.246 s with its neighbours 0.62 within 1/.1/.01/.001 after [47, 60, 75, 75] way [142.304, 136.604, 134.684, 133.246]
+      descent nit 0 nfev 21 ABNORMAL: value 133.246 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 10 nfev 63 CONVERGENCE: value 134.117 s with its neighbours 0.42 within 1/.1/.01/.001 after [13, 14, 50, 50] way [191.807]
+      descent nit 0 nfev 21 ABNORMAL: value 134.117 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 26 nfev 111 CONVERGENCE: value 133.59 s with its neighbours 0.72 within 1/.1/.01/.001 after [61, 97, 106, 106] way [329.99, 135.619, 133.999]
+      descent nit 0 nfev 21 ABNORMAL: value 133.59 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 11 nfev 61 CONVERGENCE: value 135.235 s with its neighbours 0.37 within 1/.1/.01/.001 after [19, 40, 40, 52] way [1208.989, 135.235]
+      descent nit 27 nfev 84 CONVERGENCE: value 132.046 s with its neighbours 0.53 within 1/.1/.01/.001 after [18, 56, 72, 77] way [134.418, 132.762, 132.101]
+      descent nit 30 nfev 68 CONVERGENCE: value 134.098 s with its neighbours 0.42 within 1/.1/.01/.001 after [44, 52, 52, 61] way [1211.092, 638.122, 139.703]
+      descent nit 1 nfev 8 CONVERGENCE: value 134.098 s with its neighbours 0.04 within 1/.1/.01/.001 after [8, 8, 8, 8] way [134.098]
+  whole solve 1 ends, s 6.29 value 479.737
+  whole solve 2
+    space price None s 0.0 arm off warm False value 7608.466 optimal runs 0 nit 0 nfev 0
+    space price None s 2.25 arm both warm False value 131.365 optimal runs 10 nit 104 nfev 368
+      descent nit 14 nfev 51 CONVERGENCE: value 133.869 s with its neighbours 0.33 within 1/.1/.01/.001 after [16, 29, 40, 40] way [149.45, 133.912]
+      descent nit 0 nfev 21 ABNORMAL: value 133.869 s with its neighbours 0.12 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 12 nfev 54 CONVERGENCE: value 133.768 s with its neighbours 0.32 within 1/.1/.01/.001 after [18, 39, 49, 49] way [184.421, 133.768]
+      descent nit 1 nfev 8 CONVERGENCE: value 133.768 s with its neighbours 0.04 within 1/.1/.01/.001 after [8, 8, 8, 8] way [133.768]
+      descent nit 16 nfev 63 CONVERGENCE: value 132.803 s with its neighbours 0.37 within 1/.1/.01/.001 after [43, 43, 43, 55] way [190.191, 136.32]
+      descent nit 1 nfev 8 CONVERGENCE: value 132.803 s with its neighbours 0.04 within 1/.1/.01/.001 after [8, 8, 8, 8] way [132.803]
+      descent nit 18 nfev 63 CONVERGENCE: value 133.107 s with its neighbours 0.38 within 1/.1/.01/.001 after [21, 29, 48, 56] way [1208.581, 133.153]
+      descent nit 1 nfev 9 CONVERGENCE: value 133.107 s with its neighbours 0.05 within 1/.1/.01/.001 after [9, 9, 9, 9] way [133.107]
+      descent nit 40 nfev 86 CONVERGENCE: value 131.365 s with its neighbours 0.52 within 1/.1/.01/.001 after [51, 59, 67, 76] way [1210.328, 423.695, 138.015, 132.123]
+      descent nit 1 nfev 5 CONVERGENCE: value 131.365 s with its neighbours 0.03 within 1/.1/.01/.001 after [5, 5, 5, 5] way [131.365]
+  whole solve 2 ends, s 5.24 value 416.755
+  whole solve 3
+    space price None s 0.0 arm off warm False value 7608.466 optimal runs 0 nit 0 nfev 0
+    space price None s 3.04 arm both warm False value 131.365 optimal runs 14 nit 130 nfev 457
+      descent nit 2 nfev 31 CONVERGENCE: value 131.405 s with its neighbours 0.18 within 1/.1/.01/.001 after [9, 9, 9, 9] way [131.405]
+      descent nit 2 nfev 9 CONVERGENCE: value 131.405 s with its neighbours 0.05 within 1/.1/.01/.001 after [8, 8, 8, 8] way [131.405]
+      descent nit 14 nfev 51 CONVERGENCE: value 133.869 s with its neighbours 0.3 within 1/.1/.01/.001 after [16, 29, 40, 40] way [149.45, 133.912]
+      descent nit 0 nfev 21 ABNORMAL: value 133.869 s with its neighbours 0.16 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 12 nfev 54 CONVERGENCE: value 133.768 s with its neighbours 0.32 within 1/.1/.01/.001 after [18, 39, 49, 49] way [184.421, 133.768]
+      descent nit 1 nfev 8 CONVERGENCE: value 133.768 s with its neighbours 0.05 within 1/.1/.01/.001 after [8, 8, 8, 8] way [133.768]
+      descent nit 21 nfev 43 CONVERGENCE: value 133.219 s with its neighbours 0.28 within 1/.1/.01/.001 after [18, 38, 39, 40] way [164.146, 133.489, 133.219]
+      descent nit 1 nfev 6 CONVERGENCE: value 133.219 s with its neighbours 0.04 within 1/.1/.01/.001 after [6, 6, 6, 6] way [133.219]
+      descent nit 16 nfev 63 CONVERGENCE: value 132.803 s with its neighbours 0.39 within 1/.1/.01/.001 after [43, 43, 43, 55] way [190.191, 136.32]
+      descent nit 1 nfev 8 CONVERGENCE: value 132.803 s with its neighbours 0.04 within 1/.1/.01/.001 after [8, 8, 8, 8] way [132.803]
+      descent nit 18 nfev 63 CONVERGENCE: value 133.107 s with its neighbours 0.43 within 1/.1/.01/.001 after [21, 29, 48, 56] way [1208.581, 133.153]
+      descent nit 1 nfev 9 CONVERGENCE: value 133.107 s with its neighbours 0.06 within 1/.1/.01/.001 after [9, 9, 9, 9] way [133.107]
+      descent nit 40 nfev 86 CONVERGENCE: value 131.365 s with its neighbours 0.65 within 1/.1/.01/.001 after [51, 59, 67, 76] way [1210.328, 423.695, 138.015, 132.123]
+      descent nit 1 nfev 5 CONVERGENCE: value 131.365 s with its neighbours 0.03 within 1/.1/.01/.001 after [5, 5, 5, 5] way [131.365]
+  whole solve 3 ends, s 6.21 value 416.755
+ROW ends: s 17.75 whole solves 3 space solves 6 taking s 8.85 descents 34 iterations 372 evaluations 1386
+ROW table [250.0, 0.2, 5.0, 'wide steps', 24, 21.5, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 7608.464 optimal runs 0 nit 0 nfev 0
+    space price None s 3.39 arm both warm False value 132.217 optimal runs 10 nit 120 nfev 543
+      descent nit 25 nfev 82 CONVERGENCE: value 132.384 s with its neighbours 0.51 within 1/.1/.01/.001 after [31, 58, 71, 71] way [138.771, 134.538, 132.749]
+      descent nit 1 nfev 17 CONVERGENCE: value 132.384 s with its neighbours 0.1 within 1/.1/.01/.001 after [17, 17, 17, 17] way [132.384]
+      descent nit 21 nfev 104 CONVERGENCE: value 133.041 s with its neighbours 0.64 within 1/.1/.01/.001 after [18, 67, 75, 75] way [142.286, 133.433, 133.041]
+      descent nit 3 nfev 14 CONVERGENCE: value 133.025 s with its neighbours 0.08 within 1/.1/.01/.001 after [5, 5, 5, 11] way [133.027]
+      descent nit 14 nfev 51 CONVERGENCE: value 134.635 s with its neighbours 0.31 within 1/.1/.01/.001 after [20, 46, 46, 46] way [329.978, 135.62]
+      descent nit 13 nfev 75 CONVERGENCE: value 133.478 s with its neighbours 0.45 within 1/.1/.01/.001 after [12, 19, 25, 62] way [134.634, 133.478]
+      descent nit 20 nfev 64 CONVERGENCE: value 133.26 s with its neighbours 0.41 within 1/.1/.01/.001 after [25, 50, 50, 50] way [856.281, 135.152]
+      descent nit 0 nfev 21 ABNORMAL: value 133.26 s with its neighbours 0.13 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 11 nfev 57 CONVERGENCE: value 135.885 s with its neighbours 0.36 within 1/.1/.01/.001 after [18, 32, 38, 38] way [1208.646, 135.885]
+      descent nit 12 nfev 58 CONVERGENCE: value 132.217 s with its neighbours 0.35 within 1/.1/.01/.001 after [18, 36, 36, 50] way [135.733, 132.217]
+  whole solve 1 ends, s 6.67 value 471.105
+  whole solve 2
+    space price None s 0.0 arm off warm False value 7608.464 optimal runs 0 nit 0 nfev 0
+    space price None s 3.37 arm both warm False value 131.612 optimal runs 10 nit 156 nfev 540
+      descent nit 18 nfev 69 CONVERGENCE: value 132.308 s with its neighbours 0.44 within 1/.1/.01/.001 after [15, 24, 36, 51] way [139.199, 132.498]
+      descent nit 4 nfev 13 CONVERGENCE: value 132.297 s with its neighbours 0.07 within 1/.1/.01/.001 after [5, 5, 5, 8] way [132.302]
+      descent nit 26 nfev 90 CONVERGENCE: value 133.271 s with its neighbours 0.55 within 1/.1/.01/.001 after [29, 75, 77, 84] way [149.45, 133.951, 133.535]
+      descent nit 1 nfev 8 CONVERGENCE: value 133.271 s with its neighbours 0.05 within 1/.1/.01/.001 after [8, 8, 8, 8] way [133.271]
+      descent nit 24 nfev 80 CONVERGENCE: value 133.255 s with its neighbours 0.51 within 1/.1/.01/.001 after [14, 46, 74, 74] way [198.72, 133.375, 133.278]
+      descent nit 1 nfev 10 CONVERGENCE: value 133.255 s with its neighbours 0.06 within 1/.1/.01/.001 after [10, 10, 10, 10] way [133.255]
+      descent nit 12 nfev 60 CONVERGENCE: value 136.094 s with its neighbours 0.36 within 1/.1/.01/.001 after [20, 35, 35, 47] way [1207.014, 136.094]
+      descent nit 21 nfev 105 CONVERGENCE: value 131.612 s with its neighbours 0.63 within 1/.1/.01/.001 after [50, 86, 101, 101] way [135.215, 131.953, 131.612]
+      descent nit 48 nfev 93 CONVERGENCE: value 133.281 s with its neighbours 0.58 within 1/.1/.01/.001 after [40, 76, 77, 85] way [1209.512, 508.173, 136.011, 133.791, 133.579]
+      descent nit 1 nfev 12 CONVERGENCE: value 133.281 s with its neighbours 0.07 within 1/.1/.01/.001 after [12, 12, 12, 12] way [133.281]
+  whole solve 2 ends, s 6.27 value 490.518
+  whole solve 3
+    space price None s 0.0 arm off warm False value 7608.464 optimal runs 0 nit 0 nfev 0
+    space price None s 4.42 arm both warm False value 131.612 optimal runs 14 nit 194 nfev 714
+      descent nit 5 nfev 39 CONVERGENCE: value 131.672 s with its neighbours 0.23 within 1/.1/.01/.001 after [6, 6, 19, 19] way [131.685]
+      descent nit 1 nfev 20 CONVERGENCE: value 131.672 s with its neighbours 0.12 within 1/.1/.01/.001 after [20, 20, 20, 20] way [131.672]
+      descent nit 18 nfev 69 CONVERGENCE: value 132.308 s with its neighbours 0.41 within 1/.1/.01/.001 after [15, 24, 36, 51] way [139.199, 132.498]
+      descent nit 4 nfev 13 CONVERGENCE: value 132.297 s with its neighbours 0.08 within 1/.1/.01/.001 after [5, 5, 5, 8] way [132.302]
+      descent nit 26 nfev 90 CONVERGENCE: value 133.271 s with its neighbours 0.55 within 1/.1/.01/.001 after [29, 75, 77, 84] way [149.45, 133.951, 133.535]
+      descent nit 1 nfev 8 CONVERGENCE: value 133.271 s with its neighbours 0.05 within 1/.1/.01/.001 after [8, 8, 8, 8] way [133.271]
+      descent nit 29 nfev 86 CONVERGENCE: value 131.624 s with its neighbours 0.52 within 1/.1/.01/.001 after [24, 33, 62, 71] way [142.321, 131.719, 131.633]
+      descent nit 3 nfev 29 CONVERGENCE: value 131.622 s with its neighbours 0.16 within 1/.1/.01/.001 after [5, 5, 5, 5] way [131.623]
+      descent nit 24 nfev 80 CONVERGENCE: value 133.255 s with its neighbours 0.5 within 1/.1/.01/.001 after [14, 46, 74, 74] way [198.72, 133.375, 133.278]
+      descent nit 1 nfev 10 CONVERGENCE: value 133.255 s with its neighbours 0.06 within 1/.1/.01/.001 after [10, 10, 10, 10] way [133.255]
+      descent nit 12 nfev 60 CONVERGENCE: value 136.094 s with its neighbours 0.35 within 1/.1/.01/.001 after [20, 35, 35, 47] way [1207.014, 136.094]
+      descent nit 21 nfev 105 CONVERGENCE: value 131.612 s with its neighbours 0.68 within 1/.1/.01/.001 after [50, 86, 101, 101] way [135.215, 131.953, 131.612]
+      descent nit 48 nfev 93 CONVERGENCE: value 133.281 s with its neighbours 0.59 within 1/.1/.01/.001 after [40, 76, 77, 85] way [1209.512, 508.173, 136.011, 133.791, 133.579]
+      descent nit 1 nfev 12 CONVERGENCE: value 133.281 s with its neighbours 0.07 within 1/.1/.01/.001 after [12, 12, 12, 12] way [133.281]
+  whole solve 3 ends, s 7.33 value 490.518
+ROW ends: s 20.27 whole solves 3 space solves 6 taking s 11.19 descents 34 iterations 470 evaluations 1797
+ROW table [250.0, 0.2, 0.0, 'wave', 12, 21.5, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1497.615 optimal runs 0 nit 0 nfev 0
+    space price None s 1.63 arm both warm False value 24.014 optimal runs 10 nit 137 nfev 494
+      descent nit 22 nfev 64 CONVERGENCE: value 24.289 s with its neighbours 0.2 within 1/.1/.01/.001 after [13, 38, 47, 59] way [25.343, 24.495, 24.289]
+      descent nit 1 nfev 7 CONVERGENCE: value 24.289 s with its neighbours 0.02 within 1/.1/.01/.001 after [7, 7, 7, 7] way [24.289]
+      descent nit 30 nfev 90 CONVERGENCE: value 24.014 s with its neighbours 0.29 within 1/.1/.01/.001 after [28, 61, 69, 69] way [41.306, 25.323, 24.146]
+      descent nit 1 nfev 7 CONVERGENCE: value 24.014 s with its neighbours 0.02 within 1/.1/.01/.001 after [7, 7, 7, 7] way [24.014]
+      descent nit 8 nfev 46 CONVERGENCE: value 24.897 s with its neighbours 0.14 within 1/.1/.01/.001 after [14, 28, 28, 28] way [70.827]
+      descent nit 0 nfev 21 ABNORMAL: value 24.897 s with its neighbours 0.06 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 56 nfev 156 CONVERGENCE: value 24.032 s with its neighbours 0.54 within 1/.1/.01/.001 after [36, 127, 147, 152] way [71.118, 25.271, 24.371, 24.221, 24.158, 24.049]
+      descent nit 3 nfev 18 CONVERGENCE: value 24.031 s with its neighbours 0.05 within 1/.1/.01/.001 after [4, 4, 4, 4] way [24.032]
+      descent nit 15 nfev 68 CONVERGENCE: value 25.519 s with its neighbours 0.23 within 1/.1/.01/.001 after [18, 55, 62, 62] way [69.728, 25.565]
+      descent nit 1 nfev 17 CONVERGENCE: value 25.519 s with its neighbours 0.05 within 1/.1/.01/.001 after [17, 17, 17, 17] way [25.519]
+  whole solve 1 ends, s 1.93 value 53.837
+ROW ends: s 1.93 whole solves 1 space solves 2 taking s 1.64 descents 10 iterations 137 evaluations 494
+ROW table [250.0, 0.2, 0.0, 'wave', 12, 21.5, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1497.615 optimal runs 0 nit 0 nfev 0
+    space price None s 1.85 arm both warm False value 23.958 optimal runs 10 nit 134 nfev 580
+      descent nit 22 nfev 76 CONVERGENCE: value 24.289 s with its neighbours 0.23 within 1/.1/.01/.001 after [13, 38, 47, 57] way [25.343, 24.495, 24.289]
+      descent nit 0 nfev 21 ABNORMAL: value 24.289 s with its neighbours 0.06 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 40 nfev 158 CONVERGENCE: value 23.958 s with its neighbours 0.49 within 1/.1/.01/.001 after [28, 65, 95, 111] way [41.306, 25.323, 24.149, 23.966]
+      descent nit 0 nfev 20 ABNORMAL: value 23.958 s with its neighbours 0.06 within 1/.1/.01/.001 after [20, 20, 20, 20] way []
+      descent nit 8 nfev 46 CONVERGENCE: value 24.897 s with its neighbours 0.15 within 1/.1/.01/.001 after [14, 28, 28, 28] way [70.827]
+      descent nit 0 nfev 21 ABNORMAL: value 24.897 s with its neighbours 0.06 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 38 nfev 121 CONVERGENCE: value 24.213 s with its neighbours 0.38 within 1/.1/.01/.001 after [31, 61, 76, 103] way [71.118, 25.271, 24.371, 24.221]
+      descent nit 1 nfev 8 CONVERGENCE: value 24.213 s with its neighbours 0.03 within 1/.1/.01/.001 after [8, 8, 8, 8] way [24.213]
+      descent nit 23 nfev 96 CONVERGENCE: value 25.191 s with its neighbours 0.3 within 1/.1/.01/.001 after [18, 74, 74, 83] way [69.728, 25.565, 25.197]
+      descent nit 2 nfev 13 CONVERGENCE: value 25.142 s with its neighbours 0.07 within 1/.1/.01/.001 after [8, 8, 8, 8] way [25.142]
+  whole solve 1 ends, s 2.13 value 53.408
+ROW ends: s 2.13 whole solves 1 space solves 2 taking s 1.85 descents 10 iterations 134 evaluations 580
+ROW table [300.0, 0.2, 0.0, 'wide steps', 24, 21.5, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 20266.036 optimal runs 0 nit 0 nfev 0
+    space price None s 3.99 arm both warm False value 193.981 optimal runs 10 nit 161 nfev 630
+      descent nit 21 nfev 94 CONVERGENCE: value 195.47 s with its neighbours 0.58 within 1/.1/.01/.001 after [37, 60, 76, 76] way [209.289, 197.628, 195.47]
+      descent nit 6 nfev 37 CONVERGENCE: value 195.074 s with its neighbours 0.23 within 1/.1/.01/.001 after [3, 6, 24, 24] way [195.462]
+      descent nit 15 nfev 63 CONVERGENCE: value 194.687 s with its neighbours 0.48 within 1/.1/.01/.001 after [28, 39, 59, 59] way [216.28, 195.147]
+      descent nit 1 nfev 7 CONVERGENCE: value 194.686 s with its neighbours 0.06 within 1/.1/.01/.001 after [7, 7, 7, 7] way [194.686]
+      descent nit 38 nfev 151 CONVERGENCE: value 193.981 s with its neighbours 0.93 within 1/.1/.01/.001 after [122, 136, 138, 145] way [1046.492, 210.079, 197.101, 194.391]
+      descent nit 1 nfev 8 CONVERGENCE: value 193.981 s with its neighbours 0.04 within 1/.1/.01/.001 after [8, 8, 8, 8] way [193.981]
+      descent nit 29 nfev 86 CONVERGENCE: value 195.932 s with its neighbours 0.53 within 1/.1/.01/.001 after [31, 56, 72, 82] way [1071.651, 207.228, 196.654]
+      descent nit 6 nfev 42 CONVERGENCE: value 195.632 s with its neighbours 0.24 within 1/.1/.01/.001 after [5, 24, 24, 34] way [195.931]
+      descent nit 35 nfev 105 CONVERGENCE: value 195.928 s with its neighbours 0.64 within 1/.1/.01/.001 after [44, 68, 80, 91] way [1072.135, 210.206, 196.554, 195.955]
+      descent nit 9 nfev 37 CONVERGENCE: value 194.289 s with its neighbours 0.22 within 1/.1/.01/.001 after [15, 17, 17, 28] way [195.924]
+  whole solve 1 ends, s 6.81 value 738.676
+ROW ends: s 6.82 whole solves 1 space solves 2 taking s 4.0 descents 10 iterations 161 evaluations 630
+ROW table [300.0, 0.2, 0.0, 'wide steps', 24, 21.5, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 20271.918 optimal runs 0 nit 0 nfev 0
+    space price None s 3.94 arm both warm False value 193.949 optimal runs 10 nit 133 nfev 595
+      descent nit 19 nfev 76 CONVERGENCE: value 195.56 s with its neighbours 0.51 within 1/.1/.01/.001 after [22, 48, 69, 69] way [209.018, 195.849]
+      descent nit 1 nfev 8 CONVERGENCE: value 195.56 s with its neighbours 0.05 within 1/.1/.01/.001 after [8, 8, 8, 8] way [195.56]
+      descent nit 26 nfev 147 CONVERGENCE: value 193.957 s with its neighbours 0.94 within 1/.1/.01/.001 after [32, 124, 135, 135] way [216.123, 195.661, 194.536]
+      descent nit 3 nfev 21 CONVERGENCE: value 193.949 s with its neighbours 0.14 within 1/.1/.01/.001 after [3, 3, 3, 12] way [193.956]
+      descent nit 25 nfev 92 CONVERGENCE: value 194.566 s with its neighbours 0.67 within 1/.1/.01/.001 after [36, 63, 63, 89] way [760.123, 198.103, 194.971]
+      descent nit 1 nfev 15 CONVERGENCE: value 194.566 s with its neighbours 0.09 within 1/.1/.01/.001 after [15, 15, 15, 15] way [194.566]
+      descent nit 29 nfev 99 CONVERGENCE: value 195.553 s with its neighbours 0.6 within 1/.1/.01/.001 after [63, 76, 89, 89] way [1070.602, 202.989, 195.906]
+      descent nit 0 nfev 20 ABNORMAL: value 195.553 s with its neighbours 0.13 within 1/.1/.01/.001 after [20, 20, 20, 20] way []
+      descent nit 28 nfev 97 CONVERGENCE: value 194.458 s with its neighbours 0.61 within 1/.1/.01/.001 after [77, 77, 79, 88] way [1071.335, 203.932, 195.595]
+      descent nit 1 nfev 20 CONVERGENCE: value 194.458 s with its neighbours 0.14 within 1/.1/.01/.001 after [20, 20, 20, 20] way [194.458]
+  whole solve 1 ends, s 7.1 value 625.224
+ROW ends: s 7.1 whole solves 1 space solves 2 taking s 3.94 descents 10 iterations 133 evaluations 595
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0.05 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1712.762 optimal runs 0 nit 0 nfev 0
+    space price None s 4.23 arm both warm False value 0.872 optimal runs 13 nit 114 nfev 687
+      descent nit 21 nfev 101 CONVERGENCE: value 0.967 s with its neighbours 0.6 within 1/.1/.01/.001 after [2, 2, 35, 88] way [1.06, 0.984, 0.967]
+      descent nit 18 nfev 72 CONVERGENCE: value 0.861 s with its neighbours 0.42 within 1/.1/.01/.001 after [7, 19, 32, 35] way [0.967, 0.88]
+      descent nit 21 nfev 133 CONVERGENCE: value 0.81 s with its neighbours 0.74 within 1/.1/.01/.001 after [3, 34, 89, 92] way [1.073, 0.828, 0.81]
+      descent nit 0 nfev 21 ABNORMAL: value 0.81 s with its neighbours 0.12 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 1 nfev 2 CONVERGENCE: value 81.683 s with its neighbours 0.01 within 1/.1/.01/.001 after [2, 2, 2, 2] way [81.683]
+      descent nit 1 nfev 2 CONVERGENCE: value 81.683 s with its neighbours 0.01 within 1/.1/.01/.001 after [2, 2, 2, 2] way [81.683]
+      descent nit 17 nfev 98 CONVERGENCE: value 0.827 s with its neighbours 0.55 within 1/.1/.01/.001 after [18, 24, 60, 60] way [81.868, 0.865]
+      descent nit 0 nfev 21 ABNORMAL: value 0.827 s with its neighbours 0.11 within 1/.1/.01/.001 after [21, 21, 21, 21] way []
+      descent nit 13 nfev 100 CONVERGENCE: value 0.82 s with its neighbours 0.59 within 1/.1/.01/.001 after [15, 19, 84, 84] way [81.877, 0.82]
+      descent nit 2 nfev 21 CONVERGENCE: value 0.82 s with its neighbours 0.13 within 1/.1/.01/.001 after [5, 5, 5, 5] way [0.82]
+      descent nit 12 nfev 71 CONVERGENCE: value 0.872 s with its neighbours 0.4 within 1/.1/.01/.001 after [2, 2, 6, 21] way [0.934, 0.872]
+      descent nit 7 nfev 34 CONVERGENCE: value 0.9 s with its neighbours 0.2 within 1/.1/.01/.001 after [2, 3, 3, 8] way [1.049]
+      descent nit 1 nfev 11 CONVERGENCE: value 0.872 s with its neighbours 0.06 within 1/.1/.01/.001 after [11, 11, 11, 11] way [0.872]
+  whole solve 1 ends, s 4.7 value 18.803
+ROW ends: s 4.7 whole solves 1 space solves 2 taking s 4.24 descents 13 iterations 114 evaluations 687
