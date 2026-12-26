@@ -679,18 +679,18 @@ hold, which makes storing heat in it look pointless when it is not.
 
 ### Anti-legionella
 
-Since the tank is allowed to cool between frames, a periodic disinfection
-cycle is enabled by default: every 7 days the tank is heated to 60 °C,
-scheduled at the cheapest hour before the deadline. A cycle starts only where
-the plan itself shows the tank reaching that temperature and staying there for
-the 20 minutes the cycle needs, in hours the pump may run. Where no plan does,
-nothing is tried: the cycle stays due, ordinary hot water goes on as usual,
-and the overdue notice says what can be in the way. The timer resets whenever
-the tank is observed at the disinfection temperature for any reason — planned
-cycle, manual boost, wood furnace, immersion heater — so an already-hot tank
-never triggers a redundant cycle.
+Since the tank is allowed to cool between frames, a periodic disinfection cycle
+is enabled by default: every 7 days the tank is heated to 60 °C, scheduled at
+the cheapest hour before the deadline. A cycle is held only where the plan
+itself shows the tank reaching that temperature and staying there for the 20
+minutes the cycle needs, in hours the pump may run. Where the plan does not,
+the tank is charged as far as the plan goes, the notice says how hot it got,
+and the cycle stays due and is planned again a day later. The timer resets
+whenever the tank is observed at the disinfection temperature for any reason —
+planned cycle, manual boost, wood furnace, immersion heater — so an already-hot
+tank never triggers a redundant cycle.
 
-A cycle that has started is finished. Hot water keeps the pump until the cycle
+A held cycle is finished. Hot water keeps the pump until the cycle
 is confirmed, or for at most 12 hours; a new price or a new plan does not move
 it. Turning the optimizer off or blocking hot water ends it at once, and so do
 a fault, an *Off* window and a pump mode without hot water. The tank is read
@@ -701,11 +701,8 @@ degrees must show one step more, and gets the time that step takes: two hours,
 or an hour and a half. A sensor that falls silent for that long ends the cycle
 too. A restart picks the running cycle up again.
 
-Pumps slow down near their top temperature, so the plan allows for a slower
-climb over the last 10 °C. The rate is learned from your tank; until a rate
-has been learned, the plan uses the pump's full rate, and a cycle that takes
-longer is held until it is confirmed. The time from the first start until a
-cycle is confirmed counts as *not confirmed yet*, never as a completed cycle.
+The time from the first start until a cycle is confirmed counts as *not
+confirmed yet*, never as a completed cycle.
 
 Two opt-in refinements:
 

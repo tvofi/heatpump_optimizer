@@ -562,7 +562,7 @@ The temperatures the schedule holds the tank to:
 | Heat pump DHW set-point entity | none | `number` / `input_number` / `climate` / `water_heater` | Optional. The pump's own DHW set-point, used to notice when it cannot be read and, with **Pump duty control** at Control, written with the hot water set-point above. A `climate` is read and written for its set-point only ([A mode select you built yourself](#a-mode-select-you-built-yourself)). |
 | Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated to the anti-legionella temperature. Whether to run this cycle follows local guidance; ask your installer. |
 | Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. |
-| Anti-legionella interval | 7 days | 1–30 | Placed in the cheapest hour before each deadline. None is started where the plan does not show the tank reaching the temperature and holding it. |
+| Anti-legionella interval | 7 days | 1–30 | Placed in the cheapest hour before each deadline. |
 
 ### Savings vs comfort
 

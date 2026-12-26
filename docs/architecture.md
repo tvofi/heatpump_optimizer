@@ -316,7 +316,6 @@ custom_components/heatpump_optimizer/
 ├── legionella.py         # The anti-legionella cycle: when it runs, what it refuses
 ├── legionella_notices.py # The cycle's repair notices: off-step, charge limit, unconfirmed
 ├── running_cycle.py      # One running cycle's peak and state, and what an unconfirmed close records
-├── tank_top.py           # The tank's climb near the disinfection temperature, and its sensor's step
 ├── disinfection.py       # The pump's own disinfection switch: observe first,
 │                         #   turned on and off by the cycle only on opt-in
 │

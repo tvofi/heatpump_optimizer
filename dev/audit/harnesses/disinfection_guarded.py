@@ -58,8 +58,8 @@ def live(w, due_in, off, hours, seed=0):
     base = solve(*problem(none), START)
     held0 = heat_held(params, state)
     hot_full, action, t0 = 0.0, {"dhw_reason": "idle"}, START.replace(tzinfo=timezone.utc)
-    planned_at = None
-    guard = guard_for(params, w["config"], action, lambda: planned_at)
+    planned_at, planned_tank = None, []
+    guard = guard_for(params, w["config"], action, lambda: planned_at, lambda: planned_tank)
     guard.last_cycle = began = t0 - timedelta(hours=168 - due_in)
     credited = first = opened = None
     tries, last_try, held_q, bill, kwh = 0, None, 0, 0.0, 0.0
@@ -78,6 +78,7 @@ def live(w, due_in, off, hours, seed=0):
             if d["status"].startswith("failed"):
                 raise RuntimeError(d["status"])
             d = delivered(d, 2)
+            planned_tank = d["dhw"]
             model, call = the_walk(d)
             hot, reasons = np.array(call["dhw_power_schedule"], dtype=float), d["reasons"]
             hot_full = max(hot_full, float(params.dhw_max_electrical_power) if hasattr(params, "dhw_max_electrical_power") else max(d["hot"]))

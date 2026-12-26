@@ -5,13 +5,10 @@
 Metric: per row of plant x configuration, each minute of --hours: the first minute the boost is active and the minute the
 cycle is credited, the minutes of hot-water and space duty, the tank peak, the lowest and mean room temperature, and a
 digest of the planned actions at each solve; ``on`` marks a combi store (C) or a wood coil (W), ``s`` is wall seconds.
-The slab rows run 32 h on a combi store the slab draws from unvalved (``on`` S), solved every 8 h and re-cut from
-that plan each quarter hour: the minute of the credit, the tries (boosts opened) and the pump's heat into the store while a cycle was held.
-A row with a draw loses that many kelvin from the store at that minute.
 Second metric (--restart): per stored state of the tank reading, the level the first plan uses, the level published and
 the hot water planned over 3 h and 24 h.
-Third metric (--null-plan): per state of tank, outdoor and days since the cycle, a hash of the whole first plan, with
-the full climb rate learned and with nothing learned.
+Third metric (--null-plan): per state of tank, outdoor and days since the cycle, a hash of the whole first plan, for the tree
+as it stands.
 Null control: the rows named NULL (full rate in mild weather; cycle not due), and "reading 40" under --restart.
 --tree runs another checkout's production code and plants; --only keeps the rows whose name holds any substring.
 """
@@ -52,16 +49,28 @@ def repo_root(start):
     raise RuntimeError(f"no repository root above {start}")
 
 
-def guard_for(params, config, action, plan_start):
+def guard_for(params, config, action, plan_start, plan_tank):
     """The tree's real ``LegionellaGuard`` with no coordinator around it: nothing saved, no switch, no block.
 
-    ``plan_start`` gives where the grid of the plan in force starts, which the coordinator hands over with the action.
+    ``plan_start`` gives where the grid of the plan in force starts and ``plan_tank`` its tank trajectory, which the
+    coordinator hands over with the action as the tree's own ``legionella.planned_cycle`` reads them; a tree with no such
+    function is handed the start alone.
     """
     from harness import FakeHass
+    from types import SimpleNamespace
+    from heatpump_optimizer import legionella
     from heatpump_optimizer.disinfection import DisinfectionSwitch
-    from heatpump_optimizer.legionella import LegionellaGuard
-    guard = LegionellaGuard(FakeHass(), "guarded", lambda: params, {**config, "dhw_temp_entity": "sensor.tank"},
-                            action=lambda: {**action, "plan_start": plan_start()},
+
+    def handed():
+        start = plan_start()
+        planned = getattr(legionella, "planned_cycle", None)
+        if planned is None:
+            return {**action, "plan_start": start}
+        plan = None if start is None else SimpleNamespace(timestamps=[start], dhw_temp_trajectory=plan_tank())
+        return {**action, **planned(plan, params)}
+
+    guard = legionella.LegionellaGuard(FakeHass(), "guarded", lambda: params, {**config, "dhw_temp_entity": "sensor.tank"},
+                            action=handed,
                             disinfect=DisinfectionSwitch({}, lambda *a, **k: None, lambda e: None), dhw_blocked=lambda: False)
 
     async def no_save():
@@ -128,51 +137,6 @@ def run(row, H):
     return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,hot_min=hotm,space_min=spm,peak=round(peak,1),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
 
 
-#: A store plant: the pump charges the combi store and the slab draws UA_slab x (store - slab) from it all the time.
-PIPED={"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual","two_zone_mode":"on","topology_layout":"valve_upper_direct_slab",**FREE}
-SLAB_HOURS,HP_KW,SLAB_KWH_PER_K,SLAB_ROOM_KW_PER_K=32,6.0,3.0,0.6
-SLAB_ROWS=[ # name, extra config, UA_slab kW/K[, one draw: (minute, kelvin)]
- ("slab on combi store, coil, limit 50",{"dhw_setpoint":50.0},0.3),
- ("slab on combi store, coil, limit 52",{"dhw_setpoint":52.0},0.3),
- ("slab on tank-in-tank, limit 55",{"dhw_combi_tank_type":"tank_in_tank","dhw_setpoint":55.0},0.3),
- ("NULL slab on combi store, small draw",{"dhw_setpoint":52.0},0.03),
- ("slab UA 0.15, limit 52, 5 K draw at 60",{"dhw_setpoint":52.0},0.15,(60,5.0)),
- ("slab UA 0.15, limit 52, 9 K draw at 60",{"dhw_setpoint":52.0},0.15,(60,9.0)),
- ("slab cannot reach, limit 52, 9 K draw at 60",{"dhw_setpoint":52.0},0.3,(60,9.0)),
-]
-def run_slab(row, H):
-    """``SLAB_HOURS`` of one row whatever --hours; ``heat_kwh`` is the pump's heat into the store while a cycle is held."""
-    from plants import _r9f13_make,_R9F13_NOW as N0
-    from harness import FakeState
-    from homeassistant.util import dt
-    from heatpump_optimizer import pump_arbiter
-    name,extra,ua,*draw=row; drawn_at,drawn_k=draw[0] if draw else (-1,0.0); dt.freeze(N0); hass,entry,co=_r9f13_make("sl",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank",**PIPED,**extra}); g=co._legionella
-    for w in co._weather_forecast: w["temperature"]=-5.0
-    S=lambda e,v:hass.states.set(e,FakeState(v)); S("sensor.outdoor","-5.0"); S("sensor.indoor","21.0")
-    T,Ts,cred,tries,kwh,peak=45.0,30.0,None,0,0.0,45.0
-    async def go():
-        nonlocal T,Ts,cred,tries,kwh,peak
-        g.last_cycle=N0-timedelta(days=8); old=g.last_cycle; g.attempt=None; was=held=False
-        for m in range(SLAB_HOURS*60):
-            t=N0+timedelta(minutes=m); dt.freeze(t); T-=drawn_k if m==drawn_at else 0.0; S("sensor.tank",f"{T:.1f}")
-            if m%480==0: await co._async_update_data()
-            elif m%15==0: co._cut_action(); await co._async_step_tail()
-            else:
-                await g.async_sample()
-                if held and not g.holding and g.boost_active: await g.follower.async_follow(); co._cut_action()
-            held=g.holding; tries+=g.boost_active and not was; was=g.boost_active
-            if cred is None and g.last_cycle!=old: cred=m
-            duty=pump_arbiter._step_duty(co,co.arbiter_inputs(),t)
-            q_hp=HP_KW if duty in("dhw","space","both") and T<63.0 else 0.0
-            q=max(0.0,ua*(T-Ts)); cap=co._ctx._thermal_params.dhw_store.capacity_kwh_per_c
-            T+=(q_hp-q)/cap/60-.2/60; Ts+=(q-SLAB_ROOM_KW_PER_K*(Ts-21.0))/SLAB_KWH_PER_K/60; peak=max(peak,T); kwh+=q_hp/60 if held else 0.0
-    t0=time.time()
-    try: asyncio.run(go())
-    except Exception as e: return name,{"ERR":repr(e)[:200]}
-    pp=co._ctx._thermal_params
-    return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("S",pp.slab_fed_direct)) if x),credited=cred,tries=tries,heat_kwh=round(kwh,1),peak=round(peak,1),s=round(time.time()-t0))
-
-
 def restart(kind):
     from datetime import timedelta
     from plants import _r9f13_make,_R9F13_NOW as N
@@ -190,17 +154,16 @@ def restart(kind):
     print(f"{kind:18s} level used {co._ctx._current_state.dhw_temperature:5.1f}  published {d.get('dhw_temperature')}  hot water planned, first 3 h {sum(k[:12])*.25:.2f} kWh, 24 h {sum(k)*.25:.2f} kWh")
 
 
-def null_plan(T,out,days,learned):
+def null_plan(T,out,days):
     import hashlib
     from datetime import timedelta
     from plants import _r9f13_make,_R9F13_NOW as N
     from harness import FakeState
     from homeassistant.util import dt
-    dt.freeze(N); hass,entry,co=_r9f13_make(f"np{T}{out}{days}{learned}",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank"})
+    dt.freeze(N); hass,entry,co=_r9f13_make(f"np{T}{out}{days}",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank"})
     for w in co._weather_forecast: w["temperature"]=float(out)
     hass.states.set("sensor.outdoor",FakeState(str(float(out)))); hass.states.set("sensor.tank",FakeState(str(T)))
     g=co._legionella; g.last_cycle=N-timedelta(days=days)
-    if learned and hasattr(g,"top_climb"): g.top_climb.rate=1000.0
     asyncio.run(co._async_update_data()); r=co._optimization_result
     b=repr([[float(x) for x in r.dhw_power_schedule],[float(x) for x in r.power_schedule],list(r.dhw_reasons)])
     return hashlib.sha1(b.encode()).hexdigest()[:10]
@@ -224,14 +187,12 @@ def main() -> int:
     if args.null_plan:
         enter(tree)
         for T,out,days in((45.0,-12,8),(52.0,8,8),(48.0,-3,6.5),(50.0,0,1)):
-            print(T,out,days,"learned full",null_plan(T,out,days,True),"| unlearned",null_plan(T,out,days,False),flush=True)
+            print(T,out,days,null_plan(T,out,days),flush=True)
         return 0
     rows = [r for r in ROWS if not args.only or any(o in r[0] for o in args.only.split(","))]
     with ProcessPoolExecutor(args.jobs, initializer=enter, initargs=(tree,)) as p:
-        slab = [r for r in SLAB_ROWS if not args.only or any(o in r[0] for o in args.only.split(","))]
-        for each, chosen in ((run, rows), (run_slab, slab)):
-            for n, r in p.map(each, chosen, repeat(args.hours)):
-                print(f"{n:48s}", json.dumps(r), flush=True)
+        for n, r in p.map(run, rows, repeat(args.hours)):
+            print(f"{n:48s}", json.dumps(r), flush=True)
     return 0
 
 

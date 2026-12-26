@@ -205,15 +205,10 @@ class PlanLimits:
         return need
 
 
-def steps_of_hold(dt: float) -> int:
-    """The steps after a disinfection cycle's own that the hold it is credited on takes."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt)
-
-
 def hold_steps(store: DhwStore, dt: float) -> int:
     """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
     which the heating draws down within the hour."""
-    return steps_of_hold(dt) if store.limited else 0
+    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
 
 
 def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
@@ -294,8 +289,6 @@ def _place_legionella_step(
     cycle is bought in the steps that remain. None when none remain.
     With no window this is ``first + argmin(prices[first:limit])``.
     """
-    if first >= len(prices):
-        return None
     if off is None:
         return first + int(np.argmin(prices[first:limit]))
     window = off[first:limit]

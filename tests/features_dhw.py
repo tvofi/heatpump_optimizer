@@ -30,7 +30,6 @@ from heatpump_optimizer import dhw_planner as _lim_pl
 from heatpump_optimizer.dhw_charges import off_for_a_cycle
 from heatpump_optimizer import inputs as _lim_in
 from heatpump_optimizer import legionella as _dh_leg_mod
-from heatpump_optimizer import tank_top as _dh_tank_top
 from heatpump_optimizer import mixing_valve as _dn_mv
 from heatpump_optimizer import pump_mode as _dh_pm
 from heatpump_optimizer.const import (
@@ -303,8 +302,14 @@ R.check(
 
 
 # R11: the judge does not call a refused switch a hardware shortfall.
+def _dh_shown(coord) -> None:
+    """A plan in force that shows the tank reaching the temperature: only such a cycle is held."""
+    coord._optimization_result = SimpleNamespace(timestamps=[_dh_dt.now()], dhw_temp_trajectory=[60.0] * 8)
+
+
 def _dh_judge(unhonoured, held=False) -> tuple[_dh_leg_mod.LegionellaGuard, list]:
     coord = _dh_coord(**(_DH_CFG if unhonoured else {}))
+    _dh_shown(coord)
     guard = coord._legionella
     for temp in (50.0, 52.0, 54.0):
         coord._current_action = {"dhw_reason": _DH_LEG}
@@ -358,7 +363,7 @@ def _dh_plan_from():
     coord._optimization_result = SimpleNamespace(timestamps=[])
     empty = coord._legionella._action()["plan_start"]
     start = datetime(2026, 3, 2, 12, 0, tzinfo=UTC)
-    coord._optimization_result = SimpleNamespace(timestamps=[start, start + timedelta(minutes=15)])
+    coord._optimization_result = SimpleNamespace(timestamps=[start, start + timedelta(minutes=15)], dhw_temp_trajectory=[])
     return none, empty, coord._legionella._action()["plan_start"] == start
 
 
@@ -376,6 +381,7 @@ def _dh_run(probe, steps, control=False, memo=True):
     coord = _dh_coord(**(_DH_CFG if control else {}))
     if not probe:
         _dh_without_probe(coord)
+    _dh_shown(coord)
     guard = coord._legionella
     real_now = _dh_dt.now
     t0 = real_now()
@@ -1556,7 +1562,7 @@ R.section("R12: the disinfection cycle is held to its end")
 from heatpump_optimizer import boost as _r12_boost  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _r12_arb  # noqa: E402
 from heatpump_optimizer.plan_step import plan_step_index as _r12_index  # noqa: E402
-from heatpump_optimizer.tank_top import SensorStep as _R12Step  # noqa: E402
+from heatpump_optimizer.running_cycle import SensorStep as _R12Step  # noqa: E402
 from plants import _R9F13_NOW as _R12_NOW, _r9f13_make as _r12_make  # noqa: E402
 
 
@@ -1642,12 +1648,14 @@ class _R12Rig:
         self.tank = 50.0
         #: The start of the grid of the plan in force, ``None`` for unknown.
         self.planned = None
+        #: Whether the plan in force shows the cycle reached and held.
+        self.shown = True
         self.params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True,
                                         dhw_legionella_temp=60.0, dhw_setpoint=52.0)
         self.service = _DhService()
         self.config = {"dhw_temp_entity": "sensor.tank", **(config or {})}
         self.guard = _dh_leg_mod.LegionellaGuard(
-            self.hass, entry_id, lambda: self.params, self.config, action=lambda: {**self.action, "plan_start": self.planned},
+            self.hass, entry_id, lambda: self.params, self.config, action=lambda: {**self.action, "plan_start": self.planned, "cycle_shown": self.shown},
             disinfect=_dh_dis.DisinfectionSwitch(self.config, self.service, self.service.read_state),
             dhw_blocked=lambda: False, interrupted=lambda since: self.why, read_tank=lambda: self.tank)
         #: A sensor that has shown decimals; ``R12: a stall is judged by the sensor's own step`` drives the coarse ones.
@@ -1924,10 +1932,9 @@ R.check("R12: the overdue notice says never confirmed, is not cleared by a resta
         and _r12_o[1][0] == ["raise"] and _r12_o[2][0] == ["clear", "raise"], f"{_r12_o}")
 
 
-def _r12_due(learned, running=False, hours_since=200.0):
+def _r12_due(running=False, hours_since=200.0):
     planner = _sc_planner()
-    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
-                               dhw_top_climb_c_per_h=learned)
+    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0)
     horizon = SimpleNamespace(
         initial_state=ThermalState(dhw_temperature=45.0, dhw_hours_since_legionella=hours_since,
                                    dhw_cycle_running=running),
@@ -1937,28 +1944,7 @@ def _r12_due(learned, running=False, hours_since=200.0):
         ready_temps=np.zeros(96), p_dhw_run=3.0, dhw_prices=np.where(np.arange(96) == 90, 0.1, 2.0))[2]
 
 
-def _r12_reach(learned):
-    ramp = np.arange(45.0, 45.0 + 97 * 2.0, 2.0)
-    return _dh_tank_top.reach_step_at_top(ramp, 60.0, 0.25, learned, 7, None)
-
-
-_r12_reaches = (_r12_reach(8.0), _r12_reach(100.0), _r12_reach(2.0), _r12_reach(None))
-R.check("R12: a learned climb at or above the full rate keeps the reach step, none learned too, a slower one moves it later",
-        _r12_reaches[0] == _r12_reaches[1] == _r12_reaches[3] == 7 and _r12_reaches[2] > 7, f"{_r12_reaches}")
-
-
-def _r12_climb(charging, hours, start=52.0):
-    """The rate TopClimb learns from two readings ``hours`` apart."""
-    climb = _dh_tank_top.TopClimb()
-    climb.observe(start, 60.0, _R12_T0, charging)
-    climb.observe(start + 4.0, 60.0, _R12_T0 + timedelta(hours=hours), charging)
-    return climb.rate
-
-
-_r12_c = (_r12_climb(True, 0.5), _r12_climb(False, 0.5), _r12_climb(True, 3.0), _r12_climb(True, 0.5, start=40.0))
-R.check("R12: TopClimb learns the rate only while charging near the target, over a short enough stretch",
-        _r12_c == (8.0, None, None, None), f"{_r12_c}")
-_r12_d = (_r12_due(None, hours_since=100.0), _r12_due(None, running=True, hours_since=100.0))
+_r12_d = (_r12_due(hours_since=100.0), _r12_due(running=True, hours_since=100.0))
 R.check("R12: a running cycle is placed at the earliest reachable step, its deadline outside the horizon or not",
         _r12_d[0] is None and _r12_d[1] is not None and _r12_d[1] < 90, f"{_r12_d}")
 
@@ -2019,9 +2005,8 @@ R.check("R12: the minute reading follows a cycle that stopped being held and ask
         _r12_w == (1, [False], 1), f"{_r12_w}")
 
 # --- R12: each bound of the held cycle, at the limit and one step past -------
-from heatpump_optimizer import dhw_charges as _r12_dc, optimizer as _r12_opt  # noqa: E402
+from heatpump_optimizer import dhw_charges as _r12_dc  # noqa: E402
 from heatpump_optimizer import tank_memory as _r12_mem  # noqa: E402
-from heatpump_optimizer import tank_top as _r12_top  # noqa: E402
 
 
 def _r12_say(ask, args):
@@ -2047,59 +2032,14 @@ def _r12_h(hours):
     return _R12_T0 + timedelta(hours=hours)
 
 
-def _r12_reach_at(ramp, target, learned, reach):
-    return _r12_top.reach_step_at_top(np.array(ramp, dtype=float), target, 1.0 if len(ramp) == 3 else 0.25,
-                                      learned, reach, None)
-
-
-_R12_UP = [float(t) for t in range(45, 110, 2)]
-_r12_table(
-    "R12: the reach step at the top: no climb to slow, the band's edge, the target's edge and a climb that does not fit",
-    _r12_reach_at,
-    (([45.0], 60.0, None, 0), 0),
-    (([50.0] * 9, 60.0, -1.0, 3), 3),
-    ((_R12_UP, 60.0, 8.0, 3), 3),
-    (([float(t) for t in range(50, 90, 2)], 60.0, 4.0, 5), 9),
-    ((_R12_UP[:20], 60.0, 4.0, 7), 12),
-     (([t + 1.0 for t in _R12_UP[:20]], 60.0, 4.0, 7), 11),
-    ((_R12_UP[:20], 60.0, 0.1, 7), 19),
-    (([50.0, 70.0, 90.0], 60.0, (60.0 - 1e-6) - 50.0, 0), 0),
-)
-
-
-def _r12_climb(*readings):
-    """(moved, rate) after ``(tank, hours, charging)`` readings toward 60 °C."""
-    top = _r12_top.TopClimb()
-    moved = [top.observe(tank, 60.0, _r12_h(hours), charging) for tank, hours, charging in readings]
-    return moved[-1], None if top.rate is None else round(top.rate, 6)
-
-
-_r12_table(
-    "R12: the top climb is learned over 3 K in at most 2 h, from the band under the target, while charging",
-    _r12_climb,
-    (((50.0, 0, True), (53.0, 1, True)), (True, 3.0)),
-    (((49.9, 0, True), (53.0, 1, True)), (False, None)),
-    (((50.0, 0, True), (52.0, 1, True)), (False, None)),
-    (((50.0, 0, True), (53.0, 2, True)), (True, 1.5)),
-    (((50.0, 0, True), (53.0, 2.5, True)), (False, None)),
-    (((50.0, 0, True), (53.0, 0, True)), (False, None)),
-    (((53.0, 0, False), (56.0, 1, False)), (False, None)),
-    (((50.0, 0, False), (53.0, 1, True)), (False, None)),
-    (((50.0, 0, True), (50.0, 1, True), (53.0, 2, True)), (True, 1.5)),
-    (((50.0, 0, True), (53.0, 1, True), (59.0, 2, True)), (True, 3.9)),
-)
-
-
 def _r12_step_of(*readings):
-    step = _r12_top.SensorStep()
+    step = _R12Step()
     for value in readings:
         step.observe(value)
     return step.step_c
 
 
-_r12_table("R12: one whole reading is not a whole-degree sensor, and an unlearned climb is the full rate",
-           lambda what: _r12_step_of(54.0) if what == "one" else _r12_top.climb_rate(40.0, None),
-           (("one",), 0.0), (("full",), 40.0))
+_r12_table("R12: one whole reading is not a whole-degree sensor", lambda: _r12_step_of(54.0), ((), 0.0))
 
 
 def _r12_place(p_dhw_run, hours_since, cheap):
@@ -2114,10 +2054,10 @@ def _r12_place(p_dhw_run, hours_since, cheap):
 
 _r12_at = _r12_place(3.0, 200.0, 0)[2]
 _r12_table(
-    "R12: a due cycle is placed from the step the tank can be there by to its deadline; where no step can, none is and it stays due",
+    "R12: a due cycle is placed from the step the tank can be there by to its deadline; where no step can, at the first step",
     lambda *a: _r12_place(*a)[::2],
     ((3.0, 200.0, 90), (True, _r12_at)), ((3.0, 168.0 - 10.0, 30), (True, 30)), ((3.0, 168.0 - 10.0, 50), (True, _r12_at)),
-    ((0.05, 200.0, 90), (False, None)), ((0.05, 168.0 - 10.0, 30), (False, None)),
+    ((0.05, 200.0, 90), (True, 0)), ((0.05, 168.0 - 10.0, 30), (True, 0)),
 )
 
 _r12_own = SimpleNamespace(limited=False)
@@ -2129,46 +2069,6 @@ _r12_table(
     ((_r12_shared, 60.0, 59.5, 59.5, 55.0), True), ((_r12_shared, 60.0, 59.5, 59.4, 60.0, 60.0), False),
     ((_r12_shared, 55.0, 60.0, 60.0), False),
 )
-
-
-def _r12_shipped(reasons, ends):
-    """How long since the last cycle each solve was told, for a plan of ``reasons`` whose tank ends its steps at ``ends``."""
-    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0)
-    opt, told = _r12_opt.HeatPumpOptimizer(ThermalModel(params), _r12_opt.OptimizationConfig()), []
-
-    def solved(inputs):
-        told.append(inputs.state.dhw_hours_since_legionella)
-        return SimpleNamespace(dhw_reasons=reasons, dhw_temp_trajectory=[50.0, *ends])
-
-    opt._optimize_once = solved
-    opt.optimize(inputs=_r12_opt.SolveInputs(
-        state=ThermalState(dhw_hours_since_legionella=200.0), start_time=_R12_T0,
-        forecast=_r12_opt.ForecastSeries(prices=np.ones(4), outdoor_temps=np.zeros(4))))
-    return told
-
-
-_r12_table(
-    "R12: a plan with a cycle it does not show the tank reaching is solved again without one; any other ships as it is",
-    _r12_shipped,
-    (([_DH_LEG, "idle"], (55.0, 58.0)), [200.0, None]), (([_DH_LEG, "idle"], (55.0, 60.0)), [200.0]),
-    ((["idle", "idle"], (55.0, 58.0)), [200.0]), ((None, ()), [200.0]),
-)
-
-
-def _r12_runup():
-    """The run-up floor of the step before a cycle whose ceiling is exactly the top band's edge."""
-    planner = _sc_planner()
-    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
-                               dhw_setpoint=40.0, dhw_cycle_headroom_c=-10.0, dhw_top_climb_c_per_h=0.5)
-    planner.model = _ScModel(params)
-    horizon = SimpleNamespace(n_steps=8, dt=0.25, outdoor_temps=np.full(8, 5.0), humidity=None)
-    plan = planner._dhw_legionella_ceilings(
-        horizon, draw_rates=np.zeros(8), floor_temps=np.zeros(8), p_dhw_run=3.0,
-        legionella_due=True, legionella_hour=1.0, legionella_step=4)
-    return bool(50.0 - plan.runup_temps[3] > 1.0)
-
-
-_r12_table("R12: the run-up is not slowed by the top rate at the band's edge itself", _r12_runup, ((), True))
 
 
 def _r12_guard(**over):
@@ -2265,18 +2165,11 @@ async def _r12_tick(what):
         for value in (55.0, 56.0, 57.0):
             await guard.async_observe(value, _DhReader(_DhService()))
         return guard.sensor_step.step_c
-    guard.counted_from = _R12_T0
-    await guard.async_sample()
-    _dh_dt.freeze(_r12_h(1))
-    rig.tank = 53.0
-    await guard.async_sample()
-    return guard.top_climb.rate, (await _r12_stored(guard)).get("top_climb")
 
 
-_r12_table("R12: the reading between solves: none without a probe, a silent one does nothing, a climb is learned and "
-           "stored, and an idle guard asks no duty", _r12_tick,
-           (("no probe",), 0), (("idle duty",), None), (("silent probe",), None),
-           (("steps",), 1.0), (("climb",), (3.0, 3.0)))
+_r12_table("R12: the reading between solves: none without a probe, a silent one does nothing, and an idle guard asks no duty",
+           _r12_tick,
+           (("no probe",), 0), (("idle duty",), None), (("silent probe",), None), (("steps",), 1.0))
 
 
 def _r12_deadline(days_ago):
@@ -2309,7 +2202,7 @@ async def _r12_reload(record):
     guard = _r12_guard()[1]
     await guard.store.async_save(record)
     await guard.async_load()
-    return (guard.boost_active, guard.attempt is not None, guard.attempt_peak, guard.top_climb.rate)
+    return (guard.boost_active, guard.attempt is not None, guard.attempt_peak)
 
 
 def _r12_iso(hours):
@@ -2317,11 +2210,11 @@ def _r12_iso(hours):
 
 
 _r12_table(
-    "R12: a stored attempt, its peak and the top rate come back, and a boost resumes from its start to its bound",
+    "R12: a stored attempt and its peak come back, and a boost resumes from its start to its bound",
     _r12_reload,
-    (({"last_attempt": _r12_iso(-1), "last_attempt_peak": 55.0, "top_climb": 4.5},), (False, True, 55.0, 4.5)),
-    (({"cycle_started": _r12_iso(0)},), (True, False, None, None)),
-    (({"cycle_started": _r12_iso(-DHW_LEGIONELLA_BOOST_MAX_HOURS)},), (False, False, None, None)),
+    (({"last_attempt": _r12_iso(-1), "last_attempt_peak": 55.0},), (False, True, 55.0)),
+    (({"cycle_started": _r12_iso(0)},), (True, False, None)),
+    (({"cycle_started": _r12_iso(-DHW_LEGIONELLA_BOOST_MAX_HOURS)},), (False, False, None)),
 )
 
 
@@ -2633,8 +2526,8 @@ _r12_table("R12: the overdue count stands until the countdown has a start", _r12
 
 def _r12_cause(why, expired, went_off):
     cycle = _dh_leg_mod.RunningCycle(_R12_T0)
-    cycle.programme_went_off = went_off
-    return cycle.cause(why, expired, _R12_T0, False)
+    cycle.programme_went_off, cycle.shown = went_off, True
+    return cycle.cause(why, expired, _R12_T0)
 
 
 _r12_table("R12: an interrupt names the close before the programme does, and an unexpired one is the plan moving on",
@@ -2662,14 +2555,10 @@ _r12_table("R12: a buffer level is adopted, and a reading is shown over an unpub
            ((), (33.0, 47.0, None)))
 
 
-# --- R12: a combi store the slab draws straight from --------------------------
-import json as _r12_json  # noqa: E402
-from pathlib import Path as _R12Path  # noqa: E402
-
+# --- R12: the held cycle on each store -----------------------------------------
 _R12_PIPED = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
                   two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
 _R12_PLANTS = {
-    "slab": _R12_PIPED,
     "combi, other layout": {**_R12_PIPED, "topology_layout_override": "single_tank_valve"},
     "layout, no combi": {**_R12_PIPED, "dhw_combi_tank_enabled": False},
 }
@@ -2679,11 +2568,6 @@ def _r12_piped(plant, entry_id, hass=None, config=None):
     rig = _R12Rig(entry_id, hass, config)
     rig.params = _dh_replace(rig.params, **_R12_PLANTS[plant])
     return rig
-
-
-_r12_table("R12: only a combi store with the slab past the valve is unvalved on the store",
-           lambda plant: _r12_piped(plant, "r12_which").params.combi_slab_unvalved,
-           (("slab",), True), (("combi, other layout",), False), (("layout, no combi",), False))
 
 
 def _r12_stall(plant, minutes):
@@ -2698,12 +2582,11 @@ def _r12_stall(plant, minutes):
 
 
 _r12_table(
-    "R12: on every store a cycle ends once stalled and credits nothing; unvalved, it says the piping",
+    "R12: on every store a cycle ends once stalled and credits nothing",
     _r12_stall,
-    (("slab", 59), (True, "dhw", True, None, None, None)),
-    (("slab", 60), (False, None, False, "dhw_legionella_unreachable_slab", "1.5", None)),
     (("combi, other layout", 59), (True, "dhw", True, None, None, None)),
     (("combi, other layout", 60), (False, None, False, "dhw_legionella_unreachable_stopped", "1.5", None)),
+    (("layout, no combi", 59), (True, "dhw", True, None, None, None)),
     (("layout, no combi", 60), (False, None, False, "dhw_legionella_unreachable_stopped", "1.5", None)),
 )
 
@@ -2730,19 +2613,19 @@ _r12_table(
 
 def _r12_stall_commanded():
     """(followed, latched) one step after a stall the plan still commands."""
-    rig = _r12_piped("slab", "r12_stall_commanded").start(50.0)
+    rig = _r12_piped("layout, no combi", "r12_stall_commanded").start(50.0)
     for hour in (1.0, 1.25):
         rig.at(hour, 50.0, _DH_LEG)
     return rig.guard.boost_active, rig.guard.switch_latched
 
 
-_r12_table("R12: unvalved, a stalled cycle the plan still commands does not open again",
+_r12_table("R12: a stalled cycle the plan still commands does not open again",
            _r12_stall_commanded, ((), (False, True)))
 
 
 def _r12_silent(*readings):
-    """(held, followed, notice) with the slab unvalved after ``(hour, reading)`` follows."""
-    rig = _r12_piped("slab", f"r12_silent_{readings}").start(50.0)
+    """(held, followed, notice) after ``(hour, reading)`` follows."""
+    rig = _r12_piped("layout, no combi", f"r12_silent_{readings}").start(50.0)
     for hour, temp in readings:
         rig.at(hour, temp)
     return rig.guard.holding, rig.guard.boost_active, rig.notice()
@@ -2782,23 +2665,15 @@ def _r12_ended(plant, how):
 
 
 _r12_table(
-    "R12: unvalved, only a stopped charge says the piping; a timed-out one, still climbing, says the bound",
+    "R12: each close of a held cycle: what it says, whether it credits and whether it stamps an attempt",
     _r12_ended,
-    (("slab", "bound"), (_R12_KEY + "bound", False, True)),
-    (("slab", "reached"), (None, True, False)),
-    (("slab", "programme_off"), (_R12_KEY + "programme_off", False, True)),
-    (("slab", "hand"), (None, False, True)),
-    (("slab", "cut_off"), (_R12_KEY + "moved", False, False)),
+    (("layout, no combi", "reached"), (None, True, False)),
+    (("layout, no combi", "programme_off"), (_R12_KEY + "programme_off", False, True)),
+    (("layout, no combi", "hand"), (None, False, True)),
+    (("layout, no combi", "cut_off"), (_R12_KEY + "moved", False, False)),
     (("combi, other layout", "bound"), (_R12_KEY + "bound", False, True)),
     (("layout, no combi", "bound"), (_R12_KEY + "bound", False, True)),
 )
-
-
-_r12_table("R12: a whole-interval mark is read back only beside the attempt it spaces",
-           lambda stored: _dh_leg_mod.read_record(stored).attempt_whole,
-           (({"last_attempt_whole": True},), False),
-           (({"last_attempt": _R12_T0.isoformat()},), False),
-           (({"last_attempt": _R12_T0.isoformat(), "last_attempt_whole": True},), True))
 
 
 def _r12_late_bound():
@@ -2848,27 +2723,14 @@ def _r12_spacing(plant, how, after_h, restart=False):
 
 
 _r12_table(
-    "R12: after a charge the slab took, the next try is a whole interval on, not a day; a restart keeps it",
+    "R12: after a cycle that fell short, the next try is a day on, not an interval; a restart keeps it",
     _r12_spacing,
-    (("slab", "stall", 24.0), 144.0),
-    (("slab", "stall", 167.9), 0.1),
-    (("slab", "stall", 168.0), 0.0),
-    (("slab", "stall", 24.0, True), 144.0),
-    (("slab", "hand", 24.0), 0.0),
+    (("layout, no combi", "stall", 23.9), 0.1),
+    (("layout, no combi", "stall", 24.0, True), 0.0),
+    (("layout, no combi", "hand", 24.0), 0.0),
     (("combi, other layout", "stall", 24.0), 0.0),
     (("layout, no combi", "stall", 24.0), 0.0),
 )
-
-
-def _r12_slab_words(path):
-    words = _r12_json.loads(path.read_text(encoding="utf-8"))["issues"]["dhw_legionella_unreachable_slab"]
-    return bool(words["title"]) and all("{%s}" % k in words["description"] for k in ("hours", "reached", "target"))
-
-
-_R12_PKG = _R12Path(_dh_leg_mod.__file__).parent
-_r12_table("R12: the piping notice is worded in every language", _r12_slab_words,
-           *(((_R12_PKG / "strings.json",), True),),
-           *(((_R12_PKG / "translations" / f"{lang}.json",), True) for lang in ("en", "sv", "de", "fi", "nb", "da")))
 
 
 # --- R12: a hold is made of readings that follow each other -------------------
@@ -3103,31 +2965,31 @@ def _r12_closed(plant, name, draw=0.0, stop=False, cap=63.0, saw=None, reason="i
 
 
 _r12_table(
-    "R12: unvalved, a draw of 6 to 10 K during the charge is no stall: the cycle is credited and says nothing",
+    "R12: a draw of 6 to 10 K during the charge is no stall: the cycle is credited and says nothing",
     lambda plant, draw: _r12_closed(plant, f"draw_{draw}", draw)[:2],
-    *((("slab", float(k)), (True, None)) for k in (6, 8, 9, 10)),
+    *((("layout, no combi", float(k)), (True, None)) for k in (6, 8, 9, 10)),
     *((("combi, other layout", float(k)), (True, None)) for k in (6, 8, 9, 10)),
 )
 _r12_table(
-    "R12: unvalved, HA stopped three hours during the charge is no stall: the cycle is credited and says nothing",
+    "R12: HA stopped three hours during the charge is no stall: the cycle is credited and says nothing",
     lambda plant: _r12_closed(plant, "stopped", stop=True)[:2],
-    (("slab",), (True, None)), (("combi, other layout",), (True, None)),
+    (("layout, no combi",), (True, None)), (("combi, other layout",), (True, None)),
 )
 
 
 def _r12_tops_out(name, draw=0.0, saw=None):
-    credited, said, tries, given = _r12_closed("slab", name, draw, cap=52.0, saw=saw, reason=_DH_LEG)
+    credited, said, tries, given = _r12_closed("layout, no combi", name, draw, cap=52.0, saw=saw, reason=_DH_LEG)
     return credited, said, tries, given is not None and given < 6 * 60
 
 
 _r12_table(
-    "R12: unvalved, a store that tops out at 52 °C is given up in one try within 6 h, a draw in it or not",
+    "R12: a store that tops out at 52 °C is given up in one try within 6 h, a draw in it or not",
     _r12_tops_out,
-    (("cap_draw", 9.0), (False, _R12_KEY + "slab", 1, True)),
+    (("cap_draw", 9.0), (False, _R12_KEY + "stopped", 1, True)),
 )
 _r12_table(
     "R12: a store that rises again and again by more than a degree is held to its bound and says so",
-    lambda name, saw: _r12_closed("slab", name, cap=52.0, saw=saw, reason=_DH_LEG),
+    lambda name, saw: _r12_closed("layout, no combi", name, cap=52.0, saw=saw, reason=_DH_LEG),
     *(((name, saw), (False, _R12_KEY + "bound", 1, 720)) for name, saw in (
         ("cap_triangle", lambda n: round(52.0 - 0.2 * min(n, 30 - n), 2)),
         ("cap_drop", lambda n: round(49.0 + 0.1 * (n or 30), 2)))),
@@ -3206,16 +3068,89 @@ _r12_table(
     _r12_ever_stalled,
     ((), False), (((59, None),), False), (((60, None),), True),
 )
+def _r12_fed_cause(over, stalled, after=60, shown=True):
+    cycle = _r12_fed(*(((0, 50.0), (60, 50.0)) if stalled else ((0, 50.0),)))
+    cycle.shown = shown
+    return cycle.cause(None, over, _R12_T0 + timedelta(minutes=after))
+
+
 _r12_table(
-    "R12: stopped and slab need a reading within the hour, else no cause; short of a stall it is the bound; not over is the plan moving on",
-    lambda over, stalled, unvalved, after=60: _r12_fed(*(((0, 50.0), (60, 50.0)) if stalled else ((0, 50.0),))).cause(
-        None, over, _R12_T0 + timedelta(minutes=after), unvalved),
-    ((False, False, False), "moved"), ((False, False, True), "moved"),
-    ((False, True, False), "moved"), ((False, True, True), "moved"),
-    ((True, False, False, 59), "bound"), ((True, False, True, 59), "bound"),
-    ((True, True, False), "stopped"), ((True, True, True), "slab"),
-    ((True, False, False, 61), None), ((True, True, True, 200), None),
+    "R12: stopped needs a reading within the hour, else no cause; short of a stall it is the bound; not over is the plan moving on",
+    _r12_fed_cause,
+    ((False, False), "moved"), ((False, True), "moved"),
+    ((True, False, 59), "bound"), ((True, True), "stopped"),
+    ((True, False, 61), None), ((True, True, 200), None),
+    ((True, True, 60, False), "unshown"), ((False, False, 60, False), "unshown"),
 )
+
+
+# --- R12: a cycle the plan does not show ----------------------------------------
+def _r12_unshown_rig(name):
+    rig = _R12Rig(f"r12_unshown_{name}", config={_DH_ENTITY: _DH_SWITCH})
+    rig.guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.shown = False
+    return rig.start(50.0)
+
+
+def _r12_stored_start(rig):
+    return "cycle_started" in (_asyncio.run(rig.guard.store.async_load()) or {})
+
+
+def _r12_unshown(what):
+    rig = _r12_unshown_rig(what)
+    if what == "open":
+        rig.at(0.25, 51.0, _DH_LEG)
+        return rig.guard.boost_active, rig.guard.holding, rig.guard.cycle_duty, _r12_stored_start(rig)
+    rig.at(0.25, 51.0)
+    return rig.guard.boost_active, rig.guard.attempt == _R12_T0 + timedelta(hours=0.25), rig.notice()
+
+
+_r12_table(
+    "R12: a cycle the plan does not show is neither held nor stored, and closes as an attempt when the plan moves on",
+    _r12_unshown,
+    (("open",), (True, False, None, False)),
+    (("moved",), (False, True, "dhw_legionella_unreachable")),
+)
+
+
+def _r12_shown_later():
+    rig = _r12_unshown_rig("later")
+    before = rig.guard.holding, _r12_stored_start(rig)
+    rig.shown = True
+    rig.at(0.25, 51.0, _DH_LEG)
+    stored = _r12_stored_start(rig)
+    rig.at(0.5, 52.0)
+    return before, stored, rig.guard.holding, rig.guard.boost_active
+
+
+_r12_table("R12: an unshown cycle a later plan shows is held from then on, and stored",
+           _r12_shown_later, ((), ((False, False), True, True, True)))
+
+
+def _r12_flat(shown):
+    """Followed after 3 h of flat readings the plan still commands."""
+    rig = _r12_unshown_rig(f"flat_{shown}")
+    rig.shown = shown
+    for quarter in range(1, 13):
+        rig.at(quarter / 4.0, 50.0, _DH_LEG)
+    return rig.guard.boost_active
+
+
+_r12_table("R12: a stall ends a shown cycle only", _r12_flat, ((False,), True), ((True,), False))
+
+
+def _r12_planned(trajectory):
+    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0)
+    plan = None if trajectory is None else SimpleNamespace(
+        timestamps=[_R12_T0] if trajectory else [], dhw_temp_trajectory=trajectory)
+    got = _dh_leg_mod.planned_cycle(plan, params)
+    return got["plan_start"], got["cycle_shown"]
+
+
+_r12_table("R12: what a plan says of its cycle: nothing without a grid, shown where the tank reaches the temperature",
+           _r12_planned,
+           ((None,), (None, False)), (([],), (None, False)),
+           (([50.0, 55.0, 59.5],), (_R12_T0, True)), (([50.0, 55.0, 59.4],), (_R12_T0, False)))
 
 
 # --- R12: whose OFF an unload's is ---------------------------------------------

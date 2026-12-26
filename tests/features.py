@@ -10340,7 +10340,7 @@ declared = {
 # Fields that are deliberately not user-configurable.
 runtime_only = {
     "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
-    "defrost_derate", "dhw_top_climb_c_per_h", "dhw_cycle_headroom_c",  # learned per bucket; learned from the tank
+    "defrost_derate", "dhw_cycle_headroom_c",  # learned per bucket; learned from the tank
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
     "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
@@ -41638,7 +41638,7 @@ def _lg_band(setpoint, *, hours_since=150.0, tank=37.0, volume=300.0, pump=6.0):
             "dhw_setpoint": setpoint,
             "dhw_min_temperature": setpoint - 5.0,
         },
-        param_overrides={"dhw_legionella_temp": 60.0, "dhw_top_climb_c_per_h": 1000.0},  # learned: full rate
+        param_overrides={"dhw_legionella_temp": 60.0},
         state_overrides={
             "dhw_hours_since_legionella": hours_since,
             "dhw_temperature": tank,
@@ -97737,7 +97737,7 @@ def _dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5
     params.mixing_valve_mode = "none"
     params.buffer_tank_volume = 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, p_max
-    params.dhw_enabled, params.dhw_top_climb_c_per_h = True, 1000.0  # learned: the climb keeps the full rate
+    params.dhw_enabled = True
     cfg = _DspCfg(clamp_planned_levels=clamp, cycling_cost=cyc)
     if pair is not None:
         cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, off

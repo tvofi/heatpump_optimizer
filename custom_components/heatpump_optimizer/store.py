@@ -731,14 +731,13 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The attempt and its peak are one record: the peak is read only
         # beside a readable attempt (``DhwLegionella.async_load``).
         "last_cycle": _AT0._replace(whole=_CONFIRMED), "last_attempt_peak": _R,
-        "last_attempt_whole": _FLAG,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
         "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,
         "confirmed": _FLAG._replace(whole=_CONFIRMED),
         "counted_from": _AT0,
         # A running boost, resumed while younger than its bound.
         "cycle_started": _AT0, "cycle_peak": _R, "cycle_programme_on": _FLAG, "cycle_programme_off": _FLAG,
-        "top_climb": Domain("real", _POS), "overdue_periods": _COUNT,
+        "overdue_periods": _COUNT,
     },
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,

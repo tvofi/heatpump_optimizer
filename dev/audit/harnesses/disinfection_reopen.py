@@ -3,7 +3,7 @@
     python3 dev/audit/harnesses/disinfection_reopen.py [--tree <path>]
 
 Metric: per reading, whether the boost is active, whether it is held, and the hours since the last cycle. One plan made at 0 min
-is in force throughout, so its grid start is the action's ``plan_start``. The line at 45 min is the answer: a boost there is the
+is in force throughout, showing the tank at the disinfection temperature, so its grid start is the action's ``plan_start``. The line at 45 min is the answer: a boost there is the
 credited cycle opened again. --tree runs another checkout's production code.
 """
 import os
@@ -30,7 +30,7 @@ def main() -> int:
     p = TM.ThermalParameters.from_config(c)
     a = {"dhw_reason": "idle"}
     t = datetime(2026, 1, 15, tzinfo=timezone.utc)
-    g = guard_for(p, c, a, lambda: t)
+    g = guard_for(p, c, a, lambda: t, lambda: [p.dhw_legionella_temp] * 8)
     g.last_cycle = t - timedelta(hours=160)
 
     def at(m, reason, tank):

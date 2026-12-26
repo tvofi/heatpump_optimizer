@@ -29,10 +29,10 @@ from typing import Any, Callable, Iterator, NamedTuple, Protocol
 import numpy as np
 from scipy.optimize import linprog
 
-from . import pv, tank_top
-from .const import CREDIT_HOLD_MARGIN_K, DHW_QUANTILE_MIN_EVENTS
+from . import pv
+from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, steps_of_hold, _legionella_charge, _legionella_off_mask,
+    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, _legionella_charge, _legionella_off_mask,
     off_for_a_cycle, _place_legionella_step, PlanLimits, refill_premium, run_levels, SHORTFALL_K, walk_beside,
     walk_to_shortfall, whole_charges, _with_placement_ban,
 )
@@ -491,7 +491,9 @@ class DhwPlanner:
             # temperature by, charging flat out from where it is now. Both
             # branches below need it: a cycle target the tank cannot reach by
             # its step is not a plan, it is a constraint the solver quietly
-            # relaxes.
+            # relaxes. (The elastic branch has always applied this; the hard
+            # deadline used not to, which is what let an overdue cycle pin
+            # step 0 — see below.)
             # Simulated rather than estimated. A closed-form lift ÷ rate
             # ignores the draws and the standby losses the charge has to pay
             # for on the way, and one fixed COP ignores how the same pump
@@ -507,19 +509,46 @@ class DhwPlanner:
                 _legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is
-            reach_step = tank_top.reach_step_at_top(
-                ramp, float(params.dhw_legionella_temp), dt,
-                params.dhw_top_climb_c_per_h, reach_step, off)
             if initial_state.dhw_cycle_running:
                 # A running cycle is due now, whatever the prices.
                 deadline_step = min(deadline_step, reach_step)
             off = off_for_a_cycle(
-                off, steps_of_hold(dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - CREDIT_HOLD_MARGIN_K)
+                off, hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
             if deadline_step < n_steps:
-                # Hygiene never waits for a better price, and an overdue
-                # cycle runs from the first step the tank can be there. Where
-                # no step can, none is placed: it stays due.
-                place_idx = _place_legionella_step(dhw_prices, reach_step, max(reach_step, deadline_step) + 1, off)
+                # The hard deadline is inside this horizon: place the cycle
+                # at the cheapest hour before it, elastic or not. Hygiene
+                # never waits for a better price.
+                #
+                # An OVERDUE cycle (a negative deadline, from a timer that
+                # never got its reset) used to collapse this to
+                # ``limit = 1`` and pin the requirement on step 0 of every
+                # single solve. Step 0 is the one step the tank provably
+                # cannot reach 60 °C in, so the requirement was missed, the
+                # timer stayed overdue, and the next solve pinned step 0
+                # again — a latch that never disinfected anything. Overdue
+                # therefore means "at the cheapest step from the moment the
+                # tank can actually be there", not "now".
+                if reach_step >= n_steps:
+                    # The tank cannot be AT the disinfection temperature
+                    # anywhere in this horizon — a big tank, a small pump, or
+                    # simply a cold start. Clamping the placement to the
+                    # last step is the worst of the three options: the
+                    # cycle is then never the current action, so the boost
+                    # is never commanded, the tracker never runs, and the
+                    # "cannot reach temperature" notice can never be
+                    # raised — a permanent latch nobody is told about.
+                    # Starting at the first step the pump may run is what
+                    # makes progress: the tank charges, the next solve starts
+                    # warmer, `reach_step` shrinks, and if it never does, the
+                    # shortfall is observed and reported. An Off window on
+                    # step 0 moves that start to the next free step.
+                    place_idx = _place_legionella_step(dhw_prices, 0, 1, off)
+                else:
+                    first = min(max(reach_step, 0), n_steps - 1)
+                    limit = max(first + 1, min(deadline_step + 1, n_steps))
+                    place_idx = _place_legionella_step(
+                        dhw_prices, first, limit, off
+                    )
             elif (
                 params.dhw_elastic_legionella_enabled
                 and params.dhw_legionella_price_ceiling is not None
@@ -680,8 +709,6 @@ class DhwPlanner:
             if idle is None or not idle[nxt]:
                 cop = max(self.model.marginal_cop(float(h.outdoor_temps[nxt]), "dhw", need, step_humidity(h.humidity, nxt)), 0.5)
                 rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
-                if need > params.dhw_legionella_temp - tank_top.TOP_BAND_K:
-                    rise = min(rise, tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h) * dt)
             drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
             need = (need + drawn - gain - rise) / max(decay, 1e-6)
             if need > top_c:
