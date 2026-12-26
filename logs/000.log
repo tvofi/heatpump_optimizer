@@ -39,3 +39,21 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [02:08:24] record tests/features_surface.py 
   [02:08:36] done   tests/arch_score_head.py (exit 0)
   [02:08:36] record tests/class_ratchet.py 
+  [02:10:24] done   tests/class_ratchet.py (exit 0)
+  [02:10:24] record tests/features_actuation.py 
+  [02:10:32] done   tests/features_surface.py (exit 0)
+  [02:10:32] record tests/backtest.py 
+  [02:11:13] done   tests/card.mjs (exit 0)
+  [02:11:13] record tests/card_drift.mjs 
+  [02:11:18] done   tests/card_drift.mjs (exit 0)
+  [02:11:18] record tests/finite_boundary.py 
+  [02:11:48] done   tests/backtest.py (exit 0)
+  [02:11:48] record tests/validate.py 
+  [02:11:50] done   tests/features_actuation.py (exit 0)
+  [02:11:50] record tests/edge.py 
+  [02:12:17] done   tests/validate.py (exit 0)
+  [02:12:17] record tests/guard_pins.py 
+  [02:12:28] done   tests/guard_pins.py (exit 0)
+  [02:12:28] record tests/block_duty.py 
+  [02:12:30] done   tests/edge.py (exit 0)
+  [02:12:30] record tests/features_inputs.py 
