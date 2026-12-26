@@ -153,12 +153,11 @@ def _pair_violations(
     start: int,
     end: int,
     *,
-    floored: bool = True,
-    night_limit: float,
+    night_limit: float | None,
 ) -> list[BandViolation]:
     """One comfort pair's contradictions: everyday, weekend or holiday.
 
-    Each is addressed to the pair's own keys; ``floored`` false (a setback
+    Each is addressed to the pair's own keys; ``night_limit`` None (a setback
     pair) bounds it by the band's top edge alone, and the message still
     quotes the everyday band.
     """
@@ -197,7 +196,7 @@ def _pair_violations(
     # the first attempt at this rule fell into. The joint satisfiability
     # sweep in tests/entities.py pins the whole rule set against exactly
     # that, at every slider extreme.
-    if (floored and day < minimum) or day > maximum:
+    if (night_limit is not None and day < minimum) or day > maximum:
         found.append(
             BandViolation(
                 day_key,
@@ -208,7 +207,7 @@ def _pair_violations(
             )
         )
     # Under the night limit the plan can never aim there: say that.
-    if floored and night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX:
+    if night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX:
         found.append(
             BandViolation(
                 night_key,
@@ -293,7 +292,7 @@ def violations(
                 minimum, maximum, day_key, night_key, end_key,
                 eff(day_key, day), eff(night_key, night),
                 int(eff(start_key, start)), int(eff(end_key, end)),
-                floored=floored, night_limit=night_limit,
+                night_limit=night_limit if floored else None,
             )
     return found
 
