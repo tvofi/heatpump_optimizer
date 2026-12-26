@@ -35,7 +35,7 @@ self-test code-scanning-wait rc=0 (0 s, logs/026.log)
 self-test ci-predictor rc=0 (272 s, logs/027.log)
 self-test local-alert-lister rc=0 (0 s, logs/028.log)
 self-test alert-lister-mutants rc=0 (0 s, logs/029.log)
-self-test prepr: NOT RUN to its end yet: running for 33 min, last line: no output yet
+self-test prepr: NOT RUN to its end yet: running for 36 min, last line: no output yet
 self-test open-pr: NOT RUN
 self-test pr-args: NOT RUN
 self-test beatd: NOT RUN
