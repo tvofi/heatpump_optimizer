@@ -15508,9 +15508,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): built this round, a freeze exception. Solve time and evaluations of two trees on one machine, alternating at least three times, median and spread, on the replayed houses; red only beyond its own null (the same tree twice). Reuse the pair script that produced ciproxy/job-stress-pair-outside-5fb7274c (11ad1dd09e). Must be shown to catch the known case v11.1.0 against v11.2.0 on install-away. First check what exists (tests/backtest.py, tests/stress.py, tools/replay) and extend; a self-test; inert or closure classification. Sonnet with a written spec, opus review.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "608996f64905158ec7a0f353c54609d021753480",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
