@@ -55,8 +55,9 @@ a span and re-records the manifest in the same diff is therefore refused by
 the gate, not by this check. `--record` writes it; never edit it by hand.
 
 The seam rule (design revision 1, step A): take the distinct production
-modules a span names (imports and module aliases, `const`, `coordinator` and
-the package `__init__` excluded); the seam holding the most wins, a tie going
+modules a span names (imports and module aliases; `const`, `coordinator`, the
+package `__init__` and the coordinator's solve step, `solve_pipeline`,
+`solve_record` and `fuse_advisor`, excluded); the seam holding the most wins, a tie going
 to the first of ORDER; a module the table does not list counts as `surface`;
 a span naming none goes to `cycle`.
 
@@ -123,7 +124,7 @@ PLANTS = "tests/plants.py"
 MANIFEST = "tests/features_frozen_budgets.json"
 PKG = "heatpump_optimizer"
 SEAMS = {
-    "inputs": "inputs pump_signals pump_mode running_signal flow_meter heat_energy open_meteo external_heat "
+    "inputs": "inputs pump_signals pump_mode running_signal cycle_draw flow_meter heat_energy open_meteo external_heat "
               "setpoint_check rooms room_history room_record entry_config",
     "model": "thermal_model sysid accuracy comfort_learning curve_learning dhw_learning defrost learner_progress "
              "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath cop_law",
@@ -138,7 +139,8 @@ SEAMS = {
 ORDER = ("inputs", "model", "plan", "dhw", "actuation", "surface")
 ALL_SEAMS = ORDER + ("cycle",)
 MOD2SEAM = {m: s for s, ms in SEAMS.items() for m in ms.split()}
-EXCLUDED = frozenset({"const", "coordinator", "__init__"})
+# The coordinator and the solve step moved out of it: a span naming only these is the cycle seam's.
+EXCLUDED = frozenset({"const", "coordinator", "__init__", "solve_pipeline", "solve_record", "fuse_advisor"})
 
 
 def _prod_module(path: str) -> str | None:
