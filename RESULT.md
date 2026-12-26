@@ -136,7 +136,7 @@ self-test throwaway-git-helper rc=0 (0 s, logs/127.log)
 self-test merge-train rc=0 (91 s, logs/128.log)
 self-test head-readiness rc=0 (0 s, logs/129.log)
 self-test batch-build rc=0 (9 s, logs/130.log)
-self-test carry-check-and-the: NOT RUN
+self-test carry-check-and-the rc=0 (0 s, logs/131.log)
 self-test train-launcher: NOT RUN
 self-test figure-check: NOT RUN
 self-test figure-census: NOT RUN
