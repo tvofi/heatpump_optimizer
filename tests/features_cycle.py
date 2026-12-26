@@ -184,6 +184,37 @@ _br_table("an open-window latch nothing feeds is let go and that is saved; one f
           _bb_saves, ((0, None, 1000), ([0], False)), ((0, None, 1), ([], True)))
 
 
+# The order of the learners, and what a snapshot clears.
+def _bb_order():
+    """The learners one interval asks, in turn."""
+    coord, asked = _br_coord("bb_order"), []
+    learned = learners_of(coord)
+
+    def later(name):
+        async def ask(*_args):
+            asked.append(name)
+            return False
+        return ask
+
+    with _BrSwap(learned, _async_learn_splits=later("splits"), _async_learn_house=later("house"), _async_learn_span=later("span"), _learn_cop=lambda _draw: asked.append("cop")):
+        _br_at_noon(lambda: learned.async_learn(coord._ctx._current_state, slab_unsensed=False))
+    return asked
+
+
+def _bb_moments(ask):
+    """Whether the joint moments of the loss and the gains outlive ``ask``."""
+    learned = learners_of(_br_coord(f"bb_moments_{ask}"))
+    _bb_kept = LEARNERS_CODE.reset_joint_gains_moments.__globals__["_JOINT_MOMENTS"]
+    _bb_kept[learned] = object()
+    if ask:
+        learned.restore({})
+    return learned in _bb_kept
+
+
+_br_table("the zones learn before the house, the house before the COP, and a heat counter's span last", _bb_order, ((), ["splits", "house", "cop", "span"]))
+_br_table("a snapshot's loss does not go on from the joint moments of the one it replaces", _bb_moments, ((True,), False), ((False,), True))
+
+
 # The house's own loss.
 def _bb_residual(outdoor=0.0, params=_bb_floors, read=(), air=21.5):
     """The residuals one interval of a house replayed to 21 °C told the window detector."""
