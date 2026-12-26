@@ -24,7 +24,7 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
 )
-from .emitters import SERIES_CAP, configured_loss, emitter_ends, evidence_stay
+from .emitters import SERIES_CAP, Slab, configured_loss, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs
 from .valve_store import buffer_capacity, buffer_loss_kw
 
 if TYPE_CHECKING:
@@ -59,7 +59,7 @@ class Reading(NamedTuple):
     outlet_c: float | None
     heat_kw: float | None  # the pump's, into the tank
     upper_c: float
-    slab_room_c: float
+    slab_room_c: float  # the lower floor's air, or the one room's
     outdoor_c: float
     coldest_c: float | None  # of the floors with a thermometer of their own
     minimum_c: float  # the user's setting, which no absence or economy lowers
@@ -226,23 +226,32 @@ class EmitterEvidence:
         """What each position draws now, kW."""
         today, first = np.array(self.ends).reshape(2, 2)
         ua = today ** (1.0 - GRID[:, None]) * first ** GRID[:, None]
-        radiators_k = max(0.0, outlet_c - r.upper_c) if p.two_zone_enabled else 0.0
-        slab_c = self._slab_c = self._carried_slab(p, r, ua[self.index] * (radiators_k, 1.0), outlet_c, step_h)
-        return np.asarray(ua @ (radiators_k, max(0.0, outlet_c - slab_c)))
+        # Each circuit's drive, K: the upper floor's and the lower's, or one zone's as the lower. No house
+        # with evidence has two slabs (``one_kind_two_floors``); the one there is is followed here.
+        room_c = (r.upper_c, r.slab_room_c)
+        drive = [max(0.0, outlet_c - c) for c in room_c]
+        for slab in slabs(p):
+            at = slab.zone - len(floor_kinds(p))  # from the end, where one zone's circuit is
+            drive[at] = 1.0
+            slab_c = self._slab_c = self._carried_slab(p, r, slab, room_c[at], ua[self.index] * drive, outlet_c, step_h)
+            drive[at] = max(0.0, outlet_c - slab_c)
+        return np.asarray(ua @ drive)
 
-    def _carried_slab(self, p: ThermalParameters, r: Reading, circuits: np.ndarray, outlet_c: float, step_h: float) -> float:
-        """The slab under the floor circuit after ``step_h``, warmed by its part of the measured draw,
-        and until there is one by the configured loss. ``circuits``: the radiators' kW, the floor's kW/K."""
+    def _carried_slab(
+        self, p: ThermalParameters, r: Reading, slab: Slab, room_c: float, circuits: np.ndarray, outlet_c: float, step_h: float,
+    ) -> float:
+        """``slab``, under a room at ``room_c``, after ``step_h``, warmed by its part of the measured draw,
+        and until there is one by the configured loss. ``circuits``: its own kW/K, and the other circuit's kW."""
         drawn = self._drawn_kw
         if drawn is None:
-            drawn = configured_loss(p) * max(0.0, r.slab_room_c - r.outdoor_c)
+            drawn = configured_loss(p) * max(0.0, room_c - r.outdoor_c)
         if self._slab_c is None:
-            part = 1.0 - p.radiator_power_fraction if p.two_zone_enabled else 1.0
-            return r.slab_room_c + part * drawn / p.slab_heat_transfer_floored
-        floor_kw = circuits[1] * max(0.0, outlet_c - self._slab_c)
-        part = floor_kw / (circuits[0] + floor_kw) if floor_kw > 0.0 else 0.0
-        settled = r.slab_room_c + part * drawn / p.slab_heat_transfer_floored
-        return float(settled + (self._slab_c - settled) * math.exp(-p.slab_heat_transfer_floored * step_h / p.slab_thermal_mass))
+            return room_c + heat_shares(p)[slab.zone] * drawn / slab.transfer
+        at = slab.zone - len(floor_kinds(p))
+        floor_kw = circuits[at] * max(0.0, outlet_c - self._slab_c)
+        part = floor_kw / (circuits[-3 - at] + floor_kw) if floor_kw > 0.0 else 0.0
+        settled = room_c + part * drawn / slab.transfer
+        return float(settled + (self._slab_c - settled) * math.exp(-slab.transfer * step_h / slab.mass))
 
     def _judge(self, p: ThermalParameters) -> None:
         """Move to the best position where it is clear and, for a rise, where the store is the limit.
@@ -310,8 +319,8 @@ def diagnostics_view(record: EmitterEvidence, p: ThermalParameters) -> dict[str,
         "windows": record.windows,
         "nameplate_kw_per_k": [round(x, 4) for x in today],
         "first_value_kw_per_k": [round(x, 4) for x in first],
-        # The slab or loop cannot pass the design output, so the first value stopped at its cap.
-        "loop_too_weak": first[1] > (SERIES_CAP - 1.0) * p.slab_heat_transfer_floored,
+        # A slab cannot pass the design output, so its circuit's first value stopped at its cap.
+        "loop_too_weak": any(first[slab.zone - len(floor_kinds(p))] > (SERIES_CAP - 1.0) * slab.transfer for slab in slabs(p)),
         "outlet_follows_tank": round(record.follows, 2),
         "cold_floor_c": record.coldest_c,
         "outlet_over_curve": round(record.outlet_over_curve, 2),

@@ -56,7 +56,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import emitter_circuits, zone_conductances
+from .emitters import emitter_circuits, floor_slabs, kept_slabs, series_conductance, zone_conductances
 from .valve_store import floor_weighted_room
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
@@ -222,8 +222,8 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
     stores start where the candidate's own heat balance puts them. One zone:
     the slab sits the hold's offset above the room. Two zones (#1524): the
     sensor is the upper zone, the hold's heat Q splits by
-    ``radiator_power_fraction`` between it and the slab under the hidden
-    lower zone, and the two zones' balance is linear in (Q, T_lower). Behind a
+    ``radiator_power_fraction`` between it and the hidden lower zone, each
+    through its floor's slab where it has one, and the two zones' balance is linear in (Q, T_lower). Behind a
     throttling valve (R8-P5c) the tank is a hidden store too: wide open, each
     circuit draws its emitter UA times (tank - its zone), so the balance of the
     two zones, the slab and the tank is linear in (Q, T_lower, T_slab, T_tank).
@@ -243,6 +243,7 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
             outdoor_temperature=outdoor,
             upper_floor_temperature=observed,
         ), float(q_hold)
+    above, below = floor_slabs(p)
     area, rad, k_i = p.upper_floor_area_ratio, p.radiator_power_fraction, p.inter_zone_transfer
     u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
     u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
@@ -253,24 +254,28 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
             np.array([[rad, k_i], [1.0 - rad, -(u_lo + k_i)]]),
             np.array([up_rhs, lo_rhs]), rcond=None,
         )
-        slab = lower + (1.0 - rad) * q_hold / k_slab
+        upper_kw, slab = rad * q_hold, lower + (1.0 - rad) * q_hold / k_slab
         tank = ThermalState.buffer_tank_temperature
     else:
         _, _, e, part = emitter_circuits(p)
-        a_r, a_f, k_b = part * e, (1.0 - part) * e, p.buffer_tank_heat_loss_coefficient
+        a_r, a_f, k_b = series_conductance(part * e, above), (1.0 - part) * e, p.buffer_tank_heat_loss_coefficient
         (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
             np.array([
                 [0.0, k_i, 0.0, a_r],
-                [0.0, -(u_lo + k_i + k_slab), k_slab, 0.0],
-                [0.0, k_slab, -(a_f + k_slab), a_f],
+                *([[0.0, -(u_lo + k_i + k_slab), k_slab, 0.0], [0.0, k_slab, -(a_f + k_slab), a_f]] if below is not None else
+                  [[0.0, -(u_lo + k_i), -a_f, a_f], [0.0, 1.0, -1.0, 0.0]]),  # the lower circuit heats the air itself
                 [1.0, 0.0, a_f, -(a_r + a_f + k_b)],
             ]),
             np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
             rcond=None,
         )
+        upper_kw = a_r * (tank - observed)
+    slab_c, upper_slab = kept_slabs((
+        None if above is None else float(observed + upper_kw / above.transfer), None if below is None else float(slab)), float(slab))
     return ThermalState(
         room_temperature=floor_weighted_room(observed, lower, area),
-        slab_temperature=float(slab),
+        slab_temperature=slab_c,
+        upper_slab_temperature=upper_slab,
         outdoor_temperature=outdoor,
         upper_floor_temperature=observed,
         lower_floor_temperature=float(lower),
@@ -1064,7 +1069,7 @@ def _told_path_error(
             (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
-                slab_heat_transfer=two_zone.slab_heat_transfer * t,
+                slab_heat_transfer=two_zone.slab_heat_transfer * t, upper_slab_fit=(m, t),
             ),
         )
 

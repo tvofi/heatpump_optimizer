@@ -63,7 +63,7 @@ class Slab(NamedTuple):
     field: Literal["slab_temperature", "upper_slab_temperature"]
     cap: str
 
-    def temperature(self, state: ThermalState) -> float:
+    def temperature_in(self, state: ThermalState) -> float:
         """Its temperature in ``state``: 1 K over the room where none was kept yet."""
         kept: float | None = getattr(state, self.field)
         return state.room_temperature + 1.0 if kept is None else kept
@@ -94,12 +94,22 @@ def slabs(p: ThermalParameters) -> tuple[Slab, ...]:
 
 def slab_temperatures(floors: tuple[Slab | None, ...], state: ThermalState) -> tuple[Any, ...]:
     """Each zone's slab temperature in ``state``, None where it has none."""
-    return tuple(None if slab is None else slab.temperature(state) for slab in floors)
+    return tuple(None if slab is None else slab.temperature_in(state) for slab in floors)
 
 
 def circuit_nodes(air: tuple[Any, ...], slab_c: tuple[Any, ...]) -> tuple[Any, ...]:
     """The temperature each circuit heats: its zone's slab, or its air."""
     return tuple(a if s is None else s for a, s in zip(air, slab_c))
+
+
+def heat_to_air(slab: Slab | None, heat_kw: Any, slab_c: Any, air_c: Any) -> Any:
+    """What a circuit given ``heat_kw`` hands its zone's air now, kW: all of it, or what its slab passes on."""
+    return heat_kw if slab is None else slab.transfer * (slab_c - air_c)
+
+
+def advanced(temps: tuple[Any, ...], rates: tuple[Any, ...], dt_hours: float) -> tuple[Any, ...]:
+    """``temps`` after ``dt_hours`` at ``rates``, K/h, a store the house has not staying None."""
+    return tuple(None if rate is None else c + rate * dt_hours for c, rate in zip(temps, rates))
 
 
 def kept_slabs(slab_c: tuple[Any, ...], held: Any) -> tuple[Any, Any]:

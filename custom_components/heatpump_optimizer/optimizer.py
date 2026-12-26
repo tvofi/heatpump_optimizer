@@ -5601,7 +5601,7 @@ class HeatPumpOptimizer:
             """Compute the total cost with predictive weather anticipation."""
             space_power, dhw_plan_power, heat_power = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
-            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
+            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw, _ = (
                 _space_traj(heat_power, buffer_exo_kw, dhw_plan_power)
             )
 

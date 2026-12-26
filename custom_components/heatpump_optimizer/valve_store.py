@@ -507,7 +507,7 @@ def valve_top_equilibrium(
         d_air, d_slab = model._two_zone_rates(floors, air, slab_c, outdoor_temp, heat, loss, solar_radiation, None)
         return np.array([*d_air, *(rate for rate in d_slab if rate is not None)])
 
-    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(slab.temperature(state) for slab in held)])
+    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(slab.temperature_in(state) for slab in held)])
     at_x0 = rates(x0)
     settled = x0 + np.linalg.solve(np.column_stack([rates(x0 + e) - at_x0 for e in np.eye(len(x0))]), -at_x0)
     air, slab_c = split(settled)

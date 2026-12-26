@@ -46,7 +46,7 @@ from . import cop_law
 from . import mixing_valve
 from . import presets
 from .emitters import (
-    THERMAL_MASS_FLOOR, Slab, circuit_nodes, emitter_setup, floor_slabs, heat_shares, kept_slabs, slab_temperatures, upper_share,
+    THERMAL_MASS_FLOOR, Slab, advanced, circuit_nodes, emitter_setup, floor_slabs, heat_shares, heat_to_air, kept_slabs, slab_temperatures, upper_share,
 )
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, fed_direct, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
@@ -1976,7 +1976,7 @@ class ThermalState:
     buffer_tank_temperature: float = 40.0  # °C
     floor_return_temperature: float | None = None  # °C (from real sensor)
     solar_radiation: float = 0.0  # W/m² current solar irradiance
-    # A heated upper floor's own slab, °C. None: no such slab, or none kept yet (``emitters.Slab.temperature``).
+    # A heated upper floor's own slab, °C. None: no such slab, or none kept yet (``emitters.Slab.temperature_in``).
     upper_slab_temperature: float | None = None
 
     # DHW state
@@ -3435,7 +3435,7 @@ class ThermalModel:
             self._step_buffer_refused = float(refused)
             self._step_source_kw = float(source_kw)
 
-        q_to_room = thermal_power if slab is None else slab.transfer * (node_c - state.room_temperature)
+        q_to_room = heat_to_air(slab, thermal_power, state.slab_temperature, state.room_temperature)
         dT_room, dT_slab = self._single_zone_rates(q_to_room, q_loss, hour_of_day, q_solar, thermal_power, room_heat_kw)
 
         new_room = state.room_temperature + dT_room * dt_hours
@@ -3678,8 +3678,7 @@ class ThermalModel:
         q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
         q_internal_upper = q_internal * p.upper_floor_area_ratio
         q_internal_lower = q_internal * (1.0 - p.upper_floor_area_ratio)
-        q_upper, q_lower = (
-            q if slab is None else slab.transfer * (below - above) for slab, q, below, above in zip(floors, heat_kw, slab_c, air_c))
+        q_upper, q_lower = map(heat_to_air, floors, heat_kw, slab_c, air_c)
         dT_slab = tuple(
             None if slab is None else (q - passed) / slab.mass for slab, q, passed in zip(floors, heat_kw, (q_upper, q_lower)))
         q_inter = p.inter_zone_transfer * (T_lower - T_upper)
@@ -3845,9 +3844,9 @@ class ThermalModel:
             buffer_temps[i + 1], buffer_refused[i] = state.buffer_tank_temperature, self._step_buffer_refused
             if wood_temps is not None:
                 wood_temps[i + 1] = state.wood_tank_temperature
+            source_kw[i] = self._step_source_kw
             if upper_slab is not None:
                 upper_slab[i + 1] = state.upper_slab_temperature
-            source_kw[i] = self._step_source_kw
 
         return Tracks(
             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps,
@@ -3981,8 +3980,8 @@ class ThermalModel:
         C_w = p.wood_tank_thermal_mass
 
         air_c: tuple[Any, ...] = (upper[:, 0].copy(), lower[:, 0].copy())
-        slab_c = tuple(None if c is None else np.full_like(air_c[0], c) for c in slab_temperatures(floors, initial_state))
-        T_slab = slab[:, 0].copy()  # the single zone's
+        slab_c = slab_temperatures(floors, initial_state)
+        T_slab = slab[:, 0].copy()
         T_buf = buf[:, 0].copy()
         T_wood = wood[:, 0].copy() if wood is not None else None
         # The single-zone branch carries the room as its own state (the
@@ -4041,8 +4040,8 @@ class ThermalModel:
                             q_buf_loss, ext, dt, two_tank, (ua_upper, ua_lower, C_buf, C_w), direct=direct,
                         )
                     else:
-                        q_upper, q_lower = (share * thermal_power for share in shares)
-                        if peak[i] > sure * (ceiling_c - max(node.max() for node in nodes)):
+                        q_upper, q_lower = shares[0] * thermal_power, shares[1] * thermal_power
+                        if peak[i] > sure * (ceiling_c - max(np.max(nodes[0]), np.max(nodes[1]))):
                             over_upper, over_lower = direct_two_zone_excess(p, limits, pump_heat_i, *nodes, dt)
                             q_upper = q_upper - over_upper
                             q_lower = q_lower - over_lower
@@ -4073,9 +4072,10 @@ class ThermalModel:
                     d_air, d_slab = self._two_zone_rates(
                         floors, air_c, slab_c, out_i, (q_upper, q_lower), (u_first, u_second), sol_i, hour_i, room_i,
                     )
-                    air_c = tuple(c + rate * dt for c, rate in zip(air_c, d_air))
-                    slab_c = tuple(None if rate is None else c + rate * dt for c, rate in zip(slab_c, d_slab))
+                    air_c, slab_c = advanced(air_c, d_air, dt), advanced(slab_c, d_slab, dt)
                     T_buf = T_buf + dT_buf * dt
+                    out_upper, out_lower = air_c
+                    T_slab, T_upper_slab = kept_slabs(slab_c, T_slab)
                 else:
                     # Single-zone twin of _simulate_step_single. The room is
                     # its own state here (upper/lower are set to it by the
@@ -4104,7 +4104,7 @@ class ThermalModel:
                         source_acc = source_acc + source_sub
                         thermal_power = q_node
                         T_buf = T_buf + dT_sub * dt
-                    q_to_room = thermal_power if below is None else below.transfer * (T_slab - T_room)
+                    q_to_room = heat_to_air(below, thermal_power, T_slab, T_room)
                     q_loss = u_first * (T_room - out_i)
                     q_solar = self.compute_solar_gain(sol_i)
                     dT_room, dT_slab = self._single_zone_rates(
@@ -4116,18 +4116,14 @@ class ThermalModel:
                     # length is the divergence the guard exists to prevent.
                     T_room = T_room + dT_room * dt
                     T_slab = T_slab + dT_slab * dt
-            if p.two_zone_enabled:
-                T_slab, T_upper_slab = kept_slabs(slab_c, T_slab)
+                    out_upper = out_lower = T_room
+                slab[:, i + 1] = T_slab
+                upper[:, i + 1], lower[:, i + 1] = out_upper, out_lower
+                buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
                 if upper_slab is not None:
                     upper_slab[:, i + 1] = T_upper_slab
-                out_upper, out_lower = air_c
-            else:
-                out_upper = out_lower = T_room
-            slab[:, i + 1] = T_slab
-            upper[:, i + 1], lower[:, i + 1] = out_upper, out_lower
-            buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
-            if wood is not None:
-                wood[:, i + 1] = T_wood
+                if wood is not None:
+                    wood[:, i + 1] = T_wood
             if source is not None:
                 source[:, i] = source_acc / n_sub
         room[:, 1:] = floor_weighted_room(upper, lower, area_ratio)[:, 1:] if p.two_zone_enabled else upper[:, 1:]

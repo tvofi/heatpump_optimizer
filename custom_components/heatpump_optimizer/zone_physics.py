@@ -27,7 +27,7 @@ import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
-from .emitters import floor_slabs, heat_shares, slab_temperatures, zone_conductances
+from .emitters import advanced, floor_slabs, heat_shares, slab_temperatures, zone_conductances
 from .valve_store import (
     SourceStep, at_floors, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
@@ -462,8 +462,7 @@ def step_legacy_two_zone(
         (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,
     )
     return at_floors(
-        p, state, tuple(c + rate * dt_hours for c, rate in zip(air_c, d_air)),
-        tuple(None if rate is None else c + rate * dt_hours for c, rate in zip(slab_c, d_slab)),
+        p, state, advanced(air_c, d_air, dt_hours), advanced(slab_c, d_slab, dt_hours),
         outdoor_temperature=outdoor_temp,
         buffer_tank_temperature=T_buf + dT_buf * dt_hours,
         wood_tank_temperature=new_wood,
