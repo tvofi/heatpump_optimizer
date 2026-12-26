@@ -1,0 +1,400 @@
+  ok   and refuses both inputs at once
+  ok   the full arm records every derived script through the planner
+
+=== the changed-file list keeps both sides of a rename (O17) ===
+  ok   the changed list keeps both sides of a rename onto a delivery row
+  ok   null control: porcelain git diff lists the row alone (the seam is real)
+  ok   so the gate does not scope a deleted entry point to zero scripts
+  ok   no rename-detecting --name-only diff under RENAME_SITES
+  ok   no stale RENAME_ALLOW entry
+  ok   the census reads .mjs: it refuses the porcelain JS diff, not its twin or the comment
+  ok   the census joins a backslash continuation: it refuses the split porcelain diff at its first line
+  ok   the census refuses a planted --cached name-only diff that builds a list, not its --no-renames twin
+  ok   the census refuses a planted rename-detecting diff, and only it
+  ok   and reports every allow entry nothing matches as stale
+
+=== a recording's INERT split is this tree's (r10-rca-inert-closure-recording) ===
+  ok   the fixture's moved file is out of INERT and its kept one is INERT
+  ok   check reads a stale recording's INERT read of an excepted file as UNDER-SCOPED
+  ok   check passes once the closure lists it and inert_reads keeps only the INERT file (null control)
+  ok   merge of the same recording writes the excepted file into the closure and only the INERT one under inert_reads
+
+ALL 137 closure shrink pins PASSED
+
+SKIP: tests/features.py (scoped out: no changed file is in its measured closure of 208 file(s))
+
+SKIP: tests/features_plan.py (scoped out: no changed file is in its measured closure of 181 file(s))
+
+SKIP: tests/features_surface.py (scoped out: no changed file is in its measured closure of 192 file(s))
+
+SKIP: tests/features_inputs.py (scoped out: no changed file is in its measured closure of 167 file(s))
+
+SKIP: tests/features_model.py (scoped out: no changed file is in its measured closure of 187 file(s))
+
+SKIP: tests/features_actuation.py (scoped out: no changed file is in its measured closure of 185 file(s))
+
+SKIP: tests/features_cycle.py (scoped out: no changed file is in its measured closure of 168 file(s))
+
+SKIP: tests/features_dhw.py (scoped out: no changed file is in its measured closure of 144 file(s))
+
+SKIP: tests/entities.py (scoped out: no changed file is in its measured closure of 743 file(s))
+
+SKIP: tests/block_duty.py (scoped out: no changed file is in its measured closure of 173 file(s))
+
+SKIP: tests/boost_duration.py (scoped out: no changed file is in its measured closure of 163 file(s))
+
+SKIP: tests/doc_claims.py (scoped out: no changed file is in its measured closure of 363 file(s))
+
+SKIP: tests/md_tables.mjs (scoped out: no changed file is in its measured closure of 10 file(s))
+
+SKIP: tests/wood_advisor.py (scoped out: no changed file is in its measured closure of 151 file(s))
+
+SKIP: tests/config_flow_steps.py (scoped out: no changed file is in its measured closure of 195 file(s))
+
+SKIP: tests/assistant.py (scoped out: no changed file is in its measured closure of 167 file(s))
+
+SKIP: tests/cycle_lane.py (scoped out: no changed file is in its measured closure of 145 file(s))
+
+SKIP: tests/structure.py (scoped out: no changed file is in its measured closure of 142 file(s))
+
+SKIP: tests/typing_ruler.py (scoped out: no changed file is in its measured closure of 142 file(s))
+
+SKIP: tests/ha_contract.py (scoped out: no changed file is in its measured closure of 40 file(s))
+
+SKIP: tests/manual_plan.py (scoped out: no changed file is in its measured closure of 171 file(s))
+
+SKIP: tests/open_meteo.py (scoped out: no changed file is in its measured closure of 5 file(s))
+
+SKIP: tests/solar_alignment.py (scoped out: no changed file is in its measured closure of 144 file(s))
+
+SKIP: tests/guard_pins.py (scoped out: no changed file is in its measured closure of 151 file(s))
+
+SKIP: tests/debug_collect.py (scoped out: no changed file is in its measured closure of 169 file(s))
+
+SKIP: tests/finite_boundary.py (scoped out: no changed file is in its measured closure of 179 file(s))
+
+SKIP: tests/class_ratchet.py (scoped out: no changed file is in its measured closure of 835 file(s))
+
+########## python3 tests/layout.py ##########
+layout: 23557 tracked path(s) enumerated
+  category  9 finding(s)
+    outside the allowed categories: .claude/workflows/carry-1921.json
+    outside the allowed categories: .claude/workflows/wave-3l-groups.json
+    outside the allowed categories: tools/audit/fold_ledger.py
+    outside the allowed categories: tools/audit/merge_fastpath.py
+    outside the allowed categories: tools/audit/repo_root.mjs
+    outside the allowed categories: tools/audit/repo_root.py
+    outside the allowed categories: tools/audit/repo_root.sh
+    outside the allowed categories: tools/audit/round4/D11/d11lib.py
+    outside the allowed categories: tools/audit/round4/D11/governance_cost.py
+  retired   3 finding(s)
+    planned move not yet made: .claude/workflows/carry-1921.json -> dev/programme/carries/carry-1921.json
+    reintroduces moved path tools/audit/round4/D11/d11lib.py; it lives at dev/audit/rounds/round4/ since 2015
+    reintroduces moved path tools/audit/round4/D11/governance_cost.py; it lives at dev/audit/rounds/round4/ since 2015
+  reference 1159 finding(s)
+    .agents/skills/policy-rules/SKILL.md:21 cites retired path tools/audit/README.md; use dev/audit/README.md
+    .claude/hooks/stop-selfcheck.sh:62 cites retired path docs/HANDOVER.md; use dev/programme/HANDOVER.md
+    .claude/hooks/stop-selfcheck.sh:63 cites retired path docs/plan-2026-09-open-issues.md; use dev/programme/plan-2026-09-open-issues.md
+    .claude/hooks/stop-selfcheck.sh:131 cites retired path .claude/workflows/policy_lint.mjs; use tools/policy/policy_lint.mjs
+    .claude/hooks/stop-selfcheck.sh:136 cites retired path .claude/workflows/policy_lint.mjs; use tools/policy/policy_lint.mjs
+    .claude/hooks/stop-selfcheck.sh:286 cites retired path .claude/workflows/policy_lint.mjs; use tools/policy/policy_lint.mjs
+    .claude/rules/ratchet-budgets.md:8 cites retired path tools/audit/README.md; use dev/audit/README.md
+    .claude/workflows/carry-1921.json:16 cites retired path docs/delivery/; use dev/programme/delivery/
+    .claude/workflows/carry-1921.json:16 cites retired path tools/audit/app_approve.sh; use tools/pr/app_approve.sh
+    .claude/workflows/wave-3l-groups.json:3 cites retired path docs/plan-2026-09-open-issues.md; use dev/programme/plan-2026-09-open-issues.md
+    ... 1149 more (--verbose)
+  dead      3 finding(s)
+    retired entry matches nothing at either end: .claude/workflows/carry-1774.json -> dev/programme/carries/carry-1774.json
+    retired entry matches nothing at either end: .claude/workflows/carry-1795.json -> dev/programme/carries/carry-1795.json
+    retired entry matches nothing at either end: .claude/workflows/carry-201.json -> dev/programme/carries/carry-201.json
+layout: MODE: REPORT (exit 0 on findings until R9-RO-9)
+layout: GITIGNORE: 0 finding(s)
+layout: GUARD: 0 refusal(s) against 959b258ff49d
+  ok   self-test: base tree: counts (0, 0, 0, 0), want (0, 0, 0, 0); enumerated 231 of 231 listed
+  ok   self-test: file outside every category: counts (1, 0, 0, 0), want (1, 0, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: path in two categories: counts (1, 0, 0, 0), want (1, 0, 0, 0); enumerated 231 of 231 listed
+  ok   self-test: retired file re-added: counts (1, 1, 0, 0), want (1, 1, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: live citation of a retired path: counts (0, 0, 1, 0), want (0, 0, 1, 0); enumerated 231 of 231 listed
+  ok   self-test: live citation of a retired directory, no slash: counts (0, 0, 1, 0), want (0, 0, 1, 0); enumerated 231 of 231 listed
+  ok   self-test: retired target outside every category: counts (1, 1, 0, 1), want (1, 1, 0, 1); enumerated 232 of 232 listed
+  ok   self-test: moved path re-added after its move landed: counts (1, 1, 0, 0), want (1, 1, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: file one directory below a single-star glob: counts (1, 0, 0, 0), want (1, 0, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: live citation of a retired directory ending a sentence: counts (0, 0, 1, 0), want (0, 0, 1, 0); enumerated 231 of 231 listed
+  ok   self-test: dead retired entry: counts (0, 0, 0, 1), want (0, 0, 0, 1); enumerated 231 of 231 listed
+  ok   self-test: dead category glob: counts (0, 0, 0, 1), want (0, 0, 0, 1); enumerated 231 of 231 listed
+  ok   self-test: negative: the citation under the archive: counts (0, 0, 0, 0), want (0, 0, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: negative: the citation in a delivery row: counts (0, 0, 0, 0), want (0, 0, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: negative: the citation in a row not yet moved: counts (1, 1, 0, 0), want (1, 1, 0, 0); enumerated 232 of 232 listed
+  ok   self-test: negative: a longer name that contains it: counts (0, 0, 0, 0), want (0, 0, 0, 0); enumerated 231 of 231 listed
+  ok   self-test: negative: the new path cited: counts (0, 0, 0, 0), want (0, 0, 0, 0); enumerated 231 of 231 listed
+  ok   locate .claude/workflows/agreement.mjs with ['.claude/workflows/agreement.mjs', 'tools/policy/agreement.mjs']: .claude/workflows/agreement.mjs
+  ok   locate .claude/workflows/agreement.mjs with ['tools/policy/agreement.mjs']: tools/policy/agreement.mjs
+  ok   locate .claude/workflows/agreement.mjs with neither: .claude/workflows/agreement.mjs
+  ok   guard self-test: null: the base tree unchanged: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a doc gains a citation of a landed path: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the same line naming the new path too: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the same line through the move map: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the same line marked as building the old tree: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a stale command whose marker names another path: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a stale command whose marker names a longer path: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the citation in a generated .claude/rules copy: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the citation in a generated .cursor/rules copy: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the citation in a generated .agents/skills copy: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a stale command with an unkeyed marker: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a stale command beside a locate of another path: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: prose naming the marker: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the old path as the move map's own argument: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the citation under a historical prefix: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: an old citation kept while the file changes: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a second copy of an old citation: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a file renamed with its old citation: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a citation of a planned path: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a nested file sharing a retired top-level name: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: the retired top-level name itself: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a citation of a directory the moves emptied: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a file re-added in a directory the moves emptied: {'new-reference': 0, 'unswept': 0, 'placement': 1}
+  ok   guard self-test: a file outside every category: {'new-reference': 0, 'unswept': 0, 'placement': 1}
+  ok   guard self-test: a file in its category: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a file in two categories: {'new-reference': 0, 'unswept': 0, 'placement': 1}
+  ok   guard self-test: a file citation inside an emptied directory, counted once: {'new-reference': 1, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a file under a planned move: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a file re-added at a landed path: {'new-reference': 0, 'unswept': 0, 'placement': 1}
+  ok   guard self-test: a move landed, a citation left: {'new-reference': 0, 'unswept': 1, 'placement': 0}
+  ok   guard self-test: a move landed and swept: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a ref namespace's name is not a citation of its emptied parent: {'new-reference': 0, 'unswept': 0, 'placement': 0}
+  ok   guard self-test: a citation of the moved tree under a ref namespace is still swept: {'new-reference': 1, 'unswept': 1, 'placement': 0}
+  ok   gitignore self-test: rule 'config/': 2 finding(s), want 2
+  ok   gitignore self-test: rule '/config/': 0 finding(s), want 0
+layout self-test: ok
+
+SKIP: tests/deployment_shape.py (scoped out: no changed file is in its measured closure of 188 file(s))
+
+SKIP: tests/golden.py (GOLDEN_MODE=drift checks fixtures via env_drift.py instead)
+
+SKIP: tests/env_drift.py (scoped out: no changed file is in its measured closure of 258 file(s))
+
+SKIP: tests/arch_score.py (scoped out: no changed file is in its measured closure of 175 file(s))
+
+SKIP: tests/arch_score_head.py (scoped out: no changed file is in its measured closure of 186 file(s))
+
+SKIP: tests/validate.py (scoped out: no changed file is in its measured closure of 56 file(s))
+
+SKIP: tests/edge.py (scoped out: no changed file is in its measured closure of 56 file(s))
+
+SKIP: tests/backtest.py (scoped out: no changed file is in its measured closure of 58 file(s))
+
+SKIP: tests/boost_drift_replay.py (scoped out: no changed file is in its measured closure of 146 file(s))
+
+SKIP: tests/optimality.py (scoped out: no changed file is in its measured closure of 60 file(s))
+
+SKIP: tests/rolling.py (set SLOW=1 to include the closed-loop simulation)
+
+SKIP: tests/plan_view.py (scoped out: no changed file is in its measured closure of 151 file(s))
+
+SKIP: tests/frontend.py (scoped out: no changed file is in its measured closure of 6 file(s))
+
+SKIP: tests/card.mjs (scoped out: no changed file is in its measured closure of 196 file(s))
+
+SKIP: tests/setup_qa_render.mjs (scoped out: not in the scoped run set)
+
+SKIP: tests/card_drift.mjs (scoped out: no changed file is in its measured closure of 163 file(s))
+
+SKIP: tests/stress.py (scoped out: no changed file is in its measured closure of 68 file(s))
+
+########## python3 tests/harness_headers.py ##########
+  LEASE: tests/harness_headers.py runs under the gate lease as run.sh-23877
+
+=== harness header EXPECTED vs RESULT (#817) ===
+  ok   repo_root finds the checkout that holds the manifest
+  ok   repo_root finds the checkout from one segment deeper
+  ok   repo_root refuses a directory with no manifest
+  ok   every inlined walk matches the canonical helper and no depth root remains
+  ok   every harness declaring live-header anywhere in its file is executed
+  ok   every per-harness CPU bound names an executed harness, under the wall cap
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py exists
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round3/D2/dst_window_factors.py: cpu=0.7s of the 60s bound
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py exits 0
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT default_horizon_hours matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT cells matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT total_mismatched_cells matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT mismatches_autumn_60min_peak_hours matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT null_control_non_dst_day_mismatches matches header
+  ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT no_mask_returns_none matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py exists
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round3/D2/window_size_sweep.py: cpu=1.0s of the 60s bound
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py exits 0
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT live_tracker_mismatch_autumn_15min matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT live_tracker_mismatch_autumn_90min matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT live_tracker_mismatch_control_15min matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT catalog_window_minutes matches header
+  ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT options_selector_choices matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py exists
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round3/D5/option_doc_coverage.py: cpu=0.6s of the 60s bound
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py exits 0
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT option_pages_unrendered matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT option_fields_undocumented matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT wood_economics_fields_rendered matches header
+  ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT wood_economics_doc_lines matches header
+  ok   dev/audit/rounds/round4/D10/qs_rules.py exists
+  ok   dev/audit/rounds/round4/D10/qs_rules.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D10/qs_rules.py: cpu=0.7s of the 60s bound
+  ok   dev/audit/rounds/round4/D10/qs_rules.py exits 0
+  ok   dev/audit/rounds/round4/D10/qs_rules.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D10/qs_rules.py RESULT rules_total matches header
+  ok   dev/audit/rounds/round4/D10/qs_rules.py RESULT declared_mismatch matches header
+  ok   dev/audit/rounds/round4/D6/claims.py exists
+  ok   dev/audit/rounds/round4/D6/claims.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D6/claims.py: cpu=2.7s of the 60s bound
+  ok   dev/audit/rounds/round4/D6/claims.py exits 0
+  ok   dev/audit/rounds/round4/D6/claims.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_extracted matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_checked matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_stale matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_unverifiable matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT config_defaults_compared matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT config_ranges_compared matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT arch_map_missing matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT arch_map_phantom matches header
+  ok   dev/audit/rounds/round4/D6/claims.py RESULT ha_importers_unnamed matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py exists
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D7/sysid_estimator_frontier.py: cpu=122.1s of the 480s bound
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py exits 0
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT gatepass_plants matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT draws_per_cell matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT fitted_heavy_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT within10_heavy_s001 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_typical_s005 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT interval_refused_heavy_s005 matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_armed matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT shipped_presets_gate_named matches header
+  ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT unridged_fitted_typical_s001 matches header
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py exists
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D9/h2_cycle.py: cpu=3.7s of the 60s bound
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py exits 0
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D9/h2_cycle.py RESULT msm_entries_per_cycle matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py exists
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D9/h7_memory_gate.py: cpu=4.3s of the 60s bound
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py exits 0
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_recorded matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT memory_budget_factor matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT detection_target matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_attrib_rss_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_attrib_rss_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_attrib_rss_fails matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_traced_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_traced_multiple_required_to_fail matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_traced_fails matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_memory_probed matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_never_memory_probed matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_leader_label matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_fail_threshold_mb matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT traced_fail_threshold_mb matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT clean_attrib_rule_fires matches header
+  ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exists
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
+  dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=8.7s of the 60s bound
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exits 0
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py costs at most 50% of its CPU bound
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT batch_rows_per_gradient matches header
+  ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT null_control_batched_calls_per_gradient_delta matches header
+  ok   an idle child past the CPU limit is not killed by it
+  ok   a spinning child is killed at the CPU limit
+  ok   an idle child past the wall cap reports 124
+  ok   a bounded child runs with every BLAS pool pinned to one thread
+  ok   a recorded run does not grade the CPU headroom (closure.py's flag)
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  ok   the executed harnesses leave their committed output byte-identical
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses a harness missing one pin or importing numpy before pins
+  ok   harness contract refuses comment-only thread_factor/RESULT
+  ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+  ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+  ok   harness contract passes a partial copy with no git that lacks an exempted file
+  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+
+ALL 119 HARNESS HEADER CHECKS PASSED
+
+########## wall clock ##########
+       0s  python3 tests/env_drift.py --claims-only 959b258ff49d51b2a8e3d45f9c74910b8077b85f
+       4s  python3 tests/closure.py selftest
+       5s  python3 tests/layout.py
+     158s  python3 tests/harness_headers.py
+     167s  TOTAL (3 lane(s))
+
+########## NOT RUN: scoped out of this gate ##########
+  tests/arch_score.py      did NOT run -- no changed file is in its measured closure (closure: 175 files)
+  tests/arch_score_head.py did NOT run -- no changed file is in its measured closure (closure: 186 files)
+  tests/assistant.py       did NOT run -- no changed file is in its measured closure (closure: 167 files)
+  tests/backtest.py        did NOT run -- no changed file is in its measured closure (closure: 58 files)
+  tests/block_duty.py      did NOT run -- no changed file is in its measured closure (closure: 173 files)
+  tests/boost_drift_replay.py did NOT run -- no changed file is in its measured closure (closure: 146 files)
+  tests/boost_duration.py  did NOT run -- no changed file is in its measured closure (closure: 163 files)
+  tests/card.mjs           did NOT run -- no changed file is in its measured closure (closure: 196 files)
+  tests/card_drift.mjs     did NOT run -- no changed file is in its measured closure (closure: 163 files)
+  tests/class_ratchet.py   did NOT run -- no changed file is in its measured closure (closure: 835 files)
+  tests/config_flow_steps.py did NOT run -- no changed file is in its measured closure (closure: 195 files)
+  tests/cycle_lane.py      did NOT run -- no changed file is in its measured closure (closure: 145 files)
+  tests/debug_collect.py   did NOT run -- no changed file is in its measured closure (closure: 169 files)
+  tests/deployment_shape.py did NOT run -- no changed file is in its measured closure (closure: 188 files)
+  tests/doc_claims.py      did NOT run -- no changed file is in its measured closure (closure: 363 files)
+  tests/edge.py            did NOT run -- no changed file is in its measured closure (closure: 56 files)
+  tests/entities.py        did NOT run -- no changed file is in its measured closure (closure: 743 files)
+  tests/env_drift.py       did NOT run -- no changed file is in its measured closure (closure: 258 files)
+  tests/features.py        did NOT run -- no changed file is in its measured closure (closure: 208 files)
+  tests/features_actuation.py did NOT run -- no changed file is in its measured closure (closure: 185 files)
+  tests/features_cycle.py  did NOT run -- no changed file is in its measured closure (closure: 168 files)
+  tests/features_dhw.py    did NOT run -- no changed file is in its measured closure (closure: 144 files)
+  tests/features_inputs.py did NOT run -- no changed file is in its measured closure (closure: 167 files)
+  tests/features_model.py  did NOT run -- no changed file is in its measured closure (closure: 187 files)
+  tests/features_plan.py   did NOT run -- no changed file is in its measured closure (closure: 181 files)
+  tests/features_surface.py did NOT run -- no changed file is in its measured closure (closure: 192 files)
+  tests/finite_boundary.py did NOT run -- no changed file is in its measured closure (closure: 179 files)
+  tests/frontend.py        did NOT run -- no changed file is in its measured closure (closure: 6 files)
+  tests/golden.py          did NOT run -- no changed file is in its measured closure (closure: 260 files)
+  tests/guard_pins.py      did NOT run -- no changed file is in its measured closure (closure: 151 files)
+  tests/ha_contract.py     did NOT run -- no changed file is in its measured closure (closure: 40 files)
+  tests/manual_plan.py     did NOT run -- no changed file is in its measured closure (closure: 171 files)
+  tests/md_tables.mjs      did NOT run -- no changed file is in its measured closure (closure: 10 files)
+  tests/open_meteo.py      did NOT run -- no changed file is in its measured closure (closure: 5 files)
+  tests/optimality.py      did NOT run -- no changed file is in its measured closure (closure: 60 files)
+  tests/plan_view.py       did NOT run -- no changed file is in its measured closure (closure: 151 files)
+  tests/solar_alignment.py did NOT run -- no changed file is in its measured closure (closure: 144 files)
+  tests/stress.py          did NOT run -- no changed file is in its measured closure (closure: 68 files)
+  tests/structure.py       did NOT run -- no changed file is in its measured closure (closure: 142 files)
+  tests/typing_ruler.py    did NOT run -- no changed file is in its measured closure (closure: 142 files)
+  tests/validate.py        did NOT run -- no changed file is in its measured closure (closure: 56 files)
+  tests/wood_advisor.py    did NOT run -- no changed file is in its measured closure (closure: 151 files)
+  tests/harness_headers.py ran anyway -- run_always, so no scope skips it
+  tests/layout.py          ran anyway -- run_always, so no scope skips it
+
+  Each line above is a claim that no file changed by this branch is in
+  that script's MEASURED closure (tests/closures.json, recorded by
+  tests/derive_closures.sh from real instrumented runs). The claim is
+  re-checked in full: every push to main touching production runs this
+  suite unscoped, so a closure that is wrong turns main red at that push.
+  Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+
+4 TEST SCRIPT(S) PASSED; 42 SCOPED OUT AND NOT RUN
+(see the NOT RUN block above -- this is not a full gate)
