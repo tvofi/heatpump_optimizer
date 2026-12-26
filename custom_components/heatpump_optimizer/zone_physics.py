@@ -2,7 +2,7 @@
 
 The groups' air is coupled group to group, and each slab to its own air. The
 step solves all of them together and exactly, for heat and weather held over
-it, so it is monotone at any step length and any mass: no group leaves the
+it. So it is monotone at any step length and any mass: no group leaves the
 envelope of its neighbours, its slab, the outdoor air and its own heat.
 ``StepOperators`` holds the solve, built once per horizon step and shared by
 every row of a batch and every simulation of the same weather.
@@ -62,8 +62,8 @@ class StepOperators:
 
     The ``N`` nodes are the ``K`` groups' air, then the slabs of the groups
     ``slabs`` names. ``phi``, ``[n, N, N]``, is the part of each node's temperature
-    every node keeps or takes over by the end of the step, and ``gain``, ``[n, N, N]``
-    K/kW, what heat held into a node raises each: both ``[into, from]``, no entry
+    every node keeps or takes over by the end of the step. ``gain``, ``[n, N, N]``
+    K/kW, is what heat held into a node raises each. Both are ``[into, from]``, no entry
     negative. ``u_eff`` is ``[n, K]`` kW/K, weather-adjusted.
     """
 
