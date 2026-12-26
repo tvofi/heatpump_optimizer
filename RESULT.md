@@ -35,7 +35,7 @@ self-test verdict-bus rc=0 (155 s, logs/026.log)
 self-test budget-raise-gate rc=0 (4 s, logs/027.log)
 self-test machinery-ratchet rc=0 (8 s, logs/028.log)
 self-test codeql-leg-scope rc=0 (0 s, logs/029.log)
-self-test merge-fast-path: NOT RUN
+self-test merge-fast-path rc=0 (0 s, logs/030.log)
 self-test p3-move-ledger-and: NOT RUN
 self-test temp-or-machine-path: NOT RUN
 self-test bare-array-expansion: NOT RUN
