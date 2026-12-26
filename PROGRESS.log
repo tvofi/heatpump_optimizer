@@ -122,3 +122,4 @@
 1798265945 HB waits for done-cp
 1798266081 INBOX acked through 4
 1798266103 HB waits for done-bp
+1798266163 CKPT DONE head 6dab17757ca6c7319dd732a2d0f36baa07d5731e on handoff/r12-simplify-p11 (D2 candidate ca2af75a). Body REFUSED by body_push (predictor: unmerged with main via D2; unpinned sites), kept at handoff-wip/r12-simplify-p11-body 2816092b69121fd8307b262a5ac3e567c12af81f. Not run: entities.py, archscore (both out of memory) snapshot d137d27555ca
