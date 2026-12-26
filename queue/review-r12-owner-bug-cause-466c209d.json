@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-owner-bug-cause-466c209d",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "review-r12-owner-bug-cause-466c209d",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-owner-bug-cause-466c209d.md",
+  "return_refs": [
+    "refs/heads/handoff/review-r12-owner-bug-cause-466c209d",
+    "refs/heads/handoff-body/review-r12-owner-bug-cause-466c209d"
+  ],
+  "created_at": "2026-12-26T12:13:12Z"
+}
