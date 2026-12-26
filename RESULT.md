@@ -141,4 +141,4 @@ mutation rc=1 (1 of 1 steps)
     |     custom_components/heatpump_optimizer/away.py:42 GUARD_OFF: if TYPE_CHECKING:
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
 REASON: mutation_table rc=1: custom_components/heatpump_optimizer/away.py:42 GUARD_OFF: if TYPE_CHECKING:
-VERDICT: INCOMPLETE
+VERDICT: FAIL
