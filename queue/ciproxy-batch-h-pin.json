@@ -1,0 +1,15 @@
+{
+  "id": "ciproxy-batch-h-pin",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "ciproxy-batch-h-pin",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ciproxy-batch-h-pin.md",
+  "return_refs": [
+    "refs/heads/handoff/ciproxy-batch-h-pin",
+    "refs/heads/handoff-body/ciproxy-batch-h-pin"
+  ],
+  "created_at": "2026-12-26T12:12:19Z"
+}
