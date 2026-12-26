@@ -24,10 +24,10 @@ self-test owner-only-channel rc=0 (91 s, logs/015.log)
 self-test field-coverage rc=0 (20 s, logs/016.log)
 self-test push-script-decisions rc=0 (1 s, logs/017.log)
 self-test app-push rc=0 (56 s, logs/018.log)
-self-test app-approval: NOT RUN
-self-test merge-main-bot: NOT RUN
-self-test dependency-graph-census: NOT RUN
-self-test verdict-bus: NOT RUN
+self-test app-approval rc=0 (39 s, logs/019.log)
+self-test merge-main-bot rc=0 (0 s, logs/020.log)
+self-test dependency-graph-census rc=0 (0 s, logs/021.log)
+self-test verdict-bus rc=0 (165 s, logs/022.log)
 self-test budget-raise-gate: NOT RUN
 self-test codeql-leg-scope: NOT RUN
 self-test temp-or-machine-path: NOT RUN
