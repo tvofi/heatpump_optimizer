@@ -38,3 +38,4 @@
 1798168826 CKPT DONE 66e84f3bb30f73ce7573d682b9195807e8358c7e design revision 3 pushed. Hand-in condition NOT met as written: the judging script is on no ref; on the five rules rebuilt, (2) holds on every floor row, (1a) (1b) (3) (4) still fail in a few rows, listed in the note. One decision for the owner in the matrix snapshot 60e00321badd
 1798168829 DONE finished
 1798312664 HB alive
+1798313090 CKPT spike.patch, m5_level.py, m6_solver.py, m6_feedback_checks.py updated; running m5_level multi-phase and parity snapshot 00f61519e9a7
