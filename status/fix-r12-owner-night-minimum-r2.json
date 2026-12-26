@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-owner-night-minimum-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T17:04:05Z"
+  "updated_at": "2026-12-26T17:27:48Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-night-minimum@e5d941771290027068758b53178637651a472147",
+    "refs/heads/handoff-wip/r12-owner-night-minimum-body@0ce7db189b892436a9cb65bfb9a9e0e67fbb08e1"
+  ],
+  "note": "Fixed all 3 blocking findings from review 64417304. All 8 default null controls byte-identical (+0.0000); mutant_run.py --spec and --probe --diff exit 0; config_flow_steps.py 1302/1302 exit 0; full D12 matrix and one-number plant comparison in BODY.md; ref_privacy exit 0."
 }
