@@ -8,7 +8,7 @@ tree=e4986791eabe22d512ea1fa1db61030821f60158
 arch-score-head rc=0 (86 s, logs/000.log)
 entities rc=0 (1221 s, logs/001.log)
 arch-score rc=1 (1400 s, logs/002.log)
-closure-check: NOT RUN
+closure-check rc=2 (0 s, logs/003.log)
 
     FAIL rt_58_literal_or_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
     FAIL rt_58b_literal_and_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
@@ -67,6 +67,10 @@ closure-check: NOT RUN
     |   ok   a vector with one metric nudged up changes the verdict
     | 
     | 4 of 640 ARCHITECTURE SCORE CHECKS FAILED
+    the last lines:
+    | usage: closure.py check [-h] --in-dir IN_DIR [--partial]
+    | closure.py check: error: the following arguments are required: --in-dir
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: arch-score rc=1: FAIL rt_58_literal_or_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
+REASON: closure-check rc=2: closure.py check: error: the following arguments are required: --in-dir
 VERDICT: INCOMPLETE
