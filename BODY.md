@@ -10,12 +10,21 @@ This body replaces the one for 2a6d5846. The fifth review blocked 0a477715 becau
 2. *A hold needs a plan that shows it.* `dhw_charges.shows_a_cycle` reads the plan's own tank: within the credit's margin of the disinfection temperature, and on a store the heating draws from, for the whole 20-minute hold. Such a cycle is held until the tank reading confirms it (`LegionellaGuard.holding`).
 3. *Any other cycle goes as on D2:* it ends as the plan moves on, is stamped as an attempt, is tried again a day later, and its notice says how hot the tank got.
 4. *A hold ends* at the credit, at a stall, at 12 hours, or at an interrupt (mode, a hot-water block, a fault, an *Off* window, a pump mode without hot water).
-5. *A stall is judged by the sensor's own step:* a degree in an hour, shown by one step more on a sensor of whole or half degrees, in the time that takes. A sensor silent that long ends the hold too.
+5. *A stall is judged by the sensor's own step:* a degree in an hour, shown by one step more on a sensor of whole or half degrees, in the time that takes. A sensor silent that long ends the hold too. A stalled attempt is stored with the temperature it reached, and the next one waits the whole interval, after a restart too; the notice names that temperature and what to check.
 6. *Restart, notices, confirmation, a missing tank reading, the pump's own program:* as in the earlier rounds.
 
 **Joined with v11.2.0.** Both sides stored something in the same record: v11.2.0 the lost switches, this group the running cycle. `DisinfectionSwitch.load` and `dump` own the switch part; the check "a restart keeps the running cycle beside the owned and the lost switches" fails when the load drops the lost ones (10 of 173 checks red).
 
-**One row costs more than on D2, and nothing here hides it.** A pump that tops out at 57 °C while the plan believes 60: the plan shows the cycle, so it is held, and only the stall finds out. Over 13 hours it makes hot water for 193 minutes against 113 on D2, and the room's lowest is 18.15 °C against 19.01. No plan input says where such a pump ends. Making this row equal would take a memory of failed holds, one more rule; it is left to the coordinator.
+**One measured loss, reported and not repaired.** A pump that tops out at 57 °C while the plan believes 60, seven days, a fifth of the tank drawn morning and evening:
+
+| house | | v11.2.0 | D2 | here | v11.2.0, disinfection off |
+|---|---|---|---|---|---|
+| -12 °C, the pump barely covers it | degree-hours under the minimum | 22.51 | 21.15 | 7.54 | 9.39 |
+| | hot water missed, K*h | 0.57 | 0.57 | 14.0 | 20.58 |
+| 0 °C, room to spare | degree-hours under the minimum | 5.74 | 8.14 | 5.29 | 4.17 |
+| | hot water missed, K*h | 0.57 | 0.57 | 32.84 | 49.56 |
+
+The coordinator's ruling wants both lines no worse than v11.2.0. The rooms pass, the hot water does not. The step that costs it: v11.2.0 tries again every day, and each failed try heats the tank. Its ordinary plan alone, with disinfection off, misses more than this head does. The rig's taps are not in the plan's draw profile, so the ordinary plan is short here and the failed tries hid it. As ruled, no limit and no special case is added.
 
 ## Every rule on top of D2, and what is wrong without it
 
@@ -23,6 +32,7 @@ This body replaces the one for 2a6d5846. The fifth review blocked 0a477715 becau
 |---|---|
 | hold until confirmed | a tank with a slow top in a cold house is not credited in 4 h on D2 (peak 59.3 °C); here after 68 min |
 | only where the plan shows it (`RunningCycle.shown`) | row 853, which reaches 60 °C on no tree: round 5 missed 70.81 K*h of hot water against 52.91 on D2 |
+| a stalled attempt waits the interval (`attempt_stalled`) | that pump is held for an hour every day: the ruling allows one attempt, never a repeated one |
 | a stall ends the hold (`STALL_MINUTES` 60, `CLIMB_K` 1) | the pump that tops out at 57 °C makes hot water for 721 min of 780 and the room falls to 13.96 °C |
 | the sensor's step in the stall (`SensorStep`) | a whole-degree sensor on a tank climbing 1.1 to 1.9 K/h is given up; a wavering one is held to the 12 h bound |
 | headroom of one step on a sensor of whole degrees | one that cuts the decimals reads 59 on a tank held at 59.9 and never credits |
@@ -74,9 +84,9 @@ The harness gives a held cycle the pump's whole hot-water power, so 0.2 and 0.3 
 
 ## Head
 
-280ed640370b8339408a700dd5c7aa3b65419275, on D2's head ca2af75a9dacc7068d1746f81383be35eba31db9, v11.2.0 fa4cebecc866c65898c444af7b823637e8886d04 and `main` 959b258ff49d51b2a8e3d45f9c74910b8077b85f. `main` conflicted with D2 itself in `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; both sections are kept here. The coordinator has said that D2's head changes: this group then merges the new one. Stamped 2026-12-26 06:26 UTC.
+2c4d51f60e0283d16a77a14e8c31b80d39da5e40, on D2's head ca2af75a9dacc7068d1746f81383be35eba31db9, v11.2.0 fa4cebecc866c65898c444af7b823637e8886d04 and `main` 959b258ff49d51b2a8e3d45f9c74910b8077b85f. `main` conflicted with D2 itself in `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; both sections are kept here. The coordinator has said that D2's head changes: this group then merges the new one. Stamped 2026-12-26 08:26 UTC.
 
-The production code was measured at 24a4ee00164a54f394c85775ec9e2f30f91d1a51; what came after it is the merge with `main`, comments in the checks and, where named, the scope lines.
+The matrix, the combi rows and the goldens were taken again at b79f346b4b5e21ae983cce435c80ef2dc03dede3, which holds the head's production code; the wood coil row, the restart, the reopening and the 13 h rows at 24a4ee00164a54f394c85775ec9e2f30f91d1a51, before the stall memory and the merge with `main`. The placement of a cycle is D2's `_dhw_legionella_due` alone: this group has no placement function, and covers neither of the two rows D2 places too early.
 
 ## Mutation proof
 
@@ -88,7 +98,7 @@ By hand: a load of the stored record that drops the lost switches turns 10 of 17
 
 ## Unpinned sites
 
-The predictor counts 542 sites the diff adds against `main`. All but 36 lie in files this group does not edit or edits only at its own call sites, and are D2's. This group's are in `legionella.py` (16), `running_cycle.py` (16), `legionella_notices.py` (2) and part of `dhw_charges.py` and `coordinator.py`: pinned by `mutation-autofix`. A pinning run here was stopped twice, once because the code changed and once for the merge with `main`; it recorded nothing.
+None of this group's: `python3 tests/mutation_table.py --pin-killed --base ca2af75a9dacc7068d1746f81383be35eba31db9 --scripts tests/guard_pins.py,tests/features_dhw.py` ends "0 left unpinned". The sites the predictor still counts against `main` are D2's.
 
 ## Null control
 
@@ -103,18 +113,19 @@ The predictor counts 542 sites the diff adds against `main`. All but 36 lie in f
 - the pump that tops out: the same with `--hours 13 --only "tops out"`; without the stall rule on a copy whose `RunningCycle.given_up` answers `False`
 - combi rows: `python3 dev/audit/harnesses/disinfection_guarded.py --jobs 1 --lives "8 on 10 853;4 on 12 413;8 on 16 301"`, D2 with `--tree`; the noise with `--seed 1`
 - plan digests: `python3 dev/audit/harnesses/disinfection_cycle.py --null-plan`; restart: `--restart`; reopening: `python3 dev/audit/harnesses/disinfection_reopen.py`
+- the week: `--hours 168 --only "week"`, with `--tree` for v11.2.0 and D2
 - a held cycle need not read as due: the matrix and rows 413 and 301 on a copy without that rule gave the same figures
 - goldens: `GOLDEN_MODE=drift GOLDEN_REF=ca2af75a9dacc7068d1746f81383be35eba31db9 python3 tests/golden.py`
 - structure: no row above D2's or `main`'s, four below D2's: `python3 tests/structure.py`
 - architecture score: NOT MEASURED. `python3 tools/audit/archscore/score.py --diff ca2af75a9dacc7068d1746f81383be35eba31db9` was stopped after 641 s at 9.4 GB of the box's 15; on `main` the same measure takes 15 s and 400 MB, and D2 alone shows the growth too
-- green: `tests/features_dhw.py`, `guard_pins.py`, `features_{actuation,surface,inputs,model,cycle}.py`, `doc_claims.py`, `class_ratchet.py`, `typing_ruler.py`, `finite_boundary.py`, `manual_plan.py`, `config_flow_steps.py`, `cycle_lane.py`, `edge.py`, `boost_drift_replay.py`, `backtest.py`, `assistant.py`, `validate.py`, `comment_ratchet.py`; most of them before the last two simplifications of the guard, `features_dhw.py`, `guard_pins.py` and `structure.py` after them
+- green: `tests/features_dhw.py`, `guard_pins.py`, `features_{actuation,surface,inputs,model,cycle}.py`, `doc_claims.py`, `class_ratchet.py`, `typing_ruler.py`, `finite_boundary.py`, `manual_plan.py`, `config_flow_steps.py`, `cycle_lane.py`, `edge.py`, `boost_drift_replay.py`, `backtest.py`, `assistant.py`, `validate.py`, `comment_ratchet.py`; the `features_{actuation,surface,model}.py`, flow, lane, `edge`, `boost_drift_replay`, `backtest`, `assistant` and `validate` runs were before the last simplifications of the guard
 - `tests/dst_checks.py`, outside the gate: 8 of 162 red in this box, the same 8 on v11.2.0
 - green on 24a4ee00 as well: `harness_headers.py`, `optimality.py`, `typing_ruler.py`; `env_drift.py` rc 0
 - not run here: `stress.py`; `features_plan.py` had not finished when this was written
 
 ## Red checks
 
-`tests/entities.py` is red at this head, by four lines that D2 alone shows too: the unpinned mutation sites (1002 on D2, 1042 at the last count here, cap 779) and the confounded-learner census with its two controls (stale entries for `optimizer.py`). Two reds of this group's own were repaired (the registry of logged warnings, the home of the check section). Its architecture-score checks did not run, for the reason above. The 40 sites this group adds are left to `mutation-autofix`. The red history was not read in this box: the body lint prints it as skipped and UNCHECKED.
+`tests/entities.py` is red at this head, by four lines that D2 alone shows too: the unpinned mutation sites (1002 on D2 alone, cap 779) and the confounded-learner census with its two controls (stale entries for `optimizer.py`). Two reds of this group's own were repaired (the registry of logged warnings, the home of the check section). Its architecture-score checks did not run, for the reason above. The red history was not read in this box: the body lint prints it as skipped and UNCHECKED.
 
 The CI predictor names one more red: `published_plan.py`, a new import of D2's `optimizer.py`, is missing from the recorded closures of `backtest.py`, `edge.py`, `optimality.py`, `stress.py` and `validate.py`. Recording that many is the orchestrator's by the predictor's own rule, and it is asked for.
 
