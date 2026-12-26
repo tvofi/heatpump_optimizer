@@ -4,7 +4,10 @@
    "site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/sysid.py:_probe_waits CLAMP_DROP 4c9c941d",
    "new": "ran = (None if stored is None else datetime.fromtimestamp((stored), timezone.utc), probe_run)",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py",
+    "tests/features_surface.py"
+   ],
    "crash": {
     "tests/features_actuation.py": "ValueError AT THE MUTATED LINE, to be read: ValueError: year must be in 1..9999, not -3166904"
    },
@@ -31,9 +34,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
