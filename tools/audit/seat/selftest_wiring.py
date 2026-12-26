@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refuse a self-testing tool that no CI step runs, or an unindexed instrument.
+"""Refuse a self-test or control that no CI step runs, or an unindexed instrument.
 
     python3 -I tools/audit/seat/selftest_wiring.py --check
     python3 -I tools/audit/seat/selftest_wiring.py --self-test
@@ -27,6 +27,18 @@ Blind spots, stated: a self-test whose entry point is spelled neither way;
 a step that never runs (`if: false`, a job no event triggers); a step whose
 exit is ignored (`continue-on-error`, `|| true`).
 
+TWO MORE UNIVERSES (#4630, #4638). (1) A script under dev/ that code under
+tools/ names by its path, and that takes `--self-test`, is wired by the same rule:
+`UNWIRED dev/...`. Comments and Python docstrings are not code. (2) A file
+under tools/ whose name marks it as a control (`self_test`, `selftest`,
+`_mutants.`, `_drive.`) and whose text has no self-test spelling must be
+started: by a run line that hands it to python3, bash, sh or node, or by other
+code under tools/ that loads it. Else `UNSTARTED tools/...`. "Loads" is an
+import of it, or its name in a call that runs or loads a file (LOADERS),
+directly or through a variable; its name in a list or in any other string is
+not. Blind spots: a dev/ path put together from parts, and a control whose
+name carries none of the marks.
+
 THE INDEX RULE (R10-FLY-INSTRUMENTS-SPLIT). The instruments guide is an index,
 `tools/audit/seat/INSTRUMENTS.md`, whose lines `- [label](instruments/<f>.md) — `
 each link one entry file under `tools/audit/seat/instruments/`. `--check` also
@@ -37,11 +49,13 @@ scripts: an instrument with no entry at all is outside it.
 """
 from __future__ import annotations
 
+import ast
 import contextlib
 import io
 import re
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -51,11 +65,17 @@ SELF_TEST_RE = re.compile(r"--self-test|self-test\)")
 RUN_RE = re.compile(r"^(?P<indent>\s*)(?:-\s+)?run:\s*(?P<rest>.*)$")
 COMMENT_RE = re.compile(r"(?:^|(?<=\s))#.*$")
 INDEX = f"{SEAT}/INSTRUMENTS.md"
+CODE = (".py", ".sh", ".mjs")
+LOADERS = {"run", "Popen", "call", "check_call", "check_output", "system", "execv", "execvp",
+           "spec_from_file_location", "SourceFileLoader", "import_module", "__import__", "run_path", "run_module"}
+CONTROL_RE = re.compile(r"self_?test|_mutants\.|_drive\.")
+DEV_RE = re.compile(r"\bdev/[\w./-]+\.(?:py|sh|mjs)\b")
 ENTRIES = f"{SEAT}/instruments"
 INDEX_RE = re.compile(
     r"^- \[`(?P<name>[^`]+)`[^\]]*\]\((?P<target>instruments/[^)]+\.md)\) — ",
     re.M)
 ENTRY_RE = re.compile(r"^- `(?P<name>[^`]+)`", re.M)
+INTERPRETER_RE = re.compile(r"\b(?:python3|bash|sh|node)\Z")
 
 
 def self_testing(root: Path) -> list[str]:
@@ -68,6 +88,91 @@ def self_testing(root: Path) -> list[str]:
         if SELF_TEST_RE.search(p.read_text(errors="replace")):
             out.append(p.relative_to(root / TOOLS).as_posix())
     return out
+
+
+def parsed(text: str) -> ast.Module | None:
+    """The file's ast, None where it does not parse; a warning about its string escapes is not this check's."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        try:
+            return ast.parse(text)
+        except SyntaxError:
+            return None
+
+
+def code_text(p: Path) -> str:
+    """A file's text without comments; a Python file's string constants and names without docstrings."""
+    text = p.read_text(errors="replace")
+    if p.suffix != ".py":
+        mark = r"(?:^|(?<=\s))//.*$" if p.suffix == ".mjs" else r"(?:^|(?<=\s))#.*$"
+        return re.sub(mark, "", text, flags=re.M)
+    tree = parsed(text)
+    if tree is None:
+        return text
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n) is not None:
+            n.body = n.body[1:] or [ast.Pass()]
+    return ast.unparse(tree)
+
+
+def holds(node: ast.AST, name: str, held: set[str]) -> bool:
+    """Whether an expression carries the file <name>, as a string or through a variable in <held>."""
+    return any((isinstance(n, ast.Constant) and isinstance(n.value, str)
+                and re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w.-])", n.value))
+               or (isinstance(n, ast.Name) and n.id in held) for n in ast.walk(node))
+
+
+def loads(path: str, text: str, name: str) -> bool:
+    """Whether the code <text> of <path> imports, runs or loads the file <name>."""
+    stem = Path(name).stem
+    if not path.endswith(".py"):
+        return bool(re.search(rf"(?:\b(?:python3|bash|sh|node|source|import|from|spawn\w*|exec\w*)\b|(?:^|\s)\.\s)"
+                              rf"[^\n;&|]*(?<![\w.-]){re.escape(name)}(?![\w.-])", text, re.M))
+    tree = parsed(text)
+    if tree is None:
+        return False
+    nodes = list(ast.walk(tree))
+    for n in nodes:
+        if isinstance(n, ast.Import) and any(a.name.split(".")[-1] == stem for a in n.names):
+            return True
+        if isinstance(n, ast.ImportFrom) and ((n.module or "").split(".")[-1] == stem
+                                              or any(a.name == stem for a in n.names)):
+            return True
+    # A variable holds the file when it is assigned a path expression; a list,
+    # tuple, set or dict of names is a register, not a path.
+    held: set[str] = set()
+    for n in nodes:
+        if (isinstance(n, ast.Assign) and not isinstance(n.value, (ast.List, ast.Tuple, ast.Set, ast.Dict))
+                and holds(n.value, name, set())):
+            held |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+    return any(isinstance(n, ast.Call)
+               and (n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")) in LOADERS
+               and any(holds(x, name, held) for x in [*n.args, *(k.value for k in n.keywords)]) for n in nodes)
+
+
+def takes_self_test(p: Path) -> bool:
+    """Whether a script takes the mode, not only names it: Python compares the word or declares the option, shell
+    tests for it or has its case arm. (A script that ignores the word runs nothing under it and exits 0.)"""
+    text = code_text(p)
+    if p.suffix != ".py":
+        return bool(re.search(r"(?:=|===)\s*['\"]?--self-test\b|--self-test['\"]?\)|includes\(['\"]--self-test", text))
+    tree = parsed(text)
+    if tree is None:
+        return True
+    return any((isinstance(n, ast.Compare) or isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "add_argument")
+               and any(isinstance(c, ast.Constant) and c.value == "--self-test" for c in ast.walk(n)) for n in ast.walk(tree))
+
+
+def controls(root: Path) -> tuple[list[str], list[str]]:
+    """(dev/ scripts with a self-test that code under tools/ names, control files under tools/ that no code loads)."""
+    code = {p.relative_to(root).as_posix(): code_text(p) for p in sorted((root / TOOLS).rglob("*"))
+            if p.is_file() and p.suffix in CODE and "__pycache__" not in p.parts}
+    dev = sorted({m for t in code.values() for m in DEV_RE.findall(t)
+                  if (root / m).is_file() and takes_self_test(root / m)})
+    bare = [f for f in code if CONTROL_RE.search(Path(f).name)
+            and not SELF_TEST_RE.search((root / f).read_text(errors="replace"))
+            and not any(g != f and loads(g, t, Path(f).name) for g, t in code.items())]
+    return dev, bare
 
 
 def run_lines(workflow: str) -> list[str]:
@@ -92,19 +197,36 @@ def run_lines(workflow: str) -> list[str]:
     return [COMMENT_RE.sub("", x) for x in out]
 
 
-def wired(root: Path) -> set[str]:
-    """Files a run line invokes with `self-test` in the same command: after
-    the path, before the next tools path or a `;`, `&` or `|`."""
-    found: set[str] = set()
-    path = re.compile(re.escape(TOOLS) + r"/([\w./-]+)")
+def hands_over(before: str) -> bool:
+    """Whether the path that follows `before` on a run line is what an interpreter is handed: the
+    words before it, read back over any option, end at one. Word by word, so no line is slow."""
+    if not before[-1:].isspace():
+        return False
+    for word in reversed(before.split()):
+        if INTERPRETER_RE.search(word):
+            return True
+        if len(word) < 2 or word[0] != "-":
+            return False
+    return False
+
+
+def wired(root: Path) -> tuple[set[str], set[str]]:
+    """(files a run line invokes with `self-test` in the same command: after
+    the path, before the next path or a `;`, `&` or `|`; files a run line
+    hands to an interpreter)."""
+    tested: set[str] = set()
+    started: set[str] = set()
+    path = re.compile(rf"(?:{TOOLS}|\bdev)/[\w./-]+")
     for wf in sorted((root / ".github" / "workflows").glob("*.yml")):
         for line in run_lines(wf.read_text()):
             hits = list(path.finditer(line))
             for k, m in enumerate(hits):
                 end = hits[k + 1].start() if k + 1 < len(hits) else len(line)
                 if re.match(r"[^;&|]*?\bself-test\b", line[m.end():end]):
-                    found.add(m.group(1))
-    return found
+                    tested.add(m.group(0))
+                if hands_over(line[:m.start()]):
+                    started.add(m.group(0))
+    return tested, started
 
 
 def index_gaps(root: Path) -> list[str]:
@@ -136,8 +258,15 @@ def index_gaps(root: Path) -> list[str]:
 
 def check(root: Path) -> tuple[list[str], list[str]]:
     tests = self_testing(root)
-    w = wired(root)
-    return tests, [t for t in tests if t not in w]
+    tested, _ = wired(root)
+    return tests, [t for t in tests if f"{TOOLS}/{t}" not in tested]
+
+
+def check_controls(root: Path) -> tuple[int, list[str], list[str]]:
+    """(controls read, dev/ self-tests no run line starts, tools/ controls nothing starts)."""
+    dev, bare = controls(root)
+    tested, started = wired(root)
+    return len(dev) + len(bare), [d for d in dev if d not in tested], [f for f in bare if f not in started]
 
 
 def report(root: Path) -> int:
@@ -146,11 +275,17 @@ def report(root: Path) -> int:
         print(f"  UNWIRED {TOOLS}/{name}: no workflow run line names its self-test")
     print(f"selftest_wiring: {len(tests)} self-testing, "
           f"{len(tests) - len(unwired)} wired, {len(unwired)} unwired")
+    read, dev, bare = check_controls(root)
+    for name in dev:
+        print(f"  UNWIRED {name}: code under {TOOLS}/ names it and no workflow run line names its self-test")
+    for name in bare:
+        print(f"  UNSTARTED {name}: a control that no workflow run line and no code starts")
+    print(f"selftest_wiring: {read} control(s) that need a run line, {len(dev) + len(bare)} without one")
     gaps = index_gaps(root)
     for gap in gaps:
         print(f"  {gap}")
     print(f"selftest_wiring: {len(gaps)} index gap(s)")
-    return 1 if unwired or gaps else 0
+    return 1 if unwired or dev or bare or gaps else 0
 
 
 def self_test() -> int:
@@ -243,6 +378,52 @@ def self_test() -> int:
        "not a file without one, a .md or .json, or a __pycache__ file",
        tests == ["audit/seat/a.py", "audit/seat/b.sh", "audit/seat/c.sh", "pr/f.py"]
        and unwired == tests)
+    # The two control universes, each graded on report()'s exit and its line.
+    d, c = "dev/audit/rca/d.py", f"{seat}/x_mutants.py"
+    ds = "dev/audit/rca/d.sh"
+    has = "if argv == ['--self-test']: pass\n"
+    names_d = {d: has, "tools/pr/u.py": f"P = '{d}'\n"}
+    ctl = {c: "print('kill')\n"}
+    for name, want, wf, files in (
+        ("a dev/ self-test that a tool names, on no run line, is refused", f"UNWIRED {d}", "", names_d),
+        ("a dev/ script on a run line without its self-test is refused", f"UNWIRED {d}", f"python3 -I {d} --check", names_d),
+        ("a dev/ self-test on a run line is wired (null)", None, f"python3 -I {d} --self-test", names_d),
+        ("a dev/ self-test named only in a docstring or a comment is no subject (null)", None, "",
+         {d: has, "tools/pr/u.py": f'"""See {d}."""\n# {d}\n', "tools/pr/u.sh": f"case $1 in a) : ;; esac  # {d}\n"}),
+        ("a dev/ self-test that code under a docstring names is a subject", f"UNWIRED {d}", "",
+         {d: has, "tools/pr/u.py": f'"""Doc."""\nP = "{d}"\n'}),
+        ("a dev/ self-test that an unparsable file names is a subject", f"UNWIRED {d}", "",
+         {d: has, "tools/pr/u.py": f"P = '{d}' (\n"}),
+        ("a named dev/ script with no self-test is no subject (null)", None, "", {**names_d, d: "pass\n"}),
+        ("a named dev/ script that only passes the word on is no subject (null)", None, "",
+         {**names_d, d: "run(['a.py', '--self-test'])\nif '--self-test' + x: pass\n"}),
+        ("a named dev/ script that does not parse is refused, not passed over", f"UNWIRED {d}", "", {**names_d, d: "--self-test (\n"}),
+        ("a named dev/ script that declares the option is refused", f"UNWIRED {d}", "", {**names_d, d: "p.add_argument('--self-test')\n"}),
+        ("a named dev/ shell script that tests for the word is refused", f"UNWIRED {ds}", "",
+         {ds: '[ "$1" = --self-test ] && exit 0\n', "tools/pr/u.py": f"P = '{ds}'\n"}),
+        ("a named dev/ shell script that hands the word to another is no subject (null)", None, "",
+         {ds: "python3 a.py --self-test\n", "tools/pr/u.py": f"P = '{ds}'\n"}),
+        ("a control that nothing starts is refused", f"UNSTARTED {c}", "", ctl),
+        ("a control named only in a list is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.py": f"L = ['{c}']\nfor x in L: print(x)\n"}),
+        ("a control whose list goes to a call is refused: the list is a register", f"UNSTARTED {c}", "",
+         {**ctl, "tools/pr/u.py": f"import subprocess\nL = ['{c}']\nsubprocess.run(['git', 'add', *L])\n"}),
+        ("a control named only in a message is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.py": f"print('see {c}')\n"}),
+        ("a control a run line reads but does not start is refused", f"UNSTARTED {c}", f"grep x {c}", ctl),
+        ("a control after an interpreter's own argument is refused", f"UNSTARTED {c}", f"bash x {c}", ctl),
+        ("a control on a run line without --self-test is started (null)", None, f"python3 -I {c}", ctl),
+        ("a control that code imports is started (null)", None, "", {**ctl, "tools/pr/u.py": "import x_mutants\n"}),
+        ("a control that code imports from is started (null)", None, "", {**ctl, "tools/pr/u.py": "from x_mutants import y\n"}),
+        ("a control that an unparsable file names is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.py": "import x_mutants (\n"}),
+        ("a control that code runs by path is started (null)", None, "",
+         {**ctl, "tools/pr/u.py": f"import subprocess\nP = R / '{c}'\nsubprocess.run(['python3', P])\n"}),
+        ("a control that a shell script runs is started (null)", None, "", {**ctl, "tools/pr/u.sh": f"python3 {c}\n"}),
+        ("a control that a shell comment names is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.sh": f"# python3 {c}\n"}),
+    ):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = report(tree(head + f"      - run: {wf or 'true'}\n", {**files, **guide}))
+        said = [x.split(":")[0].strip() for x in out.getvalue().splitlines() if re.match(r"  UN(WIRED|STARTED) ", x)]
+        ck(f"{name} (rc={rc})", (rc, said) == ((1, [want]) if want else (0, [])))
     # The index rule: the consistent guide is clean (null control), and each
     # perturbation is named by its own gap -- deleting one index line is the
     # owner's mutant for this rule.

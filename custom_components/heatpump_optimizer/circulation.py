@@ -97,7 +97,7 @@ async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
     )
 
 
-async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: bool, reason: str) -> None:
+async def command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, pump: str, on: bool, reason: str) -> None:
     """Switch ``pump`` (:data:`SPACE` or :data:`DHW`) where ``on`` is a change; never raises.
 
     Recorded only after the call succeeded: a command that failed (entity
@@ -215,18 +215,28 @@ def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config
         entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
 
 
-async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
+async def async_stop(hass: HomeAssistant, entry: Any, config: Any, *, close: bool = True) -> None:
     """Tell a pump that only the tank stop holds to run; then nothing arms any more.
 
     A command in flight lands first, so the last one it hears is this one: a pass
-    that runs beside it finds the pump already told to stop and sends nothing, and
-    :func:`off_restore.async_close` then refuses every later arm. No await lies
-    between the two, so this goes out before the entry is closing."""
+    that runs beside it finds the pump already told to stop and sends nothing.
+    :func:`off_restore.async_let_go` runs this through ``before_stop`` before
+    setting ``closing`` (passing ``close=False`` and closing right after it
+    returns); the stop-event listener returns at once if ``off_restore`` has
+    already closed."""
+    if not await off_restore.may_write(hass, entry):
+        return
     await off_restore.async_landed(hass, entry, SPACE)
     if not _standing(entry).alone:
         return
     await command(hass, entry, config, SPACE, True, "Home Assistant is stopping")
-    await off_restore.async_close(hass, entry)
+    if close:
+        await off_restore.async_close(hass, entry)
+
+
+async def _before_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
+    """Run :func:`async_stop` inside :func:`off_restore.async_let_go` before arming closes."""
+    await async_stop(hass, entry, config, close=False)
 
 
 def _pump_restored(entry: Any, entity_id: str, _value: float) -> None:
@@ -240,15 +250,19 @@ def _space_restored(entry: Any, entity_id: str, value: float) -> None:
     forget_stop(entry)
 
 
-def _register(pump: str, stale: bool, cooling: bool, restored: off_restore.Restored = _pump_restored) -> None:
+def _register(
+    pump: str, stale: bool, cooling: bool, restored: off_restore.Restored = _pump_restored,
+    before_stop: off_restore.BeforeStop | None = None,
+) -> None:
     def restorer(config: Any) -> off_restore.Restorer | None:
         entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
         return off_restore.Restorer(
             str(entity_id), _send, baseline_of=_reading, restored=restored, unread_value=1.0,
         ) if entity_id else None
 
-    off_restore.register_consumer(pump, restorer, _send, restored=restored, stale=stale, cooling=cooling)
+    off_restore.register_consumer(
+        pump, restorer, _send, restored=restored, stale=stale, cooling=cooling, before_stop=before_stop)
 
 
-_register(SPACE, stale=True, cooling=True, restored=_space_restored)  # the space circuit carries the cooling
+_register(SPACE, stale=True, cooling=True, restored=_space_restored, before_stop=_before_stop)  # the space circuit carries the cooling
 _register(DHW, stale=False, cooling=False)  # the tap-water loop, no season's

@@ -6,9 +6,10 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
 from heatpump_optimizer.accuracy import AccuracyTracker
 from heatpump_optimizer.pump_signals import PumpSignals
@@ -142,21 +143,6 @@ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
 # The flux exchange, end to end: the joint solve's store meets the hot-water
 # requirement the space side drains; with no exchange rounds it does not.
 _CT_PRICES = np.full(96, 1.5)
-
-
-# #924: the fixed first refresh really fetches, and a Tibber token has no
-# HTTP under the stub -- the token config only ever worked because the
-# counter stub ran nothing at setup. Every hass an entry is set up against
-# gets the matching sensor seeded via _seed_prices.
-_LC_DATA = {
-    "price_source": "entity",
-    "price_entity": "sensor.prices",
-    "weather_entity": "weather.home",
-    # No outdoor sensor and no forecast: the frost hold would keep every OFF
-    # back, so the switch tests built on this entry opt out; the frost hold's
-    # own tests opt in (R11-OWNER-FROST-HOLD).
-    "frost_hold": False,
-}
 
 
 _MR_MIN, _MR_PMAX = 0.6, 3.0
@@ -378,6 +364,26 @@ def _r11ar_plan(duties, start=_R11AR_T0):
 
 
 _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+from homeassistant.util import dt as _sh_dt_util  # noqa: E402
+
+
+class _ShClock:
+    """``dt_util.now`` and ``utcnow`` at a minute of the day; the one patch."""
+
+    def __enter__(self):
+        self.real = _sh_dt_util.now, _sh_dt_util.utcnow
+        self.to(0)
+        return self
+
+    def to(self, minute):
+        self.at = _SA_T0 + timedelta(minutes=minute)
+        _sh_dt_util.now = lambda *a, **k: self.at
+        _sh_dt_util.utcnow = lambda: self.at
+
+    def __exit__(self, *_exc):
+        _sh_dt_util.now, _sh_dt_util.utcnow = self.real
 
 
 # Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,

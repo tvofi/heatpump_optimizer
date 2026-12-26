@@ -35,6 +35,7 @@ import json
 import os
 import sys
 import tempfile
+from collections import deque
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -70,7 +71,6 @@ SCORE_METRICS = {
     "coordinator_multiassigned_attrs": (None, "coordinator attributes stored by more than one function, in or out of it"),
     "coordinator_private_reach": (None, "reads of coordinator privates from outside it, writes weighted"),
     "import_cycle_modules": (None, "modules in an import cycle, function-scope imports included"),
-    "public_unused": (None, "public names nothing uses"),
     "params_over_10": (None, "functions with more than 10 parameters (the fragment-chain guard)"),
     "layer_violations": (None, "(module, layer) pairs: a module reaching a layer above its own (pure < scipy solver < HA glue)"),
     "private_cross_module": (None, "private names of one package module named by another"),
@@ -79,14 +79,39 @@ SCORE_METRICS = {
     "card_clone_copies": (None, "the card's functions sharing a window of normalized tokens"),
 }
 # Weight 0: must not rise, never counted. They retire when the role engine reads these spellings.
-GATE_ONLY = ("reflective_writes", "computed_attr_access", "family_orphan_overrides", "unread_private_globals",
-             "unused_boundary_imports", "shape_copies", "card_rule_copies")
+# ``public_unused`` is here because ``dead_members`` charges the same dead name (a star import aside).
+GATE_ONLY = ("public_unused", "reflective_writes", "computed_attr_access", "family_orphan_overrides",
+             "unread_private_globals", "unused_boundary_imports", "shape_copies", "card_rule_copies")
 
 
 def ablated() -> set[str]:
     """``ARCHSCORE_ABLATE=C1,C3`` switches counters off. It exists to prove a counter load-bearing: the
     game it closes must then read IMPROVES (or the counter is decoration), and nothing else uses it."""
     return {c for c in os.environ.get("ARCHSCORE_ABLATE", "").split(",") if c}
+
+
+STDLIB_WALK = ast.walk
+
+
+def _walk(node: ast.AST):
+    """``ast.walk``, the same nodes in the same order, without its two inner generators: a measurement
+    walks millions of nodes and spends a quarter of its time there."""
+    todo = deque((node,))
+    pop, add = todo.popleft, todo.append
+    while todo:
+        node = pop()
+        for name in node._fields:
+            value = getattr(node, name, None)
+            if isinstance(value, ast.AST):
+                add(value)
+            elif isinstance(value, list):
+                for item in value:
+                    if isinstance(item, ast.AST):
+                        add(item)
+        yield node
+
+
+ast.walk = _walk
 
 
 def load_structure(root: Path):
@@ -108,6 +133,8 @@ def structure_rows(root: Path) -> dict:
     off = ablated()
     S = load_structure(root)
     S.seam_metrics = _stub_seams
+    S.in_function_copies = lambda trees: []  # not a score metric, and a tenth of the run
+    K.ANNOTATED_AS_PLAIN = "C26" not in off
     if "C3" not in off:
         S.duplicate_clones = lambda trees, *a, **kw: K.gapped_clones(S, trees)
     sites = S.private_reach_sites
@@ -156,14 +183,17 @@ def measure(root: Path, only: set[str] | None = None) -> dict:
         untyped_payload_keys.FOLLOW_ANNOTATED = "C14" not in off
         footprint.READ_KW_KEYS = "C11" not in off
         footprint.PACKING_UNITS = "C25" not in off
+        footprint.METHODS_TOO = C.NAMED_METHODS = "C27" not in off
         C.FOLLOW_RETURNS = "C15" not in off
         hub_solve_writes.EVENT_ROOTS = "C16" not in off
         hub_solve_writes.PASS_ON = "C16b" not in off
+        shared_inplace_writes.HELPERS_AS_METHODS = "C29" not in off
         layering.ALL_SCOPES = "C17" not in off
         layering.PRIVATE_ATTRS = "C18" not in off
         layering.UNUSED_IMPORTS = "C19" not in off
         literal_clones.NORMALISE = "C20" not in off
         literal_clones.INLINE_LOCALS = "C21" not in off
+        literal_clones.SAME_ARMS = "C28" not in off
         card.OWN_NAMES = "C22" not in off
         card.RULES = "C24" not in off
         shapes.ERASE = "C23" not in off

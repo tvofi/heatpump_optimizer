@@ -46,6 +46,7 @@ from pathlib import Path
 
 from .metrics import common as C
 from .metrics import family_splits as F
+from .metrics.common import package_imports, unlabelled
 
 PKG = C.PKG_REL
 BUILTIN_TYPES = C.BUILTIN_TYPES
@@ -125,9 +126,10 @@ def computed_attr_access(ts: dict[str, ast.Module]) -> int:
 
 # ---------------------------------------------------------------- C3
 _LOCAL = re.compile("\u27e6([^\u27e7]*)\u27e7")
+ANNOTATED_AS_PLAIN = True
 
 
-def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
+def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str], imports: dict[str, str]) -> str:
     """``S.normalized_window``'s form of one statement with the function's own names left marked, so a
     window of any two statements renumbers them by first use exactly as ``normalized_window`` does
     (``ast.dump`` prints in the order ``NodeTransformer`` visits)."""
@@ -147,7 +149,24 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
             if isinstance(n.value, str):
                 n.value = "S"
             return n
+
+        def visit_Call(self, n):
+            e = unlabelled(n, imports) if ANNOTATED_AS_PLAIN else n
+            return self.generic_visit(n) if e is n else self.visit(e)
+
+        def visit_AnnAssign(self, n):
+            self.generic_visit(n)
+            if ANNOTATED_AS_PLAIN and n.value is not None:
+                return ast.Assign(targets=[n.target], value=n.value)
+            return n
     return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
+
+
+def _window_size(n: ast.AST, imports: dict[str, str]) -> int:
+    label = None
+    if ANNOTATED_AS_PLAIN:
+        n, label = unlabelled(n, imports), getattr(n, "annotation", None) if isinstance(n, ast.AnnAssign) else None
+    return 1 + sum(_window_size(c, imports) for c in ast.iter_child_nodes(n) if c is not label)
 
 
 def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str, int]]]:
@@ -157,11 +176,13 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
     clone joined: the interleaving game (attempt 04 and every variant) fails by construction rather than
     by an enumeration of junk. Its adjacent pairs are the shared census's windows (the same copies at gap
     0, pinned by ``tests/arch_score.py``), so the score's count is a superset of the ratchet's. Nested
-    definitions sit outside every window, as in the census. ``gap`` bounds the statements a window skips;
-    ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""
+    definitions sit outside every window, as in the census. An annotation runs nothing, so it is
+    neither a difference nor a node (counter C26): labelling a copy hides no pair and lifts none over the
+    threshold. ``gap`` bounds the statements a window skips; ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""
     windows: dict[str, set] = defaultdict(set)
+    imported = package_imports(dict(trees))
     for path, tree in trees:
-        rel, modalias = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree)
+        rel, modalias, imports = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree), imported[path]
         for fn in S.all_functions(tree):
             local, owner, stack = S._local_names(fn), (rel, fn.name, fn.lineno), [fn]
             while stack:
@@ -174,7 +195,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
                 for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
                     block = [s for s in block if not S._is_docstring(s)
                              and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
-                    size = [sum(1 for _ in ast.walk(s)) for s in block]
+                    size = [_window_size(s, imports) for s in block]
                     form: dict[int, str] = {}
                     for i in range(len(block)):
                         for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
@@ -182,7 +203,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
                                 continue
                             for k in (i, j):
                                 if k not in form:
-                                    form[k] = _statement_form(S, block[k], local, modalias)
+                                    form[k] = _statement_form(S, block[k], local, modalias, imports)
                             names: dict[str, str] = {}
                             key = _LOCAL.sub(lambda m: names.setdefault(m.group(1), f"v{len(names)}"),
                                              form[i] + form[j])

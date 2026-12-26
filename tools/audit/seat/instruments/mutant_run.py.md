@@ -13,7 +13,7 @@
   `SURVIVED file:line OPERATOR` line per survivor (rc 1; `--report-only` rc 0;
   `--max-mutants N` caps the pass; `--list` prints the mutants without running).
   The per-mutant timeout is measured: 3 x the slower of the killing script's
-  `tests/closures.json` seconds and this host's baseline, at least 60 s, unless
+  `tests/closures_recorded/<script>.json` seconds and this host's baseline, at least 60 s, unless
   `--timeout` or `MUTANT_RUN_TIMEOUT_S` gives one. `--probe --diff <base>...HEAD
   --cmd '<check>' (--spec F | --mutant 'file:line OP')` prints `PROOF` or
   `VACUOUS <name> rule A|B` (A: the check is no file the diff changed; B: it is red

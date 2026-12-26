@@ -42,6 +42,7 @@
 set -u
 RUNS="${1:-3}"
 ARM="${2:-shim}"
+case "$RUNS" in *[!0-9]*) echo "git_auto_maintenance_race: RUNS is a count, not '$RUNS'" >&2; exit 2 ;; esac
 repo_root() {
   local d="$1"
   if [ -f "$d" ]; then

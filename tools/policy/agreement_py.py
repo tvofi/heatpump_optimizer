@@ -313,7 +313,10 @@ def governance_jobs():
         files.append(w.group(1))
     if not files:
         raise SystemExit("entities.py: no _GOV_FILES list")
-    pin = {"briefs"}
+    ci = re.search(r"^_GOV_CI_JOBS = \[(.*?)\]", src, re.S | re.M)
+    if not ci:
+        raise SystemExit("entities.py: no _GOV_CI_JOBS list")
+    pin = {"briefs", *re.findall(r'"([A-Za-z][\w-]*)"', ci.group(1))}
     for f in files:
         pin |= job_ids(Path(f).read_text())
     jobs = set()

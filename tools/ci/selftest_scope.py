@@ -1315,6 +1315,17 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         passed, failed = passed + ok, failed + (not ok)
         print(f"  {'ok  ' if ok else 'FAIL'} {name}")
 
+    # The untraced wrapper is the runner's `-eo pipefail`: the first script sees -e, the second pipefail.
+    with tempfile.TemporaryDirectory() as d:
+        env = {k: v for k, v in os.environ.items() if k != "SELFTEST_TRACE"}
+        rcs = []
+        for body in ("false\ntrue\n", "false | true\n", "true\ntrue\n"):
+            script = Path(d, "s.sh")
+            script.write_text(body)
+            rcs.append(subprocess.run(["bash", str(wrapper), str(script)], env=env).returncode)
+        ck("the untraced wrapper fails a step on a failed command and on a failed pipe",
+           rcs[0] != 0 and rcs[1] != 0 and rcs[2] == 0)
+
     wf = (
         "jobs:\n"
         f"  {JOB}:\n"

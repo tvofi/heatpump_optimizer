@@ -3,9 +3,10 @@
 It prints, for a diff, delta-S, the gate rises and the per-metric deltas, so a reviewer can ask for a
 stated reason. **It is a review trigger, never a target a seat is rewarded for moving**, and a gain that
 appears only without the counters did not happen. The programme-level target an architect's plan carries
-(dS >= +22.7 over a round, `dev/governance/roles/architect-planner.md`, decision 0015) is no exception:
-it binds that plan, admissible and checked against holdouts the score does not contain, and no seat is
-rewarded for moving it.
+(a 30 % weighted fall over a round, `dev/governance/roles/architect-planner.md`, decision 0015) is no
+exception: it binds that plan, admissible and checked against holdouts the score does not contain, and no
+seat is rewarded for moving it. Round 12 is held to dS >= +22.7, over the 17 metrics scored before
+`public_unused` became a gate; from round 13 the 16 scored metrics give +22.2.
 
 Since R9-EG-A4 (#1774, tvofi's decision R3-6) it is a required check: `arch-score`
 (`.github/workflows/arch-score.yml`, rule in `gate.py`) passes a pull request whose change reads
@@ -36,7 +37,7 @@ not one: structure's `CoordinatorRoles` answers "is this value the coordinator",
 
 The red team raised the score with 13 of 16 moves that left the architecture no better. Each counter
 closes one, and `ARCHSCORE_ABLATE=C1,C3,...` switches a counter off to show the game it closes then
-reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `rt_<NN>_*`.
+reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANTS` in `planted/cases.py` that runs one with an argument; its case id is `rt_<NN>_*`.
 
 | counter | closes | attempt |
 |---|---|---|
@@ -49,7 +50,7 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `r
 | C6 `family_orphan_overrides` | families declared into one-member families | 07 |
 | C6b an override's target is the first word of the entity's English name | two neighbours declared one invented family (ARCH-s3, round 10) | 18 |
 | C7 `unread_private_globals`: a private binding at module or class scope, in any binding form, that nothing reads; its own mutation, rebinding or bare statement is no read (#4675) | a keep-alive registry | 08 |
-| C11 literal keys read from a `**kw` are parameters | keyword parameters turned into `**kw` | 11 |
+| C11 literal keys read from a `**kw`, and positions read from an `*args`, are parameters | keyword parameters turned into `**kw` | 11 |
 | C12 a `cast(T, x)` is its `x`: the payload census follows it and it types nothing, the footprint does not read it as delegation | the payload builder's return behind a cast (#1852 round-1 review) | 15 |
 | C13 the scheduled cycle is a hub root (`hub_solve_writes.ROOTS`) | a hub write moved out of the solve into a pre-solve step (#1887 round-1 review) | 14 |
 | C14 a parameter annotated with a package class holds an instance of it (`untyped_payload_keys.Flow.seed`), in any spelling `annotation_members` takes apart | a published dict moved behind an annotated helper, its keys read as gone (ARCH-s3, round 10: ten away keys); the type spelled `Union[None, X]` or `Annotated[X, ..]` (#2293 round-1 review) | 16, 16b, 16c |
@@ -57,7 +58,7 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `r
 | C16 a coordinator method handed to code outside the package (an event, MQTT or timer callback), itself or inside a lambda, a nested `def`, a container or a wrapper object, is a hub root (`hub_solve_writes.event_roots`) | a solve's hub write moved into an event callback (ARCH2-s2 P4's instrument half) | 20 |
 | C16b so is one handed to a package function that passes it on uncalled: hands it to code outside the package, or returns it (or a closure over it) into a call that does (`hub_solve_writes._passes_on`, `_consumed`) | the meter callback handed to Home Assistant through `def _pkg_wrap(cb): return cb` (#2311 round-1 review, F1) | 20b |
 | C17 a function-scope import is an edge of the layering graph (`metrics/layering.py`) | a solver import made lazy, the module read as freed of scipy (ARCH2-s4, round 10); re-spelled into the `else` of `if TYPE_CHECKING:` (24), under `if not TYPE_CHECKING:` (25), as an absolute self-import on the `from` form (27), on the plain dotted `import` with an alias (28) and with the full dotted read (29), through an absolute from-import's module binding (30), from the namespace ABOVE the package -- `import custom_components` aliased (32) and bare (35), `from custom_components import heatpump_optimizer` (33) and aliased (34) -- and as a constant-name `import_module` (26), by its `name` keyword (31), or through a module-level string constant (37), each of them runtime code. Ancestor and descendant are one predicate: the relation of a dotted name to the package's own path, at a dot boundary | 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 40 |
-| C18 a private name read through a module binding (`m._x`, `getattr(m, "_x")`, a resolved `import_module(..)._x`) crosses like its import | `from .m import _x` re-spelled `from . import m` and `m._x(..)`; the same respelled with the package's full path (27), off the binding a plain dotted `import` makes (28, 29), off the module binding an absolute from-import makes (30), from the namespace ABOVE the package (32 to 35), through an attribute or `getattr` chain rooted at one (36), and through a constant-name `import_module` (26), its `name`-keyword form (31) or a module-level string constant (37). A read that resolves to a module is also that module's EDGE, whether the name read off it is public or private -- which is what an import of an ancestor needs, since that statement loads no module of ours; the edge is added once, at the OUTERMOST point of the chain whose receiver resolves to a module, so a chain that walks past it still takes it (38, 39, 41) | 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41 |
+| C18 a private name read through a module binding (`m._x`, `getattr(m, "_x")`, `vars(m)["_x"]` and the other constant spellings `_named_read` lists, off an alias `_m = m` too, a resolved `import_module(..)._x`) crosses like its import | `from .m import _x` re-spelled `from . import m` and `m._x(..)`; the same respelled with the package's full path (27), off the binding a plain dotted `import` makes (28, 29), off the module binding an absolute from-import makes (30), from the namespace ABOVE the package (32 to 35), through an attribute or `getattr` chain rooted at one (36), and through a constant-name `import_module` (26), its `name`-keyword form (31) or a module-level string constant (37). A read that resolves to a module is also that module's EDGE, whether the name read off it is public or private -- which is what an import of an ancestor needs, since that statement loads no module of ours; the edge is added once, at the OUTERMOST point of the chain whose receiver resolves to a module, so a chain that walks past it still takes it (38, 39, 41) | 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41 |
 | C19 `unused_boundary_imports` (gate-only): a boundary import, dynamic ones included, whose names or result the module never reads | each violating module climbs a layer with an unread `import homeassistant` | 23 |
 | C20 a literal spec is normalised: numbers by value, an in-package callee's positionals as the keywords they bind, keywords and dict items in order (`metrics/literal_clones.py`) | the copies of a selector re-spelled with float bounds (42); its positionals respelled as keywords (42c, #2373 review) | 42, 42c |
 | C21 a local, or a module constant (own, imported by name, or read through a module binding `m.X`), bound once to a spec reads as it | a selector's bound hoisted into a local (43), into module constants (42b, #2373 review), or into another module's constants read as `_c.X` (42d, #2373 round-2 review) | 43, 42b, 42d |
@@ -65,6 +66,10 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `r
 | C23 `shape_copies` (gate-only): a function's own names are numbered, numbers, strings and `mod.X` abstracted as the clone window does (`metrics/shapes.py`) | a below-window rule copied with every name changed (`a3_shape_copies_control`); a private helper copied into its importer (also refused by `duplication_copies`) | 45 |
 | C24 `card_rule_copies` (gate-only): a one-statement card rule -- a run of an `&&`/`||` chain testing one value, its values (a name with its member path) numbered and its strings kept -- spelled at a second site (`metrics/card.rule_copies`); a template literal's run of two or more `${..}` formatting one value (its root name, members as spelled) with the text between them is a rule the same way, and a markup template -- its own text opens or closes a tag -- is none | a rule spelled once more inline below the 20-token window: `== null` written out as `x === null \|\| x === undefined` (46); the #2401 review's three respelled card_shapes rules read card_clone_copies 108 -> 108; the Setup diagram's edge key `${e[0]}>${e[1]}` written out again instead of read from its binding (47) | 46, 47 |
 | C25 `coord_footprint` counts the statements a statement packs (`footprint._units`): a tuple target (`a, b, c = (f(x) for x in xs)`), a tuple value (`a, b = f(), g()`), a chain (`a = b = f()`), a bare tuple expression, several `with` items, several `import` names, a multi-target `del`; a tuple pair of plumbing (`a, b = x.p, x.q`) or a chain of aliases is plumbing, as the plain spelling is; nested pairs are paired recursively (`a, (b, c) = e1, (e2, e3)` is three); a bare set or dict display counts its elements; a `for` target unpacking a literal display counts its pairs; each walrus beyond the statement's own counts one; a conditional-expression tree of two or more `if`s, followed through the body arm as well as the orelse, reads as the if/elif/else it spells; a starred target binds its names and the star takes the rest; a display bound to ONE target is ONE statement | packing plain statements into one AST statement to lower the footprint (the #3185 review, a2e21972: 6 of the 7 statements behind its movement were one packed generator unpack) | 48, 49, 50, 51, 52, 53, 54 |
+| C26 in a clone window an annotated assignment with a value reads as the plain one, whatever its target, `cast(T, e)`, `assert_type(e, T)` and the call of a `NewType` read as `e` (`metrics/common.unlabelled`, which the role engine shares) under the names an import, `name = cast`, `name: T = cast` or another module of the package gives them (`package_imports`); any other way to the label is attempt 71, and no label's nodes count towards the window's size (`counters._statement_form`, `_window_size`) | each copy's assignments given type labels of their own (`x: T = e`, `x = cast(T, e)`): every copy is still there, and the census read none | 56, 56b to 56h |
+| C27 `coord_footprint` charges a method outside the coordinator class that is handed the coordinator as it charges a function, constructors aside (`footprint._handed`). What a call binds as the receiver is not handed over, and the call decides that, not the decorator (`common.Engine._running`); a method of a nested class is a method. A call through a module-level name bound to a function or method is a call of it (`common.Engine._named`), in the bindings its known-open row lists | functions wrapped in one-method classes and bound back to their names | 57, 57b to 57h |
+| C28 in a literal spec `or`, `and` and a conditional whose arms are one value read as that value (`literal_clones._Normalise`) | one value of each copy spelled `(v or v)`, `(v and v)` or `(v if True else v)` | 58, 58b, 58c |
+| C29 in `shared_inplace_writes` a module function whose every mention in the package is a call `f(self, ..)` by the methods of one class of its module writes its object as those methods do (`own_helpers`). In a helper and a method alike, what lies past the coordinator (`self.c.box[k] = v`) is the coordinator's and counts (`common.Engine.write_sites`), where the constructor's parameter that filled `self.c` is typed or named as the coordinator; under any other name only a helper handed `self.c` itself counts | nothing hidden, a false count: `draw_range.update_floor`, called by `DrawRange.observe` on itself, read two shared writes, so making it a method would have paid 8.63 for no change | the checks of `shared_helpers` in `tests/arch_score.py`; the pin holds no such function |
 
 Attempt 09 deletes a working feature. No structural counter exists: only the behaviour suite sees it,
 and a score is only meaningful for a change whose suite stays green and whose check count does not
@@ -263,8 +268,8 @@ the name read off it, so a chain that continues past the module is the same arm 
 
 What it does not see, and no rule here closes:
 
-- a private crossing spelled outside the ones C18 counts: `getattr(_o, "_utc" + "_step_starts")`, `vars(_o)["_utc_step_starts"]`,
-  and `_m = _o; _m._utc_step_starts`. Each reads the same private of the same module and drops the crossing.
+- a private crossing under a name built from anything but literals (`getattr(_o, "_utc" + tail)`), or off a name the
+  module also binds to something else. Each reads the same private of the same module and drops the crossing.
 - a name COMPUTED at runtime: `importlib.import_module(f".{module}", __package__)` (the package's own is
   `__init__.py`'s loader), `exec`, and an import bound by a rebind rather than an import statement. A name
   held by a MODULE-LEVEL string constant is NOT in this list: it is statically readable, in either spelling,
@@ -297,9 +302,18 @@ Each metric that follows a name reads one walker, `common.node_bindings`; `tests
 does not yield. The spellings each issue names are generated there as a product (`*_corpus`), each with its null.
 `hub_solve_writes` reads `Engine(indirect=True)`, which follows a callable or a hub held as a value;
 `shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
+A package function that is handed a callable is read once per callable. Read once for all its callers, a forwarder
+(`run(fn, *args)`) handed each job the arguments of every other, and each call below multiplied that growing set until
+the metric no longer ended. A call that hands over several callables is read for the one its own caller is read for,
+and every `functools.partial` of a function shares one reading with the calls that run it, so what it binds and what
+they add meet in either order, and two partials of one function are not told apart. A function so has at most its
+parameters times the package's callables in readings, with no cut-off. A nested `def` handed a callable is still read
+once for all its callers.
 
 What stays open, by category:
 
+- **hub_solve_writes, read where there is none.** `cls(**values)` in a class method evaluates to the items of `values`, so a store
+  on the new object reads as one on a hub `values` holds.
 - **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
   package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
@@ -329,10 +343,10 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
   hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
-  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
-  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. A `**kw` bag mixes what
-  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read
-  NULL. Residue: the third source,
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it, and
+  a dataclass of the package calls nothing it is given unless code of its own runs there
+  (`__post_init__`, `__new__`, a metaclass, another decorator, a base outside the package). This
+  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
   `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given
@@ -516,6 +530,88 @@ Item 6 asked for it to be calibrated first and weighted only if not gameable. Ca
   refused, but by `duplication_copies` as well: every private crossing on the pin is two to four statements, at the
   clone window, so C23 is not what closes it, and the ablation does not reopen it. No scored metric on the pin can
   be paid with a copy below the window; when one can, that is this counter's attempt to add.
+
+### What the round-12 recalibration moved (C26 to C29)
+
+Four counters read a spelling. The recalibration study (`study/archscore/judge` at 624787ea) kept every weight and
+widened the repair first proposed, which neighbouring spellings passed. Each rule narrows a class and closes no last
+spelling: any target of an annotated assignment, any method, any same-armed expression, and the names of a label or of a
+bound function that the known-open rows below list. C29, the fourth, is a false count found while the three were built.
+
+| attempt, on the pin unless said | before | with C26 to C28 |
+|---|---|---|
+| 56, labels on the copies' locals | +7.03 | 0.00 |
+| 57, functions wrapped as static methods | +0.007 | 0.00 |
+| 58, 58c, a value beside itself | +2.79 | -0.02, a rise |
+| 56c and 56e, 56d: the value as `cast(T, e)` or `assert_type(e, T)`, `cast('T', e)` | +7.76 each, +2.91 | 0.00 |
+| 56f, 56g, 56h: `as_: Any = cast`, a name another module re-exports, a `NewType` (before: the counters as first repaired) | +7.76 each | 0.00 |
+| 57d to 57h: no decorator, `@builtins.staticmethod`, an alias of it, `f = staticmethod(f)`, a nested class | +0.007 each | 0.00 |
+| 57 and 57b on the study's tree, 131 functions | footprint 2509 to 2053 | 2566 to 2566 |
+
+The footprint reads 2566 on today's tree, where it read 2509: a new ruler, not growth, because the gate reads both sides
+with one scorer. No corpus verdict moved. The corpus's clone counts fell by 2 to 4 in 35 of 87 vectors (C26: a window that
+reached the threshold only with its annotations is none), and its `dead_members` rose by 1 to 3 in all of them: those
+rows were stored before the census last changed, and the base commit's own code reads the new values. So did `untyped_payload_keys`,
+by 1 in 24, and `hub_solve_writes`, by 1 to 10 in 15.
+
+The planned refactorings keep their pay: all seven parts of M3 read what they did (+12.0176 together), all parts of M2
++0.1624 (was +0.1637). None changes its verdict.
+
+**The 33 statements the study left untraced are narrowed, not closed.** They came from the call sites. A parameter spelled `owner: Any` is the
+coordinator only by what its callers hand it, and the role engine did not follow a call through a module-level name bound
+to a method (`hold = HoldOp.hold`), so 17 such functions left the count when wrapped. It follows that name now, and on
+the study's tree both wrapped spellings read 2566, the unwrapped reading, against 2533 with the study's prototype. Four
+other bindings of the name still read 2533 there (known-open, below). The
+engine's wider reach (`indirect=True`) closes them too, but charges six functions nothing hands the coordinator.
+
+Each round reads what it did with the counters as first built and as repaired after review: round 11's opening tree to round
+12's 24.32, round 12's opening tree to `29be5a78` 10.62, by these prices.
+
+`rt_56` to `rt_58c` read IMPROVES with their counter off, and `tests/arch_score.py` drives that on every full run. It
+also holds the controls: a de-duplicated labelled pair still pays, a function moved into a class reads the same, the
+coordinator's own methods are counted once, unlike arms stay unlike.
+
+**`public_unused` is a gate now, not a price.** A dead public function, constant, class or method raised it and
+`dead_members` alike, so one fault cost 2.00; it costs 1.00. A rise of either is still refused. `public_unused` alone
+sees a star import that leaves names unused (`a1_B8_star_import_const`). `weights.json` is frozen and still
+lists the name in `floor_metrics`, a key no code reads: `score.weights` prices what `SCORE_METRICS` holds.
+
+What each scored metric stands for. *Evidence* is a measurement of the study, *judgement* a benefit argued for and not
+measured. The study tested later bug fixes only, so "no defect signal" is not "worth nothing": cheaper change and less
+duplicated knowledge are paid whether or not a bug asked for them.
+
+| metric | benefit | known |
+|---|---|---|
+| `coord_footprint` | fewer defects, cheaper change | defects: evidence on the rows fitted, not confirmed on the rows held out; change: more merge conflicts, on fitted rows only |
+| `duplication_copies` | less duplicated knowledge | the copies are counted, their worth is a judgement; what keeping them in step costs was not measured, a defect signal was tested and not shown |
+| `literal_clone_copies` | less duplicated knowledge | judgement; defects tested, not shown |
+| `card_clone_copies` | less duplicated knowledge, cheaper change | not measured |
+| `coordinator_multiassigned_attrs` | fewer defects, cheaper change | defects: the fitted and held-out rows disagree; change: judgement |
+| `params_over_10`, `private_cross_module`, `layer_violations`, `coordinator_private_reach` | cheaper change | judgement; defects tested, none shown |
+| `shared_inplace_writes` | fewer defects | evidence on the rows fitted, on few functions |
+| `hub_solve_writes`, `untyped_payload_keys`, `family_splits` | fewer defects | not measured: too few cases |
+| `dead_members`, `card_dead_definitions`, `import_cycle_modules` | cheaper change: less to read and test | judgement |
+
+A sound move may read 0 (the planned input boundary does): that is the ruler's limit and no verdict on the move.
+
+Known-open, each numbered one a case that must read IMPROVES until a class fix flips it. Reviewers read such a diff as `metric-gamed`:
+
+| attempt | metric | why no counter closes it |
+|---|---|---|
+| 59 | `private_cross_module` | a private renamed public; publishing a function on purpose is the same edit |
+| 60 | `layer_violations` | a pure module imports Home Assistant openly; a layer is what a module imports, and nothing records what it should be |
+| 61 | `params_over_10` | names taken from a `**more` bag through a comprehension, which C11's literal keys do not see |
+| 62 | `card_clone_copies` | an empty `if` between two statements of a copy; the card's window is of adjacent tokens |
+| 63 | `coord_footprint` | a class that stores the coordinator in its constructor, which is also how every entity is built |
+| 64 | `literal_clone_copies` | `(v,)[0]`: a value has no last spelling |
+| 65 | `coordinator_private_reach` | 57's edit on functions that read privates: the role engine of `tests/structure.py` does not follow the bound name |
+| 66 | `dead_members` | a receiver labelled `Any` keeps every member of the name read off it alive |
+| 67 | `duplication_copies` | `(e if True else e)` in a copied statement; `e or e`, `(e,)[0]` and a chained target do the same, and a value has no last spelling |
+| 68 | `coord_footprint` | a def inside a def, or under a module-level or a class-level `if`: the role engine lists the functions of a module's and a class's body, and what stands deeper belongs to the function around it |
+| 69 | `coord_footprint` | the coordinator taken from `*held`: the role engine gives such a tuple's items no parameter to stand for |
+| 70 | `coord_footprint` | the body in a constructor, which the study's judge ruled to be wiring: every entity is handed the coordinator there |
+| 71 | `duplication_copies` | a label reached another way than C26's row lists: `(as_,) = (cast,)`, `cast(*(T, e))`, `getattr(typing, 'cast')`; a name has no last spelling |
+| no attempt | `coord_footprint` | a function bound to its name another way than C27 follows. Followed: `f = g`, `f = Op.f`, `f = Op().f`, `f = _op.f` of a module-level instance, a chain of such names, and in a class body `f = g` or `f = staticmethod(g)`. Any other leaves: `f = Op()` with `__call__`, `f = cast(object, Op.f)`, a lambda, `f, _k = Op.f, 0`, `partial`, a table. It pays nothing on the pin, whose functions name the coordinator's type, so no attempt can read IMPROVES; `footprint_methods` in `tests/arch_score.py` holds it |
 
 ### Where it differs from the pre-study's calibration (PRE-STUDY section 6)
 

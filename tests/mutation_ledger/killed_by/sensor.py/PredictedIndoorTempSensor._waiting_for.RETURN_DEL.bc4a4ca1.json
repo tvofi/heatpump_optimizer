@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:PredictedIndoorTempSensor._waiting_for RETURN_DEL bc4a4ca1",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return \"plan_not_in_control\" if plan_rows.horizon_of(self._data()) else \"first_plan\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
