@@ -14,3 +14,4 @@
 1798256831 HB waits for done-g4
 1798257177 HB PROGRESS cause of row 21 found, two causes: (1) hot water: the tank is full early, cools 1.42 K before its hour, and the top-up is under the pump's least step; the draw plays no part (same 1.42 K at 100 to 200 L a day). Moving that charge to the hour gives 0 K short. (2) colder day: any house that reaches its comfort floor that day, also 0.15 kW/K with a 20 C minimum (row 72: 21.0 to 25.2), at any solve interval. Under test: a shortened plan keeps above its floor what a 2 K miss takes before new heat reaches the room, and a house whose band is smaller than that is refused. Say if a refusal alone is wanted instead.
 1798257182 HB waits for done-g5
+1798257430 HB alive
