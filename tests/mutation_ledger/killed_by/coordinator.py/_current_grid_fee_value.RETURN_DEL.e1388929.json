@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_current_grid_fee_value RETURN_DEL e1388929",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return point if until is None else schedule.settled_fee(when, until, point, entity_value)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

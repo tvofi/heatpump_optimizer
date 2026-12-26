@@ -72,23 +72,13 @@ def _is_nonneg_finite(value: Any) -> bool:
     return math.isfinite(value) and value >= 0.0
 
 
-def _require_aware(when: datetime) -> datetime:
-    if when.tzinfo is None or when.utcoffset() is None:
-        raise ValueError("issued forecast timestamp must be timezone-aware")
-    return when
-
-
-def _check_aware_dt(t: Any) -> datetime:
-    if not isinstance(t, datetime):
-        raise ValueError("issued forecast timestamp must be a datetime")
-    return _require_aware(t)
-
-
 def _parse_aware_iso(raw: Any) -> datetime:
     when = stored_instant(raw, naive_zone=None) if isinstance(raw, str) else None
     if when is None:
         raise ValueError(f"unreadable issued forecast timestamp: {raw!r}")
-    if not _MIN_YEAR <= _require_aware(when).year <= _MAX_YEAR:
+    if when.tzinfo is None or when.utcoffset() is None:
+        raise ValueError("issued forecast timestamp must be timezone-aware")
+    if not _MIN_YEAR <= when.year <= _MAX_YEAR:
         raise ValueError(f"issued forecast timestamp out of range: {raw!r}")
     return when
 
@@ -121,54 +111,28 @@ def _rle_encode(cells: Sequence[str]) -> str:
     return ",".join(out)
 
 
-def _is_positive_real(value: Any) -> bool:
-    if isinstance(value, bool) or not isinstance(value, Real):
-        return False
-    try:
-        num = float(value)
-    except OverflowError:
-        return False
-    return math.isfinite(num) and num > 0.0
-
-
-def _encode_optional_cols(cols_in: Mapping[str, Iterable[Any]], n: int) -> dict[str, str]:
-    encoded: dict[str, str] = {}
-    for key in OPTIONAL_COLS:
-        raw = cols_in.get(key)
-        if raw is None:
-            continue
-        values = list(raw)
-        if not values:
-            continue
-        if len(values) != n:
-            raise ValueError(f"column {key!r} length {len(values)} != {n}")
-        if key == "snowfall" and not any(_is_positive_real(x) for x in values):
-            continue
-        encoded[key] = _rle_encode([_fmt_num(v, _COL_DECIMALS[key]) for v in values])
-    return encoded
+def _column_cells(key: str, values: list[Any], known: list[bool]) -> list[str]:
+    if key == "price_known":
+        return ["1" if bit else "0" for bit in known]
+    if key == "prices":
+        values = [val if bit else None for bit, val in zip(known, values)]
+    return [_fmt_num(v, _COL_DECIMALS[key]) for v in values]
 
 
 def _encode_cols(cols_in: Mapping[str, Iterable[Any]]) -> tuple[int, dict[str, str]]:
-    missing = [k for k in REQUIRED_COLS if k not in cols_in]
-    if missing:
-        raise ValueError(f"missing required columns: {missing}")
-    series = {k: list(cols_in[k]) for k in REQUIRED_COLS}
-    n = len(series["prices"])
-    if n < 1:
-        raise ValueError("issued forecast must have at least one step")
+    """Each column as text. An empty one is an absent one; the reader judges the result."""
+    series = {
+        key: values
+        for key in (*REQUIRED_COLS, *OPTIONAL_COLS)
+        if (raw := cols_in.get(key)) is not None and (values := list(raw))
+    }
+    known = [bool(flag) for flag in series.get("price_known", ())]
+    encoded: dict[str, str] = {}
     for key, values in series.items():
-        if len(values) != n:
-            raise ValueError(f"column {key!r} length {len(values)} != {n}")
-    pk_cells = ["1" if bool(flag) else "0" for flag in series["price_known"]]
-    price_cells = [
-        TRACE_GAP if bit == "0" else _fmt_num(val, _COL_DECIMALS["prices"])
-        for bit, val in zip(pk_cells, series["prices"])
-    ]
-    encoded: dict[str, str] = {"prices": _rle_encode(price_cells), "price_known": _rle_encode(pk_cells)}
-    for key in REQUIRED_COLS[2:]:
-        encoded[key] = _rle_encode([_fmt_num(v, _COL_DECIMALS[key]) for v in series[key]])
-    encoded.update(_encode_optional_cols(cols_in, n))
-    return n, encoded
+        cells = _column_cells(key, values, known)
+        if key != "snowfall" or any(c != TRACE_GAP and float(c) > 0.0 for c in cells):
+            encoded[key] = _rle_encode(cells)
+    return len(series.get("prices", ())), encoded
 
 
 def encode_row(
@@ -181,23 +145,26 @@ def encode_row(
     weather_stale_h: float | None = None,
     weather_fabricated: bool = False,
 ) -> dict[str, Any]:
-    """Encode one solve's issued exogenous forecast horizon as a compact RLE row."""
-    aware = _check_aware_dt(t)
-    _validate_meta(step_minutes, price_source, price_sources)
+    """Encode one solve's issued exogenous forecast horizon as a compact RLE row.
+
+    What the reader would refuse is refused here, by the reader.
+    """
+    if not isinstance(t, datetime):
+        raise ValueError("issued forecast timestamp must be a datetime")
     n, encoded = _encode_cols(cols)
     row: dict[str, Any] = {
-        "t": aware.isoformat(),
+        "t": t.isoformat(),
         "n": n,
         "step_minutes": step_minutes,
         "price_source": price_source,
     }
     if weather_stale_h is not None:
-        if not _is_nonneg_finite(weather_stale_h):
-            raise ValueError(f"invalid weather_stale_h: {weather_stale_h!r}")
-        row["weather_stale_h"] = float(weather_stale_h)
+        row["weather_stale_h"] = weather_stale_h
     if weather_fabricated:
         row["weather_fabricated"] = True
+    row.update(_optional_meta(row))
     row["cols"] = encoded
+    _validate_and_decode(row, price_sources=price_sources, allow_redacted=False)
     return row
 
 
@@ -344,30 +311,16 @@ def repair_row(item: Any, *, price_sources: Sequence[str]) -> dict[str, Any] | N
 
 
 def horizon_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Manifest summary for ``issued_forecasts`` (computed pre-cut)."""
-    stamps: list[tuple[float, str]] = []
-    steps: list[int] = []
-    cols: set[str] = set()
-    for row in rows:
-        t = row.get("t")
-        if isinstance(t, str):
-            try:
-                stamps.append((_parse_aware_iso(t).timestamp(), t))
-            except ValueError:
-                pass
-        n = row.get("n")
-        if _is_real_int(n):
-            steps.append(n)
-        raw_cols = row.get("cols")
-        if isinstance(raw_cols, Mapping):
-            cols.update(raw_cols.keys())
+    """Manifest summary for ``issued_forecasts`` (computed pre-cut), of rows the reader admits."""
+    stamps = sorted((_parse_aware_iso(row["t"]), row["t"]) for row in rows)
+    steps = [row["n"] for row in rows]
     return {
         "rows": len(rows),
-        "first_t": min(stamps, key=lambda pair: pair[0])[1] if stamps else None,
-        "last_t": max(stamps, key=lambda pair: pair[0])[1] if stamps else None,
-        "min_steps": min(steps) if steps else None,
-        "max_steps": max(steps) if steps else None,
-        "columns": sorted(cols),
+        "first_t": stamps[0][1] if stamps else None,
+        "last_t": stamps[-1][1] if stamps else None,
+        "min_steps": min(steps, default=None),
+        "max_steps": max(steps, default=None),
+        "columns": sorted({col for row in rows for col in row["cols"]}),
     }
 
 

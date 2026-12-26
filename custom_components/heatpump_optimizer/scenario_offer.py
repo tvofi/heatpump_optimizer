@@ -596,8 +596,8 @@ def _build_hourly_maps(
     spot_map: dict[int, float] = {}
     for ts, total_p in _extract_series(stats, meta, targets["cur_price_id"], "mean").items():
         h_local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(local_tz)
-        fee_h = (fee_schedule.fixed + fee_map[ts]) if (fee_schedule.mode == "entity" and ts in fee_map) else fee_schedule.current_fee(h_local)
-        spot_map[ts] = total_p - fee_h
+        if (fee_h := fee_schedule.current_fee(h_local, fee_map.get(ts))) is not None:
+            spot_map[ts] = total_p - fee_h
     raw_pid = targets["raw_price_id"]
     if raw_pid and raw_pid in stats:
         scale_r = normalize_price_per_kwh(1.0, _meta_unit(meta, raw_pid)) or 1.0

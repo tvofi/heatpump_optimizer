@@ -5283,8 +5283,12 @@ def check_docs_strings_residue() -> None:
                 f" {shown})" in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
-    R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",
-            "spot=spot + fee_per_kwh" in inspect.getsource(ledger.MonthlyLedger.observe_spot_and_settle_savings))
+    from datetime import datetime, timezone
+
+    booked, at = ledger.MonthlyLedger(), datetime(2026, 12, 1, tzinfo=timezone.utc)
+    booked.observe_spot_and_settle_savings(at, 1.0, {"baseline_kw": 2.0, "grid_fee": 0.5}, 1.0, 1.0)
+    R.check("observe_spot_and_settle_savings books both sides at spot plus the per-kWh fee (anchor)",
+            [booked.line("2026-12", n)["sek"] for n in ("savings_baseline", "savings_actual")] == [3.0, 1.5])
     card = flat.get("dashboard-card.md", "")
     R.check("dashboard-card.md says both sides are priced at spot plus the per-kWh grid fee",
             "both priced at spot plus the per-kWh grid fee" in card)

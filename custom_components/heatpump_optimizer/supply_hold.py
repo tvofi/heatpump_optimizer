@@ -56,8 +56,10 @@ an unreadable switch pass unchanged. Both minimums sit below the plan's step,
 so a write on a step boundary after a step-long run or pause is never held.
 
 **The learners.** A held interval ran other than the plan commanded, so
-:func:`freeze_reason` freezes it through ``_learning_frozen``
-(:data:`FREEZE_HELD`), as ``early_cutoff`` freezes a cut one.
+its samples are frozen through ``_learning_frozen``
+(:data:`FREEZE_HELD`), as ``early_cutoff`` freezes a cut one. Frozen is every
+sample the hold overlaps, from the first held attempt until the write lands or
+dies, and none opened after it (``ArbiterState.end_hold``, ``drift.departed``).
 
 The minimums are constants, not options, for the reason ``early_cutoff``
 gives for its margin; they are ``runs``', which ``early_cutoff`` and the
@@ -105,33 +107,18 @@ def hold_supply(held: ArbiterState, inputs: Any, boosts: Any, value: bool | None
     ``inputs`` is the coordinator's ``arbiter_inputs`` builder, called only
     for a write that is not ``None``.
     """
-    held.supply_held = False
+    now = dt_util.as_utc(now or dt_util.now())
+    held.end_hold(now)
     if value is None:
         return value
-    now = dt_util.as_utc(now or dt_util.now())
     inp = inputs()
     age = _held_for(inp, value, now)
     if age is None or _passes(inp, boosts, now):
         return value
     wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age < MIN_RUN
     if wait:
-        held.supply_held, held.held_until = True, now + freeze_span(inp.config)
+        held.supply_held = True
     return None if wait else value
-
-
-def freeze_reason(held: ArbiterState, now: datetime | None = None) -> str | None:
-    """:data:`FREEZE_HELD` while a learner's interval may have had a write held, else ``None``."""
-    until = held.held_until
-    held_now = until is not None and dt_util.as_utc(now or dt_util.now()) < until
-    return FREEZE_HELD if held_now else None
-
-
-def freeze_span(config: Any) -> timedelta:
-    """Two plan intervals, as ``early_cutoff.CutoffState.interval_cut`` counts
-    the open cycle and the one just closed: freezing one too many is the
-    fail-closed side. Fixed when the write is held, where the config is in hand.
-    """
-    return 2 * timedelta(minutes=EntryConfig.from_mapping(config).optimization_interval)
 
 
 def tank_reason(inp: ArbiterInputs) -> str | None:
@@ -263,8 +250,7 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
 
 
 async def cycle_pass(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
-    """The cycle's cooling pass, before it reads the signals: :func:`return_heating`
-    where due, then :func:`note_cooling` asking no heat, which clears the notices;
+    """The cycle's pass, run before any learner asks. :func:`return_heating` where due, then :func:`note_cooling` asking no heat, which clears the notices;
     in cooling the space circuit's writers hand back what they armed (``off_restore``'s
     ``cooling=True`` keys), which a latched fault holds."""
     await return_heating(entry, held, inp)
