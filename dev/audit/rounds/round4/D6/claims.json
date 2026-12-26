@@ -263,18 +263,18 @@
  {
   "id": "C30",
   "source": "docs/configuration.md",
-  "claim": "every documented Default (104 rows) is the default the rendered options page actually carries",
+  "claim": "every documented Default (106 rows) is the default the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "104 compared, mismatches=[]",
+  "result": "106 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C31",
   "source": "docs/configuration.md",
-  "claim": "every documented Range (110 rows) is the NumberSelector min/max the rendered options page actually carries",
+  "claim": "every documented Range (112 rows) is the NumberSelector min/max the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "110 compared, mismatches=[]",
+  "result": "112 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
