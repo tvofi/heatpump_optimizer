@@ -97,7 +97,7 @@ self-test handover-prompt rc=0 (0 s, logs/088.log)
 self-test pr-merger rc=0 (25 s, logs/089.log)
 self-test moved-path-reader rc=0 (0 s, logs/090.log)
 self-test plan-table rc=0 (0 s, logs/091.log)
-self-test gantt-drift: NOT RUN
+self-test gantt-drift rc=0 (0 s, logs/092.log)
 self-test plan-page: NOT RUN
 self-test dispatch-cap: NOT RUN
 self-test ci-priority: NOT RUN
