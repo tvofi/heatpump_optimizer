@@ -10309,7 +10309,7 @@ R.check("each cause has its notice, with both figures, in strings.json and all s
 # ---------------------------------------------------------------------------
 R.section("A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)")
 from datetime import date as _ak_date  # noqa: E402
-from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
+from heatpump_optimizer import price_tiles as _ak_tiles, store_schema as _ak_store  # noqa: E402
 from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
 
 # Three tile days, each one fold: the first loses one key per copy.

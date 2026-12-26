@@ -730,11 +730,11 @@ ENERGY_STORE_VERSION: Final = 1
 # One version per store (#1740): a bump migrates the store it names, no other.
 SNAPSHOT_STORE_VERSION: Final = 1
 LEDGER_STORE_VERSION: Final = 2
-# defrost.py says why the first three; the buckets are lead hours (margin growth).
-DERATE_MIN: Final = 0.55
-DERATE_MAX: Final = 1.0
-DEFROST_STORE_VERSION: Final = 2
-LEAD_BUCKETS: Final[tuple[float, ...]] = (1.0, 3.0, 6.0, 12.0, 24.0)
+# The frost derate's bounds, and the version of the record that stores it.
+DERATE_MIN: Final = 0.55  # less delivered is a broken sensor, not frost
+DERATE_MAX: Final = 1.0  # a loss only: frost cannot make a pump beat its curve
+DEFROST_STORE_VERSION: Final = 2  # v1 held only the fallback's factors, counts
+LEAD_BUCKETS: Final[tuple[float, ...]] = (1.0, 3.0, 6.0, 12.0, 24.0)  # lead hours
 
 
 # Service for the card's what-if simulator (item 21).
