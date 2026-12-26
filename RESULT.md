@@ -14,7 +14,7 @@ wave-script: Check the bug-class register against the rounds in the tree rc=0 (1
 structure rc=0 (98 s, logs/006.log)
 run.sh rc=1 (6722 s, logs/007.log)
 features_actuation rc=0 (132 s, inside tests/run.sh, logs/008.log)
-features_inputs: NOT RUN
+features_inputs rc=0 (81 s, inside tests/run.sh, logs/009.log)
 card: NOT RUN
 card_drift: NOT RUN
 entities: NOT RUN
