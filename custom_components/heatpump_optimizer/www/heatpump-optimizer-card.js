@@ -114,7 +114,6 @@ const STRINGS = {
     "process.balance.space": "Space",
     "process.balance.wood": "Wood",
     "process.balance.vvc": "DHW recirc",
-    "process.balance.delta": "Δ",
     "process.valve_mode.none": "No valve",
     "process.valve_mode.manual": "Manual",
     "process.valve_mode.smart_read": "Smart read",
@@ -1264,7 +1263,6 @@ const STRINGS = {
     "process.balance.space": "Värme",
     "process.balance.wood": "Ved",
     "process.balance.vvc": "VVC",
-    "process.balance.delta": "Δ",
     "process.valve_mode.none": "Ingen ventil",
     "process.valve_mode.manual": "Manuell",
     "process.valve_mode.smart_read": "Smart läsning",
@@ -2358,7 +2356,6 @@ const STRINGS = {
     "process.balance.space": "Heizkreis",
     "process.balance.wood": "Holz",
     "process.balance.vvc": "Zirkulation",
-    "process.balance.delta": "Δ",
     "process.valve_mode.none": "Kein Ventil",
     "process.valve_mode.manual": "Manuell",
     "process.valve_mode.smart_read": "Smart lesen",
@@ -3272,7 +3269,6 @@ const STRINGS = {
     "process.balance.space": "Lämmitys",
     "process.balance.wood": "Puu",
     "process.balance.vvc": "Lkv-kierto",
-    "process.balance.delta": "Δ",
     "process.valve_mode.none": "Ei venttiiliä",
     "process.valve_mode.manual": "Käsin",
     "process.valve_mode.smart_read": "Älykäs luku",
@@ -4177,7 +4173,6 @@ const STRINGS = {
     "process.balance.space": "Varme",
     "process.balance.wood": "Ved",
     "process.balance.vvc": "Sirkulasjon",
-    "process.balance.delta": "Δ",
     "process.valve_mode.none": "Ingen ventil",
     "process.valve_mode.manual": "Manuell",
     "process.valve_mode.smart_read": "Smart lesing",
@@ -5082,7 +5077,6 @@ const STRINGS = {
     "process.balance.space": "Varme",
     "process.balance.wood": "Brænde",
     "process.balance.vvc": "Cirkulation",
-    "process.balance.delta": "Δ",
     "process.valve_mode.none": "Ingen ventil",
     "process.valve_mode.manual": "Manuel",
     "process.valve_mode.smart_read": "Smart læsning",
@@ -9604,7 +9598,6 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-terminal { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-eq { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-header { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
-      .pv-laddomat { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
       .pv-host-link { fill: none; stroke: var(--hpo-divider); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .pv-vessel-fill { fill: var(--hpo-surface-2); }
       .pv-eq[data-on] { stroke: var(--hpo-ok); stroke-width: 2; }
@@ -9657,7 +9650,6 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-bal-item { display: inline-flex; align-items: center; gap: var(--hpo-space-1, 4px); }
       .pv-bal-k { color: var(--hpo-ink-2); }
       .pv-bal-v { font-variant-numeric: tabular-nums; font-weight: 500; }
-      .pv-bal-delta { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--hpo-ok); font-weight: 600; }
       .pv-bal-pill {
         display: inline-block; padding: 0 var(--hpo-space-1, 4px); border-radius: var(--hpo-radius-pill, 999px);
         font-size: var(--hpo-text-xs, 12px); font-weight: 600; background: var(--hpo-plot); color: var(--hpo-ink-2);
@@ -18499,7 +18491,7 @@ class WhatIfPanel {
 
 // Stroke, dash, radius, and bridge constants for the schematic pipework.
 const PROCESS_STROKES = {
-  supply: 4, return: 3, potable: 3, recirc: 2.5,
+  supply: 4, return: 3, coupling: 3, potable: 3, recirc: 2.5,
   casing: 1.5, outline: 2, dots: 1.5, halo: 8, chevron: 4, chevronRun: 136, elbow: 8,
 };
 
@@ -18588,7 +18580,7 @@ const PROCESS_PLACE = {
     potable: { in: "coil_in", out: "coil_out" },
   },
   mixing_valve: {
-    col: 3, band: "A", dx: 1.5, dy: 8.5, w: 6, h: 5, valve: true, sideText: true,
+    col: 3, band: "A", dx: 1.5, dy: 8.5, w: 6, h: 5, clear: 0, valve: true, sideText: true,
     ports: { a: ["left", 0.5], b: ["right", 0.5], c: ["bottom", 0.5], ab: ["top", 0.5] },
     ports3: { a: ["right", 0.5], b: ["bottom", 0.5], ab: ["top", 0.5] },
   },
@@ -18599,17 +18591,10 @@ const PROCESS_PLACE = {
     col: 4, band: "A", vessel: true, center: true, mid: 11, clear: 3.75, front: "left", title: "above",
     store: "primary",
     ports: {
-      top: ["left", 0.14], mid: ["left", 0.5], bottom: ["bottom", 0.5],
-      supply: ["left", 0.14], return: ["bottom", 0.5],
+      top: ["front", 0.14], mid: ["front", 0.5], bottom: ["bottom", 0.5],
+      supply: ["front", 0.14], return: ["bottom", 0.5],
     },
-    portsTwoTank: {
-      top: ["left", 0.14], mid: ["left", 0.5], bottom: ["left", 0.86],
-      supply: ["left", 0.5], return: ["left", 0.86],
-    },
-    portsNoValve: {
-      top: ["right", 0.14], mid: ["right", 0.5], bottom: ["bottom", 0.5],
-      supply: ["right", 0.25], return: ["right", 0.75],
-    },
+    portsFourWay: { bottom: ["front", 0.86], return: ["front", 0.86] },
     presence: { absent: { vessel: false, dy: 9, h: 4, w: 15.5 } },
   },
   heat_pump: {
@@ -18650,7 +18635,7 @@ const PROCESS_PLACE = {
 
 const PROCESS_PUMPS = {
   space_circulation: {
-    col: 5, band: "A", dx: 5, dy: 1, w: 4, h: 4, title: "below",
+    col: 5, band: "A", dx: 5, dy: 1.4, w: 4, h: 4, title: "below",
     ports: { in: ["left", 0.5], out: ["right", 0.5] },
     through: { in: "in", out: "out" },
   },
@@ -18661,6 +18646,7 @@ const PROCESS_PUMPS = {
   dhw_circulation: {
     col: 6, band: "B", dx: 18, dy: 9.5, w: 4, h: 4, title: "below", titleAnchor: "start",
     ports: { in: ["top", 0.5], out: ["left", 0.5] },
+    potable: { in: "in", out: "out" },
   },
 };
 
@@ -18694,24 +18680,11 @@ function byId(list) { return new Map(list.map((x) => [x.id, x])); }
 /** Ordered `[lo, hi]` pair. */
 function ordered(a, b) { return a < b ? [a, b] : [b, a]; }
 
-/** Orthogonal mid-span elbow points when `P` and `Q` differ in both axes. */
-function midElbow(P, Q, horiz) {
-  if (P.x === Q.x || P.y === Q.y) return [];
-  if (horiz) { const mx = (P.x + Q.x) * 0.5; return [[mx, P.y], [mx, Q.y]]; }
-  const my = (P.y + Q.y) * 0.5;
-  return [[P.x, my], [Q.x, my]];
-}
-
 /** Euclidean distance between two `[x, y]` points. */
 function ptDist(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
 
 /** Format an `[x, y]` pair for SVG path `d` attributes. */
 function fmtPt(p) { return `${p[0]} ${p[1]}`; }
-
-/** Padded SVG `<rect>` around box `b` (the charging pump's laddomat frame). */
-function pvPadRect(cls, b, pad, rx, dash = "") {
-  return `<rect class="${cls}" x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" rx="${rx}"${dash ? ` stroke-dasharray="${dash}"` : ""} />`;
-}
 
 /** Whether `segs` contains a directed segment from `from` to `to`. */
 function hasSeg(segs, from, to) { return segs.some((s) => s.from === from && s.to === to); }
@@ -18765,17 +18738,11 @@ function processPlace(part, plant) {
   const row = part.kind === "pump" ? PROCESS_PUMPS[part.role] : PROCESS_PLACE[part.kind];
   if (!row) return null;
   let ports = row.valve && part.ways !== 4 && row.ports3 ? row.ports3 : row.ports;
-  let front = row.front;
-  if (part.kind === "buffer" && plant) {
-    const mv = plant.parts.find((p) => p.kind === "mixing_valve");
-    if (mv && mv.ways === 4 && row.portsTwoTank) {
-      ports = row.portsTwoTank;
-      front = "left";
-    } else if (!mv && row.portsNoValve) {
-      ports = row.portsNoValve;
-      front = "right";
-    }
-  }
+  // The buffer faces the mixing valve on its left, a four-way one with its return too, or without one the pump on its right.
+  const valve = part.kind === "buffer" && plant ? plant.parts.find((p) => p.kind === "mixing_valve") : null;
+  const front = part.kind === "buffer" && plant && !valve ? "right" : row.front;
+  if (valve && valve.ways === 4) ports = { ...ports, ...row.portsFourWay };
+  ports = Object.fromEntries(Object.entries(ports).map(([port, [face, at]]) => [port, [face === "front" ? front : face, at]]));
   const over = (row.presence && row.presence[part.presence]) || {};
   const place = { ...row, ...over, ports, front };
   // The header that stands for no buffer is as wide as its localized caption.
@@ -18797,7 +18764,7 @@ function processPlace(part, plant) {
 function processNetwork(plant) {
   const parts = byId(plant.parts);
   const junctions = plant.junctions.map((j) => ({
-    id: j.id, side: j.side, lane: j.side === "return" ? PROCESS_LANE.bottom : PROCESS_LANE[j.side],
+    id: j.id, side: j.side, lane: PROCESS_LANE[j.side],
   }));
   const segs = [];
   const seen = new Set();
@@ -18840,7 +18807,7 @@ function processNetwork(plant) {
   })();
   for (const part of plant.parts) {
     const row = processPlace(part, plant);
-    if (!row || !row.potable || !part.ports.includes(row.potable.in)) continue;
+    if (part.kind === "pump" || !row || !row.potable || !part.ports.includes(row.potable.in)) continue;
     const inlet = `${part.id}.${row.potable.in}`;
     const fed = segs.some((s) => s.to === inlet);
     const outlet = `${part.id}.${row.potable.out}`;
@@ -18858,7 +18825,7 @@ function processNetwork(plant) {
       }
     }
   }
-  processCouple(plant, parts, junctions, segs, add);
+  processCouple(plant, segs, add);
   processInsertManifolds(plant, parts, junctions, segs, add);
   processTagRouting(plant, parts, junctions, segs);
   return { parts, junctions, segments: segs };
@@ -18867,374 +18834,136 @@ function processNetwork(plant) {
 /** The published answers of a two-tank plant's coupling; undefined with one tank. */
 const tankCoupling = (plant) => (plant.templates || {}).coupling;
 
-/** Joined tanks: top U-pipe in U, and bottom U-pipe Ts in L (supporting Option B). */
-function processCouple(plant, parts, junctions, segs, add) {
+/** Joined tanks: a pipe between their tops, and between their bottoms, so the one tee under the first feeds both. */
+function processCouple(plant, segs, add) {
   const coupling = tankCoupling(plant);
   if (!coupling || coupling.tanks !== "joined") return;
-  const stores = plant.parts.filter((p) => (processPlace(p, plant) || {}).store);
-  const second = stores.find((p) => processPlace(p, plant).store === "secondary");
-  const first = stores.find((p) => processPlace(p, plant).store === "primary");
+  const [second, first] = ["secondary", "primary"].map((store) => plant.parts.find((p) => (processPlace(p, plant) || {}).store === store));
   if (!second || !first || !first.ports.includes("top")) return;
   add(`${second.id}.top`, `${first.id}.top`, "coupling");
-  const bottoms = [`${second.id}.bottom`, `${first.id}.bottom`];
-  const jMap = byId(junctions);
-  // Already joined via PR 1 Option B (`j_c` + `j_bottom_buf` + `j_inlet`)?
-  const jc = jMap.get("j_c");
-  const jbb = jMap.get("j_bottom_buf");
-  if (jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])) {
-    jc.lane = PROCESS_LANE.bottom;
-    jbb.lane = PROCESS_LANE.bottom;
-    return;
-  }
-  // Option B `buffer_bottom` joined: interpose `j_bottom` between `j_return_mixing_valve`
-  // and `{wood_tank.bottom, j_buf_bot}` per design §3.4:120.
-  const jRetMv = jMap.get("j_return_mixing_valve");
-  const jBufBot = jMap.get("j_buf_bot");
-  if (jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)) {
-    const jBot = { id: "j_bottom", side: "return", lane: PROCESS_LANE.bottom };
-    junctions.push(jBot);
-    const toWood = findSeg(segs, jRetMv.id, bottoms[0]);
-    const toBuf = findSeg(segs, jRetMv.id, jBufBot.id);
-    add(jRetMv.id, jBot.id, "return", toBuf.edge);
-    toWood.from = jBot.id;
-    toBuf.from = jBot.id;
-    return;
-  }
-  let tee = junctions.find((j) => bottoms.every((b) => hasSeg(segs, j.id, b)));
-  if (!tee) {
-    tee = { id: "j_bottom", side: "return", lane: PROCESS_LANE.bottom };
-    junctions.push(tee);
-    add(bottoms[0], tee.id, "return");
-    add(tee.id, bottoms[1], "return");
-  }
-  tee.lane = PROCESS_LANE.bottom;
-  if (coupling.inlet !== "joining_pipe") return;
-  const draw = segs.find((s) => s.from === bottoms[1] && s.side === "return");
-  const toFirst = findSeg(segs, tee.id, bottoms[1]);
-  if (!draw || !toFirst) return;
-  const inlet = { id: "j_inlet", side: "return", lane: PROCESS_LANE.bottom };
-  junctions.push(inlet);
-  toFirst.to = inlet.id;
-  draw.from = inlet.id;
-  add(inlet.id, bottoms[1], "return", draw.edge);
+  const toSecond = segs.find((s) => s.to === `${second.id}.bottom`);
+  const toFirst = segs.find((s) => s.to === `${first.id}.bottom`);
+  if (toSecond && toFirst && hasSeg(segs, toSecond.from, toFirst.from)) toSecond.from = toFirst.from;
 }
 
 /**
- * Interpose manifold tees outside any nozzle with degree > 1 (`fanInOut === 1`).
- * Split tees with degree > 4 or mixed south/east peers onto paired tees.
- * Paired tee ids: `j_buf_top_e`, `j_buf_top_s`, `j_buf_bot_hp`, `j_buf_mid_e`, `j_ret_mv_w`.
+ * Give every nozzle that several pipes meet a tee of its own, and divide a tee whose pipes would run over one another.
+ * Two or more pipes to parts below it leave by a tee under it (`_s`); a tee with a pipe up and a pipe down on its
+ * right, or with more than four pipes, gives its right-hand pipes one beside it (`_e`).
  */
 function processInsertManifolds(plant, parts, junctions, segs, add) {
-  const jIds = () => new Set(junctions.map((j) => j.id));
-  const ensureJ = (id, side, lane) => {
-    let j = junctions.find((x) => x.id === id);
-    if (!j) {
-      j = { id, side, lane };
-      junctions.push(j);
-    }
-    return j;
-  };
-  const reroutePort = (ref, teeId, side, lane) => {
-    const touch = segs.filter((s) => s.from === ref || s.to === ref);
-    if (touch.length <= 1) return;
-    ensureJ(teeId, side, lane);
-    const hasOut = touch.some((s) => s.from === ref);
-    const sample = touch[0];
-    for (const s of touch) {
+  const touching = (ref) => segs.filter((s) => s.from === ref || s.to === ref);
+  const move = (group, ref, teeId, tee, outward) => {
+    junctions.push({ id: teeId, side: tee.side, lane: tee.lane, port: tee.port });
+    for (const s of group) {
       if (s.from === ref) s.from = teeId;
       if (s.to === ref) s.to = teeId;
     }
-    if (hasOut) add(ref, teeId, side, sample.edge);
-    else add(teeId, ref, side, sample.edge);
+    add(outward ? ref : teeId, outward ? teeId : ref, tee.side, group[0].edge);
   };
-  // Named single-stub tees for canonical nozzles first.
-  const named = [
-    ["buffer_tank.top", "j_buf_top", "supply", PROCESS_LANE.coupling],
-    ["buffer_tank.bottom", "j_buf_bot", "return", PROCESS_LANE.bottom],
-    ["heat_pump.in", "j_hp_return", "return", PROCESS_LANE.south],
-  ];
-  const hasMv = parts.has("mixing_valve");
-  const mv4 = hasMv && parts.get("mixing_valve").ways === 4;
-  if (!mv4 && hasMv) {
-    named.push(["buffer_tank.supply", "j_buf_top", "supply", PROCESS_LANE.coupling]);
-    named.push(["buffer_tank.return", "j_buf_bot", "return", PROCESS_LANE.bottom]);
-  } else if (!hasMv) {
-    named.push(["buffer_tank.supply", "j_buf_sup", "supply", PROCESS_LANE.supply]);
-    named.push(["buffer_tank.return", "j_buf_ret", "return", PROCESS_LANE.bottom]);
-  }
-  for (const [ref, teeId, side, lane] of named) {
-    if (!segs.some((s) => s.from === ref || s.to === ref)) continue;
-    reroutePort(ref, teeId, side, lane);
-  }
-  // Catch-all: guarantee fanInOut === 1 on every remaining non-junction port.
-  const ports = new Set();
-  const knownJ = jIds();
-  for (const s of segs) {
-    for (const ref of [s.from, s.to]) {
-      if (ref.includes(".") && !knownJ.has(ref)) ports.add(ref);
-    }
-  }
-  for (const ref of ports) {
-    const [pid, pname] = ref.split(".");
-    const row = processPlace(parts.get(pid) || {}, plant);
-    if (row && row.through) continue;
-    const touch = segs.filter((s) => s.from === ref || s.to === ref);
-    if (touch.length <= 1) continue;
-    const side = touch[0].side;
-    reroutePort(ref, `j_port_${pid}_${pname}`, side, PROCESS_LANE[side] || PROCESS_LANE.bottom);
-  }
-  // Paired-tee splits to hold junction degree <= 4 and avoid north/south mixing:
-  const isTwoTank = tankCoupling(plant) != null;
-  const mv = parts.get("mixing_valve");
-  const isVuds = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in");
-  const isShunt = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a");
-  const combi = segs.some((s) => s.to === "dhw_tank.coil_in" && s.from.startsWith("j_buf_"));
-  const degOf = (id) => segs.filter((s) => s.from === id || s.to === id).length;
-
-  // 1) two_tank_4way + combi: split heat_pump.out and dhw_tank.coil_in onto j_buf_mid_e (SL).
-  if (isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")) {
-    const hpIn = findSeg(segs, "heat_pump.out", "j_buf_mid");
-    const dhwOut = findSeg(segs, "j_buf_mid", "dhw_tank.coil_in");
-    if (hpIn && dhwOut) {
-      ensureJ("j_buf_mid_e", "supply", PROCESS_LANE.south);
-      hpIn.to = "j_buf_mid_e";
-      dhwOut.from = "j_buf_mid_e";
-      add("j_buf_mid_e", "j_buf_mid", "supply", hpIn.edge);
-    }
-  }
-  // 2) single_tank_valve + combi (or deg > 4 on j_buf_top): split east/south peers onto j_buf_top_e.
-  const jBufTop = junctions.find((j) => j.id === "j_buf_top");
-  if (jBufTop && (isVuds || isShunt)) {
-    const toDirect = findSeg(segs, "j_buf_top", "lower_zone.in") || findSeg(segs, "j_buf_top", "slab_shunt.a");
-    const fromSrc = findSeg(segs, "diverter.a", "j_buf_top") || findSeg(segs, "heat_pump.out", "j_buf_top");
-    const toDhw = findSeg(segs, "j_buf_top", "dhw_tank.coil_in");
-    if (toDirect && fromSrc) {
-      ensureJ("j_buf_top_e", "supply", PROCESS_LANE.coupling);
-      toDirect.from = "j_buf_top_e";
-      if (toDhw && fromSrc.from === "heat_pump.out") {
-        // Combi on valve_upper_direct_slab / slab_shunt: split HP + DHW onto j_buf_top_s in SL.
-        ensureJ("j_buf_top_s", "supply", PROCESS_LANE.south);
-        fromSrc.to = "j_buf_top_s";
-        toDhw.from = "j_buf_top_s";
-        add("j_buf_top_s", "j_buf_top_e", "supply", fromSrc.edge);
-      } else {
-        fromSrc.to = "j_buf_top_e";
-      }
-      add("j_buf_top_e", "j_buf_top", "supply", fromSrc.edge);
-    }
-  } else if (jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")) {
-    const fromHp = findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top") || findSeg(segs, "diverter.a", "j_buf_top");
-    const toDhw = findSeg(segs, "j_buf_top", "dhw_tank.coil_in");
-    if (fromHp && toDhw) {
-      ensureJ("j_buf_top_e", "supply", PROCESS_LANE.south);
-      fromHp.to = "j_buf_top_e";
-      toDhw.from = "j_buf_top_e";
-      add("j_buf_top_e", "j_buf_top", "supply", fromHp.edge);
-    }
-  }
-  // 3) If j_buf_bot has degree > 4 (e.g. wood + combi + HP return), split DHW coil_out + HP onto j_buf_bot_hp.
-  const jBufBot = junctions.find((j) => j.id === "j_buf_bot");
-  if (jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))) {
-    const dhwRet = findSeg(segs, "dhw_tank.coil_out", "j_buf_bot");
-    const hpRet = findSeg(segs, "j_buf_bot", "heat_pump.in");
-    if (dhwRet && hpRet) {
-      ensureJ("j_buf_bot_hp", "return", PROCESS_LANE.south);
-      dhwRet.to = "j_buf_bot_hp";
-      hpRet.from = "j_buf_bot_hp";
-      add("j_buf_bot", "j_buf_bot_hp", "return", hpRet.edge);
-    }
-  }
-  // 4) Carry dr-12(d) & §4:183: if j_return_mixing_valve exceeds degree 4 (e.g. two_tank_4way
-  // separate buffer_bottom or joined buffer_bottom combi), split west peers onto j_ret_mv_w.
-  const jRetMv = junctions.find((j) => j.id === "j_return_mixing_valve");
-  if (jRetMv && degOf("j_return_mixing_valve") > 4) {
-    const toC = findSeg(segs, "j_return_mixing_valve", "mixing_valve.c");
-    const toWood = findSeg(segs, "j_return_mixing_valve", "wood_tank.bottom");
-    const toJBot = findSeg(segs, "j_return_mixing_valve", "j_bottom");
-    const toBufBot = findSeg(segs, "j_return_mixing_valve", "j_buf_bot");
-    if (toC && (toWood || toJBot)) {
-      ensureJ("j_ret_mv_w", "return", PROCESS_LANE.return);
-      toC.from = "j_ret_mv_w";
-      if (toWood) toWood.from = "j_ret_mv_w";
-      if (toJBot) toJBot.from = "j_ret_mv_w";
-      if (toBufBot && degOf("j_return_mixing_valve") >= 4) toBufBot.from = "j_ret_mv_w";
-      add("j_return_mixing_valve", "j_ret_mv_w", "return", toC.edge);
-    } else if (degOf("j_return_mixing_valve") > 4) {
-      const zoneRets = segs.filter((s) => s.to === "j_return_mixing_valve" && s.from.endsWith("_zone.out"));
-      if (zoneRets.length >= 2) {
-        ensureJ("j_ret_zones", "return", PROCESS_LANE.bottom);
-        for (const zs of zoneRets) zs.to = "j_ret_zones";
-        add("j_ret_zones", "j_return_mixing_valve", "return", zoneRets[0].edge);
-      }
-    }
-  }
-  // 5) Guarantee no remaining junction exceeds degree 4 (split excess inputs).
-  for (const j of [...junctions]) {
-    if (degOf(j.id) <= 4) continue;
-    const outs = segs.filter((s) => s.from === j.id);
-    const ins = segs.filter((s) => s.to === j.id);
-    const group = outs.length >= 3 ? outs.slice(1, 3) : ins.slice(0, 2);
+  const isPort = (ref) => ref.includes(".");
+  // No buffer has a supply and a return for its top and bottom; without a valve its supply tee stands on the way to the pump.
+  const same = { return: "bottom", ...(parts.has("mixing_valve") ? { supply: "top" } : {}) };
+  for (const ref of new Set(segs.flatMap((s) => [s.from, s.to]).filter(isPort))) {
+    const [id, port] = ref.split(".");
+    if ((processPlace(parts.get(id) || {}, plant) || {}).through) continue;
+    const group = touching(ref);
     if (group.length < 2) continue;
-    const sid = `${j.id}_s`;
-    ensureJ(sid, j.side, j.lane);
-    if (outs.length >= 3) {
-      for (const s of group) s.from = sid;
-      add(j.id, sid, j.side, group[0].edge);
-    } else {
-      for (const s of group) s.to = sid;
-      add(sid, j.id, j.side, group[0].edge);
+    const { side } = group[0];
+    move(group, ref, `j_${id}_${same[port] || port}`, { side, lane: PROCESS_LANE[side], port: ref }, group.some((s) => s.from === ref));
+  }
+  // Where a port stands: its column, half a column on toward the face it is on, and whether that is the lower row.
+  const spot = (ref) => {
+    if (!isPort(ref)) {
+      const own = junctions.find((j) => j.id === ref);
+      if (!own) return { x: NaN, low: false };
+      if (own.port) return { ...spot(own.port), low: own.lane === PROCESS_LANE.south };
+      const at = touching(ref).flatMap((s) => [s.from, s.to]).filter(isPort).map((r) => spot(r).x);
+      return { x: at.reduce((a, b) => a + b, 0) / at.length, low: false };
     }
+    const [id, port] = ref.split(".");
+    const row = processPlace(parts.get(id), plant);
+    return { x: row.col + ({ left: -0.5, right: 0.5 }[row.ports[port][0]] || 0), low: row.band === "B" };
+  };
+  for (const j of [...junctions]) {
+    if (!touching(j.id).length) continue;
+    const { x } = spot(j.id);
+    const peers = () => touching(j.id).map((s) => {
+      const ref = s.from === j.id ? s.to : s.from;
+      return { s, ref, ...spot(ref) };
+    });
+    const divide = (pick, suffix, lane, port) => {
+      const group = pick.map((p) => p.s);
+      const ins = group.filter((s) => s.to === j.id).length;
+      move(group, j.id, `${j.id}${suffix}`, { side: j.side, lane, port }, j.side === "return" ? ins < group.length : ins === 0);
+    };
+    let all = peers();
+    const low = all.filter((p) => p.low);
+    if (low.length > 1 && all.length - low.length > 1) {
+      divide(low, "_s", PROCESS_LANE.south, low.reduce((a, b) => (b.x < a.x ? b : a)).ref);
+      all = peers();
+    }
+    const right = all.filter((p) => p.x > x);
+    const upAndDown = right.some((p) => p.low) && right.some((p) => !p.low);
+    if (right.length > 1 && all.length - right.length > 1 && (upAndDown || all.length > 4)) divide(right, "_e", j.lane);
   }
 }
 
 /**
- * Assign deterministic geometric anchors and routing hints to junctions and
- * segments so `processGeometry` stays 100% generic (zero part IDs or layout
- * checks inside `processGeometry`, satisfying test (b3)).
+ * The places of the tees and the channels of the pipes: a tee's column gutter or the port it stands at, a pipe's
+ * routing channel and riser. What is not named here follows from the faces of the ports.
  */
 function processTagRouting(plant, parts, junctions, segs) {
   const L = PROCESS_LANE;
-  const jById = byId(junctions);
-  const isTwoTank = tankCoupling(plant) != null;
-  const hasMv = parts.has("mixing_valve");
   const hasWood = parts.has("wood_tank");
-  const hasBufStored = parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent";
-  const hasJ = (id) => jById.has(id);
-  const setJ = (id, props) => { const j = jById.get(id); if (j) Object.assign(j, props); };
-  const bufPort = (a, b) => { const bt = parts.get("buffer_tank"); return bt && (bt.ports || []).includes(a) ? `buffer_tank.${a}` : `buffer_tank.${b}`; };
-  const bufTopRef = bufPort("top", "supply");
-  const bufBotRef = bufPort("bottom", "return");
-  const hasBufBotHp = hasJ("j_buf_bot_hp");
-  const directTopE = hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in") || hasSeg(segs, "j_buf_top_e", "slab_shunt.a");
-  const hasDirectLowerRet = hasSeg(segs, "lower_zone.out", "j_buf_bot") || hasSeg(segs, "lower_zone.out", "j_buf_bot_s");
-  const combiIntoRetMv = hasSeg(segs, "dhw_tank.coil_out", "j_return_mixing_valve");
-  const woodIntoSup = hasSeg(segs, "wood_tank.top", "j_buf_sup");
-  const topEInCoupling = jById.get("j_buf_top_e") && jById.get("j_buf_top_e").lane === L.coupling;
-
+  const wv = hasWood && parts.has("mixing_valve") ? 1 : 0;
+  const T = "j_buffer_tank_top", S = "j_buffer_tank_supply", B = "j_buffer_tank_bottom", H = "j_heat_pump_in", V = "j_return_mixing_valve", M = "j_buf_mid";
+  const direct = hasSeg(segs, "lower_zone.out", B) || hasSeg(segs, "lower_zone.out", `${B}_e`);
+  const split = segs.some((s) => s.from === `${V}_e`);
   const jTable = [
-    ["j_buf_top", { lane: L.coupling, anchor: { ref: bufTopRef, mode: "clear" }, fixedTrack: hasWood && hasMv ? 1 : 0 }],
-    ["j_buf_top_e", { lane: directTopE ? L.coupling : L.south, anchor: { col: 4, side: "right", order: 1 },
-      fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : (hasBufBotHp ? 0 : 1) }],
-    ["j_buf_top_s", { lane: L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: hasBufBotHp ? 0 : 1 }],
-    ["j_buf_sup", { lane: L.supply, anchor: { col: 4, side: "right", order: 2, yRef: "buffer_tank.supply" } }],
-    ["j_buf_mid", { lane: L.bottom, anchor: { col: 3, side: "right", order: 0, yRef: "mixing_valve.b" } }],
-    ["j_buf_mid_e", { lane: L.south, anchor: { col: 4, side: "right", order: 1 } }],
-    ["j_supply_mixing_valve", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }],
-    ["j_supply_buffer_tank", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }],
-    ["j_bottom_buf", { lane: L.bottom, anchor: { col: 3, side: "right", order: 1 } }],
-    ["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c", mode: "colCenter" } }],
-    ["j_inlet", { lane: L.bottom, anchor: { ref: "heat_pump.in", mode: "colCenter" } }],
-    ["j_ret_hp", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 } }],
-    ["j_ret_zones", { lane: L.bottom, anchor: { col: 6, side: "right", order: 0 } }],
-    ["j_hp_return", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: isTwoTank ? 2 : 0 }],
-    ["j_buf_bot_hp", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: 1 }],
-    ["j_bottom", { lane: L.bottom, anchor: isTwoTank ? { col: 3, side: "right", order: 1 } : { col: 2, side: "right", order: 0 }, fixedTrack: 0 }],
-    ["j_buf_bot", { lane: L.bottom, fixedTrack: 0,
-      anchor: isTwoTank ? { col: 3, side: "right", order: hasJ("j_bottom") ? 2 : 1, yRef: hasJ("j_bottom") ? "buffer_tank.bottom" : undefined }
-        : (!hasMv && !hasBufStored ? { col: 4, side: "right", order: 0 } : { ref: bufBotRef, mode: "colCenter" }) }],
-    ["j_buf_ret", { lane: L.bottom, anchor: { col: 4, side: "right", order: 0 } }],
-    ["j_ret_mv_w", { lane: L.return, anchor: { col: 4, side: "right", order: 2 } }],
-    ["j_buf_bot_s", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 }, fixedTrack: 0 }],
-    ["j_return_mixing_valve", { lane: hasDirectLowerRet ? L.return : L.bottom,
-      anchor: hasDirectLowerRet ? (hasWood ? { col: 5, side: "right", order: 0 } : { col: 3, side: "right", order: 1 }) : { col: 5, side: "right", order: 2 },
-      fixedTrack: 0 }],
-    ["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5, side: "right", order: 1 }, fixedTrack: 0 }],
-    ["j_taps", { lane: L.recirc, anchor: { ref: "pump_dhw.in", yRef: "dhw_tank.hot_out", mode: "xy" } }],
+    [T, { lane: L.coupling, anchor: { col: parts.has("mixing_valve") ? 3 : 4 }, fixedTrack: wv }],
+    [`${T}_e`, { lane: L.coupling, anchor: { col: 4, order: 1 }, fixedTrack: wv }],
+    [`${T}_s`, { anchor: { col: 4, order: 1 } }],
+    [S, { anchor: { col: 4, yRef: "buffer_tank.supply" } }],
+    [M, { anchor: { col: 3, yRef: "mixing_valve.b" } }],
+    [["j_supply_mixing_valve", "j_supply_buffer_tank"], { anchor: { col: 5, yRef: "upper_zone.in" } }],
+    ["j_ret_hp", { lane: L.bottom, anchor: { col: 5 } }],
+    [[H, "j_hp_return"], { lane: L.south, anchor: { ref: "heat_pump.in" } }],
+    ["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c" } }],
+    [["j_inlet", "j_bottom_buf"], { lane: L.bottom }],
+    ["j_buf_bot", { lane: L.bottom, anchor: { col: 3, order: 2 } }],
+    [B, { lane: L.bottom, anchor: { ref: "buffer_tank.bottom" } }],
+    [`${B}_e`, { lane: L.bottom, anchor: { col: 5 } }],
+    [V, { lane: split || direct ? L.return : L.bottom, anchor: { col: split ? 4 : direct && !hasWood ? 3 : 5 } }],
+    [[`${V}_e`, "j_return_buffer_tank"], { lane: L.bottom, anchor: { col: 5 } }],
+    ["j_taps", { anchor: { yRef: "dhw_tank.hot_out" } }],
   ];
-  for (const [id, props] of jTable) setJ(id, props);
-
-  const matchOne = (val, pat) => pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat));
   const rules = [
-    ["wood_tank.top", "j_buf_top", { lane: L.coupling, exit: "h", enter: hasMv ? "v" : "h", packOrder: 0, fixedTrack: 0 }],
-    [["buffer_tank.top", "buffer_tank.supply"], "j_buf_top", { lane: null, route: "hv" }],
-    ["j_buf_top", "mixing_valve.a", { lane: null, route: "hv", exit: "h", enter: "h" }],
-    ["j_buf_top", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
-    ["mixing_valve.ab", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
-    ["pump_space.out", ["j_supply_mixing_valve", "j_supply_buffer_tank", "upper_zone.in"], { lane: L.supply, exit: "h", enter: "h", packOrder: 1 }],
-    [["j_supply_mixing_valve", "j_supply_buffer_tank"], "upper_zone.in", { lane: null, route: "directH" }],
-    [["j_supply_mixing_valve", "j_supply_buffer_tank"], "lower_zone.in", { lane: null, route: "vh" }],
-    ["j_buf_top_e", ["lower_zone.in", "slab_shunt.a"], { lane: null, route: "direct", exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 2 }],
-    ["slab_shunt.ab", "lower_zone.in", { lane: null, route: "hv", exit: "h", enter: "h" }],
-    ["lower_zone.out", "j_return_slab_shunt", { lane: L.bottom, exit: "h", enter: "h" }],
-    [["buffer_tank.mid", "buffer_tank.supply"], "j_buf_mid", { lane: null, route: "directH" }],
-    ["j_buf_mid", "mixing_valve.b", { lane: null, route: "directH" }],
-    ["wood_tank.mid", "mixing_valve.a", { lane: null, route: "directH" }],
-    ["diverter.a", "j_buf_mid", { lane: L.south, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }],
-    ["j_buf_mid_e", "j_buf_mid", { lane: L.south, exit: "h", enter: "v", packOrder: 0 }],
-    ["j_buf_mid_e", "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: 0 }],
-    ["heat_pump.out", "j_buf_mid_e", { lane: null, route: "hv", exit: "h", enter: "v" }],
-    [["heat_pump.out", "hybrid_source.out"], "j_buf_top", { lane: L.coupling, exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: hasWood && hasMv ? 1 : 0 }],
-    ["diverter.a", "j_buf_top", { lane: L.south, lane2: L.coupling, exit: "v", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: 1, altFixedTrack: hasWood && hasMv ? 1 : 0 }],
-    ["diverter.a", "j_buf_top_e", { lane: L.south, route: undefined, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2, packOrder: 1, fixedTrack: 1 }],
-    ["j_buf_top_e", "j_buf_top", { lane: null, route: topEInCoupling ? "hv" : "vh", exit: topEInCoupling ? "h" : "v", enter: "h" }],
-    ["heat_pump.out", ["j_buf_top_e", "j_buf_top_s"], { lane: null, route: "hv", exit: "h", enter: "v" }],
-    [["j_buf_top_e", "j_buf_top_s"], "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: hasBufBotHp ? 0 : 1, fixedTrack: hasBufBotHp ? 0 : 1 }],
-    ["j_buf_top_s", "j_buf_top_e", { lane: null, route: "directV" }],
-    ["heat_pump.out", "j_buf_sup", { lane: null, route: "hv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }],
-    ["hybrid_source.out", "j_buf_sup", { lane: null, route: "stubHv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }],
-    ["buffer_tank.supply", "j_buf_sup", { lane: null, route: "directH" }],
-    ["wood_tank.top", "j_buf_sup", { lane: L.coupling, exit: "h", enter: "v", packOrder: 0, fixedTrack: 0 }],
-    ["j_buf_sup", "pump_space.in", { lane: null, route: woodIntoSup ? "stubHv" : "vh" }],
-    [["heat_pump.out", "hybrid_source.out"], "j_buf_mid", { lane: L.south, exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }],
-    ["heat_pump.out", ["diverter.ab", "hybrid_source.in"], { lane: null, route: "directH" }],
-    ["hybrid_source.out", "diverter.ab", { lane: null, route: "directH" }],
-    ["diverter.b", "dhw_tank.coil_in", { lane: null, route: "directH" }],
-    ["dhw_tank.coil_out", ["j_ret_hp", "j_buf_bot"], { lane: L.hpReturn, lane2: L.bottom, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 0, packOrder: 0, stubLeft: true }],
-    ["dhw_tank.coil_out", ["j_hp_return", "j_buf_bot_hp"], { lane: L.hpReturn, lane2: L.south, exit: "h", enter: "h", riserCol: hasMv ? 3 : (hasWood ? 2 : 0), riserSide: "right", riserOrder: isTwoTank ? 3 : 0, packOrder: 0, stubLeft: true }],
-    ["dhw_tank.coil_out", "j_return_mixing_valve", { lane: L.hpReturn, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 2, stubLeft: true }],
-    ["upper_zone.out", "*", { lane: L.bottom, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 }],
-    ["lower_zone.out", "*", { lane: null, route: "underRowA", exit: "h", enter: "v", riserCol: 6, riserSide: "right", riserOrder: 0 }],
-    ["lower_zone.out", ["j_buf_bot", "j_buf_bot_s"], { lane: L.bottom, route: undefined, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 0, packOrder: 0, fixedTrack: 0 }],
-    ["j_buf_bot_s", "j_buf_bot", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
-    ["j_return_mixing_valve", "mixing_valve.b", { lane: hasDirectLowerRet ? null : L.return, route: hasDirectLowerRet ? (hasWood ? "stepDrop" : "hv") : undefined, exit: hasDirectLowerRet ? "h" : "v", enter: "v", packOrder: 0 }],
-    ["j_return_mixing_valve", "j_buf_bot", { lane: hasDirectLowerRet ? null : L.bottom, route: hasDirectLowerRet ? "vh" : undefined, exit: hasDirectLowerRet ? "v" : "h", enter: "h", packOrder: 1, fixedTrack: hasDirectLowerRet ? undefined : 0 }],
-    ["j_return_mixing_valve", "j_buf_bot_s", { lane: hasWood && hasDirectLowerRet ? null : L.return, route: hasWood && hasDirectLowerRet ? "directV" : undefined, exit: "v", enter: "v", packOrder: 1 }],
-    ["j_return_mixing_valve", "j_ret_hp", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
-    ["j_return_mixing_valve", "j_ret_mv_w", { lane: combiIntoRetMv ? L.bottom : L.return, route: combiIntoRetMv ? "stepDrop" : undefined, exit: combiIntoRetMv ? "h" : "v", enter: "h", packOrder: 0, fixedTrack: combiIntoRetMv ? 0 : undefined }],
-    ["j_ret_mv_w", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }],
-    ["j_ret_mv_w", "mixing_valve.c", { lane: L.return, exit: "h", enter: "v", packOrder: 0 }],
-    ["j_ret_mv_w", ["wood_tank.bottom", "j_bottom"], { lane: L.return, exit: "h", enter: "h", packOrder: 1 }],
-    ["j_return_mixing_valve", "mixing_valve.c", { lane: L.return, exit: "v", enter: "v", packOrder: 0 }],
-    ["j_return_mixing_valve", "wood_tank.bottom", { lane: L.return, exit: "v", enter: "h", packOrder: 1 }],
-    ["j_return_mixing_valve", "j_bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
-    ["j_bottom", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }],
-    ["j_bottom", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
-    ["j_ret_hp", "j_inlet", { lane: null, route: "directH" }],
-    ["j_inlet", "heat_pump.in", { lane: null, route: "directV" }],
-    ["j_inlet", "j_bottom_buf", { lane: null, route: "directH" }],
-    ["j_bottom_buf", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: "vh" }],
-    ["j_bottom_buf", "j_c", { lane: null, route: "directH" }],
-    ["j_c", "mixing_valve.c", { lane: null, route: "directV" }],
-    ["j_c", "wood_tank.bottom", { lane: null, route: "hv" }],
-    ["j_buf_bot", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: isTwoTank ? "vh" : "directV" }],
-    ["j_buf_bot", "wood_tank.bottom", { lane: null, route: "hv", exit: "h", enter: "h" }],
-    ["j_buf_bot", ["j_hp_return", "j_buf_bot_hp", "heat_pump.in"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }],
-    [["j_hp_return", "j_buf_bot_hp"], "heat_pump.in", { lane: null, route: "directV" }],
-    ["j_buf_ret", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 1, fixedTrack: 0 }],
-    ["j_buf_ret", "j_hp_return", { lane: L.return, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
-    ["j_buf_ret", "heat_pump.in", { lane: L.south, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
-    ["j_buf_ret", "buffer_tank.return", { lane: null, route: "hv" }],
-    ["wood_boiler.out", "pump_boiler.in", { lane: null, route: "directH" }],
-    ["pump_boiler.out", "wood_tank.back_top", { lane: null, route: "directH" }],
-    ["wood_tank.back_bottom", "wood_boiler.in", { lane: null, route: "vh" }],
-    [["cold", "wood_tank.coil_out"], "*", { lane: L.potable, exit: "v", enter: "v", packOrder: 0 }],
-    ["dhw_tank.hot_out", ["j_taps", "taps"], { lane: null, route: "directH" }],
-    ["j_taps", "taps", { lane: null, route: "directH" }],
-    ["j_taps", "pump_dhw.in", { lane: null, route: "directV" }],
-    ["pump_dhw.out", "dhw_tank.recirc_in", { lane: null, route: "directH" }],
+    ["wood_tank.top", [T, S], { lane: L.coupling }],
+    [["heat_pump.out", "hybrid_source.out"], T, { riserCol: 4, riserOrder: 1 }],
+    ["diverter.a", T, { lane: L.south, lane2: L.coupling, riserCol: 4, riserOrder: 1, altFixedTrack: wv }],
+    [["heat_pump.out", "hybrid_source.out", "diverter.a"], [M, S], { lane: L.south }],
+    [[T, "mixing_valve.ab"], "pump_space.in", { lane: L.supply }],
+    [S, "pump_space.in", { riserCol: 4, riserOrder: 3 }],
+    [`${T}_e`, ["lower_zone.in", "slab_shunt.a"], { riserCol: 4, riserOrder: 2 }],
+    [`${M}_s`, M, { lane: L.south }],
+    [[`${M}_s`, `${T}_s`], "dhw_tank.coil_in", { lane: L.south, riserCol: 5, riserOrder: 1 }],
+    ["dhw_tank.coil_out", [H, "j_hp_return", `${B}_s`], { lane: L.hpReturn, lane2: L.south, riserCol: 3, riserOrder: 1 }],
+    ["dhw_tank.coil_out", "j_hp_return", { altFixedTrack: 2 }],
+    ["upper_zone.out", null, { riserCol: 6, riserOrder: 1 }],
+    ["lower_zone.out", [B, `${B}_e`, "j_buf_bot"], { riserCol: 6 }],
+    [V, ["mixing_valve.b", "mixing_valve.c"], { lane: L.return }],
+    [V, "wood_tank.bottom", { lane: L.return, packOrder: 1 }],
+    ["j_buf_bot", ["j_hp_return", "heat_pump.in"], { lane: L.south }],
+    ["j_buf_bot", "wood_tank.bottom", { lane: L.bottom }],
+    [`${V}_e`, V, { riserCol: 4, riserOrder: 3 }],
+    [["cold", "wood_tank.coil_out"], null, { lane: L.potable }],
   ];
+  const named = (ids, id) => [].concat(ids).includes(id);
+  for (const j of junctions) for (const [ids, props] of jTable) if (named(ids, j.id)) Object.assign(j, props);
   for (const s of segs) {
-    if (s.side === "coupling") Object.assign(s, { lane: L.coupling, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 });
-    for (const [f, t, props] of rules) {
-      if (matchOne(s.from, f) && matchOne(s.to, t)) Object.assign(s, props);
-    }
-    if (s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")) {
-      s.altFixedTrack = s.to === "j_buf_bot_hp" ? 1 : (isTwoTank ? 2 : 0);
-    }
-    if (s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot") s.enter = "h";
-    if (s.from === "upper_zone.out" && hasDirectLowerRet) {
-      Object.assign(s, { lane: L.return, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 });
-    }
+    if (s.side === "coupling") s.lane = L.coupling;
+    for (const [from, to, props] of rules) if (named(from, s.from) && (to === null || named(to, s.to))) Object.assign(s, props);
   }
 }
 
@@ -19244,10 +18973,7 @@ function processNode(net, ref) {
   if (net.junctions.some((j) => j.id === ref)) return ref;
   const [id, port] = ref.split(".");
   const part = net.parts.get(id) || {};
-  const row = processPlace(part) || {};
-  const isPotablePump = part.role === "dhw_circulation";
-  const potable = isPotablePump || (row.potable
-    && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc));
+  const potable = Object.values((processPlace(part) || {}).potable || {}).includes(port);
   return `${id}:${potable ? "potable" : "heat"}`;
 }
 
@@ -19322,11 +19048,17 @@ function processCoolingMode(plant, read) {
   return words.includes(foldWord(read.str("heat_pump_mode_entity")));
 }
 
+/** The heat meter in kW, a magnitude while cooling, or null. */
+function processHeat(read, cooling) {
+  const q = processKw(read, "heat_pump_thermal_power_entity");
+  return cooling && q !== null ? Math.abs(q) : q;
+}
+
 /** The heat pump's output, for the tile and the cabinet alike: `{ kw, label }`, kw null when nothing gives it. */
 function processOutput(plant, flows, read) {
   const { cooling } = flows.run;
-  const q = processKw(read, "heat_pump_thermal_power_entity");
-  if (q !== null) return { kw: cooling ? Math.abs(q) : q, label: "measured" };
+  const q = processHeat(read, cooling);
+  if (q !== null) return { kw: q, label: "measured" };
   const hp = processPart(plant, "heat_pump");
   const seg = hp && findSeg(flows.segments, `${hp.id}.out`);
   const est = plant.estimate || {};
@@ -19374,8 +19106,7 @@ function processFlows(plant, net, read, opts = {}) {
     if (vvc === true) known(recircSeg, PROCESS_GRID.vvcNominalKgS, "assumed");
     else known(recircSeg, 0, "calculated");
   }
-  const meterQ = processKw(read, "heat_pump_thermal_power_entity");
-  const q = run.cooling && meterQ !== null ? Math.abs(meterQ) : meterQ;
+  const q = processHeat(read, run.cooling);
   let hpM = null;
   let hpLabel = "assumed";
   if (processPositive(q) !== null) {
@@ -19436,15 +19167,7 @@ function processFlows(plant, net, read, opts = {}) {
     if (back.length) sol = processSolve(net, [...knowns, ...back]);
     for (const s of inlets) if (sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)) sol.labels[s.id] = "assumed";
   }
-  const sums = {};
-  for (const s of segs) {
-    for (const [ref, sign] of [[s.from, -1], [s.to, 1]]) {
-      const node = processNode(net, ref);
-      if (node) sums[node] = (sums[node] || 0) + sign * (sol.flows[s.id] || 0);
-    }
-  }
-  const residualMax = Object.values(sums).reduce((mx, v) => Math.max(mx, Math.abs(v)), 0);
-  return { ...sol, run, residualMax };
+  return { ...sol, run };
 }
 
 /** Whether a flow is drawn as moving: the one bound that pipes, pumps and valves share. */
@@ -19523,7 +19246,7 @@ function processValveShare(plant, net, read, sol) {
   if (!valve) return [];
   const out = findSeg(net.segments, `${valve.id}.ab`);
   const v = out ? sol.flows[out.id] : null;
-  const tv = read.temp("valve_outlet_temp_entity") ?? read.temp("house_supply_temp_entity");
+  const tv = processProbe(read, PROCESS_PROBES.mixing_valve.ab);
   const tr = read.temp("house_return_temp_entity") ?? read.temp("floor_return_temp_entity");
   if (!v || tv === null || tr === null) return [];
   const into = (port) => net.segments.find((s) => s.to === `${valve.id}.${port}`);
@@ -19630,7 +19353,7 @@ function processGeometry(plant, net) {
   const partRows = new Map(plant.parts.map((p) => [p.id, processPlace(p, plant)]));
   const usedCols = new Set();
   const hasSub = {};
-  let hasVvc = false;
+  const stackAt = {};
   const stacked = {};
   const floorOf = {};
   const centredW = {};
@@ -19639,11 +19362,11 @@ function processGeometry(plant, net) {
     if (!row) continue;
     usedCols.add(row.col);
     if (row.sub) hasSub[row.sub] = true;
-    const above = row.stack ? (stacked[row.col] || 0) * row.stack : 0;
+    const above = (stacked[row.col] || 0) * (row.stack || 0);
     if (row.stack) stacked[row.col] = (stacked[row.col] || 0) + 1;
+    stackAt[part.id] = above;
     floorOf[row.band] = Math.max(floorOf[row.band] || 0, row.dy + above + row.h + G.rowPad);
     if (row.center) centredW[row.col] = Math.max(centredW[row.col] || 0, row.w);
-    if (row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)) hasVvc = true;
   }
 
   // Reserve dynamic riser slots per column right gutter from tagged segments.
@@ -19653,7 +19376,7 @@ function processGeometry(plant, net) {
   }
   const jOrderNeed = {};
   for (const j of net.junctions) {
-    if (j.anchor && j.anchor.col != null && j.anchor.side === "right") {
+    if (j.anchor && j.anchor.col != null) {
       jOrderNeed[j.anchor.col] = Math.max(jOrderNeed[j.anchor.col] || 0, (j.anchor.order || 0) + 1);
     }
   }
@@ -19698,7 +19421,6 @@ function processGeometry(plant, net) {
 
   // Place boxes horizontally (x, w) first; y settles once band heights pack.
   const boxes = {};
-  const zoneAt = {};
   const hybridOn = !!hasSub.series;
   for (const part of plant.parts) {
     const row = partRows.get(part.id);
@@ -19706,11 +19428,9 @@ function processGeometry(plant, net) {
     const colObj = cols[row.col];
     const bx = row.center ? colObj.x + (colObj.bodyW - row.w * u) * 0.5
       : colObj.x + (row.dx + (row.sub === "split" && hybridOn ? G.subHybridW : 0)) * u;
-    const stackAt = row.stack ? (zoneAt[row.col] || 0) : 0;
-    if (row.stack) zoneAt[row.col] = stackAt + 1;
     boxes[part.id] = {
       id: part.id, kind: part.kind, col: row.col, band: row.band,
-      x: bx, y: 0, relY: (row.dy + stackAt * (row.stack || 0)) * u,
+      x: bx, y: 0, relY: (row.dy + stackAt[part.id]) * u,
       w: row.w * u, h: row.h * u,
     };
   }
@@ -19728,7 +19448,7 @@ function processGeometry(plant, net) {
       top: [box.x + f * box.w, box.y],
       bottom: [box.x + f * box.w, box.y + box.h],
     };
-    return { x: byFace[face][0], y: byFace[face][1], face, clear: (row.clear || 1) * u };
+    return { x: byFace[face][0], y: byFace[face][1], face, clear: (row.clear ?? 1) * u };
   };
   const portX = (ref) => (portCoord(ref) || { x: null }).x;
   // A pipe leaving a side face clears the wall, and the title above it, before it turns.
@@ -19742,20 +19462,19 @@ function processGeometry(plant, net) {
     return g.x + step * ((order || 0) + 1);
   };
   const riserOf = (seg) => {
-    if (seg.riserCol === 0) return leadX;
-    if (seg.riserCol != null && cols[seg.riserCol]) return gutterX(seg.riserCol, seg.riserOrder || 0);
-    return null;
+    if (seg.riserCol == null) return null;
+    // A column that is not drawn leaves its riser to the gutter before it.
+    const col = Math.max(...[...usedCols].filter((c) => c <= seg.riserCol));
+    return gutterX(col, seg.riserOrder || 0);
   };
 
   // Provisional junction X positions so interval packing can measure [minX, maxX].
   const jx = {};
   for (const j of net.junctions) {
     const a = j.anchor || {};
-    if (a.mode === "clear" && portCoord(a.ref)) {
+    if (a.ref) {
       jx[j.id] = clearX(portCoord(a.ref));
-    } else if ((a.mode === "colCenter" || a.mode === "xy") && a.ref) {
-      jx[j.id] = portX(a.ref) ?? leadX;
-    } else if (a.col !== undefined && a.side === "right") {
+    } else if (a.col !== undefined) {
       jx[j.id] = gutterX(a.col, a.order || 0);
     } else {
       const touch = net.segments.filter((s) => s.from === j.id || s.to === j.id);
@@ -19763,13 +19482,30 @@ function processGeometry(plant, net) {
       jx[j.id] = ref ? portX(ref) : leadX;
     }
   }
+  const trackY = (name, track) => {
+    const b = bands[name];
+    const n = Math.max(b.tracks, 1);
+    const usable = b.h - (b.tracks > 0 ? bandFooter[name] : 0);
+    const step = usable / (n + 1);
+    return b.y + step * ((track || 0) + 1);
+  };
+  // The point a pipe starts or ends at; its y settles once the bands are packed.
+  const jTrack = {};
+  const teeAt = (j) => {
+    const a = j.anchor || {};
+    return { x: jx[j.id], y: (portCoord(a.yRef || "") || { y: trackY(j.lane, jTrack[j.id]) }).y, lane: j.lane, atPort: !!(a.ref || j.port), junction: true };
+  };
+  const tees = byId(net.junctions);
+  const endPt = (ref, seg) => {
+    if (tees.has(ref)) return teeAt(tees.get(ref));
+    if (ref === "cold") return { x: leadX, y: trackY(PROCESS_LANE.potable, 0) };
+    if (ref !== "taps") return portCoord(ref);
+    const p = endPt(seg.from, seg);
+    return { x: p.x + G.tapsStub, y: p.y };
+  };
   const endX = (ref, seg) => {
-    if (Object.hasOwn(jx, ref)) return jx[ref];
-    if (ref === "cold") return leadX;
-    if (ref === "taps") return (portX(seg.from) ?? x) + G.tapsStub;
-    const r = riserOf(seg);
-    const p = portCoord(ref);
-    return r != null && isSideFace(p) ? r : (p ? clearX(p) : null);
+    const p = endPt(ref, seg);
+    return p && (isSideFace(p) ? riserOf(seg) ?? clearX(p) : p.x);
   };
 
   // Greedy left-edge interval packing per packBand (0 collinear overlaps).
@@ -19783,12 +19519,9 @@ function processGeometry(plant, net) {
     if (alt || hi - lo > 0 || s.fixedTrack != null) bandSegments[lane].push(alt ? { s, lo, hi, alt } : { s, lo, hi });
   };
   for (const s of net.segments) {
-    pushBand(s.lane, s, endX(s.from, s), endX(s.to, s), false);
-    const sx2 = s.lane === PROCESS_LANE.south ? endX(s.to, s) : endX(s.from, s);
-    const ex2 = s.lane === PROCESS_LANE.south ? (riserOf(s) ?? endX(s.to, s)) : endX(s.to, s);
-    pushBand(s.lane2, s, sx2, ex2, true);
+    pushBand(s.lane, s, endX(s.from, s), s.lane2 ? riserOf(s) : endX(s.to, s), false);
+    pushBand(s.lane2, s, riserOf(s), endX(s.to, s), true);
   }
-  const jTrack = {};
   for (const name of G.packBands) {
     const items = bandSegments[name];
     const used = [];
@@ -19833,41 +19566,7 @@ function processGeometry(plant, net) {
     box.y = bands[box.band].y + box.relY;
   }
 
-  const trackY = (name, track) => {
-    const b = bands[name];
-    const n = Math.max(b.tracks, 1);
-    const usable = b.h - (b.tracks > 0 ? bandFooter[name] : 0);
-    const step = usable / (n + 1);
-    return b.y + step * ((track || 0) + 1);
-  };
-  const portAt = portCoord;
-
-  // Final junction coordinates.
-  const jpos = {};
-  for (const j of net.junctions) {
-    const a = j.anchor || {};
-    let jy = trackY(j.lane, jTrack[j.id] || 0);
-    if (a.yRef) {
-      const py = portAt(a.yRef);
-      if (py) jy = py.y;
-    }
-    jpos[j.id] = { x: jx[j.id], y: jy, lane: j.lane };
-  }
-
-  const ends = {};
-  const endPt = (ref, seg) => {
-    if (jpos[ref]) return { x: jpos[ref].x, y: jpos[ref].y, junction: true };
-    if (ref === "cold") return { x: leadX, y: trackY(PROCESS_LANE.potable, 0), terminal: true };
-    if (ref === "taps") {
-      const p = portAt(seg.from) || jpos[seg.from];
-      const ty = p ? p.y : trackY(PROCESS_LANE.potable, 0);
-      const tx = (p ? p.x : x) + G.tapsStub;
-      ends.taps = { x: tx, y: ty };
-      return { x: tx, y: ty, terminal: true };
-    }
-    return portAt(ref);
-  };
-
+  const jpos = Object.fromEntries(net.junctions.map((j) => [j.id, teeAt(j)]));
   const paths = {};
   for (const s of net.segments) {
     const P = endPt(s.from, s);
@@ -19875,54 +19574,43 @@ function processGeometry(plant, net) {
     if (!P || !Q) continue;
     const pts = [[P.x, P.y]];
     const rx = riserOf(s);
-    if (s.route === "directH" || s.route === "directV") {
-      pts.push(...midElbow(P, Q, s.route === "directH"), [Q.x, Q.y]);
-    } else if (s.route === "underRowA" || s.route === "direct") {
-      const sx = rx ?? P.x;
-      const ym = s.route === "direct" ? Q.y : bands.A.y + bands.A.h - u;
-      pts.push([sx, P.y], [sx, ym], [Q.x, ym], [Q.x, Q.y]);
-    } else if (s.route === "vhRiser") {
-      const sx = rx ?? Q.x;
-      const stepY = bands.SL.h > 0 ? trackY(PROCESS_LANE.south, 0) : P.y - u;
-      pts.push([P.x, stepY], [sx, stepY], [sx, Q.y]);
-    } else if (s.route === "stepDrop") {
-      const sx = Q.x + G.riserPitch;
-      pts.push([sx, P.y], [sx, Q.y]);
-    } else if (s.route === "stubHv") {
-      const sx = P.x + G.slot;
-      pts.push([sx, P.y], [sx, Q.y]);
-    } else if (s.route === "hv") {
-      const sx = rx != null && P.face === "right" ? rx : Q.x;
-      pts.push([sx, P.y], [sx, Q.y]);
-    } else if (s.route === "vh") {
-      pts.push([P.x, Q.y]);
-    } else if (s.lane) {
+    if (s.lane) {
       const ly = trackY(s.lane, segTrack[s.id] || 0);
-      const px = s.stubLeft ? P.x - G.slot : (isSideFace(P) ? (rx ?? clearX(P)) : P.x);
-      const qx = isSideFace(Q) ? (rx ?? clearX(Q)) : Q.x;
+      // Between two channels the riser is the middle; in one channel it is where a side face is left or met.
+      const px = s.lane2 ? clearX(P) : endX(s.from, s);
+      const qx = endX(s.to, s);
       if (s.lane2) {
         const ly2 = trackY(s.lane2, segTrack[`${s.id}:alt`] || 0);
-        const mx = rx != null ? rx : (px + qx) * 0.5;
-        pts.push([px, P.y], [px, ly], [mx, ly], [mx, ly2], [qx, ly2], [qx, Q.y]);
+        pts.push([px, P.y], [px, ly], [rx, ly], [rx, ly2], [qx, ly2], [qx, Q.y]);
       } else {
-        const sx = P.junction && s.exit === "h" ? P.x : px;
-        const ex = Q.junction && s.enter === "h" ? Q.x : qx;
-        pts.push([sx, P.y], [sx, ly], [ex, ly], [ex, Q.y]);
+        pts.push([px, P.y], [px, ly], [qx, ly], [qx, Q.y]);
       }
+    } else if (rx != null) {
+      pts.push([rx, P.y], [rx, Q.y]);
     } else {
-      const ly = (P.y + Q.y) * 0.5;
-      pts.push([P.x, ly], [Q.x, ly]);
+      // A side face is left and met level, clear of the wall. A pipe reaches a tee upright, and leaves it level
+      // where the tee stands at a port, whose own pipe is the upright one, else upright.
+      const [px, qx] = [clearX(P), clearX(Q)];
+      const my = (P.y + Q.y) * 0.5;
+      if (P.junction) pts.push(...(Q.junction || !P.atPort ? [[P.x, Q.y]] : [[qx, P.y], [qx, Q.y]]));
+      else if (Q.junction && (P.face === "right" ? Q.x > P.x : P.face === "left" && Q.x < P.x)) pts.push([Q.x, P.y]);
+      else if (isSideFace(P) && isSideFace(Q)) pts.push([(P.x + Q.x) * 0.5, P.y], [(P.x + Q.x) * 0.5, Q.y]);
+      else pts.push([px, P.y], [px, my], [qx, my], [qx, Q.y]);
     }
     pts.push([Q.x, Q.y]);
     paths[s.id] = processSimplify(pts);
   }
   const crossings = processCrossings(net, paths, jpos);
   const labels = processLabelBoxes(plant, boxes);
+  const tap = net.segments.find((s) => s.to === "taps");
+  if (tap) {
+    const end = endPt("taps", tap);
+    labels.push({ role: "taps", x: end.x + G.slot, y: end.y - G.capH * 0.5, w: L("process.to_taps").length * G.capW, h: G.capH });
+  }
   // The drawing is as wide as its columns and every localized label in it.
-  const tapsEnd = ends.taps ? ends.taps.x + G.slot + L("process.to_taps").length * G.capW : 0;
-  const width = Math.ceil(Math.max(x, tapsEnd, ...labels.map((l) => l.x + l.w))) + G.pad;
+  const width = Math.ceil(Math.max(x, ...labels.map((l) => l.x + l.w))) + G.pad;
   return {
-    width, height, bands, cols, boxes, junctions: jpos, paths, crossings, ends, labels,
+    width, height, bands, cols, boxes, junctions: jpos, paths, crossings, labels,
   };
 }
 
@@ -20013,7 +19701,7 @@ function processBridgePaths(segId, pts, crossings, pad) {
 
 /** Static arrowheads along the flow: one on the longest run, and one on every other long run. */
 function processChevron(pts, m) {
-  if (Math.abs(m) < PROCESS_GRID.minFlowVis) return "";
+  if (!processMoves(m)) return "";
   const size = PROCESS_STROKES.chevron;
   const runs = layoutSegments(pts).map(([a, b]) => ({ a, b, len: ptDist(a, b) }));
   const longest = Math.max(size * 6, ...runs.map((run) => run.len));
@@ -20124,21 +19812,22 @@ const PROCESS_PROBES = {
   wood_boiler: { out: "wood_tank_top_entity" },
   mixing_valve: { ab: ["valve_outlet_temp_entity", "house_supply_temp_entity"] },
   slab_shunt: { ab: "house_supply_temp_entity" },
-  pump: { out: "house_supply_temp_entity" },
+  space_circulation: { out: "house_supply_temp_entity" },
+  dhw_circulation: { in: "dhw_temp_entity", out: "dhw_temp_entity" },
   zone: { out: "house_return_temp_entity" },
   dhw_tank: { coil_out: "heat_pump_return_temp_entity", hot_out: "dhw_temp_entity", recirc_in: "dhw_temp_entity" },
 };
 
-/** Segment temperature in °C (guarded so `pump_dhw` reads `dhw_temp_entity`). */
+/** The first of a port's probes that reads, in °C, or null. */
+function processProbe(read, keys) { return [].concat(keys || []).reduce((t, k) => t ?? read.temp(k), null); }
+
+/** Segment temperature in °C. */
 function processSegTemp(net, read, seg, depth = 0) {
   if (depth > 8) return null;
   const [id, port] = seg.from.split(".");
   const part = net.parts.get(id);
   if (part) {
-    const key = part.role === "dhw_circulation"
-      ? "dhw_temp_entity"
-      : (PROCESS_PROBES[part.kind] || {})[port];
-    const v = [].concat(key || []).reduce((t, k) => t ?? read.temp(k), null);
+    const v = processProbe(read, (PROCESS_PROBES[part.role || part.kind] || {})[port]);
     if (v !== null || port !== "out" || part.kind !== "pump") return v;
   }
   const feed = net.segments.find((s) => s.to === (part ? `${id}.in` : seg.from));
@@ -20287,13 +19976,12 @@ function processValveSvg(b, p, actuator, { ways, paint }) {
   return `${tris}${act}${tags}`;
 }
 
-/** ISO centrifugal pump circle with flow triangle and optional laddomat dashed frame. */
+/** ISO centrifugal pump circle, its flow triangle pointing to the outlet. */
 function processPumpSvg(b, p, running) {
   const { cx, cy, r: baseR } = processBoxGeom(b, 0.5, PROCESS_GRID.pumpR + 2);
   const r = baseR - 2;
-  const laddomat = p.role === "boiler_charging" ? pvPadRect("pv-laddomat", b, 3, 4, "4 3") : "";
-  const dir = p.role === "dhw_circulation" ? "rotate(180)" : "";
-  return `${laddomat}<circle class="pv-eq"${running ? " data-on" : ""} cx="${cx}" cy="${cy}" r="${r}" />`
+  const dir = processPlace(p).ports.out[0] === "left" ? "rotate(180)" : "";
+  return `<circle class="pv-eq"${running ? " data-on" : ""} cx="${cx}" cy="${cy}" r="${r}" />`
     + `<path class="pv-pump${running ? " on" : ""}" transform="translate(${cx} ${cy}) ${dir}" d="M${-r * 0.5} ${-r * 0.55} L${r * 0.65} 0 L${-r * 0.5} ${r * 0.55} Z" />`;
 }
 
@@ -20333,6 +20021,11 @@ function processZoneSvg(b, p, st) {
     + `<path class="pv-emit"${paint} d="${fins}" />`;
 }
 
+/** A part's top and bottom temperatures, each null where nothing reads it. */
+function processTemps(part, read) {
+  return (PROCESS_READINGS[part.kind] || [null, null]).map((key) => (key ? read.temp(key) : null));
+}
+
 const PROCESS_READINGS = {
   buffer: ["buffer_tank_temp_entity", null],
   wood_tank: ["wood_tank_top_entity", "wood_tank_bottom_entity"],
@@ -20353,9 +20046,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const b = geom.boxes[p.id];
     if (!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent") continue;
     defs.push(`<clipPath id="pv-clip-${p.id}"><path d="${processDomePath(b)}" /></clipPath>`);
-    const keys = PROCESS_READINGS[p.kind] || [null, null];
-    const tTop = keys[0] ? read.temp(keys[0]) : null;
-    const tBot = keys[1] ? read.temp(keys[1]) : tTop;
+    const [tTop, tBot] = processTemps(p, read);
     if (tTop !== null) {
       defs.push(`<linearGradient id="pv-grad-${p.id}" x1="0" y1="0" x2="0" y2="1">`
         + `<stop offset="0%" stop-color="${ramp(tTop)}" data-ramp="${tTop}" />`
@@ -20374,7 +20065,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const label = flows.labels[s.id];
     const still = processMoves(m) ? "" : " still";
     const cls = `pv-pipe pv-side-${s.side}${s.from === "cold" ? " pv-mains" : ""}${still}`;
-    const pipeW = S[s.side] || S.return;
+    const pipeW = S[s.side];
     // A standing pipe is faint, so it gets a thin outline: equipment ink around an opaque core.
     const core = still ? `<path class="pv-core" d="${d}" stroke-width="${pipeW}" />` : "";
     const bridgeD = processBridgePaths(s.id, pts, geom.crossings, S.halo);
@@ -20395,9 +20086,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const b = geom.boxes[p.id];
     const draw = PROCESS_SYMBOLS[p.kind];
     if (!b || !draw) return "";
-    const keys = PROCESS_READINGS[p.kind] || [null, null];
-    const top = keys[0] ? read.temp(keys[0]) : null;
-    const bottom = keys[1] ? read.temp(keys[1]) : null;
+    const [top, bottom] = processTemps(p, read);
     const zoneIdx = p.kind === "zone" ? plant.parts.filter((z) => z.kind === "zone").indexOf(p) : -1;
     const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
     const st = {
@@ -20418,7 +20107,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     if (p.kind === "zone") {
       reading = processHero(mx, b.y + G.inset + G.title + hero, processTempText(indoor));
     } else if (["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent") {
-      const readings = keys[1] ? [top, bottom] : [top];
+      const readings = PROCESS_READINGS[p.kind][1] ? [top, bottom] : [top];
       // Readings hang from the dome; the litres stand on the vessel's floor.
       const room = b.h - G.domeR * 2 - G.capH - (processTankHasCoil(p) ? G.capH : 0);
       reading = readings.map((t, i) => processHero(mx - G.inset, b.y + G.domeR + (room * (i + 0.5)) / readings.length, t !== null && Math.abs(t) >= 100 ? `${processShort(t)} °C` : processTempText(t), b.w - G.sightW - G.inset * 2)).join("");
@@ -20446,8 +20135,8 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
   // Mains in and taps out leave the drawing: each open end carries a ring.
   const service = net.segments.flatMap((s) => [s.from === "cold" && geom.paths[s.id][0], s.to === "taps" && geom.paths[s.id].at(-1)])
     .filter(Boolean).map(([x, y]) => `<circle class="pv-terminal" cx="${x}" cy="${y}" r="${G.teeR}" />`).join("");
-  const taps = geom.ends.taps
-    ? `<text class="pv-cap" x="${geom.ends.taps.x + G.slot}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
+  const taps = geom.labels.filter((l) => l.role === "taps")
+    .map((l) => `<text class="pv-cap" x="${l.x}" y="${l.y + l.h * 0.5}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>`).join("");
   const mains = net.segments.find((s) => s.from === "cold");
   const cold = mains
     ? `<text class="pv-cap" x="${geom.paths[mains.id][0][0] - G.slot}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
@@ -20632,10 +20321,8 @@ function processBalanceStripHtml(plant, net, flows) {
   push("process.balance.space", net.segments.find((s) => s.from === "pump_space.out"));
   push("process.balance.wood", net.segments.find((s) => s.from === "wood_boiler.out"));
   push("process.balance.vvc", net.segments.find((s) => s.to === "dhw_tank.recirc_in"));
-  const res = flows.residualMax || 0;
   return `<div class="pv-balance-strip" role="region" aria-label="${esc(L("process.balance.title"))}">`
-    + `${rows.join("")}`
-    + `<span class="pv-bal-item pv-bal-delta">${esc(L("process.balance.delta"))} = ${res.toFixed(2)} kg/s</span></div>`;
+    + `${rows.join("")}</div>`;
 }
 
 /** Whole Process mode: KPI strip, scrollable canvas, ramp bar, balance strip, and legend. */
@@ -20710,83 +20397,21 @@ function plumbingAnswers(plant) {
   return out;
 }
 
-/** The plant with the unsaved answers drawn in; mirrors PR 1 Option B `pump_inlet` tees live before Save. */
+/** The plant with the unsaved answers drawn in; the coordinator publishes the pipes of the pump inlet not answered. */
 function plumbingDrawn(plant, draft) {
   if (!Object.keys(draft).length) return plant;
   const coupling = tankCoupling(plant);
   const templates = { ...(plant.templates || {}) };
-  let pipes = plant.pipes;
-  let junctions = plant.junctions;
+  let piped = plant;
   if (coupling) {
-    const oldInlet = coupling.inlet || PLUMBING_CHOICES.pump_inlet[0];
-    const newInlet = draft.pump_inlet || oldInlet;
     templates.coupling = { ...coupling, tanks: draft.tank_coupling || coupling.tanks };
     if (draft.tank_coupling) templates.coupling.typical = false;
     if (draft.pump_inlet) templates.coupling.inlet = draft.pump_inlet;
-    if (newInlet !== oldInlet) {
-      const hasBuf = plant.parts.find((p) => p.id === "buffer_tank");
-      const bufBot = hasBuf && (hasBuf.ports || []).includes("bottom") ? "buffer_tank.bottom" : "buffer_tank.return";
-      const sepDhw = plant.pipes.some((p) => p.side === "supply" && p.from_port === "heat_pump.out" && p.to_port === "dhw_tank.coil_in");
-      const mkP = (edge, side, from_port, to_port, leg) => {
-        const o = { edge, side, from_port, to_port, via: [] };
-        if (leg) o.leg = leg;
-        return o;
-      };
-      const isReplacedRet = (p) => p.side === "return" && (
-        ["j_inlet", "j_bottom_buf", "j_c", "j_ret_hp", "j_buf_bot", "j_hp_return"].some((t) => p.from_port === t || p.to_port === t)
-        || (p.from_port === "j_return_mixing_valve" && ["mixing_valve.c", "wood_tank.bottom"].includes(p.to_port))
-      );
-      const outPipes = [];
-      const emitted = new Set();
-      const emitFor = (edge) => {
-        const key = edge.join(">");
-        if (emitted.has(key)) return;
-        emitted.add(key);
-        const [src, dst] = edge;
-        if (newInlet === "joining_pipe") {
-          if (src === "heat_pump" && dst === "buffer_tank") {
-            outPipes.push(mkP(edge, "return", "j_inlet", "heat_pump.in"), mkP(edge, "return", "j_inlet", "j_bottom_buf"));
-          } else if (src === "buffer_tank" && dst === "mixing_valve") {
-            if (sepDhw) outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "j_ret_hp"), mkP(edge, "return", "j_ret_hp", "j_inlet"));
-            else outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "j_inlet"));
-            outPipes.push(mkP(edge, "return", "j_bottom_buf", bufBot), mkP(edge, "return", "j_bottom_buf", "j_c"), mkP(edge, "return", "j_c", "mixing_valve.c"));
-          } else if (src === "wood_tank" && dst === "mixing_valve") {
-            outPipes.push(mkP(edge, "return", "j_c", "wood_tank.bottom"));
-          } else if (src === "heat_pump" && dst === "dhw_tank") {
-            outPipes.push(mkP(edge, "return", "dhw_tank.coil_out", "j_ret_hp", "b"));
-          }
-        } else {
-          const hpTee = sepDhw ? "j_hp_return" : "j_buf_bot";
-          if (src === "heat_pump" && dst === "buffer_tank") {
-            outPipes.push(mkP(edge, "return", hpTee, "heat_pump.in"));
-            if (sepDhw) outPipes.push(mkP(edge, "return", "j_buf_bot", "j_hp_return"));
-          } else if (src === "buffer_tank" && dst === "mixing_valve") {
-            outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "j_buf_bot"), mkP(edge, "return", "j_buf_bot", bufBot), mkP(edge, "return", "j_return_mixing_valve", "mixing_valve.c"));
-          } else if (src === "wood_tank" && dst === "mixing_valve") {
-            outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "wood_tank.bottom"));
-          } else if (src === "heat_pump" && dst === "dhw_tank") {
-            outPipes.push(mkP(edge, "return", "dhw_tank.coil_out", "j_hp_return", "b"));
-          }
-        }
-      };
-      for (const p of plant.pipes) {
-        if (isReplacedRet(p)) emitFor(p.edge);
-        else outPipes.push(p);
-      }
-      pipes = outPipes;
-      const newJ = newInlet === "joining_pipe"
-        ? [{ id: "j_bottom_buf", side: "return" }, { id: "j_inlet", side: "return" },
-          ...(sepDhw ? [{ id: "j_ret_hp", side: "return" }] : []), { id: "j_c", side: "return" }]
-        : [{ id: "j_buf_bot", side: "return" }, ...(sepDhw ? [{ id: "j_hp_return", side: "return" }] : [])];
-      const dropJ = new Set(["j_inlet", "j_bottom_buf", "j_c", "j_ret_hp", "j_buf_bot", "j_hp_return"]);
-      const tailJ = plant.junctions.filter((j) => ["j_return_mixing_valve", "j_supply_mixing_valve"].includes(j.id));
-      const headJ = plant.junctions.filter((j) => !dropJ.has(j.id) && !["j_return_mixing_valve", "j_supply_mixing_valve"].includes(j.id));
-      junctions = [...headJ, ...newJ, ...tailJ];
-    }
+    if (draft.pump_inlet && draft.pump_inlet !== plumbingAnswers(plant).pump_inlet.value) piped = plant.other_inlet;
   }
   const parts = plant.parts.map((p) => (p.kind === "dhw_tank" && p.exchanger && draft.dhw_exchanger
     ? { ...p, exchanger: draft.dhw_exchanger, typical: false } : p));
-  return { ...plant, templates, parts, pipes, junctions };
+  return { ...plant, templates, parts, pipes: piped.pipes, junctions: piped.junctions };
 }
 
 /** The editor row: one button group per offered answer, the typical one marked, and Save. */

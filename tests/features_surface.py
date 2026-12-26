@@ -9855,6 +9855,21 @@ from heatpump_optimizer import topology as _tc_topo  # noqa: E402
 
 _TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
            "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
+from plant_cells import cells as _oi_cells  # noqa: E402
+
+_oi_bad = []
+for _oi_label, _oi_config in _oi_cells():
+    _oi_plant = _tc_topo.describe_setup(dict(_oi_config))["plant"]
+    _oi_coupling = _oi_plant["templates"].get("coupling")
+    if ("other_inlet" in _oi_plant) != (_oi_coupling is not None):
+        _oi_bad.append(f"{_oi_label}: offered on the wrong layout")
+    if _oi_coupling is not None:
+        _oi_new = "buffer_bottom" if _oi_coupling.get("inlet") == "joining_pipe" else "joining_pipe"
+        _oi_saved = _tc_topo.describe_setup({**_oi_config, "pump_inlet": _oi_new})["plant"]
+        if _oi_plant.get("other_inlet") != {"pipes": _oi_saved["pipes"], "junctions": _oi_saved["junctions"]}:
+            _oi_bad.append(f"{_oi_label}: {_oi_new}")
+R.check("process view: the pump inlet not answered is published with the pipes that saving it gives, on every two-tank plant cell",
+        not _oi_bad, str(_oi_bad[:3]))
 R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
         _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
         and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
