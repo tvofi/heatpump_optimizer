@@ -15,7 +15,7 @@ policy_lint rc=0 (77 s, logs/006.log)
 closure no-copies rc=0 (11 s, logs/007.log)
 structure rc=0 (45 s, logs/008.log)
 class_ratchet rc=0 (87 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 3 min, last line: [01:34:08] start  python3 tests/backtest.py
+run.sh: NOT RUN to its end yet: running for 6 min, last line: [01:35:57] start  python3 tests/boost_drift_replay.py
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
