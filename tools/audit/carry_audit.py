@@ -119,9 +119,9 @@ BULLET = re.compile(r"^( {0,1})(?:[-*+]|\d+[.)])\s+")
 TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{3,}")
 # A `## Friction` line that opens an item, read on the stripped line: a list marker or
 # an `<id>:` shape. A line policy_lint.mjs `frictionEntries` (the grammar's owner) opens
-# an entry on opens an item here too, whatever its indent, except a `*<id>:` line, which
-# this pattern misses. Else an entry indented under a routed one folded into it and owed
-# no `Carry:` of its own. A line that opens on `Carry:` is the marker of the item above.
+# an entry on opens an item here too, whatever its indent (a `*<id>:` line excepted, which this
+# pattern misses). Without that, an entry indented under a routed one folded into it and
+# owed no `Carry:` of its own. A line that opens on `Carry:` is the marker of the item above.
 FRICTION_OPENS = re.compile(r"^(?!Carry:)(?:[-*+]\s|`?[A-Za-z0-9_./#-]+`?\s*:)")
 VERDICT = re.compile(r"^Fix review:\s+\w+\s+[0-9a-f]{7,40}\b")
 

@@ -337,7 +337,7 @@ def pr_facts(repo: Path, tree: str, roster: str | None, verdicts: list[dict],
 
 
 def row_group(row: str, groups: dict) -> dict | None:
-    """The roster group a delivery row names. It is, of each GROUP_RE match in turn, its longest
+    """The roster group a delivery row names: of each GROUP_RE match in turn, the longest
     `-`-segment prefix that is a roster member. So a part suffix (`R11-X-p2`, a lower-case
     segment GROUP_NAME reads as part of the id) resolves to its group `R11-X`."""
     for m in GROUP_RE.finditer(row):
@@ -1181,7 +1181,7 @@ def _self_test_main(R: Path, d: str, tip: str, roster: str, path: str, check) ->
         "  other                    E      PRs 1 verdicts 1 real 0 (0.00/PR) book 1 (1.00/PR) incidence 0/1 (0.00) first-pass 0/0\n"
         "  other                    L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
         # clause: the class rows under the row the map gives each word, and route's merge row (PR 11's
-        # merge verdict naming a class is a merge here too). That is harness on its step,
+        # merge verdict naming a class is a merge here too). Class rows: harness on its step,
         # carry-missing mapped to null, the untaught test-vacuous and the classless block each on
         # their own row.
         "## clause\n"

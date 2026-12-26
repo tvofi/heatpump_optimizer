@@ -11,7 +11,7 @@
 its path in the reviewer's brief. The packet holds the three-dot diff against
 the merge base, a digest of the head's check runs AS READ (pending, green, red
 or none, with each run's id). The owner rejected waiting for the gate (card 5), so the reviewer
-re-reads the live state before a verdict. It also holds `carry_audit.py` and
+re-reads the live state before a verdict. The packet also holds `carry_audit.py` and
 `figure_lint.mjs` at the head, the finder's harness output at the base and at
 the head when one is named (`none named` and `not run` otherwise), and the
 mutation-ledger diff. Nothing in it reads a clock, so a second render over the
@@ -20,7 +20,7 @@ same facts is byte-identical.
 A LATER ROUND IS ITS DELTA (tvofi, 2026-11-09; fix-review.md step 12). With
 `--reviewed-head <rh>` (`bus.sh dispatch` passes its own), the packet holds
 `git diff <rh> <head>` and the VERDICT.md of the latest verdict/<pr> commit
-whose first line names <rh> (else the verdict.md of the newest probe/rev-<pr>-* ref). These come in
+whose first line names <rh> (else the verdict.md of the newest probe/rev-<pr>-* ref naming it). These come in
 place of the three-dot diff. A first round, an <rh> that is not an ancestor of the head, or one no
 verdict names keeps the three-dot diff and says which (`review_scope`).
 
@@ -61,7 +61,7 @@ A pending check never refuses. Every other finding prints as an advisory.
 
 AT THE HANDOFF (P256). `body_push.sh` runs `handoff` at the code head before
 the body is pushed, so a fixer answers before the open what dispatch would
-refuse after it. These are `structure` and `hot-file` as above, and `brief-carries`. The last is
+refuse after it. These are `structure` and `hot-file` as above, and `brief-carries`. The last refuses
 each carry on the group's roster entry (the round roster, `group_for_branch` of
 `handoff/<topic>`) not named `Carry N` in the body. Same exit codes as `render`.
 
@@ -75,7 +75,7 @@ file that travels to a reviewer.
 UNAVAILABLE (rc 3, nothing written). A seat that cannot READ the packet's
 inputs is not refusing the head. Examples: its working directory is not a checkout, `git` cannot
 resolve the base or the head, `gh` is absent or has no token, a tool the packet runs is missing,
-or `--out` is unwritable. It is not refusing the head. It prints one
+or `--out` is unwritable. It prints one
 `review_packet: UNAVAILABLE: <why>` line and exits 3, and `bus.sh dispatch`
 names no packet, says why, and dispatches anyway. A dispatch must never be
 blocked by an aid it could not produce.

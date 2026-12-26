@@ -513,7 +513,7 @@ if [ -f "$pidfile" ]; then
 fi
 echo $$ > "$pidfile"
 # A stopped train ends its whole tree, and frees the state dir only after
-# (R10-PUSHER-REAP). pr_args.sh's EXIT trap runs when TERM, INT or HUP end this
+# that (R10-PUSHER-REAP). pr_args.sh's EXIT trap runs when TERM, INT or HUP end this
 # shell, TERMs merge_train.py first as the lead. Its own stop TERMs the tool it
 # runs and releases the train's hold. The trap then reaps whatever is left, and only
 # then removes the pidfile. A bare `rm` trap removed it at once, while the

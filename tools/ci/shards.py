@@ -20,7 +20,7 @@ a non-positive or non-finite figure, or one the table's own comment discloses as
 differential guards, #934) is no timing. Such a script, and any script without one, is priced at
 the upper quartile of the timings that remain. Bad timings only unbalance the shards.
 
-Count: ceil(estimated seconds / TARGET_S), clamped to [MIN_SHARDS, MAX_SHARDS], caps the lanes; only
+Count: at most ceil(estimated seconds / TARGET_S) lanes, clamped to [MIN_SHARDS, MAX_SHARDS]; only
 non-empty lanes are shards, so one heavy script can leave fewer. The estimate is over the scripts
 the diff selects (closure.select over the prelude's changed list) plus the `run_always` lines, else
 over every script, FAST_SKIPS left out. Packing: closure.lane_plan, longest group first into the

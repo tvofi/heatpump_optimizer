@@ -466,7 +466,7 @@ def flow_self_test() -> int:
     demands byte-identical boards; its companion moves `--until` past the
     events and demands they leave the board. The perturbations are keyed to
     the line each pins. `--record-prefix fix/` reclassifies the group and
-    roster merges (the record predicate), a window starting after the events
+    roster merges (the record predicate), and a window starting after the events
     zeroes every count (the window predicate). A missing roster and a
     repository with no review refs each read UNAVAILABLE rather than 0
     (the source predicate).

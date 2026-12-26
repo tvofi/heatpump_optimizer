@@ -39,8 +39,8 @@ added` and `['not a new file adding exactly one line (status modified,
 -1)']` as `status: modified`. That staled every review, because the hold
 in `tests.yml` engages only on a guard pass. The beat rebuilt its branch on
 every main push instead. The guard now reads a rewrite in exactly the shape
-`_rewrite_granted` writes. That is the deleted line the generator's own
-`**open**` row, the added line byte-equal to the API's facts, one line each
+`_rewrite_granted` writes: the deleted line is the generator's own
+`**open**` row, the added line is byte-equal to the API's facts, one line each
 way, nothing else. It refuses every other modified file as before. WHAT STAYS
 MANUAL, by design (issue #1952,
 owner-approved 2026-10-04): the review of a record pull request the guard
@@ -1439,7 +1439,7 @@ def self_test() -> int:
            and led["counts"]["overdue"] == 0)
         # The stale row is the reporter's class too (R9-ROW-STALE): a merge
         # carrying a sha is not rowed by a row that still
-        # reads **open**. That green hid the twelve stale rows on main, so classify
+        # reads **open**. Reading it green hid the twelve stale rows on main, so classify
         # counts it not rowed and the reporter reddens.
         _stale_led = delivery_status.classify(
             [{"number": 2100, "title": "fix: t", "merge_sha": "d" * 40,
@@ -1488,9 +1488,9 @@ def self_test() -> int:
     ok("automerge: a roster-suffixed row passes",
        automerge_refusals(_pr(), _grouped, _facts) == [])
     # R9-ROW-STALE, the guard half: the beat PLANS a status rewrite of an
-    # existing row file, so the guard must pass the generated shape. That is the
+    # existing row file, so the guard must pass the generated shape (the
     # deleted line the generator's own open row, the added line the API's
-    # facts. It must refuse each perturbation of it alone. The deleted line is
+    # facts) and refuse each perturbation of it alone. The deleted line is
     # judged by `line_status`, never regenerated: its title may be one the
     # API no longer reports, and the rewrite grant accepts exactly that.
     # A title the API no longer reports is the ordinary deleted line, and

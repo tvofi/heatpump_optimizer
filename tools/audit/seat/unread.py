@@ -3,8 +3,8 @@
 A library, no command: its rules are driven by review_packet.py's and
 tests/ci_ratchet.py's self-tests, the two programs that call it.
 
-A check that grades the process is the push-time CI ratchet or the review
-packet's introduced-red read. Its input may be unreadable: a cancelled run, a job
+A check that grades the process (the push-time CI ratchet, or the review
+packet's introduced-red read) may be unable to read its input: a cancelled run, a job
 still running, a spent API budget, a stale checkout. It then prints one `unread`
 line and passes. The third consecutive unread result of the same check on the same key
 escalates and fails closed, so an input that stays unreadable is not a silent

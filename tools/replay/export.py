@@ -58,7 +58,7 @@ repository:
   is three letters, and select options are short word labels with no digits.
   A price series is rows of an ISO time and a number and nothing else;
 * string values, at any depth, that are an entity id, a number, an ISO time or
-  a short label. A label starts with letters and has none of ``@ : , ?``. It
+  a short label. A label starts with a letter and has none of ``@ : , ?``. It
   has no run of four digits, no host followed by a path (``nas.example.se/x``,
   scheme or not), and no run of twelve hex digits (a MAC without separators).
 

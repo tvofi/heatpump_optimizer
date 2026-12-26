@@ -98,7 +98,7 @@ CLOSED_STAGES = FINISHED_STAGES + ("refused", "deferred")
 #: A group's `kind` vocabulary, beside the stage registry by the same
 #: vocabulary-drift rule: every value the r10 and r11 rosters carry at
 #: handoff/audit-r11-roster 36859d8ea8 (21 words; 3 r10 groups carry none).
-#: That includes each one code
+#: The 21 include each one code
 #: reads (`owner-step` here, `bug` and `hotfix` in scorecard.py, `doc` in
 #: tools/plan/replan.py). `set-field kind` writes no other word.
 KINDS = ("arch", "bug", "chore", "defect", "doc", "docs", "feature", "fix",
@@ -928,7 +928,7 @@ def needs_design(group: dict) -> bool:
 def consumers_of(roster: dict, group_id: str) -> list[str]:
     """The live groups a `Carry:` from `group_id` may name (finding-propagation.md):
     the groups after it and the groups sharing a file in `files`, in one roster order.
-    Never the group itself, and never a group whose stage is in `CARRY_CLOSED`."""
+    It never names the group itself or a group whose stage is in `CARRY_CLOSED`."""
     groups = groups_of(roster)
     me = groups.get(group_id) or {}
     mine = set(me.get("files") or [])

@@ -34,7 +34,7 @@
 # THE ORDERING. `dispatch` REFUSES TO MINT a nonce for a head whose
 # `review_carry.py <reviewed-head> <head>` answers CARRY. That means no
 # branch-authored commit since the head the caller names with --reviewed-head.
-# The latest verdict at that head on verdict/<pr> must also be merge (tvofi,
+# For that refusal the latest verdict at that head on verdict/<pr> must also be merge (tvofi,
 # 2026-10-27: "if there are no code changes, the previous review can be
 # carried"; a blocked one carries nothing, P348). The refusal is what makes the ruling
 # mechanical rather than a judgement a seat can talk itself out of; a
@@ -47,10 +47,10 @@
 # reported in one of four states. IN
 # FLIGHT: its tip is younger than --min-age-h hours (default 2), a lane's own
 # push, silently counted, never a line. STRANDED: no `fix/<t>` or `fix/<t>-pr`
-# head carries the tip. `ledger.py landed` (the one classifier, which the
+# head carries the tip, and `ledger.py landed` (the one classifier, which the
 # relay's level shares) finds neither its commits inside `main` and the live `fix/*` heads (merges
 # with no resolution of their own aside) nor its change on main. SUPERSEDED:
-# flagged by that ancestry test, but main carries the change. The patch applies
+# flagged by that ancestry test, but main carries the change: the patch applies
 # to main reversed and not forward, or every file it touches is on main
 # (`covered`). A recovery rewrote the commit, or another pull request landed
 # the patch, so the ref needs pruning, not an opener. ATTEMPT: a further attempt
@@ -77,11 +77,11 @@
 # does not count: it names the sha by construction, and `app_approve.sh`'s
 # evidence gate exists to make a forged verdict forge artifacts too.
 # It also refuses, before review/<pr> moves, a verdict with a line its post
-# would refuse (ref_privacy.py body-lines, naming the line: P76). So is one whose
+# would refuse (ref_privacy.py body-lines, naming the line: P76). It refuses one whose
 # finding items name no valid `Carry:` (carry_audit.py, the train pre-flight's
 # parser, over the verdict as its one comment, at origin/main and the round's
-# roster branch as last fetched: P40, P207). So is a `mutation-vacuous` verdict omitting a survivor
-# the evidence's driver output reports (survivor_list.py). So is a `blocked` verdict whose class
+# roster branch as last fetched: P40, P207). It refuses a `mutation-vacuous` verdict omitting a survivor
+# the evidence's driver output reports (survivor_list.py). And it refuses a `blocked` verdict whose class
 # word the wave script does not teach, naming the taught word of an alias (policy_lint.mjs
 # --verdict-class; HPO_VERDICT_RELAYED=1, cloud_relay.sh's, lifts this one check). The push runs
 # with a 500 MB http.postBuffer: a ~30 MB evidence/ once failed HTTP 400 at git's 1 MB (#2563).
@@ -115,8 +115,8 @@
 #   - `confirm`, after the orchestrator has read that reviewer's OWN thread or
 #     session output and found this commit there, re-publishes the commit's
 #     tree on `verdict/<pr>`, signed with the `hpo-approver` App's private key.
-#     The key is $HPO_IDENTITY_DIR (default ~/.zcode) `identity-approver.pem`, the
-#     file `app_comment.sh` signs with. It signs "hpo-bus verdict <pr> <tree>" in a
+#     The key is `identity-approver.pem` under $HPO_IDENTITY_DIR (default ~/.zcode),
+#     the file `app_comment.sh` signs with. `confirm` signs "hpo-bus verdict <pr> <tree>" in a
 #     `bus-signature:` line, binding the PR and the whole tree. The key stays on
 #     the orchestrator's machine (tvofi, 2026-10-01: no App key in the cloud).
 #   - --post, and `post <pr>`, post a `verdict/<pr>` tip only when that

@@ -602,7 +602,7 @@ def d9attributes(repo, **_):
 def d9solves(repo, **_):
     """The solve paths: each call of SOLVER_ENTRY, then each call of, or bare reference to, a
     function that holds one (a function handed to an executor is never called by name). The climb
-    is by name inside the solver's own module. A site in another module is an entry into the
+    upward is by name inside the solver's own module. A site in another module is an entry into the
     solver, printed and not climbed (a name shared with an unrelated function stops there)."""
     sites, home = [], None
     for p in pkg_files(repo):

@@ -32,8 +32,8 @@
 # machine path. They export HPO_TYPING_PYTHON to venv-ha/bin/python only when
 # that interpreter exists and the variable is unset. They never override a
 # value the seat set. --install-shims copies them, as `python` and `python3`,
-# into the bin directory you name, which goes first on the seats' PATH. It
-# copies seat-gh there as `gh` (it logs the call to the host-wide
+# into the bin directory you name, which goes first on the seats' PATH. The flag
+# also copies seat-gh there as `gh` (it logs the call to the host-wide
 # $HOME/.local/state/hpo/gh-calls.log, then execs the real gh; gh_calls.py reads the log):
 #
 #   tools/audit/seat/seat_venv.sh && tools/audit/seat/seat_venv.sh --install-shims <seat bin dir>

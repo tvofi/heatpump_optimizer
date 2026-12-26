@@ -607,10 +607,10 @@ def _module_names(path: Path) -> set[str] | None:
 
 
 def gone_names(rel: str, base_line: str, head_src: str, rev_root: Path) -> list[str]:
-    """`module.attr` names in a base line. The head file binds the module by `from ... import` or
-    `import ... as` (a plain `import m` is not followed) to a file in the tree, and
-    the head module no longer defines the attr. Reverting to that line dies of AttributeError or
-    NameError, a kill any test makes (R11-RCA-MUTATION-VACUOUS section 5, HAND-OWED)."""
+    """`module.attr` names in a base line that the head no longer defines. The module is one the head
+    file binds by `from ... import` or `import ... as` (a plain `import m` is not followed) to a file
+    in the tree, and the head module does not define the attr. Reverting to that line dies of
+    AttributeError or NameError, a kill any test makes (R11-RCA-MUTATION-VACUOUS section 5, HAND-OWED)."""
     try:
         tree = ast.parse(head_src)
     except SyntaxError:

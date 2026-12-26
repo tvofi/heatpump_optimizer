@@ -11,7 +11,7 @@ exactly those prefixes: a value in one copy alone is refused.
 Null control: --self-test duplicates one seat's block and empties another's (D1 and D2, then D16
 and D17, with a kind planted in either copy of D17's axis). It drops D10's universe, strips the
 tests/ and blueprints/ globs, and excludes a covered path; it exits 0 only when the checker
-refuses each perturbed file. Several arms (D1 and D2, the covered path) read only the return
+refuses each perturbation. Several arms (D1 and D2, the covered path) read only the return
 value, not a named path. It also runs the default
 invocation as a subprocess, on the live scopes (rc 0) and with every universe's blueprints glob
 dropped (rc 1).
@@ -33,7 +33,7 @@ steps, axis values, file. `rest` is resolved here, so a finder is handed files, 
 round on rc != 0.
 --round <N> adds the start evaluation (dev/governance/decisions/0018-objective-function.md).
 Round N starts only when round N-1's OBJECTIVE.json and round N's EVALUATION.json are in the tree
-at --ref. Every term is read or NO-READ with its reason, every object file has a verdict with
+at --ref. Every term is read or NO-READ with its reason, and every object file has a verdict with
 evidence from an evaluator who is not its reviewer. Every card carries the owner's decision.
 An accepted card is merged at --ref unless the owner's ruling sets its `gates_finders` false: such a
 card unmerged is no gap, printed `PARALLEL <card>` since it builds beside the finders. Each gap is
@@ -781,8 +781,8 @@ def evaluation_self_test(tree, show):
         args = (8, (tree | set(files)) - set(drop), sh, merged, lambda a, b: (a, b) in (("old", "rev"), ("rev", "rev")),
                 lambda c: {"abc": {ME}, "old": {ME}}.get(c, set()))
         return check(*args) if check else evaluation_gaps(*args, parallel)
-    # --open-cards' card half, (JSON object, rc, UNMARKED lines); main() prints it merged by
-    # p3_input.
+    # --open-cards' card half, (JSON object, rc, UNMARKED lines); p3_input merges it with the
+    # group half, and main() prints that.
     report = lambda ev=good, **kw: run(ev, check=open_cards_report, **kw)
     def beside(ev=good, **kw):
         """(gaps, ids of the cards building beside the finders) of one run."""

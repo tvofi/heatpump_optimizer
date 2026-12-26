@@ -19,7 +19,7 @@ poll for all of them, no faster than 60 s (tvofi 2026-10-19), for at most 600 s.
 COMPLETION ARM (#3885 L3 W2): the sweep of a completed run V whose latest gate completed red re-runs
 V's gate (`judge`). It does so where another run at the head holds a green gate covering the newest
 event and completed before V's gate did (a green gate completing later is that run's own sweep's,
-which reads V's gate completed). It does not where the bot's re-run already judged it after every
+which reads V's gate completed). The exception is a gate the bot's re-run already judged after every
 source finished (`settled`). V's completion does what that green run's sweep once polled for,
 holding no runner. A run whose actor is the bot is the exception (`self_swept`): gate-sweep.yml
 never fires for it, and its sweep-self runs inside it, where GitHub refuses a re-run. So its
@@ -30,10 +30,10 @@ once and holds no runner (gate.judge). So a deferral nothing green follows -- tw
 deferred to each other, or a decider that ended red or cancelled -- would stay red. Once every
 gate at the head has concluded (an unfinished gate left to its own completion's sweep, a
 `self_swept` one polled, as above), every red gate, V's own
-included, that may have judged an undecided head is re-run (`undecided`). It started before a
+included, that may have judged an undecided head is re-run (`undecided`). Such a gate started before a
 source of ANOTHER run, below, finished; or a higher-id run's gate started while it judged, the
 lagging-listing pair, of which the lower id is re-run, or the higher where the lower ended
-green. A source is a job that ran: a skipped job is none. GitHub re-stamps every
+green. A source is a job that ran: a skipped job is none, because GitHub re-stamps every
 skipped job of a run at each re-run of its gate, so a stamp it carries says when a sibling's
 sweep re-ran that gate, not when anything finished. This is R10-HOTFIX-SWEEP-SETTLE-LOOP: read as
 sources, two runs at #3308's head re-ran each other's gates to attempt 39. And settle never
@@ -81,8 +81,8 @@ for the next push to replace (#3885: none of the 16 STALE-PIN dispatches of 2026
 green). A code unit whose newest-started job is still running leaves it too (#3885 L2): that run's
 completion sweeps and dispatches then, unless its code ended red. A body unit's red still
 dispatches, because the fresh run re-reads the PR; so does a red of a unit whose workflow restores
-its grader from the event's base sha (`pinned_graders`, read from the workflows, never listed here).
-The fresh run grades it with origin/<base>'s copy (#3895: dispatch 45005979443 turned three of four
+its grader from the event's base sha (`pinned_graders`, read from the workflows, never listed here), because
+the fresh run grades it with origin/<base>'s copy (#3895: dispatch 45005979443 turned three of four
 such reds green). This sweep runs main's copy (gate-sweep.yml), so the countermeasure reaches every
 PR at once; gate.py's `refresh` runs the pinned copy itself, which is why it lives here.
 
@@ -192,11 +192,11 @@ def settled(run, gate, others):
 def undecided(gate, run_id, others):
     """The other runs (id -> latest jobs) this gate's verdict may have deferred to: one with a
     source (`sources`) that finished after this gate started or has not finished; or a HIGHER-id
-    run whose gate started while this one judged. A listing lagging that start reads the run
+    run whose gate started while this one judged (a listing lagging that start reads the run
     busy, and busy()'s tie-break makes the lower id the one that decides, so only the lower is
-    re-run. Or it is a LOWER-id run whose gate judged while this one did and ended green (that pair
+    re-run); or a LOWER-id run whose gate judged while this one did and ended green (that pair
     seen from its higher side, which deferred to the decider: re-run, it starts after that gate
-    concluded. A red lower is re-run by the arm before, never both). What keeps a re-run from
+    concluded; a red lower is re-run by the arm before, never both). What keeps a re-run from
     being re-run again is `settled`, not these arms (module doc)."""
     t0, t1 = gate.get("started_at") or "", gate.get("completed_at") or "~"
     out = []

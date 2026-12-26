@@ -21,7 +21,7 @@ runs, in order, and a failure in any is printed as
            (`record_beat.resolve_group`), never guessed. A refused or raced
            sync queues `set-stage <GROUP> done --at-sha <merge sha>` on the
            beat's roster drain (below) and prints `stage QUEUED <line>`. The
-           direct push is kept first. The drain retries nothing it refused but
+           direct push is still tried first. The drain retries nothing it refused but
            records each refusal in its events, and it is the one writer of the
            retry (a second push loop here lost every race against a
            backlogged drain). With no group, or a queue it cannot write, it

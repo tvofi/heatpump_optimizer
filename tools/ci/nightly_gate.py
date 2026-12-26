@@ -17,8 +17,8 @@ green night's record and answers, per lane, run or skip:
 * the main sha AND the HA version both equal the record's: every lane skips
   (`NIGHTLY UNCHANGED`);
 * otherwise a lane runs when `git diff --name-only <its last sha>..<sha>`
-  meets its inputs (`all_paths`: the measured closures `lane_paths` reads.
-  It also holds what the lane's own jobs read, derived by `job_reads`), or its last sha
+  meets its inputs (`all_paths`: the measured closures `lane_paths` reads,
+  plus what the lane's own jobs read, derived by `job_reads`), or its last sha
   is unreadable or not an ancestor of this one. `nightly-ha (stable)` also runs when the HA
   version moved or could not be resolved. A path outside every closure runs
   no lane.

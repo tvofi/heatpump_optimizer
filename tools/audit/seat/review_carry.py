@@ -12,13 +12,13 @@ THE TEST IS A COMMIT RANGE, NOT AN OPINION:
     git rev-list --count <reviewed-head>..<new-head> --not origin/main
 
 The range carries only where `tools/pr/app_approve.sh --carry` carries it,
-and this prints CARRY. That needs each merge git's own automatic merge of its parents
-outside main's driver files, each claim file the pure union of both sides or
-main's claim-driver output on them. It also needs each bot or delivery-row commit confined
-to its subject's paths as its writer. And it needs each commit of the branch's own leaving
-the head's tree git's automatic merge of the reviewed head onto main. It also needs each of
-main's driver files at the head that merge, main's driver output, the claim
-union or what the newest carried bot commit left (#3077). Last, the branch's
+and this prints CARRY. That needs all of these: each merge is git's own automatic merge of its
+parents outside main's driver files; each claim file is the pure union of both sides or
+main's claim-driver output on them; each bot or delivery-row commit is confined
+to its subject's paths as its writer; each commit of the branch's own leaves
+the head's tree git's automatic merge of the reviewed head onto main; each of
+main's driver files at the head is that merge, main's driver output, the claim
+union or what the newest carried bot commit left (#3077); and the branch's
 own diff is equal at both heads (Lever L6, tvofi 2026-10-30: the PR's
 patch at the new head equals the reviewed one's). A merge of the branch's own
 previous head, the shape update_pr.sh re-cuts one into, and a revert with
