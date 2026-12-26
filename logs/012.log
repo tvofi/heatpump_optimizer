@@ -49,3 +49,35 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [04:48:47] record tests/finite_boundary.py 
   [04:48:55] done   tests/features_actuation.py (exit 0)
   [04:48:55] record tests/edge.py 
+  [04:49:27] done   tests/backtest.py (exit 0)
+  [04:49:27] record tests/validate.py 
+  [04:49:56] done   tests/edge.py (exit 0)
+  [04:49:56] record tests/features_inputs.py 
+  [04:50:12] done   tests/validate.py (exit 0)
+  [04:50:12] record tests/guard_pins.py 
+  [04:50:26] done   tests/guard_pins.py (exit 0)
+  [04:50:26] record tests/block_duty.py 
+  [04:50:40] done   tests/features_inputs.py (exit 0)
+  [04:50:40] record tests/manual_plan.py 
+  [04:50:42] done   tests/block_duty.py (exit 0)
+  [04:50:42] record tests/md_tables.mjs 
+  [04:50:43] done   tests/md_tables.mjs (exit 0)
+  [04:50:59] done   tests/manual_plan.py (exit 0)
+  [04:50:59] record tests/features_dhw.py 
+  [04:51:08] done   tests/features_dhw.py (exit 0)
+  [04:51:08] record tests/assistant.py 
+  [04:51:13] done   tests/assistant.py (exit 0)
+  [04:51:13] record tests/boost_duration.py 
+  [04:51:14] done   tests/boost_duration.py (exit 0)
+  [04:51:14] record tests/golden.py --only __no_such_scenario__
+  [04:51:16] done   tests/golden.py (exit 0)
+  [04:51:16] record tests/solar_alignment.py 
+  [04:51:17] done   tests/solar_alignment.py (exit 0)
+  [04:51:17] record tests/wood_advisor.py 
+  [04:51:19] done   tests/wood_advisor.py (exit 0)
+  [04:51:19] record tests/ha_contract.py 
+  [04:51:20] done   tests/ha_contract.py (exit 0)
+  [04:51:20] record tests/open_meteo.py 
+  [04:51:20] done   tests/open_meteo.py (exit 0)
+  [04:51:48] done   tests/finite_boundary.py (exit 0)
+  [04:51:48] record tests/config_flow_steps.py 
