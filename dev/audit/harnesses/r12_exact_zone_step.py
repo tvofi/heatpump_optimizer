@@ -5,6 +5,7 @@
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py read OUT.jsonl...
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py time GROUPS...
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py follow OUT.jsonl HOUSE STEPS VARIANTS [LOSS]
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py live OUT.jsonl HOUSE STEPS DRAWS LOSS [ARMS]
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py refine HOUSE VARIANTS
 
 ``run`` takes the first ROWS (``all``) of the installs of ``tests/plant_cells.py`` that between them meet every option level of its population, gives each stored zone groups, lets a thermostat run the
@@ -17,6 +18,10 @@ are the same. ``time`` prints the CPU seconds of a whole solve for that many gro
 ``follow`` lives a day of a ``FOLLOWED`` house in the same plant, planning anew from the plant's state every STEPS quarter-hours (2 is the product's
 own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows. The plant loses LOSS times what is planned.
 HOUSE is a name of ``FOLLOWED``, or NAME:SEED for that plant with other groups. VARIANTS is a count, or FIRST-END for further draws of the same day, which ``read`` joins to the earlier ones.
+``live`` is ``follow`` as the product runs it. The house is a real coordinator with its stored groups: at every plan it closes the interval,
+replays it, learns the loss of the house (``_async_learn_interval``) and carries the slabs no thermometer reads; the next plan starts from the
+air it measured, those slabs and the loss it learned. It has done so through ``SETTLE`` days of a thermostat in the same plant before the day
+that counts. ARMS, joined by commas, are of ``LAWS``; ``old/4`` is the old step cut in 4, the draw through the valve too.
 ``refine`` plans one day with either step, whole and cut in 2 or 4, and plays it in plants that lose 0.9 to 1.1 times the plan. A lead the old step
 loses as it is cut finer is its own error, not a better plan.
 """
@@ -24,6 +29,7 @@ import os
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
+import asyncio
 import dataclasses
 import json
 import random
@@ -53,7 +59,10 @@ import numpy as np  # noqa: E402
 import plant_cells  # noqa: E402
 from profiles import prices as price_day, solve_inputs, weather as weather_day  # noqa: E402
 
-from heatpump_optimizer import optimizer as O, thermal_model as TM, zone_physics as ZP  # noqa: E402
+from harness import FakeEntry, FakeHass  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
+from heatpump_optimizer import optimizer as O, thermal_model as TM, zone_learning as ZL, zone_physics as ZP  # noqa: E402
+from heatpump_optimizer import coordinator as CM  # noqa: E402
 from heatpump_optimizer.zone_groups import ZoneGroupSpec, serialize_zone_groups, with_zone_temperatures  # noqa: E402
 
 START, N, CUT = datetime(2026, 1, 15), 96, 30
@@ -89,8 +98,14 @@ def _euler_step(ops, i, air, slab, emitter_kw, free_kw, outdoor):
 OLD = _euler_build, _euler_step
 
 
-def use(law):
+SUBSTEPS = ZP.nzone_substeps
+#: The arms of ``live``: a step, and into how many it is cut.
+LAWS = {"old": (OLD, 1), "new": (NEW, 1), "old/4": (OLD, 4), "new/4": (NEW, 4)}
+
+
+def use(law, cut=1):
     ZP.build_step_operators, ZP.step_air_slab = law
+    ZP.nzone_substeps = SUBSTEPS if cut == 1 else lambda *a: cut * SUBSTEPS(*a)
 
 
 class Fine(TM.ThermalModel):
@@ -284,6 +299,108 @@ def follow(out, name, steps, variants=5, loss=1.0):
         print(json.dumps(d), file=f, flush=True)
 
 
+#: Days of a thermostat before the day ``live`` scores: the learner takes 2 % of its error an interval, so it has found the loss to 1 % at the
+#: longest interval too (1.089 of 1.1, and 1.0995 at 30 minutes).
+SETTLE = 12
+
+
+class Live:
+    """One house on the product's coordinator, in a plant of its own that loses more than the coordinator was told."""
+
+    def __init__(self, stored, params, cfg, every, plant, state, w):
+        self.w, self.plant, self.state, self.every, self.at = w, plant, state, every, 0
+        self.coord = CM.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={
+            **stored, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", "optimization_interval": 15 * every}))
+        own = dataclasses.replace(self.coord._opt_config, horizon_hours=24, time_step_minutes=15)
+        if tuple(self.coord._thermal_params.zone_groups) != tuple(params.zone_groups) or own != cfg:
+            raise ValueError("the coordinator does not hold the stored configuration")
+        self.told = self.coord._thermal_params.house_heat_loss_base
+        self.known = dataclasses.replace(state, zone_slab_temperatures=None)
+        self.read(0.0)
+
+    def read(self, kw):
+        """The cycle at this instant: its readings, the interval's learners, and the state the next plan starts from."""
+        coord, x = self.coord, self.at % N
+        dt_util.freeze(START + timedelta(hours=self.at / 4))
+        params = coord._thermal_params
+        now = dataclasses.replace(
+            self.state, outdoor_temperature=float(self.w[0][x]), solar_radiation=float(self.w[3][x]),
+            zone_slab_temperatures=self.known.zone_slab_temperatures, slab_temperature=self.known.slab_temperature)
+        ZL.watch_of(coord, params).observe(now, params, list(self.state.zone_temperatures), ())
+        coord._current_state, coord._current_action = now, {"power": kw, "dhw_power": 0.0}
+        coord._weather_forecast = [{"wind_speed": float(self.w[1][x]), "precipitation": float(self.w[2][x])}]
+        fields = asyncio.run(coord._async_learn_interval(self.known, slab_unsensed=True))
+        self.known = dataclasses.replace(now, **{key: value for key, value in fields.items() if value is not None})
+        coord._current_state = self.known
+        coord._refresh_model_corrections()
+
+    def move(self, powers, targets, law):
+        """The plant lives ``powers``, by 30 s steps; then the coordinator reads it, by its own step."""
+        i = np.arange(self.at, self.at + len(powers)) % N
+        use(OLD)
+        run = self.plant.simulate_trajectory_batch(
+            self.state, np.asarray(powers, float)[None], TM.WeatherSeries(**dict(zip(
+                ("outdoor_temps", "wind_speeds", "precipitation", "solar_radiation"), (x[i] for x in self.w)))), dt_hours=0.25, valve_targets=targets)
+        self.at += len(powers)
+        self.state = dataclasses.replace(
+            with_zone_temperatures(self.plant.params, self.state, run["zone_air"][0, :, -1], run["zone_slab"][0, :, -1]),
+            buffer_tank_temperature=float(run["buffer"][0, -1]))
+        use(*law)
+        self.read(float(np.mean(powers)))
+
+    def scale(self):
+        p = self.coord._thermal_params
+        return p.house_heat_loss_scale * p.house_heat_loss_base / self.told
+
+
+async def _here(_hass, job, *args):
+    """The replay in this process: the product's worker imports the step of its own, so either arm would learn by the new one."""
+    return job(*args)
+
+
+def live(out, name, steps, draws, loss, arms="old,new"):
+    O.HeatPumpOptimizer._solve_objectives, CM._await_off_loop = _spy, _here
+    every, loss = int(steps), float(loss)
+    kind, _, seed = name.partition(":")
+    specs = groups(4, random.Random(int(seed or 4)), kind == "direct slab")
+    problem, unread = problem_of(FOLLOWED[kind], specs, "winter_cold", "winter_typical")
+    params, cfg, start, px, w = problem
+    lossy = dataclasses.replace(params, house_heat_loss_scale=params.house_heat_loss_scale * loss)
+    h = solve(OLD, (lossy, *problem[1:]))[2]  # the one ruler of every arm and draw: the day as the plant itself would be planned
+    first, end = map(int, draws.split("-")) if "-" in draws else (0, int(draws))
+    for v in range(first, end):
+        d = {"row": 100000 + 10000 * int(seed or 0) + 10 * list(FOLLOWED).index(kind) + every + round(1000 * (loss - 1.0)), "unread": unread, "draw": v,
+             "label": f"{kind} (house {seed or 4}), live, planned every {every * 15} min, losing {loss} times the plan", "valve": params.mixing_valve_mode, "dhw": False}
+        for arm in arms.split(","):
+            law = LAWS[arm]
+            use(*law)
+            house_ = Live({**FOLLOWED[kind], "zone_groups": serialize_zone_groups(specs)}, params, cfg, every, Fine(lossy), start, w)
+            while house_.at < SETTLE * N:
+                kw = float(np.clip(1.0 + 2.0 * (cfg.target_temp - house_.state.room_temperature), 0.0, params.max_electrical_power))
+                house_.move([kw] * every, None, law)
+            began, scale, space, valve, cpu = house_.state, house_.scale(), [], [], 0.0
+            for at in range(0, N, every):
+                use(*law)
+                moved = np.roll(px, -at) * (1.0 + 1e-6 * np.random.default_rng(1000 * v + at).uniform(-1, 1, N) * (v > 0))
+                ahead = [np.roll(x, -at) for x in w]
+                t = time.process_time()
+                plan = O.HeatPumpOptimizer(TM.ThermalModel(house_.coord._thermal_params), cfg).optimize(inputs=solve_inputs(
+                    initial_state=house_.known, prices=moved, outdoor_temps=ahead[0], wind_speeds=ahead[1], precipitation=ahead[2],
+                    solar_radiation=ahead[3], start_time=START + timedelta(hours=at / 4)))
+                cpu += time.process_time() - t
+                powers = np.asarray(plan.power_schedule, float)[:every]
+                targets = np.asarray(plan.valve_target_schedule, float)[:every] if len(plan.valve_target_schedule or ()) else None
+                space.extend(powers)
+                valve.extend([] if targets is None else targets)
+                house_.move(powers, targets, law)
+            lived = SimpleNamespace(power_schedule=space, dhw_power_schedule=(), dhw_temp_trajectory=None, room_temp_trajectory=np.zeros(N),
+                                    valve_target_schedule=valve)
+            d[arm] = [{"cpu": round(cpu, 2), "status": "live", **judge(lived, h, (lossy, cfg, began, px, w)), "miss_k": 0.0,
+                       "scale": [round(scale, 4), round(house_.scale(), 4)]}]
+        with open(out, "a", encoding="utf-8") as f:
+            print(json.dumps(d), file=f, flush=True)
+
+
 def refine(name, variants=4):
     global CUT
     O.HeatPumpOptimizer._solve_objectives = _spy
@@ -354,7 +471,7 @@ def timing(*counts):
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    modes = {"run": run, "follow": follow, "refine": refine, "read": read, "time": timing}
+    modes = {"run": run, "follow": follow, "live": live, "refine": refine, "read": read, "time": timing}
     if len(sys.argv) < 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     modes[sys.argv[1]](*sys.argv[2:])
