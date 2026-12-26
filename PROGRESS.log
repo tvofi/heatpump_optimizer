@@ -27,3 +27,4 @@
 1798269478 HB alive
 1798269644 HB waits for done-follow
 1798269930 HB P2 measured: null 57/57, closed plans 19 equal 6 better 0 worse. Question: P08 is blocked at 9e7ba119 (setup-worse); which repaired ref shall P2 merge before its handoff?
+1798269936 HB waits for done-follow
