@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T16:02:05Z",
+  "updated_at": "2026-12-26T16:58:31Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "ciproxy-d2-suite-form5",
-    "design-r12-owner-setup-tests-r2",
     "design-r12-seam-actuation-feedback-p2-r2b"
   ],
-  "load_avg": "27.64",
-  "mem_free_mb": 11470,
-  "note": "running 3/3 jobs"
+  "load_avg": "19.53",
+  "mem_free_mb": 12513,
+  "note": "completed design-r12-owner-setup-tests-r2; running 2/3"
 }

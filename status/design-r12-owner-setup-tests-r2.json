@@ -1,8 +1,10 @@
 {
   "id": "design-r12-owner-setup-tests-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T16:01:29Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-26T16:58:31Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-owner-setup-tests"
+  ],
+  "note": "done: design/r12-owner-setup-tests pushed (003ab3f1)"
 }
