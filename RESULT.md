@@ -91,7 +91,7 @@ self-test detached-launcher rc=0 (0 s, logs/082.log)
 self-test delivery-row-writer rc=0 (0 s, logs/083.log)
 self-test failure-log-reader rc=0 (0 s, logs/084.log)
 self-test features-block rc=0 (0 s, logs/085.log)
-self-test mutant-driver: NOT RUN
+self-test mutant-driver rc=0 (39 s, logs/086.log)
 self-test handoff-push: NOT RUN
 self-test handover-prompt: NOT RUN
 self-test pr-merger: NOT RUN
