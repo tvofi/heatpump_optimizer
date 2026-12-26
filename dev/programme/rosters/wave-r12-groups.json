@@ -6884,7 +6884,8 @@
    "fixes": [
     4929,
     4930,
-    4931
+    4931,
+    4934
    ],
    "findings": [],
    "merged": {},
@@ -7089,7 +7090,9 @@
     "Plan revision 21: points (a) to (c) of the released-defects carry and issues #4926 to #4928 are R12-OWNER-LEARNED-EDITS's; point (d), the statistics reader, stays here. Issues #4929 and #4930 (floor return notice, released in v11.2.0) belong to part 4.",
     "From the fix review of R12-SIMPLIFY-P06 (3b9ffbc5b0, verdict 00c57b77): no next-room prediction while the experiment commands the pump. note_promises already voids the plan's promises then, and _predicted_next_room_temp is only meaningful while the plan is what runs; one rule for both fits every interval, the 30-minute install included. The measured effect is small.",
     "From the fix review of R12-SIMPLIFY-P06 (3b9ffbc5b0, verdict 00c57b77): DrawRange.learned_max_kw holds a third copy of the clock test that P06 merged elsewhere; fold it into the one rule.",
-    "Generality matrix, from the measurements of 26 December (four published measurements fell on this). Every test house gets its settings through the one function the coordinator uses to hand them to the program, with a check that refuses a difference. The settings half of the coordinator's `_solve_hubs` (start price, power tariff, least minutes on each side, learned comfort weight, hot-water inputs) becomes one pure function beside `OptimizationConfig.from_mapping`, which takes the house's settings and the readings of the moment and returns the `OptimizationConfig` and `ThermalParameters` of a solve; the coordinator calls it with its live readings, and nothing else in the program builds those two for a solve. Test houses call the same function through one helper in tests/harness.py, `planned_house(config, at)`, which gives the readings of a new install on a given day, and a check in the generality matrix refuses any test house that builds a solve's config with `from_mapping` or `from_config` itself. Why: `from_mapping` alone gives a clamped pump the default start price of 0.1 where the house states 1.0, and least minutes of 0 where a new install has 10."
+    "Generality matrix, from the measurements of 26 December (four published measurements fell on this). Every test house gets its settings through the one function the coordinator uses to hand them to the program, with a check that refuses a difference. The settings half of the coordinator's `_solve_hubs` (start price, power tariff, least minutes on each side, learned comfort weight, hot-water inputs) becomes one pure function beside `OptimizationConfig.from_mapping`, which takes the house's settings and the readings of the moment and returns the `OptimizationConfig` and `ThermalParameters` of a solve; the coordinator calls it with its live readings, and nothing else in the program builds those two for a solve. Test houses call the same function through one helper in tests/harness.py, `planned_house(config, at)`, which gives the readings of a new install on a given day, and a check in the generality matrix refuses any test house that builds a solve's config with `from_mapping` or `from_config` itself. Why: `from_mapping` alone gives a clamped pump the default start price of 0.1 where the house states 1.0, and least minutes of 0 where a new install has 10.",
+    "#4934 (coordinator, 26 December; a light house goes under its minimum on a day 2 K colder than the forecast, measured on v11.2.0, probe/r12-slow-device-full-solve-v1120 93d988e21b): measure first over the generality matrix: which houses lose such a day; then one general rule, null on a day as forecast. It replaces the carry 'full solve loses the same two days, row 21'.",
+    "Harness gap of the why-now matrix (coordinator, 26 December): it has no hot-water run; add one."
    ],
    "wave": 12,
    "resume": {
@@ -7098,8 +7101,10 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. 2026-12-25: v11.1.1 released (#4922 merged ca2ac50516e5, stamped 381da76e7e8f); it had no roster row of its own. Part 2 carries its owner condition and replay condition. Open from the hotfix: a house with no plan gets a log warning only, no Repairs notice. 2026-12-25: rca-no-plan-held-back e6300cdf374 (fix review merge, verdict 0c003997; no row of its own) joins the tools batch; the batch owner merges it before the record box. 2026-12-25: fix review of part 3 blocked at 00860f72 (verdict 9cc00e6a): the matrix lacks a zone-group row for internal-gains learning and a check or named reason per row; no code change expected, no budget rises."
-   }
+    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. 2026-12-25: v11.1.1 released (#4922 merged ca2ac50516e5, stamped 381da76e7e8f); it had no roster row of its own. Part 2 carries its owner condition and replay condition. Open from the hotfix: a house with no plan gets a log warning only, no Repairs notice. 2026-12-25: rca-no-plan-held-back e6300cdf374 (fix review merge, verdict 0c003997; no row of its own) joins the tools batch; the batch owner merges it before the record box. 2026-12-25: fix review of part 3 blocked at 00860f72 (verdict 9cc00e6a): the matrix lacks a zone-group row for internal-gains learning and a check or named reason per row; no code change expected, no budget rises. | set-field found_by unset -> reviewer | set-field owned_by unset -> D1"
+   },
+   "found_by": "reviewer",
+   "owned_by": "D1"
   },
   {
    "group": "R12-CLASS-CLOSE-GOV",
