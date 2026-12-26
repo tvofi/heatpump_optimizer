@@ -134,7 +134,7 @@ pr_branch_lock() { # <lock-file> <branch> <worktree> [detach]: hold the branch's
   # One run per branch: open_pr.sh and update_pr.sh both take it. So neither moves a branch the other
   # is pushing (R10-OPENPR-ROW-PUSH). $WT and $WT.log of update_pr.sh are fixed per branch, and the
   # line there that removes $WT once force-removed a concurrent run's live worktree under its prepr.
-  # That was 2026-10-19/20, the orchestrator's update and cloud_relay.sh's handoff arm on one PR).
+  # That was 2026-10-19/20, the orchestrator's update and cloud_relay.sh's handoff arm on one PR.
   # The lock is flock(2) held by one holder process; this shell holds no fd on it, so nothing the
   # run starts can (a detached `git gc --auto` kept an inherited one).
   # The holder lets go when the run ends -- USR1 from PR_AFTER_REAP, which the caller's pr_exit_trap
