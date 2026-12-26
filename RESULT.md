@@ -35,7 +35,7 @@ harness_headers rc=0 (174 s, logs/026.log)
 manual_plan rc=0 (16 s, logs/027.log)
 md_tables rc=0 (0 s, logs/028.log)
 optimality rc=0 (240 s, logs/029.log)
-plan_view: NOT RUN
+plan_view rc=0 (2 s, logs/030.log)
 card: NOT RUN
 card_drift: NOT RUN
 solar_alignment: NOT RUN
