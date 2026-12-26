@@ -14,7 +14,8 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/guard_pins.py rc=0 (11 s, l
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/layout.py rc=0 (8 s, logs/006.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_drift_replay.py rc=0 (228 s, logs/007.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (545 s, logs/008.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/closure.py selftest: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/closure.py selftest rc=0 (3 s, logs/009.log)
+instrument self-tests rc=0 (1 of 1 steps)
 
     FAIL no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)  [summer/2z/space/valve-direct-slab: 358307 production calls against the baseline's 429807 = 0.834x on work the counts vouch at 0.530x, over the 1.05x allowance (thermal_model.py +61521, valv
     ok   the production-call check covers at least 15 of 20 families
