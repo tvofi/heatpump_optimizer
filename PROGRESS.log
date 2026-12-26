@@ -5,3 +5,4 @@
 1798261564 HB waits for done-proof
 1798261663 HB waits for done-m3
 1798261855 HB head 81e323646da7044b3ddbe31da8c9d7089cf4f69c; body kept on handoff-wip/rca-r12-released-heat-defects-body 89dc8157: refused only because main's roster lacks R12-OWNER-COMBI-LAYERED. Also amended probe/rca-r12-released-plan-faults to ed1722ab: #4932 is F3 of this record
+1798261859 DONE finished 81e323646da7044b3ddbe31da8c9d7089cf4f69c
