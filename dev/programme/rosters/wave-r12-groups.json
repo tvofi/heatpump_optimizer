@@ -13794,7 +13794,7 @@
    "brief": "Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. Held on the merge of R12-OWNER-CIRCULATION-PLANNING and on simplify part P06 (no roster row yet). Opus: it cuts state shared by all learners.",
    "resume": {
     "stage": "in-progress",
-    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row."
+    "note": "Fix review: merge 4193d9379b88a19c3da9b872f2291e93c9f27a00 (probe/pre-move-m8-4193d937-local 98181e31)."
    },
    "carry": [
     "Ruling on M8-DR4 (coordinator, 2026-12-25): \"M8 starts on the merge of R12-OWNER-CIRCULATION-PLANNING; the edge is added. The move is scripted, so waiting costs a re-run, going first would make the other branch redo 21 functions by hand.\" M8-DR8 and M8-DR9 (the boundary check lets plain containers be changed): probe/design-review-r12-move-m8-d412c220-local 0bd8ef38b2."
