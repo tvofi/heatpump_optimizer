@@ -56,3 +56,17 @@ OK      44.5s regret-oracle
 OK    1137.7s self-tests-outside-seat
 OK       4.3s ci-watcher
 OK      65.5s cloud-dispatcher
+OK     502.4s cloud-relay
+OK      14.3s obligations-ledger
+OK       0.1s post-merge-record-line
+OK       9.4s post-merge-bookkeeping
+OK      11.8s roster-queue-runner
+OK       0.1s owed-line-reader
+OK       0.2s topic-grammar
+OK       0.3s detached-launcher
+OK       0.5s delivery-row-writer
+OK       1.1s failure-log-reader
+OK       0.5s features-block
+OK      76.2s mutant-driver
+OK       7.2s handoff-push
+OK       0.2s handover-prompt
