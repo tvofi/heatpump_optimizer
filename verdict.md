@@ -1,4 +1,4 @@
-Fix review: merge 19889418b7
+Fix review: merge 19889418b74263b871034e922b1dbd77d62ee308
 pending-ci: gate
 
 Head 19889418b74263b871034e922b1dbd77d62ee308, body c101477b4e6236d658f21944f78229e1983fb647 (names that head). Round 2, a delta review: only `git diff e5f88abab7 19889418b7` was reviewed, two files (`tools/audit/seat/closeout.py`, `dev/programme/HANDOVER.md`).
@@ -45,3 +45,5 @@ The existing arm for a document missing from both places still blocks step 1. No
 Not run or not read here: `tests/entities.py` as a whole and the gate (left to CI); the red history of the range (the box's lint leaves it unchecked); `carry_audit.py`, since this handoff came with no review packet; the architecture score.
 
 RESULT: merge; the earlier finding is resolved, two notes carried.
+
+Line 1 lengthened to the full commit id from 61ad24d1, by another reviewer who did not repeat the review; nothing else changed.
