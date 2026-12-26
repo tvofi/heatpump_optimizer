@@ -2,3 +2,4 @@
 1798264148 HB alive
 1798264151 CKPT setup: unshallow fetch started in background snapshot 8758a0b1e7f7
 1798264206 CKPT form.sh twice started detached snapshot 48b7f815d643
+1798264210 HB waits for done-form-twice
