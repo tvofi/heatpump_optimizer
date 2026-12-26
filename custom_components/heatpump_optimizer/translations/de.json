@@ -1117,7 +1117,7 @@
               "mixing_valve_target_entity": "Zielwert-Sensor des Ventils",
               "mixing_valve_write_entity": "Steuerentität des Ventils",
               "mixing_valve_write_target_kind": "Was die Steuerentität erwartet",
-              "valve_outlet_temp_entity": "Temperatur nach dem Mischventil (optional)"
+              "valve_outlet_temp_entity": "Temperatur nach dem Mischventil Holz/Wärmepumpe (optional)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Standardmäßig aus. Für eine Anlage ohne Mischventil, bei der die Pumpe die Heizkörper oder Fußbodenheizkreise direkt speist. Wenn aktiviert, berücksichtigen Pläne und Kosten, dass die Pumpe für heißeres Wasser härter arbeitet: Die Vorlauftemperatur ergibt sich aus der eigenen Wetterkurve des Modells plus dem Versatz, der aus dem Vorlauftemperatursensor gelernt wird, falls vorhanden. Mit diesem Sensor beurteilt die Effizienzüberwachung die Pumpe zudem bei einer gemeinsamen Wassertemperatur, sodass ein heißerer Vorlauf nicht als defekter Verdichter gemeldet wird, und sie überspringt jedes Intervall, in dem der Sensor keinen frischen Wert hat; solange der Sensor nicht verfügbar ist, beurteilt die Überwachung die Raumheizung also gar nicht. Der gelernte Versatz kann den Vorlauf höchstens um 15 K unter die Kurve des Modells senken und höchstens auf einen Vorlauf von 75 °C anheben. Nicht verfügbar mit Mischventil, dessen Speichertemperatur den Preis bereits festlegt.",

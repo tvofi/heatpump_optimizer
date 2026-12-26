@@ -1117,7 +1117,7 @@
               "mixing_valve_target_entity": "Valve target sensor",
               "mixing_valve_write_entity": "Valve control entity",
               "mixing_valve_write_target_kind": "What the control entity expects",
-              "valve_outlet_temp_entity": "Temperature after the mixing valve (optional)"
+              "valve_outlet_temp_entity": "Temperature after the wood/heat-pump mixing valve (optional)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Off by default. For a system with no mixing valve, where the pump feeds the radiators or floor loops directly. When on, plans and costs account for the pump working harder to make hotter water: the supply temperature is taken from the model's own weather curve, plus the offset learned from the supply water temperature sensor if you have one. With that sensor, the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading, so while that sensor is unavailable the watch does not judge space heating at all. The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply. Not available with a mixing valve, whose tank temperature already sets the price.",

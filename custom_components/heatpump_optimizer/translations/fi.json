@@ -1117,7 +1117,7 @@
               "mixing_valve_target_entity": "Venttiilin tavoiteanturi",
               "mixing_valve_write_entity": "Venttiilin ohjausentiteetti",
               "mixing_valve_write_target_kind": "Mitä ohjausentiteetti odottaa",
-              "valve_outlet_temp_entity": "Lämpötila sekoitusventtiilin jälkeen (valinnainen)"
+              "valve_outlet_temp_entity": "Lämpötila puun/lämpöpumpun sekoitusventtiilin jälkeen (valinnainen)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Oletuksena pois. Järjestelmälle ilman sekoitusventtiiliä, jossa pumppu syöttää patterit tai lattiapiirit suoraan. Kun päällä, suunnitelmat ja kustannukset huomioivat pumpun tekevän enemmän työtä kuumemman veden tuottamiseksi: menoveden lämpötila otetaan mallin omasta säätökäyrästä plus menoveden lämpötila-anturista opittu poikkeama, jos sinulla on sellainen. Anturin kanssa hyötysuhteen terveysvalvonta arvioi pumppua myös yhteisessä vesilämpötilassa, joten kuumempaa menovettä ei raportoida kompressorin vikaantumisena, ja se ohittaa jokaisen jakson, jolla anturilla ei ole tuoretta lukemaa, joten anturin ollessa pois käytöstä valvonta ei arvioi tilalämmitystä lainkaan. Opittu poikkeama voi laskea menovettä enintään 15 K mallin käyrän alapuolelle ja nostaa sen enintään 75 °C:n menoveteen. Ei käytettävissä sekoitusventtiilin kanssa, jonka varaajan lämpötila jo määrää hinnan.",

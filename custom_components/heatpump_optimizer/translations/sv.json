@@ -1117,7 +1117,7 @@
               "mixing_valve_target_entity": "Givare för ventilens börvärde",
               "mixing_valve_write_entity": "Ventilens styrenhet",
               "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig",
-              "valve_outlet_temp_entity": "Temperatur efter shuntventilen (valfri)"
+              "valve_outlet_temp_entity": "Temperatur efter shunten mellan ved- och värmepumpstank (valfri)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. För en anläggning utan shuntventil, där pumpen matar radiatorerna eller golvslingorna direkt. När det är på räknar planer och kostnader med att pumpen arbetar hårdare för att göra varmare vatten: framledningstemperaturen tas från modellens egen framledningskurva, plus den avvikelse som lärs in från givaren för framledningstemperatur om du har en. Med den givaren bedömer också vakten för verkningsgraden pumpen vid en gemensam vattentemperatur, så att en varmare framledning inte rapporteras som en kompressor som går sönder, och den hoppar över varje intervall där givaren saknar en färsk avläsning, så medan givaren är otillgänglig bedömer vakten inte uppvärmningen alls. Den inlärda avvikelsen kan sänka framledningen med högst 15 K under modellens kurva och höja den högst till en framledning på 75 °C. Inte tillgängligt med shuntventil, där tankens temperatur redan bestämmer priset.",
