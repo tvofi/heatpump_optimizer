@@ -15,7 +15,7 @@ closure-no-copies rc=0 (11 s, logs/006.log)
 policy_lint rc=0 (72 s, logs/007.log)
 features_surface rc=0 (105 s, logs/008.log)
 harness_headers rc=0 (179 s, logs/009.log)
-entities: NOT RUN
+entities: NOT RUN to its end yet: running for 3 min, last line: ok   tools/merge/ledger_merge.py --self-test passes
 guard_pins: NOT RUN
 derive_closures: NOT RUN
 closure-check: NOT RUN
