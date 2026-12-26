@@ -32920,7 +32920,7 @@ async def _st_failures():
             seams.counts(), "monthly_cost_delta" in answer, _ST_KEY in answer, answer.get("error"),
             price_tiles.monthly_figure(cap, answer), _st_whatif.state_for(coord).live_steady,
         )
-        coord._fuse_advisor_at = _st_dt.now() - timedelta(days=8)
+        record.params.max_electrical_power, coord._fuse_advisor_at = 16.0, _st_dt.now() - timedelta(days=8)  # a cap this pump reaches
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
         out["fuse_failed"] = dict(coord._fuse_advisor)
@@ -75057,7 +75057,7 @@ def _r9egb9_borrow_arm(borrower, kind):
         coord = _r9egb9_make(
             f"r9egb9_s2_{borrower}_{kind}",
             extra={"price_tiles_enabled": True,
-                   "main_fuse_amperes": 20, "main_fuse_phases": 3},
+                   "main_fuse_amperes": 20, "main_fuse_phases": 3, "heat_pump_max_power": 16.0},
             anchor=_r9egb9_dt.now().replace(minute=0, second=0, microsecond=0),
         )
         # Neither borrower may run inside the seeding solve: the arm itself

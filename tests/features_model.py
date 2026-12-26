@@ -7518,15 +7518,15 @@ def _fs_pair(ask):
         ran.append(1)
         return len(ran)
 
-    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, ask)
+    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, _fs_whatif._can_bind(ask, 4.0), "plan")
     live, sim = asyncio.run(pair)
     return len(ran), live == sim
 
 
 _fs_pairs = [_fs_pair(ask) for ask in (
     {"power_cap_kw": 4.0}, {"power_cap_kw": 1000.0}, {"power_cap_kw": 3.99}, {"power_cap_kw": 1000.0, "min_temp": 20.0})]
-R.check("a power cap at or above the pump's maximum is not solved again; one under it, or an ask beside it, is",
-        _fs_pairs == [(1, True), (1, True), (2, False), (2, False)], repr(_fs_pairs))
+R.check("a power cap at or above the pump's maximum is not solved; one under it, or an ask beside it, is",
+        _fs_pairs == [(0, True), (0, True), (2, False), (2, False)], repr(_fs_pairs))
 
 from heatpump_optimizer.price_model import known_prices_for as _fs_known  # noqa: E402
 
@@ -11934,6 +11934,46 @@ R.check("a candidate below the tank minimum still meets an empty window, and a C
         f"{_sp_cold} {_sp_floor}")
 _sp_warm = [c["cost_per_day"] for c in _sp((0.0, 0.0), dmin=-30.0)[0]["candidates"]]
 R.check("a store colder on average than its room loses no standby heat, and gains none", len(set(_sp_warm)) == 1, str(_sp_warm))
+
+R.section("R12-CLASS-CLOSE-PRODUCT: the price rows, the learner freeze and the stored instant read as before")
+from heatpump_optimizer.drift import stored_instant as _rd_instant  # noqa: E402
+from heatpump_optimizer.price_model import known_prices_for as _rd_known  # noqa: E402
+from heatpump_optimizer.thermal_model import learner_unmetered as _rd_unmetered  # noqa: E402
+
+_rd_t0 = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
+_rd_steps = [_rd_t0 + timedelta(hours=h) for h in range(5)]
+_rd_rows = [{"starts_at": at, "total": total} for at, total in (
+    ("2026-01-01T10:00:00", 1.0),             # naive: UTC, 10:00Z
+    ("2026-01-01T12:00:00+01:00", 2.0),       # 11:00Z
+    ("2026-01-01T14:00:00+02:00", "3.0"),     # 12:00Z, a number as text
+    ("2026-01-01T08:00:00-05:00", 4.0),       # 13:00Z
+    ("2026-01-01T14:00:00+00:00", "n/a"),     # 14:00Z and on: no row here is a price
+    ("2026-01-01T15:00:00+01:00", None),
+    ("2026-01-01T14:00:00", True),
+    ("2026-01-01T14:00:00+00:00", "nan"),
+)]
+_rd_orders = [_rd_rows, _rd_rows[::-1], _rd_rows[3:] + _rd_rows[:3], _rd_rows[1::2] + _rd_rows[::2]]
+_rd_got = [_rd_known(rows, _rd_steps) for rows in _rd_orders]
+R.check("known_prices_for reads shuffled rows, mixed offsets and naive stamps as the same instants, and a non-numeric total as no row",
+        _rd_got == [[1.0, 2.0, 3.0, 4.0]] * 4 and _rd_known(_rd_rows, []) == [], str(_rd_got))
+
+_rd_switch = {_tr_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.pump"}
+_rd_both = {**_rd_switch, _tr_const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}
+_rd_on_off = {_tr_const.CONF_COMPRESSOR_MODULATION: _tr_const.COMPRESSOR_MODULATION_ON_OFF}
+_rd_modulating = {_tr_const.CONF_COMPRESSOR_MODULATION: _tr_const.COMPRESSOR_MODULATION_MODULATING}
+_rd_installs = (_rd_switch, {**_rd_switch, **_rd_on_off}, _rd_both, {**_rd_both, **_rd_modulating})
+_rd_frozen = [_rd_unmetered(cfg) for cfg in _rd_installs]
+_rd_metered = [_rd_unmetered({**cfg, _tr_const.CONF_POWER_ENTITY: "sensor.power"}) for cfg in _rd_installs]
+R.check("learner_unmetered: a switch alone learns, one declared on/off or beside a setpoint is frozen, declared modulating or metered learns",
+        _rd_frozen == [None, "unmetered_power", "unmetered_power", None] and _rd_metered == [None] * 4, f"{_rd_frozen} {_rd_metered}")
+
+_rd_out = [_rd_instant(t) for t in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:30:00-01:00")]
+_rd_in = [_rd_instant(t) for t in ("0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
+                                   "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00")]
+R.check("stored_instant refuses an offset that leaves datetime's range in year 1 or 9999, and keeps every instant inside it",
+        _rd_out == [None, None] and [t and t.isoformat() for t in _rd_in] == [
+            "0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
+            "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00"], f"{_rd_out} {_rd_in}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

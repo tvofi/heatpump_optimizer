@@ -9457,7 +9457,7 @@ async def _r12sc_nokey(job, anchor=_R12SC_QUIET):
     async def _solve(j):
         _r12sc_nokey_runs.append(j)
         return j
-    return await _r12sc_cm.whatif.steady_pair(_r12sc_held, anchor, lambda _asked: job, _solve, {"comfort_weight": 1.0})
+    return await _r12sc_cm.whatif.steady_pair(_r12sc_held, anchor, lambda _asked: job, _solve, {"comfort_weight": 1.0}, None)
 
 _r12sc_nk = [_r12sc_aio.run(_r12sc_nokey((_r12sc_opt, lambda: 0))) for _ in range(2)]
 _r12sc_nk_kept, _r12sc_nk_runs = _r12sc_held.live_steady, len(_r12sc_nokey_runs)
@@ -9476,7 +9476,7 @@ R.check(
     f"runs under a second plan: {len(_r12sc_nokey_runs) - _r12sc_same_plan}",
 )
 
-# 2d) a power cap the pump cannot reach is no ask: the steady pair's what-if half is the live one.
+# 2d) a power cap the pump cannot reach is no ask: neither half of the steady pair is solved.
 async def _r12sc_cap_case(extra, ask, rule=True):
     """One fresh what-if: its held-start solves, the pump's maximum and the answer less its solve times."""
     tz = _sa_dt.DEFAULT_TIME_ZONE
@@ -9516,8 +9516,8 @@ for _r12sc_house, _r12sc_extra in (("one zone", {}), ("two zones, hot water", {"
         ("rule removed", lambda top: {"power_cap_kw": 1000.0}, False))}
     _r12sc_runs = {k: (n, a.get(_r12sc_cm.whatif.STEADY_KEY)) for k, (n, a) in _r12sc_caps.items()}
     R.check(
-        f"a cap the pump cannot reach solves the live half alone and reads 0; one that can bind, or an ask beside it, solves both ({_r12sc_house})",
-        [_r12sc_runs[k] for k in ("at the maximum", "far above")] == [(1, 0.0)] * 2
+        f"a cap the pump cannot reach solves neither half and reads 0; one that can bind, or an ask beside it, solves both ({_r12sc_house})",
+        [_r12sc_runs[k] for k in ("at the maximum", "far above")] == [(0, 0.0)] * 2
         and [_r12sc_runs[k][0] for k in ("just under", "beside a temperature")] == [2, 2],
         str(_r12sc_runs),
     )
@@ -9800,7 +9800,7 @@ def _wm_house(state, more={}):
 
 async def _wm_floors(state, more={}):
     """The mold floor each solve is handed, °C: the live plan, two card asks, the degree tiles, the cap tile and the fuse advisor."""
-    c, record = _wm_house(state, more)
+    c, record = _wm_house(state, {"heat_pump_max_power": 16.0, **more})  # a pump the fuse advisor's cap binds
     c._optimization_result, handed = object(), [record.inputs]
 
     async def _keep(_hass, _optimizer, inputs):
@@ -10777,6 +10777,8 @@ R.check("the card may say 'calculating the first plan' for as long as a first so
 R.section("R12-CLASS-CLOSE-PRODUCT part 2: a slow machine's what-ifs run one solve per interval, and finish")
 
 from heatpump_optimizer import price_tiles as _sm_tiles, whatif as _sm_whatif  # noqa: E402
+import contextlib  # noqa: E402
+from heatpump_optimizer import pump_mode as _ur_mode  # noqa: E402
 
 _SM_PLANTS = {"one zone": {}, "hot water": {"dhw_tank_volume": 200.0},
               "wood and hot water": {"wood_tank_volume": 750.0, "dhw_tank_volume": 200.0}}
@@ -10998,7 +11000,7 @@ try:
             f"{_sm_spent} {_sm_off.gate.took} {_sm_tiles.rotation(_sm_off.co).ended}")
 
     # The fuse advice begun, then a pump mode that is no evidence for it.
-    _sm_block = _SmHouse("sm_block", 540.0, 660.0, {"main_fuse_amperes": 25})
+    _sm_block = _SmHouse("sm_block", 540.0, 660.0, {"main_fuse_amperes": 25, "heat_pump_max_power": 16.0})
     _sm_begun = _sm_block.run(1)
     _sm_blocked, _sm_rec_b = [], _sm_block.co._solve_record(_NP_NOW, _sm_block.co._forecast_arrays(_NP_NOW))
 
@@ -11052,8 +11054,8 @@ try:
     _sm_free = {rule: _sm_fused(f"sm_fuse_free_{rule}", {}, rule) for rule in (True, False)}
     _sm_verdicts = [[advised.get(k) for k in ("feasible", "comfort_shortfall_c", "worst_margin_kw", "cost_delta_sek_month")]
                     for _ran, advised, *_ in _sm_free.values()]
-    R.check("fuse advice on a cap the pump cannot reach is finished over two intervals, leaves the third to a tile and gives the verdict solving it gives",
-            [ran for ran, *_ in _sm_free.values()] == [[["solve"], ["held"], ["reference"], ["reference"]],
+    R.check("fuse advice on a cap the pump cannot reach solves nothing in its interval, leaves the next to a tile and gives the verdict solving it gives",
+            [ran for ran, *_ in _sm_free.values()] == [[[], ["reference"], ["reference"], ["solve"]],
                                                       [["solve"], ["held"], ["held"], ["reference"]]]
             and all(cap > top for *_, cap, top in _sm_free.values())
             and _sm_verdicts[0] == _sm_verdicts[1] and None not in _sm_verdicts[0], f"{_sm_free} {_sm_verdicts}")
@@ -11087,6 +11089,102 @@ try:
             all(a == b for a, b in _sm_same.values()), str(_sm_same))
 finally:
     _sa_dt.freeze(None)
+
+
+async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top=None, tile=False):
+    """One main solve of a house with an ``amps`` A main fuse, then one fuse-advisor pass as that cycle runs it.
+
+    ``top`` overrides the record's pump maximum with ``top(cap)``; ``rule`` False makes ``whatif._can_bind`` keep every ask.
+    ``solves`` counts both kinds: the what-if's in the worker and the steady pair's held ones.
+    """
+    house = _SmHouse(name, 1.0, 1.0, {"main_fuse_amperes": amps, **extra})
+    co, asked, solves = house.co, [], []
+    if away:
+        await co.async_set_away(True, refresh=False)  # the override; the solve re-resolves the state
+    if mode is not None:
+        co._pump_signals = replace(co._pump_signals, mode=mode, mode_observed=True)  # a mode the pump reports
+    await _sm_plan(house)
+    record = house.gate.extras[0][0].args[0]
+    cap = co.effective_config.fuse_kw_at({25: 20, 20: 16}[amps]) - float(co._baseline_house_load(1)[0])
+    if top is not None:
+        record.params.max_electrical_power = top(cap)
+    real = co.async_simulate
+
+    async def ask(overrides, **how):
+        asked.append(dict(overrides))
+        return await real(overrides, **how)
+
+    async def solve(_hass, optimizer, inputs):
+        solves.append("worker")
+        return _sm_solve(optimizer, inputs)
+
+    async def off_loop(_hass, fn, *args):
+        if fn is _np_cm.optimize_in_process:
+            solves.append("held")
+            return _sm_solve(*args)
+        return fn(*args)
+
+    co.async_simulate = ask
+    off = contextlib.nullcontext() if rule else mock.patch.object(_sm_whatif, "_can_bind", lambda o, _top: dict(o))
+    with off, mock.patch.object(_np_cm, "_await_optimize", solve), mock.patch.object(_np_cm, "_await_off_loop", off_loop), \
+            mock.patch.object(_np_cm, "_publish_uncycled", mock.AsyncMock()):
+        async with _np_gate.what_if_time(house.gate, 15.0):
+            await co._maybe_run_fuse_advisor(record)
+            out = SimpleNamespace(asked=list(asked), solves=list(solves), advice=dict(co._fuse_advisor), cap=cap,
+                                  top=record.params.max_electrical_power, away=co._away_state.active)
+            if tile:
+                await co._maybe_refresh_price_tile(record)
+                out.tile_solves, out.taken = len(solves) - len(out.solves), house.gate.background_taken
+                house.gate.background_taken = False
+                await co._maybe_refresh_price_tile(record)
+                out.free_solves = len(solves) - len(out.solves) - out.tile_solves
+    return out
+
+
+_UR_HOUSES = {
+    "one zone": ({}, {}),
+    "two zones": ({"two_zone_mode": "on"}, {}),
+    "hot water tank": ({"dhw_tank_volume": 200.0}, {}),
+    "two zones, no hot water": ({"two_zone_mode": "on", "dhw_tank_volume": 0.0}, {}),
+    "wood furnace, priced fuel": ({"wood_furnace_enabled": True, "wood_price_sek_m3": 900.0, "wood_tank_volume": 750.0,
+                                   "dhw_tank_volume": 200.0}, {}),
+    "away": ({"dhw_tank_volume": 200.0}, {"away": True}),
+    "cooling": ({}, {"mode": _ur_mode.capability("cooling")}),
+}
+
+_sa_dt.freeze(_NP_NOW)
+try:
+    _ur_rows = {name: tuple(_asyncio.run(_ur_ask(f"ur_{i}_{rule}", extra, rule, **how)) for rule in (True, False))
+                for i, (name, (extra, how)) in enumerate(_UR_HOUSES.items())}
+    _ur_reach = _asyncio.run(_ur_ask("ur_reach", {"heat_pump_max_power": 16.0}, amps=20))
+    _ur_at = _asyncio.run(_ur_ask("ur_at", {}, top=lambda cap: cap))
+    _ur_under = _asyncio.run(_ur_ask("ur_under", {}, top=lambda cap: cap + 0.01))
+    _ur_slot = _asyncio.run(_ur_ask("ur_slot", {}, tile=True))
+finally:
+    _sa_dt.freeze(None)
+
+_ur_on, _ur_off = _ur_rows["one zone"]
+R.check("a fuse cap over the pump's maximum runs no solve and publishes, field for field, the advice solving it publishes",
+        _ur_on.cap > _ur_on.top and _ur_on.asked == [{"power_cap_kw": _ur_on.cap}] and _ur_on.solves == [] and _ur_off.solves
+        and _ur_on.advice == _ur_off.advice and None not in _ur_on.advice.values() and "error" not in _ur_on.advice,
+        f"{_ur_on} {_ur_off}")
+R.check("null control: a cap the pump can reach is still asked once, as it is, and solved",
+        _ur_reach.cap < _ur_reach.top == 16.0 and _ur_reach.asked == [{"power_cap_kw": _ur_reach.cap}] and _ur_reach.solves,
+        str(_ur_reach))
+R.check("a cap exactly at the pump's maximum cannot bind and is not solved; 0.01 kW under the maximum it is",
+        _ur_at.top == _ur_at.cap and _ur_at.solves == [] and _ur_under.solves, f"{_ur_at} {_ur_under}")
+R.check("advice read off the plan still takes the cycle's what-if slot: no price tile runs beside it, and one does where the slot is free",
+        _ur_slot.solves == [] and _ur_slot.tile_solves == 0 and _ur_slot.taken is True and _ur_slot.free_solves > 0, str(_ur_slot))
+_ur_differs = {name: {k: (on.advice.get(k), off.advice.get(k)) for k in {*on.advice, *off.advice} if on.advice.get(k) != off.advice.get(k)}
+               for name, (on, off) in _ur_rows.items()}
+R.check(
+    "on each kind of house the advice read off the plan equals the advice solving the cap gives; under cooling neither publishes any",
+    not any(_ur_differs.values()) and _ur_rows["away"][0].away
+    and all(on.cap > on.top and on.solves == [] for on, _off in _ur_rows.values())
+    and all(bool(on.advice) is (name != "cooling") and bool(off.solves) is (name != "cooling")
+            for name, (on, off) in _ur_rows.items()),
+    f"differs={_ur_differs} rows={ {n: (on.advice, off.advice, on.solves, off.solves) for n, (on, off) in _ur_rows.items()} }",
+)
 
 _sm_specs = [("target_minus_1", {}), ("target_plus_1", {}), ("power_cap_75", {})]
 

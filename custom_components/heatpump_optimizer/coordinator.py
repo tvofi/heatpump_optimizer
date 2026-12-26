@@ -7951,7 +7951,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))
-        simulated = whatif.unreached_cap(cap_kw, self._optimization_result, record.params.max_electrical_power) or await self.async_simulate(
+        simulated = await self.async_simulate(  # the background path (#1753)
             {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True
         )
         if turn.owed:
@@ -8991,9 +8991,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "dhw_reason": self._current_action.get("dhw_reason"),
             # The third fee-chokepoint site (#1): the settlement books spot
             # and fee as separate lines, so the ledger can itemise the bill.
-            "spot_price": (spot := self._current_spot_price()),
+            "spot_price": (spot := (steps := price_steps(now, _price_reads(self)))[0][1]),
             "grid_fee": self._current_grid_fee(now),
-            **pv_model.step_snapshot(price_steps(now, _price_reads(self)), self._pv_surplus, self._pv_config()),
+            **pv_model.step_snapshot(steps, self._pv_surplus, self._pv_config()),
             "predicted_temp": self._predicted_next_room_temp(),
             # #1935: the interval this prediction governs runs under a boost
             # overlay — either surface — so the sample it becomes is tagged.
@@ -9961,13 +9961,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 scratch, inputs, wood_sek = _scratch(overrides)
             except whatif.Refused as err:
                 return {"error": str(err), "rate_limited": False, **err.detail}
+            binds = whatif._can_bind(overrides, scratch.model.params.max_electrical_power)  # empty: nothing asked can change a plan
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
                 if part.paced and not steady:  # a degree tile: the thermostat's side alone
                     held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
                     return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
-                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs))
+                # Under a cap the pump cannot reach, the record's own problem: its plan is the answer.
+                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs)) if base is None or binds else result
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
@@ -9980,7 +9982,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             pair = await whatif.steady_pair(
-                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides,
+                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, binds, result,
             ) if steady and days is None else None
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
@@ -9994,17 +9996,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 **({"wood_sek": round(wood_sek, 2)} if "wood_slots" in overrides else {}),
                 **price_tiles.monthly_deltas(result, simulated, wood_sek, horizon_hours, pair),
                 **figure,
-                # T2: present only when the what-if capped power — the worst
-                # comfort-floor shortfall that cap forced, 0.0 when feasible.
-                **(
-                    {
-                        "power_cap_breach_c": simulated.predictive_info.get(
-                            "power_cap_breach_c", 0.0
-                        )
-                    }
-                    if "power_cap_kw" in overrides and simulated.predictive_info
-                    else {}
-                ),
+                **whatif.cap_breach(overrides, simulated),
                 "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
                 "min_room_temperature": _sim_coldest(simulated),
                 # The comfort consequence, alongside the money. A cheaper plan that
