@@ -53,3 +53,6 @@
 02:33:32 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 02:33:54 unchanged tests/typing_ruler.py: rc=0 failed=0 23s traced
 02:34:24 unchanged tests/features_actuation.py: rc=0 failed=0 84s traced
+02:35:08 harmless comment under tests/typing_ruler.py: LIVES 22s
+02:35:08 KILLED custom_components/heatpump_optimizer/early_cutoff.py:213 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:35:22 KILLED custom_components/heatpump_optimizer/frost_hold.py:175 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

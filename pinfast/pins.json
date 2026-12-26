@@ -1,1 +1,12 @@
-{}
+{
+  "custom_components/heatpump_optimizer/early_cutoff.py:allow_on RETURN_DEL 4b4b35b0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return False",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/frost_hold.py:departed RETURN_DEL f8446939": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _record(held).ran_at",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
