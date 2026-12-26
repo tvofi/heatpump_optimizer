@@ -2,3 +2,4 @@
 1798283005 HB INIT fix-r12-one-engine-cpu
 1798283009 HB alive
 1798283107 CKPT base read; P2 is blocked on P08 and a ruling; profiling the exact step snapshot 317ce1f00821
+1798283350 CKPT engine in columns: simulations at 45-60 pct; finding the fixed cost per step snapshot cfbe107cfa3c
