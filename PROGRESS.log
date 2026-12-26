@@ -1,3 +1,4 @@
 1798280699 INIT r12-review-r12-selftest-time-7eb934e1
 1798280707 HB alive
 1798280707 HB waits for done-fetch
+1798280851 CKPT timing pair runs started; delta read snapshot e32183895c0b
