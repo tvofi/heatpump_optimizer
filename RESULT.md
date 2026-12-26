@@ -22,7 +22,7 @@ edge rc=0 (49 s, logs/013.log)
 entities rc=1 (1595 s, logs/014.log)
 env_drift rc=0 (117 s, logs/015.log)
 features rc=0 (1142 s, logs/016.log)
-features_actuation: NOT RUN
+features_actuation rc=0 (129 s, logs/017.log)
 features_cycle: NOT RUN
 features_dhw: NOT RUN
 features_inputs: NOT RUN
