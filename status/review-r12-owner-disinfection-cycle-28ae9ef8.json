@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-owner-disinfection-cycle-28ae9ef8",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T18:55:42Z",
-  "updated_at": "2026-12-26T18:55:42Z"
+  "verdict": "BLOCKED",
+  "commit": "3c8a6be231b2377c3606e7dcccbac69ee9175018",
+  "pushed_refs": {
+    "refs/heads/probe/pre-owner-disinfection-cycle-28ae9ef8-local": "3c8a6be231b2377c3606e7dcccbac69ee9175018"
+  },
+  "note": "Fix review: blocked 28ae9ef836 (6 stale killed_by pins from origin/main merge fecb5107b4 refuse tests/mutation_table.py)",
+  "updated_at": "2026-12-26T19:19:03Z"
 }
