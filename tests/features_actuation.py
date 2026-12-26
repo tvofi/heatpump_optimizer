@@ -76,15 +76,15 @@ _bb_ns = SimpleNamespace
 
 
 # The band and the flow it reads.
-def _bb_band(stamp=None, low=0.5, high=3.0, mode="space"):
-    hub = lambda low, high: _bb_ns(min_electrical_power=low, max_electrical_power=high)
-    return _bb_arb._band_kw(_bb_ns(plan=_bb_ns(solve_band=stamp), params=hub(low, high), thermal=_bb_ns(params=hub(0.75, 4.0)), action={"mode": mode, "power": 1.0}))
+def _bb_band(stamp=None, mode="space"):
+    hub = _bb_ns(min_electrical_power=0.5, max_electrical_power=3.0)
+    return _bb_arb._band_kw(_bb_ns(plan=_bb_ns(solve_band=stamp), params=hub, action={"mode": mode, "power": 1.0}))
 
 
 _bb_stamp = {"planned_min_kw": 1.0, "planned_max_kw": 2.0}
-_br_table("a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's, else the model's",
-          lambda case: _bb_band(**case), (({"stamp": _bb_stamp},), (1.0, 2.0)), (({},), (0.5, 3.0)), (({"low": None, "high": None},), (0.75, 4.0)),
-          (({"high": None},), (0.5, 4.0)), (({"stamp": _bb_stamp, "mode": "system_identification"},), (0.5, 3.0)))
+_br_table("a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's",
+          lambda case: _bb_band(**case), (({"stamp": _bb_stamp},), (1.0, 2.0)), (({},), (0.5, 3.0)),
+          (({"stamp": _bb_stamp, "mode": "system_identification"},), (0.5, 3.0)))
 
 
 def _bb_inlet(readings, returns=False):
@@ -127,7 +127,7 @@ def _bb_unheld(passes, reads="off"):
     """The warnings after ``passes`` passes that each wrote ``auto`` a minute before, and whether it is still on record."""
     told, owner = [], _bb_owner()
     held = _bb_arb.state_for(owner)
-    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _send_again=lambda *_args: None, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
+    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
                  _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
         for _pass in range(passes):
             held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
@@ -184,9 +184,9 @@ _br_table("the night registers get their own values back where the silent window
 
 
 # One step's writers.
-def _bb_writers(running=(True,), owes=(), released_after=None):
-    """The writers run, ``running`` telling after each pass whether its step still runs, and whether a write is owed."""
-    ran, steps = [], list(running)
+def _bb_writers(running=True, owes=(), released_after=None):
+    """The writers run, ``running`` telling after them whether their step still runs, and whether a write is owed."""
+    ran = []
 
     def writer(name):
         async def write():
@@ -194,15 +194,15 @@ def _bb_writers(running=(True,), owes=(), released_after=None):
             return name in owes
         return write
 
-    with _BrSwap(_bb_arb, recut_late=lambda *_args: None, in_step=lambda *_args: steps.pop(0)):
+    with _BrSwap(_bb_arb, in_step=lambda *_args: running):
         owed = _br_at_noon(lambda: _bb_arb.run_writers(
-            _bb_ns(step_cut=None), lambda: _bb_ns(entry_released=len(ran) == released_after), None, [writer("a"), writer("b")]))
+            None, lambda: _bb_ns(entry_released=len(ran) == released_after), [writer("a"), writer("b")]))
     return "".join(ran), owed
 
 
-_br_table("a step's writers run once, once more where their step ended meanwhile, and stop at a released entry; what is owed or late is told",
-          lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": (False, True)},), ("abab", False)),
-          (({"running": (False, False)},), ("abab", True)), (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
+_br_table("a step's writers run once and stop at a released entry; a write owed, or a step that ended meanwhile, is told to the tick",
+          lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": False},), ("ab", True)),
+          (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
 
 
 # The hand-back.
@@ -5045,7 +5045,7 @@ R.check(
 # under 5 minutes goes to hot water). It runs on the same lease as a "d" step:
 # Heating + DHW at minute 91 (31 below the cold rail) with the room under
 # the plan, nothing with it at the plan.
-def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, duty="control", ledger=None, optimizer_off=()):
+def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, duty="control", ledger=None, optimizer_off=(), frost=()):
     coord = _PaCoord(_PA_TUYA, duties="b" * 16, duty=duty)
     coord._optimization_result.power_schedule = [space_kw] * 16  # 3.0 / 3.5 of 15 min: 2.1 min of heating
     coord._optimization_result.dhw_power_schedule = [3.0] * 16
@@ -5057,6 +5057,7 @@ def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, duty="contro
     for m in range(until + 1):
         coord.hass.states.set("switch.hp", FakeState("off" if m in off else "on"))
         coord._mode = _PA_OFF if m in optimizer_off else _PA_AUTO
+        _pa.state_for(coord).frost_holding = m in frost
         _pa_run(coord, m)
         if ledger is not None:
             ledger.append(_pa.state_for(coord).last_duty)
@@ -5104,6 +5105,22 @@ R.check(
     and _pa_dhw_obs == [] and _pa_obs_ledger[91] == "dhw"
     and _pa_dhw_let_go == [(0, "DHW (Hot Water)"), (31, "DHW (Hot Water)"), (122, "Heating + DHW")],
     f"{_pa_dhw_mild} / {_pa_both_ledger[89:]} / {_pa_dhw_obs} / {_pa_obs_ledger[89:]} / {_pa_dhw_let_go}",
+)
+# One lease on the duty served, whatever path served it (R12-SIMPLIFY-P04). A frost hold serves heating, so the
+# hot-water-only stretch after it is a new one, with an Off in or after the hold too; and the ledger books the pass
+# that lapsed as the baseline on a both step as on a hot-water one.
+_pa_led_both, _pa_led_warm = [], []
+_pa_both_dhw(20.0, ledger=_pa_led_both), _pa_both_dhw(21.0, ledger=_pa_led_warm)
+_pa_frosts = [_pa_both_dhw(20.0, until=135, space_kw=0.0, frost=range(30, 40), optimizer_off=off) for off in ((), (40,), (35,))]
+R.check(
+    "a frost hold ends the hot-water-only stretch: hot water at 40 lapses at 131; an Off after the hold or inside it leaves "
+    "one new stretch as well, from the first pass that serves hot water",
+    [f[-2:] for f in _pa_frosts] == [[(at, "DHW (Hot Water)"), (at + 91, "Heating + DHW")] for at in (40, 41, 40)],
+    f"{_pa_frosts}",
+)
+R.check(
+    "the ledger books a both step past its lease as the baseline; null: with the room at the plan nothing lapses",
+    _pa_led_both[90:] == ["both", None] and _pa_led_warm[90:] == ["both", "both"], f"{_pa_led_both[88:]} {_pa_led_warm[88:]}",
 )
 
 
@@ -5170,15 +5187,19 @@ async def _as_late(write_at, stale=False):
     before = c._current_action["power"]
     _ca_dt.freeze(_R11AR_T0 + write_at)
     await c._actuate_plan()
-    return before, c._current_action["power"]
+    written, held = c._current_action["power"], _pa.state_for(c)
+    _ca_dt.freeze(_ca_dt.now() + timedelta(minutes=1))
+    if not stale:  # a stale plan commands no supply, so nothing armed the tick
+        await _pa.supply_tick(held, held.wiring)
+    return before, written, c._current_action["power"]
 
 
 _as_cut = (_as(_as_late, timedelta(minutes=15, seconds=10)), _as(_as_late, timedelta(minutes=14, seconds=50)),
            _as(_as_late, timedelta(minutes=15, seconds=10), stale=True))
 R.check(
-    "D16-k2-7: a cycle that writes after a step boundary acts on the step it writes in (1.5 kW space, then 0); "
-    "null: inside the step it solved in, or on a stale plan, the cut stands",
-    _as_cut == ((1.5, 0.0), (1.5, 1.5), (1.5, 1.5)),
+    "D16-k2-7: a cycle that writes after a step boundary keeps its cut, and the next minute's tick cuts the running step "
+    "(1.5 kW space, then 0), as after a cycle inside its step; null: on a stale plan the cut stands",
+    _as_cut == ((1.5, 1.5, 0.0), (1.5, 1.5, 0.0), (1.5, 1.5, 1.5)),
     f"{_as_cut!r}",
 )
 
@@ -5431,11 +5452,11 @@ def _as_frost(frost):
 _as_bare = _PaCoord(_PA_TUYA)
 _ca_boost.held_for(_as_bare).set("space", True, _PA_T0, block=True)
 _as_bare_inp = _as_replace(_as_bare.arbiter_inputs(), params=SimpleNamespace())
-_as_rows = (_as_frost(True), _as_frost(False), _pa._blocks(None, _PA_T0), _pa._row_mode(_as_bare, _as_bare_inp, "idle", _PA_T0))
+_as_rows = (_as_frost(True), _as_frost(False), _pa._row_mode(_as_bare, _as_bare_inp, "idle", _PA_T0))
 R.check(
-    "a frost hold is served as space past a space block; null: with no frost the block leaves idle. With no "
-    "coordinator nothing is blocked, and an install that names no tank takes no hot-water mode",
-    _as_rows == ("space", "idle", (False, False), None), f"{_as_rows}",
+    "a frost hold is served as space past a space block; null: with no frost the block leaves idle. An "
+    "install that names no tank takes no hot-water mode",
+    _as_rows == ("space", "idle", None), f"{_as_rows}",
 )
 
 class _AsEntry:
@@ -5590,9 +5611,9 @@ R.check(
     f"{_as_woken}",
 )
 R.check(
-    "#4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the "
-    "minute ticks, with no refused-write warning, the baseline still 40, also across a restart",
-    all(v == [(40.0, _as_plan_c, 1, False)] * 2 for k, v in _as_woken.items() if k.startswith(("armed", "restart, stored"))),
+    "#4411: with 40 armed, a set-point the pump reset while off is written again within the minute ticks, not at the "
+    "switch-on, with no refused-write warning, the baseline still 40, also across a restart",
+    all(v == [(40.0, _as_plan_c, 0, False)] * 2 for k, v in _as_woken.items() if k.startswith(("armed", "restart, stored"))),
     f"{_as_woken}",
 )
 _as_dead = {
@@ -5664,24 +5685,24 @@ def _as_age(seconds, on=True):
     return supply_settled(SimpleNamespace(last_changed=since), on, _PA_T0)
 
 
-def _as_first_pass(written_before_s, after_s=30):
+def _as_first_pass(after_s):
     """The space record after a hold ``after_s`` past the switch-on, the entity reading 25 and the record saying 38."""
     coord = _PaCoord(_PA_TUYA)
     coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
     coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0))
     coord.device("number.water_set", "25")
     held = _pa.state_for(coord)
-    held.written["space_setpoint"] = (38.0, _PA_T0 - timedelta(seconds=written_before_s))
+    held.written["space_setpoint"] = (38.0, _PA_T0 - timedelta(minutes=1))
     _pa.hold(coord, _PA_T0 + timedelta(seconds=after_s))
     return "space_setpoint" in held.written, held.dropped.get("space_setpoint"), held.misses.get("space_setpoint")
 
 
 _as_ages = [_as_age(v) for v in (0, 44, 45, None, -5)] + [_as_age(600, on) for on in (False, None)]
-_as_first = _as_first_pass(60), _as_first_pass(0), _as_first_pass(10, 5), _as_first_pass(60, 60)
+_as_first = _as_first_pass(30), _as_first_pass(60)
 R.check(
     "a switch on for 45 s is settled, for 44 s it is not; an unknowable age is, a switch not reading on is not. A record "
-    "from before the switch-on is sent again and stays known as the arbiter's own; null: one written with it, or less than the 20 s grace ago, is kept, and on a settled pump the difference is a miss",
-    _as_ages == [False, False, True, True, True, False, False] and _as_first == ((False, 38.0, None), (True, None, None), (True, None, None), (False, None, 1)),
+    "from before the switch-on is kept until the pump has settled, and a difference that still stands then is a miss",
+    _as_ages == [False, False, True, True, True, False, False] and _as_first == ((True, None, None), (False, None, 1)),
     f"{_as_ages} {_as_first}",
 )
 
@@ -6477,11 +6498,12 @@ def _wh_first(sent, key, value):
 _wh_never, _wh_before = _as(_wh_run, ticks=30), _as(_wh_run, start=(15, 1), ticks=30)
 _wh_calls = [(k, v) for _m, k, v in _wh_never[1]]
 R.check(
-    "D16-s2-01 null: with no quarter during the write half, or one before it, the cycle sends its ten calls once, "
-    "each output on the one step's value",
-    [[(k, v) for _m, k, v in r[1] if k in _WH_TAIL] for r in (_wh_never, _wh_before)]
-    == [[(k, 3.0 if (k, s) == ("number.offset", 1) else v) for k, v in _wh_want(s).items()] for s in (0, 1)]
-    and [len(r[1]) for r in (_wh_never, _wh_before)] == [10, 10],
+    "D16-s2-01 null: with no quarter during the write half the cycle sends its ten calls once, each output on the one "
+    "step's value; a quarter before it leaves the step's outputs to the tick, which sends them once within the minute",
+    [(k, v) for _m, k, v in _wh_never[1] if k in _WH_TAIL] == [*_wh_want(0).items()] and len(_wh_never[1]) == 10
+    and [k for _m, k, _v in _wh_before[1] if k in _WH_TAIL] == []
+    and [(round(m), k, v) for m, k, v in _wh_before[0] if k in _WH_TAIL and m < 17]
+    == [(16, k, 3.0 if k == "number.offset" else v) for k, v in _wh_want(1).items()],
     f"{_wh_never[1]} {_wh_before[1]}",
 )
 R.check("null: the tick that retries the frequency each minute repeats no topic: one send in each step",
@@ -6489,15 +6511,16 @@ R.check("null: the tick that retries the frequency each minute repeats no topic:
 _wh_one = _as(_wh_run, 1, ticks=30)
 R.check("D16-s2-01: a quarter that begins during the cycle's first call leaves no output on the ended step's value",
         _wh_stale(_wh_one[1]) == [], f"{_wh_one[1]}")
-R.check("D16-s2-01: ... and the frequency of the new step goes out in it, not five minutes behind a stale one",
-        _wh_first(_wh_one[0], "number.freq", 60.0) == 15, f"{_wh_one[0]}")
+R.check("D16-s2-01: ... and the frequency of the new step goes out within the minute, not five minutes behind a stale one",
+        _wh_first(_wh_one[0], "number.freq", 60.0) == 16, f"{_wh_one[0]}")
 _wh_each = {(w, i): _wh_stale(_as(_wh_run, **{w: i})[1]) for w, count in (("at", 10), ("arm", 8)) for i in range(1, count + 1)}
 R.check("D16-s2-01: the same in each of the cycle's ten calls, and while any of its restores is saved",
         not any(_wh_each.values()), str({k: v for k, v in _wh_each.items() if v}))
-_wh_twice = {i: Counter(k for _m, k, _v in _as(_wh_run, i)[1]) for i in range(1, 11)}
-R.check("D16-s2-01: a second pass corrects the writers ahead of the boundary, and one boundary owes no third",
-        [_wh_twice[i]["mqtt:ecl110/displace/set"] for i in range(1, 11)] == [1] * 4 + [2] * 6,
-        str(_wh_twice))
+_wh_twice = {i: _as(_wh_run, i, ticks=30) for i in range(1, 11)}
+_wh_sets = {i: [(round(m), v) for m, k, v in r[0] if k == "mqtt:ecl110/displace/set"] for i, r in _wh_twice.items()}
+R.check("D16-s2-01: the tick corrects the writers ahead of the boundary within the minute, once; a writer past it sends nothing",
+        [_wh_sets[i] for i in range(1, 11)] == [[(16, 9.0)]] * 4 + [[(15, 2.0), (16, 9.0)]] * 6,
+        str(_wh_sets))
 _wh_off = _as(_wh_run, 4, off=True, ticks=30)
 R.check("an off of the step that begins during the supply switch's own call is sent in that step (found in design)",
         _wh_first(_wh_off[0], "switch.hp", 0.0) == 16, f"{_wh_off[0]}")
@@ -6691,12 +6714,8 @@ R.check("a displace whose step ends between its two topics is not taken as sent;
 
 async def _wh_loop(answers, lasts=()):
     """``run_writers`` over writers that answer ``answers``; the n-th write lasts to minute ``lasts[n]``."""
-    held, ran, cuts = _ca_pa.ArbiterState(), [], []
+    held, ran = _ca_pa.ArbiterState(), []
     inp = SimpleNamespace(entry_released=False, mode=_PA_AUTO, plan_stale=False, plan=_r11ar_plan("ssssssss"), action={})
-
-    def _recut():
-        cuts.append(len(ran))
-        _ca_pa.stamp_step(held, _ca_dt.now())
 
     def _writer(answer):
         async def _write():
@@ -6707,16 +6726,14 @@ async def _wh_loop(answers, lasts=()):
         return _write
     _ca_dt.freeze(_R11AR_T0)
     _ca_pa.stamp_step(held, _ca_dt.now())
-    return await _ca_pa.run_writers(held, lambda: inp, _recut, [_writer(a) for a in answers]), len(ran), cuts
+    return await _ca_pa.run_writers(held, lambda: inp, [_writer(a) for a in answers]), len(ran)
 
 
 _wh_loops = [_as(_wh_loop, *args) for args in (
-    ((None, None),), ((True, None),), ((None, True),), ((None, None), (16,)), ((None, None), (1, 16)),
-    ((None, None), (16, 16, 31)), ((None, None), (16, 31, 46, 61)))]
-R.check("run_writers: a writer's owed write is answered whichever writer owes it; the step a write outlasts is cut before "
-        "the next writer; the writers run twice at most, and a second pass that outlasts its step is owed to the tick",
-        _wh_loops == [(False, 2, []), (True, 2, []), (True, 2, []), (False, 4, [1]), (False, 4, [2]),
-                      (True, 4, [1, 3]), (True, 4, [1, 2, 3])], str(_wh_loops))
+    ((None, None),), ((True, None),), ((None, True),), ((None, None), (1, 14)), ((None, None), (16,)), ((None, None), (1, 16)))]
+R.check("run_writers: the writers run once; a write owed is answered whichever writer owes it, and so is a step any write "
+        "outlasts, which the tick then cuts; null: writes that end inside the step owe nothing",
+        _wh_loops == [(False, 2), (True, 2), (True, 2), (False, 2), (True, 2), (True, 2)], str(_wh_loops))
 
 
 async def _lc_steady():
