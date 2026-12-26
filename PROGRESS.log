@@ -10,3 +10,4 @@
 1798250831 HB waits for done-whole
 1798251104 HB waits for done-whole
 1798251376 HB waits for done-whole
+1798251528 CKPT DONE ciproxy/outsidea-f0fca11d-r-closures 262996e6 VERDICT: PART-PASS (closures lines only; plan lacks the other steps by design) snapshot d9fb5bebe0c4
