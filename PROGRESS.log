@@ -6,3 +6,4 @@
 1798281966 HB waits for done-sweep
 1798282041 CKPT matrix counted, sweep running snapshot 5e302ae3945d
 1798282179 CKPT ablation done; matrix detector at a full day running snapshot d0543f8719c2
+1798282246 HB waits for done-day
