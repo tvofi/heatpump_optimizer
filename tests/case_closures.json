@@ -178,7 +178,6 @@
   ".claude/workflows/audit-find.js",
   ".claude/workflows/audit-plan.js",
   ".claude/workflows/audit-verify.js",
-  ".claude/workflows/web-decomp-stage.js",
   ".claude/workflows/web-fix-wave.js",
   ".claude/workflows/web-fragments.md",
   ".claude/workflows/web-stamp.js",
