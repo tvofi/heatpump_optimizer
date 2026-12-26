@@ -716,6 +716,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"{k}/#": _DHW_INTENSITY for k in ("hourly_profile", "profile_weekday", "profile_weekend")},
         **{f"{k}_samples": _COUNT for k in ("profile_weekday", "profile_weekend", "cooling")},
         "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
+        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
+                                     unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,
     },

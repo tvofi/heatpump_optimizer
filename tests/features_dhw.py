@@ -961,6 +961,7 @@ R.check("recover owns again only a switch that reads on, and that once; one stil
 from heatpump_optimizer.comfort_learning import ComfortLearner as _LeComfort
 from homeassistant.helpers import storage as _le_disk
 
+R.section("#4926: an edit of a setting a learner owns counts; an unchanged one keeps what was learned")
 _LE_KEY = "dhw_cooling_rate"
 
 

@@ -310,18 +310,14 @@ class StandbyCooling:
         if "cooling_rate" in stored and stored.get("cooling_configured") != self.configured:
             await self._save()
 
-    def as_dict(self) -> dict[str, Any]:
-        """This owner's keys of the profile store."""
-        return {"cooling_rate": self.rate, "cooling_samples": self.samples, "cooling_configured": self.configured}
-
     def superseded(self, stored: Mapping[str, Any]) -> bool:
         """Whether the setting has been edited since ``stored`` was written
         (#4926). A record from before the setting was stored says nothing of
         that: it gives way only when nothing had been learned."""
         began = stored.get("cooling_configured")
+        if began is None:
+            return stored.get("cooling_samples") == 0
         try:
-            if began is None:
-                return int(stored.get("cooling_samples", 0)) == 0
             return float(began) != self.configured
         except (TypeError, ValueError, OverflowError):
             return False
@@ -558,7 +554,8 @@ class DhwProfileLearner:
         """
         return {
             "hourly_profile": self.hourly_profile,
-            **self.standby.as_dict(),
+            "cooling_rate": self.standby.rate, "cooling_samples": self.standby.samples,
+            "cooling_configured": self.standby.configured,
             # #18: additive — old loaders ignore these keys.
             "profile_weekday": self.profile_weekday,
             "profile_weekend": self.profile_weekend,
