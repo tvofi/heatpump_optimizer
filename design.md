@@ -6,12 +6,11 @@ Read at `origin/main` `659aa761a9` (its code equals `ab7f45c2ad`). Paths without
 **In short**
 
 - **A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank.** The one-node store and its special code go. On the two clearly layered acceptance stores the released option leaves rooms 141 and 145 K·h under the minimum (four starts, 36 h each); the split leaves 0.0 and 1.4, for 3 % more than two tanks entered by hand.
-- **The whole coil counts for the upper zone.** Nothing is booked as preheat until it is learned or measured. Counting on it, as revision 2 did, costs 10 to 14 % more and gives no more hot water, whatever share the lower part really has.
+- **The whole coil counts for the upper zone.** Nothing is booked as preheat until it is learned or measured. Counting on it, as revision 2 did, costs 9 to 15 % more and gives no more hot water, whatever share the lower part really has.
 - **One number says where a hot-water charge goes**: the share that warms the lower zone. 0 on a layered store, 0.7 on one without a clear difference. With it a fully mixed store stays at today's hot water, or above it, for a slightly lower bill.
 - **The set-point the pump gets is the user's own**, raised only where the tap minimum needs it, and never over the store's or the pump's limit.
 - **The migration touches only stores the program plans as combi stores today**: 194 of the 514 combi installs of the D12 set. The other 320 keep their plans.
 - **Four acceptance cells stay slightly worse than today**, each named in section 5. **Still not done:** pictures in dark and mobile (N3).
-- **INTERIM**: section 3 waits for the rerun of the preheat box on its own settings (`probe/job-d12-preheat-own-settings`). This seat's own rerun is in the table.
 
 ## 1. Owner and shape
 
@@ -62,7 +61,7 @@ Family taps, 45 °C set, 40 °C at the tap, coil 0.85, 36 h, starts 6 and 18. Th
 | 20 % | **94.5**, short 3.49 | 107.9, short 3.64 | 101.2, short 3.63 | 86.5, short 3.92, rooms 49 K·h cold |
 | 41 % | **91.9**, short 5.74 | 100.8, short 6.24 | 102.0, short 6.42 | 85.3, short 6.33, rooms 66 K·h cold |
 
-The first number is `even`, the bill with the end heat priced; `short` is hot water missed, of 20.9 kWh. Moved prices shift `even` by at most 0.8 in the arms so tested. This replaces the withdrawn box `job-d12-preheat-64246a40`; it runs on the corrected harness, but it is this seat's own run. "By the volumes" is revision 2. "The plant's own share" is what a perfect learner would give: never better than 0, and 2 to 11 % dearer. So learning the share is not worth a group on this evidence.
+The first number is `even`, the bill with the end heat priced; `short` is hot water missed, of 20.9 kWh. Moved prices shift `even` by at most 0.8 in the arms so tested. The withdrawn box is repeated on its corrected harness, `probe/job-d12-preheat-own-settings` at `b4a8eafc5e`, unchanged, in this seat's own container (48 h, 48 of 48 lives, `proto/r3/preheat/`): on all six rows, light and family taps, preheat by the volumes is 10 to 15 % dearer and misses more hot water. The orchestrator's own box for it had not reported at this handoff. "By the volumes" is revision 2. "The plant's own share" is what a perfect learner would give: never better than 0, and 2 to 11 % dearer. So learning the share is not worth a group on this evidence.
 
 ## 4. The set-point and the charge share
 
