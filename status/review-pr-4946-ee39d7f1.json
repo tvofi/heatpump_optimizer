@@ -1,6 +1,10 @@
 {
   "job_id": "review-pr-4946-ee39d7f1",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-26T19:40:50Z"
+  "state": "done",
+  "updated_at": "2026-12-26T19:54:00Z",
+  "pushed_refs": [
+    "refs/heads/verdict/pr-4946-ee39d7f1@69475d62cb6a5aa80d62ced970071751d24ca075"
+  ],
+  "note": "Verdict: merge. PR #4946 (ee39d7f1) adds dev/audit/harnesses/r12_outside_why_now.py to steps.ci-predictor.files; confirmed read via strace openat during ci-predictor -> n_finally_return.py; selftest_scope static/grows, selftest_absorb --self-test, and ref_privacy all exit 0."
 }
