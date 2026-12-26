@@ -35,3 +35,14 @@ OK       0.1s dependabot-merge-decision
 OK       0.4s dependency-graph-census
 OK      26.7s app-verdict-poster
 OK     368.8s verdict-bus
+OK      17.1s budget-raise-gate
+OK      23.4s machinery-ratchet
+OK       0.6s codeql-leg-scope
+OK       0.1s merge-fast-path
+OK       0.9s p3-move-ledger-and
+OK       3.5s temp-or-machine-path
+OK       2.5s bare-array-expansion
+OK      61.1s push-names-the-host
+OK       0.6s sweep-template
+OK      13.7s orchestrator-tick
+OK      56.3s selftest-wiring
