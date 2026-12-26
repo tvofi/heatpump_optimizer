@@ -70,9 +70,9 @@ LAWS: dict[str, Law] = {
     EMITTER_FLOOR: Law(FLOOR_DESIGN_DELTA_T_K, 0.0, SLAB_TRANSFER_PER_M2, "m²"),
     EMITTER_FAN_CONVECTORS: Law(FAN_DESIGN_DELTA_T_K, 0.0, FAN_AT_30_K / REFERENCE_EXCESS_K, "kW"),
 }
-#: Repetitions that solve a bent output's flow, and a steady state on it. Each leaves a quarter of
-#: the error at most, so twelve leave under a millionth of a kelvin of ten.
-BENT_REPEATS = 12
+#: Repetitions that solve a bent output's flow, and a steady state on it. Each leaves about a quarter of
+#: the error or less, so eight leave under a hundred-thousandth of a kelvin.
+BENT_REPEATS = 8
 #: Under this excess, K, a bent circuit counts as straight where a conductance is divided by.
 BENT_MIN_K = 0.1
 #: The least mass a store may have, kWh/K: the steps divide by it.
@@ -169,18 +169,18 @@ def answered_emitters(
 ) -> tuple[dict[str, str], dict[str, Any]]:
     """``posted`` with the form's own fields turned into ``CONF_ZONE_EMITTERS``, or the fields it refuses.
 
-    A floor with no kind picked is not listed, and its answer's one kind stands; a zone the house has no more is dropped. The answer sizes
-    the slab, so a list names floor heating exactly where the answer does; a size needs its kind."""
-    fields, _ = emitter_form({}, two_zone)
-    if not any(field in posted for field in fields):
-        return {}, posted
-    floors = {zone: _answered_floor(floor, {**stored, **posted}) for zone, floor in _form_places(two_zone).items()}
-    errors = {field: why for refused, _ in floors.values() for field, why in refused.items()}
-    zones = {zone: entries for zone, (_, entries) in floors.items() if entries}
+    A floor with no kind picked is not listed, and its answer's one kind stands. The answer sizes the
+    slab, so a list names floor heating exactly where the answer does; a size needs its kind. Where only
+    an answer is posted, as by the quick setup, a list it contradicts gives way to it."""
+    fields, stands = emitter_form(stored, two_zone)
+    asked = any(field in posted for field in fields)
+    answers = {**stored, **({} if asked else stands), **posted}
+    floors = {zone: _answered_floor(floor, answers) for zone, floor in _form_places(two_zone).items()}
+    if errors := {field: why for refused, _ in floors.values() for field, why in refused.items() if asked}:
+        return errors, posted
+    zones = {zone: entries for zone, (refused, entries) in floors.items() if entries and not refused}
     saved = {key: value for key, value in posted.items() if key not in fields}
-    if zones or CONF_ZONE_EMITTERS in stored:
-        saved[CONF_ZONE_EMITTERS] = zones
-    return (errors, posted) if errors else ({}, saved)
+    return {}, {**saved, CONF_ZONE_EMITTERS: zones} if zones or CONF_ZONE_EMITTERS in stored else saved
 
 
 def _answered_floor(floor: str, answers: Mapping[str, Any]) -> tuple[dict[str, str], list[dict[str, Any]]]:

@@ -1157,8 +1157,7 @@ def _questionnaire_fields(
 
 def _emitter_fields(current: dict[str, Any]) -> dict[Any, Any]:
     """Each floor's kinds of emitter and their sizes, each optional: none picked, the one answer above stands."""
-    kinds = selector.SelectSelector(selector.SelectSelectorConfig(
-        options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.LIST))
+    kinds = selector.SelectSelector(selector.SelectSelectorConfig(options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.LIST))
     units, shown = emitters.emitter_form(current, two_zone_from_config(current))
     return {_suggested_optional(shown, field): _number(0, 1000, 0.1, unit) if unit else kinds for field, unit in units.items()}
 
@@ -3641,6 +3640,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             routing = {key: value for key, value in user_input.items() if key == CONF_AFTER_SAVE}
             if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None:
                 derived, answered = written
+                _, derived = emitters.answered_emitters(derived, self._current, two_zone_from_config({**self._current, **derived}))
                 return await self._save_or_menu({**derived, **routing}, answered=answered)
             if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                 return self._save({})

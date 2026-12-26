@@ -10851,6 +10851,12 @@ async def options_emitters_of_each_floor():
     check("opt_building_preset", "happy", "one zone is stored under its own name", saved_one.get(const.CONF_ZONE_EMITTERS) == {"house": [{"kind": fan}]},
           f"{saved_one.get(const.CONF_ZONE_EMITTERS)}")
 
+    _result, requick = await save(saved, {const.CONF_LOWER_EMITTER: "radiators"}, "quick_setup")
+    _result, kept = await save(saved, {const.CONF_UPPER_EMITTER: "radiators"}, "quick_setup")
+    check("opt_quick_setup", "happy", "an answer changed in the quick setup takes the place of the list it contradicts, and of no other",
+          requick.get(const.CONF_ZONE_EMITTERS) == {"upper": want["upper"]} and requick.get(const.CONF_LOWER_EMITTER) == "radiators"
+          and kept.get(const.CONF_ZONE_EMITTERS) == want, f"{requick.get(const.CONF_ZONE_EMITTERS)} {kept.get(const.CONF_ZONE_EMITTERS)}")
+
     for name, answers, errors in (
         ("floor heating listed under an answer of radiators", {"upper_emitter_kinds": ["floor"]}, {"upper_emitter_kinds": "emitter_kinds_against_answer"}),
         ("a list without the floor heating answered", {"lower_emitter_kinds": ["radiators"]}, {"lower_emitter_kinds": "emitter_kinds_against_answer"}),
