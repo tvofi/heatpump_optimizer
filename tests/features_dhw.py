@@ -1932,34 +1932,6 @@ R.check("R12: the overdue notice says never confirmed, is not cleared by a resta
         and _r12_o[1][0] == ["raise"] and _r12_o[2][0] == ["clear", "raise"], f"{_r12_o}")
 
 
-def _r12_due(hours_since):
-    planner = _sc_planner()
-    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0)
-    horizon = SimpleNamespace(
-        initial_state=ThermalState(dhw_temperature=45.0, dhw_hours_since_legionella=hours_since),
-        n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
-    return planner._dhw_legionella_due(
-        horizon, params=params, hours_mod=np.arange(96) * 0.25, draw_rates=np.zeros(96),
-        ready_temps=np.zeros(96), p_dhw_run=3.0, dhw_prices=np.where(np.arange(96) == 90, 0.1, 2.0))[2]
-
-
-def _r12_since(shown):
-    """The countdown's age 100 h after the last cycle, with a cycle running."""
-    rig = _R12Rig(f"r12_since_{shown}")
-    rig.guard.counted_from = _R12_T0 - timedelta(hours=100)
-    rig.start()
-    rig.guard.cycle.shown = shown
-    try:
-        return rig.guard.hours_since()
-    finally:
-        _dh_dt.freeze(None)
-
-
-_r12_d = (_r12_since(False), _r12_since(True), _r12_due(_r12_since(False)), _r12_due(_r12_since(True)))
-R.check("R12: a held cycle is due now, whatever its deadline, and is placed at the earliest reachable step; one not held keeps its deadline",
-        _r12_d[:3] == (100.0, 168.0, None) and _r12_d[3] is not None and _r12_d[3] < 90, f"{_r12_d}")
-
-
 def _r12_arbiter():
     _dh_dt.freeze(_R12_T0)
     coord = _dh_coord()

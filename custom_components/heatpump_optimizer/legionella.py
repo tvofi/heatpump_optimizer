@@ -527,12 +527,13 @@ class LegionellaGuard:
         credited = self._credited(started)
         if commanded and self._action().get("cycle_shown") and not cycle.shown:
             cycle.shown = opened = True
-        if not (credited or expired or cycle.given_up(now) or why) and (commanded or (cycle.shown and self._has_probe() and params.dhw_enabled)):
+        over = expired or cycle.given_up(now)
+        if not (credited or over or why) and (commanded or (cycle.shown and self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
                 await self.async_save()
             return
-        self.switch_latched = self.switch_latched or expired or cycle.given_up(now) or (credited and commanded)
+        self.switch_latched = self.switch_latched or over or (credited and commanded)
         # Judged BEFORE the switch goes off, which resets what it read.
         verdict = None if credited else self._judged(cycle, why, expired, now)
         await self._drive_switch(False)
@@ -791,18 +792,15 @@ class LegionellaGuard:
         attempt leaves the cycle due again ``DHW_LEGIONELLA_RETRY_HOURS``
         later, never later than the completion itself makes it. With no tank
         probe a retry learns nothing a later one would not, and the attempt
-        spaces the next by the whole interval, as a completion would. A held
-        cycle is due now, whatever the prices, so the plan goes on with it.
+        spaces the next by the whole interval, as a completion would.
         """
         last = self.anchor
         attempt = self._pending_attempt()
         # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
         now = dt_util.now()
         since = None if last is None else utc_elapsed_seconds(now, last) / 3600.0
-        interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
-        if self.holding:
-            return max(since or 0.0, interval_h)
         if attempt is not None:
+            interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
             age = interval_h - self._retry_hours() + utc_elapsed_seconds(now, attempt) / 3600.0
             since = age if since is None else min(since, age)
         if since is None:
