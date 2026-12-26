@@ -24,7 +24,7 @@ self-test owner-only-channel rc=0 (121 s, logs/015.log)
 self-test loop-ledger rc=0 (40 s, logs/016.log)
 self-test field-coverage rc=0 (23 s, logs/017.log)
 self-test comment-poster rc=0 (0 s, logs/018.log)
-self-test push-script-decisions: NOT RUN
+self-test push-script-decisions rc=0 (1 s, logs/019.log)
 self-test app-push: NOT RUN
 self-test app-approval: NOT RUN
 self-test merge-main-bot: NOT RUN
