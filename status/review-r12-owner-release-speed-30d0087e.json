@@ -1,7 +1,12 @@
 {
   "id": "review-r12-owner-release-speed-30d0087e",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T13:57:40Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T14:23:16Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-release-speed-30d0087e-local"
+  ],
+  "commit": "75cd24f72165f7df1e0c4e582c928f3439969c4f",
+  "verdict": "MERGE",
+  "note": "Fix review: merge 30d0087e96687ff166195f9469247dd4269b5ce1 (pending-ci: gate)"
 }
