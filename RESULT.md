@@ -7,7 +7,7 @@ tree=e4986791eabe22d512ea1fa1db61030821f60158
 
 arch-score-head rc=0 (86 s, logs/000.log)
 entities rc=0 (1221 s, logs/001.log)
-arch-score: NOT RUN to its end yet: running for 15 min, last line: === architecture score calibration (R9-EG-A1) ===
+arch-score: NOT RUN to its end yet: running for 18 min, last line: === architecture score calibration (R9-EG-A1) ===
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
