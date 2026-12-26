@@ -1,3 +1,4 @@
 1798244539 INIT r12-ciproxy-d2-next-reds2
 1798244556 HB waits for done-ciproxy-d2-next-reds2
 1798244830 CKPT rc=1 on the first plan line: GOLDEN_MODE=drift python3 tests/structure.py; run continues snapshot 84bf52144b0b
+1798244837 HB waits for done-ciproxy-d2-next-reds2
