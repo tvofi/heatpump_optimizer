@@ -2,3 +2,4 @@
 1798263296 HB alive
 1798263323 CKPT whole.py run started detached; plan written snapshot 6c72855bde47
 1798263329 HB waits for done-whole
+1798263602 HB waits for done-whole
