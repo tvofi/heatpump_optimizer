@@ -8069,6 +8069,14 @@ R.check(
     _al_gone_before == (False, False) == (_al_gone[1].charge, _al_gone[1].run_open),
     f"{_al_gone_before} {(_al_gone[1].charge, _al_gone[1].run_open)}",
 )
+_al_next = []
+for _al_i in (5, 5):
+    _al_step(_al_gone[0], _al_i)
+    _al_next.append((_al_gone[1].charge, _al_gone[1].run_open))
+R.check(
+    "a new planned step with the probe still unread is a charge from its first pass, whatever the step before was judged",
+    _al_next == [(True, True)] * 2, f"{_al_next}",
+)
 
 
 def _al_unasked(setpoint, reads=(40.0, 45.0)):
