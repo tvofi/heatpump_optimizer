@@ -281,3 +281,7 @@
   ok   and the step's refusal names the venv build command
   ok   and nothing recorded under the refused interpreter
   ok   the fixture's origin/main is cut from a breached budget table, so its re-record runs on every host (the body_push block's precondition)
+  ok   6d stays quiet on a comment in a selectable script (null control)
+  ok   6d predicts entities' refusal of a new file in no closure and not on INERT
+  ok   6d predicts UNDER-SCOPED for a new import from a file a closure lists
+  ok   6d predicts no UNDER-SCOPED for an import inside a function, which runs only when called (null control)
