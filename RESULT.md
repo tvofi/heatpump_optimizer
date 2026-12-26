@@ -19,7 +19,7 @@ debug_collect rc=0 (2 s, logs/010.log)
 deployment_shape rc=0 (3 s, logs/011.log)
 doc_claims rc=0 (358 s, logs/012.log)
 edge rc=0 (49 s, logs/013.log)
-entities: NOT RUN to its end yet: running for 12 min, last line: ok   a derived metric with no budget row is a growth, not a pass
+entities: NOT RUN to its end yet: running for 15 min, last line: ok   derive_closures.sh writes its own metrics row and hands its child none
 env_drift: NOT RUN
 features: NOT RUN
 features_actuation: NOT RUN
