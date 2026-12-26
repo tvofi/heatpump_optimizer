@@ -232,7 +232,7 @@ def run_rolling(
             # the simulated instant before each observation.
             dt_util.freeze(now + timedelta(hours=DT))
             learner._current_state = state
-            learner._current_action = {"power": space_power, "dhw_power": dhw_power}
+            learner._pipeline.hub.run_action({"power": space_power, "dhw_power": dhw_power})
             learner._weather_forecast = [
                 {
                     "wind_speed": float(wind[step]),

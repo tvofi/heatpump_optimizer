@@ -50,7 +50,7 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANT
 | C6 `family_orphan_overrides` | families declared into one-member families | 07 |
 | C6b an override's target is the first word of the entity's English name | two neighbours declared one invented family (ARCH-s3, round 10) | 18 |
 | C7 `unread_private_globals`: a private binding at module or class scope, in any binding form, that nothing reads; its own mutation, rebinding or bare statement is no read (#4675) | a keep-alive registry | 08 |
-| C11 literal keys read from a `**kw` are parameters | keyword parameters turned into `**kw` | 11 |
+| C11 literal keys read from a `**kw`, and positions read from an `*args`, are parameters | keyword parameters turned into `**kw` | 11 |
 | C12 a `cast(T, x)` is its `x`: the payload census follows it and it types nothing, the footprint does not read it as delegation | the payload builder's return behind a cast (#1852 round-1 review) | 15 |
 | C13 the scheduled cycle is a hub root (`hub_solve_writes.ROOTS`) | a hub write moved out of the solve into a pre-solve step (#1887 round-1 review) | 14 |
 | C14 a parameter annotated with a package class holds an instance of it (`untyped_payload_keys.Flow.seed`), in any spelling `annotation_members` takes apart | a published dict moved behind an annotated helper, its keys read as gone (ARCH-s3, round 10: ten away keys); the type spelled `Union[None, X]` or `Annotated[X, ..]` (#2293 round-1 review) | 16, 16b, 16c |
@@ -58,7 +58,7 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANT
 | C16 a coordinator method handed to code outside the package (an event, MQTT or timer callback), itself or inside a lambda, a nested `def`, a container or a wrapper object, is a hub root (`hub_solve_writes.event_roots`) | a solve's hub write moved into an event callback (ARCH2-s2 P4's instrument half) | 20 |
 | C16b so is one handed to a package function that passes it on uncalled: hands it to code outside the package, or returns it (or a closure over it) into a call that does (`hub_solve_writes._passes_on`, `_consumed`) | the meter callback handed to Home Assistant through `def _pkg_wrap(cb): return cb` (#2311 round-1 review, F1) | 20b |
 | C17 a function-scope import is an edge of the layering graph (`metrics/layering.py`) | a solver import made lazy, the module read as freed of scipy (ARCH2-s4, round 10); re-spelled into the `else` of `if TYPE_CHECKING:` (24), under `if not TYPE_CHECKING:` (25), as an absolute self-import on the `from` form (27), on the plain dotted `import` with an alias (28) and with the full dotted read (29), through an absolute from-import's module binding (30), from the namespace ABOVE the package -- `import custom_components` aliased (32) and bare (35), `from custom_components import heatpump_optimizer` (33) and aliased (34) -- and as a constant-name `import_module` (26), by its `name` keyword (31), or through a module-level string constant (37), each of them runtime code. Ancestor and descendant are one predicate: the relation of a dotted name to the package's own path, at a dot boundary | 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 40 |
-| C18 a private name read through a module binding (`m._x`, `getattr(m, "_x")`, a resolved `import_module(..)._x`) crosses like its import | `from .m import _x` re-spelled `from . import m` and `m._x(..)`; the same respelled with the package's full path (27), off the binding a plain dotted `import` makes (28, 29), off the module binding an absolute from-import makes (30), from the namespace ABOVE the package (32 to 35), through an attribute or `getattr` chain rooted at one (36), and through a constant-name `import_module` (26), its `name`-keyword form (31) or a module-level string constant (37). A read that resolves to a module is also that module's EDGE, whether the name read off it is public or private -- which is what an import of an ancestor needs, since that statement loads no module of ours; the edge is added once, at the OUTERMOST point of the chain whose receiver resolves to a module, so a chain that walks past it still takes it (38, 39, 41) | 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41 |
+| C18 a private name read through a module binding (`m._x`, `getattr(m, "_x")`, `vars(m)["_x"]` and the other constant spellings `_named_read` lists, off an alias `_m = m` too, a resolved `import_module(..)._x`) crosses like its import | `from .m import _x` re-spelled `from . import m` and `m._x(..)`; the same respelled with the package's full path (27), off the binding a plain dotted `import` makes (28, 29), off the module binding an absolute from-import makes (30), from the namespace ABOVE the package (32 to 35), through an attribute or `getattr` chain rooted at one (36), and through a constant-name `import_module` (26), its `name`-keyword form (31) or a module-level string constant (37). A read that resolves to a module is also that module's EDGE, whether the name read off it is public or private -- which is what an import of an ancestor needs, since that statement loads no module of ours; the edge is added once, at the OUTERMOST point of the chain whose receiver resolves to a module, so a chain that walks past it still takes it (38, 39, 41) | 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41 |
 | C19 `unused_boundary_imports` (gate-only): a boundary import, dynamic ones included, whose names or result the module never reads | each violating module climbs a layer with an unread `import homeassistant` | 23 |
 | C20 a literal spec is normalised: numbers by value, an in-package callee's positionals as the keywords they bind, keywords and dict items in order (`metrics/literal_clones.py`) | the copies of a selector re-spelled with float bounds (42); its positionals respelled as keywords (42c, #2373 review) | 42, 42c |
 | C21 a local, or a module constant (own, imported by name, or read through a module binding `m.X`), bound once to a spec reads as it | a selector's bound hoisted into a local (43), into module constants (42b, #2373 review), or into another module's constants read as `_c.X` (42d, #2373 round-2 review) | 43, 42b, 42d |
@@ -268,8 +268,8 @@ the name read off it, so a chain that continues past the module is the same arm 
 
 What it does not see, and no rule here closes:
 
-- a private crossing spelled outside the ones C18 counts: `getattr(_o, "_utc" + "_step_starts")`, `vars(_o)["_utc_step_starts"]`,
-  and `_m = _o; _m._utc_step_starts`. Each reads the same private of the same module and drops the crossing.
+- a private crossing under a name built from anything but literals (`getattr(_o, "_utc" + tail)`), or off a name the
+  module also binds to something else. Each reads the same private of the same module and drops the crossing.
 - a name COMPUTED at runtime: `importlib.import_module(f".{module}", __package__)` (the package's own is
   `__init__.py`'s loader), `exec`, and an import bound by a rebind rather than an import statement. A name
   held by a MODULE-LEVEL string constant is NOT in this list: it is statically readable, in either spelling,
@@ -302,9 +302,18 @@ Each metric that follows a name reads one walker, `common.node_bindings`; `tests
 does not yield. The spellings each issue names are generated there as a product (`*_corpus`), each with its null.
 `hub_solve_writes` reads `Engine(indirect=True)`, which follows a callable or a hub held as a value;
 `shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
+A package function that is handed a callable is read once per callable. Read once for all its callers, a forwarder
+(`run(fn, *args)`) handed each job the arguments of every other, and each call below multiplied that growing set until
+the metric no longer ended. A call that hands over several callables is read for the one its own caller is read for,
+and every `functools.partial` of a function shares one reading with the calls that run it, so what it binds and what
+they add meet in either order, and two partials of one function are not told apart. A function so has at most its
+parameters times the package's callables in readings, with no cut-off. A nested `def` handed a callable is still read
+once for all its callers.
 
 What stays open, by category:
 
+- **hub_solve_writes, read where there is none.** `cls(**values)` in a class method evaluates to the items of `values`, so a store
+  on the new object reads as one on a hub `values` holds.
 - **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
   package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
@@ -334,10 +343,10 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
   hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
-  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
-  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. A `**kw` bag mixes what
-  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read
-  NULL. Residue: the third source,
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it, and
+  a dataclass of the package calls nothing it is given unless code of its own runs there
+  (`__post_init__`, `__new__`, a metaclass, another decorator, a base outside the package). This
+  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
   `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given

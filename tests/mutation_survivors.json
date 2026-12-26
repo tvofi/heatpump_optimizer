@@ -475,6 +475,18 @@
     "run": "51010073040",
     "since": "2026-12-22"
   },
+  "custom_components/heatpump_optimizer/dhw_learning.py:<module> CONST d186cb3a": {
+    "head": "fa4cebecc866c65898c444af7b823637e8886d04",
+    "old": "DHW_COOLING_MIN_SAMPLE_HOURS = 0.25",
+    "run": "51873101764",
+    "since": "2026-12-26"
+  },
+  "custom_components/heatpump_optimizer/dhw_learning.py:<module> CONST f91e5d03": {
+    "head": "fa4cebecc866c65898c444af7b823637e8886d04",
+    "old": "DHW_COOLING_ALPHA_UP = 0.02",
+    "run": "51873101764",
+    "since": "2026-12-26"
+  },
   "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.apply_payload GUARD_OFF c7a29902": {
     "head": "f9d635d981b8afb2b3c771f0dd48fb6ca77b8244",
     "old": "        if isinstance(hourly, list) and len(hourly) == 24:",
@@ -1485,6 +1497,12 @@
     "owner": "debt:D3-s3",
     "run": "47725304194"
   },
+  "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF 07b78c43": {
+    "head": "fa4cebecc866c65898c444af7b823637e8886d04",
+    "old": "            if self._failures:",
+    "run": "51873101764",
+    "since": "2026-12-26"
+  },
   "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF 0b1721c6": {
     "head": "86376ab448247b5e178948834d01d488c32c617a",
     "old": "            if self._failures == 1:",
@@ -1804,12 +1822,24 @@
     "owner": "debt:D3-s3",
     "run": "47725304194"
   },
+  "custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow._apply_connect CMP_BOUND ece1b506": {
+    "head": "fa4cebecc866c65898c444af7b823637e8886d04",
+    "old": "        if factor is None or not (0.001 <= factor <= 1000.0):",
+    "run": "51873101764",
+    "since": "2026-12-26"
+  },
   "custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow.async_step_confirm RETURN_DEL 658fb997": {
     "head": "322be4598abd43baeaf6696ffa1e404165b09233",
     "old": "                return self.async_create_entry(data={})",
     "owner": "debt:D3-s3",
     "run": "50195428148",
     "since": "2026-12-18"
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CLAMP_DROP 1152705b": {
+    "head": "fa4cebecc866c65898c444af7b823637e8886d04",
+    "old": "    hold = max(q_hold, 0.0)",
+    "run": "51873101764",
+    "since": "2026-12-26"
   },
   "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134": {
     "head": "7aaeca63f4714c93fc586e68efb0b3bde8ec762a",

@@ -210,6 +210,8 @@ class EntryConfig(Mapping[str, Any]):
     space_circulation_pump_entity: str | None = _entity_slot()
     space_hysteresis_entity: str | None = _entity_slot()
     space_setpoint_entity: str | None = _entity_slot()
+    floor_return_temp_entity: str | None = _entity_slot()
+    heat_pump_return_temp_entity: str | None = _entity_slot()
     vvc_pump_entity: str | None = _entity_slot()
     weather_entity: str | None = _entity_slot()
     room_source_a_surface_entity: str | None = _entity_slot()
@@ -312,10 +314,8 @@ class EntryConfig(Mapping[str, Any]):
     wood_lighting_lead_minutes: float = _key(const.DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _lead_minutes)
     wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, _nonzero_number)
 
-    # Numbers read off the stored mapping rather than this parse: the thermal
-    # table, the options flow's other number fields, the questionnaire's area.
-    # Declared so each has one parse and the migration repairs a non-number an
-    # earlier release stored under it (D1-s2-05).
+    # Numbers other readers take off the stored mapping. Declared so each has one parse,
+    # and the migration repairs a non-number stored under it (D1-s2-05).
     away_dhw_min_temperature: float = _key(const.DEFAULT_AWAY_DHW_MIN_TEMP, finite_float)
     away_temperature: float = _key(const.DEFAULT_AWAY_TEMPERATURE, finite_float)
     buffer_cooling_rate: float = _key(const.DEFAULT_BUFFER_COOLING_RATE, finite_float)
