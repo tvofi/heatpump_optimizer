@@ -817,20 +817,20 @@ def known_prices_for(
     local_fn: Any = None,
 ) -> list[float]:
     """Published prices covering a leading run of ``step_starts`` (#2236, #4489), each ingress's own ``total`` (#4687)."""
-    parsed = sorted((
-        (ts, value)
+    rows = sorted((
+        (utc_instant(ts).timestamp(), value)  # once a row, not once a row and step
         for entry in entries
         if step_starts
         and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
         and (value := finite_float(entry.get("total"))) is not None
     ), key=lambda item: item[0])
-    starts = [utc_instant(ts).timestamp() for ts, _ in parsed]  # once a row, not once a row and step
+    starts = [at for at, _ in rows]
     known: list[float] = []
     for step_start in step_starts:
         idx = covering_index(starts, utc_instant(step_start).timestamp(), 3600.0)
         if idx is None:
             break
-        known.append(parsed[idx][1])
+        known.append(rows[idx][1])
     return known
 
 

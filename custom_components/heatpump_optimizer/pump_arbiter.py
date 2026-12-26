@@ -637,7 +637,7 @@ def _reader(hass: Any, config: Mapping[str, Any]) -> InputReader:
     """The arbiter's live entity reads, under the install's staleness rules."""
     cfg = EntryConfig.from_mapping(config)
     return InputReader(
-        hass, dict(config or {}),
+        hass, config or {},
         enabled=cfg.staleness_watchdog_enabled,
         scale=cfg.staleness_max_age_scale,
     )
