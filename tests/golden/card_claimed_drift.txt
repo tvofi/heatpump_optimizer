@@ -892,8 +892,6 @@
 # the neutral grey of a pipe without a temperature; a known one's colour stands
 # in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.
 
-layout_editing_dragged  # "Edit layout" carries data-layout-edit
-layout_editing_tidy  # "Edit layout" carries data-layout-edit
 
 # R12-SIMPLIFY-P17: the process view loses the frame round the charging pump and
 # the figure "Δ = 0.00 kg/s". Every state's <style> loses their two rules
