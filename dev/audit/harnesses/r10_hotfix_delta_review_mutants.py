@@ -95,7 +95,7 @@ def main(argv: list[str]) -> int:
         for mid, arm, rel, _o, _n in MUTANTS:
             print(f"{mid}\t{rel}\t{arm}")
         return 0
-    todo = [m for m in MUTANTS if not argv or m[0] in argv]
+    todo = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     bad = 0
     for m in todo:
         mid, state, fails = one(m)

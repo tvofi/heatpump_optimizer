@@ -28,7 +28,8 @@ file is.
    confirmation, obtained before the branch is pushed** — never loosen one
    quietly, never delete working functionality merely to fit, and stop and ask
    rather than push and explain. A raise in any `*_budgets.json` merges only on
-   the owner's approving review at its head: `budget-raise-gate` (0013).
+   the owner's approving review at its head, or one that carries to it because
+   the pull request's own diff is unchanged: `budget-raise-gate` (0013).
    **Except under a mandate in force scoped `budget-raise` or `all` (0013)**:
    an agent may approve a raise once no payment improving the architecture
    exists — moving, deleting, sharing or refactoring code that

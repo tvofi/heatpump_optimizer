@@ -6,5 +6,5 @@
   the merged fix PRs on the bus, main absorbs per fix branch, merge-to-merge
   re-reviews of an unchanged PR diff (patch-id), and the share of hours with
   a merge. When: a flow guardrail or a round's close reads throughput.
-  Refusal: a re-review whose heads git does not hold prints `unresolved`,
+  Refusal: a re-review whose heads git does not hold, or whose diff is empty, prints `unresolved`,
   never counted; no round constant in code.
