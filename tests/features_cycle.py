@@ -1456,9 +1456,12 @@ R.check("a failed what-if keeps the verdict in hand beside the error at the ask'
 _fa_w = _fa_run({"error": "again"}, _FA_FAILED, timedelta(days=8))[0]
 R.check("a stored failure is no verdict: the next failure replaces it",
         _fa_w.verdict == {**_FA_FAILED, "error": "again"}, repr(_fa_w.verdict))
-_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(days=7), timedelta(days=7, seconds=-1), timedelta(seconds=-1))]
-R.check("a verdict of this month is fresh one second short of seven days, due at seven, and due when stamped ahead of now", _fa_asks == [1, 0, 1],
-        f"asks at 7 d, 7 d less 1 s, and 1 s ahead: {_fa_asks}")
+_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(0), timedelta(days=7), timedelta(days=7, seconds=-1), timedelta(seconds=-1))]
+R.check("a verdict of this month is fresh at age 0 and one second short of seven days, due at seven, and due when stamped ahead of now", _fa_asks == [0, 1, 0, 1],
+        f"asks at 0, 7 d, 7 d less 1 s, and 1 s ahead: {_fa_asks}")
+_fa_fail_asks = [len(_fa_run(verdict={**_FA_THIS, "error": "boom"}, age=a)[1]) for a in (timedelta(days=1), timedelta(days=1, seconds=-1))]
+R.check("a failed verdict retries at one day and stands one second short of it", _fa_fail_asks == [1, 0],
+        f"asks at 1 d and 1 d less 1 s: {_fa_fail_asks}")
 _fa_feasible = [_fa_run({"power_cap_breach_c": b})[0].verdict["feasible"] for b in (0.05, 0.0501)]
 R.check("a breach of exactly 0.05 C is feasible, above it is not", _fa_feasible == [True, False], repr(_fa_feasible))
 _fa_caps = _fa_run(baseline=6.0)[1]
