@@ -56,3 +56,6 @@
 03:08:21 KILLED custom_components/heatpump_optimizer/dhw_charges.py:402 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 03:08:43 harmless comment under tests/guard_pins.py: LIVES 11s
 03:08:43 KILLED custom_components/heatpump_optimizer/dhw_charges.py:420 RETURN_DEL by tests/guard_pins.py (11s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+03:09:18 unchanged tests/features_surface.py: rc=0 failed=0 102s
+03:09:29 KILLED custom_components/heatpump_optimizer/dhw_charges.py:416 BOOLOP by tests/guard_pins.py (11s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+03:09:40 harmless comment under tests/features_surface.py: LIVES 102s
