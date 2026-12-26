@@ -121,8 +121,8 @@ Expected while D2 is not merged, none from this diff:
 
 - `mutation`: red on the unpinned sites above and on D2's; the lane that pins killed sites is the cheaper detector.
 - `check scopes`: seat D5 s10 holds 4,519 units at D2's head against a limit of 4,500, and 4,522 here. The file the brief names (69b4891c) puts s2 at 5,512, so the scopes are untouched.
-- The mutation records D2 left without a site (`_padded`, `_descend`, `_with_buffer_exo` and others) are D2's.
-- `tests/entities.py`: killed for memory on this box after 3,571 lines, twice, so CI has to answer it. Up to there it has two reds: the total of unpinned sites (989 against a cap of 779) and mutation marks without a site.
+- `tests / mutation` records without a site: 26, all for functions or lines D2's own head no longer has. This branch deletes the two whose lines it removes.
+- `tests/entities.py`: killed for memory on this box after 3,571 lines, at the same line on D2's head, so CI has to answer the rest. Up to there one red is left and it is inherited: 989 unpinned sites against a cap of 779, where D2's head has 1,002.
 - The body lint did not read the red history in this box (UNCHECKED).
 
 ## Left for the next groups
