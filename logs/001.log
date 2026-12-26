@@ -1,128 +1,3 @@
-  ok   combi: the committed build ships where its store falls exactly the slack further under the requirement than the plan the rounds settled on, and that plan ships where the slack is a float short
-  ok   the store program keeps a charge that ends exactly on its charge bound (the ceiling less the margin, plus the tolerance) in its cell: on 5-minute steps a floor-level charge onto step 0's bound starts the plan at step 0, where the fill to the ceiling sits under the floor; a ceiling one float lower moves the start off step 0
-  ok   the store program's ceiling is the higher of the maximum and the uncommitted plan's own walk: a plan charging steps 0-2 at the run power past a 55 degC maximum ships exactly that plan
-  ok   commit_charges ships the plan given, unwalked and with the store program unasked, for a store with no capacity and for a plan that charges nowhere; the same rig with a plan that charges walks it and asks
-  ok   a solve that prices a stop commits both descents and ships the lower: on the duty-cycle days at 2 and -1 degC every commit call scores one committed plan per descent and ships the one that scores lowest
-  ok   and the choice is live: on some commit call the unpriced descent's committed plan scores below the operand's, so shipping the first descent's plan would ship the higher
-
--- R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)
-  ok   approach learner: zero evidence and two runs (bins under MIN_COUNT) read no approach; five series-D runs read an entry whose energy over the floor is series D's within one bin, and series H's ramp
-  ok   approach learner folds nothing from a frozen, a distorted or a defrost interval, nor an entry asked above the floor (a higher ask draws more by asking more)
-  ok   a stored approach round-trips, a bad cell costs only that cell, and a changed configured range drops it
-  ok   after a gap the live run's age is unknown and no entry sample is folded across it
-  ok   approach learner boundaries: three runs read a profile; an ask at the tolerance's edge is an entry sample; a draw at standby is no ramp sample; an interval one interval after the last is no gap; a gap in a live run reads its age unknown; the last covered bin is inside and the next is not
-  ok   the first pause interval after a space run folds a ramp sample and no idle reading; after a pause (null control) the same interval is an idle reading and no ramp sample
-  ok   runs.received: a 15-minute run from off takes the mean of the first three bins, the pause after it the ramp's share; unknown age books nothing; no approach is the shipped array itself
-  ok   a charge before a space run leaves the run an entry while the combined draw starts once
-  ok   runs.received of a batch is the one-row answer per row, bit for bit, the live age continued at step 0
-  ok   approach clock: a stamp one float step before a bin's edge reads into that bin; the age at the entry instant is 0.0; a stored live run without its entry stamp reads not running
-  ok   approach profile: the entry spans two hours and the ramp fifteen minutes, a bin keeps its latest nine samples, a stored 0.0 cell is kept and a negative one dropped
-  ok   approach levels: a bin at the tolerance's edge ends the entry and the ramp (null: one above reads a level each); a zero floor and no profile read none
-  ok   a charge right after a space run folds no ramp sample; the same interval asking nothing does
-  ok   runs.received: an entry with no ramp is read; a level above the entry's stays shipped; a step at the running rule's draw is no entry (null: above it is); a step whose hot water fills p_max stays shipped; an entry bin under the level adds no energy
-  ok   solve_approach: none without a window or under another configured range (null: its own reads one); an entry with no ramp learned is read; an empty or absent published schedule is returned as it is
-  ok   the true objective's received draw is runs.received of the shipped plan; a descent and no approach receive the shipped array itself
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (space-only solve)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (hot-water solve)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (combi hot-water store)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (buffer tank behind a valve)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (two zones behind a mixing valve)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (secondary heat: a wood tank beside two zones)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (on/off pump, min == max)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (duty-cycle reading: no start price, levels unclamped)
-  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (each descent arm under a priced stop, branch_descents=True)
-  ok   every row draws once the all-off arm's hot-water shortfall is priced; null: unpriced, the all-off plan ships on the combi store's row at its lower bound (D0-s3-02)
-  ok   unengaged, the batch objective is the scalar objective row for row on the received draw; the approach moves both (null: the pair with no approach)
-  ok   the run generator books the entry energy runs.received adds: none on an on/off pump (min == max), whose band stamp shows none, nor one read at a level above its maximum (never a negative entry), the entry's above the floor on a modulating one; none with no approach
-  ok   the coordinator files the expected draw as the interval's predicted power, above the shipped floor on an entry, and the promise costed on the received schedule; with no learned approach the shipped total and the shipped schedule
-  ok   the COP fold refuses the interval filed inside the approach as off its ask, and not with none learned; a charge between two space runs leaves the second an entry
-  ok   the fabric interval of an entry inside the learned approach keeps its metered space figure; with none learned the tracking gate skips it (spike s3)
-  ok   the coordinator's fold learns the approach with a power meter mapped and none with it omitted, whose run clock still runs; a space run after a dwell the meter saw on hot water is an entry on both
-  ok   the solve band stamps the learned entry energy above the floor and pump_min_power shows it; none learned stamps None
-  ok   under a priced stop the received draw is the stop's share of the approach's draw; with no approach, of the shipped plan
-  ok   runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step
-  ok   the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total, flags nothing, and the judge reads the floor as before
-No electricity price data available; skipping optimization until prices can be fetched
-No electricity price data available; skipping optimization until prices can be fetched
-  ok   the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator that learned no runs hands None on both roads
-
--- #3795: the seen-sets hold the persisted retention window
-  ok   #3795: the retention constant is the window the payload persists
-  ok   #3795: after window+N folded days both seen-sets hold the newest window
-  ok   #3795: the bound re-folds nothing -- every day entered the model once
-  ok   #3795: a stored list longer than the window is pruned on load
-  ok   #3795 null: exactly a window of days is kept whole, folded or loaded
-  ok   #3795: a full list the previous release stored loads whole
-
--- firewood's estimated cost against the planned saving (R11-OWNER-WOOD-COST-SAVING)
-  ok   planned fuel lists only a priced, registered supplier: no price, a None price or an unregistered source plan none
-  ok   space-only solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
-  ok   space-only solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
-  ok   space-only solve: no price, or a price with no fire forecast, keeps the saving bit for bit
-  ok   hot-water joint solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
-  ok   hot-water joint solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
-  ok   hot-water joint solve: no price, or a price with no fire forecast, keeps the saving bit for bit
-
--- The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)
-  ok   the descent's softplus width is the design's 0.002 kW: on each of four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed evaluations to at most 0.76x the hard hinge's, where 0.0005 kW leaves 1.10x on one; a wider one moves more plans further
-  ok   the descent's threshold excess is the hard hinge but for at most hinge_kw * ln 2, reached at the threshold
-  ok   peak_cost_batch is peak_cost_smooth on every row under the descent's softplus threshold, bit for bit
-  ok   the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike
-  ok   the objective twins agree row for row, bit for bit, on a descent
-  ok   and that walk reaches the threshold, where a descent prices differently from the scored objective
-
--- R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone
-  ok   a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
-  ok   the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)
-  ok   each descent arm starts from the solve's entry availability, requirement and combi hot-water fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt, R11-SEAM-combi-split)
-  ok   the all-off arm ships, with its own state, only where it scores lower than every descended arm by more than the 1e-9 tie margin; a tie ships the descended plan (D0-s3-02)
-  ok   a branched combi solve keeps the shipped arm's hot-water fraction, not the last arm's, and publishes the last solve's (R11-SEAM-combi-split)
-  ok   a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
-  ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
-  ok   no solve branches over the descent arms under a manual pin, a throttled cap, no priced stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)
-  ok   each descent's relaxed plan is clipped into its own box, the operand's to the headroom and the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)
-
--- R11-D17-lower-setpoint-max: the published lower-zone set-point stays at or below max_temperature
-  ok   R11-D17-lower-setpoint-max: the published lower-zone set-point never exceeds max_temperature and reaches it at full power; one zone publishes none
-
--- D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve
-  ok   an entry unload mid-solve reaps its job: the next job does not wait out the orphan
-  ok   the scheduled build and the what-if hand their solves the horizon's forecast series
-  ok   clamped caps: the Off-mask predicate returns its own argument when there is no floor, no cap or no sub-floor step
-  ok   clamped caps: a cap within float noise of the floor, or exactly 1e-9 under it, is not under it
-  ok   clamped caps: a cap under the floor joins the Off mask; a short mask is padded, never truncated
-  ok   clamped caps C0 (control: DHW, no buffer, all-day cap): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps C0: an all-day sub-floor cap plans no hot water at all
-  ok   clamped caps C0 without DHW: space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps silent-sourced (silent_mode.caps, fraction 0.6): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps fuse-sourced (2.10 kW, one phase): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps envelope-sourced (_capacity_caps on its floor): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps: a modulating pump keeps running at the capped steps, under the cap (null row)
-  ok   clamped caps: a clamped pump whose floor is under the cap keeps running at it (null row)
-  ok   clamped caps: a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there
-  ok   clamped caps V1 (mixing valve throttling): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps V2 (valve + 200 L buffer): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps B1 (200 L buffer, no valve): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps Z1 (two zones): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps X1 (secondary heat, 1 kW): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps S1 (humidity sensor present): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps E1 (floor emitters, slab preset): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps V3: a repaired buffer cap is 0 or at least p_min, and the plan stays under it, none in (0, p_min)
-  ok   clamped caps V3: the row reaches the repair's zeroing (not vacuous)
-  ok   clamped caps V4: at p_min 1.2 the same throttled buffer repair zeroes no cap (null row)
-  ok   clamped caps L1: no anti-legionella cycle is placed when every step is capped under p_min; L0 places it uncapped
-  ok   clamped caps F1: a DHW force-on pin at a sub-floor cap step ships no hot water there and the shortfall is reported; at p_min it runs
-  ok   clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short
-  ok   clamped caps P2: a partial window without DHW keeps space under the cap and off the band's gap
-  ok   clamped caps: a step capped under p_min publishes idle_fuse on both channels
-  ok   clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate (2.1) with no floor handed in, and a floor over nameplate caps nothing
-  ok   clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)
-  ok   clamped floor: under the envelope floored at p_min the clamped pump keeps heating, under the cap, none in (0, p_min)
-  ok   clamped floor: the scheduled solve hands the optimizer the envelope floored at p_min on an on/off compressor, and at 0.6 of nameplate on a modulating one (null)
-  ok   clamped floor: the hot-water run levels read their domain right (10 rows)
-  ok   clamped floor: one step capped at 0.0 (clamped=True, p_min 3.0) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
-  ok   clamped floor: one step capped at 0.0 (clamped=False, p_min 3.0) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
   ok   clamped floor: one step capped at 0.0 (clamped=False, p_min 1.2) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
 
 -- R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp
@@ -398,3 +273,128 @@ Error fetching heatpump_optimizer data: Error updating data; technical detail: r
 Hybrid source learning simulation failed: 'object' object has no attribute 'capacity_kw'
   ok   off-loop replay, recovery, and sysid jobs hand copies, never live coordinator objects (#4565)
   ok   _known_prices_for reads only ingress's 'total' key and drops _raw_value (#4687)
+1 task(s) did not end within 5 s of the unload: _r12sc_shutdown_keeps_inflight.<locals>._slow
+  ok   async_shutdown keeps in-flight background tasks tracked until their done callback runs (#4688)
+  ok   _update_current_state never republishes a replaced context or pre-await state (#4696)
+
+-- R12-SEAM-modes-F: a degree tile holds its degree before an away return as after it
+  ok   a degree tile moves the set-back schedule before the return by the degree it moves the configured one by; at home it moves the one schedule, and the cap tile's record is the solve's own
+
+-- R12-CLASS-CLOSE-PRODUCT: the mold floor a what-if holds while the house is away
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+What-if simulation failed: the inputs are the measurement
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   away or home, a what-if holds the live plan's mold floor: a card ask caps it at the target it asks for, a degree tile a degree from the configured one, and the cap tile and the fuse advisor at the configured one
+  ok   with the mold guard off no what-if made while away holds a mold floor
+  ok   a degree tile's money, the thermostat's bill for a degree, is the same at the setback as at the target the guard holds
+
+-- R12: what a kWh costs at a draw (pv.paid_price)
+  ok   full, part and no cover price the covered share at export, either sign of the margin
+  ok   it is elementwise, an uncovered price is itself and NaN stays NaN
+
+-- R12: the pending snapshot carries the interval's prices and surplus
+  ok   rows run from now over quarter edges two hours on, fee piecewise, the unpublished hour unknown
+  ok   it holds the surplus of the step containing now and the export price; PV off holds neither
+  ok   predicted and actual cost take the interval's mean price at each one's own draw
+
+-- R12: a wholly covered month settles no contract on a float residue
+  ok   no load profile value and no cheapest contract
+  ok   half covered by the sun, a kWh bought for its price keeps that reason whole; only a solar one is split
+  ok   a surplus series ends with its last quarter: the step behind it has none
+  ok   with PV switched off a series still held gives no surplus
+  ok   a surplus series with no start gives no surplus
+
+-- R12 (D12): the settlement's conservation laws over the combination matrix
+  ok   matrix: 16 pairwise cells keep kWh, cost, bill, reason, month-share and savings laws
+  ok   matrix null control: flat price and fee, no PV, one month book what a one-row pending books, bit for bit
+  ok   matrix planted fault: a cell whose fee lines are dropped breaks the bill law
+
+-- scenario_savings: cutoffs, spreading and backfill gates (#4700)
+  ok   the open month keeps a stored cutoff only when its basis is stored with it
+  ok   an entity-priced scenario books the entity's hourly price, never the flat template's
+  ok   hot water energy is spread flat over covered hours, in proportion to space heating
+  ok   no covered hour and nothing to spread books zero energy without dividing
+  ok   measured energy with every covered hour at zero books no actual energy, and the baseline whole
+  ok   a closed month's earlier scenario line is not subtracted from what is still to backfill
+  ok   the hours left to backfill are the settled ones less the larger of the live and eligible hours
+  ok   the open month backfills only the hours before its cutoff and starts live accounting there
+  ok   a closed month gets no live start and no eligible hours from its backfill
+  ok   a month with hourly data but no settled hour books no scenario line, hours or eligible hours
+  ok   the hourly backfill leaves alone a month that is missing, has no savings baseline, or is already done
+
+-- One solve repeats neither a descent nor a COP column (D9-s1-01, D9-s1-02)
+  ok   one solve runs each distinct descent once (D9-s1-01)
+  ok   a solve computes a store temperature's COP column once, the plan unmoved (D9-s1-02)
+  ok   neither a descent nor a COP column crosses a solve: a second solve at other prices is a fresh optimizer's (D9-s1-01)
+
+-- #4724: away's unknown state, calendar return time and local comfort
+  ok   #4724: a person or device tracker with no state reads unknown, never away
+  ok   #4724: a calendar's return time is the first of end_time, end and next_event_end that parses; a later key never overrides it
+  ok   #4724: comfort at a return is read on the home's clock: 06:30Z is day comfort in Stockholm
+  ok   #4724 null control: with the home in UTC the same instant reads the night comfort
+
+-- R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet
+  ok   D2-s1-04: the planner credits what the walk's coil gives at the mixed-use temperature or above, never more below it
+  ok   D2-s2-04: the charge ceiling is the lower of the rating and the outlet, the settlement never pays above it and the published store ends there
+  ok   the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it
+  ok   D2-s1-04: the coil cell's solve re-plans hot water at the bounded credit, no pass skipped
+  ok   D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet
+
+-- R12-MOVE-M2: the solved half of the payload is built outside the coordinator
+  ok   a two-zone plan with hot water is published as these exact rows, slots and totals
+  ok   the solver's numpy leaves are published as plain numbers and lists
+  ok   one plan published twice gives equal slices and changes neither the plan nor the action
+  ok   one zone, no action and no scored record: no floors, no band, nothing heating from the action, no why-now
+  ok   past the end of a short list a price, a space power and a hot-water power each count as 0, never an error
+  ok   a plan with no step publishes two empty plans and an empty schedule
+  ok   the coordinator hands over its own step, plant, tank record, running action and cooling mode
+  ok   a payload with no solve carries a solved one's keys, why_now aside, each inert but the running action's hot water
+  ok   D9-s2-01: a solved payload at the default horizon is under 50,000 bytes and carries each planned step's time once
+  ok   D9-s2-01: the horizon's columns are the declared ones and each is as long as the plan
+  ok   D9-s2-01: a plan with no hot water publishes no hot-water schedule row, and 0.0 kW in the schedule
+  ok   D9-s2-01: a hot-water plan with no tank temperature publishes every schedule row, at 0.0 degrees
+  ok   D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps raises nowhere
+  ok   D9-s2-01: the diagnostics count the plan's steps for each channel, and none before a plan
+  ok   D9-s2-01: before a plan the four row lists are empty
+  ok   loading the published plan loads neither Home Assistant, the coordinator, the accuracy record nor the solver; loading the solver is seen by the same reading
+
+-- R12 hotfix: a finished plan is published before anything else solves
+  ok   the first cycle after a start publishes its plan before the pump is written, and adds no what-if
+  ok   a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on
+  ok   a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this one, and no what-if before it (#1754)
+  ok   a refresh asked for during the what-if ends it, and follows
+  ok   a what-if ends when the next cycle is due, which then waits no further interval
+  ok   requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other
+  ok   a cycle that solved nothing publishes nothing early, and no plan counts as out
+Publishing the solved plan ahead of the pump's write skipped: an entity's own fault (first occurrence; repeats log at DEBUG)
+  ok   an entity that raises on the published plan does not keep the pump from its write
+  ok   no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or a mode without plans says nothing
+  ok   the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning
+
+ALL 482 FEATURE CHECKS (PLAN SEAM) PASSED

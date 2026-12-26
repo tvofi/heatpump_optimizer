@@ -6,8 +6,8 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 
 python3 tests/doc_claims.py rc=0 (389 s, logs/000.log)
-python3 tests/features_plan.py: NOT RUN to its end yet: running for 15 min, last line: ok   _known_prices_for reads only ingress's 'total' key and drops _raw_value (#4687)
-mutation_table: NOT RUN
+python3 tests/features_plan.py rc=0 (972 s, logs/001.log)
+mutation_table rc=1 (7 s, logs/002.log)
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
@@ -95,6 +95,49 @@ self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 python3 tests/finite_boundary.py: NOT RUN
+mutation rc=1 (1 of 1 steps)
 
+    the last lines:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:157 GUARD_OFF: if True not in heats:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:160 RETURN_DEL: return range(start, heats.index(False, start) if False in heats[start:]
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:166 CLAMP_DROP: short = floor - without_c - np.maximum(floor - with_c, 0.0)
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:180 GUARD_OFF: if power is None or run is None:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:189 BOOLOP: _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:189 CMP_BOUND: _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:190 RETURN_DEL: return out
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF: if why is None or why.floor is None:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:198 BOOLOP: REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:205 GUARD_OFF: if cost == 0:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND: return "run" if cost > 0 else "idle"
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:207 RETURN_DEL: return "run" if cost > 0 else "idle"
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:218 RETURN_DEL: return sorted(rows, key=lambda row: -abs(row["weight"]))
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:243 CMP_BOUND: if i >= len(reasons):
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF: if i >= len(reasons):
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP: if why is not None and i in why.steps:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF: if why is not None and i in why.steps:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:249 GUARD_OFF: if why.floor is not None:
+    |     ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:252 RETURN_DEL: return {"t": result.timestamps[i].isoformat(), "channels": channels} if
+    | MUTATION TABLE REFUSED -- 515 unpinned site(s) against 471 at the ratchet base fa4cebecc866c65898c444af7b823637e8886d04, 44 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by
+    |     custom_components/heatpump_optimizer/__init__.py:157 GUARD_OFF: if payload is None or stamped_at is None:
+    |     custom_components/heatpump_optimizer/__init__.py:166 CMP_BOUND: if age_min > interval_minutes:
+    |     custom_components/heatpump_optimizer/accuracy.py:128 GUARD_OFF: if not raw:
+    |     custom_components/heatpump_optimizer/accuracy.py:167 CONST: LEAD_SIGMA_ALPHA = 0.05
+    |     custom_components/heatpump_optimizer/accuracy.py:259 GUARD_OFF: if not np.isfinite(predicted_temp):
+    |     custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(actual_temp):
+    |     custom_components/heatpump_optimizer/accuracy.py:290 GUARD_OFF: if not np.isfinite(predicted):
+    |     custom_components/heatpump_optimizer/accuracy.py:296 CMP_BOUND: if age_h <= window:
+    |     custom_components/heatpump_optimizer/accuracy.py:350 CMP_BOUND: or distance < best[0] - 1e-12
+    |     custom_components/heatpump_optimizer/accuracy.py:351 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    |     custom_components/heatpump_optimizer/accuracy.py:351 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    |     custom_components/heatpump_optimizer/accuracy.py:392 CMP_BOUND: usable = pred > 0.05
+    |     custom_components/heatpump_optimizer/accuracy.py:400 GUARD_OFF: if pred.size == 0:
+    |     custom_components/heatpump_optimizer/accuracy.py:404 CMP_BOUND: if abs(total_act) < 1e-6:
+    |     custom_components/heatpump_optimizer/accuracy.py:445 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    |     custom_components/heatpump_optimizer/accuracy.py:683 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    |     custom_components/heatpump_optimizer/accuracy.py:683 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    |     custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF: if self.supply_held:
+    |     custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL: return dt_util.utcnow() if self.supply_held else self.held_at
+    |     custom_components/heatpump_optimizer/away.py:42 GUARD_OFF: if TYPE_CHECKING:
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
+REASON: mutation_table rc=1: custom_components/heatpump_optimizer/away.py:42 GUARD_OFF: if TYPE_CHECKING:
 VERDICT: INCOMPLETE
