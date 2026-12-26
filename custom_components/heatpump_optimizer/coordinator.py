@@ -246,7 +246,7 @@ from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitter_evidence
+from . import draw_range, emitter_evidence, emitters
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -1207,7 +1207,7 @@ async def _async_learn_emitters(coord: Any, reader: Any) -> None:
         reader, coord._thermal_model, ctx._current_state, ctx._config.min_temperature, dt_util.now().timestamp() / 3600.0,
         functools.partial(pump_heat_now_kw, coord._thermal_model, coord._flow_bias.heat_output_kw, ctx._current_state.outdoor_temperature, coord._measured_power),
         heat_energy.meter_of(coord).attribution(split))
-    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)
+    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or bool(ctx._thermal_params.still_fans) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)
     record = emitter_evidence.record_of(coord)
     closed = record.observe(ctx._thermal_params, reading._replace(refused=reading.refused or refused))
     if record.position != ctx._thermal_params.emitter_evidence:
@@ -5584,7 +5584,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **config_bands,
         )
         params = replace(
-            copy.deepcopy(ctx._thermal_params),
+            copy.deepcopy(ctx._thermal_params), still_fans=(),  # many fans start only on the warm water a plan buys
             **{**self._model_corrections(now),
                **self._dhw_plan_fields(now),
                **_band_fields(band or _solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config)),
@@ -6070,7 +6070,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
-        _publish_params(self, ambient_humidity=self._current_humidity())
+        _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params))
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)

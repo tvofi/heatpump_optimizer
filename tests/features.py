@@ -10338,7 +10338,7 @@ declared = {
 runtime_only = {
     "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
-    "ambient_humidity",         # current conditions, set per update
+    "ambient_humidity", "still_fans",  # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
     "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
     "dhw_window_ready_energy",  # learned per-window quantiles, set per solve
@@ -10364,7 +10364,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter"}  # cop_map, zone_groups, emitters: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter", "zone_emitters"}  # cop_map, zone_groups, emitters: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -13262,7 +13262,7 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, [25.0], _sd, -5.0, _su, None, 0.25)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
@@ -15131,7 +15131,7 @@ _FR_LISTED = {
     "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "ecl110_mqtt_qos",
     "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
-    "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups",
+    "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups", "zone_emitters",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.

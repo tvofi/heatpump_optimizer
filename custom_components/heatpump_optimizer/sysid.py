@@ -57,8 +57,8 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import emitter_circuits, floor_slabs, kept_slabs, slabs, zone_conductances
-from .valve_store import floor_weighted_room
+from .emitters import BENT_MIN_K, BENT_REPEATS, bent, house_emitters, kept_slabs, slabs, through_slabs, zone_conductances, zone_heat
+from .valve_store import floor_weighted_room, valve_ua
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -242,43 +242,51 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
     if p.nzone_active:
         return _held_groups(model, observed, outdoor)
     gains = p.internal_gains
+    house = house_emitters(p)
     if not p.two_zone_enabled:
         ua = p.heat_loss_coefficient * p.house_heat_loss_scale
         q_hold = ua * (observed - outdoor) - gains
-        warm: dict[str, Any] = {slab.field: observed + q_hold / slab.transfer for slab in slabs(p)}
+        warm: dict[str, Any] = {
+            slab.field: observed + (q_hold - zone_heat(house, [c.share * q_hold for c in house.circuits])[1][0]) / slab.transfer for slab in slabs(p)}
         return ThermalState(
             room_temperature=observed, **warm,
             outdoor_temperature=outdoor,
             upper_floor_temperature=observed,
         ), float(q_hold)
-    above, below = floors = floor_slabs(p)
+    above, below = floors = house.floors
     k_slab = p.slab_heat_transfer_floored
-    area, rad, k_i = p.upper_floor_area_ratio, p.radiator_power_fraction, p.inter_zone_transfer
+    area, k_i = p.upper_floor_area_ratio, p.inter_zone_transfer
     u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
     u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
     up_rhs = u_up * (observed - outdoor) + k_i * observed - gains * area
     lo_rhs = -u_lo * outdoor - k_i * observed - gains * (1.0 - area)
     if not is_throttling(p.mixing_valve_mode):
+        rad = zone_heat(house, [c.share for c in house.circuits])[0][0]
         (q_hold, lower), *_ = np.linalg.lstsq(
             np.array([[rad, k_i], [1.0 - rad, -(u_lo + k_i)]]),
             np.array([up_rhs, lo_rhs]), rcond=None,
         )
-        upper_kw, slab = rad * q_hold, lower + (1.0 - rad) * q_hold / k_slab
+        every, beside = zone_heat(house, [c.share * q_hold for c in house.circuits])
+        upper_kw, slab = every[0] - beside[0], lower + (every[1] - beside[1]) / k_slab
         tank = ThermalState.buffer_tank_temperature
     else:
-        _, _, e, part = emitter_circuits(p)
-        a_r, a_f, k_b = part * e if above is None else part * e * above.transfer / (part * e + above.transfer), (1.0 - part) * e, p.buffer_tank_heat_loss_coefficient
-        (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
-            np.array([
-                [0.0, k_i, 0.0, a_r],
-                *([[0.0, -(u_lo + k_i + k_slab), k_slab, 0.0], [0.0, k_slab, -(a_f + k_slab), a_f]] if below is not None else
-                  [[0.0, -(u_lo + k_i), -a_f, a_f], [0.0, 1.0, -1.0, 0.0]]),  # the lower circuit heats the air itself
-                [1.0, 0.0, a_f, -(a_r + a_f + k_b)],
-            ]),
-            np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
-            rcond=None,
-        )
-        upper_kw = a_r * (tank - observed)
+        ua, k_b = valve_ua(p), p.buffer_tank_heat_loss_coefficient
+        uas = [c.share * ua for c in house.circuits]
+        for _ in range(BENT_REPEATS if any(c.bend for c in house.circuits) else 1):  # a bent circuit's at the last answer
+            (_, a_f), (_, a_l) = zone_heat(house, uas)  # the lower floor's circuits: all, and those into its air beside a slab
+            a_r, a_f = through_slabs(house, uas)[0], a_f - a_l
+            (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
+                np.array([
+                    [0.0, k_i, 0.0, a_r],
+                    *([[0.0, -(u_lo + k_i + k_slab + a_l), k_slab, a_l], [0.0, k_slab, -(a_f + k_slab), a_f]] if below is not None else
+                      [[0.0, -(u_lo + k_i), -a_f, a_f], [0.0, 1.0, -1.0, 0.0]]),  # the lower circuits heat the air itself
+                    [1.0, a_l, a_f, -(a_r + a_l + a_f + k_b)],
+                ]),
+                np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
+                rcond=None,
+            )
+            uas = [bent(c.share * ua, max(tank - (lower if c.zone else observed), BENT_MIN_K), c.bend) for c in house.circuits]
+        upper_kw = (a_r - zone_heat(house, uas)[1][0]) * (tank - observed)
     slab_c, upper_slab = kept_slabs(
         floors, (observed if above is None else float(observed + upper_kw / above.transfer), float(slab)), float(slab))
     return ThermalState(

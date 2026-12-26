@@ -1045,11 +1045,11 @@ def _refuse_plumbing(hass: HomeAssistant, layout: str, answers: Mapping[str, Any
         # The joining pipes exist only between the two tanks of two_tank_4way.
         raise ServiceValidationError(
             "How the tanks are joined applies only to the "
-            f"{topology.layout_words(valve_store.PLUMBING_LAYOUT, config, 'en')[0]} layout",
+            f"{topology.layout_words(valve_store.PLUMBING_LAYOUT, 'en')[0]} layout",
             translation_domain=DOMAIN,
             translation_key="apply_topology_plumbing_layout",
             translation_placeholders={
-                "layout": topology.layout_words(valve_store.PLUMBING_LAYOUT, config, hass.config.language)[0]},
+                "layout": topology.layout_words(valve_store.PLUMBING_LAYOUT, hass.config.language)[0]},
         )
     if process_plant.dhw_answers_refused(answers, config, dhw):
         raise ServiceValidationError(
@@ -1069,7 +1069,7 @@ def _layout_in_force(hass: HomeAssistant, layout: str | None, config: Mapping[st
         wood_probe=p.wood_tank_configured,
     ):
         return layout
-    english, words = (topology.layout_words(layout, config, code) for code in ("en", hass.config.language))
+    english, words = (topology.layout_words(layout, code) for code in ("en", hass.config.language))
     raise ServiceValidationError(
         f"This system cannot use the {english[0]} layout: it needs {english[1]}",
         translation_domain=DOMAIN,

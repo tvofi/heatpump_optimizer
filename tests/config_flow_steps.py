@@ -3644,6 +3644,8 @@ async def entity_clear_survives_the_flow_manager():
         # The set-point limit sensors render only for a water unit, a field
         # of the same page.
         seed[config_flow.CONF_SPACE_SETPOINT_UNIT] = "return"
+        # A fan entity is asked of a floor listed with fan convectors.
+        seed.update(FANS_SEED)
         # The hybrid source's block (#4001) is refused beside wood and without a
         # valve (D7), so its slots are driven under their own gate.
         hybrid = {row.key for row in rows if row.group == "hybrid"}
@@ -5438,6 +5440,11 @@ async def options_cross_page_save_scope():
 #: assertions pass over a smaller tree than the flow really has. The per-day
 #: block (#1260) reveals on its own toggle the same way, and so do the heat
 #: curve's kind persistent rows on their stored kind.
+#: Two floors of fan convectors, which reveal a fan entity each.
+FANS_SEED = {
+    const.CONF_TWO_ZONE_MODE: "on",
+    const.CONF_ZONE_EMITTERS: {floor: [{"kind": const.EMITTER_FAN_CONVECTORS}] for floor in ("upper", "lower")},
+}
 REGISTRY_SEED = {
     const.CONF_WOOD_FURNACE_ENABLED: True,
     const.CONF_HYBRID_SOURCE_ENABLED: True,
@@ -5599,7 +5606,7 @@ async def registry_drives_every_page():
 
     undeclared = {}
     unrendered = {}
-    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     for page in pages:
         seeds = (REGISTRY_RENDER_SEED, _RS_SWAP_RENDER_SEED) if page == "building" else (REGISTRY_RENDER_SEED,)
         rendered = set()
@@ -5666,7 +5673,7 @@ async def registry_drives_every_page():
     # The one number on the roster (``space_setpoint_high_limit_c``) is read
     # with the pickers; the other undefaulted numbers are model parameters a
     # page suggests from the learned model, not ``_STORED`` rows.
-    _RS_SWAP_SEED = {**REGISTRY_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+    _RS_SWAP_SEED = {**REGISTRY_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     two_armed = {}
     for seed in (REGISTRY_SEED, _RS_SWAP_SEED):
         for page in pages:
@@ -5691,7 +5698,7 @@ async def registry_drives_every_page():
     # Both arms, on every page rather than on the ten the two hand-written
     # witnesses reach between them. A registry that attached a default to
     # every field would pass the second half and fail the first.
-    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY}
+    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY, const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY}
     per_page = {}
     for key, owners in two_armed.items():
         for page in owners:
@@ -9130,6 +9137,7 @@ _NOT_A_PRICE = {
         "away_presence_entity", "holiday_calendar_entity", const.CONF_COMPRESSOR_FREQ_SENSOR, "space_hysteresis_entity",
         "dhw_hysteresis_entity", "heat_pump_fault_text_entities", "mixing_valve_target_entity",
         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "room_source_a_flag_entity", "room_source_b_flag_entity",
+        const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY,
         "room_temperature_entities", const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     ), "an observed value that is no price"),
 }
@@ -10700,6 +10708,8 @@ _PREDICATE_PAIRS = {
     "room source A instant": ({const.CONF_ROOM_SOURCE_A_KIND: "air-to-air"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
     "room source B stored": ({const.CONF_ROOM_SOURCE_B_KIND: "stove"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
     "room source B instant": ({const.CONF_ROOM_SOURCE_B_KIND: "electric-panel"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
+    "upper fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
+    "lower fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
     "valve without wood": ({const.CONF_MIXING_VALVE_MODE: "manual"}, {const.CONF_MIXING_VALVE_MODE: "none"}),
 }
 
@@ -10794,6 +10804,81 @@ async def options_valve_outlet_field():
           "after the mixing valve" in plain_text and "wood/heat-pump" not in plain_text
           and "after the mixing valve (optional)" not in wood_text,
           f"{[l for t in (plain_text, wood_text) for l in t.splitlines() if 'valve_outlet' in l or outlet in l]}")
+
+
+async def options_emitters_of_each_floor():
+    """Each floor's kinds and sizes, and its fan's entity: saved, read back, cleared."""
+    R.section("options: several kinds of emitter on a floor, their sizes and their fan")
+    fan = const.EMITTER_FAN_CONVECTORS
+    two = {const.CONF_TWO_ZONE_MODE: "on", const.CONF_UPPER_EMITTER: "radiators", const.CONF_LOWER_EMITTER: "floor"}
+    one = {const.CONF_TWO_ZONE_MODE: "off", const.CONF_LOWER_EMITTER: "radiators"}
+
+    async def fields(options, step="building_preset"):
+        flow, _entry, _ = fresh_options(pre_options=options)
+        form = await getattr(flow, f"async_step_{step}")(None)
+        return {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k, _ in _schema_leaves(form["data_schema"])}
+
+    async def save(options, answers, step="building_preset"):
+        flow, entry, _ = fresh_options(pre_options=options)
+        result = await submit(flow, step, answers)
+        return result, dict(entry.options)
+
+    shown = await fields(two)
+    mine = [k for k in shown if "emitter_kinds" in k or k.endswith("_size")]
+    check("opt_building_preset", "happy", "two floors are each asked their kinds and one size per kind, one zone the lower floor's fields, all empty",
+          len(mine) == 8 and not any(shown[k] for k in mine) and [k for k in mine if k.startswith("lower")] == [
+              k for k in await fields(one) if "emitter_kinds" in k or k.endswith("_size")], f"{mine}")
+    result, untouched = await save(two, {})
+    check("opt_building_preset", "happy", "an untouched page stores no emitters", result.get("type") == "menu" and const.CONF_ZONE_EMITTERS not in untouched)
+
+    asked = {"upper_emitter_kinds": [fan], "lower_emitter_kinds": ["floor", "radiators"], "lower_radiators_size": 4.5, "lower_floor_size": 60.0}
+    want = {"upper": [{"kind": fan}], "lower": [{"kind": "radiators", "size": 4.5}, {"kind": "floor", "size": 60.0}]}
+    result, saved = await save(two, {**asked, const.CONF_UPPER_EMITTER: "radiators", const.CONF_LOWER_EMITTER: "floor"})
+    back = await fields(saved)
+    check("opt_building_preset", "happy", "kinds and sizes save as one key, and the reopened page shows them",
+          result.get("type") == "menu" and saved.get(const.CONF_ZONE_EMITTERS) == want and not any(k in saved for k in asked)
+          and back["upper_emitter_kinds"] == [fan] and sorted(back["lower_emitter_kinds"]) == ["floor", "radiators"]
+          and (back["lower_radiators_size"], back["lower_floor_size"], back["upper_fan_convectors_size"]) == (4.5, 60.0, None),
+          f"{result.get('errors')} {saved.get(const.CONF_ZONE_EMITTERS)} {back}")
+    params = config_flow.ThermalParameters.from_config(saved)
+    check("opt_building_preset", "happy", "the model reads what the page saved",
+          [[tuple(e) for e in zone] for _id, zone in params.zone_emitters] == [[(fan, None)], [("radiators", 4.5), ("floor", 60.0)]])
+    result, cleared = await save(saved, {const.CONF_UPPER_EMITTER: "radiators", const.CONF_LOWER_EMITTER: "floor", "upper_emitter_kinds": [], "lower_emitter_kinds": []})
+    check("opt_building_preset", "happy", "emptied kinds leave the answers alone in force, as before",
+          cleared.get(const.CONF_ZONE_EMITTERS) == {} and config_flow.ThermalParameters.from_config(cleared) == config_flow.ThermalParameters.from_config(two)
+          and not any(v for k, v in (await fields(cleared)).items() if k in mine), f"{cleared.get(const.CONF_ZONE_EMITTERS)}")
+    result, saved_one = await save(one, {const.CONF_LOWER_EMITTER: "radiators", "lower_emitter_kinds": [fan]})
+    check("opt_building_preset", "happy", "one zone is stored under its own name", saved_one.get(const.CONF_ZONE_EMITTERS) == {"house": [{"kind": fan}]},
+          f"{saved_one.get(const.CONF_ZONE_EMITTERS)}")
+
+    _result, requick = await save(saved, {const.CONF_LOWER_EMITTER: "radiators"}, "quick_setup")
+    _result, kept = await save(saved, {const.CONF_UPPER_EMITTER: "radiators"}, "quick_setup")
+    check("opt_quick_setup", "happy", "an answer changed in the quick setup takes the place of the list it contradicts, and of no other",
+          requick.get(const.CONF_ZONE_EMITTERS) == {"upper": want["upper"]} and requick.get(const.CONF_LOWER_EMITTER) == "radiators"
+          and kept.get(const.CONF_ZONE_EMITTERS) == want, f"{requick.get(const.CONF_ZONE_EMITTERS)} {kept.get(const.CONF_ZONE_EMITTERS)}")
+
+    for name, answers, errors in (
+        ("floor heating listed under an answer of radiators", {"upper_emitter_kinds": ["floor"]}, {"upper_emitter_kinds": "emitter_kinds_against_answer"}),
+        ("a list without the floor heating answered", {"lower_emitter_kinds": ["radiators"]}, {"lower_emitter_kinds": "emitter_kinds_against_answer"}),
+        ("a size without its kind", {"upper_radiators_size": 3.0}, {"upper_radiators_size": "emitter_size_without_kind"}),
+    ):
+        flow, entry, _ = fresh_options(pre_options=two)
+        result = await submit(flow, "building_preset", answers)
+        check("opt_building_preset", "error", f"{name} is refused on its field, and the page keeps what was typed",
+              errors.items() <= (result.get("errors") or {}).items() and const.CONF_ZONE_EMITTERS not in entry.options
+              and {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k, _ in _schema_leaves(result["data_schema"])}[next(iter(answers))]
+              == next(iter(answers.values())), f"{result.get('errors')}")
+        await recover(flow, "building_preset", SAVE_CLOSE)
+
+    entity = "binary_sensor.fan"
+    check("opt_building", "happy", "a floor's fan is asked for once that floor lists fan convectors, one zone's as the lower floor's",
+          [[k in await fields(o, "building") for k in (const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY)] for o in (two, saved, saved_one)]
+          == [[False, False], [True, False], [False, True]])
+    _result, fanned = await save(saved, {const.CONF_UPPER_FAN_ENTITY: entity}, "building")
+    _result, emptied = await save(fanned, {}, "building")
+    check("opt_building", "happy", "the fan's entity saves, reads back and clears",
+          fanned.get(const.CONF_UPPER_FAN_ENTITY) == entity and (await fields(fanned, "building"))[const.CONF_UPPER_FAN_ENTITY] == entity
+          and emptied.get(const.CONF_UPPER_FAN_ENTITY, entity) is None, f"{fanned.get(const.CONF_UPPER_FAN_ENTITY)} {emptied.get(const.CONF_UPPER_FAN_ENTITY)}")
 
 
 async def options_find_setting():
@@ -12056,6 +12141,7 @@ async def main() -> int:
     await options_settings_index_predicates()
     await options_find_setting()
     await options_valve_outlet_field()
+    await options_emitters_of_each_floor()
     await options_all_settings()
     await options_settings_index_languages()
     await options_settings_index_private()

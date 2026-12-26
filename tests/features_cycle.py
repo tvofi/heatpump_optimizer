@@ -22,6 +22,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path as _R9P3Path
 from types import SimpleNamespace
+from unittest import mock as _ek_mock
 
 from homeassistant.config_entries import ConfigEntryState as _OU_State
 from homeassistant.util import dt as _fh_dt
@@ -30,7 +31,7 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import _LC_DATA, FakeEntry, FakeHass, Results
+from harness import _LC_DATA, FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
     _R9F13_NOW,
@@ -1368,5 +1369,47 @@ R.check(
     _r9p3_pf_branch and not _r9p3_pf_floors,
     f"branch={_r9p3_pf_branch}, floors={_r9p3_pf_floors}",
 )
+
+R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the emitters an entry lists, at setup and in a cycle")
+
+import heatpump_optimizer as _ek_integration
+
+
+def _ek_notices(stored):
+    """The repair notices on unknown emitters after ``stored`` is set up, and again after a second setup."""
+    day = _fh_dt.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    hass = FakeHass({"sensor.prices": FakeState("0.5", attributes={
+        "raw_today": [{"start": (day + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]})})
+    entry = FakeEntry(data={**_LC_DATA, _br_const.CONF_ZONE_EMITTERS: stored}, entry_id="ek")
+    seen = []
+    for _ in range(2):
+        _asyncio.run(_ek_integration.async_setup_entry(hass, entry))
+        seen.append([kw["translation_placeholders"] for _domain, key, kw in getattr(hass, "issues", []) if key == "emitter_kind_unknown"])
+    return seen
+
+
+_ek_odd = _ek_notices({"upper": [{"kind": "ceiling"}, {"kind": "floor"}], "lower": [{"kind": "ceiling"}]})
+_ek_known = _ek_notices({"upper": [{"kind": "fan_convectors"}]})
+R.check("an emitter kind this version does not know raises one repair notice naming it, however often it is stored; a known one none",
+        [row[:1] for row in _ek_odd] == [[{"kinds": "ceiling"}]] * 2 and len(_ek_odd[0]) == 1 and _ek_known == [[], []], f"{_ek_odd} {_ek_known}")
+
+
+def _ek_cycle(state):
+    """A cycle of a two-floor house whose upper fan convectors' entity reads ``state``: the live model's still
+    zones, those a solve plans with, and whether the emitters' evidence was refused."""
+    fan = {} if state is None else {_br_const.CONF_UPPER_FAN_ENTITY: "binary_sensor.fan"}
+    hass = FakeHass({} if state is None else {"binary_sensor.fan": FakeState(state)})
+    coord = _br_co.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
+        **_LC_DATA, _br_const.CONF_TWO_ZONE_MODE: "on", _br_const.CONF_UPPER_EMITTER: "radiators", _br_const.CONF_LOWER_EMITTER: "floor",
+        _br_const.CONF_ZONE_EMITTERS: {"upper": [{"kind": "fan_convectors"}]}, "mixing_valve_mode": "manual", **fan}, entry_id=f"ek-{state}"))
+    seen, observe = [], _br_co.emitter_evidence.EmitterEvidence.observe
+    with _ek_mock.patch.object(_br_co.emitter_evidence.EmitterEvidence, "observe", lambda self, p, r: seen.append(r.refused) or observe(self, p, r)):
+        _asyncio.run(coord._update_current_state())
+    return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
+
+
+_ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
+R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
+        _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

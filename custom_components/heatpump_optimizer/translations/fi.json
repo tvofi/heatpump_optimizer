@@ -1231,10 +1231,14 @@
           "circulation": {
             "name": "Kiertopumppu",
             "data": {
-              "space_circulation_pump_entity": "Lämmityksen kiertopumpun kytkin (valinnainen)"
+              "space_circulation_pump_entity": "Lämmityksen kiertopumpun kytkin (valinnainen)",
+              "upper_fan_entity": "Yläkerran puhallinkonvektorit: käynnissä",
+              "lower_fan_entity": "Alakerran puhallinkonvektorit: käynnissä"
             },
             "data_description": {
-              "space_circulation_pump_entity": "Lämmityksen kiertopumppua ohjaava kytkin. Kun asetettu, pumppu pysäytetään vain aikaväleillä, jotka ovat todistettavasti joutilaita ja lämpimiä — se käy aina, kun lämpöä on suunniteltu, kun ulkona on pakkasta tai kun jokin huone on lähellä mukavuusalarajaansa."
+              "space_circulation_pump_entity": "Lämmityksen kiertopumppua ohjaava kytkin. Kun asetettu, pumppu pysäytetään vain aikaväleillä, jotka ovat todistettavasti joutilaita ja lämpimiä — se käy aina, kun lämpöä on suunniteltu, kun ulkona on pakkasta tai kun jokin huone on lähellä mukavuusalarajaansa.",
+              "upper_fan_entity": "Valinnainen. Päällä/pois-entiteetti, joka kertoo, käyvätkö puhaltimet. Kun se on pois päältä, näiden luovuttimien lämpöä ei käytetä oppimiseen. Suunnitelma laskee silti puhaltimien varaan, koska monet käynnistyvät vasta, kun lämmin vesi saavuttaa ne. Ilman entiteettiä, tai kun sitä ei voi lukea, puhaltimien oletetaan käyvän.",
+              "lower_fan_entity": "Valinnainen. Päällä/pois-entiteetti, joka kertoo, käyvätkö puhaltimet. Kun se on pois päältä, näiden luovuttimien lämpöä ei käytetä oppimiseen. Suunnitelma laskee silti puhaltimien varaan, koska monet käynnistyvät vasta, kun lämmin vesi saavuttaa ne. Ilman entiteettiä, tai kun sitä ei voi lukea, puhaltimien oletetaan käyvän."
             }
           },
           "room_source": {
@@ -1408,6 +1412,29 @@
               "heated_area_m2": "Kaikki skaalautuu tällä, joten tämä on se luku, jonka kannattaa olla mahdollisimman oikea.",
               "lower_floor_emitter": "Lämmitetty laatta on suuri varasto, jota ladataan aktiivisesti, joten se tekee esilämmityksestä sekä arvokkaampaa että tarpeellisempaa.",
               "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella."
+            }
+          },
+          "emitters": {
+            "name": "Useita lämmönluovuttimia ja niiden koko",
+            "data": {
+              "upper_emitter_kinds": "Yläkerta: mikä luovuttaa lämmön",
+              "upper_radiators_size": "Yläkerran patterit: kokonaisteho lämpötiloilla 75/65/20 °C",
+              "upper_floor_size": "Yläkerta: lattialämmitetty pinta-ala",
+              "upper_fan_convectors_size": "Yläkerran puhallinkonvektorit: kokonaisteho lämpötiloilla 75/65/20 °C",
+              "lower_emitter_kinds": "Alakerta: mikä luovuttaa lämmön",
+              "lower_radiators_size": "Alakerran patterit: kokonaisteho lämpötiloilla 75/65/20 °C",
+              "lower_floor_size": "Alakerta: lattialämmitetty pinta-ala",
+              "lower_fan_convectors_size": "Alakerran puhallinkonvektorit: kokonaisteho lämpötiloilla 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valinnainen. Valitse kaikki kerroksen lajit, jos niitä on useampi kuin yksi, tai puhallinkonvektorit. Jos mitään ei valita, käytetään yllä olevaa vastausta kerroksen lämmityksestä. Kerroksen lämpö jaetaan koon mukaan, kun jokaisella lajilla on koko, muuten tasan.",
+              "upper_radiators_size": "Valinnainen. Laske yhteen kerroksen pattereiden nimellisteho lämpötiloilla 75/65/20 °C teknisistä tiedoista. Patterit luovuttavat selvästi enemmän lämpöä kuumemmasta vedestä, ja suunnitelma ottaa sen huomioon. Tyhjä: lasketaan talon lämpöhäviöstä.",
+              "upper_floor_size": "Valinnainen. Lattiapinta-ala, jossa on lämmitysputket tai lämmitetty laatta. Tyhjä: lasketaan talon lämpöhäviöstä.",
+              "upper_fan_convectors_size": "Valinnainen. Laske yhteen kerroksen puhallinkonvektoreiden nimellisteho lämpötiloilla 75/65/20 °C. Pysähtynyt puhallin tulkitaan käyväksi, ellet valitse sen entiteettiä sivulla Lämmitysjärjestelmä ja lämmönvarastointi tämän sivun tallentamisen jälkeen.",
+              "lower_emitter_kinds": "Valinnainen. Valitse kaikki kerroksen lajit, jos niitä on useampi kuin yksi, tai puhallinkonvektorit. Jos mitään ei valita, käytetään yllä olevaa vastausta kerroksen lämmityksestä. Yhden vyöhykkeen talo käyttää alakerran kenttiä.",
+              "lower_radiators_size": "Valinnainen. Laske yhteen kerroksen pattereiden nimellisteho lämpötiloilla 75/65/20 °C teknisistä tiedoista. Patterit luovuttavat selvästi enemmän lämpöä kuumemmasta vedestä, ja suunnitelma ottaa sen huomioon. Tyhjä: lasketaan talon lämpöhäviöstä.",
+              "lower_floor_size": "Valinnainen. Lattiapinta-ala, jossa on lämmitysputket tai lämmitetty laatta. Tyhjä: lasketaan talon lämpöhäviöstä.",
+              "lower_fan_convectors_size": "Valinnainen. Laske yhteen kerroksen puhallinkonvektoreiden nimellisteho lämpötiloilla 75/65/20 °C. Pysähtynyt puhallin tulkitaan käyväksi, ellet valitse sen entiteettiä sivulla Lämmitysjärjestelmä ja lämmönvarastointi tämän sivun tallentamisen jälkeen."
             }
           },
           "derivation": {
@@ -2250,7 +2277,9 @@
       "assistant_one_source": "Täytä joko vastauskenttä tai AI Task -entiteetti, älä molempia.",
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
       "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
-      "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten."
+      "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten.",
+      "emitter_kinds_against_answer": "Lattialämmityksen on oltava sekä tässä luettelossa että kerroksen vastauksessa yllä, tai ei kummassakaan: vastaus määrää, kuinka paljon lämpöä lattia varastoi.",
+      "emitter_size_without_kind": "Tämä koko ei kuulu millekään luovuttimelle. Valitse laji saman kerroksen luettelosta tai tyhjennä koko."
     },
     "abort": {
       "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
@@ -2293,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Lattialämmitys",
-        "radiators": "Patterit"
+        "radiators": "Patterit",
+        "fan_convectors": "Puhallinkonvektorit"
       }
     },
     "peak_window": {
@@ -2780,6 +2810,10 @@
           "price_entity_no_series": "Anturi ei julkaise hintasarjaa. Valitse hinta-anturi hintaintegraatiosta, kuten Nord Pool, jossa on tämän ja huomisen päivän hinnat."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "Lämmönluovuttimen lajia ei tunneta",
+      "description": "Asetuksissa on lämmönluovuttimen laji, jota tämä versio ei tunne: {kinds}. Sitä käsitellään pattereina ilman sen kokoa. Avaa sivu Rakennustyyppi ja lämmönluovuttimet, valitse oikea laji ja tallenna, tai päivitä integraatio."
     }
   },
   "device": {

@@ -121,7 +121,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
-from .emitters import circuit_nodes, floor_slabs, held_slabs, slabs
+from .emitters import circuit_nodes, floor_slabs, held_slabs, slab_parts, slabs
 from .valve_store import (
     SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -1060,10 +1060,11 @@ def _held_zones(
     temp: float,
 ) -> ThermalState:
     """``state`` with the zones at ``temp`` and each slab at the temperature that
-    delivers its own floor's steady demand there -- the thermostat's slab target
+    delivers its part of its own floor's steady demand there -- the thermostat's slab target
     with no pull-back."""
+    parts = slab_parts(model.params)
     warm: dict[str, Any] = {
-        slab.field: temp + max(0.0, _floor_demand_at_target(model, temp, *weather0, zone=slab.zone)) / slab.transfer
+        slab.field: temp + max(0.0, _floor_demand_at_target(model, temp, *weather0, zone=slab.zone)) * parts[slab.zone] / slab.transfer
         for slab in slabs(model.params)}
     return replace(
         state,
@@ -1258,19 +1259,18 @@ def _emitter_need(
         exchange = (-between, between)
         stores = ((upper, p.upper_floor_thermal_mass), (lower, p.lower_floor_thermal_mass))
     need = 0.0
-    for zone, (slab, node, gives, (air, mass)) in enumerate(zip(floors, circuit_nodes(floors, state), exchange, stores)):
+    for zone, (slab, part, node, gives, (air, mass)) in enumerate(zip(floors, slab_parts(p), circuit_nodes(floors, state), exchange, stores)):
         demand = _floor_demand_at_target(
             model, target, outdoor_temp, wind_speed, precipitation, solar_radiation, zone) + gives
-        if slab is None:
-            # Radiators reach the air within the step: the demand and the
-            # pull-back on any drift, met directly.
-            heat = demand + mass * (target - air) / dt
-        else:
+        # Radiators reach the air within the step: the demand and the
+        # pull-back on any drift, met directly.
+        heat = demand + mass * (target - air) / dt
+        if slab is not None:
             # A slab's heat reaches the room on the next step: replace what it
             # gives up, and move it to the temperature that sustains the
-            # floor, with a pull-back where the room has drifted.
-            wanted = target + max(0.0, demand) / slab.transfer + 2.0 * (target - air)
-            heat = slab.transfer * (node - air) + slab.mass * (wanted - node) / dt
+            # floor, with a pull-back where the room has drifted. Radiators beside it give the rest.
+            wanted = target + max(0.0, demand) * part / slab.transfer + 2.0 * (target - air)
+            heat = slab.transfer * (node - air) + slab.mass * (wanted - node) / dt + (1.0 - part) * heat
         need += max(0.0, heat)
     return need
 

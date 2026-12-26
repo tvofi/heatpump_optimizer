@@ -6588,7 +6588,7 @@ const restartStates = (patch = {}) => {
 // now publishes `zone_emitters`, each drawn zone's answer (the single-zone
 // house is modelled from the lower answer), and the card types the box and
 // names the lower floor from it. The matrix: one or two zones x each zone's
-// answer floor, radiators or not given. Null control: an answer not given
+// answer floor, radiators, fan convectors, several or not given. Null control: an answer not given
 // draws exactly what it drew before, the positional type and title.
 {
   const setupPage = (topo) => {
@@ -6603,9 +6603,15 @@ const restartStates = (patch = {}) => {
   // Each zone box is read by its accessible name, the box title and the
   // type its disc draws ("House, underfloor slab circuit"), as a screen
   // reader gets it.
-  const TYPE = { floor: "underfloor slab circuit", radiators: "radiator circuit" };
+  const TYPE = {
+    floor: "underfloor slab circuit", radiators: "radiator circuit",
+    fan_convectors: "fan convector circuit", several: "several emitter circuits",
+  };
+  const LOWER = {
+    radiators: "Lower floor (radiators)", fan_convectors: "Lower floor (fan convectors)", several: "Lower floor (several emitters)",
+  };
   const named = (page, name) => page.includes(`<g><title>${name}</title>`);
-  const answers = ["floor", "radiators", "none"];
+  const answers = ["floor", "radiators", "fan_convectors", "several", "none"];
   const rows = [];
   for (const twoZone of [false, true]) {
     for (const upper of twoZone ? answers : ["none"]) {
@@ -6629,8 +6635,7 @@ const restartStates = (patch = {}) => {
     const houseAnswer = r.twoZone ? r.upper : r.lower;
     const upperName = `${r.twoZone ? "Upper floor" : "House"}, ` +
       (TYPE[houseAnswer] || TYPE.radiators);
-    const lowerName = (r.lower === "radiators"
-      ? "Lower floor (radiators)" : "Lower floor (slab)") + ", " +
+    const lowerName = (LOWER[r.lower] || "Lower floor (slab)") + ", " +
       (TYPE[r.lower] || TYPE.floor);
     const want = {
       upper: named(page, upperName),
@@ -6640,7 +6645,7 @@ const restartStates = (patch = {}) => {
     if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")} (want ${upperName}; ${lowerName})`);
   }
   check(`every row of the zone emitter matrix types its box (${rows.length} rows)`,
-    rows.length === 12 && failed.length === 0, failed.join("; "));
+    rows.length === 30 && failed.length === 0, failed.join("; "));
 
   // Null control: a description with no `zone_emitters` at all (an older
   // backend) draws the positional picture, byte-identical to one whose
@@ -6668,16 +6673,17 @@ const restartStates = (patch = {}) => {
   const STR = fn("STRINGS");
   const key = "floor_return_temp_entity";
   const rows = [];
-  for (const lower of ["floor", "radiators", null, "steam"]) {
+  for (const lower of ["floor", "radiators", "fan_convectors", null, "steam"]) {
     for (const topo of [{ zone_emitters: { upper_zone: null, lower_zone: lower } }, null]) {
       const want = topo && lower === "radiators" ? "Radiator loop return temperature sensor"
+        : topo && lower === "fan_convectors" ? "Fan convector loop return temperature sensor"
         : topo && lower === "floor" ? "Floor heating return temperature sensor"
           : STR.en[`health.input_${key}`];
       const got = healthInputLabel(key, topo);
       if (got !== want) rows.push(`${lower}/${!!topo}: ${got}`);
     }
   }
-  check("the floor-loop return probe's health label is named by the lower answer (8 rows)",
+  check("the floor-loop return probe's health label is named by the lower answer (10 rows)",
     rows.length === 0, rows.join("; "));
   check("an input the role table does not name keeps its own label",
     healthInputLabel("buffer_tank_temp_entity", { zone_emitters: { lower_zone: "radiators" } })

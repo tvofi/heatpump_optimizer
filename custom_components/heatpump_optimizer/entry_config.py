@@ -554,6 +554,7 @@ _WIRING: dict[str, str] = {
     const.CONF_TWO_ZONE_MODE: "zone topology, written as the settings in force derive it",
     const.CONF_UPPER_EMITTER: "emitter topology",
     const.CONF_LOWER_EMITTER: "emitter topology",
+    const.CONF_ZONE_EMITTERS: "emitter topology: each floor's kinds and sizes",
     const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
     const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
     const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",

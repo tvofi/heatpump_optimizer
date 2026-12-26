@@ -42,7 +42,7 @@ from .const import (
     finite_float,
 )
 from .emitters import (
-    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2, floor_slabs, upper_heat_share,
+    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2, upper_heat_share,
 )
 from .entry_config import EntryConfig, two_zone_from_config
 
@@ -327,7 +327,7 @@ def setup_floors(params: ThermalParameters, config: Mapping[str, Any]) -> dict[s
     if not params.two_zone_enabled or params.nzone_active or None in answers:
         return {}
     preset, air = preset_from_config(config, config), params.upper_floor_thermal_mass
-    if floor_slabs(params)[0] is not None and air == derive(preset)["upper_floor_thermal_mass"]:
+    if preset.upper_emitter == EMITTER_FLOOR and air == derive(preset)["upper_floor_thermal_mass"]:
         air -= _EMITTER_SLAB_MASS_PER_M2 * preset.heated_area_m2 * preset.upper_area_ratio
     return {
         "heated_area_m2": preset.heated_area_m2, "upper_floor_thermal_mass": air,

@@ -1231,10 +1231,14 @@
           "circulation": {
             "name": "Cirkulationspumpe",
             "data": {
-              "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)"
+              "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)",
+              "upper_fan_entity": "Ventilatorkonvektorer på øverste etage: kører",
+              "lower_fan_entity": "Ventilatorkonvektorer på nederste etage: kører"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Når den er sat, pauses pumpen kun i trin, der beviseligt er hvilende og varme — den kører altid, når der er planlagt varme, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse."
+              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Når den er sat, pauses pumpen kun i trin, der beviseligt er hvilende og varme — den kører altid, når der er planlagt varme, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse.",
+              "upper_fan_entity": "Valgfrit. En tænd/sluk-entitet, der viser, om ventilatorerne kører. Mens den viser slukket, bruges varmen fra disse varmeafgivere ikke til læring. Planen regner stadig med ventilatorerne, fordi mange først starter, når varmt vand når dem. Uden entitet, eller når den ikke kan læses, regnes ventilatorerne som kørende.",
+              "lower_fan_entity": "Valgfrit. En tænd/sluk-entitet, der viser, om ventilatorerne kører. Mens den viser slukket, bruges varmen fra disse varmeafgivere ikke til læring. Planen regner stadig med ventilatorerne, fordi mange først starter, når varmt vand når dem. Uden entitet, eller når den ikke kan læses, regnes ventilatorerne som kørende."
             }
           },
           "room_source": {
@@ -1408,6 +1412,29 @@
               "heated_area_m2": "Alt skaleres efter dette tal, så det er det, det er værd at komme tættest på.",
               "lower_floor_emitter": "En opvarmet gulvplade er et stort lager, der aktivt bliver ladet op, så den gør forvarmning både mere værdifuld og mere nødvendig.",
               "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Bruges kun til et hus med to zoner, hvor det fastsætter øverste etages varmelager og hvordan dens varme afgives. Et hus med én zone modelleres alene ud fra svaret om opvarmning på nederste etage."
+            }
+          },
+          "emitters": {
+            "name": "Flere slags varmeafgivere og deres størrelse",
+            "data": {
+              "upper_emitter_kinds": "Øverste etage: hvad der afgiver varmen",
+              "upper_radiators_size": "Radiatorer på øverste etage: samlet ydelse ved 75/65/20 °C",
+              "upper_floor_size": "Øverste etage: areal med gulvvarme",
+              "upper_fan_convectors_size": "Ventilatorkonvektorer på øverste etage: samlet ydelse ved 75/65/20 °C",
+              "lower_emitter_kinds": "Nederste etage: hvad der afgiver varmen",
+              "lower_radiators_size": "Radiatorer på nederste etage: samlet ydelse ved 75/65/20 °C",
+              "lower_floor_size": "Nederste etage: areal med gulvvarme",
+              "lower_fan_convectors_size": "Ventilatorkonvektorer på nederste etage: samlet ydelse ved 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valgfrit. Vælg alle de slags, etagen har, når der er mere end én, eller ventilatorkonvektorer. Vælges ingen, gælder svaret om etagens opvarmning ovenfor. Etagens varme deles efter størrelse, når alle slags har en, ellers ligeligt.",
+              "upper_radiators_size": "Valgfrit. Læg den nominelle ydelse for etagens radiatorer ved 75/65/20 °C sammen, fra databladene. Radiatorer giver meget mere varme af varmere vand, og planen regner med det. Tomt: beregnes ud fra husets varmetab.",
+              "upper_floor_size": "Valgfrit. Gulvarealet med varmerør eller opvarmet støbt gulv. Tomt: beregnes ud fra husets varmetab.",
+              "upper_fan_convectors_size": "Valgfrit. Læg den nominelle ydelse for etagens ventilatorkonvektorer ved 75/65/20 °C sammen. En ventilator, der står stille, læses som kørende, medmindre du vælger dens entitet på siden Varmesystem og varmelager, når denne side er gemt.",
+              "lower_emitter_kinds": "Valgfrit. Vælg alle de slags, etagen har, når der er mere end én, eller ventilatorkonvektorer. Vælges ingen, gælder svaret om etagens opvarmning ovenfor. Et hus med én zone bruger felterne for nederste etage.",
+              "lower_radiators_size": "Valgfrit. Læg den nominelle ydelse for etagens radiatorer ved 75/65/20 °C sammen, fra databladene. Radiatorer giver meget mere varme af varmere vand, og planen regner med det. Tomt: beregnes ud fra husets varmetab.",
+              "lower_floor_size": "Valgfrit. Gulvarealet med varmerør eller opvarmet støbt gulv. Tomt: beregnes ud fra husets varmetab.",
+              "lower_fan_convectors_size": "Valgfrit. Læg den nominelle ydelse for etagens ventilatorkonvektorer ved 75/65/20 °C sammen. En ventilator, der står stille, læses som kørende, medmindre du vælger dens entitet på siden Varmesystem og varmelager, når denne side er gemt."
             }
           },
           "derivation": {
@@ -2250,7 +2277,9 @@
       "assistant_one_source": "Udfyld enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter."
+      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter.",
+      "emitter_kinds_against_answer": "Gulvvarme skal stå både på denne liste og i svaret for etagen ovenfor, eller ingen af stederne: svaret bestemmer, hvor meget varme gulvet lagrer.",
+      "emitter_size_without_kind": "Denne størrelse hører ikke til nogen varmeafgiver. Vælg slagsen på listen for samme etage, eller ryd størrelsen."
     },
     "abort": {
       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
@@ -2293,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Gulvvarme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Ventilatorkonvektorer"
       }
     },
     "peak_window": {
@@ -2780,6 +2810,10 @@
           "price_entity_no_series": "Den sensor udgiver ingen prisserie. Vælg en prissensor fra en prisintegration som Nord Pool, med dagens og morgendagens priser."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "En slags varmeafgiver er ukendt",
+      "description": "Indstillingerne nævner en slags varmeafgiver, som denne version ikke kender: {kinds}. Den behandles som radiatorer, uden sin størrelse. Åbn siden Bygningstype og varmeafgivere, vælg den rigtige slags og gem, eller opdater integrationen."
     }
   },
   "device": {
