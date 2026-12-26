@@ -532,13 +532,18 @@ class LegionellaGuard:
             if opened:
                 await self.async_save()
             return
-        await self._close(cycle, commanded, why, expired, credited, now)
+        self.switch_latched = self.switch_latched or expired or cycle.given_up(now) or (credited and commanded)
+        # Judged BEFORE the switch goes off, which resets what it read.
+        verdict = None if credited else self._judged(cycle, why, expired, now)
+        await self._drive_switch(False)
+        self.cycle = None
+        if verdict is not None:
+            self._carry_out(verdict, now, started)
+        await self.async_save()
 
-    async def _close(
-        self, cycle: RunningCycle, commanded: bool, why: str | None, expired: bool, credited: bool, now: datetime,
-    ) -> None:
-        """End the followed cycle: the switch off, the latch where the plan would open it again, and what it amounts to."""
-        over, started = expired or cycle.given_up(now), cycle.started or now
+    def _judged(self, cycle: RunningCycle, why: str | None, expired: bool, now: datetime) -> Verdict:
+        """What a cycle ending uncredited amounts to: the observer's credit is the only evidence of success, the same test
+        on both sides of the free-disinfection flag."""
         if expired:
             # A cycle the tank cannot finish never ends by itself.
             _LOGGER.warning(
@@ -546,27 +551,16 @@ class LegionellaGuard:
                 "completing; recording what it achieved",
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
-        self.switch_latched = self.switch_latched or over or (credited and commanded)
-        cause = cycle.cause(why, over, now)
-        # A controlled switch whose ON does not hold at the close (refused,
-        # reverted, or the mode made no hot water) is read BEFORE the close
-        # resets it: no hardware shortfall.
-        unhonoured = (self.disinfect.controlling and self.disinfect.memo is not True
-                      and cause != "programme_off")
-        await self._drive_switch(False)
-        self.cycle = None
-        # The observer's credit during the boost is the only evidence of
-        # success, the same test on both sides of the free-disinfection flag.
-        if not credited:
-            pending = self._pending_attempt()
-            self._carry_out(judge(
-                peak=cycle.peak, target=float(self._params().dhw_legionella_temp), why=why, cause=cause,
-                unhonoured=unhonoured, probe=self._has_probe(),
-                pending=pending is not None
-                and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
-                attempt_peak=self.attempt_peak,
-            ), now, started)
-        await self.async_save()
+        cause, pending = cycle.cause(why, expired or cycle.given_up(now), now), self._pending_attempt()
+        return judge(
+            peak=cycle.peak, target=float(self._params().dhw_legionella_temp), why=why, cause=cause,
+            # A controlled switch whose ON does not hold at the close (refused, reverted,
+            # or the mode made no hot water) is no hardware shortfall.
+            unhonoured=self.disinfect.controlling and self.disinfect.memo is not True and cause != "programme_off",
+            probe=self._has_probe(),
+            pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
+            attempt_peak=self.attempt_peak,
+        )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:
         """Whether the plan's command opens a boost: not latched, refused, interrupted or stale."""
