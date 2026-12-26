@@ -2,3 +2,4 @@
 1798250987 HB alive
 1798251013 CKPT batch F replay driver launched detached: run A at 2dffeb3f, then B at origin/main snapshot b73e2218e3aa
 1798251018 HB waits for done-batchf2-A
+1798251291 HB waits for done-batchf2-A
