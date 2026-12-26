@@ -4,3 +4,4 @@
 1798245939 CKPT harness A, script B and fix tests read; layered store running snapshot dd583f8af2b1
 1798246250 HB waits for done-h36
 1798246334 HB alive
+1798246362 CKPT 12 h store reproduced; fix mutants running snapshot 2d073b945112
