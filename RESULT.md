@@ -5,7 +5,7 @@ target=2dffeb3f1e5022e6c2fa3585d9fccf45140bed30
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=800bbddbf6b0ec7063756ce062738a6fcf3dce7b
 
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet's main() refuses a script-run count above its budget
 python3 tests/features_cycle.py: NOT RUN
 python3 tests/features.py: NOT RUN
 python3 tests/features_inputs.py: NOT RUN
