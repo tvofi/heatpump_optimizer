@@ -126,7 +126,8 @@ orchestrator's.
   local fixes in-round, file proposal permanent fixes for consolidation and
   cost/benefit that is carried to the start of next round". (The freeze's
   exceptions, local in-round fix and round-end triage are `orchestrator.md`
-  section 5's and `proposal-triage.md`'s.)
+  section 5's and `proposal-triage.md`'s. When accepted proposals are built:
+  the ruling of 2026-12-26 below, triaged and built before the round ends.)
 - 2026-12-23: "from now on, round 12 has an instrument freeze. All non production
   code changes that is already in the plan stays, but any new ones not in the
   plan is fixed with a local overlay and a round end proposal is filed." Reading:
@@ -142,7 +143,8 @@ orchestrator's.
   Yes · L3 unread not red: Yes · L4 price induced work: Yes · L5 triage by
   instrument: Yes · L6 probation revert first: All three parts · L9 generate
   after merge: Yes · Build timing: At round 11 start, per the freeze" (L7 and
-  L8 are `defect-root-cause.md`'s; see Superseded).
+  L8 are `defect-root-cause.md`'s; see Superseded). Build timing: see the ruling of
+  2026-12-26, before the round ends.
 - 2026-09-16: "deploy the rca, it should be done immediately and not deferred as
   owed" (product and release defects and outages; tooling friction is counted by
   family and analysed at round end, L8). The trigger and the separate seat are
@@ -524,6 +526,10 @@ Text in parentheses before or after a quote says what it answers or binds.
   makes the cut for the next round done before round end"
 - 2026-12-26 (`R12-OWNER-PROPOSAL-BUILD`), asked whether the approved tool groups
   are also built before the round ends, not only planned: "Yes"
+- 2026-12-26 (`R12-OWNER-BUG-CAUSE`, `R12-OWNER-FINDER-PAIRS`,
+  `R12-OWNER-SETUP-TESTS`): "I want you to add recording the cause of every bug,
+  two independent finders per area, and automated tests across all setups (to a
+  reasonable/realistic degree)"
 - 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
   remove the button once the setup check replaces it"
 - 2026-12-25 (`R12-OWNER-STATELESS-DOCS`, `R12-OWNER-ROUND-PLAYBOOK`; the first
