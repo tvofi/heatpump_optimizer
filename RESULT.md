@@ -18,7 +18,7 @@ features_inputs rc=0 (81 s, inside tests/run.sh, logs/009.log)
 card rc=0 (256 s, logs/010.log)
 card_drift rc=0 (5 s, logs/011.log)
 entities rc=0 (1647 s, inside tests/run.sh, logs/012.log)
-check_scopes: NOT RUN
+check_scopes rc=0 (34 s, logs/013.log)
 ha-floor: NOT RUN
 derive_closures: NOT RUN
 closure-check: NOT RUN
