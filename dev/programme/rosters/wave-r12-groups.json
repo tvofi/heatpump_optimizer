@@ -13082,10 +13082,10 @@
    ],
    "brief": "Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. A switch the optimizer itself turned off goes on again at stop, unload and removal, through the existing owner of switch writes and restores; never a switch the user turned off; the write finishes before shutdown ends and a failing switch never blocks the stop; what happens at the next start is stated. Failing test on the real stop event first. User text in the options help and docs in the same pull request. Base batch D 72bbd506.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner group ahead of the text groups; they are ordered after behaviour changes Head 45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3 counts as merge and joins batch E: decided by the orchestrator in the owner\u2019s place, 2026-12-25 (review probe/pre-power-switch-on-stop-df511d10-local blocked only on the owner\u2019s confirmation; the owner answered yes on 24 December to the switch being turned back on at a stop). The D12 rows that cost at most 0.07 for a 15 minute stop and 1.67 for 8 hours are accepted and are named in the body with their numbers; no comfort or hot water is lost. The owner is to be told; taken out before a release if they say otherwise. Verdict audit 25 December, batch E body source: 45a2f8b8 reads blocked owner-confirmation: the body of E names it and it opens to merge only after tvofi\u2019s answer: merge unless said. As relayed by the coordinator: tvofi, 2026-12-25 about 08:33Z, \"Yes, the power switch cost is still OK\" (asked with: at most 0.07 for a 15-minute stop, 1.67 for eight hours, 21 of 73 setups dearer at a two-hour outage). The block owner-confirmation at 45a2f8b856 is lifted: the group counts as reviewed, joins batch E, and batch E no longer waits for the owner.",
     "branch": "fix/r12-batch-f",
-    "commit": "d678adf52766be84630b83d237a4728b8d0cb50c",
+    "commit": "334371f242bacb34b392b24641f104f509d213ad",
     "next_step": "Place (coordinator, 2026-12-25): 45a2f8b8 is in batch F ac02a021 (rebased).",
     "pr": 4935
    }
