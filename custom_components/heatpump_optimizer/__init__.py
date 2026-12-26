@@ -364,6 +364,7 @@ async def async_setup_entry(
         name="heatpump_optimizer_first_solve",
     )
     (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry, coordinator.tasks.spawn)
+    (await _async_lazy(hass, "setup_history")).schedule(hass, entry)
 
     return True
 

@@ -1,4 +1,4 @@
-"""The domain's eighteen services: schemas, handlers and registration.
+"""The domain's sixteen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -31,14 +31,13 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
-from . import assistant, assistant_flow, process_plant
+from . import process_plant
 from . import away as away_mode
 from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
 from . import quiet_windows, room_source
-from . import settings_index
 from . import setup_slots
 from . import topology, valve_store
 from .drift import utc_shift
@@ -75,7 +74,6 @@ from .const import (
     SERVICE_CLEAR_MANUAL_PLAN,
     SERVICE_DEBUG_COLLECT,
     SERVICE_DIAGNOSE_INTERVAL,
-    SERVICE_EXPORT_TUNING_BRIEF,
     SERVICE_FACTORY_RESET,
     SERVICE_RESET_HEAT_LOSS,
     SERVICE_RESTORE_SNAPSHOT,
@@ -85,14 +83,13 @@ from .const import (
     SERVICE_SET_MODE,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
-    SERVICE_SUGGEST_SETTINGS,
     WOOD_PACKINGS,
     WOOD_TYPES,
     OPERATION_MODES,
     POSITIVE_PARAM_FLOOR,
     topology_layout_valid,
 )
-from .config_flow import assistant_runtime, identity_update, option_range
+from .config_flow import identity_update, option_range
 from .entity import has_hot_water
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
@@ -351,17 +348,6 @@ SERVICE_SCHEMA_DEBUG_COLLECT = vol.Schema(
     {
         vol.Required("action"): vol.In(debugger.DEBUG_ACTIONS),
         vol.Optional("entry_id"): cv.string,
-    }
-)
-
-SERVICE_SCHEMA_EXPORT_TUNING_BRIEF = _entry_id_schema()
-
-SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
-    {
-        vol.Optional("entry_id"): cv.string,
-        vol.Optional("answer"): cv.string,
-        vol.Optional("ai_task_entity"): cv.entity_id,
-        vol.Optional("stage", default=False): cv.boolean,
     }
 )
 
@@ -1483,114 +1469,6 @@ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[s
     }}
 
 
-def _assistant_target_entry(hass: HomeAssistant, target_entry: str | None) -> HeatPumpOptimizerConfigEntry:
-    """Resolve one loaded config entry for assistant actions."""
-    entries = _loaded_entries(hass, target_entry)
-    if len(entries) > 1:
-        raise ServiceValidationError(
-            "Multiple Heat Pump Optimizer config entries are loaded; specify entry_id.",
-            translation_domain=DOMAIN,
-            translation_key="assistant_entry_id_required",
-        )
-    return entries[0]
-
-
-def _entry_brief(
-    hass: HomeAssistant,
-    entry: HeatPumpOptimizerConfigEntry,
-    ctx: Any,
-    translations: Mapping[str, Any],
-) -> tuple[Any, dict[str, Any], str]:
-    """Build catalog, brief, and prompt or raise the translated HomeAssistantError."""
-    try:
-        return assistant_flow.build_entry_brief(hass, entry, ctx, translations)
-    except ValueError as err:
-        raise HomeAssistantError(
-            "Could not build the tuning brief for this configuration; verify stored values and try again.",
-            translation_domain=DOMAIN,
-            translation_key="assistant_brief_failed",
-        ) from err
-
-
-async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
-    """Build the redacted tuning brief and prompt without writing state."""
-    entry = _assistant_target_entry(hass, dict(call.data).get("entry_id"))
-    translations = await settings_index.load_translations(hass, "options")
-    _cat, brief, prompt = _entry_brief(hass, entry, assistant_runtime(), translations)
-    return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}
-
-
-async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
-    """Validate and optionally stage an assistant reply without writing options."""
-    data = dict(call.data)
-    answer: str = data.get("answer") or ""
-    entity = data.get("ai_task_entity")
-    if bool(answer) == bool(entity):
-        raise ServiceValidationError(
-            "Fill either the reply field or the AI Task entity, not both.",
-            translation_domain=DOMAIN,
-            translation_key="assistant_one_source",
-        )
-    entry = _assistant_target_entry(hass, data.get("entry_id"))
-    ctx = assistant_runtime()
-    translations = await settings_index.load_translations(hass, "options")
-    catalog, brief, prompt = _entry_brief(hass, entry, ctx, translations)
-    if entity:
-        try:
-            answer = await assistant_flow.async_answer_from_ai_task(hass, entity, prompt, tuple(catalog.items))
-        except assistant_flow.AssistantTransportError as err:
-            if err.kind == "unavailable":
-                raise ServiceValidationError(
-                    "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
-                    translation_domain=DOMAIN,
-                    translation_key="assistant_ai_task_unavailable",
-                ) from err
-            raise HomeAssistantError(
-                "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
-                translation_domain=DOMAIN,
-                translation_key="assistant_ai_task_failed",
-            ) from err
-
-    stored = ctx.in_force(entry)
-    parsed = assistant.parse_tuning_answer(
-        answer, catalog, stored, assistant_flow.shape_tuple
-    )
-    if parsed.error == "too-many-items":
-        raise ServiceValidationError(
-            "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
-            translation_domain=DOMAIN,
-            translation_key="assistant_too_many",
-        )
-    if parsed.error:
-        raise ServiceValidationError(
-            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.",
-            translation_domain=DOMAIN,
-            translation_key="assistant_bad_format",
-        )
-
-    staged_slot = None
-    if data.get("stage") and parsed.accepted:
-        staged_slot = assistant_flow.stage_proposal(
-            entry, parsed.accepted, parsed.refused
-        )
-
-    return {
-        "entry_id": entry.entry_id,
-        "brief": brief,
-        "accepted": [
-            {"key": i.key, "value": i.value, "current": stored.get(i.key, "unset"), "reason": i.reason, "page": i.page}
-            for i in parsed.accepted
-        ],
-        "refused": [
-            {"key": r.key, "value": r.value, "reason_class": r.reason_class, "detail": r.detail}
-            for r in parsed.refused
-        ],
-        "unchanged": list(parsed.unchanged),
-        "staged": staged_slot is not None,
-        "staged_at": staged_slot.staged_at.isoformat() if staged_slot is not None else None,
-    }
-
-
 def async_register_services(hass: HomeAssistant) -> None:
     """The service handlers, registered by ``async_setup``.
 
@@ -1599,9 +1477,8 @@ def async_register_services(hass: HomeAssistant) -> None:
     entries Home Assistant holds and their state, never from anything
     captured at setup.
 
-    Ten actions are registered through ``async_register_admin_service``: the
-    eight that write options or stored state, plus the two read-only AI setup
-    assistant actions. A logged-in non-administrator is refused with
+    Eight actions are registered through ``async_register_admin_service``: the
+    ones that write options or stored state. A logged-in non-administrator is refused with
     ``Unauthorized`` before the handler runs; a call with no user runs.
     The helper passes ``supports_response`` through and returns the handler's
     response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
@@ -1722,12 +1599,4 @@ def async_register_services(hass: HomeAssistant) -> None:
         partial(handle_debug_collect, hass),
         schema=SERVICE_SCHEMA_DEBUG_COLLECT,
         supports_response=SupportsResponse.OPTIONAL,
-    )
-    async_register_admin_service(
-        hass, DOMAIN, SERVICE_EXPORT_TUNING_BRIEF, partial(handle_export_tuning_brief, hass),
-        schema=SERVICE_SCHEMA_EXPORT_TUNING_BRIEF, supports_response=SupportsResponse.ONLY,
-    )
-    async_register_admin_service(
-        hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
-        schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
     )
