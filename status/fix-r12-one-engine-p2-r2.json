@@ -1,7 +1,8 @@
 {
   "job_id": "fix-r12-one-engine-p2-r2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-7",
-  "updated_at": "2026-12-26T15:49:59Z",
-  "note": "claimed"
+  "updated_at": "2026-12-26T16:06:41Z",
+  "note": "blocked: unrepaired handoff/r12-simplify-p08 & ~43.6 CPU-h matrix under VM load ~30 (10/288 rows on handoff-wip/r12-one-engine-p2-r2)"
 }

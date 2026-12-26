@@ -1,15 +1,15 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-26T15:49:59Z",
+  "updated_at": "2026-12-26T16:06:44Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
     "ciproxy-disinfection-57c-form5-r2",
     "fix-r12-one-engine-cpu",
-    "fix-r12-one-engine-p2-r2"
+    "fix-r12-one-engine-p3"
   ],
-  "load_avg": 30.08,
-  "mem_free_mb": 9441,
-  "note": "done ciproxy-d2-suite-form5-r2; claimed fix-r12-one-engine-p2-r2"
+  "load_avg": 58.5,
+  "mem_free_mb": 3649,
+  "note": "requeued fix-r12-one-engine-p2-r2; claimed fix-r12-one-engine-p3"
 }
