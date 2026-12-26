@@ -7951,7 +7951,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))
-        simulated = whatif.unreached_cap(cap_kw, self._optimization_result, record.params.max_electrical_power) or await self.async_simulate(
+        simulated = await self.async_simulate(  # the background path (#1753)
             {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True
         )
         if turn.owed:
@@ -9961,13 +9961,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 scratch, inputs, wood_sek = _scratch(overrides)
             except whatif.Refused as err:
                 return {"error": str(err), "rate_limited": False, **err.detail}
+            binds = whatif._can_bind(overrides, scratch.model.params.max_electrical_power)  # empty: nothing asked can change a plan
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
                 if part.paced and not steady:  # a degree tile: the thermostat's side alone
                     held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
                     return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
-                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs))
+                # Under a cap the pump cannot reach, the record's own problem: its plan is the answer.
+                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs)) if base is None or binds else result
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
@@ -9979,9 +9981,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 return await part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
-            pair = await whatif.steady_pair(
-                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides,
-            ) if steady and days is None else None
+            pair = None if not steady or days is not None else (result, result) if not binds else await whatif.steady_pair(
+                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides)
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
                 price_tiles.realised_price(simulated, dt_hours))

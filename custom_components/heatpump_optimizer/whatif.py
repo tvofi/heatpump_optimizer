@@ -290,18 +290,6 @@ def _can_bind(overrides: Mapping[str, Any], pump_max_kw: float) -> dict[str, Any
     return {k: v for k, v in overrides.items() if k != "power_cap_kw" or float(v) < pump_max_kw}
 
 
-def unreached_cap(cap_kw: float, plan: Any, pump_max_kw: float) -> dict[str, Any] | None:
-    """What ``fuse_advice`` reads of a what-if under ``cap_kw``, off the live ``plan`` where the pump cannot reach the cap; else None.
-
-    Such a cap leaves the solver's problem as it is (``_can_bind``), so the plan
-    under it is the plan in hand: no breach, the same peak and no cost.
-    """
-    asked = {"power_cap_kw": cap_kw}
-    if plan is None or _can_bind(asked, pump_max_kw):
-        return None
-    return {"overrides": asked, "projected_peak_kw": plan.projected_peak_kw, STEADY_KEY: 0.0}
-
-
 async def steady_pair(
     held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
     solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],
@@ -314,7 +302,6 @@ async def steady_pair(
     the background caller's record: identity, never equality, a re-solve hands
     out a new one) from a job of equal ``job_key``. A job without a key is
     never kept, and nothing is kept from a pair that failed.
-    An ask that cannot change the solver's problem is the live side itself (``_can_bind``).
     """
     kept = held.live_steady
     try:
@@ -324,8 +311,7 @@ async def steady_pair(
             live = kept[2]
         else:
             live = await solve(job)
-        asked = _can_bind(overrides, job[0].model.params.max_electrical_power)
-        sim = await solve(make_job(asked)) if asked else live
+        sim = await solve(make_job(overrides))
     except Exception as err:  # noqa: BLE001 - the figure is dropped, the answer stands
         _LOGGER.debug("What-if steady pair failed: %s", err)
         return None
