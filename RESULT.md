@@ -19,11 +19,11 @@ self-test plant-recall rc=0 (3 s, logs/010.log)
 self-test owner-only-launcher rc=0 (73 s, logs/011.log)
 self-test corpus-mirror rc=0 (102 s, logs/012.log)
 self-test owner-only-channel rc=0 (105 s, logs/013.log)
-self-test loop-ledger: NOT RUN
-self-test field-coverage: NOT RUN
-self-test comment-poster: NOT RUN
-self-test push-script-decisions: NOT RUN
-self-test app-push: NOT RUN
+self-test loop-ledger rc=0 (32 s, logs/014.log)
+self-test field-coverage rc=0 (23 s, logs/015.log)
+self-test comment-poster rc=0 (0 s, logs/016.log)
+self-test push-script-decisions rc=0 (1 s, logs/017.log)
+self-test app-push rc=0 (63 s, logs/018.log)
 self-test app-approval: NOT RUN
 self-test merge-main-bot: NOT RUN
 self-test figure-block: NOT RUN
