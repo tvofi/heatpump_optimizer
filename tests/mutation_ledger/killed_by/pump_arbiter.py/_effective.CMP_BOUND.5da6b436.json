@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_effective CMP_BOUND 5da6b436",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i > len(dhw):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

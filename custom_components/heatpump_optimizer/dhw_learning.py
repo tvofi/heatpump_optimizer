@@ -250,8 +250,9 @@ class StandbyCooling:
     Seeded from the configured default until enough quiet decay has been
     observed. ``params`` reads the published ``ThermalParameters`` and
     ``publish`` proposes the rate to their one writer; ``save`` persists the
-    owner's profile store, which holds ``rate`` and ``samples`` under
-    ``cooling_rate`` and ``cooling_samples``.
+    owner's profile store, which holds ``rate``, ``samples`` and ``configured``
+    (the setting the learning started from) under ``cooling_rate``,
+    ``cooling_samples`` and ``cooling_configured``.
     """
 
     def __init__(
@@ -263,13 +264,14 @@ class StandbyCooling:
         self._params = params
         self._publish = publish
         self._save = save
-        self.rate: float = float(params().dhw_cooling_rate)
+        self.configured: float = float(params().dhw_cooling_rate)
+        self.rate: float = self.configured
         self.samples: int = 0
 
     def load(self, stored: dict[str, Any]) -> None:
         """Restore the rate and its sample count from the profile store."""
         rate = stored.get("cooling_rate")
-        if rate is None:
+        if rate is None or self.superseded(stored):
             return
         try:
             self.apply(float(rate))
@@ -283,6 +285,26 @@ class StandbyCooling:
             self.samples,
         )
 
+    async def async_restore(self, stored: dict[str, Any]) -> None:
+        """``load``, then record the setting in force where the store holds
+        another or none, so that an edit made before the next learned sample
+        is still seen as one."""
+        self.load(stored)
+        if "cooling_rate" in stored and stored.get("cooling_configured") != self.configured:
+            await self._save()
+
+    def superseded(self, stored: Mapping[str, Any]) -> bool:
+        """Whether the setting has been edited since ``stored`` was written
+        (#4926). A record from before the setting was stored says nothing of
+        that: it gives way only when nothing had been learned."""
+        began = stored.get("cooling_configured")
+        if began is None:
+            return stored.get("cooling_samples") == 0
+        try:
+            return float(began) != self.configured
+        except (TypeError, ValueError, OverflowError):
+            return False
+
     def apply(self, rate: float) -> None:
         """Clamp a cooling rate to a plausible range and push it to the model."""
         self.rate = float(
@@ -295,6 +317,7 @@ class StandbyCooling:
         count, so the learner treats it as the new starting point. A caller
         that can run before the startup read lands awaits the profile
         learner's ``async_wait_for_read`` first (ls-r1)."""
+        self.configured = rate
         self.apply(rate)
         self.samples = 0
 
@@ -492,7 +515,7 @@ class DhwProfileLearner:
             _LOGGER.info("Loaded learned DHW usage profile from storage")
 
         self._restore_daytypes(stored, reset_missing=True)
-        self.standby.load(stored)
+        await self.standby.async_restore(stored)
 
     async def async_wait_for_read(self) -> None:
         """Return once the profile store's startup read, if in flight, has landed.
@@ -514,8 +537,8 @@ class DhwProfileLearner:
         """
         return {
             "hourly_profile": self.hourly_profile,
-            "cooling_rate": self.standby.rate,
-            "cooling_samples": self.standby.samples,
+            "cooling_rate": self.standby.rate, "cooling_samples": self.standby.samples,
+            "cooling_configured": self.standby.configured,
             # #18: additive — old loaders ignore these keys.
             "profile_weekday": self.profile_weekday,
             "profile_weekend": self.profile_weekend,
@@ -537,7 +560,7 @@ class DhwProfileLearner:
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
         rate = profile.get("cooling_rate")
-        if rate is not None:
+        if rate is not None and not self.standby.superseded(profile):
             try:
                 self.standby.apply(float(rate))
             except (TypeError, ValueError):

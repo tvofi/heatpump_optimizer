@@ -10040,6 +10040,23 @@ from heatpump_optimizer import topology as _tc_topo  # noqa: E402
 
 _TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
            "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
+from plant_cells import cells as _oi_cells  # noqa: E402
+
+_oi_bad = []
+for _oi_label, _oi_config in _oi_cells():
+    _oi_plant = _tc_topo.describe_setup(dict(_oi_config))["plant"]
+    _oi_coupling = _oi_plant["templates"].get("coupling")
+    if ("other_inlet" in _oi_plant) != (_oi_coupling is not None):
+        _oi_bad.append(f"{_oi_label}: offered on the wrong layout")
+    if any(pipe["from_port"] == pipe["to_port"] for pipe in _oi_plant["pipes"]):
+        _oi_bad.append(f"{_oi_label}: a pipe from a T to itself")
+    if _oi_coupling is not None:
+        _oi_new = "buffer_bottom" if _oi_coupling.get("inlet") == "joining_pipe" else "joining_pipe"
+        _oi_saved = _tc_topo.describe_setup({**_oi_config, "pump_inlet": _oi_new})["plant"]
+        if _oi_plant.get("other_inlet") != {"pipes": _oi_saved["pipes"], "junctions": _oi_saved["junctions"]}:
+            _oi_bad.append(f"{_oi_label}: {_oi_new}")
+R.check("process view: the pump inlet not answered is published with the pipes that saving it gives, on every two-tank plant cell, and no pipe joins a T to itself",
+        not _oi_bad, str(_oi_bad[:3]))
 R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
         _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
         and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
@@ -10492,7 +10509,7 @@ R.check("each cause has its notice, with both figures, in strings.json and all s
 # ---------------------------------------------------------------------------
 # #4480 (D1-k2-1): a stored record lacking a key its consumer indexes
 # ---------------------------------------------------------------------------
-R.section("A stored record lacking a key its consumer indexes is not admitted (#4480)")
+R.section("A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)")
 from datetime import date as _ak_date  # noqa: E402
 from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
 from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
@@ -10518,17 +10535,55 @@ R.check(
 _ak_receipt = lambda month, line: {"month": month, "lines": {"spot": line}, "total_kwh": 1.0}  # noqa: E731
 try:
     _ak_reports = _ak_stored_reports(
-        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", []),
+        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", {}),
          "2026-05": _ak_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
         lambda key, part: _ak_store.admitted("ledger", {"month_reports": {key: part}}))
 except (KeyError, TypeError) as _ak_err:
     _ak_reports = repr(_ak_err)
 R.check(
-    "#4480: a receipt whose billed line lacks its sek, or is a list, is dropped whole; a sound one is kept",
-    isinstance(_ak_reports, dict) and sorted(_ak_reports) == ["2026-05"]
-    and _ak_reports["2026-05"]["total_sek"] == 2.0,
+    "#4480: billed_total skips a stored receipt line without sek, or an empty one; a whole line is billed",
+    isinstance(_ak_reports, dict)
+    and [(_ak_reports[m]["total_sek"], _ak_reports[m]["basis"]) for m in ("2026-03", "2026-04", "2026-05")]
+    == [(0, []), (0, []), (2.0, ["spot"])],
     repr(_ak_reports),
 )
+
+# #4482: a map row a clock ahead stamped is dropped by the draw record's load.
+from heatpump_optimizer import draw_range as _ak_draw  # noqa: E402
+from homeassistant.util import dt as _ak_dt  # noqa: E402
+
+_ak_now = datetime(2026, 3, 15, 12, 0, tzinfo=timezone.utc)
+_ak_min = int(_ak_now.timestamp()) // 60
+_ak_row = lambda start: (start, 5) + (None,) * 13 + ("hold", "space")  # noqa: E731
+_ak_range = _ak_draw.DrawRange()
+_ak_range.map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 0, 1, -10))
+_ak_data = _ak_range.as_dict()
+_ak_kept = [[r[0] - _ak_min for r in _ak_draw.DrawRange.from_dict(_ak_data, *at).map.rows] for at in ((_ak_min,), ())]
+R.check(
+    "#4482: a draw record's load drops the rows starting after now_min and keeps the rest",
+    _ak_kept == [[-30, 0, -10], [-30, 0, 1, -10]],
+    repr(_ak_kept),
+)
+
+
+async def _ak_reload():
+    hass, entry = FakeHass(), FakeEntry(entry_id="ak_ahead_row", data=dict(_FL_LC_DATA))
+    first = Coord(hass, entry)
+    await first._async_load_accuracy()
+    first._accuracy.draw.idle.append(0.05)  # the tracker writes a draw record only with a sample, idle or ceiling
+    first._accuracy.draw.map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 600))
+    await first._async_save_accuracy()
+    second = Coord(hass, entry)
+    await second._async_load_accuracy()
+    return [r[0] - _ak_min for r in second._accuracy.draw.map.rows]
+
+
+_ak_dt.freeze(_ak_now)
+try:
+    _ak_loaded = asyncio.run(_ak_reload())
+finally:
+    _ak_dt.freeze(None)
+R.check("#4482: the accuracy load drops a map row ahead of the clock", _ak_loaded == [-30], repr(_ak_loaded))
 
 
 R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)")

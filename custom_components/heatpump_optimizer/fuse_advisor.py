@@ -1,4 +1,4 @@
-"""The monthly fuse right-sizing what-if (#3): its verdict and the instant it was reached."""
+"""The monthly fuse right-sizing what-if (#3): its verdict and the instant it is due again."""
 from __future__ import annotations
 
 import logging
@@ -7,14 +7,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from .drift import utc_elapsed_seconds
+from .drift import utc_elapsed_seconds, utc_shift
 from .ledger import month_key
 from .payload import FuseAdvisor
 
 _LOGGER = logging.getLogger(__name__)
 
-RETRY = timedelta(days=6)
-EVERY_S = 7 * 24 * 3600.0
+EVERY = timedelta(days=7)
 
 
 @dataclass(frozen=True)
@@ -34,32 +33,32 @@ class FuseQuestion:
 
 @dataclass
 class FuseWatch:
-    """The last verdict; at most weekly, and only this object replaces it."""
+    """The last verdict, and the instant the question is next due; only this object replaces them."""
 
     verdict: FuseAdvisor = field(default_factory=lambda: FuseAdvisor())
-    at: datetime | None = None
+    due: datetime | None = None
 
     async def review(self, ask: FuseQuestion, *, blocked: str | None) -> None:
-        if self.at is None and (loaded := await ask.stored()) is not None:
-            self.verdict, self.at = loaded
+        if self.due is None and (loaded := await ask.stored()) is not None:
+            self.verdict, self.due = loaded
         if blocked is not None:  # a suppressed channel is not evidence about the house's demand
             _LOGGER.debug("Skipping the fuse advisor: the heat pump's mode (%s) is suppressing a channel, so this "
                           "horizon is not evidence about the house's demand", blocked)
             return
         month = month_key(ask.now)
-        fresh = (self.at is not None and utc_elapsed_seconds(ask.now, self.at) < EVERY_S
+        fresh = (self.due is not None and utc_elapsed_seconds(self.due, ask.now) > 0
                  and self.verdict.get("month") == month)
         if fresh or not ask.may_solve():  # D9-s1-02
             return
         cap_kw = max(0.0, ask.candidate_kw - ask.baseline_kw())
         answer = await ask.simulate(cap_kw)
-        if "error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw:
-            # A failed what-if retries tomorrow and keeps the last verdict (#1753).
-            self.at = ask.now - RETRY
+        failed = "error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw
+        # A failed what-if is asked again tomorrow and keeps the last verdict (#1753).
+        self.due = utc_shift(ask.now, timedelta(days=1) if failed else EVERY)
+        if failed:
             if "candidate_kw" not in self.verdict:
                 self.verdict = {"month": month, "candidate_fuse_a": int(ask.smaller), "error": answer.get("error", "rate_limited")}
             return
-        self.at = ask.now
         breach = float(answer.get("power_cap_breach_c") or 0.0)
         base_cold, sim_cold = answer.get("baseline_min_room_temperature"), answer.get("min_room_temperature")
         if breach > 0.0 and base_cold is not None and sim_cold is not None:

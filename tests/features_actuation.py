@@ -7227,11 +7227,11 @@ def _ps_end(hass, entry, calls):
     return list(calls), hass.states.get(hass.ps_ent).state, _PS_KEY in _rb_or.diagnostics(entry)["armed"]
 
 
-async def _ps_stop(prepare=None, jobs=True, **kw):
+async def _ps_stop(prepare=None, **kw):
     hass, entry, calls = await _ps_held(**kw)
     if prepare is not None:
         prepare(hass)
-    await ha_stop_event(hass, jobs=jobs)
+    await ha_stop_event(hass)
     return _ps_end(hass, entry, calls)
 
 
@@ -7253,14 +7253,34 @@ def _ps_check(name, coro, want):
 _PS_ON = (["turn_on"], "on", False)
 
 
-async def _ps_event():
+async def _ps_never_held():
     hass, entry, calls = await _ps_up()
-    await ha_stop_event(hass, jobs=False)
-    return await _ps_stop(jobs=False), _ps_end(hass, entry, calls)
+    await ha_stop_event(hass)
+    return await _ps_stop(), _ps_end(hass, entry, calls)
 
 
-_ps_check("the stop event alone turns a held switch on once; null: one never held off is not written",
-          _ps_event(), (_PS_ON, ([], "on", False)))
+_ps_check("a stop turns a held switch on once; null: one never held off is not written",
+          _ps_never_held(), (_PS_ON, ([], "on", False)))
+
+
+async def _ps_fails_first(times):
+    """The stop's end where the switch refuses the first ``times`` calls, and how often it was asked."""
+    hass, entry, calls = await _ps_held()
+    asked = []
+
+    async def fault(service):
+        asked.append(service)
+        if len(asked) <= times:
+            raise RuntimeError("no answer")
+
+    hass.fault = fault
+    await ha_stop_event(hass)
+    return len(asked), _ps_end(hass, entry, calls)
+
+
+_ps_check("a switch that refuses the stop's first call is asked once more", _ps_fails_first(1), (2, _PS_ON))
+_ps_check("null: one that answers is asked once", _ps_fails_first(0), (1, _PS_ON))
+_ps_check("null: one that refuses both is not asked again", _ps_fails_first(2), (2, ([], "off", True)))
 
 
 async def _ps_job():
@@ -7573,23 +7593,6 @@ async def _ps_one_give_up():
 _ps_check("a stop whose first try used the whole wait does not try again", _ps_one_give_up(), 1)
 
 
-async def _ps_at_deadline(late):
-    """A try made ``late`` seconds after the stop's deadline, the loop's clock frozen."""
-    hass, entry, calls = await _ps_held()
-    loop, now = _asyncio.get_running_loop(), 1000.0
-    _rb_or._RECORDS[entry].let_go_by = now - late
-    loop.time = lambda: now
-    try:
-        await _rb_or.async_let_go(hass, entry, entry.runtime_data._config, "stop")
-    finally:
-        del loop.time
-    return list(calls)
-
-
-_ps_check("a try at the very end of the wait writes nothing", _ps_at_deadline(0.0), [])
-_ps_check("null: a try a second before the end writes", _ps_at_deadline(-1.0), ["turn_on"])
-
-
 async def _ps_closed_off():
     hass, entry, calls = await _ps_held()
     hass.states.set("switch.hp", FakeState("unavailable"))
@@ -7742,16 +7745,16 @@ for _ps_ent, _ps_on in _PS_DOMAINS.items():
                       _ps_story(_ps_ent, _ps_steps, _ps_way), (["turn_on"], _ps_on, False) if _ps_back else ([], "off", False))
 
 
-async def _ps_unwatched(who, late, leave):
-    """A failed unload, then the switch turned on and off with no entry loaded, then the next step of the entry."""
-    hass, entry, calls = await _ps_held()
+async def _ps_unloaded(steps, leave):
+    """A failed unload, ``steps`` on the switch with no entry loaded, then the next step of the entry."""
+    hass, entry, calls = await _ps_up()
     put = _ps_live(hass)
+    await entry.runtime_data._write_supply(False)
     put("unavailable")
     await _rb_unload(_rb_integ, hass, entry)
-    for value in ("on", "off"):
-        put(value, who)
-    if late is not None:
-        put("off", late, power=1.0)
+    for value, who, *power in steps:
+        put(value, who, **({"power": power[0]} if power else {}))
+        await _ps_spin()
     calls.clear()
     if leave == "removal":
         await _rb_integ.async_remove_entry(hass, entry)
@@ -7759,22 +7762,57 @@ async def _ps_unwatched(who, late, leave):
     log = _ps_Log()
     logging.getLogger("heatpump_optimizer").addHandler(log)
     try:
-        await _rb_setup(_rb_integ, hass, entry)
+        if leave == "restart":
+            hass, entry, _calls = await _ps_up(on=False, entry_id=entry.entry_id)
+        else:
+            await _rb_setup(_rb_integ, hass, entry)
     finally:
         logging.getLogger("heatpump_optimizer").removeHandler(log)
     return _PS_KEY in _rb_or.diagnostics(entry)["armed"], len(log.left_off)
 
 
-_ps_check("removal: a person's off made with no entry loaded stays",
-          _ps_unwatched(_ps_user(), None, "removal"), ([], "off"))
-for _ps_who, _ps_late, _ps_what in ((None, None, "an off naming nobody"),
-                                    (None, _ps_user(), "that off, an attribute changed by a person since")):
-    _ps_check(f"null, removal: {_ps_what}, is turned on",
-              _ps_unwatched(_ps_who, _ps_late, "removal"), (["turn_on"], "on"))
-_ps_check("setup: a person's off made with no entry loaded is owed nothing, and no warning",
-          _ps_unwatched(_ps_user(), None, "setup"), (False, 0))
-_ps_check("null, setup: an off naming nobody is still owed, one warning",
-          _ps_unwatched(None, None, "setup"), (True, 1))
+#: What happened to the switch with no entry loaded -> whether it is still the optimizer's to turn on.
+_PS_UNLOADED = {
+    "back and still off": ([("off", None)], True),
+    "back and still off, an attribute changed by a person since": ([("off", None), ("off", _ps_user(), 1.0)], True),
+    "a person's on and off": ([("on", _ps_user()), ("off", _ps_user())], False),
+    "an on and off naming nobody": ([("on", None), ("off", None)], False),
+    "a person's on and off, an attribute changed since":
+        ([("on", _ps_user()), ("off", _ps_user()), ("off", None, 1.0)], False),
+}
+for _ps_what, (_ps_steps, _ps_back) in _PS_UNLOADED.items():
+    _ps_check(f"no entry loaded, {_ps_what}, then a removal: {'turned on' if _ps_back else 'left off'}",
+              _ps_unloaded(_ps_steps, "removal"), (["turn_on"], "on") if _ps_back else ([], "off"))
+    for _ps_way in ("setup", "restart"):
+        _ps_check(f"no entry loaded, {_ps_what}, then a {_ps_way}: {'owed, one warning' if _ps_back else 'nothing owed'}",
+                  _ps_unloaded(_ps_steps, _ps_way), (_ps_back, int(_ps_back)))
+
+
+async def _ps_before_setup(steps, leave):
+    """A stop the switch did not answer, ``steps`` in the next process before the entry is set up or removed."""
+    hass, entry, calls = await _ps_held()
+    put = _ps_live(hass)
+    put("unavailable")
+    await ha_stop_event(hass)
+    for value, who, *power in steps:
+        put(value, who, **({"power": power[0]} if power else {}))
+    entry = FakeEntry(data=entry.data, entry_id=entry.entry_id)  # a new entry: nothing of the last process is known
+    calls.clear()
+    if leave == "removal":
+        await _rb_integ.async_remove_entry(hass, entry)
+        return list(calls), hass.states.get("switch.hp").state
+    await _rb_setup(_rb_integ, hass, entry)
+    return _PS_KEY in _rb_or.diagnostics(entry)["armed"]
+
+
+for _ps_what, _ps_steps, _ps_back in (
+        ("nobody touched the switch", [("off", None)], True),
+        ("a person turned it on and off", [("on", _ps_user()), ("off", _ps_user())], False),
+        ("a person changed only an attribute", [("off", None), ("off", _ps_user(), 1.0)], True)):
+    _ps_check(f"after a restart, before the setup, {_ps_what}: {'still owed' if _ps_back else 'nothing owed'}",
+              _ps_before_setup(_ps_steps, "setup"), _ps_back)
+    _ps_check(f"after a restart, never set up, {_ps_what}: a removal {'turns it on' if _ps_back else 'leaves it off'}",
+              _ps_before_setup(_ps_steps, "removal"), (["turn_on"], "on") if _ps_back else ([], "off"))
 
 
 async def _ps_after_restart(steps):
@@ -7808,16 +7846,31 @@ async def _ps_unread_at_setup():
 _ps_check("setup: an unavailable switch is no person's off", _ps_unread_at_setup(), True)
 
 
-async def _ps_listeners():
-    """How many listeners of the switch a setup leaves, and how many an unload leaves."""
+async def _ps_listeners(held):
+    """How many listeners of the switch a setup, an unload, the next setup and a removal leave."""
     hass, entry, calls = await _ps_up()
-    count = lambda: len([x for x in hass.state_listeners if "switch.hp" in x[0]])
-    first = count()
+    counts = []
+
+    def count():
+        counts.append(len([x for x in hass.state_listeners if "switch.hp" in x[0]]))
+
+    count()
+    if held:  # the unload cannot restore it
+        await entry.runtime_data._write_supply(False)
+        hass.states.set("switch.hp", FakeState("unavailable"))
     await _rb_unload(_rb_integ, hass, entry)
-    return first > 0, count()
+    count()
+    await _rb_setup(_rb_integ, hass, entry)
+    count()
+    await _rb_unload(_rb_integ, hass, entry)
+    await _rb_integ.async_remove_entry(hass, entry)
+    count()
+    return [n - counts[-1] for n in counts[:-1]], counts[-1]
 
 
-_ps_check("an unload ends the switch's listener", _ps_listeners(), (True, 0))
+_ps_check("an unload ends the switch's listener", _ps_listeners(False), ([1, 0, 1], 0))
+_ps_check("one that leaves the switch held keeps it, the next setup does not stack it, a removal ends it",
+          _ps_listeners(True), ([1, 1, 1], 0))
 
 
 async def _ps_other_stop_key():
@@ -7951,33 +8004,8 @@ R.check(
     _al_walk((42.0, 45.0, 47.0)) == [True] * 3 and _al_walk((45.0, 44.0, 42.0)) == [False, False, True],
     f"{_al_walk((42.0, 45.0, 47.0))} {_al_walk((45.0, 44.0, 42.0))}",
 )
-_al_gaps = [_al_walk((42.0, 45.0), steps=(4, 4 + n), cls=False)[1] for n in (1, 2, 7, -1)]
-R.check(
-    "an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh",
-    _al_gaps == [True, False, False, False],
-    f"{_al_gaps}",
-)
-
-
-from zoneinfo import ZoneInfo  # noqa: E402
-
-
-def _al_same_instant(late_min):
-    """Whether a run latched open, ``late_min`` after 02:00 of the repeated hour, is open there on a tank too warm to start one."""
-    step = datetime(2026, 10, 25, 0, 0, tzinfo=UTC)
-    # The two stamps are one instant and compare unequal: the time zone setting was changed inside the repeated hour.
-    was = (step + timedelta(minutes=late_min)).astimezone(ZoneInfo("Europe/Stockholm"))
-    rec = SimpleNamespace(dhw_run=(was, True), charge=False)
-    return was != step, _al_ds.run_open(rec, step, 2.0, 45.0, 43.0)
-
-
-_al_zone = [_al_same_instant(0), _al_same_instant(15)]
-R.check(
-    "an open run stays open on its own step when the time zone setting changes in the repeated hour; null control: one "
-    "latched a step later is judged afresh and closes",
-    _al_zone == [(True, True), (True, False)],
-    f"{_al_zone}",
-)
+_al_gaps = [_al_walk((42.0, 45.0), steps=(4, 4 + n), cls=False)[1] for n in (1, 2, 7)]
+R.check("an open run stays open to its end, also over steps no pass read", _al_gaps == [True] * 3, f"{_al_gaps}")
 
 
 def _al_charge(reads, **kw):
@@ -7985,28 +8013,90 @@ def _al_charge(reads, **kw):
     coord, rec = _al_dhw(tank=reads[0], **kw)
     out = []
     for tank in reads:
-        coord.hass.states.get(_AL_TANK).state = str(tank)
+        if tank is not None:
+            coord.hass.states.get(_AL_TANK).state = str(tank)
         _al_step(coord, 1)
         out.append(rec.charge)
     return out
 
 
 _al_tank = {
-    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0), mode=_DHW_AL), "a fall of 1 K": _al_charge((42.0, 46.0, 45.1, 45.0, 45.5), mode=_BOTH_AL),
+    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0, 47.9), mode=_DHW_AL), "a tap": _al_charge((42.0, 46.0, 45.1, 46.1), mode=_BOTH_AL),
+    "a fall": _al_charge((42.0, 46.0, 45.0, 45.9), mode=_BOTH_AL), "a fall from the first reading": _al_charge((42.9, 41.0, 42.9, 43.0), mode=_BOTH_AL),
     "never under the start": _al_charge((43.0, 47.0), mode=_DHW_AL), "a stopped class": _al_charge((42.0, 45.0), cls=False, mode=_DHW_AL),
     "a mode without hot water, running": _al_charge((42.0,), cls=True), "switched off": None,
+    "no probe": _al_charge((None,), mode=_BOTH_AL), "no probe, stopped": _al_charge((None,), cls=False, mode=_BOTH_AL),
+    "hysteresis unread": _al_charge((47.0,), hyst=None, mode=_BOTH_AL), "no probe, none planned": _al_charge((None,), dhw=(0.0,) * 4, mode=_BOTH_AL),
 }
 _al_off = _al_dhw(tank=42.0, mode=_DHW_AL, heat_pump_switch_entity="switch.al")[0]
 _al_off.hass.states.set("switch.al", FakeState("off"))
 _al_step(_al_off, 1)
 _al_tank["switched off"] = _al_ds.record_for(_al_off).charge
 R.check(
-    "the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped "
-    "or switched-off pump and a mode without hot water say no",
-    _al_tank == {"to the set-point": [True, True, True, False], "a fall of 1 K": [True, True, True, False, False],
+    "the tank is evidence of a charge from under its start temperature to the set-point or to 1 K under its highest reading, which "
+    "a tap in the charge stays inside, and past either not until under the start again; "
+    "a stopped or switched-off pump and a mode without hot water say no; an unread tank or start takes the plan's run for one",
+    _al_tank == {"to the set-point": [True, True, True, False, False], "a tap": [True] * 4,
+                 "a fall": [True, True, False, False], "a fall from the first reading": [True] * 4,
                  "never under the start": [False, False], "a stopped class": [False, False],
-                 "a mode without hot water, running": [False], "switched off": False},
+                 "a mode without hot water, running": [False], "switched off": False, "no probe": [True], "no probe, stopped": [False],
+                 "hysteresis unread": [True], "no probe, none planned": [False]},
     f"{_al_tank}",
+)
+
+_al_missed = _al_dhw(tank=42.0, dhw=(2.0, 2.0, 0.0, 0.0, 2.0, 2.0), space=(1.5,) * 6, mode=_BOTH_AL)
+_al_miss = []
+for _al_i, _al_t in enumerate((42.0, 47.8, 47.2, 46.8, 44.5, 42.9)):
+    _al_missed[0].hass.states.get(_AL_TANK).state = str(_al_t)
+    _al_step(_al_missed[0], _al_i)
+    _al_miss.append((_al_missed[1].charge, _al_missed[1].run_open))
+R.check(
+    "a charge whose probe never shows the set-point ends as the tank falls: the next planned run finds none and stays closed "
+    "until the tank is under its start temperature, on an install with no report from the pump",
+    _al_miss == [(True, True), (True, True), (True, None), (False, None), (False, False), (True, True)],
+    f"{_al_miss}",
+)
+
+_al_gone = _al_dhw(tank=42.0, dhw=(2.0, 2.0, 0.0, 0.0, 2.0, 2.0), space=(1.5,) * 6, mode=_BOTH_AL)
+for _al_i, _al_t in enumerate((42.0, 47.8, 47.2, 46.8, 44.5)):
+    _al_gone[0].hass.states.get(_AL_TANK).state = str(_al_t)
+    _al_step(_al_gone[0], _al_i)
+_al_gone_before = (_al_gone[1].charge, _al_gone[1].run_open)
+_al_gone[0].hass.states.get(_AL_TANK).state = "unavailable"
+_al_step(_al_gone[0], 4)
+R.check(
+    "a probe that goes unread inside a step whose run was judged closed makes no charge of the plan's run",
+    _al_gone_before == (False, False) == (_al_gone[1].charge, _al_gone[1].run_open),
+    f"{_al_gone_before} {(_al_gone[1].charge, _al_gone[1].run_open)}",
+)
+_al_next = []
+for _al_i in (5, 5):
+    _al_step(_al_gone[0], _al_i)
+    _al_next.append((_al_gone[1].charge, _al_gone[1].run_open))
+R.check(
+    "a new planned step with the probe still unread is a charge from its first pass, whatever the step before was judged",
+    _al_next == [(True, True)] * 2, f"{_al_next}",
+)
+
+
+def _al_unasked(setpoint, reads=(40.0, 45.0)):
+    """``rec.charge`` after each tank reading with no hot water planned, the pump's own set-point reading ``setpoint``."""
+    coord, rec = _al_dhw(tank=reads[0], dhw=(0.0,) * 4, mode=_BOTH_AL, dhw_setpoint_entity="number.al_dhw")
+    coord.hass.states.set("number.al_dhw", FakeState(setpoint, unit="°C"))
+    out = []
+    for tank in reads:
+        coord.hass.states.get(_AL_TANK).state = str(tank)
+        _al_step(coord, 1)
+        out.append((rec.charge, rec.run_open))
+    return out
+
+
+_al_own = {s: _al_unasked(s) for s in ("48", "40", "unknown")}
+R.check(
+    "with no hot water planned the tank is judged on the set-point the pump holds: a charge it began runs on at 48 °C and none "
+    "does at the 40 °C Control parks it on; one unread is the step's target",
+    _al_own == {"48": [(True, None)] * 2, "40": [(False, None)] * 2, "unknown": [(True, None)] * 2},
+    f"{_al_own}",
 )
 
 
@@ -8071,11 +8161,11 @@ R.check("a pending class is the newest reading: a stop not yet settled ends the 
         _al_pending == [False, True], f"{_al_pending}")
 _al_combi = []
 for _al_is in (True, False):
-    _al_c, _al_r = _al_dhw(tank=None, buffer_tank_temp_entity="sensor.al_buffer")
+    _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, buffer_tank_temp_entity="sensor.al_buffer")
     _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
     if _al_is:
         _al_c._thermal_params.combi_tank_active = True
-    _al_combi.append((_al_step(_al_c, 1), _al_r.tank_unread))
+    _al_combi.append((_al_step(_al_c, 1), _al_r.charge))
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
 
@@ -8086,11 +8176,18 @@ _al_lc.hass.states.get(_AL_TANK).state = "42.0"
 _al_latch += [_al_step(_al_lc, 1, minute=9), _al_step(_al_lc, 2)]
 _al_idle = _ca_pa._effective(_al_lr, _ca_boost.held_for(_al_lc), _al_lc.arbiter_inputs(), _FB_T0 + timedelta(minutes=46))
 R.check(
-    "a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with "
-    "no hot water forgets it",
-    _al_latch == [0.0, 0.0, 0.5] and _al_lr.dhw_run is None and _al_idle.plan is _al_lc._optimization_result,
-    f"{_al_latch} {_al_lr.dhw_run}",
+    "a run judged closed stays closed for its step and is judged again on the next, at any hot-water level; a step with no hot "
+    "water forgets it",
+    _al_latch == [0.0, 0.0, 0.5] and _al_lr.run_open is None and _al_idle.plan is _al_lc._optimization_result,
+    f"{_al_latch} {_al_lr.run_open}",
 )
+_al_bc, _al_br = _al_dhw(tank=45.0)
+_al_bh = SimpleNamespace(active=lambda channel, _now: _al_bh.on and channel == _ca_boost.CHANNEL_DHW, on=False)
+_al_ends = []
+for _al_bh.on in (False, True, False):
+    _al_ends.append(_ca_pa._effective(_al_br, _al_bh, _al_bc.arbiter_inputs(), _FB_T0 + timedelta(minutes=16)).plan.dhw_power_schedule[1])
+R.check("a hot-water boost serves a run judged closed, and once it ends inside the step the run is judged again",
+        _al_ends == [0.0, 2.0, 0.0], f"{_al_ends}")
 _al_short = _al_dhw(tank=45.0)[0]
 _al_short._optimization_result.dhw_power_schedule = [0.0]
 try:
@@ -8105,9 +8202,9 @@ def _al_applied(mode):
     """What a full pass under duty ``mode`` leaves of a run latched under Control."""
     coord, rec = _al_dhw(pump_duty_mode=mode)
     _ca_pa.state_for(coord).loaded = True
-    rec.dhw_run, rec.charge = (_FB_T0, True), True
+    rec.run_open = rec.charge = True
     _asyncio.run(_ca_pa.apply(coord, _FB_T0 + timedelta(minutes=1)))
-    return rec.dhw_run, rec.charge
+    return rec.run_open, rec.charge
 
 
 R.check("a pass with duty Off or Observe forgets a run latched under Control",
@@ -8197,44 +8294,26 @@ R.check(
 )
 
 
-def _al_flag(cls, mode, *, tank=45.0, opened=True, charge=False, pending=False, observed=None):
-    """The solve's charge flag under Control on a latched run, the arbiter's own reading being ``charge``."""
-    coord, rec = _al_dhw(tank=tank)
-    _al_step(coord, 1)
-    rec.dhw_run, rec.charge = (_FB_T0 + timedelta(minutes=15), opened), charge
-    if pending:
-        rec.signal.tracker.pending = (cls, _FB_T0)
-    else:
-        rec.signal.tracker.settled = cls
+def _al_flag(charge, cls=None, mode=_DHW_AL, observed=None):
+    """The solve's charge flag with ``charge`` the arbiter's own reading, on a step planning hot water."""
+    _coord, rec = _al_dhw(cls=cls)
+    rec.charge, rec.run_open = charge, True
     cap = _ca_pa.pump_mode.capability(mode)
-    signals = SimpleNamespace(mode=cap, mode_observed=cap.known)
-    got = _al_ds.solve_fields(rec, _AlState(), signals, {"power": 1.5, "dhw_power": 2.0}, observed)
-    return got["state"].dhw_charge_under_way
+    got = _al_ds.solve_fields(rec, _AlState(), SimpleNamespace(mode=cap, mode_observed=cap.known), {"power": 1.5, "dhw_power": 2.0}, observed)
+    return got["state"].dhw_charge_under_way, rec.solved_charge
 
 
-_al_flags = {(cls, mode): _al_flag(cls, mode) for cls in (None, False, True) for mode in _AL_OPTIONS}
+_al_flags = {(charge, cls, mode): _al_flag(charge, cls, mode)
+             for charge in (True, False) for cls in (None, False, True) for mode in _AL_OPTIONS}
 R.check(
-    "the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode "
-    "that serves hot water, so the plan never holds the run open by itself (design review, dr-12)",
-    {k for k, v in _al_flags.items() if v} == {(True, _DHW_AL), (True, _BOTH_AL)},
+    "under Control the solve's charge flag is the arbiter's one reading, whatever class, mode or planned draw it is solved on, "
+    "so the plan never holds the run open by itself (design review, dr-12)",
+    all(v == (k[0], k[0]) for k, v in _al_flags.items()) and _al_flag(False, observed=("dhw", None)) == (False, False),
     f"{_al_flags}",
 )
-_al_flag_rows = {
-    "pending running": _al_flag(True, _BOTH_AL, pending=True), "no mode read": _al_flag(True, "unknown"),
-    "closed run": _al_flag(True, _DHW_AL, opened=False), "a charge read": _al_flag(None, "Heating", charge=True),
-    "the duty role reads hot water": _al_flag(None, "Heating", observed=("dhw", None)),
-    "outside Control": _al_flag(None, _DHW_AL, charge=None),
-    "no probe, unsettled": _al_flag(None, "Heating", tank=None), "no probe, stopped": _al_flag(False, "Heating", tank=None),
-}
-R.check(
-    "a pending running class and an unread mode keep an open run's charge, as does a tank no probe reads unless the "
-    "class is stopped; a closed run keeps none, and a charge read is one; "
-    "the duty role decides alone, and outside Control the planned draw still counts",
-    _al_flag_rows == {"pending running": True, "no mode read": True, "closed run": False, "a charge read": True,
-                      "the duty role reads hot water": True, "outside Control": True,
-                      "no probe, unsettled": True, "no probe, stopped": False},
-    f"{_al_flag_rows}",
-)
+_al_outside = {"planned draw": _al_flag(None), "stopped": _al_flag(None, False), "the duty role": _al_flag(None, False, observed=("dhw", None))}
+R.check("outside Control no pass reads a charge: the duty role, else the newest class or planned draw, decides",
+        _al_outside == {"planned draw": (True, True), "stopped": (False, False), "the duty role": (True, True)}, f"{_al_outside}")
 
 
 def _al_count(tank, boosted=None):
@@ -8252,14 +8331,29 @@ R.check("a run the arbiter does not serve draws nothing in the solve's start cou
         (_al_count(45.0), _al_count(40.0)) == (False, True), f"{_al_count(45.0)} {_al_count(40.0)}")
 _al_boosts = {(tank, ch): _al_count(tank, ch) for tank in (45.0, 40.0) for ch in (_ca_boost.CHANNEL_DHW, _ca_boost.CHANNEL_SPACE)}
 R.check("a run judged closed before a boost is served by it, so its draw counts in the solve's start count", all(_al_boosts.values()), f"{_al_boosts}")
+
+
+def _al_boosted(tank):
+    """The run and the charge after a pass, then after one a hot-water boost holds."""
+    coord, rec = _al_dhw(tank=tank, mode=_BOTH_AL)
+    _al_step(coord, 1)
+    before = rec.run_open, rec.charge
+    _ca_boost.held_for(coord).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=2)
+    _al_step(coord, 1, minute=3)
+    return before, (rec.run_open, rec.charge)
+
+
+_al_over = {tank: _al_boosted(tank) for tank in (None, 40.0, 45.0)}
+R.check("a boost keeps an open run and its charge, probe or none, and drops only the judgement of a closed one",
+        _al_over == {None: ((True, True),) * 2, 40.0: ((True, True),) * 2, 45.0: ((False, False), (None, False))}, f"{_al_over}")
 _al_left = _al_dhw()[1]
 _al_step(_al_dhw()[0], 1)
-_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c = (_FB_T0, True), True, 45.0
+_al_left.run_open, _al_left.charge, _al_left.charge_peak_c = True, True, 47.0
 _al_ds.drop_run(_al_left, True)
-_al_stays = (_al_left.dhw_run, _al_left.charge)
+_al_stays = (_al_left.run_open, _al_left.charge, _al_left.charge_peak_c)
 _al_ds.drop_run(_al_left, False)
 R.check("a pass outside Control forgets the run and the charge; one under it does not",
-        _al_stays == ((_FB_T0, True), True) and (_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c) == (None, None, None),
+        _al_stays == (True, True, 47.0) and (_al_left.run_open, _al_left.charge, _al_left.charge_peak_c) == (None, None, None),
         f"{_al_stays}")
 
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_arm GUARD_OFF 444a0251",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if key in held.busy or not await may_write(hass, entry):",
+  "reason": "Measured by running the power-switch section of tests/features_actuation.py on a copy of the tree with the line replaced by the ledger's own GUARD_OFF mutant: `if False:` let an off write after the stop's restore through: 'no off write after the stop's restore' went red; the unmutated copy passed."
+}
