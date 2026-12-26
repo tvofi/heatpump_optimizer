@@ -1,7 +1,8 @@
 {
-  "job_id": "ciproxy-d2-due-0-form5",
   "state": "done",
-  "worker": "orch",
-  "updated_at": "2026-12-26T17:08:42Z",
-  "note": "completed PASS a24e16d9"
+  "worker": "cloud-1",
+  "worker_conv": "0ffee2450734395d77b0be7b4914a1fc",
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T19:16:53Z",
+  "note": "FAIL (rc=1, missing trailing line after wrapper timeout; 104/104 rows complete, cycles=24->50/104) ref=a24e16d9de1d4183738fa8ae0cb4dad8068c9531"
 }

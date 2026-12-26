@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T19:15:46Z",
-  "state": "busy",
+  "updated_at": "2026-12-26T19:16:53Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "ciproxy-d2-due-0-form5",
     "fix-r12-class-close-product-p2b-replay",
     "ciproxy-disinfection-57c-form5-r3"
   ],
-  "load_avg": "6.09",
-  "mem_free_mb": 13601,
-  "note": "polling queue; 3 active, 6 unclaimed"
+  "load_avg": "6.17",
+  "mem_free_mb": 13544,
+  "note": "2 active subagent(s); last ciproxy-d2-due-0-form5 -> done"
 }
