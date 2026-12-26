@@ -1,0 +1,15 @@
+{
+  "worker": "cloud-8",
+  "updated_at": "2026-12-26T19:17:42Z",
+  "state": "busy",
+  "max_slots": 3,
+  "free_slots": 0,
+  "active_jobs": [
+    "ciproxy-57c-r4-t2-s1",
+    "ciproxy-57c-r4-t2-s2",
+    "fix-r12-one-engine-p3-r2"
+  ],
+  "load_avg": 0.2,
+  "mem_free_mb": 15241,
+  "note": "claimed ciproxy-57c-r4-t2-s1, ciproxy-57c-r4-t2-s2, fix-r12-one-engine-p3-r2"
+}
