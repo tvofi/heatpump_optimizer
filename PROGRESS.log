@@ -1,3 +1,4 @@
 1798266642 INIT r12-ciproxy-job-special-days-120-v1111
 1798266655 CKPT special-days-120 setup done at b75a233 with job d12_no_worse laid; starting many.sh v1111 detached snapshot 92b432c71bed
 1798266662 HB waits for done-sd120
+1798266935 HB waits for done-sd120
