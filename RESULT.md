@@ -109,4 +109,4 @@ replay-abdbc164 rc=1 (1901 s, logs/001.log)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: replay-29f5879b rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1169 over its budget 1065 | loop_cpu_ratio 0.4361 over its budget 0.2503]
 REASON: replay-abdbc164 rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1188 over its budget 1065 | loop_cpu_ratio 0.441 over its budget 0.2503]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
