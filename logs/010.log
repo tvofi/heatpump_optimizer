@@ -1,10 +1,3 @@
-  ok   an unattributable merge is UNCHECKED, loudly, and never EMPTY
-  ok   a direct-push merge commit is dispositioned -- record-only by its files, anything else by a tracked line naming its sha -- or stays UNCHECKED (R9-RO-9a)
-  ok   a release stamp alone is EMPTY, not UNCHECKED -- the guard keys on parents
-  ok   the OVERDUE alarm is reachable from a first-parent LOG, not only from hand-built entries
-  ok   the ledger and the record lane pick the window with the same tag filter
-  ok   --check raises OVERDUE and UNCHECKED, and passes OK and EMPTY
-  ok   delivery_status --head selects its window
   ok   delivery_status --head at the tip is unchanged (null control)
   ok   delivery_status default head is origin/main
   ok   --require-rows refuses a PENDING window, and every red --check raises
@@ -398,3 +391,10 @@ ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has
   ok   and the inline artifacts fetch that swallowed its own failure is gone
   ok   every HPO_CI_METRICS emitter keeps the file from the children it runs
   ok   derive_closures.sh writes its own metrics row and hands its child none
+  ok   the CI ratchet counts no `reused` coverage row as a script run
+  ok   the coverage floor re-validation re-measures only the scripts it reused
+  ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
+  ok   the coverage lanes' queue runs each script once, longest-timed unit first
+  ok   the coverage stage's per/walls.tsv times every measured script and carries each reused script's base wall
+  ok   a measured script's late-writing descendant is waited for, not recorded as nodata
+  ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json

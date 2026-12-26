@@ -15,7 +15,7 @@ closure-no-copies rc=0 (11 s, logs/006.log)
 policy_lint rc=0 (72 s, logs/007.log)
 features_surface rc=0 (105 s, logs/008.log)
 harness_headers rc=0 (179 s, logs/009.log)
-entities: NOT RUN to its end yet: running for 15 min, last line: ok   derive_closures.sh writes its own metrics row and hands its child none
+entities: NOT RUN to its end yet: running for 18 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
 guard_pins: NOT RUN
 derive_closures: NOT RUN
 closure-check: NOT RUN
