@@ -20,7 +20,7 @@ Rules and constants added:
 
 ## Head
 
-69f18b8c44f2c5e201aa3f7c1819791f08ab8103
+df12bb7e673355569dce3f13c76e9da867dd0519
 
 ## Mutation proof
 
@@ -34,7 +34,7 @@ Hand mutants, each restored, against the night-limit block of `tests/features_mo
 - a night under the minimum refused again: 3 red.
 - the holiday pair given the night limit: 1 red.
 
-Six pins of lines that no longer exist are removed from `tests/mutation_ledger/killed_by/comfort_band.py/`; the new lines are unpinned here and left to CI's pin autofix.
+Seven pins of lines that no longer exist are removed (six of `comfort_band.py`, one of `get_temp_bounds`); the new lines are unpinned here and left to CI's pin autofix.
 
 ## Null control
 
@@ -70,6 +70,8 @@ Not done: no independent-plant before/after per row for a night value in the ban
 - `structure`, `typing_ruler`, `doc_claims` (combi repair's README home), `optimality`, `stress`, `entities`, `features`, `features_surface`, `features_inputs`, `features_model`, `features_dhw`, `features_plan`: red at the base 3721011e with the same check names (see Figures).
 - `features_plan` comfort-contradiction variants: red from this change, fixed; the cheaper detector is that script, run by the scoped gate before handoff.
 - `arch_score_head`: killed for memory; unverified.
+
+Publication: `body_push.sh` refused only on predicted reds from the unmerged base D2 (main has moved and the base does not merge into it; D2's stale and unpinned mutation sites; five under-scoped closure recordings), so this body is on `refs/heads/handoff-wip/r12-owner-night-minimum-body`.
 
 ## Forward-carry
 
