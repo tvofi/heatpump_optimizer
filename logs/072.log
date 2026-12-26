@@ -1,400 +1,400 @@
-ok   lane: a roster class instrument with no files is Instruments
-ok   lane: user docs with a dev harness are Docs
-ok   lane null control: a production group with no files stays Core model
-ok   lane null control: a named UX group keeps its lane over its kind
-ok   lane null control: a learner keeps its lane over its files
-ok   lane null control: an integration hot file keeps a tool group Core model
-ok   lane null control: a bare hot filename keeps a tool group Core model
-ok   lane null control: a bare tool basename in hot_files stays Core model
-ok   lane: an instrument-path hot file keeps a tool group Instruments
-ok   an absorbed group is closed work, not scheduled
-ok   discharged: a merged carries-open group with every carry marked is closed, takes no slot and clears its dependent's edge
-ok   discharged (null): one unmarked carry keeps it scheduled and its dependent waiting
-ok   discharged: a legacy carry is not owed (the cut-over is read)
-ok   deterministic: two runs are byte-identical
-ok   the clean plan passes --check
-ok   the critical path runs A -> B -> D
-ok   cycle: build refuses
-ok   over-cap wave refuses
-ok   dependency inversion refuses
-ok   stamp cadence breach refuses
-ok   short patch stamp refuses
-ok   summary mismatch refuses
-ok   --check exits 1 on a planted over-cap wave
-ok   the command exits 2 on a dependency cycle
-ok   a roster naming no round refuses, never defaults (exit 2)
-ok   every started group starts at the replan instant, past the slot cap
-ok   a started group waits for its unmerged dependency: no inversion to inherit
-ok   the plan with a recorded inversion passes --check
-ok   an unrecorded inherited inversion refuses
-ok   the inherited coordinator set is recorded
-ok   a missing inherited-coordinator record refuses
-ok   a disagreeing inherited-coordinator record refuses
-ok   a plan pins the roster blob it was built from
-ok   a fresh plan is not stale
-ok   --check passes a fresh plan (null control)
-ok   a roster commit after the replan makes the plan stale
-ok   --check exits 1 on a stale plan
-ok   an explicit ref is read instead of generated.roster_ref
-ok   --check --roster-ref passes the plan at the ref it names
-ok   a plan pinning no roster blob is refused as unknowable
-ok   no --roster-ref reads round 12's roster branch
-ok   the CLI with no --roster-ref plans from round 12's branch
-ok   no --roster-ref reads round 10's roster branch (null control: an older newest round)
-ok   a rerun does not replace the first attempt (earliest started_at)
-ok   #3902: a sharded fast lane is one row, first shard start to last shard end, red when one is
-ok   #3902: a commit missing one shard of its count has no fast row (its null)
-ok   the coordinator cap limits planned groups in flight
-ok   dispatch takes the longest remaining path first, not the shortest job
-ok   the computed critical path is CP -> CP2
-ok   the critical path is dispatched before the shorter work
-ok   a short production group outranks a taller non-production one
-ok   the t==0 started admission keeps both, in the same priority key
-ok   the instrument tier ranks by savings, and absent savings sorts last
-ok   height breaks ties within a tier, ahead of the name
-ok   an unmeasured size is refused, naming roster, group and size
-ok   a roster of only measured sizes plans
-ok   a non-numeric savings is refused
-ok   five production merges cut one patch stamp
-ok   CI minutes price every gate run (batches + stamps)
-ok   the closure stamp is the round-close major of the plan's round
-ok   an interim stamp stays a patch bump of the current version
-ok   the closure major follows the round, not a constant
-ok   a round not above the current major refuses
-ok   --check refuses a minor closure stamp v1.1.0 in round 2
-ok   --check refuses a round-close closure stamp v1.1.0 in round 2
-ok   --check refuses a round-close closure stamp v3.0.0 in round 2
-ok   --check refuses a round-close stamp that is not the last stamp
-ok   --check refuses an unknown stamp kind beside a correct round close
-ok   cadence 3-fix/1-feature: feature cuts minor absorbing pending fixes; 3 fixes cut patch after minor; non-stamp kinds excluded
-ok   cadence null control: non-production docs/instrument/finder/record/triage groups cut zero interim stamps
-ok   --check refuses a spurious empty minor stamp
-ok   --check refuses a minor stamp carrying a patch version number
-ok   build_plan without round_n refuses
-ok   --check refuses a plan recording no round
-ok   stamps: one batch of 2*every production merges cuts its patch stamps a stamp_lead apart, not on one instant
-ok   --check refuses two stamps on one instant
-ok   absorbed: the group is done, names its absorber, is not scheduled
-ok   absorbed: an absorber named with a lower-case segment is read whole (roster_lib.GROUP_NAME)
-ok   absorbed: a note naming no group records the ADVISORY, never a refusal
-ok   absorbed (null): the roster minus the absorbed group reproduces the schedule
-ok   post-closure: the owner step starts at or after the closing stamp, flagged
-ok   post-closure: an owner-priced step plans its minutes and its row says the price is owner-stated, citing it
-ok   post-closure (null): an unpriced step's row carries neither key
-ok   post-closure: in no stamp's carries, and summary.closure is the later of the stamp and the catalog step's finish (tvofi 2026-11-07), which starts no earlier than the stamp
-ok   live stage: a group in review is priced by its review rounds left, below a fresh fixer's remaining share; one in progress is not
-ok   live stage (floor): fewer than two expected rounds still price one review round, not the rounds themselves (max(rounds - 1, 1))
-ok   live stage (cap): with no live_remaining_fraction recorded, review and progress share the one 0.7 default, so many rounds left price as in progress
-ok   post-closure: wall_hours runs to summary.closure (the catalog finish), not the stamp
-ok   closure conditions: the plan states the owner's six (tvofi 2026-11-07), and --check refuses a plan that drops them
-ok   post-closure (null): with no post-stamp group, closure is the stamp's at
-ok   post-closure (a): a plan whose closure drops the catalog step is refused by --check
-ok   slots 20 (null): an explicit --slots keeps its value, the seats stay the default
-ok   post-closure (null): a production group with no stamp dependency is in the closing stamp's carries
-ok   post-closure: the plan passes --check
-ok   overflow: a ready critical-path group starts at t=0, flagged exempt
-ok   overflow (null): the non-critical group past the cap waits and is not exempt
-ok   coordinator: a ready critical-path group starts at t=0 past a full coordinator cap, flagged, and the plan passes --check
-ok   coordinator (null): the non-critical coordinator group still waits and is not flagged
-ok   coordinator (null): inside the cap the critical-path group is not flagged
-ok   coordinator: a critical-path group is flagged exactly when the cap is full (one in flight, cap 1), not only when it is exceeded
-ok   coordinator: --check still refuses two planned coordinator groups in flight when the critical-path one is unflagged
-ok   coordinator: --check passes a flagged critical-path start that overlaps a running coordinator group (the flag is read)
-ok   coordinator (null): the same overlap unflagged is refused
-ok   refused: the group is closed and not scheduled
-ok   refused: its dependent is released, not held
-ok   refused: a held dependent is in no wave and no batch (build_plan drops `held` from the open set; null: the released set is scheduled)
-ok   deferred: the group is closed and not scheduled
-ok   deferred: its dependent is held behind it, with its own dependent
-ok   deferred: a held dependent is in no wave and no batch (build_plan drops `held` from the open set; null: the released set is scheduled)
-ok   refuted: the group is still scheduled and its dependent is released
-ok   after (null): a queued predecessor still gates its dependent
-ok   discharged behind deferred: closed and not held; its dependent released
-ok   discharged behind deferred (null): one unmarked carry keeps it held, and its dependent held behind the deferral
-ok   cadence: the patch stamp lands at the 3rd GROUP, carrying it, not the 3rd PR
-ok   cadence (null): no credit leaves two groups and no patch stamp
-ok   cadence: production groups since the tag, once each; comment-only and instrument groups do not count
-ok   evidence: an in-progress group with no ref is pending
-ok   evidence (null): with a handoff ref it is live
-ok   evidence (null): no-evidence reproduces the stage-word plan byte-for-byte
-ok   evidence: a carries-open group with an open PR starts at t=0 as live
-ok   evidence (null): the same group with no PR waits behind the full slot
-ok   evidence: an open PR credits the live fraction (0.7 x 4 h)
-ok   evidence: a design-only group starts at t=0 at its full duration, no credit
-ok   binding: the slot-delayed predecessor is a link, with the critical-path slack
-ok   binding (null): with a slot for each the chain is the critical path
-ok   inflow: 0 reproduces the plan byte-for-byte, no arrivals
-ok   inflow: above 0 adds expected_arrivals and changes nothing scheduled
-ok   overflow slots do not hold a real slot: the waiting group takes the slot a finished group frees while the exempt one still runs
-ok   overflow (null): no exempt group, the waiter also starts at the freed slot
-ok   post-closure: what follows an owner step, and what follows the closing-stamp group, is post-closure too
-ok   post-closure (null): a group after nothing post-closure is in the round
-ok   --check refuses a post-closure group starting before the round-close stamp
-ok   --check refuses a post-closure group named in a stamp's carries
-ok   --check counts the credited groups among the merges (null: plan holds)
-ok   cadence: a non-production done group in the tag range earns no credit
-ok   cadence: a credited group still open is counted once, in the plan
-ok   cadence: a patch stamp cuts `every` groups and keeps the rest for the next
-ok   binding: the chain walks back through the LAST-finishing predecessor
-ok   binding (null): the early predecessor is not the link
-ok   inflow: arrivals are priced at the median size
-ok   live refs: a ls-remote listing yields branch names without refs/heads/, tags dropped
-ok   post-closure groups are outside the in-flight peak (null: none, same peak)
-ok   evidence: a stage-live group with only a design ref gets no live credit
-ok   since-tag: a real-shaped merge subject names its group by the topic branch
-ok   since-tag (null): the same merges with no code change credit nothing
-ok   since-tag: part branches credit their group by the longest roster topic they extend, once each
-ok   since-tag (null): an unrelated topic and a non-boundary prefix (r10-storey) credit nothing
-ok   since-tag: a squash subject naming R10-STORE-RACES credits it, not the shorter R10-STORE
-ok   since-tag: a clean merge's change is read against its first parent
-measured sizes {} -> /tmp/tmpnpmndjdb/d.json
-measured sizes {} -> /tmp/tmpnpmndjdb/d.json
-ok   --measure-sizes --sizes-via rest reaches size_durations.run as via=rest (null: graphql)
-ok   the gate price includes the cancelled-leg rerun
-ok   capacity: seat minutes before a pause are wall minutes; after it they move by its length; work ending at its start ends there
-ok   capacity: an origin inside a pause starts at its end
-ok   capacity: work is split at a pause and never placed in it; work starting where a pause begins starts at its end; no pause, one span
-ok   capacity: a schedule spanning a pause shifts by exactly the pause length (closure, every start, finish, batch and stamp after it; nothing before it)
-ok   capacity: no group's span intersects a pause; a group crossing one is split there, keeps its start and ends exactly the pause's length later
-ok   capacity null control: no pause, the same plan (order, instants, critical path)
-ok   capacity-aware order: naive ordering misses a closure deadline the aware order meets (short work fills the window's tail; the long group waits, uncut)
-ok   capacity allocation: budgets from the accounts (A 100-80, B 10 h at A's burn), the priced cost conserved across windows, an unpriced group listed, not costed
-ok   capacity: an unreadable capacity file is refused
-  null control: unmutated copy rc=0
-ok   the unmutated copy's self-test exits 0 (null control)
-  mutation capacity-warp: 'left -= room' -> rc=1
-ok   self-test fails when capacity-warp is deleted
-  mutation capacity-split: 't = max(t, y)' -> rc=1
-ok   self-test fails when capacity-split is deleted
-  mutation capacity-start-past-pause: 'if left < room:' -> rc=1
-ok   self-test fails when capacity-start-past-pause is deleted
-  mutation capacity-defer: 'if waits_for_window(n, now) is not None:' -> rc=1
-ok   self-test fails when capacity-defer is deleted
-  mutation earliest-attempt: 'if prev is None or started < prev["started"]:' -> rc=1
-ok   self-test fails when earliest-attempt is deleted
-  mutation coordinator-cap: 'if coord[n] and n not in started and cc >= coord_cap and not cap_exempt:' -> rc=1
-ok   self-test fails when coordinator-cap is deleted
-  mutation tier-critical-path: '    if on_cp:' -> rc=1
-ok   self-test fails when tier-critical-path is deleted
-  mutation top-tier-unordered: 'n = pick(sorted(ready), t)' -> rc=1
-ok   self-test fails when top-tier-unordered is deleted
-  mutation tier-production: 'return TIER_PRODUCTION_WORK, "production (work_class)"' -> rc=1
-ok   self-test fails when tier-production is deleted
-  mutation tier-hotfix: '    if roster_lib.is_hotfix(group):' -> rc=1
-ok   self-test fails when tier-hotfix is deleted
-  mutation tier-outside: '    if roster_lib.is_outside(group):' -> rc=1
-ok   self-test fails when tier-outside is deleted
-  mutation tier-main: 'if k == "main" or "-MAIN-FIX" in g or "-MAIN-RED" in g:' -> rc=1
-ok   self-test fails when tier-main is deleted
-  mutation tier-saving-instrument: 'if savings is not None and savings >= SAVING_TIER_HOURS:' -> rc=1
-ok   self-test fails when tier-saving-instrument is deleted
-  mutation tier-savings: 'sav = (-savings[n] if n in savings else float("inf"))' -> rc=1
-ok   self-test fails when tier-savings is deleted
-  mutation cp-overflow-start: 'n = pick(sorted(x for x in ready if x in crit), t, cap_exempt=True)' -> rc=1
-ok   self-test fails when cp-overflow-start is deleted
-  mutation lane-stem-boundary: 'g == p or g.startswith(p + "-") for p in INSTRUMENT_NAME_STEMS' -> rc=1
-ok   self-test fails when lane-stem-boundary is deleted
-  mutation coordinator-cp-exempt: 'and cc >= coord_cap and not cap_exempt:' -> rc=1
-ok   self-test fails when coordinator-cp-exempt is deleted
-  mutation coordinator-cp-flag: 'exempt_coord.add(n)' -> rc=1
-ok   self-test fails when coordinator-cp-flag is deleted
-  mutation check-ignores-flag: 'g.get("coordinator") and not g.get("exempt_coordinator")]' -> rc=1
-ok   self-test fails when check-ignores-flag is deleted
-  mutation edge-releases-ruled: 'if a in open_ and roster_lib.gates(G[a]):' -> rc=1
-ok   self-test fails when edge-releases-ruled is deleted
-  mutation deferred-holds-dependent: 'held = roster_lib.held_behind_deferred(live)' -> rc=1
-ok   self-test fails when deferred-holds-dependent is deleted
-  mutation discharged-not-held: 'held = roster_lib.held_behind_deferred(live)' -> rc=1
-ok   self-test fails when discharged-not-held is deleted
-  mutation overflow-exempt: 'exempt.add(n)' -> rc=1
-ok   self-test fails when overflow-exempt is deleted
-  mutation absorbed-done: 'return not roster_lib.is_open(group)' -> rc=1
-ok   self-test fails when absorbed-done is deleted
-  mutation absorbed-advisory: 'out[n] = (into, None if into else' -> rc=1
-ok   self-test fails when absorbed-advisory is deleted
-  mutation post-closure-excluded: 'open_ = open_all - post' -> rc=1
-ok   self-test fails when post-closure-excluded is deleted
-  mutation post-closure-after-stamp: 'max([stamps[-1]["at"]] + [' -> rc=1
-ok   self-test fails when post-closure-after-stamp is deleted
-  mutation stamp-credit-groups: 'dict.fromkeys(since_tag or [])' -> rc=1
-ok   self-test fails when stamp-credit-groups is deleted
-  mutation comment-only-diff: 'not body.startswith("#")' -> rc=1
-ok   self-test fails when comment-only-diff is deleted
-  mutation stamp-credit-lane: 'stamp_role(G[n], lane[n]) == "fix" and n in done]' -> rc=1
-ok   self-test fails when stamp-credit-lane is deleted
-  mutation stamp-credit-done: 'stamp_role(G[n], lane[n]) == "fix" and n in done]' -> rc=1
-ok   self-test fails when stamp-credit-done is deleted
-  mutation since-tag-merge-topic: 'n = by_topic[max(hit, key=len)] if hit else None' -> rc=1
-ok   self-test fails when since-tag-merge-topic is deleted
-  mutation since-tag-first-parent: '"diff", "-U0", f"{sha}^1", sha,' -> rc=1
-ok   self-test fails when since-tag-first-parent is deleted
-  mutation since-tag-part-branch: 'topic == t or topic.startswith(t + "-")]' -> rc=1
-ok   self-test fails when since-tag-part-branch is deleted
-  mutation since-tag-part-boundary: 'topic.startswith(t + "-")]' -> rc=1
-ok   self-test fails when since-tag-part-boundary is deleted
-  mutation since-tag-part-longest: 'n = by_topic[max(hit, key=len)] if hit else None' -> rc=1
-ok   self-test fails when since-tag-part-longest is deleted
-  mutation since-tag-squash-longest: 'n = max(named, key=len) if named else None' -> rc=1
-ok   self-test fails when since-tag-squash-longest is deleted
-  mutation since-tag-once: 'return list(out)' -> rc=1
-ok   self-test fails when since-tag-once is deleted
-  mutation evidence-design-uncredited: 'live = (live - demoted - ev_design) | ev_live\n' -> rc=1
-ok   self-test fails when evidence-design-uncredited is deleted
-  mutation evidence-demotes: 'demoted = {n for n in live if topic_evidence' -> rc=1
-ok   self-test fails when evidence-demotes is deleted
-  mutation evidence-pr-live: 'return "pr"' -> rc=1
-ok   self-test fails when evidence-pr-live is deleted
-  mutation binding-start: 'node = max(merged_t, key=' -> rc=1
-ok   self-test fails when binding-start is deleted
-  mutation binding-slack: 'closure / 60.0 - cp_hours' -> rc=1
-ok   self-test fails when binding-slack is deleted
-  mutation inflow-zero: 'if inflow > 0:' -> rc=1
-ok   self-test fails when inflow-zero is deleted
-  mutation inflow-rate: 'n_exp = inflow * closure_at / 60.0' -> rc=1
-ok   self-test fails when inflow-rate is deleted
-  mutation height-tiebreak: 'sav, -height[n], -dur_min[n], n)' -> rc=1
-ok   self-test fails when height-tiebreak is deleted
-  mutation started-past-cap: 'for n in sorted((n for n in ready if n in started), key=priority):' -> rc=1
-ok   self-test fails when started-past-cap is deleted
-  mutation settled-held: 'settled = {n for n in open_ if n not in live and dur_h[n] == 0}' -> rc=1
-ok   self-test fails when settled-held is deleted
-  mutation start-reason-slot: 'return f"slot cap {slots}: waited behind higher-priority groups"' -> rc=1
-ok   self-test fails when start-reason-slot is deleted
-  mutation planned-dispatch-cap: '        if cur >= slots:' -> rc=1
-ok   self-test fails when planned-dispatch-cap is deleted
-  mutation owner-price: '    if stated:' -> rc=2
-ok   self-test fails when owner-price is deleted
-  mutation owner-price-hours: 'return (stated[0] / 60.0,' -> rc=1
-ok   self-test fails when owner-price-hours is deleted
-  mutation owner-price-basis: 'f"owner-stated {stated[0]:g} min (not measured): {stated[1]}")' -> rc=1
-ok   self-test fails when owner-price-basis is deleted
-  mutation owner-price-refusal: '        stated = roster_lib.owner_price(group)' -> rc=2
-ok   self-test fails when owner-price-refusal is deleted
-  mutation owner-price-post-row: '**({"duration_basis": post_basis[n], "owner_priced": True}' -> rc=1
-ok   self-test fails when owner-price-post-row is deleted
-  mutation held-carry-model: 'if stage == HELD_STAGE and durations.get("carries_per_part"):' -> rc=1
-ok   self-test fails when held-carry-model is deleted
-  mutation live-review-stage: 'if is_live and stage in REVIEW_STAGES and size in first:' -> rc=1
-ok   self-test fails when live-review-stage is deleted
-  mutation rounds-explicit: 'hours = work + (rounds - 1) * float(durations["round_hours"])' -> rc=1
-ok   self-test fails when rounds-explicit is deleted
-  mutation absorbed-carries: 'if extra > 0 and durations.get("carry_hours"):' -> rc=1
-ok   self-test fails when absorbed-carries is deleted
-  mutation class-cell: 'work = float(cell.get(cls, first[size]))' -> rc=1
-ok   self-test fails when class-cell is deleted
-  mutation appended-carries-open: 'added = sum(1 for i in pending if i >= cut)' -> rc=1
-ok   self-test fails when appended-carries-open is deleted
-  mutation held-open-pending: 'return len(pending), f"{len(pending)} carries' -> rc=1
-ok   self-test fails when held-open-pending is deleted
-  mutation held-measured-pending: 'then = min(int(rec["open"]), sum(1 for i in pending if i < cut))' -> rc=1
-ok   self-test fails when held-measured-pending is deleted
-  mutation absorbed-pending: 'extra = len(pending) - float(' -> rc=1
-ok   self-test fails when absorbed-pending is deleted
-  mutation pending-left-out: 'left_out = f", {left} marked carries left out" if left else ""' -> rc=1
-ok   self-test fails when pending-left-out is deleted
-  mutation legacy-threaded: 'roster_path or roster_ref or "<fixture>", legacy)' -> rc=1
-ok   self-test fails when legacy-threaded is deleted
-  mutation caps-owner-default: '"slots": DEFAULT_CAPS["slots"] if args.slots is None else args.slots,' -> rc=1
-ok   self-test fails when caps-owner-default is deleted
-  mutation model-monotone: '        if hb < ha:' -> rc=1
-ok   self-test fails when model-monotone is deleted
-  mutation savings-validated: 'if isinstance(s, bool) or not isinstance(s, (int, float)):' -> rc=1
-ok   self-test fails when savings-validated is deleted
-  mutation size-refusal: 'if size not in sizes:' -> rc=1
-ok   self-test fails when size-refusal is deleted
-  mutation stamp-cadence: 'while len(carry) >= every:' -> rc=1
-ok   self-test fails when stamp-cadence is deleted
-  mutation review-min: 'left_rounds = max(rounds - 1, 1.0)' -> rc=1
-ok   self-test fails when review-min is deleted
-  mutation wall-hours: '"wall_hours": round(closure_at / 60.0, 2),' -> rc=1
-ok   self-test fails when wall-hours is deleted
-  mutation closure-conditions: '"closure_conditions": list(CLOSURE_CONDITIONS),' -> rc=1
-ok   self-test fails when closure-conditions is deleted
-  mutation closure-later-of: 'closure_at = max([stamps[-1]["at"]] + list(post_end.values()))' -> rc=1
-ok   self-test fails when closure-later-of is deleted
-  mutation closure-check-later-of: 'closure = max([mins(x["at"]) for x in close_stamps] + post_fin' -> rc=1
-ok   self-test fails when closure-check-later-of is deleted
-  mutation feature-stamp: 'if role == "feature":' -> rc=1
-ok   self-test fails when feature-stamp is deleted
-  mutation non-stamp-kind: 'if kind in NON_STAMP_KINDS:' -> rc=1
-ok   self-test fails when non-stamp-kind is deleted
-  mutation round-close-version: 'stamps.append({"version": closing, "at": close_at,' -> rc=1
-ok   self-test fails when round-close-version is deleted
-  mutation round-close-check: 'elif closes[0]["version"] != want:' -> rc=1
-ok   self-test fails when round-close-check is deleted
-  mutation round-close-last: ' or plan["stamps"][-1] is not closes[0]:' -> rc=1
-ok   self-test fails when round-close-last is deleted
-  mutation round-close-stray-kind: 'if s["kind"] not in ("patch", "minor", ROUND_CLOSE)]' -> rc=1
-ok   self-test fails when round-close-stray-kind is deleted
-  mutation round-n-required: 'roster_path: str = "", *, round_n: int, since_tag' -> rc=1
-ok   self-test fails when round-n-required is deleted
-  mutation round-from-roster: 'round_n = roster_lib.roster_round(src)' -> rc=1
-ok   self-test fails when round-from-roster is deleted
-  mutation ci-formula: 'ci = round((len(batch_rows) + len(stamps)) * gate_report, 1)' -> rc=1
-ok   self-test fails when ci-formula is deleted
-  mutation roster-ref-default: 'ref = roster_lib.reader_ref(repo, ref)' -> rc=1
-ok   self-test fails when roster-ref-default is deleted
-  mutation freshness: 'if have != want:' -> rc=1
-ok   self-test fails when freshness is deleted
-  mutation held-subtraction: 'open_ = open_ - set(held)' -> rc=1
-ok   self-test fails when held-subtraction is deleted
-  mutation gate-cancellation: 'return fast + clo + ana * (1.0 + p_cancel)' -> rc=1
-ok   self-test fails when gate-cancellation is deleted
-self-test: 0 failed
-usage: group_costs.py [-h] [--state STATE] [--roster ROSTER] [--repo REPO]
-                      [--roster-ref ROSTER_REF] [--roster-path ROSTER_PATH]
-                      [--round ROUND] [--ledger LEDGER] [--tokens TOKENS]
-                      [--capacity CAPACITY] [--out OUT] [--prev PREV]
-                      [--now NOW] [--sims SIMS] [--seed SEED] [--self-test]
-group_costs.py: error: --roster FILE names no round: pass --round, or --capacity and --out
-group_costs: 3 groups, scale 2.5000 pct/osh, open work p50 30.0 p90 30.0 vs capacity for groups 50.0 -> /tmp/tmpw5mg3tgu/s7/r7/capacity/group-costs.json
-group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)
-ok   rest_node: a REST pull, its commits and comments flatten as the GraphQL node
-ok   rest_node (null): no commit read falls back to creation, as the GraphQL node does
-ok   fetch_rest: merged PRs only, across a full page, stopping at the first created before since
-ok   fetch_rest: a short page ends the read
-ok   fetch_rest: a PR created at the cut-off instant is read
-ok   _gh: a read returns its stdout
-ok   _gh (null): a failed read raises, never returns
-ok   read_prs: a fresh read writes the cache, a second replays it without a read
-ok   input_note names the read and a replayed cache
-ok   run --via rest: the rest read builds the PR list
-ok   run --via rest: sizes_provenance ends naming fetch_rest
-ok   run --via graphql (null): sizes_provenance ends naming fetch
-ok   run --prs-cache: sizes_provenance ends naming the replay, no read made
-ok   branch maps R9-A to #11
-ok   a roster `merged in #N` pointer maps R9-B to #12
-ok   resume.commit as a merge commit maps R9-C to #13, its branch adds #14
-ok   a shared roster branch naming a group in its title maps nothing
-ok   start is the dispatch stamp when it is earliest (R9-B 20.0 h)
-ok   a repeated (verdict, head) counts once: R9-B rounds 2, blocked 1
-ok   a group with no merged PR is not a row
-ok   R9-C's hours are its two parts' 6 h + 4 h, not the 12 h span with the gap
-ok   cited_carries: ranges and lists, not the remainder, not forward-carry
-ok   cited_carries: a `Carry: R9-X` marker cites nothing
-ok   cited_carries: a forward-carry disposition saying Done counts, one not in this diff does not
-ok   cited_carries: `not done here` cites nothing
-ok   pctl is linear: p75 of 1..4 is 3.25
-ok   model: the round cost is the Theil-Sen slope, median of 8..15 = 11.5 h
-ok   model: first_round_hours is the p75 of the round-adjusted hours (14.0)
-ok   model: sizes_hours composes it with the mean rounds: 14 + 0.8 x 11.5 = 23.2
-ok   model: a cell of n>=5 is published per class, one under MIN_CELL is not
-ok   round_slope is the median pairwise slope, not the mean (5.5, not 9.25)
-ok   round_slope does not depend on row order: ascending, reversed and shuffled rows agree (5.5)
-ok   model: a larger size planning shorter is lifted to the smaller's hours, and says so
-ok   model: carry_baseline is the median carries per size
-ok   model: carry_hours is the slope of round-adjusted hours on carries
-ok   model: an unmeasured size is absent, never imputed
-ok   part_rows: R9-C's part 2, 4.0 h, 4 carries
-ok   carry_model: hours per part and a part's carry capacity (p90)
-ok   carry_model: the capacity is the p90 of carries per part, not the median (16.0)
-ok   carry_model null: no part cites a carry -> no model
-ok   held_rows: carry 1 answered, five open
-ok   held_report a: a carry whose P-number landed in a future group's carry
-ok   held_report b: a carry a merged body forward-carried by number to a future group
-ok   held_report c: text only another HELD group carries is owned here, and a forward by number whose words do not match the carry is not a forward (null control)
-ok   held_report c: text three groups carry is boilerplate, not a landing
-ok   held_report c: a carry naming P200 and P201 has not landed where only P200 did
-ok   a forward marker naming a lower-case-segment group reads the whole id
-ok   an upper-case forward marker reads as before (null control)
-size_durations self-test: 0 failed
+ok   (p2) ... both names listed
+ok   (h2) A at a merge past T is covered by its local receipt
+ok   (h2) and the push publishes the covering receipt
+ok   (h2) clone B at the same head is covered from origin
+ok   (p4) a refused receipt costs the receipt, not the push (mut:bare)
+ok   (p4) ... the branch landed
+ok   (p4) ... and no receipt did
+ok   (guard) a receipt naming this host's home is refused by ref_privacy
+ok   (guard) null control: a plain receipt passes the guard
+ok   (p5) a refused branch push is non-zero
+ok   (c) a conflict resolution leaves only the resolved path uncovered
+ok   write refuses a lane token holding '-'
+ok   git raises on a failing command
+ok   legacy: no handoff-body ref is no source
+ok   legacy: a valid trailer covers, source named legacy
+ok   legacy: fix/<topic> is the default topic
+ok   legacy: no topic reads no handoff ref
+ok   legacy: an absent topic ref is no source
+ok   legacy: a trailer whose tree is not its sha's tree is ignored
+ok   legacy: a one-field trailer is ignored
+ok   legacy: a three-field trailer is ignored
+ok   legacy: two trailers, an unknown sha then a valid one, yield the valid one
+ok   local: a ref with a Prepr-key differing from its tree is no candidate
+ok   local: a ref with a name whose R is not its object is no candidate
+ok   remote: an unreadable remote lists None
+ok   remote: a readable one with no receipts lists {}
+ok   publish: an unreadable remote still publishes the local receipt
+ok   cover: a receipt outside base..H, readable origin: not-ancestor
+ok   cover: ... an unreadable remote cannot say not-ancestor
+ok   candidate_trees: at most MAX_TREES, head's tree first
+ok   MAX_TREES: a receipt at the 65th tree is no candidate
+ok   MAX_TREES: a receipt at the 64th tree is
+prepr_receipt self-test: 49 checks, 0 failed
+ok   prose quoting `## Head` above the heading: the note lands under the heading, not in the prose
+ok   two notes: the later one above the earlier, both under the heading
+ok   a `## Head` line inside a code fence is not the heading
+ok   `### Head` and `## Heading` are not it; `##  Head  ` with CRLF is (sections()'s \s)
+ok   a heading at the end of the body with no newline
+ok   no heading refuses
+head_note self-test: 6 checks, 0 failed
+stamp: read 1/4: <urlopen error timed out>; sleeping 5s
+stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+stamp: read 2/4: HTTP Error 500: Server Error; sleeping 15s
+stamp: read 1/4: <urlopen error timed out>; sleeping 5s
+stamp: read 2/4: [Errno 104] reset; sleeping 15s
+stamp: read 3/4: HTTP Error 503: Service Unavailable; sleeping 45s
+stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+stamp: read 2/4: HTTP Error 502: Bad Gateway; sleeping 15s
+stamp: read 3/4: HTTP Error 502: Bad Gateway; sleeping 45s
+stamp: read 1/4: Get "https://api.github.com/repos/o/r/x": EOF; sleeping 5s
+stamp: read 1/4: gh: HTTP 502; sleeping 5s
+stamp: read 2/4: gh: HTTP 502; sleeping 15s
+stamp: read 3/4: gh: HTTP 502; sleeping 45s
+  ok   bump patch
+  ok   bump minor
+  ok   round close: 7.1.0 closing round 10 stamps 10.0.0
+  ok   round close: a round not above the current major refuses
+  ok   round close: a round the roster disagrees with refuses
+  ok   round close: a roster that cannot be read refuses, never defaults
+  ok   round close: combined with --bump refuses
+  ok   bump major refuses, naming --round-close
+  ok   bump() itself has no major arm, so no caller can skip next_version
+  ok   bump minor on 7.0.5 gives 7.1.0, patch 7.0.6, through next_version
+  ok   neither flag refuses
+  ok   roster round: the newest roster's round, read through roster_lib, None when absent
+  ok   tag order
+  ok   notes: first section found
+  ok   notes: wrong version is None
+  ok   merged prs
+  ok   subjects: a merge commit names its pull request
+  ok   subjects: a squash subject names its pull request
+  ok   subjects: an issue reference is not a merged pull request
+  ok   subjects: a trailing issue list is not read as one number
+  ok   subjects: the stamper's own commit carries none
+  ok   subjects: #16 is not read out of (#165)
+  ok   merged prs: both shapes, and nothing invented
+  ok   subjects: a title-subject merge is numbered from a body Merge pull request line
+  ok   subjects: Fixes #N in the body is not a merged pull request
+  ok   window: the format carries the body so a title-subject merge is readable
+  ok   rule 4: a title-subject merge is demanded by number, not only by sha
+  ok   rule 4: notes naming that number pass
+  ok   window: the log is first-parent
+  ok   window: the log spans last tag to head
+  ok   window: the format carries sha, parents, subject and body
+  ok   window: a merge is recognised by its parent count
+  ok   window: a body carrying the separator keeps it
+  ok   window: an empty log is an empty window
+  ok   window: an unreadable line refuses, it is not dropped
+  ok   window: an all-unreadable log refuses rather than reading empty
+  ok   blind: a healthy window raises no alarm
+  ok   blind: a healthy window names no unattributable merge
+  ok   blind: a merge with no number in its subject is named, not dropped
+  ok   blind: a named merge is refused by name, not by the empty-set alarm
+  ok   blind: a window that attributed nothing at all refuses
+  ok   blind: an empty window is not blind, it is empty
+  ok   blind: a window holding only the stamper's own commit is not blind
+  ok   rule 4: complete notes pass
+  ok   rule 4: notes omitting a merge are refused, naming it
+  ok   rule 4: an issue number is never demanded of the notes
+  ok   rule 4: an unattributable merge refuses, naming its sha
+  ok   rule 4: naming that sha in the notes clears it
+  ok   rule 4: a window it could attribute nothing in refuses
+  ok   rule 4: an empty window passes, as it did before
+  ok   direct push: a single-parent commit beside a real merge is named
+  ok   direct push: the merge beside it is not
+  ok   direct push: the stamp's own commit is never named
+  ok   direct push: a squash commit citing its own PR is not named
+  ok   direct push: an empty window names nothing
+  ok   rule 4: the window comes from window_log_args
+  ok   rule 4: the call site builds no log of its own
+  ok   rule 4: the verdict comes from rule4_problem
+  ok   claims: old stamp read
+  ok   claims: one bare claim deleted
+  ok   claims: new stamp present
+  ok   claims: may-drift kept
+  ok   claims: old reason gone
+  ok   claims: no bare lines
+  ok   claims: may-drift survives without a blank line
+  ok   claims: suspended entries restored, the stale note dropped
+  ok   claims: a note after the reason block ends it and keeps its continuation
+  ok   claims: an entry below the claims is restored in place
+  ok   claims: a malformed suspension refuses (no tail)
+  ok   claims: a malformed suspension refuses (two notes)
+  ok   card: old version read
+  ok   card: new version written
+  ok   card: missing constant refuses
+  ok   notes: #16 is not covered by #165
+  ok   tags: pre-release tags are ignored
+  ok   bump base: a hand tag above VERSION is the base, so the next patch is 7.1.3
+  ok   bump base: no tag above VERSION leaves VERSION the base
+  ok   bump base: a non-release tag is ignored
+  ok   last stamp: a tag whose tree VERSION is not its name is skipped
+  ok   last stamp: a newest tag its tree stamps is the last stamp
+  ok   last stamp: non-release and VERSION-less tags are skipped, none is None
+  ok   release tree: a stamped tree releases (v7.1.1 at 7.1.1)
+  ok   release tree: a tag over another VERSION refuses (v7.1.2 at 7.1.1)
+  ok   release tree: a manifest that disagrees refuses
+  ok   release tree: notes without the tag's own section refuse
+  ok   release publish: an asset and bundle read back on the third read are published
+  ok   release publish: an asset and bundle on the first read are published at once
+  ok   release publish: a failed first read is read again, then published
+  ok   release publish: an asset without its bundle fails after 5 reads, unpublished
+  ok   release publish: an asset never read back fails after 5 reads, unpublished
+  ok   rule 2: the rest query
+  ok   rule 2: a token becomes a bearer header
+  ok   rule 2: no token, no header (the repository is public)
+  ok   rule 2: the payload reduces to gh's shape
+  ok   rule 2: another workflow's run is not the gate
+  ok   rule 2: a completed success is green
+  ok   rule 2: a red run refuses, naming the conclusion
+  ok   rule 2: a run still going is counted, not awaited
+  ok   rule 2: no run at all
+  ok   rule 2: the reduced shape is the one verdict
+  ok   rule 2: the five newest Tests runs
+  ok   rule 2: gh is used when it is installed
+  ok   rule 2: rest is used when gh is absent
+  ok   rule 2: a source that cannot answer refuses, it does not raise
+  ok   part B: a push run red only in machinery (tests / closures, so gate red) stamps: PRODUCT green
+  ok   part B null: a green product with a red job no class requires is green, whatever the run concluded
+  ok   part B: a red product job (a red coverage-ratchet) refuses, naming PRODUCT red
+  ok   part B: a product that is not green is never green: failed, skipped, absent, cancelled
+  ok   part B: a product job still running in a running run is pending, not green, not settled
+  ok   part B: a completed run whose product is unread is concluded, not green
+  ok   part B: once HEAD has a ci.yml push run, a green Tests run there does not stand in for a red product
+  ok   part B null: an empty listing (no product job read) is not green
+  ok   fallback: a pre-umbrella HEAD (no ci.yml push run) is read off its Tests push run
+  ok   fallback null: a pre-umbrella HEAD whose Tests run is red refuses
+  ok   part B check flag: prints PRODUCT and MACHINERY per run and exits 0
+  ok   part B check flag: an unreadable source prints its reason and still exits 0, writing nothing
+  ok   part B check flag: the ref is resolved by git rev-parse, then read
+  ok   part B check flag: main takes --gate-check before the --bump/--title requirement, the ref as given, HEAD bare
+  ok   part B check flag null: a pre-umbrella HEAD has no pair
+  ok   carry 6: get_rest, one transport failure then an answer: answered after exactly 2 reads
+  ok   carry 6: get_rest, a 502 then a 500 then an answer: answered after 3 reads, 5/15 s
+  ok   carry 6: get_rest, a 404 refuses after exactly 1 read, unchanged and unslept
+  ok   carry 6: get_rest, a body that does not parse refuses after exactly 1 read
+  ok   carry 6: get_rest, five transient failures, one past the budget: refused after exactly 4 reads
+  ok   carry 6: and the refusal names the last failure read and the attempt count
+  ok   carry 6: tests_gate over a spent get_rest names the last failure and the count in its verdict
+  ok   carry 6: get_gh, one transport failure then an answer: answered after exactly 2 reads
+  ok   carry 6: get_gh, a 404 refuses after exactly 1 read, keeping gh's line
+  ok   carry 6: get_gh, five 502s, one past the budget: refused after exactly 4 reads
+  ok   carry 6: and tests_gate's last-line detail names the last error and the count
+  ok   carry 6: a fresh interpreter finds gh_read through read_rule alone
+  ok   tag push: the failure is caught, not raised
+  ok   tag push: a failed tag push does not roll the commit back
+  ok   tag push: the caller can tell it apart from success
+  ok   tag push: the recovery names the Release workflow
+  ok   push: --push alone is today's command, unchanged
+  ok   push: over the key, the target is the SSH URL
+  ok   push: over the key, origin is never named
+  ok   push: over the key, no config is written or overridden
+  ok   push: the ssh command reaches the subprocess environment
+  ok   push: the caller's environment is kept beside it
+  ok   push: the ssh command pins the key, the host file and strict checking
+  ok   push: the ssh command is exactly the measured one, options in order
+  ok   push: a path with a space is quoted, not split
+  ok   push: a refused key push raises
+  ok   push: a refused key push is never retried as origin
+  ok   push: after a key push, origin is fetched so origin/main shows the stamp
+  ok   push: a failed refresh is reported, not raised
+  ok   key: a 600 key and a pinned host file pass
+  ok   key: a missing key refuses, naming it
+  ok   key: a missing known_hosts refuses, naming it
+  ok   key: a key readable by others refuses, naming the mode
+  ok   key: a key that is not exactly 600 refuses
+  ok   key: a host file others can rewrite refuses
+  ok   key: an empty key path refuses
+  ok   key: a known_hosts path with 'sp ace' refuses before push time
+  ok   key: a key path with 'sp ace' refuses before push time
+  ok   key: a known_hosts path with "quo'te" refuses before push time
+  ok   key: a key path with "quo'te" refuses before push time
+  ok   key: a known_hosts path with 'dq"te' refuses before push time
+  ok   key: a key path with 'dq"te' refuses before push time
+  ok   key: a known_hosts path with 'tab\tbed' refuses before push time
+  ok   key: a key path with 'tab\tbed' refuses before push time
+  ok   key: a known_hosts path with 'pct%h' refuses before push time
+  ok   key: a key path with 'pct%h' refuses before push time
+  ok   push: main pushes the branch and the tag only through push_via
+  ok   push: both pushes carry the key arguments
+  ok   push: the key is checked before rule 1, and a problem refuses
+  ok   title: a title naming a host path is refused (#2310)
+  ok   title: an ordinary title passes (the null control)
+  ok   title: main refuses through title_refusal before rule 1
+  ok   push: an empty --push-key is checked, not skipped as falsy
+  ok   push: main refreshes origin after a key push
+  ok   push: the refresh runs before the tag push
+  ok   claims self-check: the command is main's push-run check against HEAD^1
+  ok   claims self-check: exit 0 passes
+  ok   claims self-check: exit 1 refuses, carrying the refusal
+  ok   claims self-check: a crash is not a pass
+  ok   claims self-check: a check that cannot start refuses
+  ok   rows gate: the command is the token-free disposition instrument, over this window
+  ok   rows gate: with no tag yet it asks over the whole of origin/main
+  ok   rows gate: the stamp's head is passed to the instrument, one window with rule 4
+  ok   rows gate: disposition_gate forwards its head to the command
+  ok   rows gate: main's rule 5 passes the stamp head
+  ok   record beat: the dispatch payload carries lanes=beat on main
+  ok   record beat: dispatch_record_beat posts lanes=beat
+  ok   rows gate: a rowless window refuses, carrying the instrument's own list
+  ok   rows gate: a fully rowed window clears
+  ok   rows gate: a crash is not a pass
+  ok   rows gate: a check that cannot start refuses
+  ok   rows gate: an uncleared window with no override refuses
+  ok   rows gate: --allow-rowless warns, carries the instrument's list, and proceeds
+  ok   rows gate: a cleared window proceeds with the instrument's summary line
+  ok   rows gate: main() runs the disposition gate, before the manifest rule
+  ok   rows gate: main() hands the verdict to the driven decision, and refuses it
+  ok   record-class: the three record path classes together classify
+  ok   record-class: each class alone classifies
+  ok   record-class: one code file beside a delivery row breaks the class
+  ok   record-class: an empty diff fails closed and keeps owing its row
+  ok   record-class: the classes are exact, not prefixes
+  ok   rows: the instrument's pending line parses to pr and sha
+  ok   rows: an overdue line parses the same way
+  ok   rows: the verdict line, the skip marker and prose parse to nothing
+  ok   rows: a malformed rowless line refuses, it is not read as none
+  ok   rows gate: a window whose only rowless merge is record-class proceeds, naming it
+  ok   rows gate: a rowless merge that is not record-class still refuses
+  ok   rows gate: a rowless list that parsed to nothing refuses as before
+  ok   rows gate: --allow-rowless still warns when nothing is exempt
+  ok   rows gate: a cleared window proceeds quietly, as before
+  ok   throwaway repo: git itself reads auto-maintenance as off, so no detached repack outlives the directory
+  ok   record-class: a record-only merge classifies, from real git objects
+  ok   record-class: a code merge beside its delivery row does not classify
+  ok   record-class: a sha git cannot resolve fails closed, not crashes
+  ok   rows gate: main() parses the rowless list and classifies each merge
+  ok   rows gate: main() cross-checks the parse against rule 4's window
+  ok   rows gate: main() hands the partition to the driven decision
+  ok   register: the generator is claims.py, run from ROOT
+  ok   register: the stub is put on PYTHONPATH, the caller's kept after it
+  ok   register: a generator that exits 0 passes
+  ok   register: a generator that fails refuses, naming its last line
+  ok   register: a generator that cannot start refuses
+  ok   claims self-check: a refused stamp commit pushes nothing
+  ok   claims self-check: a refused stamp commit is undone to the pre-stamp head
+  ok   claims self-check: a refused stamp exits non-zero, printing the refusal
+  ok   claims self-check: a good stamp still pushes the branch, then the tag, over the key
+  ok   claims self-check: a good stamp is not undone
+  ok   claims self-check: it runs before the first push
+  ok   content: a stamp commit holding a host's path is undone, named, and pushes nothing
+  ok   claims self-check: a local stamp without --push is checked and undone too
+  ok   undo: the local tag is gone
+  ok   undo: HEAD is the pre-stamp commit
+  ok   undo: the stamp's other writes are reverted
+  ok   undo: the notes are kept, uncommitted
+  ok   claims self-check: main publishes only through publish_stamp, after the tag
+  ok   claims self-check: --dry-run's help says it skips the claims check
+  ok   claims self-check: --dry-run returns before the commit and the self-check
+  ok   register: main re-records the register before it commits, and stages it
+  ok   register: its failure path restores the stamp's writes and keeps the notes
+  ok   register dry run: the generator runs in a copy, not the checkout
+  ok   register dry run: the copy carries the stamped version and claim files
+  ok   register dry run: the copy is removed after the run
+  ok   register dry run: the default runner's working directory is the copy, not the checkout
+  ok   register dry run: a generator that fails refuses, as the real stamp does
+  ok   register dry run: main calls it before returning from --dry-run
+  ok   stamp message: ref_privacy's own reader finds no attribution in it
+  ok   flush: a window owing a row dispatches nightly.yml first, then waits on main and returns the record merge that landed
+  ok   flush: nothing owed dispatches nothing and waits for nothing (null control)
+  ok   flush: a refused dispatch waits for nothing and merges nothing
+  ok   flush: a record merge that never lands times out after at most FLUSH_MAX_DISPATCHES dispatches, each FLUSH_REDISPATCH_S apart
+  ok   flush: and never re-dispatches while the record pull request is not ready
+  ok   flush: a planted live hold is named, announced once, and spends no dispatch
+  ok   flush: a dispatch sent before the hold appeared is taken back and sent again once it clears, and the flush still merges
+  ok   flush: an absent hold changes nothing (null control): FLUSH_MAX_DISPATCHES, no hold named
+  ok   flush: a mutant dispatching under a live hold exhausts FLUSH_MAX_DISPATCHES, and is caught
+  ok   hold: a young one is live with sha, age and pid; a stale one, a future-dated one and an absent ref read as no hold
+  ok   hold: the bound is nightly.yml's own HOLD_MAX_AGE_S by source read, not a literal here
+  ok   flush: the owed set is rule 5's rowless merges less the record-class ones; a cleared window owes nothing
+  ok   flush: the notes gain one line naming the flushed record pull request, inside the new section, so rule 4 finds it
+  ok   flush: the stamp's default path flushes an owed window, moves to the merged main, names the record pull request in the notes and waits for its gate
+  ok   flush: a window owing nothing never reaches the flush (null control)
+  ok   flush: a dry run dispatches nothing and tells rule 5 what the stamp would flush
+  ok   flush: --no-flush, and a flush that saw no record merge, leave the head and the notes for rule 5 to refuse
+  ok   flush: main runs it after rule 3 and before rule 4, and a dry run's deferral reaches rule 5 only as that deferral
+  ok   flush: the flushed head's gate is waited for while it runs, and read once settled
+  ok   bump base: main() reads it after the tag fetch and bumps from it
+  ok   last stamp: main() anchors rules flush, 4 and 5 on the last stamped tag
+  ok   round close: main takes the version from next_version, the round from the roster
+STAMP HOLD refs/heads/stamp-hold cccccccc: the train waits
+  ok   stamp hold: a pushing stamp force-pushes a fresh commit to the hold ref, and deletes it on exit
+STAMP HOLD refs/heads/stamp-hold cccccccc: the train waits
+  ok   stamp hold: a refusal inside still releases the ref
+  ok   stamp hold: null control, unarmed (no --push, a dry run) pushes nothing
+  ok   stamp hold: main arms it for --push and not --dry-run only
+  ok   stamp rows: null: the unmutated fixture dry-runs to exit 0
+  ok   stamp rows: main: a title refusal
+  ok   stamp rows: main: an unusable deploy key
+  ok   stamp rows: a --bump major, before anything is fetched
+  ok   stamp rows: HEAD off origin/main
+  ok   stamp rows: a dirty tree
+  ok   stamp rows: a red gate
+  ok   stamp rows: a round the fetched tags have passed
+  ok   stamp rows: the next tag exists
+  ok   stamp rows: next below the highest tag
+  ok   stamp rows: no notes section
+  ok   stamp rows: notes omitting a merged PR
+  ok   stamp rows: rows: a PR rule 4 does not name
+  ok   stamp rows: rows: a sha rule 4 does not name
+  ok   stamp rows: rows: an uncleared window
+  ok   stamp rows: manifest behind VERSION
+  ok   stamp rows: no CARD_VERSION
+  ok   stamp rows: a claim file the stamp cannot restore
+  ok   stamp rows: a manifest the rewrite cannot match
+  ok   stamp rows: flush: a dirty tree after the record merge
+  ok   stamp rows: flush: a red flushed head
+  ok   stamp rows: publish: the claims self-check fails
+  ok   stamp rows: publish: held content
+  ok   stamp rows: publish: a rejected push
+  ok   stamp rows: the real checkout's HEAD, status and tags are unchanged
+  ok   every refusal is reached by a check (unreached: none)
+  ok   and with nothing recorded the same scan names stamp_run's (null control)
+RESULT stamp_self_test=pass
+  ok   the closure is transitive and includes a locate() load, not a file nothing imports
+  ok   a wildcard does not cross a slash, and a directory pathspec does
+  ok   a list that covers the closure passes (null control)
+  ok   a list missing one transitive reader exits 1 and names it
+  ok   a wildcard pathspec over tests/ does not cover a nested file
+  ok   a workflow with no wave-script job is refused, not read as covered
+  ok   and --out refuses to answer on it (the precondition, not a report)
+agreement_py self-test: 7 checks, 0 failed
+  ok   fixer: the rendered pack checks clean (null control)
+  ok   fixer: the pack holds its contract byte-equal
+  ok   fix-review: the rendered pack checks clean (null control)
+  ok   fix-review: the pack holds its contract byte-equal
+  ok   designer: the rendered pack checks clean (null control)
+  ok   designer: the pack holds its contract byte-equal
+  ok   design-review: the rendered pack checks clean (null control)
+  ok   design-review: the pack holds its contract byte-equal
+  ok   root-cause: the rendered pack checks clean (null control)
+  ok   root-cause: the pack holds its contract byte-equal
+  ok   verifier: the rendered pack checks clean (null control)
+  ok   verifier: the pack holds its contract byte-equal
+  ok   judge: the rendered pack checks clean (null control)
+  ok   judge: the pack holds its contract byte-equal
+  ok   finder: the rendered pack checks clean (null control)
+  ok   finder: the pack holds its contract byte-equal
+  ok   `**` spans segments
+  ok   `**` spans one segment
+  ok   a foreign prefix does not match
+  ok   `*` does not cross a `/`
+  ok   an entry is named by its whole token, and only then
+  ok   `push.sh` is not named by `app_push.sh`
+  ok   the fixer's plan carries at least one rule, so the rule mutant has a target
+  ok   the fixer's plan carries at least one instrument entry
+  ok   mutant refused by its rule -- the contract dropped from the role's list: dev/governance/roles/fixer.md: every fixer pack holds it, and this one does not
+  ok   mutant refused by its rule -- a matched rule dropped (dev/governance/rules/brief-citations.md): dev/governance/rules/brief-citations.md: in the role's plan, absent from the pack
+  ok   mutant refused by its rule -- one contract line paraphrased: dev/governance/roles/fixer.md: not byte-equal to the file
+  ok   mutant refused by its rule -- an entry the contract does not name added: tools/audit/seat/INSTRUMENTS.md: the entries differ from those the contract names
+  ok   mutant refused by its rule -- an entry the contract names dropped: tools/audit/seat/INSTRUMENTS.md: the entries differ from those the contract names
+  ok   mutant refused by its rule -- a line no source holds, inside a frame: tools/audit/seat/INSTRUMENTS.md: a line the file does not hold: '- an instrument nobody wrote'
+  ok   mutant refused by its rule -- a file outside the role's plan framed: CLAUDE.md: framed, but not in the role's plan
+  ok   mutant refused by its rule -- INSTRUMENTS.md dropped from the role's list: tools/audit/seat/INSTRUMENTS.md: every fixer pack holds it, and this one does not
+  ok   mutant refused by its rule -- a line outside every frame: a line outside every frame: 'a sentence of paraphrase'
+  ok   mutant refused by its rule -- the contract framed twice (each copy byte-equal): dev/governance/roles/fixer.md: framed 2 times
+  ok   an unknown role is refused
+
+35 passed, 0 failed
+agreement_py restore: 29 closure file(s), 29 covered by the wave-script restore list, 0 missing
