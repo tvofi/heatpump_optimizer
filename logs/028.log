@@ -1,0 +1,7 @@
+  ok   an open alert on the merge ref's analyses is listed
+  ok   a dismissed alert is not (null)
+  ok   no open pull request is NOT READ, never an empty list
+  ok   no code run yet is NOT READ
+  ok   a run whose legs did not succeed uploaded none, so lists none (null)
+  ok   a code scanning read that fails is NOT READ
+local_alerts self-test: 0 failed
