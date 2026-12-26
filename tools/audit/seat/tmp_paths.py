@@ -15,7 +15,8 @@ WHAT IT SCANS, at <ref> (default HEAD) through `git grep`, so a ref can be
 graded without a checkout: `.github/workflows/*.yml`, `dev/governance/decisions/*.md`
 (and `docs/decisions/*.md`, their home before the lift),
 `.claude/settings.json` (its hooks run commands), and every `.sh .py .mjs .js
-.cjs` under `tools/`, `tests/` and `.claude/` plus the seat shims, except the
+.cjs` under `tools/`, `tests/`, `.claude/` and `dev/audit/harnesses/` plus the
+seat shims, except the
 write-once round evidence under `dev/audit/rounds/` and `dev/audit/waves/`, and
 under their homes before the move (the pattern in `scope` below), which records
 where things were. Policy prose (briefs,
@@ -133,6 +134,28 @@ ALLOW = (
      "the plan payload named per checkout by a hash, overridable by HPO_PLANDATA (dev/audit/README.md)"),
     ("tools/audit/seat/ci_probe.py", '"see /tmp/" + "claude-1000/x"',
      "a self-test fixture: the dismissal message whose session scratch path ci_probe must refuse"),
+    ("dev/audit/harnesses/ci3885_queue.py", "(default $TMPDIR/ci3885_queue)",
+     "the docstring of the cache default below"),
+    ("dev/audit/harnesses/ci3885_queue.py", 'os.path.join(os.environ.get("TMPDIR", "/tmp"), "ci3885_queue")',
+     "a disposable API-response cache, overridable by --cache; losing it costs a re-fetch, not state"),
+    ("dev/audit/harnesses/r10_card_evidence_kinds.py", 'CIT = re.compile(r"((?:/home/user/[^/\\s]+/)?',
+     "a citation pattern matching the cloud checkout prefix, which resolve() strips; no path is opened"),
+    ("dev/audit/harnesses/r10_card_evidence_kinds.py", 'p = re.sub(r"^/home/user/[^/]+/", "", p)',
+     "strips that prefix from a citation; no path is opened"),
+    ("dev/audit/harnesses/r10_fly_nightly_hb.py", "c=/tmp/hpo-spy-calls;",
+     "a wrapper script run inside the throwaway HA container, whose /tmp dies with it (as a runner's)"),
+    ("dev/audit/harnesses/r10_fly_nightly_hb.py", "c=/tmp/hpo-side-calls;",
+     "a wrapper script run inside the throwaway HA container, whose /tmp dies with it (as a runner's)"),
+    ("dev/audit/harnesses/r10_nightly_pyspy_retry.py", "c=/tmp/hpo-pyspy-calls",
+     "a wrapper script run inside the throwaway HA container, whose /tmp dies with it (as a runner's)"),
+    ("dev/audit/harnesses/r10_raise_paths.sh", "pr-contract's blocks write /tmp/pr-*, as on a runner.",
+     "the comment over the two lines below"),
+    ("dev/audit/harnesses/r10_raise_paths.sh", "cp \"$body\" /tmp/pr-body.md && printf 'hpo-author[bot]' > /tmp/pr-author.txt && : > /tmp/pr-reds.txt",
+     "the inputs pr-contract.yml's extracted run blocks read at their runner-fixed names"),
+    ("dev/audit/harnesses/r10_raise_paths.sh", "rm -f /tmp/pr-title.txt",
+     "the input pr-contract.yml's extracted run blocks read at its runner-fixed name"),
+    ("dev/audit/harnesses/r11_why_hover_fit.mjs", 'path.join("/tmp", `plandata-${createHash("sha256")',
+     "the plan payload tests/plan_view.py writes, named per checkout by a hash, overridable by HPO_PLANDATA"),
     (SELF, "", "this file names every class in its own patterns, docstring and fixtures"),
 )
 
@@ -201,18 +224,24 @@ def classify(lines: list[tuple[str, int, str]], allow=ALLOW) -> tuple[list[str],
     return bad, stale
 
 
-def grep(ref: str) -> list[tuple[str, int, str]]:
-    r = subprocess.run(
-        ["git", "grep", "-n", "-I", "-E", r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref, "--",
-         ".github/workflows", "docs/decisions", "dev/governance/decisions", "tools", "tests", ".claude"],
-        cwd=ROOT, capture_output=True, text=True)
+def hits(root: Path, *args: str) -> list[tuple[str, int, str]]:
+    """`git grep -n` as (path, line, text). Its records end at "\\n" alone: a form
+    feed or U+2028 is part of the line, and bytes that are no UTF-8 are replaced."""
+    r = subprocess.run(["git", "grep", "-n", "-I", "-E", *args], cwd=root, capture_output=True)
     if r.returncode not in (0, 1):
-        raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.strip()}")
+        raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.decode(errors='replace').strip()}")
     out = []
-    for line in r.stdout.splitlines():
-        _, path, n, text = line.split(":", 3)  # "<ref>:<path>:<n>:<text>"
-        out.append((path, int(n), text))
+    for line in r.stdout.decode(errors="replace").split("\n"):
+        if line:
+            _, path, n, text = line.split(":", 3)  # "<ref>:<path>:<n>:<text>"
+            out.append((path, int(n), text.rstrip("\r")))
     return out
+
+
+def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
+    """Every candidate line in the tree at <ref>. No pathspec: scope() is the one
+    owner of what is scanned, so a root it admits cannot go unread (#4598)."""
+    return hits(root, r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref)
 
 
 # The mutation ledger's rows are data, not scripts, and their `reason` is the
@@ -238,15 +267,7 @@ def ledger_refusals(lines: list[tuple[str, int, str]], was: set[str]) -> list[st
 
 
 def ledger_lines(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
-    r = subprocess.run(["git", "grep", "-n", "-I", "-E", r"/tmp/|/Users/|/home/|~/|\$\{?HOME|hpo-seats/", ref, "--", LEDGER],
-                       cwd=root, capture_output=True, text=True)
-    if r.returncode not in (0, 1):
-        raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.strip()}")
-    out = []
-    for line in r.stdout.splitlines():
-        _, path, n, text = line.split(":", 3)
-        out.append((path, int(n), text))
-    return out
+    return hits(root, r"/tmp/|/Users/|/home/|~/|\$\{?HOME|hpo-seats/", ref, "--", LEDGER)
 
 
 def ledger_base(ref: str, root: Path = ROOT) -> str | None:
@@ -298,6 +319,67 @@ def self_test() -> int:
     check("a harness under dev/audit/harnesses is scanned and a wave record is not",
           one("dev/audit/harnesses/x.py", "/private/tmp/audit-7/x") != []
           and one("dev/audit/waves/w5/x.sh", "/private/tmp/audit-7/x") == [])
+    # #4598: the check above drives classify() alone, so it stayed green while
+    # grep()'s pathspec never read dev/audit/harnesses/. This arm drives --check
+    # itself over a committed tree, so the scan and the exit code are both
+    # pinned (#4615): one commit per branch of scope(), each holding one planted
+    # path it must refuse, then what it must pass.
+    import contextlib  # noqa: PLC0415 - the self-test's alone
+    import io  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+    sys.path.insert(0, str(ROOT / "tests"))
+    from throwaway_git import throwaway_git_init  # noqa: PLC0415 - tests/, on sys.path above
+    plant = 'S = "/private/tmp/audit-7/x"\nrun: bash ~/hpo-seats/bin/x.sh\n'  # the second line for a workflow (runner rule)
+    scanned = (".github/workflows/x.yml", "docs/decisions/0001-x.md", "dev/governance/decisions/0001-x.md",
+               "tools/x.py", "tests/x.sh", ".claude/x.mjs", "dev/audit/harnesses/x.py",
+               "tools/audit/seat/shims/x", ".claude/settings.json")
+    with tempfile.TemporaryDirectory() as repo:
+        env = throwaway_git_init(repo, "-q")
+
+        def git(*a: str) -> None:
+            subprocess.run(["git", *a], cwd=repo, env=env, check=True, capture_output=True)
+
+        def cli(f: str, body: str | bytes, allow=()) -> tuple[int, str]:
+            """--check of a commit adding only <f> to the clean one."""
+            git("checkout", "-q", "--detach", "origin/main")
+            (Path(repo) / f).parent.mkdir(parents=True, exist_ok=True)
+            (Path(repo) / f).write_bytes(body.encode() if isinstance(body, str) else body)
+            git("add", "-A")
+            git("commit", "-qm", "plant")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main(["--check", "--ref", "HEAD"], Path(repo), allow)
+            return rc, out.getvalue()
+
+        git("commit", "-qm", "clean", "--allow-empty")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        for f in scanned:
+            rc, out = cli(f, plant)
+            check(f"--check refuses a plant in {f}, rc 1", rc == 1 and f"REFUSE {f}:" in out)
+        # git grep prints a hit line's own bytes: a form feed or U+2028 is not a
+        # line end there, and a byte that is no UTF-8 must not stop the scan.
+        odd = 'A = "/private/tmp/audit-7/a\f\u2028b"\n'.encode() + b'B = "/private/tmp/audit-7/\xff"\n'
+        try:
+            rc, out = cli("tools/x.py", odd)
+        except (ValueError, UnicodeError) as err:
+            rc, out = 0, type(err).__name__
+        check("--check refuses both lines holding a form feed, U+2028 or a non-UTF-8 byte",
+              rc == 1 and "REFUSE tools/x.py:1:" in out and "REFUSE tools/x.py:2:" in out)
+        try:
+            hits(Path(repo), "x", "no-such-ref")
+            refusal = ""
+        except SystemExit as err:
+            refusal = str(err)
+        check("a git grep that fails is refused with git's own words, never read as no hit",
+              refusal.startswith("tmp_paths: git grep failed: fatal:"))
+        rc, out = cli("dev/audit/waves/w5/x.sh", plant)
+        check("--check does not refuse a wave record, rc 0 (null control)", rc == 0 and "REFUSE" not in out)
+        rc, out = cli("tools/x.py", "S = 1\n")
+        check("--check passes a clean commit, rc 0 (null control)", rc == 0)
+        rc, out = cli(LEDGER + "/x.json", plant)
+        check("--check refuses a machine path a commit adds to the ledger, rc 1", rc == 1 and "ledger-machine-path" in out)
+        rc, out = cli("tools/x.py", "S = 1\n", (("tools/x.py", "nowhere", "why"),))
+        check("--check refuses a stale allow entry, rc 1", rc == 1 and "STALE ALLOW" in out)
     allow = ((s, "/tmp/fixture", "why"),)
     check("an allow entry excuses only its own file", one(s, "/tmp/fixture", allow) == []
           and one("tools/audit/seat/y.sh", "/tmp/fixture", allow) != [])
@@ -352,19 +434,20 @@ def self_test() -> int:
     return 1 if failed else 0
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], root: Path = ROOT, allow=ALLOW) -> int:
+    """`root` and `allow` are the self-test's: a throwaway repository holds no allow-listed line."""
     if argv[:1] == ["--self-test"]:
         return self_test()
     if argv[:1] != ["--check"]:
         print(__doc__)
         return 2
     ref = argv[argv.index("--ref") + 1] if "--ref" in argv else "HEAD"
-    bad, stale = classify(grep(ref))
-    base = ledger_base(ref)
+    bad, stale = classify(grep(ref, root), allow)
+    base = ledger_base(ref, root)
     if base is None:
         print(f"tmp_paths: ledger SKIP -- no merge base with origin/main and no parent of {ref}")
     else:
-        bad += ledger_refusals(ledger_lines(ref), {t.strip() for _, _, t in ledger_lines(base)})
+        bad += ledger_refusals(ledger_lines(ref, root), {t.strip() for _, _, t in ledger_lines(base, root)})
     for b in bad:
         print("REFUSE", b)
     for s in stale:

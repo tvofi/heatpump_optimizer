@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:night_advice CLAMP_DROP 22e27c2e",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    n = min(len(prices), len(timestamps), cop_n)",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a price past the last step time is not read`."
+}

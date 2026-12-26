@@ -160,6 +160,215 @@ _br_table("a group's masses are held off zero, a radiator has no slab, and a los
                   _br_replace(_br_slab, thermal_mass_kwh_per_k=0.0, slab_mass_kwh_per_k=0.0), _br_replace(_br_rads, thermal_mass_kwh_per_k=0.0)))),
           (((1.4,),), ([(True, True), (True, False)], (1.0, 1.0))), (((1.4, 0.8),), ([(True, True), (True, False)], (1.4, 0.8))))
 
+
+R.section("Ledgered survivors, model seam: the learners' and presets' bounds, one step to each side")
+
+from heatpump_optimizer import comfort_learning as _sm_cl  # noqa: E402
+from heatpump_optimizer import curve_learning as _sm_cu  # noqa: E402
+from heatpump_optimizer import defrost as _sm_df  # noqa: E402
+from heatpump_optimizer import dhw_learning as _sm_dl  # noqa: E402
+from heatpump_optimizer import presets as _sm_pr  # noqa: E402
+
+_SM_NOW = datetime(2026, 1, 7, 7, 30, tzinfo=UTC)  # a Wednesday
+
+
+def _sm_near(got, want):
+    return bool(np.allclose(got, want, rtol=0.0, atol=1e-9))
+
+
+def _sm_override(delta, price=1.0, **state):
+    """(weight, evidence, overrides) after one override of ``delta`` K at ``price`` times the mean."""
+    c = _sm_cl.ComfortLearner(**state)
+    c.record_override(_sm_cl.OverrideEvent(_SM_NOW, delta, 20.0, 21.0, price))
+    return round(c.learned_weight, 6), round(c.evidence, 6), c.overrides
+
+
+def _sm_quiet(span, band, days):
+    """(weight, evidence, whether the clock was set) after one quiet period."""
+    c = _sm_cl.ComfortLearner()
+    c.record_quiet_period(_SM_NOW, span, band, days)
+    return round(c.learned_weight, 6), round(c.evidence, 6), c.last_update is not None
+
+
+_sm_got = [_sm_override(d)[1:] for d in (0.29, 0.3, 0.4)]
+R.check("an override of 0.3 K counts, the smallest that does; null: 0.29 K does not",
+        _sm_got == [(0.0, 0), (0.3, 1), (0.4, 1)], str(_sm_got))
+_sm_got = [_sm_cl.OverrideEvent(_SM_NOW, d, 20.0, 21.0, p).evidence() for d, p in ((5.0, 1.0), (-5.0, 1.0), (1.0, 9.0), (1.0, 0.1), (2.0, 2.0))]
+R.check("one override's evidence holds at 3 K and at a price weight from 0.5 to 2.5; null: 2 K at twice the mean is 4",
+        _sm_got == [3.0, -3.0, 2.5, 0.5, 4.0], str(_sm_got))
+_sm_got = _sm_override(3.0), _sm_override(3.0, evidence=7.0), _sm_override(3.0, learned_weight=39.0)
+R.check("the weight moves 6 % a unit of evidence, by 6 units at most and never above 40",
+        [g[0] for g in _sm_got] == [5.9, 6.8, 40.0], str(_sm_got))
+_sm_got = [_sm_cl.ComfortLearner(learned_weight=w).effective_weight for w in (100.0, 0.1, 7.0)]
+R.check("the weight a plan reads stays between 1 and 40", _sm_got == [40.0, 1.0, 7.0], str(_sm_got))
+_sm_got = [_sm_quiet(*a) for a in ((0.5, 2.0, 1.0), (0.6, 2.0, 1.0), (0.0, 0.0, 1.0), (0.0, 2.0, 0.0), (0.0, 2.0, 10.0))]
+R.check("a quiet day counts up to a quarter of the band; past it, without a band or without a day nothing moves; ten days count as seven",
+        _sm_got == [(5.0, -0.35, True), (5.0, 0.0, False), (5.0, 0.0, False), (5.0, 0.0, False), (4.265, -0.45, True)], str(_sm_got))
+_sm_got = [_sm_cl.ComfortLearner.from_dict({"configured_weight": s, "learned_weight": 7.0}, 0.0).learned_weight for s in (1e-6, 2e-6)]
+R.check("a stored weight is kept while the configured one moved by 1e-6 or less; null: at 2e-6 it is dropped", _sm_got == [7.0, 0.0], str(_sm_got))
+
+
+def _sm_curve(margins, **state):
+    """(bias, comfortable days, resets) after one closed day per margin."""
+    c = _sm_cu.CurveLearner(**state)
+    for i, margin in enumerate(margins):
+        c.record_day(_SM_NOW + timedelta(days=i), margin)
+    return round(c.bias, 6), c.comfortable_days, c.resets
+
+
+_sm_got = [_sm_curve([m] * 3) for m in (0.29, 0.3, 0.4)]
+R.check("three days at a 0.3 K margin lower the curve a step; null: at 0.29 K none does",
+        _sm_got == [(0.0, 0, 0), (-0.2, 0, 0), (-0.2, 0, 0)], str(_sm_got))
+_sm_got = [_sm_curve([m], bias=-1.0) for m in (0.0, 0.1)]
+R.check("a day that touched the floor exactly gives the whole bias back; null: 0.1 K above it keeps it", _sm_got == [(0.0, 0, 1), (-1.0, 0, 0)], str(_sm_got))
+_sm_got = _sm_curve([1.0], comfortable_days=2, _last_step_at=(_SM_NOW - timedelta(days=1)).isoformat())
+R.check("a day after a step the curve may fall by a seventh of 0.5 K", _sm_got == (round(-0.5 / 7.0, 6), 0, 0), str(_sm_got))
+
+_sm_c = _sm_df.TEMP_CENTERS
+_sm_got = [_sm_df._interp_position(v, _sm_c) for v in (_sm_c[0], _sm_c[1], _sm_c[-1])]
+R.check("a value on a cell centre opens that centre's own cell; the last centre ends the last one",
+        _sm_got == [(0, 0.0), (1, 0.0), (len(_sm_c) - 2, 1.0)], str(_sm_got))
+
+_sm_got = [_sm_pr.derive(_sm_pr.BuildingPreset(lower_emitter="radiators", heated_area_m2=a))["slab_thermal_mass"] for a in (20.0, 140.0)]
+R.check("a radiator loop stores 0.002 kWh/K a square metre, and 0.1 at least", _sm_got == [0.1, 0.28], str(_sm_got))
+
+
+def _sm_derived(**answers):
+    """The derived values of the default house with ``answers``, or the error raised."""
+    try:
+        return _sm_pr.derive(_sm_pr.BuildingPreset(**answers))
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+
+
+_sm_got = [_sm_derived(**kw) for kw in ({}, {"era": "x"}, {"lower_emitter": "x"}, {"era": "pre_1960"})]
+R.check("an unknown era and an unknown emitter derive the house the defaults do; null: a known other era does not",
+        _sm_got[0] == _sm_got[1] == _sm_got[2] != _sm_got[3], str(_sm_got))
+
+
+def _sm_two(upper, lower, two_zone=True):
+    return _sm_pr.BuildingPreset(two_zone=two_zone, upper_area_ratio=0.25, upper_emitter=upper, lower_emitter=lower)
+
+
+_sm_got = [_sm_pr._radiator_fraction(_sm_two(*a)) for a in (("radiators", "radiators"), ("radiators", "floor"), ("floor", "radiators"),
+                                                          ("radiators", "floor", False), ("floor", "radiators", False))]
+R.check("each radiator zone adds its area to the radiator share; one zone is its own emitter's, whatever the upper field says",
+        _sm_got == [1.0, 0.25, 0.75, 0.0, 1.0], str(_sm_got))
+_sm_got = [_sm_pr.derive(_sm_two(*a)) for a in (("floor", "floor"), ("radiators", "floor"), ("radiators", "floor", False))]
+R.check("floor heating upstairs adds its screed to the upper zone alone",
+        _sm_near(_sm_got[0]["upper_floor_thermal_mass"] - _sm_got[1]["upper_floor_thermal_mass"], round(0.045 * 140.0 * 0.25, 2))
+        and _sm_got[0]["lower_floor_thermal_mass"] == _sm_got[1]["lower_floor_thermal_mass"], str(_sm_got[:2]))
+R.check("the lower loop of two zones serves its own area; one zone's serves the whole house, and answers in its own emitter's time",
+        [(g["slab_heat_transfer"], g["heating_response_hours"]) for g in _sm_got[1:]] == [(1.05, 3.08), (1.4, 4.0)], str(_sm_got[1:]))
+
+
+def _sm_learner(rate=0.4, enabled=True):
+    """A hot-water learner on a 20 degree room, its published values and its saves."""
+    params, told = _CmTP(dhw_enabled=enabled, dhw_cooling_rate=rate, dhw_tank_volume=300.0), []
+    learner = _TrLearner(FakeHass(), "sm", lambda: params, publish=lambda **kw: told.append(kw), frozen=lambda *a, **k: None,
+                         heating_active=lambda: False, external_heat_active=lambda: False)
+    learner.hourly_profile = [1.0] * 24
+    learner.profile_weekday, learner.profile_weekend = [1.0] * 24, [1.0] * 24
+    return learner, told, params.tank_room_temp
+
+
+def _sm_idle(*sample, rate=0.4):
+    """(samples, rate) of the standby model after one idle interval: degrees above the room at each end, and hours."""
+    learner, _told, room = _sm_learner(rate)
+    asyncio.run(learner.standby.async_learn(room + sample[0], room + sample[1], sample[2]))
+    return learner.standby.samples, learner.standby.rate
+
+
+def _sm_loss(start, end, hours):
+    return float(-np.log(end / start) / hours * _sm_dl.DHW_COOLING_REFERENCE_DELTA)
+
+
+_sm_got = [_sm_idle(*a)[0] for a in ((30.0, 29.7, 0.24), (30.0, 29.7, 0.25), (30.0, 29.7, 0.3))]
+R.check("an idle quarter of an hour teaches the standby loss; null: a shorter one does not", _sm_got == [0, 1, 1], str(_sm_got))
+_sm_got = [_sm_idle(*a)[0] for a in ((5.5, 5.0, 1.0), (7.5, 7.0, 1.0), (5.5, 4.9, 1.0))]
+R.check("a tank still 5 K above its room teaches it; null: one that ends 4.9 K above does not", _sm_got == [1, 1, 0], str(_sm_got))
+_sm_got = _sm_idle(30.0, 29.0, 1.0)
+R.check("a faster loss moves the rate by 2 %", _sm_got[0] == 1 and _sm_near(_sm_got[1], 0.40895077583784073), str(_sm_got))
+_sm_got = _sm_idle(30.0, 15.0, 1.0), _sm_idle(30.0, 30.0, 1.0), _sm_idle(30.0, 31.0, 1.0), _sm_idle(float("nan"), 30.0, 1.0)
+R.check("a loss past the bounds, none, a rise and an unreadable reading teach nothing", _sm_got == ((0, 0.4),) * 4, str(_sm_got))
+
+
+def _sm_at(bound):
+    """An idle interval whose measured loss is ``bound`` to the bit; ``None`` when none of the tries is."""
+    room = _sm_learner()[2]
+    for tenths in range(100, 299):
+        ends = room + 30.0, room + tenths / 10.0
+        hours = _sm_loss(ends[0] - room, ends[1] - room, 1.0) / bound
+        if hours >= _sm_dl.DHW_COOLING_MIN_SAMPLE_HOURS and _sm_loss(ends[0] - room, ends[1] - room, hours) == bound:
+            return 30.0, tenths / 10.0, hours
+    return None
+
+
+_sm_edges = [_sm_at(b) for b in (_sm_dl.DHW_COOLING_RATE_MIN, _sm_dl.DHW_COOLING_RATE_MAX)]
+R.check("a loss exactly on either bound teaches it", None not in _sm_edges and [_sm_idle(*e)[0] for e in _sm_edges] == [1, 1], str(_sm_edges))
+
+
+def _sm_usage(drop, hours, weekend=False):
+    """(pooled, weekday, weekend profile, day counts) after one draw at 07 from a tank at its room's temperature."""
+    learner, _told, room = _sm_learner()
+    asyncio.run(learner.async_learn_usage(room, drop, hours, 7, False, weekend))
+    return learner.hourly_profile, learner.profile_weekday, learner.profile_weekend, learner.daytype_samples
+
+
+_sm_flat = [1.0] * 24
+_sm_day, _sm_end = _sm_usage(2.0, 1.0), _sm_usage(2.0, 1.0, True)
+R.check("one draw moves its hour 12 % of the way to the reading", _sm_near(_sm_day[0][7] / _sm_day[0][0], 1.12), str(_sm_day[0]))
+R.check("a weekend draw teaches the weekend's profile and a weekday's the weekday's",
+        _sm_day[2] == _sm_flat == _sm_end[1] and _sm_day[1] == _sm_end[2] == _sm_day[0] and (_sm_day[3], _sm_end[3]) == ([1, 0], [0, 1]), f"{_sm_day} {_sm_end}")
+R.check("a fall of 0.05 K/h past the standby loss is no draw; null: 0.06 K/h is",
+        _sm_usage(0.2, 4.0)[0] == _sm_flat != _sm_usage(0.24, 4.0)[0], str(_sm_usage(0.2, 4.0)[0]))
+_sm_got = [_sm_learner()[0].normalize_profile([3.5] + [0.2 + 0.01 * i * h / 23.0 for h in range(23)]) for i in range(40)]
+R.check("a peaky profile scaled to mean 1 lands on it, not one rounding above, where a scale does; every one is within 1e-12",
+        any(float(np.mean(p)) == 1.0 for p in _sm_got) and all(abs(float(np.mean(p)) - 1.0) <= 1e-12 and max(p) == 3.5 for p in _sm_got),
+        str([float(np.mean(p)) for p in _sm_got]))
+
+
+def _sm_interval(hours):
+    """Whether the pooled profile moved over one interval of ``hours`` with a 6 K fall."""
+    learner, _told, room = _sm_learner()
+    for at, temp in ((_SM_NOW, room + 30.0), (_SM_NOW + timedelta(hours=hours), room + 24.0)):
+        with mock.patch.object(_sm_dl.dt_util, "now", lambda at=at: at):
+            asyncio.run(learner.async_learn_dynamics(temp))
+    return learner.hourly_profile != _sm_flat
+
+
+_sm_got = [_sm_interval(h) for h in (0.02, 0.03, 6.0, 6.01)]
+R.check("an interval over 72 s and up to 6 h teaches the draw pattern; null: 72 s and past 6 h teach nothing",
+        _sm_got == [False, True, True, False], str(_sm_got))
+
+
+def _sm_folds(enabled):
+    """How often one 5 K draw reaches the draw statistics."""
+    learner, folds = _sm_learner(enabled=enabled)[0], []
+    with mock.patch.object(learner.draw_stats, "fold", lambda *a, **k: folds.append(a)):
+        asyncio.run(learner.async_fold_draw_stats(_SM_NOW, 50.0, 5.0, 1.0))
+    return len(folds)
+
+
+R.check("a house without hot water books no draw; null: one with it does", (_sm_folds(False), _sm_folds(True)) == (0, 1), "")
+
+
+def _sm_restored(snapshot):
+    """(the pooled profile, whether it was published) after restoring ``snapshot`` over a flat one, or the error raised."""
+    learner, told, _room = _sm_learner()
+    try:
+        learner.apply_payload(snapshot)
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+    return learner.hourly_profile, any("dhw_hourly_draw_pattern" in kw for kw in told)
+
+
+_sm_shape = [0.5] * 12 + [1.5] * 12
+_sm_got = [_sm_restored(s) for s in ({}, {"hourly_profile": "x"}, {"hourly_profile": [1.5] * 23}, {"hourly_profile": _sm_shape})]
+R.check("a snapshot without 24 hours leaves the draw pattern and publishes none; null: one with them restores and publishes it",
+        _sm_got == [(_sm_flat, False)] * 3 + [(_sm_shape, True)], str(_sm_got))
+
+
 R.section("a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)")
 
 # Outdoor -7, 2, 7 °C; supply 35 and 55 °C. The (-7, 35) node is 2.0.
@@ -6649,8 +6858,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalParameters as _R12TP,
 )
 
-# R12-P5 (#4564): a heat-metered series (measured=True) is invariant to COP_PRIOR_LOG_SD,
-# whereas the identical unmeasured series shifts with cop_scale.
+# R12-P5 (#4564): the told half-width is the slab pair's and the outdoor reading's, whether or not the heat was metered.
 _r12p5_night = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)
 _r12p5_decl = _R12TP()
 _r12p5_ua = _r12p5_decl.heat_loss_coefficient * _r12p5_decl.house_heat_loss_scale
@@ -6680,8 +6888,8 @@ _r12p5_hw_met = _r12_sid_mod._slab_ua_told_halfwidth(
     _r12p5_x0, _r12p5_told_met, _r12p5_g, _r12_sid_mod.SLAB_INTERCEPT_PRIOR_SD_KW
 )
 R.check(
-    "#4564: an unmeasured night carries COP uncertainty in ua_told_halfwidth; a heat-metered night drops it",
-    _r12p5_hw_unm > _r12p5_hw_met and _r12p5_hw_met > 0.0,
+    "the told half-width of a night is the same with and without a heat meter",
+    _r12p5_hw_unm == _r12p5_hw_met and _r12p5_hw_met > 0.0,
     f"unmeasured={_r12p5_hw_unm:.4f}, metered={_r12p5_hw_met:.4f}",
 )
 # R12 (#4666): a drifting room sensor (+0.015 C/h) raises _slab_drift_bias_halfwidth
@@ -6883,22 +7091,27 @@ R.check(
     _r12_pr is not None and abs(_r12_sc - 1.25) < 0.01 and abs(float(np.mean(_r12_pr)) - 0.80) < 0.02,
     f"scale={_r12_sc:.4f} gains={None if _r12_pr is None else round(float(np.mean(_r12_pr)), 4)}",
 )
-_r12_own_n = _R12Owner()
-_r12_rng = np.random.default_rng(7)
-_r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
-_r12_scn, _r12_prn = 1.0, None
-for _r12_k in range(1200):
-    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))  # the true one; the fold is handed the reading's
-    _r12_h = _r12_k % 24
-    _r12_g_cur = _r12_prn[_r12_h] if _r12_prn is not None else _r12_p.internal_gains
-    _r12_resid = ((0.30 - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_scn) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
-    _r12_resid += _r12_p.heat_loss_coefficient * _r12_scn * float(_r12_eps[_r12_k]) * _r12_dt / _r12_p.room_thermal_mass
-    _r12_dT += float(_r12_eps[_r12_k])
-    _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
-        _r12_fl.joint_gains_moments(_r12_own_n), _r12_scn, _r12_prn, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
-    )
-    if _r12_out is not None:
-        _r12_scn, _r12_prn = _r12_out
+def _r12_noisy(running):
+    """(owner, scale, profile) after 1200 noisy folds; ``running`` dates step k at hour k, else at hour k % 24."""
+    own, rng = _R12Owner(), np.random.default_rng(7)
+    eps = rng.normal(0.0, 0.05, 1201)
+    scn, prn = 1.0, None
+    for k in range(1200):
+        dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * k / 48.0))  # the true one; the fold is handed the reading's
+        h = k % 24
+        g_cur = prn[h] if prn is not None else _r12_p.internal_gains
+        resid = ((0.30 - g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * scn) * dT) * _r12_dt / _r12_p.room_thermal_mass + float(eps[k + 1] - eps[k])
+        resid += _r12_p.heat_loss_coefficient * scn * float(eps[k]) * _r12_dt / _r12_p.room_thermal_mass
+        dT += float(eps[k])
+        out = _r12_fl.fold_joint_heat_loss_and_gains(
+            _r12_fl.joint_gains_moments(own), scn, prn, _r12_p, _r12_t0 + timedelta(hours=k if running else h), resid, dT, _r12_dt
+        )
+        if out is not None:
+            scn, prn = out
+    return own, scn, prn
+
+
+_r12_own_n, _r12_scn, _r12_prn = _r12_noisy(running=True)
 _r12_fl.reset_joint_gains_moments(_r12_own)
 R.check(
     "#4554: reset_joint_gains_moments drops the owner entry from _JOINT_MOMENTS",
@@ -6906,10 +7119,55 @@ R.check(
     f"own={_r12_own in _r12_fl._JOINT_MOMENTS} other={_r12_own_n in _r12_fl._JOINT_MOMENTS}",
 )
 R.check(
-    "#4668: fold_joint_heat_loss_and_gains stays near 0.30 kW under 0.05 C white reading noise without clip bias",
+    "#4668: fold_joint_heat_loss_and_gains stays within 0.08 kW of 0.30 under 0.05 C white reading noise, every hour sampled",
     _r12_prn is not None and abs(float(np.mean(_r12_prn)) - 0.30) < 0.08 and abs(_r12_scn - 1.25) < 0.05,
     f"scale={_r12_scn:.4f} gains={None if _r12_prn is None else round(float(np.mean(_r12_prn)), 4)}",
 )
+# Dated within one day, the clock wraps and hour 0 is never sampled.
+_r12_own_w, _, _r12_prw = _r12_noisy(running=False)
+_r12_wn = _r12_fl.joint_gains_moments(_r12_own_w).solve()[2]
+_r12_on, _r12_off = (float(np.mean(np.array(_r12_prw)[m])) for m in (_r12_wn > 0.0, _r12_wn == 0.0))
+R.check(
+    "#4668: a never-sampled hour sits within 0.01 kW of the sampled hours' mean",
+    abs(_r12_off - _r12_on) < 0.01,
+    f"sampled={_r12_on:.4f} unsampled={_r12_off:.4f}",
+)
+
+
+# The level rule of the gains holds whatever zones the house has: each layout fits its own loss base and capacity.
+from dataclasses import replace as _r12_replace  # noqa: E402
+from heatpump_optimizer import zone_groups as _r12_zg  # noqa: E402
+
+_r12_layouts = {
+    "one zone": _r12_p,
+    "two zones": _r12_replace(_r12_p, two_zone_enabled=True),
+    "three zone groups": _r12_replace(_r12_p, zone_groups=tuple(
+        _r12_zg.ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(3))),
+}
+for _r12_name, _r12_lp in _r12_layouts.items():
+    _r12_bu, _r12_cap = _r12_fl.house_loss_terms(_r12_lp)
+    _r12_lown, _r12_rng = _R12Owner(), np.random.default_rng(7)
+    _r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
+    _r12_lsc, _r12_lpr = 1.0, None
+    for _r12_k in range(1200):
+        _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+        _r12_h = _r12_k % 24
+        _r12_g_cur = _r12_lpr[_r12_h] if _r12_lpr is not None else _r12_lp.internal_gains
+        _r12_resid = (((0.30 - _r12_g_cur) - _r12_bu * (1.25 - _r12_lsc) * _r12_dT) * _r12_dt / _r12_cap
+                      + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
+                      + _r12_bu * _r12_lsc * float(_r12_eps[_r12_k]) * _r12_dt / _r12_cap)
+        _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
+            _r12_fl.joint_gains_moments(_r12_lown), _r12_lsc, _r12_lpr, _r12_lp, _r12_t0 + timedelta(hours=_r12_h),
+            _r12_resid, _r12_dT + float(_r12_eps[_r12_k]), _r12_dt)
+        if _r12_out is not None:
+            _r12_lsc, _r12_lpr = _r12_out
+    _r12_fit = _r12_fl.joint_gains_moments(_r12_lown).solve()
+    _r12_seen = _r12_fit[2] > 0.0
+    _r12_gap = float(np.mean(np.array(_r12_lpr)[~_r12_seen]) - np.mean(np.array(_r12_lpr)[_r12_seen]))
+    R.check(
+        f"{_r12_name}: a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean",
+        abs(_r12_gap) < 0.01 and (~_r12_seen).any(), f"gap={_r12_gap:.4f} unsampled={int((~_r12_seen).sum())}",
+    )
 
 
 # #4699: _held_equilibrium returns positive steady-state hold power for slab plants with zero 1-step room response.
@@ -7085,59 +7343,18 @@ R.check(
     _cs_pos_kwh > 0.8,
     f"booked={_cs_pos_kwh:.3f}",
 )
-# Bound check: a continuing beyond-standby fall past the grace cap (2 * DHW_CHARGE_SETTLE_HOURS) closes.
+# The window itself: anchored on the charge end (06:45), inclusive at 30 min, closed a minute later.
 _cs_s = _cs_dhwl.ChargeSettle()
 _cs_t0 = datetime(2026, 1, 14, 6, 30, tzinfo=UTC)
 _cs_s.classify(_cs_t0, True, False)
 _cs_s.advance(True, False, [50.0, 0.0, 0.25, 6, False])
 _cs_s.classify(_cs_t0 + timedelta(minutes=15), False, True)  # anchors on charge end 06:45
-_cs_in_win = _cs_s.classify(_cs_t0 + timedelta(minutes=30), False, False, falling=True)
-_cs_in_grace = _cs_s.classify(_cs_t0 + timedelta(minutes=35), False, False, falling=True)
-_cs_past_grace = _cs_s.classify(_cs_t0 + timedelta(minutes=46), False, False, falling=True)
+_cs_edges = [_cs_s.classify(_cs_t0 + timedelta(minutes=15 + m), False, False) for m in (30, 31)]
 R.check(
-    "ChargeSettle anchors at the charge end (06:45), keeps a falling dip open at +20 min (<= 2x settle), "
-    "and closes past +30 min (grace cap)",
-    _cs_s.last_heated_time == _cs_t0 + timedelta(minutes=15)
-    and _cs_in_win == (False, True) and _cs_in_grace == (False, True) and _cs_past_grace == (False, False),
-    f"last={_cs_s.last_heated_time} in={_cs_in_win} grace={_cs_in_grace} past={_cs_past_grace}",
-)
-
-# The edges themselves: the settle window and its grace cap are inclusive, and each bound of
-# _is_falling is read on the bound and one step past it.
-def _cs_edge(minutes, falling):
-    s = _cs_dhwl.ChargeSettle()
-    s.classify(_cs_t0, True, False)
-    s.advance(True, False, [50.0, 0.0, 0.25, 6, False])
-    return s.classify(_cs_t0 + timedelta(minutes=minutes), False, False, falling=falling)[1]
-
-
-_cs_edges = {k: _cs_edge(*k) for k in ((15, False), (16, False), (30, True), (31, True), (30, False))}
-R.check(
-    "an unheated sample exactly 15 min after the charge end still settles, and exactly 30 min while "
-    "the tank falls; a minute later, or at 30 min with a tank not falling, does not (null controls)",
-    _cs_edges == {(15, False): True, (16, False): False, (30, True): True, (31, True): False, (30, False): False},
-    f"{_cs_edges}",
-)
-
-
-def _cs_fall(seconds, drop, standby=0.0):
-    return _cs_dhwl._is_falling(_cs_t0 + timedelta(seconds=seconds), 0.0, drop, _cs_t0, lambda _t: standby)
-
-
-_cs_max_s = int(_cs_dhwl.DHW_COOLING_MAX_SAMPLE_HOURS * 3600)
-_cs_falls = {
-    "shortest": (_cs_fall(72, 5.0), _cs_fall(73, 5.0)),
-    "longest": (_cs_fall(_cs_max_s, 5.0), _cs_fall(_cs_max_s + 1, 5.0)),
-    "least_drop": (_cs_fall(900, 0.15), _cs_fall(900, 0.149)),
-    "least_rate": (_cs_fall(4 * 3600, 0.2), _cs_fall(4 * 3600, 0.21)),
-    "standby": (_cs_fall(3600, 1.0, 1.0), _cs_fall(3600, 1.0, 0.5)),
-}
-R.check(
-    "a fall counts over more than 72 s and up to the longest sample inclusive, from a 0.15 K drop "
-    "inclusive, and only faster than standby by more than 0.05 K/h",
-    _cs_falls == {"shortest": (False, True), "longest": (True, False), "least_drop": (True, False),
-                  "least_rate": (False, True), "standby": (False, True)},
-    f"{_cs_falls}",
+    "ChargeSettle anchors at the charge end (06:45): an unheated sample exactly 30 min later still "
+    "settles, one 31 min later does not",
+    _cs_s.last_heated_time == _cs_t0 + timedelta(minutes=15) and _cs_edges == [(False, True), (False, False)],
+    f"last={_cs_s.last_heated_time} edges={_cs_edges}",
 )
 
 
@@ -7827,7 +8044,8 @@ for _tz_on in (False, True):
             _seen.append((a, _real(*a, **k)))
             return _seen[-1][1]
 
-        with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series):
+        with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series), \
+             mock.patch.object(_pl_opt.slot_drivers, "judge_runs", lambda *a: {}):  # its plans are not the published one
             _lx_r = _pl_opt.HeatPumpOptimizer(_lx_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
                 initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
@@ -9958,7 +10176,7 @@ def _la_coord(entry_id="la", **cfg):
 
 def _la_facts(**facts):
     """The cycle's facts as given, whatever the coordinator would read."""
-    return _la_mock.patch.object(_la_cm, "_freeze_facts", lambda _coord: _la_lf.Facts(**facts))
+    return _la_mock.patch.object(_la_cm, "_freeze_facts", lambda _coord, _since=None: _la_lf.Facts(**facts))
 
 
 def _la_unplanned(on):
@@ -10073,7 +10291,7 @@ def _la_settled(split):
     _la_dt.freeze(_LA_T0)
     try:
         with _la_mock.patch.object(_la_cm, "_freq_fold_blocked", lambda _c, s: seen.append(tuple(s)) or True), \
-                _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda _c, s: seen.append(tuple(s))), \
+                _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda _c, s, *_opened: seen.append(tuple(s))), \
                 _la_mock.patch.object(type(c), "_freq_entity_reading", lambda self: (50.0, 20.0, 90.0, "x")):
             c._record_accuracy()
         return seen, c._commanded_split()
@@ -10911,11 +11129,11 @@ _zk_reasons = {
     "nothing": _zk_held(), "collinear": _zk_held(report=_zk_twin), "no report": _zk_held(report=None),
     "first unread": _zk_held(read=(False, True, True, True)), "unknown calling": _zk_held(calls=(1.0, 1.0, 1.0, None)),
     "no emitter, no verdict": _zk_held(_zk_loose, report={"groups": {}}), "apart, one unread": _zk_held(_zk_loose, read=(True, False, True, True))}
-R.check("each group held back names why and which group: its own verdict, the twin it cannot be told from, an unread neighbour, the group "
+R.check("each group held back names why and which group: its own verdict, the twin it cannot be told from, the group "
         "that reports no calling; a group without an emitter needs no verdict; null control, separable and read holds none",
         _zk_reasons == {
             "nothing": {}, "collinear": {"g2": "collinear:g1"}, "no report": {f"g{i}": f"short_history:g{i}" for i in (1, 2, 3)},
-            "first unread": {"g1": "neighbour_unread:g0"}, "unknown calling": {f"g{i}": "calling_unknown:g3" for i in (1, 2, 3)},
+            "first unread": {}, "unknown calling": {f"g{i}": "calling_unknown:g3" for i in (1, 2, 3)},
             "no emitter, no verdict": {"g1": "short_history:g1", "g2": "short_history:g2"}, "apart, one unread": {"g1": "unread:g1"}},
         f"{_zk_reasons}")
 
@@ -10968,14 +11186,10 @@ R.check("the groups' report asks each group's rooms what the room report asks on
         {g: row["verdict"] for g, row in _zk_rows.items()} == dict(zip(
             (f"g{i}" for i in range(7)), ("separable", "collinear", "collinear", "always_calling", "no_action", "no_history", "no_rooms")))
         and (_zk_rows["g1"]["collinear_with"], _zk_rows["g2"]["collinear_with"], _zk_rows["g0"]["collinear_with"]) == ("g2", "g1", None)
-        and _zk_report["collinear_pairs"] == [{"a": "g1", "b": "g2", "r": 1.0}] and _zk_rows["g3"]["call_share"] == 1.0
+        and _zk_rows["g3"]["call_share"] == 1.0
         and _zk_rows["g6"]["source"] == "sensor_only" and _zk_rows["g0"]["t"] >= _zk_rh.MIN_T and _zk_rows["g4"]["call_share"] is None
         and {k: _zk_report[k] for k in ("rows", "rooms", "house")} == _zk_rh.identifiability_report(_zk_ring)
         and _zk_zl.group_identifiability_report(_zk_ring, ()) == _zk_rh.identifiability_report(_zk_ring) and "Label" not in str(_zk_report), f"{_zk_report}")
-with mock.patch.object(_zk_rh, "correlations", lambda calls: np.where(np.eye(len(calls)) > 0, 1.0, _zk_zl._PAIR_R)):
-    _zk_tied = _zk_zl.group_identifiability_report(_zk_ring, _zk_mapped)["collinear_pairs"]
-R.check("... two groups whose calling correlates by exactly the least figure are listed as a pair",
-        _zk_tied != [] and {pair["r"] for pair in _zk_tied} == {_zk_zl._PAIR_R}, f"{_zk_tied}")
 R.check("... and a house of no rooms correlates nothing", _zk_rh.correlations({}).shape == (0, 0), f"{_zk_rh.correlations({}).shape}")
 _zk_mean = _zk_zl.group_identifiability_report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
                          _zk_groups(1, rooms=[("climate.a", "climate.b")]))["groups"]["g0"]
@@ -11480,6 +11694,78 @@ def _sf_ahead(step_min):
 R.check("... and the next room temperature is the plan's one interval ahead, a step at least", [_sf_ahead(m) for m in (15.0, 30.0, 60.0, 120.0)] == [22.0, 21.0, 21.0, 21.0])
 
 
+def _sf_trial(minutes, phase, cycles=12):
+    """{(predicted, hours it ran): pairs} the accuracy record files at a ``minutes`` interval in the experiment's ``phase``, on a plan 0.1 K up a step."""
+    c, at = _la_coord(entry_id="sf_trial", optimization_interval=float(minutes)), _LA_T0
+    ramp = [20.0 + 0.1 * k for k in range(97)]
+    c._mode, c._sysid.phase = _la_c.MODE_AUTO, phase
+    c._optimization_result = _la_ns(room_temp_trajectory=ramp, sensor_trajectory=lambda two_zone: ramp, timestamps=[])
+    try:
+        with _la_mock.patch.object(_la_cm, "learner_room_unread", lambda *a: False), _la_mock.patch.object(_la_cm, "_accuracy_freeze_allows_sample", lambda *a: True):
+            for _ in range(cycles):
+                _la_dt.freeze(at)
+                c._record_accuracy()
+                at += _la_td(minutes=_la_cm._interval_in_force(c))
+    finally:
+        _la_dt.freeze(None)
+    pairs = [(round(p.predicted_temp, 2), p.interval_h) for p in c._accuracy.samples if p.predicted_temp is not None]
+    return {p: pairs.count(p) for p in pairs}
+
+
+_sf_trials = [_sf_trial(60, _sf_sid.PHASE_STEP), _sf_trial(60, _sf_sid.PHASE_IDLE), _sf_trial(30, _sf_sid.PHASE_STEP)]
+R.check("... an experiment's half-hour cycles on a 60 min install pair the plan half an hour ahead; null control, its own cycles pair an "
+        "hour ahead and a 30 min install's experiment half an hour", _sf_trials == [{(20.2, 0.5): 11}, {(20.4, 1.0): 11}, {(20.2, 0.5): 11}], f"{_sf_trials}")
+
+
+def _sf_refit(halves):
+    """The refitted scale of a house losing 1.2 of its 0.25 kW/K, from four days of hourly pairs, ``halves`` of them run as two half hours."""
+    rows, at = [], _LA_T0
+    for k in range(96):
+        for h in ([0.5, 0.5] if k < halves else [1.0]):
+            at += _la_td(hours=h)
+            rows.append(_la_acc.AccuracySample(when=at, predicted_power_kw=1.0, actual_power_kw=1.0, predicted_temp=20.0, actual_temp=20.0 - 0.2 * 0.25 * 20.0 * h / 10.0,
+                                               outdoor_temp=0.0, interval_h=h))
+    return _la_acc.heat_loss_refit(rows, current_scale=1.0, base_u=0.25, capacity=10.0, dt_hours=1.0, min_delta=6.0, max_residual=1.0,
+                                   settle=_la_td(0), since=None)["scale"]
+
+
+_sf_refits = [_sf_refit(n) for n in (0, 12, 96)]
+R.check("... and the refit reads each pair at the length it ran, so half-hour pairs among hourly ones leave its scale",
+        max(abs(r - 1.2) for r in _sf_refits) <= 0.002, f"{_sf_refits}")
+
+
+def _sf_seeded(ratio, two_zone=True):
+    """The heat loss fitted to a noise-free night of a house whose learned lower-floor split is ``ratio``."""
+    plant = _la_tm.ThermalParameters(two_zone_enabled=two_zone, lower_floor_loss_ratio=ratio, internal_gains=0.3)
+    sid = _sf_sid.SystemIdentification(_sf_sid.SysIdConfig(gains_prior_kw=0.3))
+    sid.seed_from_plant(_sf_sid.KIND_FIT, plant)
+    model, base = _la_tm.ThermalModel(plant), _sf_sid._zone_heat_loss(plant) if two_zone else plant.heat_loss_coefficient
+    st, hold = _sf_sid._held_equilibrium(model, 21.0, 0.0)
+    for i in range(31):
+        heat = hold if i < 6 else hold + 3.0 if i < 18 else 0.0
+        sid.samples.append(_sf_sid.SysIdSample(_r12p5_night + timedelta(minutes=10 * i), float(st.upper_floor_temperature), 0.0, float(heat),
+                                               _sf_sid.PHASE_SETTLING if i < 6 else _sf_sid.PHASE_STEP if i < 18 else _sf_sid.PHASE_RELAX, measured=True))
+        st = _sf_sid._valve_drive(model, st, heat, 0.0, 1.0 / 6.0)
+    return sid._slab_prior[0] / base, sid.identify_slab().heat_loss_kw_per_c / base
+
+
+def _sf_draw(derate):
+    """(heat a 2 kW draw gives at a COP of 3, the draw back from that heat) for a plant with ``derate`` at part load."""
+    house = _sf_sid.HousePlant.of_params(_la_tm.ThermalParameters(cop_partload_derate=derate))
+    heat = house.delivered_heat(3.0, 2.0)
+    return round(heat, 6), round(house.power_for_heat(3.0, heat), 6)
+
+
+_sf_draws = [_sf_draw(0.0), _sf_draw(0.3), (_sf_sid.HousePlant(ua=0.2).delivered_heat(3.0, 2.0), _sf_sid.HousePlant(ua=0.2).power_for_heat(3.0, 6.0))]
+R.check("... an experiment's heat and draw are each other's inverse on the plant's own part-load law; null control, without a derate, or on a "
+        "house named by its loss alone, heat is the COP times the draw", _sf_draws[0] == _sf_draws[2] == (6.0, 2.0) and _sf_draws[1][0] < 6.0
+        and _sf_draws[1][1] == 2.0, f"{_sf_draws}")
+_sf_seeds = [_sf_seeded(0.5), _sf_seeded(1.8), _sf_seeded(1.0), _sf_seeded(1.0, two_zone=False)]
+R.check("... a fit is seeded at the loss the house runs on, the learned split in it, and lands on the configured loss its scale multiplies whatever the seed",
+        abs(_sf_seeds[0][0] - 1.0) > 0.1 and abs(_sf_seeds[1][0] - 1.0) > 0.1 and [s[0] for s in _sf_seeds[2:]] == [1.0, 1.0]
+        and all(abs(s[1] - 1.0) < 0.02 for s in _sf_seeds), f"{_sf_seeds}")
+
+
 def _sf_lifted(minutes, gap_min):
     """Whether the flow bias folds the closing interval's supply."""
     c, seen = _la_coord(entry_id="sf_lifted", optimization_interval=float(minutes)), []
@@ -11555,7 +11841,7 @@ def _sf_span(minutes, gap_min):
 _sf_spans = [_sf_span(120, 120.1), _sf_span(30, 30.1), _sf_span(30, 121.0), _sf_span(120, 240.0)]
 R.check("... and the hybrid source's settlement replays that cycle too; null control, not a gap", _sf_spans == [True, True, False, False], f"{_sf_spans}")
 _la_dt.freeze(_LA_T0 + _la_td(minutes=30))
-_sf_zero = [_la_cm._settlement_span({"when": _LA_T0, "power": 1.0}, _la_ns(), _LA_T0 + _la_td(minutes=m)) for m in (30, 29)]
+_sf_zero = [_la_cm._settlement_span({"when": _LA_T0, "power": 1.0}, _la_ns(), _LA_T0 + _la_td(minutes=m), 1.5) for m in (30, 29)]
 _la_dt.freeze(None)
 R.check("... a span of no length replays nothing; null control, a minute does", _sf_zero[0] is None and _sf_zero[1] is not None, f"{_sf_zero}")
 
@@ -11627,36 +11913,19 @@ R.check("the ECL110 state subscription asks for the configured quality of servic
 _sf_plant = _r12p5_decl
 
 
-def _sf_adopt(told=0.0, **result):
+def _sf_adopt(told=0.0):
     d = _sf_sid.adoption_decision(_sf_sid.SysIdResult(
         completed=True, heat_loss_kw_per_c=0.3, ua_profile_halfwidth=0.0, ua_prior_halfwidth=0.0, ua_told_halfwidth=told,
-        ua_noise_halfwidth=0.0, **result), _sf_plant)
+        ua_noise_halfwidth=0.0), _sf_plant)
     return d.admit, d.weight
 
 
 _sf_wide = 0.8 * _sf_sid.UA_ADOPTION_HALFWIDTH_BAR
-_sf_weights = [_sf_adopt(), _sf_adopt(heat_metered=True), _sf_adopt(_sf_wide), _sf_adopt(_sf_wide, heat_metered=True)]
-R.check("D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a "
-        "wide interval's own lower weight stands either way", _sf_weights[:2] == [(True, 0.5), (True, 1.0)]
-        and _sf_weights[2] == _sf_weights[3] and 0.0 < _sf_weights[2][1] < 0.5, f"{_sf_weights}")
-
-
-def _sf_night(unmetered=(), faint=()):
-    """Whether the #4564 night's fit says its heat was metered, the samples ``unmetered`` alone being estimates."""
-    sid = _sf_sid.SystemIdentification(_sf_sid.SysIdConfig())
-    sid._slab_pair, sid._slab_prior, sid.config.gains_prior_kw = _r12p5_pair, (_r12p5_ua, _r12p5_cr), _r12p5_g
-    sid.samples = [_sf_sid.SysIdSample(_r12p5_night + timedelta(minutes=10 * i), float(rm), 0.0, 0.4 if i in faint else float(pw), _sf_sid.PHASE_SETTLING if i < 6 else (
-        _sf_sid.PHASE_STEP if i < 18 else _sf_sid.PHASE_RELAX), measured=i < 18 and i not in unmetered) for i, (rm, pw) in enumerate(zip(_r12p5_rm, _r12p5_pf))]
-    res = sid.identify_slab()
-    return res.completed, res.heat_metered
-
-
-_sf_nights = [_sf_night(), _sf_night({7}), _sf_night(range(18)), (True, _sf_night({3}, {3})[1])]
-R.check("... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too",
-        _sf_nights == [(True, True), (True, False), (True, False), (True, False)], f"{_sf_nights}")
-R.check("D3-s1-03: the told half-width of the #4564 night is 0.0266 unmetered and 0.0192 metered, within 5 %, which a COP prior or an "
-        "outdoor prior halved or doubled leaves", abs(_r12p5_hw_unm / 0.0266 - 1.0) < 0.05 and abs(_r12p5_hw_met / 0.0192 - 1.0) < 0.05,
-        f"{_r12p5_hw_unm:.4f} {_r12p5_hw_met:.4f}")
+_sf_weights = [_sf_adopt(), _sf_adopt(_sf_wide)]
+R.check("a night is adopted at the weight its interval gives, in full where that is a point; null control, a wide one at less",
+        _sf_weights[0] == (True, 1.0) and _sf_weights[1][0] and 0.0 < _sf_weights[1][1] < 0.5, f"{_sf_weights}")
+R.check("D3-s1-03: the told half-width of the #4564 night is 0.0192, within 5 %, which a slab-pair or an outdoor prior halved or doubled leaves",
+        abs(_r12p5_hw_met / 0.0192 - 1.0) < 0.05, f"{_r12p5_hw_met:.4f}")
 
 
 class _SfBar(float):
@@ -11894,7 +12163,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
             said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
                     None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
             wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
-            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is not None
+            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is None
             days += sum(credit)
             now += timedelta(minutes=ahead, seconds=5)
             ended += i > 4 and not sid.active
@@ -11919,7 +12188,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
 _xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
 R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
         "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
-        "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
+        "to the time elapsed, and every shortened cycle files its next-room temperature",
         all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
 
 
@@ -11949,6 +12218,315 @@ R.check("a rounded corner is the hinge outside its width, w/8 above it at the bo
         np.array_equal(_tkc_hinge(_tkc_x, 0.0), np.maximum(0, _tkc_x))
         and np.allclose(_tkc_h[np.abs(_tkc_x) >= 0.05], np.maximum(0, _tkc_x)[np.abs(_tkc_x) >= 0.05], atol=1e-12)
         and abs(_tkc_h[1000] - 0.0125) < 1e-12 and float(np.max(np.abs(np.diff(_tkc_h, 2)))) < 1.1e-5, repr(_tkc_h[1000]))
+
+
+R.section("D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner")
+
+from heatpump_optimizer.flow_lift import FlowCurveBias as _nf_Bias  # noqa: E402
+from heatpump_optimizer.thermal_model import learner_newton_step as _nf_step  # noqa: E402
+
+
+def _nf_observe(measured, curve):
+    bias = _nf_Bias()
+    bias.observe(measured, curve)
+    return bias.bias_k, bias.samples
+
+
+def _nf_newton(residual):
+    return _nf_step(1.0, 0.2, 10.0, residual, 20.0, 0.5, trust_region=0.2, alpha=0.1)
+
+
+_nf_nan, _nf_inf = float("nan"), float("inf")
+_nf_taught = [_nf_observe(*pair) for pair in ((_nf_nan, 35.0), (40.0, _nf_nan), (-_nf_inf, 35.0), (40.0, _nf_inf))]
+R.check("a non-finite supply or curve temperature books no sample and leaves the bias at zero",
+        _nf_taught == [(0.0, 0)] * 4, str(_nf_taught))
+R.check("... null control: a finite pair is booked", _nf_observe(40.0, 35.0) == (5.0, 1), str(_nf_observe(40.0, 35.0)))
+_nf_steps = [_nf_newton(residual) for residual in (_nf_nan, _nf_inf, -_nf_inf)]
+R.check("a non-finite residual yields no Newton step", _nf_steps == [None] * 3, str(_nf_steps))
+R.check("... null control: a finite residual yields one", _nf_newton(0.1) is not None, str(_nf_newton(0.1)))
+
+R.section("Joint gains fold: the hours never sampled in the dark follow the mean the sampled hours hold")
+
+from heatpump_optimizer import fabric_learning as _jg  # noqa: E402
+from heatpump_optimizer.const import INTERNAL_GAINS_MAX_FACTOR as _JG_FACTOR  # noqa: E402
+
+
+def _jg_run(gains, days):
+    """(hourly gains after ``days``, those never sampled, the mean of ``gains`` as held, the sampled mean learned).
+
+    The plant is this function's own one-node house at the declared loss: the residual is the gain it has and the
+    learner does not, less the loss the learner's scale gets wrong. Hours 9 to 14 are never dark."""
+    p = ThermalParameters()
+    base, capacity = _jg.house_loss_terms(p)
+    moments, scale, profile = _jg.JointGainsMoments(), 1.0, None
+    for i in range(days * 24):
+        hour, delta_t = i % 24, 20.0 + 5.0 * float(np.sin(2.0 * np.pi * i / 120.0))
+        if 9 <= hour < 15:
+            continue
+        told = p.internal_gains if profile is None else profile[hour]
+        residual = (gains[hour] - told - base * (1.0 - scale) * delta_t) / capacity
+        step = _jg.fold_joint_heat_loss_and_gains(
+            moments, scale, profile, p, datetime(2026, 1, 5, tzinfo=UTC) + timedelta(hours=i), residual, delta_t, 1.0)
+        if step is not None:
+            scale, profile = step
+    weight = moments.solve()[2]
+    held = np.clip(gains, 0.0, _JG_FACTOR * p.internal_gains)
+    learned = np.array(profile)
+    return (learned, learned[weight == 0.0], float(np.average(held, weights=weight)),
+            float(np.average(learned, weights=weight)))
+
+
+for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 23 else 0.2 for h in range(24)]),
+                            ("a night below zero", [-0.4 if h < 6 else 0.5 for h in range(24)])):
+    _jg_got = _jg_run(_jg_gains, 360)
+    R.check(f"{_jg_name}: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the "
+            f"mean the fold solved for, and have not run off to a clip bound",
+            float(np.abs(_jg_got[1] - _jg_got[2]).max()) < 0.01,
+            f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
+    R.check("... and the learned mean of the sampled hours is that solved mean",
+            abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
+
+R.section("Each learner's look-back is its own sample's start")
+from heatpump_optimizer import boost as _lb_boost  # noqa: E402
+from heatpump_optimizer import coordinator as _lb_cm  # noqa: E402
+from heatpump_optimizer import early_cutoff as _lb_ec  # noqa: E402
+from heatpump_optimizer import frost_hold as _lb_fh  # noqa: E402
+from heatpump_optimizer import learning_freeze as _lb_lf  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _lb_pa  # noqa: E402
+from heatpump_optimizer import supply_hold as _lb_sh  # noqa: E402
+from heatpump_optimizer import sysid as _lb_sysid  # noqa: E402
+from plants import _SA_T0, _ShClock  # noqa: E402
+from heatpump_optimizer.accuracy import LEAD_BUCKETS as _LB_LEADS  # noqa: E402
+
+
+
+def _lb_coord(clock, **config):
+    """A real coordinator whose switch turned on two minutes before minute 0."""
+    coord = _t2_coord(**{"heat_pump_switch_entity": "switch.hp", **config})
+    coord.hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 - timedelta(minutes=2)))
+    coord._current_action = {"power": 0.0}
+    return coord
+
+
+def _lb_hold(coord, clock, start):
+    """The OFF tried each minute from ``start`` until the switch's minimum run lets it land, eight minutes at most."""
+    held = _lb_pa.state_for(coord)
+    on_at = _SA_T0 + timedelta(minutes=start - 2)
+    coord.hass.states.set("switch.hp", FakeState("on", last_updated=on_at))
+    for minute in range(start, start + 30):
+        clock.to(minute)
+        if _lb_sh.hold_supply(held, coord.arbiter_inputs, _lb_boost.held_for(coord), False) is False:
+            coord.hass.states.set("switch.hp", FakeState("off", last_updated=clock.at))
+            return minute
+    raise AssertionError("the held write never landed")
+
+
+async def _lb_store(learner, missed, hold):
+    """Samples folded by minute 60 from readings at 0, 30 (unless ``missed``) and 60."""
+    with _ShClock() as clock:
+        if learner == "tank":
+            coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw")
+            learn, count = coord._dhw_learner.async_learn_dynamics, lambda: coord._dhw_learner.standby.samples
+            temps = {0: 50.0, 30: 49.9, 60: 49.8}
+        else:
+            coord = _lb_coord(clock, buffer_tank_temp_entity="sensor.buffer")
+            learn, count = coord._async_learn_buffer_cooling, lambda: coord._buffer_cooling_samples
+            temps = {0: 40.0, 30: 39.85, 60: 39.7}
+        await learn(temps[0])
+        if hold:
+            _lb_hold(coord, clock, 0)
+        for minute in (30, 60):
+            clock.to(minute)
+            if not (missed and minute == 30):
+                await learn(temps[minute])
+        return count()
+
+
+for _lb_name in ("tank", "buffer"):
+    for _lb_missed, _lb_held, _lb_want in ((True, True, 0), (True, False, 1), (False, True, 1), (False, False, 2)):
+        _lb_got = _asyncio.run(_lb_store(_lb_name, _lb_missed, _lb_held))
+        R.check(f"{_lb_name} sensor {'unreadable for one cycle' if _lb_missed else 'read every cycle'}, "
+                f"{'a write held in the first interval' if _lb_held else 'null: no hold'}: {_lb_want} folded",
+                _lb_got == _lb_want, f"{_lb_got}")
+
+
+def _lb_daily(hold, tank=False):
+    """Longest-lead predictions scored over three days of 30 min cycles; ``hold``: one held write a day."""
+    with _ShClock() as clock:
+        coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in")
+        coord._dhw_temperature = 50.0
+        tracker = coord._dhw_accuracy if tank else coord._accuracy
+        lead = _LB_LEADS[-1]
+        for minute in range(0, 3 * 24 * 60, 30):
+            clock.to(minute)
+            coord._close_fabric_interval()
+            coord._pending_prediction = {"when": clock.at - timedelta(minutes=30)}
+            coord._record_accuracy()
+            tracker.note_lead_prediction(clock.at + timedelta(hours=lead), lead, 21.0)
+            if hold and minute % (24 * 60) == 300:
+                _lb_hold(coord, clock, minute)
+        return tracker.lead_counts.get(lead, 0)
+
+
+# Lead sigma records how far the house lands from what the plan promised, recurring holds included: no hold freezes it.
+for _lb_name, _lb_tank_side in (("room", False), ("tank", True)):
+    _lb_got, _lb_want = _lb_daily(True, _lb_tank_side), _lb_daily(False, _lb_tank_side)
+    R.check(f"one held write a day leaves the {_lb_name}'s 24 h lead bucket what it is with none",
+            _lb_want > 0 and _lb_got == _lb_want, f"held {_lb_got}, null {_lb_want}")
+
+
+def _lb_pair(hold):
+    """Accuracy rows at minute 60 of a prediction from minute 0 that a failed solve at 30 left standing."""
+    with _ShClock() as clock:
+        coord = _lb_coord(clock, indoor_temp_entity="sensor.in")
+        coord._pending_prediction = {"when": clock.at, "power": 1.0, "split": (1.0, 0.0), "predicted_temp": 21.0}
+        if hold:
+            _lb_hold(coord, clock, 0)
+        clock.to(30)
+        coord._close_fabric_interval()
+        clock.to(60)
+        coord._close_fabric_interval()
+        coord._record_accuracy()
+        return len(coord._accuracy.samples)
+
+
+for _lb_held, _lb_want in ((True, 0), (False, 1)):
+    R.check(f"a prediction standing through a failed solve, {'a hold in it' if _lb_held else 'null: no hold'}: {_lb_want} paired",
+            (_lb_got := _lb_pair(_lb_held)) == _lb_want, f"{_lb_got}")
+
+
+def _lb_step(hold):
+    """Why a running experiment stood down at minute 90, its last step at 0 and the solves between failed."""
+    with _ShClock() as clock:
+        coord = _lb_coord(clock, indoor_temp_entity="sensor.in", outdoor_temp_entity="sensor.out")
+        run = coord._sysid
+        run.phase, run.phase_started = _lb_sysid.PHASE_SETTLING, clock.at
+        run.samples = [_lb_sysid.SysIdSample(clock.at, 21.0, 0.0, 0.0, run.phase)]
+        why = []
+        run.stand_down = why.append
+        if hold:
+            _lb_hold(coord, clock, 5)
+        for minute in (30, 60, 90):
+            clock.to(minute)
+            coord._close_fabric_interval()
+        _asyncio.run(coord._run_system_identification([1.0] * 48))
+        return why
+
+
+for _lb_held, _lb_want in ((True, [_lb_sh.FREEZE_HELD]), (False, [])):
+    R.check(f"an experiment's step after failed solves, {'a hold since its last sample' if _lb_held else 'null: no hold'}: stood down for {_lb_want}",
+            (_lb_got := _lb_step(_lb_held)) == _lb_want, f"{_lb_got}")
+
+
+def _lb_default(last_cycle):
+    """The reason an ask with no baseline of its own gets after closes at 0, 30 and, unless the cycle failed, 60; a hold at 31."""
+    with _ShClock() as clock:
+        coord = _lb_coord(clock)
+        for minute in (0, 30, *last_cycle):
+            clock.to(minute)
+            coord._close_fabric_interval()
+            if minute == 30:
+                _lb_hold(coord, clock, 31)
+        return coord._learning_frozen()
+
+
+for _lb_name, _lb_got, _lb_want in (
+    ("the interval the hold is in", _lb_default((60,)), _lb_sh.FREEZE_HELD),
+    ("the next one", _lb_default((60, 90)) == _lb_sh.FREEZE_HELD, False),
+    ("an interval that a failed cycle made longer", _lb_default((90,)), _lb_sh.FREEZE_HELD),
+):
+    R.check(f"an ask with no baseline of its own is judged from the closed interval's opening: {_lb_name}", _lb_got == _lb_want, f"{_lb_got!r}")
+
+# One comparison serves the three ways the pump runs other than commanded; each is asked on both sides of its last instant.
+with _ShClock() as _lb_clock:
+    for _lb_why in (_lb_ec.FREEZE_CUT, _lb_sh.FREEZE_HELD, _lb_fh.FREEZE_FROST):
+        _lb_c = _lb_coord(_lb_clock)
+        _lb_last = _SA_T0 + timedelta(minutes=10)
+        if _lb_why == _lb_ec.FREEZE_CUT:
+            _lb_ec.state_for(_lb_c).cut_end = _lb_last
+        elif _lb_why == _lb_sh.FREEZE_HELD:
+            _lb_pa.state_for(_lb_c).held_at = _lb_last
+        else:
+            _lb_pa.state_for(_lb_c).frost = _lb_fh.FrostRecord(ran_at=_lb_last)
+        _lb_got = tuple(_lb_cm._tail_freeze(_lb_c, m and _lb_last + timedelta(minutes=m[0])) == _lb_why for m in ((-120,), (0,), None, (1,)))
+        R.check(f"{_lb_why}: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not",
+                _lb_got == (True, True, True, False), f"{_lb_got}")
+
+def _lb_asks(run):
+    """The start each ask states, by sample kind, while ``run(coord, clock)`` runs; the answers are the real ones."""
+    with _ShClock() as clock:
+        coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in",
+                          buffer_tank_temp_entity="sensor.buffer", power_entity="sensor.power", curve_learning_enabled=True)
+        asked, real = {}, coord._learning_frozen
+
+        def ask(*keys, sample=_lb_lf.Sample.ROOM_AIR, since=None, **kw):
+            asked.setdefault(sample.value, set()).add(since)
+            return real(*keys, sample=sample, since=since, **kw)
+        coord._learning_frozen = coord._dhw_learner._frozen = ask
+        run(coord, clock)
+        return asked
+
+
+def _lb_settle(coord, clock):
+    """The accuracy pass at minute 60 on a prediction from minute 0, a space interval drawing power."""
+    coord._pending_prediction = {"when": clock.at, "power": 2.0, "split": (2.0, 0.0), "predicted_temp": 21.0}
+    coord._flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
+    clock.to(60)
+    coord._observe_frequency = lambda *_a: None  # a point reading, on the default
+    coord._dhw_probe_temperature = lambda: None
+    coord._record_accuracy()
+
+
+def _lb_tank(coord, clock):
+    """A tank read at 0 and, after an unread cycle, at 60."""
+    learner = coord._dhw_learner
+    learner.last_temp_sample, learner.last_sample_time = 50.0, clock.at
+    clock.to(60)
+    _asyncio.run(learner.async_learn_dynamics(49.0))
+
+
+def _lb_curve(coord, clock):
+    """The curve learner's reading at 60, the room last read at 30."""
+    clock.to(30)
+    coord._close_fabric_interval()
+    clock.to(60)
+    real, _lb_cm.heat_curve.commanded = _lb_cm.heat_curve.commanded, lambda _cfg: True
+    try:
+        coord._track_curve_comfort(clock.at)
+    finally:
+        _lb_cm.heat_curve.commanded = real
+
+
+for _lb_name, _lb_run, _lb_kinds, _lb_min in (
+    ("the accuracy pass", _lb_settle, {"room_air", "space_heat", "ceiling", "store"}, {0}),
+    ("the tank learner's draws", _lb_tank, {"tank_draw"}, {0}),
+    ("the curve learner", _lb_curve, {"comfort"}, {30}),
+):
+    _lb_got = _lb_asks(_lb_run)
+    _lb_want = {None if m is None else _SA_T0 + timedelta(minutes=m) for m in _lb_min}
+    R.check(f"{_lb_name} asks from its own sample's start, in every kind it asks",
+            _lb_kinds <= set(_lb_got) and all(_lb_got[k] == _lb_want for k in _lb_kinds),
+            f"{ {k: sorted(map(str, v)) for k, v in _lb_got.items()} }")
+
+# A cut lasts until the next cycle's write, and longer where the off time refuses that write.
+with _ShClock() as _lb_clock:
+    _lb_c = _lb_coord(_lb_clock)
+    _lb_c._current_action = {"power": 1.0, "heat_pump_on": True}
+    _lb_cut, _lb_ends = _lb_ec.state_for(_lb_c), []
+    _lb_cut.cut_this_cycle, _lb_cut.cut_at = True, _lb_clock.at
+    _lb_clock.to(3)
+    _lb_ends.append(_lb_cut.departed() == _lb_clock.at)
+    _asyncio.run(_lb_ec.arm(_lb_cut, _lb_c.arbiter_inputs, _lb_boost.held_for(_lb_c), lambda _unsub: None, entry=_lb_c.entry, spawn=lambda *a, **k: None))
+    _lb_ends.append(_lb_cut.departed() == _lb_clock.at)
+    _lb_clock.to(4)
+    _lb_real, _lb_ec._exempt = _lb_ec._exempt, lambda *_a: None
+    try:
+        _lb_ends.append(_lb_ec.allow_on(_lb_cut, True) is False and _lb_cut.departed() == _lb_clock.at)
+        _lb_clock.to(40)
+        _lb_ends.append(_lb_ec.allow_on(_lb_cut, True) is True and _lb_cut.departed() == _SA_T0 + timedelta(minutes=4))
+    finally:
+        _lb_ec._exempt = _lb_real
+    R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

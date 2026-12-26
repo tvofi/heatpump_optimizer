@@ -130,6 +130,8 @@ NOT_A_TEST = {
     # and the seam scripts both read, imported and never run. Measured through
     # the closure of each script importing it.
     "plants.py",
+    # The setters of what a solve leaves, imported by the suites that set it.
+    "solve_state.py",
     # The process view's population (R11-OWNER-SETUP-PROCESS-VIEW): the
     # install cells features_surface.py imports and card.mjs runs for JSON.
     # Measured through the closure of each script reading it.
@@ -644,6 +646,11 @@ def is_handover(rel: str) -> bool:
 # INERT-and-recorded pair #357 exists to refuse, so the bot returns skip-still-fails.
 INERT_EXCEPT = (
     "tools/pr/preflight.sh",
+    # tests/entities.py reads both (the class catalogue and the policy sweep's
+    # known-bad list); CI's closures job said UNDER-SCOPED. The dev/audit/ and
+    # dev/governance/ prefixes stay INERT, these two join the recorded closure.
+    "dev/audit/config/bugclasses.json",
+    "dev/governance/config/policy_known_bad.json",
     # R11-SEAM-comments-tests: tests/doc_claims.py's comment ratchet imports the
     # D5 unit enumerator. Same route as orchestrator_tick.py: tools/audit/ stays
     # INERT, this file joins the recorded closure.
@@ -1003,7 +1010,6 @@ INERT_EXCEPT = (
     # skip-merge-failed: the file is read, so calling it inert is the defect.
     ".claude/workflows/audit-plan.js",
     ".claude/workflows/audit-verify.js",
-    ".claude/workflows/web-decomp-stage.js",
     ".claude/workflows/web-stamp.js",
     ".claude/workflows/web-triage.js",
     # Round 9's batch re-runner for the judge (PLAN R3): tests/entities.py

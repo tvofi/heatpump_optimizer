@@ -99,13 +99,13 @@ def pins() -> str:
 
 def main(names: list[str]) -> int:
     path = ROOT / TARGET
+    chosen = mutant_guard.select(MUTANTS, names)
     mutant_guard.arm([TARGET], root=ROOT)
     clean = path.read_bytes()
     src = clean.decode()
     null = pins()
     print(f"M0 {null}")
     bad = not null.endswith(" fails=0")
-    chosen = names or list(MUTANTS)
     killed = 0
     try:
         for name in chosen:

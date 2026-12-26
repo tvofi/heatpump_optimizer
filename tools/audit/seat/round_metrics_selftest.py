@@ -254,22 +254,154 @@ def producer_cases(m, tests: Path, repo: Path, td: Path, r: dict) -> None:
     obj = repo / "dev/audit/config/objective.json"
     obj.parent.mkdir(parents=True, exist_ok=True)
 
-    def report(value) -> list[str]:
+    def report(value, *more, read="closure_slip ") -> list[str]:
         obj.write_text(json.dumps({"thresholds": {"closure_slip_ceiling": {"value": value, "proposed": 0.2}}}))
         out, clock = io.StringIO(), m.time
         m.time = type("Clock", (), {"time": staticmethod(lambda: T0 + 40 * D)})  # round 2 stays open to T0 + 40 days
         try:
             with contextlib.redirect_stdout(out):
-                rc = m.main(["report", "--round", "2", "--dir", str(d), "--repo", str(repo)])
+                rc = m.main(["report", "--round", "2", "--dir", str(d), "--repo", str(repo), *more])
         finally:
             m.time = clock
-        return [ln for ln in out.getvalue().splitlines() if rc == 0 and ln.startswith("closure_slip ")]
+        return [ln for ln in out.getvalue().splitlines() if rc == 0 and ln.startswith(read)]
     slip = ("closure_slip 0.92 days per day (1.00 days later over 1.08 days of plan history after the register, "
             "2 daily samples of 3 pages; net +1.00 days; 1 pages without a forecast; {}; round start to closure "
             "5.9 days (forecast); 1 groups deferred out)")
     r["report --round: a set ceiling is read from objective.json's value"] = chk(
         lambda: report(0.5) == [slip.format("over the ceiling 0.5")])
     r["report --round: a null ceiling is undecided"] = chk(lambda: report(None) == [slip.format("ceiling unset, undecided")])
+    r["report: coverage prints once, with the round's window and never per week"] = chk(
+        lambda: [ln.split()[:2] for ln in report(None, "--weeks", read=("coverage ", "== "))][:3] ==
+        [["==", "window"], ["coverage", "unread"], ["==", "week"]]
+        and len(report(None, "--weeks", read="coverage ")) == 1)
+
+
+def coverage_cases(m, tests: Path, r: dict) -> None:
+    """The coverage read over a throwaway origin/main: planted reports, one edit of one row at a time."""
+    sys.path.insert(0, str(tests))
+    from throwaway_git import throwaway_git_init
+    rd = "dev/audit/rounds/round2/"
+    with tempfile.TemporaryDirectory() as td:
+        repo = Path(td) / "repo"
+        repo.mkdir()
+        env = throwaway_git_init(repo, "-q", "-b", "main")
+        sh = lambda *a: subprocess.run(["git", *a], cwd=repo, env=env, check=True, capture_output=True, text=True).stdout.strip()
+
+        def commit(files: dict) -> str:
+            for f, text in files.items():
+                (repo / f).parent.mkdir(parents=True, exist_ok=True)
+                (repo / f).unlink(missing_ok=True) if text is None else (repo / f).write_text(text)
+            sh("add", "-A")
+            sh("commit", "-q", "--allow-empty", "-m", "c")
+            sh("update-ref", "refs/remotes/origin/main", "HEAD")
+            return sh("rev-parse", "HEAD")
+
+        old = commit({"dev/audit/config/rotation.json": json.dumps({"_rule": "x", "D1": {"steps": ["M1", "M2"]}, "D2": {"steps": ["M1"]}}),
+                      "tests/closures.json": json.dumps({"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"], "tests/v.py": ["src/a.py"]}}),
+                      **{f: "1\n" for f in ("src/a.py", "src/moved.py", "src/gone.py", "x/same.py", "y/same.py", "top.py", "x/top.py", "tests/t.py", "tests/u.py", "tests/v.py", "NOTICE", "tools/git")}})
+        base = commit({"src/moved.py": "2\n", "src/gone.py": None, "NOTICE": "2\n", "tests/closures.json": json.dumps(
+            {"closures": {"tests/t.py": ["src/moved.py"], "tests/u.py": ["src/a.py"], "tests/v.py": ["src/moved.py"]}})})
+        row = lambda step, ex, un, left=(): {"step": step, "examined": ex, "universe": un, "not_reached": list(left)}
+        whole = {"D1-s1": [row("D1.M1", 4, 4), row("D1.M2", 3, 3)], "D2-s1": [row("D2.M1", 5, 5)]}
+
+        def read(seats: dict, more: dict | None = None, missing=(), sweep=None, base=base) -> list[str]:
+            """The lines over reports-B1.json holding `seats`, any further report file, and a sweep ledger."""
+            doc = lambda s, miss=(): json.dumps({"missing": list(miss), "reports": {k: v and {"baseline_sha": base, "coverage": v}
+                                                                                    for k, v in s.items()}})
+            files = {rd + "reports-B1.json": doc(seats, missing), rd + "reports-X.json": doc(more) if more else None,
+                     rd + "sweep_coverage.json": json.dumps(sweep) if sweep else None}
+            commit(files)
+            return m.coverage_lines({"n": 2, "repo": repo})
+
+        head = lambda k, n, x="": (f"coverage {k}/2 dimensions at 1 (round 2: the least examined/universe over each dimension's steps; "
+                                   f"{n} step rows on origin/main{x})")
+        one = "coverage D2 1.000 (1 steps)"
+        r["coverage null: a report set whose every row examined its universe reads 1 in every dimension"] = chk(
+            lambda: read(whole) == [head(2, 3), "coverage D1 1.000 (2 steps)", one])
+        r["coverage null: dropping one step's row reads 0 for that dimension alone"] = chk(
+            lambda: read(dict(whole, **{"D1-s1": whole["D1-s1"][:1]})) ==
+            [head(1, 2), "coverage D1 0.000 (2 steps; below 1: D1.M2 no row)", one])
+        r["coverage: a dimension no seat ran reads 0"] = chk(
+            lambda: read({"D1-s1": whole["D1-s1"]})[2] == "coverage D2 0.000 (1 steps; below 1: D2.M1 no row)")
+        r["coverage: the least step, floored so a share below 1 never prints 1"] = chk(
+            lambda: read(dict(whole, **{"D1-s1": [row("D1.M1", 2999, 3000), row("D1.M2", 9999, 10000)]}))[1] ==
+            "coverage D1 0.999 (2 steps; below 1: D1.M1 2999/3000, D1.M2 9999/10000)")
+        r["coverage: two seats of a step sum; a seat with nothing to examine adds nothing"] = chk(
+            lambda: read(dict(whole, **{"D2-s2": [row("D2.M1", 0, 5)], "D2-s3": [row("D2.M1", 0, 0)]}))[2] ==
+            "coverage D2 0.500 (1 steps; below 1: D2.M1 5/10)")
+        r["coverage: a step every seat found empty reads 0, and no sweep makes it narrower"] = chk(
+            lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 0, 0)]}))[2] == "coverage D2 0.000 (1 steps; below 1: D2.M1 0/0)")
+        r["coverage: one seat reported by two boxes counts its fullest row, never both"] = chk(
+            lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 1, 5)]}), more={"D2-s1": [row("D2.M1", 4, 5)]})[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)"
+            and read(dict(whole, **{"D2-s1": [row("D2.M1", 4, 5)]}), more={"D2-s1": [row("D2.M1", 1, 5)]})[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)")
+        r["coverage: a row whose counts do not close examines nothing"] = chk(
+            lambda: [read(dict(whole, **{"D2-s1": [row("D2.M1", ex, 5)]}))[2] for ex in (6, None, -1)] ==
+            ["coverage D2 0.000 (1 steps; below 1: D2.M1 0/5)"] * 3)
+        r["coverage: a row of no step rotation.json lists is beside"] = chk(
+            lambda: read(dict(whole, **{"D1-s2": [row("D1.M9", 0, 5)]}))[:2] ==
+            [head(2, 4, "; 1 name no step of dev/audit/config/rotation.json"), "coverage D1 1.000 (2 steps)"])
+        r["coverage: a seat missing from every report leaves its dimension unread; one another box reported does not"] = chk(
+            lambda: read(whole, missing=["D1-s2", "D2-s1"])[:3] ==
+            [head(1, 3), "coverage D1 unread (no report from D1-s2)", one])
+        r["coverage: a report with no coverage rows adds none; rows that state no universe (rounds 9 and 10) leave the read unread"] = chk(
+            lambda: read(whole, more={"D1-s3": None, "D2-s4": []})[0] == head(2, 3)
+            and read(dict(whole, **{"D1-s3": [{"step": "D1.M1", "depth": "deep"}]})) == ["coverage unread (round 2: 1 step rows state no universe)"])
+        r["coverage: a round with no report, and no round, are unread"] = chk(
+            lambda: [x.split(" (")[0] for rnd in ({"n": 7, "repo": repo}, None) for x in m.coverage_lines(rnd)] == ["coverage unread"] * 2)
+
+        # the intake sweep's carry (0018 section 2, the trimmed round's amendment)
+        items = ["src/a.py:3 f", "a.py: g", "src/moved.py:1", "src/gone.py", "tests/t.py", "tests/u.py::x", "same.py", "level no_file"]
+        trim = {"D1-s1": [row("D1.M1", 2, 10, items), row("D1.M2", 3, 3)], "D2-s1": whole["D2-s1"]}
+        led = lambda ex=10, un=10, **k: dict({"from": old, "whole_scope": ["D2"], "steps": {"D1.M1": {"universe": un, "examined": ex},
+                                                                                          "D2.M1": {"universe": 5, "examined": 5}}}, **k)
+        r["coverage carry: only a cell whose file and closure reads are unchanged since the sweep counts"] = chk(
+            lambda: read(trim, sweep=led())[1] == "coverage D1 0.500 (2 steps; below 1: D1.M1 5/10; carried from the sweep: D1.M1 3)")
+        # each item is a cell of its own in one row, so the count carried is the count of items credited
+        def credited(its: list) -> int:
+            n = len(its)
+            line = read(dict(trim, **{"D1-s1": [row("D1.M1", 0, n, its), row("D1.M2", 3, 3)]}), sweep=led(ex=n, un=n))[1]
+            return int(line.split("D1.M1 ")[-1].rstrip(")")) if "carried" in line else 0
+        r["coverage carry: a cell naming a changed file beside an unchanged one is not credited, whichever comes first"] = chk(
+            lambda: credited(["src/a.py and src/moved.py", "src/moved.py and src/a.py", "a.py, moved.py", "src/a.py, NOTICE"]) == 0)
+        marks = ["{}.", "{}...", "./{}", "(see {}.)", "`{}`", "**{}**", "_{}_", "{}'s", "{}-", "{}:3-5", "{}@abc1", "b/{}", "../{}", "/w/{}", "{}/"]
+        names = ["src/moved.py", "moved.py", "src/gone.py", "NOTICE", "src/Moved.PY", "src\\moved.py", "src/moved", "src/mov-\ned.py",
+                 "src/{a,moved}.py", "src/*.py", "src/", "*.py", "src/a.py+src/moved.py", "a.py-moved.py"]
+        r["coverage carry: no spelling of a changed file is credited beside an unchanged one"] = chk(
+            lambda: credited([pair for k in marks for x in names for w in [k.replace("{}", x)]
+                              for pair in (f"src/a.py and {w}", f"{w} and src/a.py")]) == 0)
+        plain = ["src/a.py.", "./src/a.py", "(see src/a.py.)", "`a.py`: level 0.5, e.g. the read-only half", "src/a.py: git blame"]
+        r["coverage carry null: an unchanged file is credited in the same punctuation and beside plain words"] = chk(
+            lambda: credited(plain) == len(plain))
+        r["coverage carry: a word that is also an extensionless file's name names no file by itself"] = chk(
+            lambda: credited(["the git history"]) == 0)
+        r["coverage carry: the closure is the baseline's, not the sweep's"] = chk(lambda: credited(["tests/v.py"]) == 0)
+        r["coverage carry null: without the sweep's ledger nothing is carried"] = chk(
+            lambda: read(trim)[1] == "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)")
+        r["coverage carry null: a step the sweep did not finish or did not run carries nothing"] = chk(
+            lambda: [read(trim, sweep=x)[1] for x in (led(ex=9), led(ex=0, un=0), led(steps={}))] ==
+            ["coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)"] * 3)
+        r["coverage carry: a step of one cell carries it"] = chk(
+            lambda: read(dict(trim, **{"D1-s1": [row("D1.M1", 0, 1, ["src/a.py"]), row("D1.M2", 3, 3)]}), sweep=led(ex=1, un=1))[1] ==
+            "coverage D1 1.000 (2 steps; carried from the sweep: D1.M1 1)")
+        r["coverage carry null: a whole-scope dimension carries nothing"] = chk(
+            lambda: read(dict(whole, **{"D2-s1": [row("D2.M1", 4, 5, ["src/a.py"])]}), sweep=led())[2] ==
+            "coverage D2 0.800 (1 steps; below 1: D2.M1 4/5)")
+        r["coverage carry: a grouped item counts its cells, and a list that does not close carries nothing"] = chk(
+            lambda: [read(dict(trim, **{"D1-s1": [row("D1.M1", 2, 10, left), row("D1.M2", 3, 3)]}), sweep=led())[1] for left in
+                     (["src/a.py (6 units)", "src/moved.py (2 units)"], ["src/a.py (6 units)", "src/moved.py (1 units)"])] ==
+            ["coverage D1 0.800 (2 steps; below 1: D1.M1 8/10; carried from the sweep: D1.M1 6)",
+             "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)"])
+        r["coverage carry: a full path names its own file, whatever others share its name"] = chk(
+            lambda: read(dict(trim, **{"D1-s1": [row("D1.M1", 9, 10, ["top.py"]), row("D1.M2", 3, 3)]}), sweep=led())[1] ==
+            "coverage D1 1.000 (2 steps; carried from the sweep: D1.M1 1)")
+        r["coverage carry: a step reported over fewer cells than the sweep's says so"] = chk(
+            lambda: read(trim, sweep=led(ex=12, un=12))[1].endswith("; fewer cells than the sweep's: D1.M1 10 of 12)"))
+        r["coverage carry: a baseline or sweep commit this clone does not hold leaves the read unread"] = chk(
+            lambda: [read(trim, sweep=led(**k), base=b) for k, b in (({"from": "0" * 40}, base), ({}, "1" * 40))] ==
+            [[f"coverage unread (round 2: the sweep's carry needs {x} in this clone)"]
+             for x in (f"{'0' * 10} and {base[:10]}", f"{old[:10]} and {'1' * 10}")])
 
 
 def cases(m, tests: Path) -> dict[str, bool]:
@@ -376,6 +508,7 @@ def cases(m, tests: Path) -> dict[str, bool]:
         m.fetch_runs(out, "o/r", T0, fake)
         r["producer: a listing cached at the run's latest attempt is not fetched again"] = len(calls) == 1
     slip_cases(m, r)
+    coverage_cases(m, tests, r)
     resume_cases(m, tests, r)
     git_cases(m, tests, r)
     return r
@@ -730,6 +863,45 @@ MUTANTS = {
     "unexamined kind": ('(groups.get(r["group"]) or {}).get("kind")', "None", "unexamined: production merges"),
     "plan register first add": ("int(reg[-1])", "int(reg[0])", "plan history: one forecast"),
     "plan incremental": ('f"{old}..{tip}" if inc else tip', "tip", "plan history: an incremental"),
+    "coverage least step": ("least = min(ex / un", "least = max(ex / un", "coverage null: dropping one step"),
+    "coverage no row": ("if k in rows else [0, 0, 0]", "if k in rows else [1, 1, 0]", "coverage: a dimension no seat ran"),
+    "coverage floor": ("math.floor(least * 1000) / 1000", "least", "coverage: the least step, floored"),
+    "coverage fullest row": ("max(old, (ex + more, un, more), key", "min(old, (ex + more, un, more), key", "coverage: one seat reported by two"),
+    "coverage counts close": ("ex if ex in range(un + 1) else 0", "ex", "coverage: a row whose counts"),
+    "coverage stray step": ("{stray} name no step", "{0} name no step", "coverage: a row of no step"),
+    "coverage silent seat": ('for s in doc.get("missing") or []} - {s for s, _ in seats}', 'for s in doc.get("missing") or []}',
+                             "coverage: a seat missing from every report"),
+    "coverage missing read": ('for s in doc.get("missing") or []}', "for s in []}", "coverage: a seat missing from every report"),
+    "coverage empty report": ("for s, rep in doc[\"reports\"].items() if rep]", "for s, rep in doc[\"reports\"].items()]",
+                              "coverage: a report with no coverage rows"),
+    "coverage no universe": ('if blind := sum(', 'if blind := 0 * sum(', "coverage: a report with no coverage rows"),
+    "coverage unread": ("if not seats or not dims:", "if not dims:", "coverage: a round with no report"),
+    "coverage ref": ('ref = rnd["n"], rnd["repo"], "origin/main"', 'ref = rnd["n"], rnd["repo"], "HEAD~1"', "coverage null: a report set"),
+    "coverage report files": ('r"/reports-[^/]*\\.json$"', 'r"/reports-B[^/]*\\.json$"', "coverage: one seat reported by two"),
+    "carry changed file": ("changed = set(git(", "changed = set() and set(git(", "coverage carry: only a cell"),
+    "carry closure": ("if changed & set(reads)}", "if False}", "coverage carry: only a cell"),
+    "carry names a file": ("return bool(named) and all(", "return all(", "coverage carry: only a cell"),
+    "carry every named file": ("return bool(named) and all(", "return bool(named) and any(", "coverage carry: a cell naming a changed file beside"),
+    "carry punctuated name": ('.removeprefix("./").rstrip(".")', "", "coverage carry null: an unchanged file is credited"),
+    "carry unresolved name": ("            elif shaped.search(w):\n                return False\n", "", "coverage carry: no spelling"),
+    "carry unresolved path": ('rf"/|(?i:', 'rf"(?i:', "coverage carry: no spelling"),
+    "carry unresolved extension": ("(?i:{alt(exts)})(?![A-Za-z0-9])|", "", "coverage carry: no spelling"),
+    "carry unresolved bare name": ("|(?<![A-Za-z0-9])(?:{alt(bare)})(?![A-Za-z0-9])", "", "coverage carry: no spelling"),
+    "carry bare word": ("[fs for t, fs in words if t not in bare]", "words", "coverage carry: a word that is also"),
+    "carry closure at the baseline": ('show_json(repo, base, "tests/closures.json")', 'show_json(repo, sweep, "tests/closures.json")',
+                                      "coverage carry: the closure is the baseline's"),
+    "coverage last row": ("max(old, (ex + more, un, more), key=lambda v: v[0] / v[1] if v[1] else 0)", "(ex + more, un, more)",
+                          "coverage: one seat reported by two"),
+    "carry ambiguous name": ("len(fs) == 1 and not", "not", "coverage carry: only a cell"),
+    "carry full path": ("    paths.update((f, {f}) for f in files)\n", "", "coverage carry: a full path"),
+    "carry list closes": ("if sum(sizes) == left else 0", "", "coverage carry: a grouped item"),
+    "carry group size": ("int(m[1]) if (m := ITEM_CELLS", "1 if (m := ITEM_CELLS", "coverage carry: a grouped item"),
+    "carry step whole": ('0 < swept["universe"] == swept["examined"]', '0 < swept["universe"]', "coverage carry null: a step the sweep"),
+    "carry whole scope": ('and step.split(".")[0] not in sweep["whole_scope"]', "", "coverage carry null: a whole-scope"),
+    "carry narrowed universe": ("if tot[k][1] < u", "if False", "coverage carry: a step reported over fewer"),
+    "carry missing commit": ("            except subprocess.CalledProcessError:\n                return [f\"coverage",
+                             "            except ZeroDivisionError:\n                return [f\"coverage", "coverage carry: a baseline or sweep"),
+    "report coverage once": ("(coverage_lines(rnd) if k == 0 else [])", "coverage_lines(rnd)", "report: coverage prints once"),
     "plan cache on a gone ref": ("    if not tip:\n        return out\n", "", "plan history: a round with no state ref"),
 }
 

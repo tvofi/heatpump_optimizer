@@ -217,6 +217,7 @@ printf 'gh %s\n' "$*" >> "$STUB/log"
 case "$*" in
   "auth status") [ -f "$STUB/noauth" ] && { echo "gh: You are not logged into any GitHub hosts." >&2; exit 1; }; exit 0 ;;
   "api repos/o/r/pulls?head=o%3Afix%2Fstub-x&state=open")
+    [ -f "$STUB/askfail" ] && exit 1
     [ -f "$STUB/nopr" ] && { printf '[]'; exit 0; }
     printf '[{"number": 7, "head": {"ref": "fix/stub-x"}}]' ;;
   "$LISTQ_STUB")
@@ -233,7 +234,7 @@ cat > "$W/bin/git" <<'STUB'
 #!/bin/bash
 printf 'git %s\n' "$*" >> "$STUB/log"
 case "$*" in
-  "rev-parse --abbrev-ref HEAD") printf 'fix/stub-x\n' ;;
+  "rev-parse --abbrev-ref HEAD") [ -f "$STUB/nogit" ] && exit 128; printf 'fix/stub-x\n' ;;
   *) exit 9 ;;
 esac
 STUB
@@ -260,11 +261,18 @@ print(json.dumps({"total_count": len(runs), "workflow_runs": runs}))' "$@"
 mkcase() { local d="$W/$1"; mkdir -p "$d/tmp"; : > "$d/log"; }
 run() { # name args... -> rc; out/err captured in the case dir
   local d="$W/$1"; shift
-  ( export STUB="$d" PATH="$W/bin:$PATH" TMPDIR="$d/tmp"
-    bash "$SELF" "$@" > "$d/out" 2> "$d/err" )
+  ( export STUB="$d" PATH="${RUNPATH:-$W/bin:$PATH}" TMPDIR="$d/tmp"
+    "$BASH" "$SELF" "$@" > "$d/out" 2> "$d/err" )
+  local rc=$?; echo "$rc" > "$d/rc"; return "$rc"
 }
 calls() { grep -c "^$2" "$W/$1/log"; }
 firstline() { grep -n "$2" "$W/$1/log" | head -1 | cut -d: -f1; }
+refused() { # case substring [approve POSTs made before the refusal]
+  local d="$W/$1" got
+  got="rc=$(cat "$d/rc") said=$(grep '^approve_held_runs: REFUSE: ' "$d/err" | grep -cF -- "$2")"
+  got="$got wrote=$(grep -cE -e '-X (POST|PATCH)|/approve' "$d/log")"
+  st "$got" "rc=1 said=1 wrote=${3:-0}" "REFUSE ($1): $2"
+}
 
 # The happy path, on the DEFAULT branch: the checked-out branch resolves to
 # the open pull request's head ref, both held runs are approved, the re-list
@@ -314,25 +322,33 @@ st "$(grep -c 'report on o/r:fix/stub-x -- targeted 2, approved 1, still-held 0,
 
 # Refusals, each approving nothing.
 mkcase noauth; : > "$W/noauth/noauth"
-run noauth o/r "$BR"; st $? 1 "REFUSE: gh is unauthenticated"
-st "$(grep -c 'gh is not authenticated' "$W/noauth/err")" 1 "saying so"
-st "$(calls noauth 'gh api -X POST')" 0 "and approving nothing"
+run noauth o/r "$BR"; refused noauth 'gh is not authenticated'
 st "$(calls noauth 'gh auth status')" 1 "having asked gh before anything else"
 
 mkcase badrepo
-run badrepo not-a-repo; st $? 1 "REFUSE: a repo argument without owner/repo shape"
+run badrepo not-a-repo; refused badrepo "repo 'not-a-repo' is not owner/repo"
 st "$(wc -l < "$W/badrepo/log" | tr -d ' ')" 0 "before any gh, git or curl call"
 mkcase badbranch
-run badbranch o/r 'bad branch'; st $? 1 "REFUSE: a branch argument that is not a plain ref name"
+run badbranch o/r 'bad branch'; refused badbranch "branch name 'bad branch' is not a plain ref name"
 st "$(wc -l < "$W/badbranch/log" | tr -d ' ')" 0 "before any gh, git or curl call"
 mkcase usage
-run usage; st $? 1 "REFUSE: no arguments at all is a usage error"
-st "$(grep -c 'usage: approve_held_runs.sh' "$W/usage/err")" 1 "with the usage line"
+run usage; refused usage 'usage: approve_held_runs.sh'
+
+mkcase listjson; echo 'not json' > "$W/listjson/runs.json"
+run listjson o/r "$BR"; refused listjson 'could not list action_required runs'
+mkcase nogh; mkdir "$W/nogh/empty"
+RUNPATH="$W/nogh/empty" run nogh o/r "$BR"; refused nogh 'no gh on PATH'
+mkcase nogit; : > "$W/nogit/nogit"
+run nogit o/r; refused nogit 'this directory is no git checkout'
+mkcase askfail; : > "$W/askfail/askfail"
+run askfail o/r; refused askfail 'could not ask whether a pull request is open'
+mkcase relist
+run_json 111 action_required null 222 action_required null > "$W/relist/runs.json"
+echo 'not json' > "$W/relist/runs-after.json"
+run relist o/r "$BR"; refused relist 'the re-list after approving failed' 2
 
 mkcase nopr; : > "$W/nopr/nopr"
-run nopr o/r; st $? 1 "REFUSE: no open pull request on the checked-out branch"
-st "$(grep -c 'no open pull request on o/r' "$W/nopr/err")" 1 "naming the repo and the checkout's branch"
-st "$(calls nopr 'gh api -X POST')" 0 "and approving nothing"
+run nopr o/r; refused nopr 'no open pull request on o/r'
 
 mkcase none
 printf '{"total_count": 0, "workflow_runs": []}\n' > "$W/none/runs.json"

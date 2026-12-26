@@ -165,12 +165,12 @@ def generate(repo: str, roster_args: list, checkout: str, pr_state: str,
     # (script, doc name, subcommand, extra args, takes --repo). The flow board
     # is merge_throughput.py's `flow` subcommand, so its script sits one
     # directory up and its `--repo` is the checkout it reads -- never the
-    # OWNER/REPO the other generators carry in their header.
+    # OWNER/REPO that resume_doc.py's `--repo` takes.
     plan = [
-        (SEAT / "plan_table.py", "PLAN-TABLE.md", None, [], True),
+        (SEAT / "plan_table.py", "PLAN-TABLE.md", None, [], False),
         (SEAT.parent / "merge_throughput.py", "FLOW-BOARD.md", "flow", [], False),
         (SEAT / "resume_doc.py", "RESUME-CURRENT.md", None, resume_flags, True),
-        (SEAT / "handover_prompt.py", "NEXT-SESSION-PROMPT.md", None, [], True),
+        (SEAT / "handover_prompt.py", "NEXT-SESSION-PROMPT.md", None, [], False),
     ]
     out: dict = {}
     for script, name, sub, extra, takes_repo in plan:
@@ -1272,10 +1272,9 @@ def self_test() -> int:
 
         def standalone(script: str) -> tuple[str, str]:
             out = root / f"arm5-{script}.md"
-            extra = (["--offline", "--pr-state", str(prstate)]
+            extra = (["--repo", "fixture/state", "--offline", "--pr-state", str(prstate)]
                      if script == "resume_doc.py" else [])
-            r = subprocess.run([sys.executable, str(SEAT / script), "--repo",
-                                "fixture/state", "--out", str(out), *extra],
+            r = subprocess.run([sys.executable, str(SEAT / script), "--out", str(out), *extra],
                                cwd=str(drv), capture_output=True, text=True)
             return (out.read_text(encoding="utf-8") if out.exists() else
                     f"rc {r.returncode}"), r.stderr

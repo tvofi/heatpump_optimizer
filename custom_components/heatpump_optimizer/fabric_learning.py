@@ -59,7 +59,6 @@ _LOGGER = logging.getLogger(__name__)
 BUFFER_COOLING_ALPHA_DOWN = 0.25
 BUFFER_COOLING_ALPHA_UP = 0.02
 BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15
-BUFFER_COOLING_MAX_SAMPLE_HOURS = 3.0
 BUFFER_COOLING_MIN_DELTA = 4.0
 
 # House heat loss learning.
@@ -234,19 +233,18 @@ def zone_capacity(params: ThermalParameters) -> float:
 
 def fold_buffer_cooling(
     rate: float, previous_temp: float, buffer_temp: float, dt_h: float, bounds: tuple[float, float],
-    room_temp: float = DEFAULT_TANK_ROOM_TEMP,
+    room_temp: float = DEFAULT_TANK_ROOM_TEMP, *, longest_h: float,
 ) -> tuple[float, float] | None:
     """``(observed, new rate)`` of one quiet decay interval, or ``None`` when a gate refuses it.
 
     ``rate`` is the standing cooling rate, ``bounds`` its ``(low, high)``
     plausibility range; an observation outside it is refused, not clipped.
-    ``room_temp`` is the air the tank decays toward (``tank_room_temp``).
+    ``room_temp`` is the air the tank decays toward (``tank_room_temp``),
+    ``longest_h`` the longest cycle (:func:`longest_sample_hours`).
     The envelope is one-sided: an observation below the standing rate is
     adopted fast, one above it slowly.
     """
-    if dt_h < BUFFER_COOLING_MIN_SAMPLE_HOURS:
-        return None
-    if dt_h > BUFFER_COOLING_MAX_SAMPLE_HOURS:
+    if not BUFFER_COOLING_MIN_SAMPLE_HOURS <= dt_h <= longest_h:
         return None
     if buffer_temp > previous_temp:
         return None
@@ -436,9 +434,10 @@ def fold_joint_heat_loss_and_gains(
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
     g_hi = _internal_gains_ceiling(params)
     old = np.array([g0] * 24 if profile is None else profile, dtype=float)
-    level = float(np.clip(np.average(g_hat, weights=weight), 0.0, g_hi))
+    held = np.clip(g_hat, 0.0, g_hi)
+    level = float(np.average(held, weights=weight))  # of what the hours hold, else the clipped part adds up each step
     # An hour never sampled in the dark keeps its shape and moves with the level.
-    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))
+    target = np.where(weight > 0.0, held, old + level - float(np.average(old, weights=weight)))
     new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)
     return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]
 

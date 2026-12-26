@@ -7,7 +7,8 @@ request's live head and merge state, the approval owed) and asks `decide`.
 
 Each concluded red context at the head is classed by `class_red`:
   introduced -- not concluded red at main's tip (a PR_ONLY context, which main
-                never carries, included), or an introduced self-test step;
+                never carries, included), or a self-test step merge_train.py's
+                `introduced_at` finds introduced;
   inherited  -- the same name concluded red in main's tip's latest completed run;
   unread     -- the head's run was cancelled, or main's reading is absent,
                 cancelled or unreadable.
