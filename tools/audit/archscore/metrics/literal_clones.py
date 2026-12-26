@@ -51,7 +51,9 @@ _BUILTINS = frozenset(dir(builtins))
 #: read as the keyword it binds. ``vector.py`` switches it off.
 NORMALISE = True
 #: Counter C21: a local, or a module constant, bound once to a spec reads as it. ``vector.py`` switches it off.
+#: Counter C28 (``SAME_ARMS``): ``v or v``, ``v and v`` and ``v if c else v`` read as ``v``; switched off alike.
 INLINE_LOCALS = True
+SAME_ARMS = True
 
 
 def _module_names(tree: ast.Module) -> set[str]:
@@ -167,6 +169,14 @@ class _Normalise(ast.NodeTransformer):
                 n.args = []
             n.keywords = sorted(n.keywords, key=lambda k: k.arg or "")
         return n
+
+    def visit_BoolOp(self, n):
+        self.generic_visit(n)
+        return n.values[0] if SAME_ARMS and len({ast.dump(v) for v in n.values}) == 1 else n
+
+    def visit_IfExp(self, n):
+        self.generic_visit(n)
+        return n.body if SAME_ARMS and ast.dump(n.body) == ast.dump(n.orelse) else n
 
     def visit_Dict(self, n):
         self.generic_visit(n)
