@@ -15,24 +15,24 @@ self-test offline-spy rc=0 (0 s, logs/006.log)
 self-test agy-local-ports rc=0 (2 s, logs/007.log)
 self-test throwaway-git-helper rc=0 (0 s, logs/008.log)
 self-test merge-train rc=0 (86 s, logs/009.log)
-self-test head-readiness: NOT RUN
-self-test batch-build: NOT RUN
-self-test carry-check-and-the: NOT RUN
-self-test train-launcher: NOT RUN
-self-test github-rest-client: NOT RUN
-self-test ci-prelude: NOT RUN
-self-test ci-shards: NOT RUN
-self-test gate-predicate: NOT RUN
-self-test gate-sweep: NOT RUN
-self-test code-scanning-alert-lister: NOT RUN
-self-test ruleset-cut-over-instrument: NOT RUN
-self-test sweep-driver: NOT RUN
-self-test gantt-and-verdict-audit: NOT RUN
-self-test survivor-list: NOT RUN
-self-test mutant-router: NOT RUN
-self-test ci-probe-instrument: NOT RUN
-self-test code-scanning-wait: NOT RUN
-self-test ci-predictor: NOT RUN
+self-test head-readiness rc=0 (0 s, logs/010.log)
+self-test batch-build rc=0 (7 s, logs/011.log)
+self-test carry-check-and-the rc=0 (0 s, logs/012.log)
+self-test train-launcher rc=0 (8 s, logs/013.log)
+self-test github-rest-client rc=0 (0 s, logs/014.log)
+self-test ci-prelude rc=0 (0 s, logs/015.log)
+self-test ci-shards rc=0 (0 s, logs/016.log)
+self-test gate-predicate rc=0 (0 s, logs/017.log)
+self-test gate-sweep rc=0 (0 s, logs/018.log)
+self-test code-scanning-alert-lister rc=0 (0 s, logs/019.log)
+self-test ruleset-cut-over-instrument rc=0 (0 s, logs/020.log)
+self-test sweep-driver rc=0 (0 s, logs/021.log)
+self-test gantt-and-verdict-audit rc=0 (27 s, logs/022.log)
+self-test survivor-list rc=0 (0 s, logs/023.log)
+self-test mutant-router rc=0 (0 s, logs/024.log)
+self-test ci-probe-instrument rc=0 (2 s, logs/025.log)
+self-test code-scanning-wait rc=0 (0 s, logs/026.log)
+self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test local-alert-lister: NOT RUN
 self-test alert-lister-mutants: NOT RUN
 self-test prepr: NOT RUN
