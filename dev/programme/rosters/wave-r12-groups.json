@@ -15737,9 +15737,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"two independent finders per area\". finder_overlap.py twins three D1 seats only. From round 13 each area (seat of scopes.json) of the product dimensions has two finders who do not see each other's work, on different models or, where one model must do both, on differently ordered briefs; the judge joins findings; the overlap estimate is printed per area and dimension, unseen bugs listed. D5, D6, D11 and D13 keep one finder unless their own estimate asks for two; owner-only dimensions are never paired. State seats and tokens with and without, from round 12's ledger. Touches scopes and audit-find.js, COMMON.md or the playbook in one place, stateless. Policy text reviewed in opus.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "237e2364465bef1a012073abacf400a982c26bd3",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
