@@ -782,8 +782,11 @@ def main(argv: list[str]) -> int:
         n = max((n for n, gs in own.items() if any(g["group"] == a.group for g in gs)), default=None)
         if n not in registers:
             ap.error(f"--group {a.group}: no loaded roster holds it with its round's register")
+        head = roster_lib._git(a.repo, "rev-parse", "--verify", f"{a.propose_cause[1]}^{{commit}}").stdout.strip()
+        merges = {head: _pr_of(git_subject(a.repo)(head) or "")} if head else {}
         pr = (every[a.group].get("resume") or {}).get("pr")
-        landed = [g["group"] for g in own[n] if pr and (g.get("resume") or {}).get("pr") == pr]
+        landed = [g["group"] for g in own[n]
+                  if (head and landing(g, merges) == head) or (pr and (g.get("resume") or {}).get("pr") == pr)]
         return _print_cause(group_cause(a.repo, own[n], a.group, registers[n], *a.propose_cause, landed))
     if a.backfill is not None:
         if a.backfill not in registers:
@@ -1204,6 +1207,12 @@ MUTANTS = {
     "backfill: one row": ('if got["cause"] and len(rows) == 1:', 'if got["cause"]:', "backfill: two rows"),
     "main: files or group": ("if a.propose_cause and bool(a.files) == bool(a.group):", "if False:",
                              "CLI --propose-cause: refused without the bug's own files"),
+    "main: shared landing": ('if (head and landing(g, merges) == head) or (pr and (g.get("resume") or {}).get("pr") == pr)]',
+                             'if pr and (g.get("resume") or {}).get("pr") == pr]',
+                             "CLI --propose-cause --group: a batch merge sibling with a different or null resume.pr refuses"),
+    "main: non-pr merge landing": ('merges = {head: _pr_of(git_subject(a.repo)(head) or "")} if head else {}',
+                                   'merges = {head: p} if head and (p := _pr_of(git_subject(a.repo)(head) or "")) else {}',
+                                   "CLI --propose-cause --group: a non-PR batch merge sibling refuses"),
     "main: shallow exit": ('return 2 if got.get("refused") else 0', "return 0", "propose: a shallow clone is refused"),
     "main round positive": ("if a.round is not None and a.round < 1:", "if False:",
                             "CLI --round < 1 is refused"),
@@ -1524,6 +1533,39 @@ def _self_test_propose(check, repo: Path) -> None:
               fill([{**pair[0], "findings": []}, pair[1]], {"R12-P": {"#9": stale}})["R12-P"] == {"#9": kept})
         check("backfill: two rows of one group get no proposal",
               fill([{**solo, "bugs": {"#9": kept}}])["R12-S"] == {"#9": kept, "D7-a": row})
+
+        git("checkout", "-q", "-b", "batch-c", "main")
+        commit("batch-c", **{X: base.replace("C2", "fixed2").replace("    B1", "x2"), Y: "P2\nQ2\n"})
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "Merge batch C into main", "batch-c")
+        now["batch-c"] = git("rev-parse", "HEAD")
+        rdir = repo.parent / "rosters"
+        rdir.mkdir()
+        regf = repo.parent / "reg.json"
+        regf.write_text(json.dumps({"verdicts": reg}))
+
+        def cli_group(groups, base_ref, head_ref, group_name):
+            (rdir / "wave-r12-groups.json").write_text(json.dumps({"groups": groups}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main(["--repo", str(repo), "--dir", str(rdir), "--register", str(regf),
+                           "--propose-cause", base_ref, head_ref, "--group", group_name])
+            return rc, json.loads(out.getvalue())
+
+        diff_pr = [{**pair[0], "resume": {"stage": "done", "commit": now["batch"], "pr": 601}},
+                   {**pair[1], "resume": {"stage": "done", "commit": now["batch"], "pr": 602}}]
+        null_pr = [diff_pr[0], {**pair[1], "resume": {"stage": "done", "commit": now["batch"], "pr": None}}]
+        non_pr = [grp("R12-P", [X], ["D7-b"], "batch-c"), grp("R12-Q", [X, Y], ["D7-c"], "batch-c")]
+        rc1, got1 = cli_group(diff_pr, f"{now['batch']}^1", now["batch"], "R12-P")
+        rc2, got2 = cli_group(null_pr, f"{now['batch']}^1", now["batch"], "R12-P")
+        rc3, got3 = cli_group(non_pr, f"{now['batch-c']}^1", now["batch-c"], "R12-P")
+        rc0, got0 = cli_group([solo, null_pr[1]], f"{now['alone']}^1", now["alone"], "R12-S")
+        check("CLI --propose-cause --group: a batch merge sibling with a different or null resume.pr refuses",
+              rc1 == 0 and got1["cause"] is None and "another group of the same merge owns" in got1.get("why", "")
+              and rc2 == 0 and got2["cause"] is None and "another group of the same merge owns" in got2.get("why", ""))
+        check("CLI --propose-cause --group: a non-PR batch merge sibling refuses, while a solo group proposes",
+              rc3 == 0 and got3["cause"] is None and "another group of the same merge owns" in got3.get("why", "")
+              and rc0 == 0 and got0["cause"] == "#2")
 
 
 def _self_test_close(check, tmp: Path) -> None:

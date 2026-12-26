@@ -1116,7 +1116,7 @@ def is_cause(cause, names, me=None) -> bool:
 BUG_KEY = re.compile(r"\A(?:D(?:\d{1,2}|X0)-[\w.-]+|#[1-9]\d*)\Z")
 BUG_ROW_FIELDS = ("found_by", "owned_by", "proposed", "caused_by")
 #: a verdict's ref: the branches the fix reviewers push (never handoff/ or fix/, which the fixer pushes)
-_CONFIRM = re.compile(r"\A(?:reviewer:(?:refs/heads/)?(?:verdict|probe|review)/[\w./-]+@[0-9a-f]{7,40}"
+_CONFIRM = re.compile(r"\A(?!.*\.\.)(?:reviewer:(?:refs/heads/)?(?:verdict|probe|review)/[\w./-]+@[0-9a-f]{7,40}"
                       r"|rca:[A-Za-z0-9][\w.-]*)\Z")
 
 
@@ -1763,11 +1763,12 @@ def _self_test() -> int:
               "among the candidates" in bug("#9", proposed=("#9", ["#5"])))
         check("bug: a verdict, probe or review ref confirms; a ref the fixer pushes, or no sha, does not",
               all(bug(who=f"reviewer:{r}@abcdef1") == "" for r in (
-                  "verdict/9", "probe/pre-x-local", "review/x", "refs/heads/verdict/9"))
+                  "verdict/9", "probe/pre-x-local", "review/x", "refs/heads/verdict/9", "probe/v1.0"))
               and all("never the fixer" in bug(who=w) for w in (
                   "reviewer:handoff/x@abcdef1", "reviewer:refs/heads/handoff/x@abcdef1", "reviewer:handoff-wip/x@abcdef1",
                   "reviewer:handoff-body/x@abcdef1", "reviewer:fix/x@abcdef1", "reviewer:main@abcdef1",
-                  "reviewer:handoff/verdict/x@abcdef1", "reviewer:verdict/9", "fixer:verdict/9@abcdef1")))
+                  "reviewer:handoff/verdict/x@abcdef1", "reviewer:verdict/../handoff/x@abcdef1",
+                  "reviewer:verdict/9", "fixer:verdict/9@abcdef1")))
         check("bug: rca: names a record under dev/audit/rca/",
               bug(who="rca:R10-N-log-flood") == "" and "names no file" in bug(who="rca:R10-NONE"))
         check("bug: the key is a finding id or an issue, and a row holds the four fields alone",

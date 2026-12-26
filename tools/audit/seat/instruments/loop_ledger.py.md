@@ -79,7 +79,7 @@
   one holding most of them. Whitespace, generated copies (`GENERATED_PREFIX` in
   `policy_lint.mjs`) and `ledgermerge` ledgers are left out. It proposes
   nothing for an additions-only fix, for a `--group` that fixed more than one
-  finding or issue, and where another group with the same `resume.pr` owns a
+  finding or issue, and where another group from the same merge commit (or non-null `resume.pr`) owns a
   changed file; `--files` is for the reader who can say which files are one
   bug's. A shallow clone exits 2. Code a refactor moved is blamed to the move.
 
