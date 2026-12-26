@@ -1,0 +1,400 @@
+  ok   _prod_mod returns the loaded package copy, not a second one off sys.path
+  ok   A8's catalog is services.yaml's keys, not a carried 11
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  ok   a5:pages_ok accepts an empty-submit refusal only on a page registered for it, with its own error
+  ok   a5:pages_ok fails a raise or a short walk, and passes a complete save-or-menu walk
+  ok   option_resubmit posts the sectioned shape the comfort schema validates
+  ok   option_resubmit nests price_entity under the credentials section
+  ok   option_resubmit posts the sectioned shape the entities schema validates
+  ok   modbus_prefill resubmits twice: one submit opens the preview, two save
+  ok   a5:byte_unchanged  [65B identical]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  ok   a5:byte_unchanged fails the #542 wipe and ignores a new None optional
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  ok   a5:byte_unchanged names the keys that moved, in all three directions
+  ok   the probe marker is emitted as a log record, not appended to the log file
+  ok   a5:service_examples  [10 example(s) accepted]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  ok   a5:service_examples fails a rejected example and passes the registered catalog
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.5 for dictionary value @ data['house_thermal_mass']"]]
+  ok   a5:service_bounds fails an out-of-range bound and passes the yaml edges
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_schedule__dup', 'diagnose_interval__dup', 'run_optimization__dup']; missing=[]]
+  ok   a8:register_once fails a doubled catalog and passes the yaml set
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  ok   a8:deregister fails an empty catalog and leftover names, and passes the yaml set
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  ok   a8:already_configured fails a missing abort and passes already_configured
+  ok   A8's ConfigEntry construction names discovery_keys and subentries_data
+  ok   A8 surfaces InvalidData.schema_errors instead of the path-only message
+  ok   A8 sensors payload nests indoor under indoor; omits weather_entity
+  ok   the nightly seed stores every concrete option-field default
+  ok   a no-op options walk does not persist computed defaults the seed never stored
+  ok   an already-stored or edited computed value is not dropped on save
+  ok   a no-op write keeps the stored type so effective JSON does not move
+  ok   a select that retypes a stored digit string keeps the stored type
+  ok   a full no-op options walk leaves stored effective bytes unchanged
+  ok   _save_or_menu omits unstored computed defaults before persist
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  ok   a9:reload_loaded fails a short or not-loaded series
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  ok   a9:roster_unchanged fails a grown roster
+  ok   a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=1/4/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  ok   a9:no_growth  [ceiling tasks=0 listeners=0 stop=0; max t/l/s=0/0/0]
+  ok   a9:no_growth fails the #540 neutered series and passes the shipped dip
+  ok   the nightly a4 check reads after the trailing refresh's solve, and a stuck entity still reds
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=1/1/1]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2459' coro=<_a9_never() done, defined at ./tests/entities.py:23396> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2460' coro=<_a9_never() done, defined at ./tests/entities.py:23396> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2461' coro=<_a9_never() done, defined at ./tests/entities.py:23396> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=4/1/1]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [1 id(s) unchanged]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  ok   a9:no_growth samples after the reload's background work settles, and a leak still grows
+  ok   A9's growth ceiling is the first sample, not a hard zero
+  ok   and passing A5/A8/A9 checks still keep their detail
+
+-- Nightly A15 loop-stall heartbeat (#1758)
+  ok   the nightly demands the heartbeat checks by name
+  ok   stop() ends the tick chain: no tick lands after it
+  ok   the heartbeat measures a CPU stall it did not cause and dumps the frame
+  ok   and on an idle loop it ticks, reports no such gap and dumps nothing
+  ok   a stall past hang_after calls on_hang once, from the watching thread
+  ok   every heartbeat save changes the value, and the burst ends changed
+  ok   the heartbeat boot is two-zone + DHW by the model's own reading; the A3-A13 seed has no DHW
+  ok   a heartbeat save posts the changed key in its section with the after-save choice
+  ok   hb:changed_save  [max gap 999.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 1000.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True)]
+  ok   hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want False)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   hb:changed_save  [max gap 10.0 ms over 1 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True); raised KeyError: x]
+  ok   hb scenario passes under the freeze bound and fails at it, on a reload mismatch, on no ticks, and on a raise
+  ok   hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 599.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: False; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 1 of 1 (at most 3)]
+  ok   hb:positive_control passes at the spin, and fails just under it, without the spin's frame, or without the sampler's own rc=0 section naming it
+  ok   hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
+  ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23664, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmp1b5eg2xj/py-spy', '9811']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23664, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23666, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23666, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 205 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23667, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpgouhfgcx/py-spy', '9811']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23667, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpgouhfgcx/py-spy', '9811']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23667, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23668, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=1:
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ..   hb:positive_control| stall >= 205 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23668, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23669, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpmkfccfs0/py-spy', '9811']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23669, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpmkfccfs0/py-spy', '9811']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23669, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['/tmp/tmpmkfccfs0/py-spy', '9811']' timed out after 0.5 seconds
+  FAIL hb:positive_control  [a 600 ms spin read as 754.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23670, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23670, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "./tests/entities.py", line 23670, in <module>
+  ..   hb:positive_control|   File "./tests/entities.py", line 23655, in _hb_spy_run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "./tests/nightly_ha.py", line 2315, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  FAIL hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ok   hb:positive_control survives one hung py-spy sample: a fresh spin answers on try 2, the hang cut at the sample's timeout with the spin held across it
+  ok   and a try whose sample misses the spin, or names it at rc!=0, is retried, not accepted
+  ok   the control rests between tries: two tries with a 1 s rest take at least the rest plus both spins
+  ok   the control survives two hung samples, answering on try 3: HB_CONTROL_TRIES is at least 3
+  ok   null control: py-spy that never answers, or never names the spin, still fails hb:positive_control after the last try
+  ok   the real heartbeat boot runs the retried control
+  ok   the control's retry is bounded: each sample cut short of the old 30 s, each spin held at most one sample's timeout, under the hang bound
+  ok   the real lane cuts the sampler at SAMPLE_TIMEOUT_S, and the whole control, every try hung, is bounded under 22 s
+  ok   the stall sampler is the interpreter's own unwinder where it ships one, staged or not; else the staged py-spy, nonblocking; else none
+  ok   a task-port refusal is a printed skip on darwin only: linux and any other exception still fail, and a bad sample is still judged by the arm
+  ok   the stdlib sample of a real spinning process reads as the spin to the control, and of the same process outside it does not
+  ok   the heartbeat container may ptrace itself for py-spy; the A3-A13 one may not
+  ok   the real heartbeat run is staged with py-spy and launched with SYS_PTRACE
+  ok   every heartbeat scenario dwells before it settles, and py-spy never pauses the loop
+  ok   the host's py-spy is staged executable beside the driver, and none is staged without one
+  ok   a third run's checks reach the one merged marker
+
+-- Nightly A17 a finished solve is published
+  ok   the nightly demands the publication checks by name
+  ok   pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 0.1, 'started': []}]]
+  ok   pub:exercised  [3 main solves finished, 2 requests during one, 1 extra solves; both arms took 25 s]
+  ok   pub:before_next_solve  [plans held: []]
+  ok   pub:before_extra_solve  [plans held: []]
+  ok   pub:in_time  [bound 3 s, solver slowed by 6 s; over it: []; all: [0.1, 0.1, 0.1]]
+  ok   pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 0.1, 'started': []}]]
+  ok   pub:exercised  [3 main solves finished, 2 requests during one, 1 extra solves; both arms took 25 s]
+  FAIL pub:before_next_solve  [plans held: [{'plan': 1, 'wait': None, 'started': ['solve', 'solve']}, {'plan': 2, 'wait': None, 'started': ['solve']}]]
+  ok   pub:before_extra_solve  [plans held: []]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 1, 'wait': None, 'started': ['solve', 'solve']}, {'plan': 2, 'wait': None, 'started': ['solve']}]; all: [None, None, 0.1]]
+  ok   pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 0.1, 'started': []}]]
+  ok   pub:exercised  [3 main solves finished, 2 requests during one, 1 extra solves; both arms took 31 s]
+  ok   pub:before_next_solve  [plans held: []]
+  FAIL pub:before_extra_solve  [plans held: [{'plan': 3, 'wait': 6.1, 'started': ['extra']}]]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 3, 'wait': 6.1, 'started': ['extra']}]; all: [0.1, 0.1, 6.1]]
+  FAIL pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 3.1, 'started': []}]]
+  ok   pub:exercised  [3 main solves finished, 2 requests during one, 1 extra solves; both arms took 55 s]
+  ok   pub:before_next_solve  [plans held: []]
+  ok   pub:before_extra_solve  [plans held: []]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: [{'plan': 1, 'wait': 3.1, 'started': []}, {'plan': 2, 'wait': 3.1, 'started': []}, {'plan': 3, 'wait': 3.1, 'started': []}]; all: [3.1, 3.1, 3.1]]
+  ok   pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 0.1, 'started': []}]]
+  FAIL pub:exercised  [3 main solves finished, 0 requests during one, 1 extra solves; both arms took 25 s]
+  ok   pub:before_next_solve  [plans held: []]
+  ok   pub:before_extra_solve  [plans held: []]
+  ok   pub:in_time  [bound 3 s, solver slowed by 6 s; over it: []; all: [0.1, 0.1, 0.1]]
+  ok   pub:quiet  [no request, no extra solve: [{'plan': 1, 'wait': 0.1, 'started': []}]]
+  FAIL pub:exercised  [3 main solves finished, 2 requests during one, 0 extra solves; both arms took 25 s]
+  ok   pub:before_next_solve  [plans held: []]
+  ok   pub:before_extra_solve  [plans held: []]
+  ok   pub:in_time  [bound 3 s, solver slowed by 6 s; over it: []; all: [0.1, 0.1, 0.1]]
+  FAIL pub:quiet  [no request, no extra solve: []]
+  FAIL pub:exercised  [0 main solves finished, 0 requests during one, 0 extra solves; both arms took 0 s]
+  FAIL pub:before_next_solve  [plans held: []]
+  FAIL pub:before_extra_solve  [plans held: []]
+  FAIL pub:in_time  [bound 3 s, solver slowed by 6 s; over it: []; all: []]
+  ok   A17 names what held a finished plan, and refuses a run that did not exercise it
+
+-- Nightly leftover A6/A11/A12/A13
+  ok   the nightly demands A6/A11/A12/A13 checks by name
+  ok   A6/A11/A12/A13 are not merged with A4
+  ok   a6:list  [corrupt payload dropped]
+  FAIL a6:list  [raised=True applied=False]
+  FAIL a6:list  [raised=False applied=True]
+  ok   a6:loaded  [entry loaded after corrupt stores]
+  FAIL a6:loaded  [entry down after corrupt stores]
+  ok   a6:list fails a raise or an applied corrupt payload, and a6:loaded fails a down entry
+  ok   A6 stages four corrupt stores, not a carried anecdote
+  ok   a11:invalid  [service raised]
+  FAIL a11:invalid  [service no-op]
+  ok   a11:invalid fails a silent no-op and passes a raise
+  ok   a12:migrates  [after=7 expected=7]
+  FAIL a12:migrates  [after=1 expected=7]
+  ok   a12:migrates fails an unstamped older version and passes the current stamp
+  ok   A12 seeds an older schema version than CONFIG_ENTRY_VERSION
+  ok   a13:currency  [coordinator='EUR' instance='EUR']
+  FAIL a13:currency  [coordinator='SEK' instance='EUR']
+  ok   a13:currency fails a hardcoded SEK on an EUR instance
+  ok   A13's instance currency is not the SEK fallback
+  ok   write_corrupt_stores emits one HA store file per A6 case
+  ok   A6 writes corrupt stores at boot; A11 runs before A8 unload
+  ok   A12 and A13 run on the loaded entry, not after A8 unload
+  ok   the nightly demands the blocking positive control by name
+  ok   the blocking positive control is not A4 and not #587
+  ok   a real report inside the probe window satisfies the positive control
+  ok   an empty probe window fails the positive control and keeps the pin green
+  ok   a leading-phrase reword inside the window fails the positive control
+  ok   a report before the window fails the pin and not the control by itself
+  ok   a report after END stays in the pin half
+  ok   an unwindowed second stream stays in the pin (a3e log must not hide)
+  ok   A4's UpdateFailed traceback is not log:no_integration_traceback
+  ok   HeatPumpOptimizerConfigEntry is bound eagerly on the package
+  ok   the entry alias is parametrised over the coordinator for the checker
+  ok   the runtime entry alias stays bare, so get_type_hints resolves it
+  ok   no coordinator import executes at package import
+  ok   the imported package binds the alias to the ConfigEntry class
+  ok   get_type_hints resolves all three entry points' annotations
+  ok   _async_lazy offloads import_module itself, not a wrapper
+  ok   the blocking probe runs a relative import attributed to __init__.py
+  ok   the orchestrator pre-flight refuses an undeclared closing keyword
+  ok   the pre-flight refuses a conclusion echoed after ';'
+  ok   and it refuses the four commonest reference forms, not only #N
+  ok   and passes a declared one, so it is not simply always-red
+  ok   one closing keyword naming several issues refuses, since GitHub closes only the first
+  ok   and a second reference in a LATER clause is not refused (the scope's own null control)
+  ok   and two keywords pass, so it is not simply always-red
+  ok   a transcript pasted in a fenced block refuses, backticks or not
+  ok   while the same shape quoted inline in prose stays advisory
+  ok   the pre-flight names a policy file main moved and this branch did not touch
+  ok   and reports a policy file it authored as authored, not as stale
+  ok   and does not mention a policy file only this branch touched
+  ok   and stays silent on a branch that authors a policy edit (null control)
+  ok   and on a checkout level with origin/main (second null control)
