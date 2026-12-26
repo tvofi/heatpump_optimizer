@@ -8,7 +8,7 @@ usage: PYTHONPATH=tests/hastub:tests:custom_components OPENBLAS_NUM_THREADS=1 py
     <row> <today|evidence> <start offset K>   one run, one json line
     all <file.jsonl> [row ...]                every run still missing from the file, one process per core
     table <file.jsonl>                        the verdicts, and RESULT rows=<n> worse=<n>
-env: DAYS (3), STARTS (0,.2,.4), BIAS (0) K the rooms' thermometers read wrong.
+env: DAYS (3), STARTS (0,.2,.4) K on the tank's first temperature, BIAS (0) K the rooms' thermometers read wrong.
 
 The one number: the bill plus the solver's own comfort terms on the plant's true floors, less the end heat at
 what it costs to make again. Noise: today's spread over the starts. Worse: the mean rises by more than that.
@@ -27,41 +27,43 @@ for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 START = datetime(2025, 1, 15); DAYS, REPLAN, STEP = int(os.environ.get("DAYS", "3")), 6, 15
 BIAS = float(os.environ.get("BIAS", "0"))
-STARTS = tuple(map(float, os.environ.get("STARTS", "0,.2,.4").split(",")))  # K on the tank's first temperature
+STARTS = tuple(map(float, os.environ.get("STARTS", "0,.2,.4").split(",")))
 KNOWN = ("rad", "floor")
-# ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
+# The table. ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). loss: each floor's, kW/K.
+# kw, cop, tank: pump, store (litres). kinds: upstairs, downstairs; a floor has its own slab. one: a one-zone house of that kind.
+# told: the emitter answers where they differ from the house; KNOWN on two floors means never answered. mode: the valve mode (smart_write: the plan sets it).
+# read: factor on the pump's heat. colder: K off the weather. mild: K milder from hour 18 to 30, then held. exchange: between floors, configured 0.5 kW/K, truly 0.25.
+# trv: thermostats that report nothing, open 0.5 K under their setting and shut 0.5 K over it; a pair is (upstairs, downstairs). all: floor loops have them too.
+# stop: the emitters' water stands whenever the pump is off, or nightly; no entity says so. creep: hours the standing outlet's sensor takes towards the store.
+# drop: K the 4-way valve's outlet is under the store. fire: kW into the store 17-21 h that the plan does not know; those hours and 2 h after are refused.
+# minimum: the house's minimum, under which a floor is cold. curve: K the valve curve is set wrong. hot_curve: set for open emitters. coarse: K steps of the store's two thermometers.
+# slow: hours between outlet readings. sun, stove: kW the plan and the evidence do not know. blind: one thermometer. layout, dhw, true_loss: as configured, hot water, the real loss.
+# Names: <house>_<what differs>; measured (also small_pump, middling): radiators above, floor below; large: stronger emitters; one_*: one zone;
+# <upstairs>_<downstairs>_<weak|strong> and <weak|strong>_above_<...>_below: that pair of floors. Suffixes name the keys above, their figures the setting; warm_pipe is creep, 4way drop, one_thermometer blind, unanswered told.
+# Groups held at today's value by their stays: floor_floor_*, rad_rad_*. floor_rad_*: exchanged in the model, as today.
 M = dict(ua=(.09, .24), loss=(.10, .08), kw=5., cop=4., tank=500.)
 L = dict(ua=(.35, .35), loss=(.10, .08), kw=3., cop=3.5, tank=500.)
 def one(ua, kind, **k): return {**dict(ua=(ua, 0.) if kind == "rad" else (0., ua), loss=(.18, 0.), kw=5., cop=4., tank=500., one=kind), **k}
 BIG = dict(kw=3., cop=3.5)
 ROWS = {
- # radiators above, floor heating below
  "measured": M, "measured_100L": {**M, "tank": 100.}, "measured_hot_water": {**M, "dhw": True}, "measured_flow_write": {**M, "mode": "smart_write"},
  "measured_heat_low": {**M, "read": .85}, "measured_cold": {**M, "colder": 5.}, "large": L, "large_flow_write": {**L, "mode": "smart_write"},
  "measured_exchange": {**M, "exchange": .5}, "large_exchange": {**L, "exchange": .5}, "large_heat_low": {**L, "read": .85}, "large_cold": {**L, "colder": 5.}, "small_pump": dict(ua=(.09, .33), loss=(.10, .08), kw=2.5, cop=3., tank=500.),
- # _exchange: the exchange between the floors configured 0.5 kW/K, as shipped, and truly 0.25
- # one zone
  "one_floor": one(.45, "floor"), "one_rad": one(.17, "rad"), "one_rad_mid": one(.30, "rad", **BIG), "one_rad_mid_heat_low": one(.30, "rad", read=.85, **BIG),
  "one_rad_large": one(.60, "rad", **BIG), "one_rad_large_heat_low": one(.60, "rad", read=.85, **BIG),
- # floor heating above, radiators below: exchanged in the model, as today
  "floor_rad_strong": {**L, "kinds": ("floor", "rad")}, "floor_rad_weak": {**M, "ua": (.24, .09), "kinds": ("floor", "rad")},
  "floor_rad_strong_heat_low": {**L, "kinds": ("floor", "rad"), "read": .85},
- # the emitters' water stands whenever the heat pump is off, or every night; no entity says so
  "measured_stop": {**M, "stop": "off"}, "large_stop": {**L, "stop": "off"}, "floor_rad_strong_stop": {**L, "kinds": ("floor", "rad"), "stop": "off"},
  "floor_rad_strong_stop_cold": {**L, "kinds": ("floor", "rad"), "stop": "off", "colder": 5.}, "floor_rad_weak_stop": {**M, "ua": (.24, .09), "kinds": ("floor", "rad"), "stop": "off"},
  "one_floor_stop": one(.45, "floor", stop="off"), "one_rad_stop": one(.17, "rad", stop="off"), "one_rad_large_stop": one(.60, "rad", stop="off", **BIG),
- # the water stands, and the sensor at the outlet warms towards the store through the pipe all the same, time constant 1 h
  "measured_stop_warm_pipe": {**M, "stop": "off", "creep": 1.}, "large_stop_warm_pipe": {**L, "stop": "off", "creep": 1.}, "one_rad_stop_warm_pipe": one(.17, "rad", stop="off", creep=1.), "one_rad_large_stop_warm_pipe": one(.60, "rad", stop="off", creep=1., **BIG),
  "one_floor_stop_warm_pipe": one(.45, "floor", stop="off", creep=1.), "floor_rad_strong_stop_warm_pipe": {**L, "kinds": ("floor", "rad"), "stop": "off", "creep": 1.},
  "measured_night": {**M, "stop": "night"}, "large_night": {**L, "stop": "night"},
- # a 4-way valve's outlet 4 K under the store; a fire of 6 kW into the store 17-21 h that the plan does not know, its hours and 2 h after refused: the wood stay holds them
  "measured_4way": {**M, "drop": 4.}, "large_4way": {**L, "drop": 4.}, "one_rad_large_4way": one(.60, "rad", drop=4., **BIG),
  "measured_fire": {**M, "fire": 6.}, "large_fire": {**L, "fire": 6.}, "one_rad_large_fire": one(.60, "rad", fire=6., **BIG),
  "large_heat_low_fire": {**L, "fire": 6., "read": .85}, "large_4way_fire": {**L, "fire": 6., "drop": 4.}, "one_rad_fire": one(.17, "rad", fire=6.), "small_pump_fire": dict(ua=(.09, .33), loss=(.10, .08), kw=2.5, cop=3., tank=500., fire=6.),
- # today's value by name in Part 1; their stays hold them
  "rad_rad_weak": {**M, "ua": (.09, .09), "kinds": ("rad", "rad")}, "rad_rad_strong": {**L, "kinds": ("rad", "rad")},
  "floor_floor_weak": {**M, "ua": (.24, .24), "kinds": ("floor", "floor")}, "floor_floor_strong": {**L, "ua": (.60, .60), "kinds": ("floor", "floor")},
- # radiator thermostats that report nothing: open 0.5 K under their setting, shut 0.5 K over it; _all: the floor loops have them too
  "large_trv21": {**L, "trv": 21.}, "one_rad_mid_trv21": one(.30, "rad", trv=21., **BIG), "one_rad_large_trv21": one(.60, "rad", trv=21., **BIG),
  "measured_trv21": {**M, "trv": 21.}, "measured_trv21_hot_curve": {**M, "trv": 21., "hot_curve": True},
  "one_rad_mid_trv22": one(.30, "rad", trv=22., **BIG),
@@ -71,14 +73,11 @@ ROWS = {
  "large_trv21_all": {**L, "trv": 21., "all": True}, "large_heat_low_trv21_all": {**L, "read": .85, "trv": 21., "all": True}, "large_cold_trv21_all": {**L, "colder": 5., "trv": 21., "all": True},
  "large_flow_write_trv21_all": {**L, "mode": "smart_write", "trv": 21., "all": True}, "large_trv22_all": {**L, "trv": 22., "all": True}, "large_heat_low_trv20_all": {**L, "read": .85, "trv": 20., "all": True}, "large_trv20_all": {**L, "trv": 20., "all": True}, "one_floor_trv21_all": one(.45, "floor", trv=21., all=True), "measured_trv21_all": {**M, "trv": 21., "all": True},
  "large_4way_trv21_all": {**L, "drop": 4., "trv": 21., "all": True}, "large_stop_trv21_all": {**L, "stop": "off", "trv": 21., "all": True}, "floor_rad_strong_trv21": {**L, "kinds": ("floor", "rad"), "trv": 21.},
- # the minimum set to 19 (the form's default) and to 21: a floor is cold when it reads under it
  "measured_min19": {**M, "minimum": 19.}, "large_min19": {**L, "minimum": 19.}, "large_min19_trv21_all": {**L, "minimum": 19., "trv": 21., "all": True}, "large_min21_trv21_all": {**L, "minimum": 21., "trv": 21., "all": True}, "one_rad_mid_min21_trv21": one(.30, "rad", minimum=21., trv=21., **BIG),
  "middling": dict(ua=(.20, .30), loss=(.10, .08), kw=5., cop=4., tank=500.),
- # the emitter question never answered: the model has radiators above and floor heating below, the house has not
  "floor_floor_weak_unanswered": {**M, "ua": (.24, .24), "kinds": ("floor", "floor"), "told": KNOWN}, "rad_rad_strong_unanswered": {**L, "kinds": ("rad", "rad"), "told": KNOWN},
  "floor_floor_strong_unanswered": {**L, "ua": (.60, .60), "kinds": ("floor", "floor"), "told": KNOWN}, "rad_rad_weak_unanswered": {**M, "ua": (.09, .09), "kinds": ("rad", "rad"), "told": KNOWN},
  "measured_unanswered": {**M, "told": KNOWN}, "one_rad_unanswered": one(.17, "rad", told="floor"), "one_rad_mid_unanswered": one(.30, "rad", told="floor", **BIG), "one_rad_large_unanswered": one(.60, "rad", told="floor", **BIG),
- # the floors' thermostats set apart: the warm floor's are closed while the other floor is cold
  "large_trv21_19_all": {**L, "trv": (21., 19.), "all": True}, "large_trv22_19_all": {**L, "trv": (22., 19.), "all": True}, "large_trv19_21_all": {**L, "trv": (19., 21.), "all": True}, "large_trv19_22_all": {**L, "trv": (19., 22.), "all": True},
  "large_heat_low_trv21_19_all": {**L, "read": .85, "trv": (21., 19.), "all": True}, "large_heat_low_trv19_21_all": {**L, "read": .85, "trv": (19., 21.), "all": True},
  "weak_floor_trv21_all": {**L, "ua": (.35, .14), "trv": 21., "all": True}, "weak_floor_heat_low_trv21_all": {**L, "ua": (.35, .14), "read": .85, "trv": 21., "all": True},
@@ -87,27 +86,20 @@ ROWS = {
  "large_lossy_floor_heat_low": {**L, "true_loss": (.10, .128), "read": .85, "trv": 21., "all": True}, "large_lossy_top_heat_low": {**L, "true_loss": (.16, .08), "read": .85, "trv": 21., "all": True},
  "measured_one_thermometer": {**M, "blind": True}, "large_trv19_21_one_thermometer": {**L, "trv": (19., 21.), "all": True, "blind": True}, "weak_floor_trv21_one_thermometer": {**L, "ua": (.35, .14), "trv": 21., "all": True, "blind": True},
  "large_4way_trv21_19_all": {**L, "drop": 4., "trv": (21., 19.), "all": True}, "large_stop_trv21_19_all": {**L, "stop": "off", "trv": (21., 19.), "all": True},
- # a floor kept cool on purpose, under the house's own minimum: cold, and shut all the same
  "large_trv17_21_all": {**L, "trv": (17., 21.), "all": True}, "large_trv21_17_all": {**L, "trv": (21., 17.), "all": True}, "measured_trv21_17_all": {**M, "trv": (21., 17.), "all": True},
  "one_rad_mid_trv17": one(.30, "rad", trv=17., **BIG), "one_floor_trv17_all": one(.45, "floor", trv=17., all=True),
- # cool floors behind a valve curve set 8 K too hot, so that the valve stands open and the thermostats do the work
  "large_trv17_21_hot_valve": {**L, "trv": (17., 21.), "all": True, "curve": 8.}, "large_trv21_19_hot_valve": {**L, "trv": (21., 19.), "all": True, "curve": 8.},
  "large_trv17_21_flow_write": {**L, "trv": (17., 21.), "all": True, "mode": "smart_write"}, "large_trv17_21_4way": {**L, "trv": (17., 21.), "all": True, "drop": 4.}, "measured_night_trv21_all": {**M, "stop": "night", "trv": 21., "all": True},
  "measured_coarse_outlet": {**M, "coarse": .5}, "measured_slow_outlet": {**M, "slow": 2.}, "measured_big_tank": {**M, "tank": 3000.}, "measured_4way_coarse_outlet": {**M, "drop": 4., "coarse": .5},
  "large_trv17_21_coarse_outlet": {**L, "trv": (17., 21.), "all": True, "coarse": .5}, "large_trv17_21_slow_outlet": {**L, "trv": (17., 21.), "all": True, "slow": 2.}, "large_trv17_21_big_tank": {**L, "trv": (17., 21.), "all": True, "tank": 3000.}, "large_trv17_21_hot_valve_slow_outlet": {**L, "trv": (17., 21.), "all": True, "curve": 8., "slow": 2.},
- # a valve set so hot that it never throttles: the thermostats do all the work
  "large_trv17_21_open_valve": {**L, "trv": (17., 21.), "all": True, "curve": 25.}, "large_trv21_open_valve": {**L, "trv": 21., "all": True, "curve": 25.}, "weak_trv21_19_open_valve": {**M, "ua": (.09, .60), "trv": (21., 19.), "all": True, "curve": 25.}, "measured_trv21_open_valve": {**M, "trv": 21., "all": True, "curve": 25.},
- # the floors' thermostats set apart, and the plan sets the valve
  "large_trv20_flow_write": {**L, "trv": 20., "all": True, "mode": "smart_write"}, "large_trv21_19_flow_write": {**L, "trv": (21., 19.), "all": True, "mode": "smart_write"}, "large_trv19_21_flow_write": {**L, "trv": (19., 21.), "all": True, "mode": "smart_write"}, "large_trv21_17_flow_write": {**L, "trv": (21., 17.), "all": True, "mode": "smart_write"},
  "measured_hot_valve": {**M, "curve": 8.}, "measured_trv21_hot_valve": {**M, "trv": 21., "all": True, "curve": 8.}, "large_hot_valve": {**L, "curve": 8.}, "large_trv21_hot_valve": {**L, "trv": 21., "all": True, "curve": 8.},
- # what else warms a floor: 8 K milder weather, 1 kW of sun on each floor, a stove of 2 kW upstairs in the evening; a shut thermostat, then the weak emitters
  "large_trv17_21_mild_sun": {**L, "trv": (17., 21.), "all": True, "mild": 8., "sun": 1.}, "large_trv17_21_sun": {**L, "trv": (17., 21.), "all": True, "sun": 1.}, "large_trv17_21_stove": {**L, "trv": (17., 21.), "all": True, "stove": 2.}, "large_trv17_21_colder": {**L, "trv": (17., 21.), "all": True, "mild": -6.},
  "weak_above_strong_below_trv21_19_mild_sun": {**M, "ua": (.09, .60), "trv": (21., 19.), "all": True, "mild": 8., "sun": 1.}, "measured_mild_sun": {**M, "mild": 8., "sun": 1.}, "measured_colder": {**M, "mild": -6.},
- # one floor weak, the other strong, neither with a thermostat, and with the strong one's set low: one position moves both circuits
  "weak_above_strong_below": {**M, "ua": (.09, .60)}, "strong_above_weak_below": {**M, "ua": (.35, .08)},
  "weak_above_strong_below_trv21_19_all": {**M, "ua": (.09, .60), "trv": (21., 19.), "all": True}, "strong_above_weak_below_trv19_21_all": {**M, "ua": (.35, .08), "trv": (19., 21.), "all": True},
  "weak_above_strong_below_trv21_all": {**M, "ua": (.09, .60), "trv": 21., "all": True}, "strong_above_weak_below_trv21_all": {**M, "ua": (.35, .08), "trv": 21., "all": True},
- # the valve curve set too low by hand: the house is cold and no plan can warm it
  "measured_low_curve": {**M, "curve": -4.}, "large_low_curve": {**L, "curve": -4.}, "one_rad_mid_low_curve": one(.30, "rad", curve=-6., **BIG), "weak_above_strong_below_low_curve": {**M, "ua": (.09, .60), "curve": -3.},
  "measured_direct": {**M, "layout": "valve_upper_direct_slab"}, "large_direct": {**L, "layout": "valve_upper_direct_slab"},
 }
@@ -127,7 +119,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                            radiator_power_fraction={"floorfloor": 0., "radrad": 1.}.get("".join(k), .5), slab_thermal_mass=5. if slab else .5, slab_heat_transfer=.8 if slab else .3)
         else: kw |= dict(heat_loss_coefficient=r["loss"][0], room_thermal_mass=12., slab_thermal_mass=8. if slab else .5, slab_heat_transfer=1.5 if slab else .3)
         if "layout" in r: kw["topology_layout_override"] = r["layout"]
-        named = {"rad": "radiators", "floor": "floor"}  # the answers as given; "told" on two floors: never answered
+        named = {"rad": "radiators", "floor": "floor"}
         kw |= dict(lower_floor_emitter=named[r.get("told", r["one"])]) if not two else {} if "told" in r else dict(upper_floor_emitter=named[k[0]], lower_floor_emitter=named[k[1]])
         kw |= dict(wood_furnace="fire" in r, valve_flow_written=r.get("mode") == "smart_write")
         return dc.replace(p, **kw)
@@ -138,10 +130,10 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         ev = EmitterEvidence() if variant == "evidence" else None; at_move = None; most = 0.; why = "today"
         cfg = dc.replace(OptimizationConfig.from_mapping(house(two_zone=two)), horizon_hours=24., time_step_minutes=float(STEP), min_temp=low_t, target_temp=21., max_temp=23., comfort_temp_day=21., comfort_temp_night=21.)
         ot = np.tile(np.asarray(weather("winter_cold", START)[0])[:96], DAYS + 2) + 10. - r.get("colder", 0.); pr = np.tile(np.asarray(prices("winter_typical", START))[:96], DAYS + 2)
-        if "mild" in r: ot = ot + np.interp(np.arange(len(ot)) / 4, [18, 30], [0., r["mild"]])  # K milder from hour 18 to 30, then so
-        up = lo = 21.; Su = Sl = 23.; Tb = 35. + offset; hw = 52.; C = r["tank"] * 1.163e-3; dt = 1 / 60; ks = .8 if two else 1.5  # the plant's own slabs
-        setting = lambda i: r["trv"][i] if isinstance(r.get("trv"), tuple) else r.get("trv")  # one thermostat setting, or one per floor
-        def out(i, water, room, slab):  # kW of one floor's emitter
+        if "mild" in r: ot = ot + np.interp(np.arange(len(ot)) / 4, [18, 30], [0., r["mild"]])
+        up = lo = 21.; Su = Sl = 23.; Tb = 35. + offset; hw = 52.; C = r["tank"] * 1.163e-3; dt = 1 / 60; ks = .8 if two else 1.5
+        setting = lambda i: r["trv"][i] if isinstance(r.get("trv"), tuple) else r.get("trv")
+        def out(i, water, room, slab):
             t = setting(i)
             f = min(1., max(0., t + .5 - room)) if t and room and (kind(i) == "rad" or "all" in r) else 1.
             return f * r["ua"][i] * (30 * (max(0., water - room) / 30) ** 1.3 if kind(i) == "rad" else max(0., water - slab))
@@ -153,7 +145,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             return a + 1. + r.get("curve", 0.)
         cost = under = 0.; starts = 0; on = False; hw_min = 99.; track = []; moved = None
         shown = [None, 0.]; pipe = Tb
-        def seen(t, tank, outlet):  # the two thermometers on the store and behind the valve: 0.1 K, or in steps of `coarse`; `slow`: the outlet's reading is renewed every so many hours
+        def seen(t, tank, outlet):
             g = r.get("coarse", .1)
             if shown[0] is None or t - shown[0] >= r.get("slow", 0.) - 1e-6: shown[:] = [t, outlet]
             return round(round(tank / g) * g, 2), round(round(shown[1] / g) * g, 2)
@@ -186,16 +178,15 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 else:
                     if kind(1) == "floor": fl = ks * (Sl - lo); Sl += dt * (ql - fl) / 8.
                     up += dt * (fu + fl + .2 - L * (up - ot[s])) / 12.; lo = up
-                free = (r.get("sun", 0.) * (h >= 24 and 10 <= h % 24 < 15) + r.get("stove", 0.) * (h >= 24 and 17 <= h % 24 < 22)) * dt / (6. if two else 12.); up += free; lo = up if not two else lo + free * ("sun" in r)  # kW per floor the plan and the evidence do not know
+                free = (r.get("sun", 0.) * (h >= 24 and 10 <= h % 24 < 15) + r.get("stove", 0.) * (h >= 24 and 17 <= h % 24 < 22)) * dt / (6. if two else 12.); up += free; lo = up if not two else lo + free * ("sun" in r)
                 if mnt == 0: track.append((round(up, 4), round(lo, 4)))
                 under += dt * max(0., low_t - min(up, lo))
-                pipe = pipe + (Tb - pipe) * dt / r["creep"] if stands and "creep" in r else mix  # what the outlet's sensor feels
+                pipe = pipe + (Tb - pipe) * dt / r["creep"] if stands and "creep" in r else mix
                 if ev and mnt % 5 == 0:
                     tank_c, outlet_c = seen(h + mnt / 60, Tb, pipe); rooms = [round(2 * (t + BIAS)) / 2 for t in (up, up if "blind" in r else lo)]; was = ev.index
                     ev.observe(p, Reading(h + mnt / 60, tank_c, outlet_c, r.get("read", 1.15) * q, *rooms, ot[s], min(rooms), low_t, model.flow_target_for_indoor(21., ot[s]), refused="fire" in r and 17 <= h % 24 < 23))
                     at_move = ev.follows if at_move is None and ev.index > was else at_move; most = max(most, ev.follows if ev.index == 0 else 0.)
                     why = ev.reason or "moved"
-        # the one number: the bill, less the end heat at what it costs to make again, plus the solver's own comfort terms on the plant's true floors, per 15 min as the product does
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
         comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))
         slabs = sum((5. if two else 8.) * (x - 21) for i, x in ((0, Su), (1, Sl)) if kind(i) == "floor" and r["ua"][i])
@@ -239,7 +230,7 @@ def every(path, only):
         book(json.loads(x.stdout.splitlines()[-1])); return have[job]
     def go(job):
         n, o = job; d = one_run(n, "evidence", o)
-        if d and d["moved"] is None and (n, "today", o) not in have: book({**d, "variant": "today", "why": "today"})  # never moved: today's run
+        if d and d["moved"] is None and (n, "today", o) not in have: book({**d, "variant": "today", "why": "today"})
         one_run(n, "today", o)
     with ThreadPoolExecutor(os.cpu_count()) as ex: list(ex.map(go, [(n, o) for o in STARTS for n in only or ROWS]))
 

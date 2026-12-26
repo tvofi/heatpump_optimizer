@@ -1859,7 +1859,6 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
-    # A colder tank room loses more of the tank's fall, so less was drawn.
     ("emitter_evidence", "EmitterEvidence._weigh"): (_tr_emitter_drawn, "less"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
@@ -11928,7 +11927,6 @@ R.check("a wood furnace, a hybrid source and a room source each reach the stay f
             {"wood_furnace_enabled": True}, {"hybrid_source_enabled": True}, {"room_source_a_kind": "stove", "room_source_a_power_entity": "sensor.stove"})]
         == ["wood", "second_source", "second_source"])
 
-# Section 2: the first value.
 _oe_half = 0.5 ** (0.3 / 1.3)
 
 
@@ -11954,14 +11952,12 @@ _oe_mid, (_oe_a, _oe_b) = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.5)), _oe_em.
 R.check("between the ends each circuit lies on a log scale",
         _oe_np.allclose(_oe_mid[:2], [_oe_math.sqrt(x * y) for x, y in zip(_oe_a, _oe_b)]) and abs(_oe_mid.total - sum(_oe_mid[:2])) < 1e-12)
 
-# 3.2: one curve, written and planned; the direct slab too, with a learned split between the floors.
 for _oe_e in (0.0, 0.5, 1.0):
     _oe_p = _oe_replace(_oe_at(_oe_two, _oe_e), topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, lower_floor_loss_ratio=0.8)
     _oe_m = _oe_Model(_oe_p)
     R.check(f"direct slab, position {_oe_e}: the flow written is the flow planned",
             all(_oe_m.flow_target_for_indoor(21.0, t) == _oe_vs.two_zone_flow_set(_oe_p, 21.0, t, _oe_m._zone_loss(0.0, 0.0)) for t in (10.0, 0.0, -15.0)))
 
-# 3.3: the ceiling on a written flow.
 _oe_written = _oe_replace(_oe_two, valve_flow_written=True)
 
 
@@ -11979,7 +11975,6 @@ R.check("the ceiling never lowers what the nameplate figure asks: over 45 degC t
 R.check("null: at position 0 a written flow is today's to the bit, over the ceiling too",
         all(_oe_flows(p, t) == _oe_flows(_oe_replace(p, valve_flow_written=False), t) for p in (_oe_written, _oe_small) for t in (-25.0, -5.0, 10.0)))
 
-# 3.4: the pump's fallback set-point and the bias learned beside it.
 from heatpump_optimizer.flow_lift import curve_supply_temp as _oe_curve
 _oe_biased = [_oe_Model(_oe_replace(_oe_two, emitter_evidence=e, flow_curve_bias=3.0)) for e in (0.0, 0.5, 1.0)]
 R.check("the written fallback, its learned bias of 3 K in it, and the curve that bias is learned on hold today's bits at every position",
@@ -11988,7 +11983,6 @@ R.check("the written fallback, its learned bias of 3 K in it, and the curve that
         and _oe_flows(_oe_at(_oe_two, 1.0), -5.0) > _oe_flows(_oe_two, -5.0) + 5.0)
 
 
-# 3.1: the evidence, on a house played from its true emitters.
 def _oe_play(learner, p=_oe_two, true=(0.09, 0.24), hours=30.0, start=0.0, read=1.0, rooms=(19.0, 19.0), minimum=20.0, coldest=None,
              outlet=lambda h, tank: tank, step=5, seen=lambda h, r: r, pump=lambda h: 5.0 if h % 6 < 3 else 0.0):
     """``learner`` fed ``hours`` of cycles: a 500 L tank, emitters of ``true`` kW/K, a pump three hours in six."""
@@ -12040,14 +12034,12 @@ _oe_back.index = 10
 _oe_play(_oe_back, true=(0.60, 0.60), outlet=lambda h, tank: 30.0, start=0.2, hours=30.0)
 R.check("a house past 0 goes back down though its outlet follows nothing", _oe_back.index < 10, f"{_oe_back.index}")
 
-# The verdict's note 1: only the cold hours are compared.
 _oe_day = dict(outlet=lambda h, tank: 30.0 if h < 14 else tank, coldest=lambda h: 21.0 if h < 14 else 19.0)
 R.check("fourteen warm hours of a throttled valve do not hold back the cold hours in which the outlet follows",
         _oe_done(**_oe_day, hours=23.0)[0].position > 0.8)
 R.check("null: the same hours all cold are compared, and hold it",
         _oe_done(outlet=_oe_day["outlet"], hours=20.0)[0].index == 0)
 
-# Note 2: the condition as its reason, and multiplied out.
 _oe_rng = _oe_np.random.default_rng(12)
 _oe_series_of = [_oe_rng.integers(-4, 5, size=(2, n)).astype(float) for n in _oe_rng.integers(1, 9, size=4000)]
 
@@ -12072,10 +12064,8 @@ R.check("the change is over an hour, between readings no more than a late hour's
         and len(_oe_ev.hourly_changes([_oe_t[0], (2.0, 40.0, 30.0)])[0]) == 0 and len(_oe_ev.hourly_changes([(0.0, 1.0, 1.0), (1.1, 2.0, 2.0)])[0]) == 1
         and len(_oe_ev.hourly_changes(_oe_t[:1])[0]) == 0, str(_oe_pairs))
 
-# Note 4: after a restart the count is there and the last day's readings are not.
 _oe_kept = _oe_done(outlet=lambda h, tank: 30.0, hours=30.0)[0]
 def _oe_load(raw, p):
-    """A new record that loaded ``raw``'s stored fields."""
     record = _oe_ev.EmitterEvidence()
     record.load(raw, p)
     return record
@@ -12098,7 +12088,6 @@ R.check("stored evidence that is not whole is none",
             None, {}, 3, {**_oe_good, "scores": [0.0]}, {**_oe_good, "scores": [float("nan")] * 11}, {**_oe_good, "ends": [1.0]}, {**_oe_good, "windows": -1}, {**_oe_good, "scores": [1.0] * 11},
             {**_oe_good, "windows": "x"}, {**_oe_good, "position": None})))
 
-# The voids.
 _oe_cut = lambda h, r: r._replace(outlet_c=None) if h % 3 < 0.05 else r
 _oe_lost, _ = _oe_done(seen=_oe_cut)
 R.check("a reading lost every third hour voids two hours after it, so no window closes; null: without the loss they do",
@@ -12142,7 +12131,6 @@ _oe_tank = _oe_replace(_oe_one, buffer_cooling_rate=0.3)
 
 
 def _oe_window(tanks, heat, p=_oe_tank):
-    """Half-hour cycles over ``tanks`` with the valve open, from a first sample; the learner after them."""
     learner = _oe_ev.EmitterEvidence()
     for i, tank in enumerate(tanks):
         learner.observe(p, _oe_ev.Reading(i / 2.0, tank, tank, heat, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
@@ -12175,7 +12163,6 @@ _oe_turned.observe(_oe_tank, _oe_ev.Reading(1.2, 33.0, 33.0, 2.0, 19.0, 19.0, -5
 R.check("a clock set back voids the window it falls in and the two hours after it", _oe_turned.windows == 0 and _oe_turned._window is None)
 
 
-# The cycle's readings.
 def _oe_reading(slots, heat=2.0, space=1.0, dhw=0.0, p=_oe_two):
     reader = _oe_ns(read=lambda key: _oe_ns(ok=slots.get(key) is not None, ok_value=slots.get(key), problem=None if slots.get(key) is not None else "stale" if key in slots else "not_configured"))
     state = _oe_State(upper_floor_temperature=19.0, lower_floor_temperature=18.0, room_temperature=18.5, outdoor_temperature=-5.0)

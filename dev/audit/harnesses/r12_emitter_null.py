@@ -31,7 +31,6 @@ import numpy as np  # noqa: E402
 
 
 def repo_root(start):
-    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
     from pathlib import Path
     here = Path(start).resolve()
     if here.is_file():
@@ -60,7 +59,6 @@ def _exact(x):
 
 
 def measure(job):
-    """One config's results as {name: hex floats or text}; ``evidence`` None leaves the params as built."""
     config, climate, shape, evidence = job
     from profiles import prices, solve_inputs, weather
 
@@ -144,7 +142,6 @@ def in_base(base, jobs):
 
 
 def differences(a, b):
-    """{name: largest relative difference, or None where not two equal-length float lists}."""
     got = {}
     for k in sorted(set(a) | set(b)):
         x, y = a.get(k), b.get(k)
@@ -163,7 +160,6 @@ def shown(diff):
 
 
 def rows_of(base):
-    """(label, config, climate, price shape) per covering-array row."""
     sys.path[:0] = [*_paths(ROOT), str(ROOT / "tests")]
     import generality_matrix as g
 

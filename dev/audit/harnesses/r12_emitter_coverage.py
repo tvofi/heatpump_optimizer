@@ -25,7 +25,6 @@ for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 
 def repo_root(start):
-    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
     from pathlib import Path
     here = Path(start).resolve()
     if here.is_file():
@@ -45,7 +44,6 @@ from r12_emitter_rows import ROWS  # noqa: E402
 
 from heatpump_optimizer.emitters import evidence_stay  # noqa: E402
 
-# level: (answer, rows or reason, note)
 PLACED = {
     "CONF_AWAY_PRESENCE_ENTITY=absent": ("none", "-", "no absence lowers the minimum the learner reads"),
     "CONF_AWAY_PRESENCE_ENTITY=present": ("none", "-", "no absence lowers the minimum the learner reads"),
