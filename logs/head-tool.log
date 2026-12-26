@@ -1,0 +1,11 @@
+merge base 4fe49cec1b17, head abdbc16458d5
+Architecture score: dS +1.4222 IMPROVES
+  coord_footprint 2542 -> 2499  +0.0246
+  coordinator_multiassigned_attrs 96 -> 89  +0.1081
+  coordinator_private_reach 3 -> 2  +0.4150
+  card_clone_copies 87 -> 47  +0.8745
+  card_rule_copies 39 -> 12  (gate only)
+PASS: dS +1.4222 IMPROVES, no gate metric rose
+real 144.36
+user 125.18
+sys 7.72
