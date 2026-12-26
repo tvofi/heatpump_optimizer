@@ -3350,11 +3350,11 @@
    "brief": "One live control per documented refusal in tools/policy, tools/release, tools/pr, the .claude hooks and the arch-score gate's one-sided refusal (a control beside gate.py; score.py, vector.py, weights and calibration untouched). Light carries. 9 issues (0 merged in), 13 finding ids, size L; class tags I1. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
    "carry": [
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s5-02, D5-s8-07, D5-s10-01, D5-s10-08, D6-s5-01, D6-s5-02, D6-s5-03, D6-s5-04, D6-s5-05, D6-s5-12, D6-s5-17, D6-s7-05, D6-s7-25, D6-s8-02, #4529, #4391, #4382, #4383, #4385, #4386, #4538, #4539, #4530, #4542, #4524. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s5-02, D5-s8-07, D5-s10-01, D5-s10-08, D6-s5-01, D6-s5-02, D6-s5-03, D6-s5-04, D6-s5-05, D6-s5-12, D6-s5-17, D6-s7-05, D6-s7-25, D6-s8-02, #4529, #4391, #4382, #4383, #4385, #4386, #4538, #4539, #4530, #4542, #4524. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [dismissed: conditional text rule, applied at the #4924 handoffs; the findings stay with their text groups]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r12-gov-selftest-policy",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
@@ -11179,11 +11179,11 @@
    "brief": "R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). D13-s2-01 (low, N-gate-yield, weakened), narrowed by note 1 of the review fe3d8738: `classify --pr` already reads an ordinary check that is red on main as inherited (head_ready.class_red). Only a step of `governance / instrument-self-tests` that the diff's scope reaches is INTRODUCED whatever main reads. That is the whole of this group. No after edge: merge_train.py is also changed by the open #4887, which merges first. The comment above SELFTESTS in merge_train.py states today's rule and cites the owner (CI-4, 2026-11-21): the reading must need no merge-base job, because a cancelled main push run never concluded. The fix keeps that. For a step the diff reaches and that is red at the head, it also reads the same step in the latest instrument-self-tests job on main that did conclude: red there is INHERITED; no concluded job, or a job that cannot be read, stays INTRODUCED as today. Rewrite the comment to say both halves. The owner's ruling is kept in what it decides; if the fixer finds that it is not, stop and record it as pending owner confirmation. Failing test first: a self-test step red at the head and red at the same step on main, with the diff's scope reaching it, reads INTRODUCED today. Null controls: red at the head and green on main stays INTRODUCED; red on main at another step stays INTRODUCED; no concluded job on main stays INTRODUCED; an ordinary check red on both reads INHERITED before and after. Evidence: handoff/audit-r12-judge-d11-d13-late 058b103409; harness dev/audit/rounds/round12/D13/s2/red_blocks.py at 1c24cdd62f. Its 20 of 115 count every check, so re-measure at your merge base how many are self-test steps.",
    "source": "audit",
    "carry": [
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D6-s5-12, D6-s5-27, #4390. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D6-s5-12, D6-s5-27, #4390. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [dismissed: conditional text rule, applied at the #4924 handoffs; the findings stay with their text groups]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/gov-inherited-red",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
@@ -11477,11 +11477,11 @@
    "brief": "R12-GOV-ledger-tools (plan/r12, plan move of 2026-12-23, ADR-R12-049). D5-s6-01 (medium, I5): the merge driver ledger_merge.py exits 1 with conflict markers on the committed bugclasses.json, because the file has no trailing newline; with one it exits 0 and keeps both entries. D5-s6-09: six comments of the same file, corrected in the same change. D5-s8-10 (medium): text_ledger.py lists none of 334 comments in tests/card.mjs, because a quote inside a regular expression literal opens a string; a 60-word comment planted there passes comment_ratchet. Near #4551 in the same function, which #4887 repairs, and not the same defect. Failing tests first, each a row of the tool's own self-test: a real git merge of the committed register, and a planted comment after a regex literal with a quote, in card.mjs and in the shipped card. Null controls: the merge with a final newline, and a planted comment at a line that is read. The comments that become visible are listed in the pull request and corrected by R12-TEXT-comments-tests and R12-TEXT-card; if comment_ratchet counts them, re-record with the reason, and a raise needs the owner's approval. File order: after #4887 and #4870, which change text_ledger.py, and #4888, which changes fold_ledger.py; before R12-GOV-selftest-seat (text_ledger.py) and R12-GOV-scan-coverage (bugclasses.json, comment_ratchet.py). #4876 also adds to bugclasses.json: rebase over whichever merges first.",
    "source": "audit",
    "carry": [
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: #4386, #4397. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: #4386, #4397. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [dismissed: conditional text rule, applied at the #4924 handoffs; the findings stay with their text groups]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/gov-ledger-tools",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
@@ -14846,7 +14846,7 @@
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER",
-    "R12-SIMPLIFY-P08"
+    "R12-ONE-ENGINE-P2"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
@@ -15128,7 +15128,8 @@
     "R12-SIMPLIFY-P11",
     "R12-NZONE-CONFIG-FLOW",
     "R12-OWNER-COMBI-LAYERED",
-    "R12-OWNER-CIRCULATION-PLANNING"
+    "R12-OWNER-CIRCULATION-PLANNING",
+    "R12-ONE-ENGINE-P3"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
@@ -15204,6 +15205,144 @@
     "stage": "not-started",
     "branch": null,
     "note": "overlap admitted (R12-TEXT-dev-docs): Approved cut of R12-OWNER-STATELESS-DOCS: the records part runs on its own beside the chain."
+   }
+  },
+  {
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "seam": "plant",
+   "fixture": false,
+   "owner_gate": null,
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "source": "user",
+   "wave": 12,
+   "group": "R12-ONE-ENGINE-P1",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "rca": [],
+   "hot_files": [],
+   "after": [
+    "R12-SIMPLIFY-P08"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/zone_groups.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/zone_learning.py",
+    "custom_components/heatpump_optimizer/learner_progress.py"
+   ],
+   "brief": "R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). Part 1, the list: the zone forks in zone_heat_losses, zone_loss_bases, house_heat_loss_base and envelope_thermal_mass; the display rows first (D1-141, 147 to 149, 152, 154); split_zones over the list. Plans must not move for any house: null. The four coordinator rows (stored_splits, read_groups, reanchored; D1-133, 415, 425, 426) are part 4's. Starts at the handoff of R12-SIMPLIFY-P08. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "resume": {
+    "stage": "not-started",
+    "next_step": "dispatch fixer.md",
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
+   },
+   "carry": [
+    "Design review 5de7b8d89d, item null-coordinator-goldens: the null covers the six coordinator golden scenarios (coord_*) as well as the 50."
+   ]
+  },
+  {
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "seam": "plant",
+   "fixture": false,
+   "owner_gate": null,
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "source": "user",
+   "wave": 12,
+   "group": "R12-ONE-ENGINE-P2",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "rca": [],
+   "hot_files": [],
+   "after": [
+    "R12-ONE-ENGINE-P1"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/thermal_model.py"
+   ],
+   "brief": "R12-ONE-ENGINE-P2 (split of R12-ONE-ENGINE, coordinator 26 December). Part 2, the exact step: s_inv, alpha, beta and k_slab_eff go. One and two zones must not move: null; stored groups move. Starts on part 1's head. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "resume": {
+    "stage": "not-started",
+    "next_step": "dispatch fixer.md",
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE, R12-ONE-ENGINE-P1): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
+   },
+   "carry": [
+    "Design review 5de7b8d89d, item part2-many-groups: the handoff gives the whole solve of houses with 4, 16 and 32 groups, before and after, and whether each stays under 30 s; a direct emitter needs no slab row. If 32 groups pass 30 s, part 2 waits for R12-ONE-ENGINE-CPU as part 4 does.",
+    "Design review 5de7b8d89d, item null-coordinator-goldens: the null covers the six coordinator golden scenarios (coord_*) as well as the 50."
+   ]
+  },
+  {
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "seam": "plant",
+   "fixture": false,
+   "owner_gate": null,
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "source": "user",
+   "wave": 12,
+   "group": "R12-ONE-ENGINE-P3",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "rca": [],
+   "hot_files": [],
+   "after": [
+    "R12-ONE-ENGINE-P2"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py"
+   ],
+   "brief": "R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). Part 3, the direct slab's curve: that branch of valve_flow_set goes. Only valve_upper_direct_slab moves, claimed; null elsewhere. Starts on part 2's head. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "resume": {
+    "stage": "not-started",
+    "next_step": "dispatch fixer.md",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
    }
   }
  ]
