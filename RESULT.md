@@ -15,7 +15,7 @@ brief_lint rc=0 (121 s, logs/006.log)
 policy_lint rc=0 (66 s, logs/007.log)
 run.sh rc=0 (168 s, logs/008.log)
 self-test launch rc=0 (0 s, logs/009.log)
-self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test policy-lint-mutants rc=0 (245 s, logs/010.log)
 self-test fragment-check: NOT RUN
 self-test probe-bridge: NOT RUN
 self-test round-metrics: NOT RUN
