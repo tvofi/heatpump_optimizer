@@ -109,7 +109,7 @@ self-test round-closeout rc=0 (1 s, logs/100.log)
 self-test programme-pulse rc=0 (2 s, logs/101.log)
 self-test record-row-generator rc=0 (0 s, logs/102.log)
 self-test gh-read-run rc=0 (0 s, logs/103.log)
-self-test resume-renderer: NOT RUN
+self-test resume-renderer rc=0 (0 s, logs/104.log)
 self-test review-packet: NOT RUN
 self-test review-carry: NOT RUN
 self-test roster-editor: NOT RUN
