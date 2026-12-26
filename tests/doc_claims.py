@@ -4585,6 +4585,8 @@ _HOMES = {
 SURFACE_EXEMPT = {
     ("option", "building_preset[questionnaire]"): "a block the questionnaire builds at render time; its fields are "
     "the Describe your building questions, whose home is the setup screen of that name",
+    ("option", "building_preset[emitters]"): "a block built at render time from the kinds there are; each of its "
+    "fields has a row of its own under Building type and emitters",
 }
 _NONE = "<none>"
 _COMPUTED = "<computed>"
