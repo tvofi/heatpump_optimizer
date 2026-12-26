@@ -41,7 +41,7 @@ card_drift rc=0 (4 s, logs/032.log)
 solar_alignment rc=0 (0 s, logs/033.log)
 typing_ruler rc=0 (25 s, logs/034.log)
 validate rc=0 (36 s, logs/035.log)
-wood_advisor: NOT RUN
+wood_advisor rc=0 (0 s, logs/036.log)
 finite_boundary: NOT RUN
 
     FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sen
