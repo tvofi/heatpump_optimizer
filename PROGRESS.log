@@ -4,3 +4,4 @@
 1798244133 HB alive
 1798244136 HB waits for done-ciproxy-4924
 1798244409 HB waits for done-ciproxy-4924
+1798244631 CKPT driver DONE: class_ratchet rc=0, doc_claims rc=0, closure-selftest rc=0; VERDICT PART-PASS snapshot a664b2df9967
