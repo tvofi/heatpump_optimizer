@@ -7073,7 +7073,8 @@
     "Part 2b (coordinator ruling 26 December, job fix-r12-class-close-product-p2b-replay, on 5227631d76): part 2 lands under \"no dearer than main on both replay houses, same box\", limits unchanged, body saying replay stays red as on main. Part 2b owes: first where the replay rise since 638ef80f sits (calls times cost per call, coordinator against solver); solver cost per evaluation goes to R12-ONE-ENGINE-CPU, coordinator cost is removed here (no cache, no threshold, no raised limit). Done when tests/replay.py is green under unchanged limits on GitHub's replay job or on a box where 638ef80f reads green beside it. A round-12 item.",
     "COP slope at full power defaults to 0 for every house, while the settings text says typical units lose 0.05 to 0.15; an untouched house plans as if full power cost no efficiency. Measure first over the generality matrix in the independent plant: default 0 against 0.05, 0.10, 0.15; change the default only if no row is worse beyond the null. Source: a7974e5e5e61a22c2 and ad0b3d92c76b2f3fa on D2, 2026-12-26.",
     "#4931 WIDENED (probe/rca-r12-released-plan-faults ed1722ab14): the stop mark is asked where every caller of the worker passes, not in the replays' helper; the room history report ('Room history skipped') and what-if ('What-if simulation failed') warn as well; one test reading the callers from the syntax tree, built with the repair. Faulty since v11.1.0.",
-    "#4934: cause not established (probe/rca-r12-released-plan-faults ed1722ab14); the run over the matrix comes first, starting from R12-OWNER-SLOW-DEVICE-FALLBACK's figures (93d988e21b)."
+    "#4934: cause not established (probe/rca-r12-released-plan-faults ed1722ab14); the run over the matrix comes first, starting from R12-OWNER-SLOW-DEVICE-FALLBACK's figures (93d988e21b).",
+    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). (1) The #4934 section does not name the product's margin against forecast error (confidence_margins_enabled, off by default, capped 0.8 K, _confidence_margins); no test lives a plan on a colder day. (2) In the #4931 caller table system identification and away recovery return shutdown with no warning (read, not run); the warning callers are the two replays, the room history and the what-if."
    ],
    "wave": 12,
    "resume": {
@@ -13401,7 +13402,8 @@
     "Second requirement from the orchestrator: in winter, with a small group fed straight from the store, hot water is missed (100 to 134 K*h) while the pump has 54 to 69 of 144 kWh to spare. The tap must be served with the idle pump as far as no room passes its maximum, decided by the solver\u2019s one objective and no constant (pricing the missed water alone sent the bath to 34-42 C). A layered store alone does not solve it. Release line (25 December): no stamp carries the zone set-up flow (R12-NZONE-CONFIG-FLOW) before this is solved.",
     "First measurement (one start, one day, no null yet; synthetic store): on a layered store that fits a live install, v11.2.0 planning it as two ordinary tanks (split volume, one probe each) keeps every room in band and hot water whole; with the combi option on the rooms fall 3.7 K under their minimum, 30.6 K*h, because the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump with its own hot-water probe finds the top hot and stands still (46 kWh of planned heat refused). So the design needs two zones AND a label that says which zone the heat goes to. New FIRST question for the note: a PART 0, small and released ahead of the rest, that stops the released code from leaving rooms cold on a layered store with a pump mode entity; candidates: the hot-water step falls back to space heating when the top is already warm, or the option plans as two ordinary tanks. No special case per house; null: mixed stores and two ordinary tanks unchanged. A table over four starts, two climates and three layerings follows from reviewer 2 (ad0b3d92c76b).",
     "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat.",
-    "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild."
+    "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild.",
+    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). #4932: the sentence on 135 min per merge rests on 313 min of #3640; the record's own figure for this defect is 167 min (0.67 x 167 = 112). State both or drop it; the refusal of a gate on every change holds either way."
    ],
    "hot_files": [
     "optimizer.py",
@@ -14433,7 +14435,10 @@
     "next_step": "review merge 9831d8e7; member of the outside batch of 27 December (coordinator); #4932 stays open unless its rows show the issue's Done when",
     "pr": null,
     "note": "plan r12 revision 21; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-SIMPLIFY-P14, R12-OWNER-EMITTER-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). docs/configuration.md at v11.2.0 already says two tanks in one shell are not a combi tank and are set up as two tanks; part 0's setup text builds on that sentence (the gap is a layered store in one vessel)."
+   ]
   },
   {
    "group": "R12-SIMPLIFY-P01",
