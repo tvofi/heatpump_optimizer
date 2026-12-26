@@ -86,7 +86,7 @@ self-test post-merge-record-line rc=0 (0 s, logs/077.log)
 self-test post-merge-bookkeeping rc=0 (6 s, logs/078.log)
 self-test roster-queue-runner rc=0 (4 s, logs/079.log)
 self-test owed-line-reader rc=0 (0 s, logs/080.log)
-self-test topic-grammar: NOT RUN
+self-test topic-grammar rc=0 (0 s, logs/081.log)
 self-test detached-launcher: NOT RUN
 self-test delivery-row-writer: NOT RUN
 self-test failure-log-reader: NOT RUN
