@@ -1,322 +1,3 @@
--- window_factors across a transition INSIDE the horizon (#777)
-  ok   the transition really is inside the autumn and spring horizons
-  ok   autumn fold: every window bills under the hour the meter keys it at
-  ok   spring gap: every window bills under the hour the meter keys it at
-  ok   NULL CONTROL: the ordinary Saturday a week earlier never disagreed
-  ok   and the comparison is not vacuous — both rates occur in every cell
-
--- age seams across the DST transitions (#1299)
-  ok   a 2 h fold-night outage reads its true age, not the wall clock's
-  ok   and crosses the 90-minute stale floor a 2 h outage must cross
-  ok   weather staleness across the fold is the true 2 h
-  ok   spring gap: the plan age is the true 2 h, not 3 h of wall clock
-  ok   spring gap: weather staleness is the true 2 h
-  ok   NULL CONTROL: the plain night's ages were always true
-  ok   a backward clock step publishes 0 h staleness, not a negative age
-  ok   the plan age stays clamped at 0 after the same step
-  ok   a fold-night handover 2 h old is refused against a 60-min window
-  ok   NULL CONTROL: the plain-night 2 h handover is refused identically
-  ok   legionella hours_since reads true elapsed across the fold
-  ok   the pump walks the plan by TRUE elapsed steps across the fold
-  ok   and that agreement is the OFF the true index commands
-  ok   the fold-night outage stamped its last-good at the pre-fold instant
-  ok   a mode unreadable for a TRUE 3 h 20 min is expired, not held good
-  ok   NULL CONTROL: the plain night expires the same-age mode identically
-  ok   a defrost running the fold's true 2 h books 7200 s of duty
-  ok   NULL CONTROL: the plain night books the same 7200 s
-  ok   and a mixed naive/aware pair is still declined, not guessed
-
--- the forecast grid after the transition (round-9 D14-s4-01)
-  ok   at noon on every transition day the grid starts at now's own quarter
-  ok   NULL CONTROL: the plain day's noon grid was always aligned
-
--- naive stored stamps under the aware clock (round-9 D3-s1-91)
-  ok   a naive last tick past the gap floor opens the outage window
-  ok   NULL CONTROL: a naive last tick 10 min ago opens nothing
-  ok   three naive immersion events inside 14 days ask for the readiness margin
-  ok   a naive stamp is UTC to utc_elapsed_seconds under a non-UTC process zone
-
--- the UTC helpers themselves across both transitions (round-9 P7)
-  ok   utc_elapsed_seconds reads 01:30 to 03:30 as 3 h on the autumn day and 1 h on the spring day
-  ok   NULL CONTROL: on a plain day 01:30 to 03:30 is 2 h
-  ok   utc_shift of 01:30 by 2 h lands on 02:30+01:00 (autumn) and by 1 h on 03:30+02:00 (spring)
-  ok   an outage across the autumn fold opens both windows at their true instants
-
--- the DST tracer over replayed transition days (round-9 P7 barrier)
-
-=== Stress and economics ===
-  ok   the replay lane steps a zoned clock in UTC: every day runs its true cycles
-  ok   the replay lane's forecast walk steps one true hour, across both transitions
-  ok   the replay lane's price walk labels every true quarter of the day in the zone
-  ok   no production seam does wall-clock arithmetic across either transition
-  ok   NULL CONTROL: the plain day reads no seam, and the tracer did run
-
--- the manual override lasts its stated length in true time (#1756, D9)
-  ok   a default override applied the evening before either transition lasts 20 true hours
-  ok   a far expires_at is clamped to the same 20 true hours
-  ok   NULL CONTROL: on a plain day the 20 hours were always right
-  ok   a step ending at the autumn fold stays off for a slot that starts 30 true minutes after it
-  ok   NULL CONTROL: a slot that starts inside the step still pins it on
-
--- the DST tracer: config arm and straddle arm (#1756)
-  ok   every arm runs its true cycles on every day, none failing outright
-  ok   arm [tariff 15 min]: no production seam does wall-clock arithmetic across either transition
-  ok   NULL CONTROL arm [tariff 15 min]: the plain day reads no seam
-  ok   arm [tariff 60 min]: no production seam does wall-clock arithmetic across either transition
-  ok   NULL CONTROL arm [tariff 60 min]: the plain day reads no seam
-  ok   arm [straddle]: no production seam does wall-clock arithmetic across either transition
-  ok   NULL CONTROL arm [straddle]: the plain day reads no seam
-
--- rate limiters, retry stamps and manual-plan compares across the fold (round-9 F10.1d)
-  ok   the fold hour: a meter event a true hour on is not throttled
-  ok   NULL CONTROL: a plain hour: a meter event a true hour on is not throttled
-  ok   a pump write retry set on the fold night waits a true 5 minutes
-  ok   and is due once those 5 true minutes have passed, not an hour of wall clock later
-  ok   a pump write read back a true 60 s later across the fold is past its 20 s echo grace
-  ok   NULL CONTROL: a plain-hour write read back an hour later is past its grace
-  ok   a pump write retry stamped 5 true minutes after a 02:58 CEST failure still holds at 02:58 CEST
-  ok   spring gap: a meter event a true 5 s after the last is throttled, not 62 minutes of wall clock on
-  ok   the roof-snow hold has lapsed 2 days 30 true minutes after the last heavy fall
-  ok   NULL CONTROL: the same hold is still on a true 1 day 23 h 30 min after
-  ok   snow memory decays over the true hour of the fold, not the wall zero
-  ok   the what-if limiter lets a call a true hour after the last one through
-  ok   the meter fold weighs a sample by its true 10 minutes across the fold
-  ok   a compressor frequency write a true hour after the last one is not rate-limited
-  ok   a far expiry applied the morning before the fold clamps to 20 true hours
-  ok   an override expiring 02:30 CET is still running at 02:45 CEST, a true 45 minutes before
-  ok   an expiry 02:30 CET is in the future of 02:45 CEST, so it is accepted
-  ok   NULL CONTROL: on a plain day the same far expiry was always 20 hours
-
--- R9-F10.1e: the census-missed sites measure true time across the fold and the spring gap
-  ok   legionella: a hot-to-hot gap across the fold adds its true 1 minute to the hold
-  ok   legionella: a credit a true hour after the last is not refused across the fold
-  ok   legionella: a credit a true 2 minutes after the last is refused across the spring gap
-  ok   legionella: the 12 h boost bound closes at 12 true hours across the fold
-  ok   legionella: a cycle credited a true 20 minutes into the boost counts as credited
-  ok   drift: a latch starved for a true hour releases on the fold only if the hour passed
-  ok   drift: a latch starved for a true hour releases on the spring gap only if the hour passed
-  ok   comfort learning: evidence decays over the true minute, not by a negative wall span
-  ok   external heat: confidence fades over the fold's true hour, not its wall zero
-  ok   sysid: arming after a true 30 days is allowed across the autumn fold
-  ok   sysid: the 2 h step ends at 2 true hours across the fold, not the 1 h of wall clock
-  ok   house learner: a replay across the fold weighs the true hour, not a wall zero
-  ok   NULL CONTROL: the house learner takes no sample across the spring gap (a true 2 minutes, under its floor)
-  ok   lower-floor learner: a replay across the fold weighs the true hour, not a wall zero
-  ok   NULL CONTROL: the lower-floor learner takes no sample across the spring gap (a true 2 minutes, under its floor)
-  ok   buffer cooling learner: a sample a true hour on across the fold is accepted
-  ok   outage recovery: still active a true 45 minutes before its end across the fold
-  ok   outage recovery: over once the true end has passed, though the wall clock reads before it
-  ok   outage DHW hold: still queueing a true 35 minutes before its end across the fold
-  ok   outage DHW hold: released a true 30 minutes after its end
-  ok   boost: set on the fold night lasts a true two hours
-  ok   boost: inactive once its true end has passed, though the wall clock reads before it
-  ok   boost: kept with a true 45 minutes still to run across the fold
-  ok   boost: an end three true hours out is clamped to two true hours from now
-  ok   away: hours until a presence end time typed across the fold are the true 4, not the wall 3
-  ok   sysid identify: samples straddling the fold fit as the same instants labelled in UTC
-  ok   sysid slab series: the interval lengths across the fold are the true quarters
-  ok   sysid adoption gate: the settle interval across the fold is the true hour, as in UTC
-  ok   wood fuel: a typed slot across the fold spreads its liters over the true three hours
-  ok   open_meteo's loader finds every package module it imports among those it loads
-  ok   and every Home Assistant module those import is one of the loader's stubs (stdlib and numpy aside)
-
--- early cut-off: the minimum run and stop are true time across a DST change
-  ok   spring forward: a 7-minute true run (67 on the wall) is held by MIN_ON, not cut
-  ok   fall back: 2 true minutes to the cycle end are held by MIN_OFF, not cut
-  ok   NULL CONTROL: past both minimums on the transition day the warm room is cut
-  ok   R10-CLONE-2238 P2: the house and lower-floor loss learners both gate the residual through loss_residual_rejected
-  ok   R10-CLONE-2238 P2: loss_residual_rejected keeps a residual at the bound (either sign) and refuses one just past it
-  ok   R10-CLONE-2238 P9: window_factors and plan_window_days both walk the windows through _window_starts
-
--- a hot-water window binds from the quarter hour it opens in (#4242)
-  ok   an off-grid window requires what its twin started on the quarter hour at or before it does, every D12 row
-  ok   a schedule whose windows all start on the quarter hour binds as typed (the null control)
-  ok   a learned window's label is the one typed, entered from the step it opens in, wrapping or not, and left at its end
-  ok   the plan counts down to the step a window binds from; unbound readers keep the minutes typed
-  ok   the in-window flag, the next-window hours and boost read the window from the step it binds from
-
--- R12-SEAM-kernel-time: drift owns instants, DST arithmetic and overflow bounds
-  ok   dhw_approach: passed_minutes and source_stamp use true elapsed time across DST
-  ok   pump_arbiter._leased: 90 min lease measures true elapsed minutes across DST
-  ok   price_tiles.take: steady tile clock uses true elapsed time across spring DST
-  ok   draw_range._segment_row: settle gate counts true elapsed minutes across spring DST
-  ok   plan_slots: final slot end advances in UTC across the autumn fold
-  ok   wood_fuel.simulate_wood_slots: steps across autumn fold and spring gap match UTC step grid
-  ok   wood_fuel.wood_slots_to_kw: autumn fold hour [4, 5, 6, 7] activates steps [5, 6] only
-  ok   wood_fuel.detected_wood_slots: true UTC step width across autumn fold and spring gap
-  ok   wood_fuel.cheaper_windows: contiguous runs stay merged with true UTC endpoints across DST
-  ok   wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step
-  ok   plan_step.covering_index: UTC bisect and span across autumn fold and spring gap
-  ok   plan_step.covering_index: a lookup in 1024 datetimes converts at most a bisection's worth
-  ok   coordinator._current_humidity: the nearest row is nearest in UTC across the autumn fold
-  ok   debugger: replay_window, fit_download, and trace gap math use true UTC instants across DST
-  ok   coordinator._fabricated_forecast: hourly rows walk in UTC across spring DST
-  ok   drift.stored_instant and comparable_ts bound overflow edge instants and preserve naive_zone
-  ok   external instant and number parsers reject unrepresentable edge values without OverflowError
-  ok   remaining P7 elapsed/shift sites measure true time across spring DST
-  ok   null control: plain non-DST dhw_approach and in-range stored_instant agree
-  ok   a state's age is 60 real minutes over both 2026 clock changes (D1-s2-79); null: over a January hour, and a naive stamp has no age
-
-ALL 162 DST / QUARTER-GRID CHECKS PASSED
-  ok   the HASTUB_TZ subprocess suite passed
-
--- v4.0.5 — one marginal COP per store, shared with the dynamics
-  ok   marginal_cop('buffer') is the simulate step's own conversion
-  ok   marginal_cop('dhw') is compute_cop_dhw
-  ok   building-mass stores heat at the plain curve
-  ok   without the Carnot derate the buffer collapses to the plain curve
-  ok   the terminal credit repays a stored buffer kWh at the flow-derated COP the simulation charged to store it, less what the tank loses first
-  ok   and at -5 C that haircut is small: winter storage is not discouraged
-  ok   which is genuinely dearer than the plain curve the old code paid
-  ok   building-mass deficits keep the plain conversion
-  ok   derate off: the terminal term is the historical single-sum, exactly
-  ok   a DHW deficit settles at compute_cop_dhw of its settlement temperature
-  ok   and a buffer deficit at the flow-derated COP midway between its two ends
-
--- v4.0.5 — settlement caps: the lower zone's slab, a reachable tank
-  ok   two-zone slab cap is sized from the lower zone alone
-  ok   and it moves with the learned split, like the dynamics it settles
-  ok   single-zone keeps the historical formula exactly
-  ok   a strong pump's cap is the rating — mild installs are untouched
-  ok   a weak pump against a cold day cannot reach the rating, and the cap says so
-  ok   the reachable ceiling rises with milder weather, up to the rating
-
--- v4.0.5 — DHW conservation: a cold tank cannot pour hot water
-  ok   the booked draw never exceeds the nominal demand
-  ok   every step balances: in == out + losses + storage delta
-  ok   the inlet floor fabricated nothing — the scaled draw makes it inert
-  ok   a cold tank delivers less than the nominal demand, not the same
-  ok   and the tank never pins to the inlet pouring imaginary heat
-  ok   a tank at the setpoint is debited exactly the nominal draw
-  ok   charging cannot pass the tank rating, and the excess is booked
-  ok   a tank read above the rating cools at its physical rate, not by fiat
-  ok   an inlet above the tank's surroundings manufactures no heat over 24 h
-  ok   the tank is not pinned at the inlet: it settles toward its surroundings
-  ok   coil split at the default inlet is the historical arithmetic
-  ok   a real winter inlet changes the split and keeps the identity exact
-
--- v4.0.5 — sysid: the intercept the relax phase was smuggling
-  ok   known UA, C and gains are recovered together
-  ok   the old no-intercept fit really was biased on this data
-  ok   an implausible fitted gain rejects the experiment instead of adopting it
-
--- sysid under sensor noise (D2-01) and a reachable gate (D7-02)
-  ok   a 40-seed 0.10 degC ensemble: the worst-window noise gate engages
-  ok   the ensemble's UA bias p90 is inside 15 % (pre-fix production: +54 %)
-  ok   raw uncorrected OLS on the same rows is far worse (the comparator)
-  ok   a window whose noise swamps the excursion is refused outright
-  ok   a clean default-protocol experiment is adoptable (gate can open)
-  ok   a noisy experiment's confidence is discounted, not just its bias
-
--- sysid vs a drifting room sensor, and a bound-blind gate (D2-07)
-  ok   the unbiasedness null: a noise-free window recovers UA exactly
-  ok   a clean sensor is still adopted (the gate stays open at the low end)
-  ok   the comparator: a plain fit on the drifting rows IS biased
-  ok   a 0.10 °C/h drifting sensor no longer biases the identified UA
-  ok   the drift is identified as such, not absorbed into the house
-  ok   drift buys no confidence: the excursion it fakes is not identifiability
-  ok   widening the comfort bound cannot lower a finished experiment's confidence
-  ok   an experiment run under a lifted bound is still adoptable
-
--- sysid settle power, comfort-bounded step sizing, settle window (W2-G5)
-  ok   #779: sized step does not abort mid-step on the two-state plant
-  ok   #779: first-order identify still admits 1 of the 64 two-state cells
-  ok   null: 6.0 kW thermal via real step() completes rows=7 at conf 0.445 matching identify() on the STEP+RELAX samples (sysid_bias.py plant)
-  ok   perturbation: 0.3 x nameplate (6 kW el, COP 3, no sizer) completes
-  ok   perturbation: 0.15 x nameplate-equivalent (2.7 kW thermal) aborts on undershoot
-  ok   perturbation: 0.6 x nameplate x COP overshoots the comfort band
-  ok   perturbation: 0.3 x nameplate x COP lands inside the band
-
--- sysid step sized on the two-state plant (#779)
-  ok   a sized step on the heavy default house uses most of the 0.8 C allowance
-  ok   and still respects the 0.8 C comfort allowance on that plant
-  ok   the one-state exponential still over-predicts that same injection
-  ok   settle rows record the plan's delivered thermal power, not zero
-  ok   mis-recorded settle 3 kW as 0 kW biases clean UA (#325 trap)
-  ok   the same 3 kW settle hour recorded correctly stays unbiased
-  ok   including the settle hour keeps a clean sensor unbiased (#325 guard)
-  ok   sigma->0 recovers d exactly on both arms
-
--- sysid refuses a shrunk drift that landed in UA (R3-D2-03 / #778)
-  ok   0.02 C noise + 0.10 C/h drift is not adopted: the ridge had shrunk d into UA
-  ok   the same 0.02 C noise with no drift stays adoptable (null)
-  ok   noise-free 0.10 C/h drift is still identified, not refused
-
--- Free heat skips the accuracy sample (D7-05)
-  ok   an interval with detected free heat records no accuracy sample
-  ok   a cycle's accuracy close takes exactly one frequency sample, even with nothing pending
-  ok   an interval with the open-window detector tripped records no accuracy sample
-
--- v4.0.5 — learners: tracking error is not efficiency
-  ok   a pure tracking error — pump at half the commanded power — moves cop_scale not at all
-  ok   while a modest, efficiency-shaped gap still teaches
-  ok   without a power entity the commanded space figure is all there is
-  ok   with one, the meter wins, net of the hot-water allocation the meter cannot tell apart
-  ok   a meter far off the commanded total is a tracking gap: the split would land the whole error on the space figure, so no sample
-  ok   a configured-but-stale meter yields no sample rather than a commanded guess
-  ok   an immersion-latched meter is a different appliance's reading — skip
-
--- v4.0.6 — the floor gets the same physics check the rating has
-  ok   winter_mild's evening window holds the promised minimum
-  ok   neutering the floor repair reopens the breach (mutation check)
-
--- v4.0.5 — the battery view shares the optimizer's caps
-  ok   the buffer component's ceiling is the tank's configured rating — the same constant the simulation clamps at and the settlement caps read
-  ok   a 40 °C tank no longer reads nearly full
-  ok   the zone losses are the learned ones the dynamics actually run
-  ok   at default learned values the loss figures are the raw configured ones
-
--- v5.1.1 — reloads that change nothing, and setups that do not solve
-No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-  ok   with the flag set the first refresh completes without invoking the solve
-  ok   the light payload still carries the live-state keys entities read
-  ok   the flag is consumed by the light refresh
-  ok   the second refresh solves normally — the flag never latches
-Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-  ok   each fixed-rule mode's action carries its own mode and the current price
-  ok   the plan's action keeps its own price, not the current one
-  ok   both refresh wrappers raise a translated UpdateFailed (update_failed)
-
--- Unload lifecycle and Tibber failure semantics (D10-06/07/09)
-  ok   a failed Tibber fetch raises UpdateFailed, failing the update cycle
-  ok   the outage latch's UpdateFailed carries its translation (#1546)
-  ok   two failed fetches count two outage cycles (the ERROR logged once)
-  ok   a successful fetch clears the outage latch
-  ok   null control: a healthy price fetch neither fails the update nor raises the price_feed_stale repair
-  ok   a failed price fetch while the last prices still cover now does not fail the update
-  ok   ...and raises the price_feed_stale repair, logging a WARNING and no ERROR
-  ok   a recovered fetch clears the repair and the outage latch
-  ok   null control: prices that no longer cover now fail the update again, and the repair stays
-  ok   #4468: an unbridged price outage logs no ERROR before UpdateFailed and raises no repair
-  ok   null control: a refused token fails the update although prices still cover now, and raises no price_feed_stale repair
-  ok   five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)
-  ok   five HTTP-500 polls count five outage cycles, not ten (#216)
-  ok   recovery after five failures reports 'after 5 failed cycle(s)' once (#216)
-  ok   a failed first-refresh poll (zero-evidence install) logs 0 ERROR before UpdateFailed (#216, #4468)
-  ok   five connect-failure polls also log 0 ERROR before UpdateFailed (#216, #4468)
-  ok   five connect-failure polls count five outage cycles (already single-counted)
-Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Authentication failed while fetching heatpump_optimizer data: Tibber refused the token (HTTP 401); reauthentication started
-Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Authentication failed while fetching heatpump_optimizer data: Tibber refused the token (HTTP 403); reauthentication started
-Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call
-Error fetching heatpump_optimizer data: Tibber API error: 500
-  ok   D10-s1-03: a steady refresh refused by Tibber (401/403) latches ConfigEntryAuthFailed with its translation and starts reauth; a 500 stays UpdateFailed with no reauth
-  ok   D10-s1-03: a first refresh refused by Tibber raises ConfigEntryAuthFailed out of setup, not ConfigEntryNotReady
-  ok   async_shutdown runs the base class's shutdown (timer/debouncer leak)
-  ok   a spawned task is tracked until it lands
-  ok   shutdown lets a pending background save finish
-No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-  ok   an options save with an unchanged effective config reloads nothing
-  ok   the page-merge no-op (options rewritten, config identical) skips too
   ok   a genuinely changed config reloads exactly once
 Restore of switch.space_pump to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
 Restore of switch.vvc to 0.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
@@ -398,3 +79,322 @@ Process-solve worker unusable (ProcessWorkerUnavailable: probe: no worker); solv
   ok   #2257: a steady pair that times out leaves the answer standing without the figure: no key, no error, no cap-tile figure, nothing kept
   ok   and the fuse advisor then publishes its verdict with no money, never the settled figure
   ok   the fuse advisor asks for the steady figure on the background path and publishes it as its money
+  ok   a tile rotation: each degree tile is one solve and no held one, the cap tile one and the held pair
+  ok   #2257: the cap tile's steady pair is off the per-solve path: a coordinator's first rotation solves the two degree tiles and starts the cap tile's clock, and so does a rotation inside the clock, the cap tile standing; at the clock the slot solves its three again; a clock read behind the last turn is no age, so that turn is taken, and the next one a second later is not
+  ok   the fuse advisor after the cap tile on the same record shares its live side: one measured solve and one held
+  ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+  ok   #2257: each schedule ask (two tile degrees, six panel asks) reads strictly on its own side of 0, with the plan 0, 1 and 2 steps old and tomorrow 4 K milder
+  ok   and costs one solve: no held pair is solved for a schedule ask
+  ok   the zero ask reads exactly 0.0 at every age, on the pair (its targets are the live ones): identical inputs, not a cancellation
+  ok   a cap and a hot-water ask move no target and read the pair, the live side kept from the zero ask (one held solve each); the cap never reads a saving
+  ok   each schedule ask's figure is one figure across the plan's age: the three ages of an hour sit within 1.0 a month of one another
+  ok   a hundredth of a kelvin on the day comfort is a schedule ask: one solve, a figure above 0; an ask that moves no target (the weight) takes the pair
+  ok   #2257: reference_day's setpoints open with the ones the solve's own thermostat pass was handed and run a week of days, with and without hot water, from an optimizer that has solved nothing; its energy is finite, positive and the same when asked again
+  ok   no solve passes the reference a start: the optional argument stays None on every thermostat pass of both paths, so baseline_cost keeps its held start
+  ok   the day energy does not move with the measured house: three starts, one figure (the reference starts held, then where its own first pass ended)
+  ok   the energy is the second pass's, at the day's mean weather: one pass from the held start reads another number (the perturbation), a second from where it ended reads the week's own (no weekend temperatures: seven equal days), and every series of that weather is flat
+  ok   a horizon under a day prices no day: the energy is nan, the setpoints the horizon's own
+  ok   #2257: an outdoor series under a day prices no day although the prices cover one (the energy is nan, the setpoints the series' own length), and a two-day horizon prices one day of 96 steps, the one-day horizon's energy
+  ok   the horizon's weather, as every solve and reference_day read it: a short humidity series is padded with nan to the horizon and a long one cut to it, an all-nan one and none at all are None; free heat is padded with 0, and all-zero free heat is None
+  ok   #1795: the card's what-if on a house that is not away reads the hubs unbanded: economy's and an open window's widened floor are not in its price
+  ok   #2257: with weekend temperatures the day energy is the week's average day, one figure whichever weekday asks (to 1e-9: the seven days are summed in the order they come), above the same house's without them; the null, no weekend temperatures, is one figure too and every day of its week holds the first day's setpoints
+  ok   #2257: a weekend ask moves a setpoint on every weekday it is asked on, a Monday included, and its energy is one figure above the unasked week's: the branch and the figure read the week, never the day asked on
+  ok   the schedule figure, on numbers: the energy difference at the mean price, scaled from a day to the horizon, plus the outside spend, per month; an energy that is not finite gives no key
+  ok   #2257: the same energy difference once more at the plan's own average purchase price, under its own key; a price that is nan, zero or negative leaves the key None, and the mean-price figure is the same either way
+  ok   every schedule answer carries that second figure, on the ask's side of 0 and strictly smaller than the mean-price one on this sawtooth (the plan buys below the mean); an answer priced by the pair has no such key
+  ok   #2257: with the pump's maximum under the held demand the day energy ties across two schedules whose setpoints differ (the pump's maximum, all day)
+  ok   and the branch is taken on the setpoints, never the energies: the tie is a schedule ask, equal setpoints with unequal energies are not
+  ok   #2257: a schedule ask with no day energy answers without the steady key, on one solve: never the pair's money, never the held or the plan's figure
+  ok   #2257: a schedule ask whose two day energies tie reads 0.0 on one solve, never the pair's money
+
+-- v5.1.3 — an unusable sensor freezes the learners, not just a quiet one
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-12-26T03:03:20.779653+00:00 is ahead of the clock; bounded to 2025-01-10T00:00:00+00:00
+  ok   a healthy 48 h still moves the house heat-loss scale
+  ok   and nothing reports a freeze reason on that run
+heatpump_optimizer_test_entry_slab_state: stored instant 2025-01-11T23:00:00+00:00 is ahead of the clock; bounded to 2025-01-10T00:00:00+00:00
+  ok   48 h with an indoor sensor that is stale leaves the scale at 1.0
+  ok   no heat-loss sample is taken at all while stale
+  ok   and the freeze reason names both the condition and the key (stale)
+heatpump_optimizer_test_entry_slab_state: stored instant 2025-01-11T23:00:00+00:00 is ahead of the clock; bounded to 2025-01-10T00:00:00+00:00
+  ok   48 h with an indoor sensor that is unavailable leaves the scale at 1.0
+  ok   no heat-loss sample is taken at all while unavailable
+  ok   and the freeze reason names both the condition and the key (unavailable)
+heatpump_optimizer_test_entry_slab_state: stored instant 2025-01-11T23:00:00+00:00 is ahead of the clock; bounded to 2025-01-10T00:00:00+00:00
+  ok   48 h with an indoor sensor that is missing_entity leaves the scale at 1.0
+  ok   no heat-loss sample is taken at all while missing_entity
+  ok   and the freeze reason names both the condition and the key (missing_entity)
+heatpump_optimizer_test_entry_slab_state: stored instant 2025-01-11T23:00:00+00:00 is ahead of the clock; bounded to 2025-01-10T00:00:00+00:00
+  ok   48 h with an indoor sensor that is not_numeric leaves the scale at 1.0
+  ok   no heat-loss sample is taken at all while not_numeric
+  ok   and the freeze reason names both the condition and the key (not_numeric)
+heatpump_optimizer_test_entry_slab_state: stored instant 2025-01-11T23:00:00+00:00 is ahead of the clock; bounded to 2025-01-10T00:00:00+00:00
+  ok   the input-health gate on the drift watchdog sees it too
+  ok   the curve comfort tracker's gate sees it
+  ok   the lead-prediction scorer's gate sees it
+  ok   the pinned input is left exactly as it was — this PR bounds the learners only
+
+-- A configured input that returns is re-read at once, not one interval later
+  ok   precondition: an indoor entity absent at the first read is missing_entity and freezes the learners
+  ok   the read that found it absent watches exactly that entity
+  ok   an entity that reappears without a value asks for nothing
+  ok   the entity reporting a value asks for one refresh at once
+  ok   that refresh re-reads it: the input is ok, the learners unfreeze, the planner's room temperature is the reading
+  ok   and with nothing absent any more nothing is watched
+  ok   a return one second short of an interval after the re-read asks for nothing
+  ok   a return exactly one interval after the re-read asks again
+./tests/features.py:33802: RuntimeWarning: coroutine '_ir_rig.<locals>._refresh' was never awaited
+  _ir_tasks.clear()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+  ok   precondition: a return during an in-flight cycle is asked for and dropped by the debouncer, so nothing was re-read
+  ok   the next report after a dropped request asks again
+  ok   a read after the return settles it: the next return inside the hold asks for nothing
+  ok   a returned value the guards reject is re-read and keeps the learners frozen
+  ok   an input read as unavailable is watched and re-read when it reports a value
+  ok   releasing the entry drops the watch, and a read after it registers none
+  ok   a released coordinator is collected
+  ok   null control: a read with every configured input usable watches nothing
+  ok   a present input with an unusable value (not_numeric) is not watched
+  ok   a stale input is not watched
+  ok   an unchanged watched set neither re-registers nor drops the listener
+  ok   a settled request is stamped once; a later arm does not push the spacing out
+
+-- Plan reason codes: the fall-through is neutral (v5.1.7)
+  ok   an ordinary mid-price step is no longer called weather pre-heating
+  ok   it carries the neutral fall-through instead
+  ok   and the cheap steps keep their own, more specific, reason
+  ok   a step ahead of a real high-heat-loss step says weather pre-heating unless cheap; it does not
+  ok   a learned heat-loss scale of 1.24 under a flat forecast labels no step weather pre-heating, and the plan does heat
+  ok   a forecast wind spell still labels weather pre-heating, at scale 1.0 and 1.24, and only on steps ahead of the spell
+  ok   null control: scale 1.0 under a flat forecast labels no step weather pre-heating either, and the plan does heat
+  ok   the weather loss factor reads the wind at a zero nameplate, and a zero learned scale yields finite factors
+  ok   an idle step above the floor says it is coasting, and comfort floor and solar surplus still outrank the fall-through
+  ok   the new reason has a narrative sentence (en)
+  ok   the new reason has a narrative sentence (sv)
+  ok   the new reason has a narrative sentence (de)
+  ok   the new reason has a narrative sentence (fi)
+  ok   the new reason has a narrative sentence (nb)
+  ok   the new reason has a narrative sentence (da)
+  ok   and a card label in every card language, wired to the code
+
+-- Virtual battery: the slab reports against the optimizer's cap
+  ok   the slab's ceiling is the settlement cap, not comfort + 6
+  ok   which is below the old offset in cold weather, so capacity shrinks
+  ok   a radiator install moves the OTHER way: the cap is above comfort + 6
+  ok   the raw cap is itself bounded at the schema's minimum transfer
+  ok   but the REPORTED ceiling is clamped to the tank's rating
+  ok   and a realistic cap is left alone by that clamp
+  ok   the settlement cap never leaves physical temperatures across derive's span
+  ok   and the sweep really reached derive's own floor
+  ok   a low-temperature plant clamps derive's worst case to its own ceiling
+  ok   the cap the view reads is the one the optimizer settles against
+  ok   D2-s2-01: at the settlement cap the slab-fed zone holds the target under every learned heat-loss scale, one- and two-zone
+  ok   D2-s2-01: the hold demand, the detector's space demand and the forecast's solar fraction scale with the learned heat-loss scale
+
+-- Comfort band validation is shared, not per-form
+  ok   the config flow's errors are the shared rules
+  ok   a partial write is judged against what would be stored, not itself
+  ok   a band that agrees with itself raises nothing
+  ok   every violation carries a sentence a service caller can be told
+
+-- v5.3.0 — the four heat-pump signals, resolved
+  ok   with no slots configured the pump can do everything
+  ok   nothing is blocked and nothing is frozen
+  ok   and the three flags are None — no evidence, not False
+  ok   an unconfigured slot never lands in missing_keys
+  ok   Heating + DHW: space blocked=False, hot water blocked=False
+  ok   Heating + DHW: freeze reason None
+  ok   Heating: space blocked=False, hot water blocked=True
+  ok   Heating: freeze reason None
+  ok   DHW (Hot Water): space blocked=True, hot water blocked=False
+  ok   DHW (Hot Water): freeze reason None
+  ok   Cooling: space blocked=True, hot water blocked=True
+  ok   Cooling: freeze reason 'pump_cooling'
+  ok   Cooling + DHW: space blocked=True, hot water blocked=False
+  ok   Cooling + DHW: freeze reason 'pump_cooling'
+  ok   a heating-only pump must not be promised a hot-water slot
+  ok   an unrecognised mode falls back to full capability
+  ok   so nothing is suppressed on the strength of a word nobody recognised
+  ok   but the unrecognised word is visible in the diagnostics
+  ok   a mode entity that goes stale falls back to the last good mode
+  ok   with no last good mode ever seen it falls back to full capability
+  ok   an online pump does not freeze anything
+  ok   a pump reporting offline freezes the learners
+  ok   a stale online flag does NOT freeze
+  ok   an unavailable online flag does not freeze either
+  ok   a fault freezes the learners
+  ok   a healthy fault flag does not
+  ok   the RAW fault code sensor works too: 0 is healthy
+  ok   and any non-zero code is a fault
+  ok   offline outranks fault outranks cooling
+  ok   the defrost flag reads through the same guard
+  ok   a stale defrost flag is no evidence, not 'not defrosting'
+
+-- R4 D7-03 (#944) — the defrost flag freezes the shared learner gate
+  ok   a defrosting pump freezes the shared learner gate
+  ok   a false or absent defrost flag freezes nothing
+  ok   a plant-wide freeze still outranks the defrost flag
+  ok   the identical clean interval still teaches the heat-loss learner
+  ok   a defrost interval teaches the heat-loss learner nothing
+  ok   a defrost below the frost band reaches no COP sample either
+  ok   a legible not-defrosting flag at the same temperature still folds
+  ok   the derate still counts the duty from the interval that defrosted
+  ok   while the accuracy record refuses the same interval, like any contaminant
+
+-- v5.3.0 — the meter split follows the observed mode
+  ok   with no mode entity the split is exactly what it always was
+  ok   and a 2.0 kW meter against a 3.0 kW command is still discarded as tracking
+  ok   in `heat` the phantom hot-water allocation is dropped from the command
+  ok   so the measured 2.0 kW is recognised as space heating in full
+  ok   in a hot-water-only mode there is no space figure to extract at all
+  ok   and the commanded space allocation is dropped from the command too
+
+-- v5.3.0 — the COP learner uses the curve the mode implies
+  ok   a hot-water interval is judged against the DHW curve
+  ok   and the gap is exactly the model's own DHW law at the tank's temperature, not a fudge
+  ok   the reported COP for a healthy pump on the space curve is unchanged
+  ok   a genuinely concurrent interval is skipped, not guessed at
+  ok   and it teaches the COP scale nothing
+  ok   a trickle of hot water does not disqualify a space-heating interval
+  ok   the premise: a hot-water interval stores a DHW-referenced COP
+  ok   a cycle that produces no COP leaves the stored COP's reference alone
+  ok   and a cycle that does produce one moves the pair together
+
+-- #1067 — the pump's own electric heat and its night mode
+  ok   with no electric-heat slot configured every flag is None
+  ok   and nothing derived from them acts either
+  ok   which is exactly what an unconfigured PumpSignals carries
+  ok   the space backup heater reads true and is resistive heat
+  ok   so does the DHW tank booster, on its own
+  ok   night mode distorts the compressor reading without being resistive heat
+  ok   a legible off is False, not None, and acts on nothing
+  ok   an unavailable heater flag is no evidence, not 'the heater is off'
+  ok   but it is visible in the diagnostics rather than silent
+  ok   staleness demotes a heater flag to silence, never to bad news
+  ok   cycle 1, booster off: no edge
+  ok   cycle 2, booster on after a legible off: the edge fires
+  ok   cycle 3, still on: it does NOT fire again
+  ok   and no previous cycle cannot manufacture an edge
+  ok   nor can a previous cycle whose reading was stale
+  ok   read() hangs an all-None PumpElectricHeat on an unconfigured install
+  ok   and the diagnostics carry all five electric-heat answers
+  ok   the control: the same interval with no electric-heat evidence folds
+  ok   with the DHW booster on, no COP sample and no health observation
+  ok   with the backup heater on, no COP sample and no health observation
+  ok   with night mode on, no COP sample and no health observation
+  ok   the control: a near-nameplate interval folds the capacity envelope
+  ok   with the DHW booster on the envelope does not move either
+  ok   and night mode keeps it still too
+  ok   the control: an ordinary cycle still folds the frequency map
+  ok   resistive heat never teaches the kW-per-Hz map
+  ok   night mode never teaches the kW-per-Hz map
+  ok   the control: in `heat` with no electric-heat evidence the meter is the space figure
+  ok   under night mode the measured figure is STILL the space figure
+  ok   the booster's kilowatts are the tank's: the plan's space draw stands beside it (D17-s1-02)
+  ok   three consecutive booster-on cycles book exactly one immersion event
+  ok   and the meter's own latch is untouched by the flag
+  ok   the null control: an install with no booster slot books nothing
+  ok   and the feedback margin is off by default, so the event is inert
+
+-- #1067 — the pump's own supply and return water, and the flow bias
+  ok   with neither water slot configured both readings are None
+  ok   a fresh pair reads through as degC
+  ok   an unavailable supply probe is no evidence, and does not take the return with it
+  ok   and the unreadable slot is visible in the diagnostics rather than silent
+  ok   past its horizon a water temperature is demoted to silence
+  ok   and it is the staleness horizon that did it, not a parse failure
+  ok   the supply horizon is the power meter's, not the outdoor forecast's
+  ok   a US instance's °F probe is converted, not adopted at face value
+  ok   with zero evidence the bias is exactly 0.0 and the sample count 0
+  ok   and that is what it persists
+  ok   its reading starts empty too
+  ok   a reading that lapses is cleared, never kept as this cycle's
+  ok   and a non-finite reading is no reading
+  ok   the clamp is 15 K, the number the module justifies
+  ok   a stored bias with zero samples loads as exactly 0.0
+  ok   the positive control: one sample loads the stored bias
+  ok   a stream of large one-sided residuals pins at the supply ceiling, it does not run away
+  ok   and it pins on the cold side too, at the same distance
+  ok   the null control: residuals inside the band never reach the clamp
+  ok   the first sample is the mean, not a tenth of itself
+  ok   curve_supply_temp IS the model's own flow_target_for_indoor
+  ok   and the curve moves with the weather, so the pin above is not vacuous
+  ok   a non-finite outdoor temperature produces no curve rather than a number
+  ok   the reference with a 55 °C supply reading IS the plan's bare curve
+  ok   at 55 °C, supply mapped, the credited COP is the pump's true COP
+  ok   and that value is the reviewer's control, 2.2285, not the double count 1.3844
+  ok   mapping the supply slot changes nothing the learner credits, bit for bit
+  ok   the accuracy residual reads the true gap between the plan's curve and the pump
+  ok   the envelope's thermal kW is the heat actually delivered
+  ok   the null control: at 35 °C, the reference flow, mapped equals unmapped equals true
+  ok   over thirty samples the scale trajectories with and without a supply reading are identical
+  ok   and that trajectory is not a flat line the equality could hide behind
+  ok   the control: a space-dominant interval with a fresh supply reading folds
+  ok   and what it folded is the measured supply against THAT curve
+  ok   with no supply reading at all nothing folds
+  ok   with a duty below the efficiency learner's own floor nothing folds
+  ok   with a hot-water-dominant commanded split nothing folds
+  ok   with learners frozen nothing folds
+  ok   with the meter's own immersion latch nothing folds
+  ok   with the pump's own backup heater nothing folds
+  ok   with night mode nothing folds
+  ok   R11-VALVE-REFERENCE r1: a single-zone house behind a throttling valve folds nothing; with no valve, and every two-zone install, it folds (null control)
+  ok   the bias rides the thermal-learning payload
+  ok   and comes back through the one parser both the store and the snapshot use
+  ok   a payload from before the key existed loads to inert, not to a crash
+  ok   corrupt stored state restores to inert too
+  ok   restoring a snapshot from before this feature existed yields no evidence
+  ok   the positive control: a snapshot that carries one restores exactly it
+
+-- #1067 W1067-G3 — a direct plant prices its flow-curve lift
+  ok   the option sets the curve flag on a direct plant, and leaves the valve's gate off
+  ok   the priced flow IS flow_lift.curve_supply_temp plus the learned bias
+  ok   option on, the space COP is the curve-flow lift of option off, point for point
+  ok   a passed flow temperature does not re-price a direct plant (the curve owns it)
+  ok   hot water is not lifted twice: compute_cop_dhw is identical with the option on
+  ok   and that equality is not vacuous: the space COPs it rides on differ
+  ok   behind a throttling valve the option is refused by from_config
+  ok   and every COP a throttled plant prices is the option-off one
+  ok   on the stock house the curve sits below 35 degC at -10 degC
+  ok   so bias 0 and +5 K price exactly the option-off COP there (the measured ceiling)
+  ok   grad-parity cell subdivides as claimed (n_sub >= 1): flow-curve COP single-zone bias +5 K winter_cold
+  ok   batched simulation is bitwise-identical: flow-curve COP single-zone bias +5 K winter_cold
+  ok   batched jac == scipy 2-point FD bit-for-bit on free variables: flow-curve COP single-zone bias +5 K winter_cold
+  ok   batched jac is finite, and exactly 0.0 at the 0 fixed variables: flow-curve COP single-zone bias +5 K winter_cold
+  ok   grad-parity cell subdivides as claimed (n_sub >= 1): flow-curve COP two-zone bias +5 K winter_cold
+  ok   batched simulation is bitwise-identical: flow-curve COP two-zone bias +5 K winter_cold
+  ok   batched jac == scipy 2-point FD bit-for-bit on free variables: flow-curve COP two-zone bias +5 K winter_cold
+  ok   batched jac is finite, and exactly 0.0 at the 0 fixed variables: flow-curve COP two-zone bias +5 K winter_cold
+  ok   grad-parity cell subdivides as claimed (n_sub >= 1): flow-curve COP two-zone bias -3 K shoulder
+  ok   batched simulation is bitwise-identical: flow-curve COP two-zone bias -3 K shoulder
+  ok   batched jac == scipy 2-point FD bit-for-bit on free variables: flow-curve COP two-zone bias -3 K shoulder
+  ok   batched jac is finite, and exactly 0.0 at the 0 fixed variables: flow-curve COP two-zone bias -3 K shoulder
+  ok   grad-parity cell subdivides as claimed (n_sub >= 1): flow-curve COP single-zone bias +15 K winter_mild
+  ok   batched simulation is bitwise-identical: flow-curve COP single-zone bias +15 K winter_mild
+  ok   batched jac == scipy 2-point FD bit-for-bit on free variables: flow-curve COP single-zone bias +15 K winter_mild
+  ok   batched jac is finite, and exactly 0.0 at the 0 fixed variables: flow-curve COP single-zone bias +15 K winter_mild
+  ok   option on, the reference is compute_cop(outdoor): the lift the plan priced
+  ok   and the credited COP is the pump's true COP at 55 and at 45 degC, not a double count
+  ok   the control: option off, a healthy 45 -> 55 degC move reads as a shortfall
+  ok   option on with a fresh supply reading, the same move reads as no shortfall
+  ok   a lapsed reading on a configured slot is skipped: the baseline is untouched
+  ok   no supply slot configured, or a hot-water sample: raw, into the baseline it always used
+  ok   a lift-keyed trip hands _raise_cop_issue the baseline times the lift at the measured supply
+  ok   the cycle's refresh pushes the learned bias and the comfort target into the priced flow
+  ok   switching the option off starts a raw baseline and leaves the normalised one untouched
+  ok   a pre-#1067 store loads to its raw and hot-water keys only; an unknown tag is skipped
+  ok   the normalised baseline persists under its own key and loads back to it
+
+-- #1067 W1067-G4 — the pump's silent-mode window derates the plan
+  ok   a window across midnight caps exactly its own steps, 22:00 through 05:45
+  ok   inside the window the cap is the fraction of nameplate, outside it nameplate
+  ok   on the DST nights the window caps the real hours: 8 steps in spring, 12 plain, 16 in autumn
+  ok   fraction 1.0 is None, with a window set
+  ok   no window is None, with a derate set
+  ok   with no window the guard returns before the step-grid calendar walk
+  ok   a window the horizon never reaches is None, not a nameplate array
+  ok   a derate below the floor caps at CAPACITY_FLOOR_FRACTION of nameplate
+  ok   a weekend-only window caps Saturday night and not Monday night
+  ok   composition with another cap is the elementwise minimum, not a product
+  ok   and where the silent cap is the tighter one it wins: 3.5 in the window, 4.0 outside
+  ok   unset, compose hands the other cap back untouched, the same object
+  ok   a stored window this version cannot read caps nothing rather than raising
