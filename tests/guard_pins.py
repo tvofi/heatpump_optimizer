@@ -1235,7 +1235,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
             return vsmod.valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two, c_buf=vsmod.buffer_capacity(p))
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
@@ -6767,7 +6767,7 @@ def _msv_valve_delivery(q_buf_loss, ext):
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters()
     out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
-                                      0.25, True)
+                                      0.25, True, c_buf=vs.buffer_capacity(p))
     return out[0], out[1]
 
 

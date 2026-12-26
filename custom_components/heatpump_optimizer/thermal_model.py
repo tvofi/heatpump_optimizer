@@ -632,6 +632,11 @@ class ThermalParameters:
         return self.two_zone_enabled and not self.nzone_active
 
     @property
+    def buffer_modelled(self) -> bool:
+        """Whether the model advances the buffer tank (:func:`mixing_valve.buffer_modelled`)."""
+        return mixing_valve.buffer_modelled(self.several_zones, self.mixing_valve_mode)
+
+    @property
     def several_zones(self) -> bool:
         """Whether the house has more than one heated zone: its groups, or its two floors."""
         return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled
@@ -1280,7 +1285,7 @@ def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any
     merged = {**current, **saved}
     if dhw_enabled_from_config(merged):
         return {}
-    return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v for k, v in merged.items() if k != const.CONF_DHW_ENABLED}) else {}
+    return {const.CONF_DHW_ENABLED: True}
 
 #: The smallest PLANNED draw that runs the pump, in kW. One fact, one owner
 #: (R9 D12-s2-01, #1644 P2). The solve reads a step below the pump's
@@ -1491,7 +1496,7 @@ class InstallCapability:
         """
         if self.on_off:
             return False
-        return self.frequency or "frequency" in self.writes or "switch" not in self.writes
+        return self.frequency or "switch" not in self.writes
 
     def plan_writes_power(self) -> bool:
         """The plan sets the compressor's draw itself: a frequency write.
@@ -1502,11 +1507,6 @@ class InstallCapability:
         ratchet down (``draw_range``, the capacity envelope).
         """
         return "frequency" in self.writes
-
-    def fully_metered(self) -> bool:
-        """Power, frequency, and a surface that can realize a duty cycle."""
-        return self.measured_power and self.frequency and self.can_duty_cycle()
-
 
 def plan_step_runs(result: Any, i: int) -> bool:
     """Whether the plan switches the pump on for its step ``i``.
@@ -1682,7 +1682,7 @@ def duty_cycle_realizable(config: Any) -> bool:
     cap = probe_install(cfg)
     # A fully metered install keeps today's reading: goldens and a
     # frequency-plus-power plant stay byte-identical (#1955).
-    return declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_cycle()
+    return declared_modulation(cfg) is True or cap.can_duty_cycle()
 
 
 def levels_clamped(config: Any) -> bool:
@@ -1737,7 +1737,7 @@ def learner_unmetered(config: Any) -> str | None:
     cfg = config or {}
     cap = probe_install(cfg)
     switch_alone = cap.writes == {"switch"} and not cap.on_off
-    if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle() or switch_alone:
+    if duty_cycle_realizable(cfg) or cap.measured_power or switch_alone:
         return None
     return UNMETERED_POWER_FREEZE
 
@@ -3385,8 +3385,8 @@ class ThermalModel:
         """
         q_draw = self.dhw_draw_rate(hour_of_day) if draw_power is None else draw_power
         store = self.params.dhw_store if store is None else store
-        if self.params.pump_max_outlet_c is not None:  # the pump never lifts the tank past its outlet
-            dhw_power_thermal = outlet_bounded_kw(self.params, store, dhw_power_thermal, dhw_temp, dt_hours)
+        # The pump never lifts the tank past its outlet.
+        dhw_power_thermal = outlet_bounded_kw(self.params, store, dhw_power_thermal, dhw_temp, dt_hours)
         (new_temp, self._step_dhw_refused, self._step_dhw_floor_injected,
          self._step_dhw_draw_kw) = store_step(
             store, dhw_temp,
@@ -3422,7 +3422,7 @@ class ThermalModel:
             draw_rates,
             dt_hours=dt_hours,
             humidity=humidity,
-            exo_kw=exo_kw, **({} if beside_kw is None else {"beside_kw": beside_kw}),
+            exo_kw=exo_kw, beside_kw=beside_kw,
         )
 
     def extend_dhw_temps(
@@ -3440,17 +3440,14 @@ class ThermalModel:
         power = np.asarray(dhw_power_schedule, dtype=float)
         outdoor = np.asarray(outdoor_temps, dtype=float)
         draws = np.asarray(draw_rates, dtype=float)
-        temp, p = float(temps[from_step]), self.params  # tank_law: no ceiling or offset, the law's float 2 calls cheaper
+        temp, p = float(temps[from_step]), self.params
         store = p.dhw_store
-        tank_law = (p.pump_max_outlet_c is None and not p.cop_partload_derate
-                    and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0)
         for i in range(from_step, power.size):
             h = None if humidity is None else humidity[i]
             temp = self.simulate_dhw_step(
                 dhw_temp=temp,
-                dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * power[i] if tank_law
-                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, power[i],
-                                                    None if beside_kw is None else power[i] + beside_kw[i])),
+                dhw_power_thermal=dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, power[i],
+                                              None if beside_kw is None else power[i] + beside_kw[i]),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],

@@ -1094,9 +1094,9 @@ _hy_p1 = _hy_params(False)
 _hy_fl1 = _hy_vs.valve_flow_set(_hy_p1, None, -5.0, _hy_p1.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p1))
 _hy_c1 = _hy_vs.single_valve_rates(
     _hy_p1, 26.0, _hy_fl1 - 0.1, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
-    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0), pump_kw=3.0)
 _hy_z1 = [_hy_vs.single_valve_rates(
-    _hy_p1, 26.0, 22.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, src)
+    _hy_p1, 26.0, 22.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, src, pump_kw=3.0)
     for src in (None, _hy_vs.SourceStep(0.0, None, 5.0))]
 R.check(
     "hybrid source: each circuit's emitter heat is its store plus its source share, a tenth of "
@@ -1118,11 +1118,11 @@ _hy_hot2 = _hy_vs.two_zone_lift(
     _hy_p2, (31.0, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_hot1 = _hy_vs.single_valve_rates(
     _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
-    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0), pump_kw=3.0)
 _hy_hold_src = _hy_vs.SourceStep(_hy_math.inf, 40.0, 5.0)
 _hy_hot2h = _hy_vs.two_zone_lift(_hy_p2, (31.0, 31.0, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_hold_src)
 _hy_hot1h = _hy_vs.single_valve_rates(
-    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src)
+    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src, pump_kw=3.0)
 _hy_tiny = _hy_params(True, litres=2.0)
 _hy_tb = _hy_vs.two_zone_lift(
     _hy_tiny, (25.0, 20.0, 40.0), 30.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
@@ -1155,7 +1155,7 @@ _hy_flow = _hy_vs.valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient,
 _hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
 _hy_q, _hy_dT, _, _hy_src = _hy_vs.single_valve_rates(
     _hy_p, _hy_ret, 22.0, 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
-    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0), pump_kw=3.0)
 _hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
 _hy_emit = _hy_vs.valve_ua(_hy_p) * (_hy_flow - 22.0)
 R.check(
@@ -1801,7 +1801,7 @@ _TR_DRIVERS = {
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
     ("valve_store", "single_valve_rates"): (
         lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
-                                            -5.0, 0.1, None, 0.25)[1], "less"),
+                                            -5.0, 0.1, None, 0.25, pump_kw=0.0)[1], "less"),
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
@@ -2724,8 +2724,8 @@ R.check(
 )
 # Factor composition (note dr-double): k on the law once, never k^2.
 _hm_p = _hm_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0)
-_q1 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25)[0]
-_q2 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25, emitter_factor=0.7)[0]
+_q1 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25, pump_kw=3.0)[0]
+_q2 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25, emitter_factor=0.7, pump_kw=3.0)[0]
 R.check("the single-zone law with factor k delivers k x its factor-1 kW while unbound", abs(_q2 - 0.7 * _q1) < 1e-12,
         f"{_q1} {_q2}")
 R.check(
@@ -5788,7 +5788,7 @@ R.check("a metered step still warms the zones with room heat",
         > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
         f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
 _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
-_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
+_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk, pump_kw=3.0)[0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: the joined tanks' coupling flux")

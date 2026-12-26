@@ -176,17 +176,25 @@ def wood_fuel_ready(config: Mapping[str, Any]) -> bool:
         or config.get(CONF_DHW_WOOD_COIL_ENABLED)
     ):
         return False
-    if config.get(CONF_WOOD_TYPE) not in WOOD_KWH_M3:
-        return False
-    packing = config.get(CONF_WOOD_PACKING)
-    if packing not in WOOD_KWH_M3["birch"]:
-        return False
     cfg = EntryConfig.from_mapping(config)
-    return (
-        cfg.wood_price_sek_m3 is not None
-        and cfg.wood_price_sek_m3 > 0.0
-        and 10.0 <= cfg.wood_furnace_efficiency <= 95.0
-    )
+    return _sane_fuel(
+        config.get(CONF_WOOD_TYPE), config.get(CONF_WOOD_PACKING),
+        cfg.wood_price_sek_m3, cfg.wood_furnace_efficiency,
+    ) is not None
+
+
+def _sane_fuel(wtype: Any, packing: Any, price: float | None, eff: float | None) -> tuple[float, float] | None:
+    """``(price, efficiency)`` of a priced, sane fuel, else None."""
+    if (
+        wtype not in WOOD_KWH_M3
+        or packing not in WOOD_KWH_M3["birch"]
+        or price is None
+        or price <= 0.0
+        or eff is None
+        or not 10.0 <= eff <= 95.0
+    ):
+        return None
+    return price, eff
 
 
 def cheaper_steps(
@@ -422,16 +430,8 @@ def _wood_override_fuel(
     packing = overrides.get(CONF_WOOD_PACKING, config.get(CONF_WOOD_PACKING))
     price = finite_float(overrides.get(CONF_WOOD_PRICE_SEK_M3, cfg.wood_price_sek_m3))
     eff = finite_float(overrides.get(CONF_WOOD_FURNACE_EFFICIENCY, cfg.wood_furnace_efficiency))
-    if (
-        wtype not in WOOD_KWH_M3
-        or packing not in WOOD_KWH_M3["birch"]
-        or price is None
-        or price <= 0.0
-        or eff is None
-        or not (10.0 <= eff <= 95.0)
-    ):
-        return None
-    return wtype, packing, price, eff
+    priced = _sane_fuel(wtype, packing, price, eff)
+    return None if priced is None else (wtype, packing, *priced)
 
 
 def simulate_wood_slots(
@@ -532,15 +532,10 @@ def build_wood_fuel_view(
     price = cfg.wood_price_sek_m3
     eff = cfg.wood_furnace_efficiency
     sek = None
-    if (
-        wtype in WOOD_KWH_M3
-        and packing in WOOD_KWH_M3["birch"]
-        and price is not None
-        and price > 0.0
-        and 10.0 <= eff <= 95.0
-    ):
+    priced = _sane_fuel(wtype, packing, price, eff)
+    if priced is not None:
         try:
-            sek = wood_sek_per_kwh(price, wtype, packing, eff)
+            sek = wood_sek_per_kwh(priced[0], wtype, packing, priced[1])
         except (KeyError, ValueError):
             sek = None
     ready = wood_fuel_ready(config)

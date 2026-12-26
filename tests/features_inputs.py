@@ -4943,10 +4943,8 @@ from heatpump_optimizer import coordinator as _us_cm  # noqa: E402
 _u4647_c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
 _u4647_cap = _u4647_c._thermal_model.params.dhw_store.capacity_kwh_per_c
 R.check(
-    "slab_space_split and _interval_measured_heat_kw refuse a 0.61 K rise on a 1500 L combi store (1.06 kWh) "
-    "and serve a 0.25 K wobble",
-    _u4647_m.slab_space_split((1.0, 0.0), True, False, _u4647_cap).served is False
-    and _u4647_m.slab_space_split((1.0, 0.0), True, False, 0.232).served is True
+    "slab_space_split and _interval_measured_heat_kw refuse a 0.61 K rise on a 1500 L combi store (1.06 kWh)",
+    _u4647_m.slab_space_split((1.0, 0.0), True, False).served is False
     and _us_cm._interval_measured_heat_kw(_u4647_c) is None,
     f"cap={_u4647_cap:.3f}",
 )

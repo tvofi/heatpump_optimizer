@@ -2260,7 +2260,7 @@ _away_state = asyncio.run(_away.resolve(
     presence_raw="on",
     presence_attributes={"end_time": "2026-10-25 03:45:00"},
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate,
 ))
 R.check(

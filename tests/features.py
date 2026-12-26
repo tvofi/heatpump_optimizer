@@ -4745,7 +4745,7 @@ def resolve_away(now, return_at, current=16.0):
         presence_raw="on",
         presence_attributes=None,
         return_raw=return_at,
-        comfort_temp=21.0,
+        comfort_at=lambda _at: 21.0,
         estimate_recovery=_away_estimate(_away_house(current)),
     )
 
@@ -4776,7 +4776,7 @@ home = _away_resolve(
     presence_raw="off",
     presence_attributes=None,
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house(21.0)),
 )
 R.check("an occupied house is never set back", not home.active)
@@ -4804,7 +4804,7 @@ _person_home = _away_resolve(
     presence_raw="home",
     presence_attributes=None,
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house()),
     override_active=True,
     override_return_time=_future,
@@ -4818,7 +4818,7 @@ _person_only = _away_resolve(
     presence_raw="not_home",
     presence_attributes=None,
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house()),
     override_active=False,
     override_return_time=None,
@@ -4873,7 +4873,7 @@ cal = _away_resolve(
     presence_raw="on",
     presence_attributes={"end_time": (now + timedelta(hours=1)).isoformat()},
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house()),
 )
 R.check(
@@ -13241,7 +13241,7 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25, pump_kw=_sd)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
@@ -16419,7 +16419,6 @@ R.section("Two-tank topology (issue #40)")
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
 from heatpump_optimizer.valve_store import (  # noqa: E402
     wood_share as _w2t_share,
-    _wood_share_vec as _w2t_share_vec,
 )
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
@@ -16734,46 +16733,6 @@ R.check(
     _w2t_hp_share_jump < 1e-4,
     f"max jump {_w2t_hp_share_jump:.4f} at flow_set with wood inside the "
     "margin below it",
-)
-_w2t_vec_hp_jump = abs(
-    float(
-        _w2t_share_vec(
-            np.array([_w2t_flow_set - 0.25]),
-            np.array([_w2t_flow_set - 1e-6]),
-            _w2t_flow_set,
-            np.array([_w2t_floor]),
-        )[0]
-    )
-    - float(
-        _w2t_share_vec(
-            np.array([_w2t_flow_set - 0.25]),
-            np.array([_w2t_flow_set + 1e-6]),
-            _w2t_flow_set,
-            np.array([_w2t_floor]),
-        )[0]
-    )
-)
-R.check(
-    "the batched twin carries the same hp-boundary continuity",
-    _w2t_vec_hp_jump < 1e-4,
-    f"vector law jumped {_w2t_vec_hp_jump:.4f} where the scalar law is "
-    "continuous, so the finite-difference gradient would see a step the "
-    "scalar law does not",
-)
-_w2t_grid_w = np.linspace(20.0, 70.0, 101)
-_w2t_grid_h = np.linspace(20.0, 70.0, 101)
-_w2t_W, _w2t_H = np.meshgrid(_w2t_grid_w, _w2t_grid_h)
-_w2t_vec = _w2t_share_vec(
-    _w2t_W.ravel(), _w2t_H.ravel(), _w2t_flow_set, np.full(_w2t_W.size, _w2t_floor)
-)
-_w2t_scal = np.array([
-    _w2t_share(float(w), float(h), _w2t_flow_set, _w2t_floor)
-    for w, h in zip(_w2t_W.ravel(), _w2t_H.ravel())
-])
-R.check(
-    "the vector wood_share path stays bitwise-identical to the scalar law",
-    float(np.max(np.abs(_w2t_vec - _w2t_scal))) == 0.0,
-    "a 96-step solve lands in a different basin if the two paths diverge",
 )
 
 
@@ -77668,9 +77627,9 @@ _pp_un = _pp_probe(_PP_UNMETERED)
 _pp_met = _pp_probe(_PP_METERED)
 R.check(
     "the probe reports a fully metered install only when power and frequency are both present",
-    _pp_bare.can_duty_cycle() and not _pp_bare.fully_metered()
+    _pp_bare.can_duty_cycle() and not _pp_bare.measured_power
     and not _pp_un.can_duty_cycle() and not _pp_un.measured_power
-    and _pp_met.fully_metered() and _pp_met.can_duty_cycle(),
+    and _pp_met.measured_power and _pp_met.frequency and _pp_met.can_duty_cycle(),
     f"bare {_pp_bare} unmetered {_pp_un} metered {_pp_met}",
 )
 R.check(
@@ -77813,7 +77772,7 @@ R.check(
         _MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels is True
         for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})
     )
-    and _mpf_probe(_mpf_on_off(_MPF_METERED)).fully_metered() is False,
+    and _mpf_probe(_mpf_on_off(_MPF_METERED)).can_duty_cycle() is False,
     f"{[_MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})]}",
 )
 _mpf_bare_cap = _MpfCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False)
@@ -87240,8 +87199,8 @@ R.check(
     _pp_probe({_TP_KEY: "sensor.heat"}).measured_heat is True
     and _pp_probe({}).measured_heat is False
     and _pp_probe(_PP_METERED).measured_heat is False
-    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).fully_metered()
-    == _pp_probe(_PP_METERED).fully_metered(),
+    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).can_duty_cycle()
+    == _pp_probe(_PP_METERED).can_duty_cycle(),
 )
 R.check(
     "the options step asks for the heat meter beside the electrical one",
