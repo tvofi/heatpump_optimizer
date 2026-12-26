@@ -1,0 +1,1707 @@
+{
+ "R12-ARCHSCORE-COUNTERS": {
+  "D7-k1-10": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-13": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-14": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-15": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-16": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-18": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-19": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-21": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-22": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-23": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-24": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-25": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-26": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-EVAL-REGRET-INSTALLS-F": {
+  "D0-s3-04": {
+   "found_by": "D0",
+   "owned_by": "D0",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ },
+ "R12-GOV-ci-hazards": {
+  "D14-k1-7": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k1-9": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-D3": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-E1": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-E2": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-E3": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-E5": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  }
+ },
+ "R12-GOV-inherited-red": {
+  "D13-s2-01": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ },
+ "R12-GOV-ledger-tools": {
+  "D5-s6-01": {
+   "found_by": "D5",
+   "owned_by": "D5",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D5-s8-10": {
+   "found_by": "D5",
+   "owned_by": "D5",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ },
+ "R12-GOV-merge-integrity": {
+  "D14-k1-1": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  }
+ },
+ "R12-GOV-metrics": {
+  "D13-k1-1": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k1-5": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k2-1": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k2-2": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k3-1": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k3-3": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k3-4": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k3-5": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k3-6": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D13-k3-7": {
+   "found_by": "D13",
+   "owned_by": "D13",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ },
+ "R12-INSTR-CLASS-BARRIERS": {
+  "D1-s1-77": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D14-s2-01": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-s2-03": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D16-s1-05": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D17-s1-06": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  }
+ },
+ "R12-MOVE-M1-INPUT-BOUNDARY": {
+  "D1-s2-10": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-79": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-05": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-08": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-77": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-83": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-84": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D7-s3-05": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-MOVE-M2-SOLVE-PIPELINE": {
+  "D16-s2-01": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D3-s1-02": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-MOVE-M3-DUPLICATION": {
+  "D7-s3-02": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s3-03": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-MOVE-M4-OPTIONS-SCHEMA": {
+  "D17-s1-05": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D4-s2-01": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  }
+ },
+ "R12-OWNER-PROCESS-FLOW-OVERHAUL": {
+  "#4867": {
+   "found_by": "owner",
+   "proposed": {
+    "candidates": [
+     "#4331",
+     "#4349",
+     "#4359",
+     "#4821",
+     "#4828"
+    ],
+    "cause": "#4821",
+    "lines": 298
+   }
+  }
+ },
+ "R12-SEAM-actuation-feedback": {
+  "D16-k2-3": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-8": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D2-k2-4": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-k3-4": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-SEAM-actuation-feedback-P2": {
+  "D16-k2-1": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-2": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  }
+ },
+ "R12-SEAM-actuation-lifecycle": {
+  "D10-k2-2": {
+   "found_by": "D10",
+   "owned_by": "D10"
+  }
+ },
+ "R12-SEAM-actuation-release": {
+  "D16-k1-1": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k1-3": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-4": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-5": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-6": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k3-2": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k3-3": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k3-5": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D6-s6-02": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-actuation-release-F": {
+  "D1-s2-08": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-73": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-78": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D16-s3-03": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-s3-04": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-s3-05": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D6-s1-84": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-actuation-step": {
+  "D16-k2-10": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-11": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-7": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D17-k1-B4": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k3-8": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D3-k1-8": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-SEAM-blueprints": {
+  "D17-k3-10": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k3-11": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k3-9": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  }
+ },
+ "R12-SEAM-card-data": {
+  "D14-k1-13": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D4-k2-C1": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D6-k1-18": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-card-visual": {
+  "D4-k1-3": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D4-k3-1": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D4-k3-2": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  }
+ },
+ "R12-SEAM-card-visual-F": {
+  "D4-s1-03": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D4-s1-04": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D4-s2-07": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D6-s1-94": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D6-s1-95": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-climate-state": {
+  "D17-s3-04": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D8-s1-02": {
+   "found_by": "D8",
+   "owned_by": "D8"
+  },
+  "D8-s1-03": {
+   "found_by": "D8",
+   "owned_by": "D8"
+  },
+  "D8-s1-04": {
+   "found_by": "D8",
+   "owned_by": "D8"
+  },
+  "D8-s1-05": {
+   "found_by": "D8",
+   "owned_by": "D8"
+  },
+  "D8-s1-06": {
+   "found_by": "D8",
+   "owned_by": "D8"
+  },
+  "D8-s2-01": {
+   "found_by": "D8",
+   "owned_by": "D8"
+  }
+ },
+ "R12-SEAM-config-flow-input": {
+  "D17-k1-B3": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k1-D2": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k1-E1": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k2-2": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k2-4": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D4-k2-A1": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  },
+  "D4-k2-A2": {
+   "found_by": "D4",
+   "owned_by": "D4"
+  }
+ },
+ "R12-SEAM-config-validation": {
+  "D10-k1-5": {
+   "found_by": "D10",
+   "owned_by": "D10"
+  },
+  "D10-k1-6": {
+   "found_by": "D10",
+   "owned_by": "D10"
+  }
+ },
+ "R12-SEAM-cycle": {
+  "D14-k1-4": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D7-k2-1": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-cycle-lifecycle": {
+  "D1-s1-03": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s1-04": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s1-05": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s1-06": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s1-71": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s1-73": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s1-74": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-04": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-71": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-76": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D10-k1-4": {
+   "found_by": "D10",
+   "owned_by": "D10"
+  },
+  "D14-s1-01": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-s1-02": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-s1-03": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-s3-03": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D9-s2-02": {
+   "found_by": "D9",
+   "owned_by": "D9"
+  },
+  "D9-s2-03": {
+   "found_by": "D9",
+   "owned_by": "D9"
+  }
+ },
+ "R12-SEAM-entry-config": {
+  "D17-k1-E2": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D7-k3-15": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-entry-config-F": {
+  "D1-s2-71": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-72": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-73": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-74": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D12-s2-02": {
+   "found_by": "D12",
+   "owned_by": "D12"
+  },
+  "D17-s3-01": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D7-s3-04": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-inputs-freshness": {
+  "D14-k2-A4": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  }
+ },
+ "R12-SEAM-inputs-freshness-F": {
+  "D1-s2-03": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-04": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-11": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-77": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s2-78": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D5-s4-07": {
+   "found_by": "D5",
+   "owned_by": "D5"
+  },
+  "D6-s11-07": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-inputs-guards": {
+  "D3-k2-2": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D3-k2-9": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-SEAM-kernel-time": {
+  "D14-k2-C1": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D7-k3-16": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k3-17": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-learners-admission": {
+  "D17-k1-E3": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k3-6": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k3-7": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D3-k2-3": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D3-k2-5": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D3-k2-7": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D7-k2-2": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k2-3": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-learners-admission-F": {
+  "D14-s3-11": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D17-s1-02": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-s2-02": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s3-03": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s3-04": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D6-s1-83": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D7-s2-02": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s2-03": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s2-04": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s2-05": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-learners-dhw": {
+  "D12-k3-1": {
+   "found_by": "D12",
+   "owned_by": "D12"
+  },
+  "D17-k1-B2": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-k1-1": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-13": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-14": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-k3-1": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-SEAM-learners-sysid": {
+  "D14-k1-11": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k1-16": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-B1": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D2-k3-10": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-11": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-12": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-k1-7": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D7-k2-5": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-learners-sysid-F": {
+  "D2-s3-05": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s3-81": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s3-82": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s3-83": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-s1-03": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D5-s3-09": {
+   "found_by": "D5",
+   "owned_by": "D5"
+  },
+  "D6-s1-88": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D6-s11-10": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D7-s2-01": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-modes": {
+  "D17-k1-C1": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k1-C3": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k2-7": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k3-1": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D3-k1-1": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D3-k3-2": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-SEAM-money-scenario-hybrid": {
+  "D7-k3-13": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k3-7": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-money-scenario-hybrid-F": {
+  "D1-s3-75": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D12-s1-03": {
+   "found_by": "D12",
+   "owned_by": "D12"
+  },
+  "D17-s2-01": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  }
+ },
+ "R12-SEAM-money-settlement": {
+  "D14-k1-17": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k1-8": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D14-k2-C3": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D2-k3-6": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-8": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-k2-1": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D3-k2-6": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D7-k3-12": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-money-tariff": {
+  "D17-k1-D1": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-k2-3": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-3": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-7": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-9": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  }
+ },
+ "R12-SEAM-money-tariff-F": {
+  "D1-s3-06": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D1-s3-74": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D17-s1-01": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  }
+ },
+ "R12-SEAM-plan-breach-surface": {
+  "D6-s6-01": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-plant-laws": {
+  "D2-k1-2": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k1-3": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k1-4": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k2-1": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k2-2": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k2-6": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-k3-7": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  },
+  "D7-k3-11": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-plant-shape": {
+  "D12-k1-1": {
+   "found_by": "D12",
+   "owned_by": "D12"
+  },
+  "D12-k3-2": {
+   "found_by": "D12",
+   "owned_by": "D12"
+  },
+  "D17-k1-A1": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k1-B1": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k1-E4": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-k3-15": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D3-k1-5": {
+   "found_by": "D3",
+   "owned_by": "D3"
+  }
+ },
+ "R12-SEAM-plant-shape-F": {
+  "D17-s1-03": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-s1-02": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s1-03": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s1-04": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s2-03": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-s2-04": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  }
+ },
+ "R12-SEAM-services-repairs": {
+  "D10-k2-4": {
+   "found_by": "D10",
+   "owned_by": "D10"
+  },
+  "D17-k3-2": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  }
+ },
+ "R12-SEAM-services-repairs-F": {
+  "D1-s3-79": {
+   "found_by": "D1",
+   "owned_by": "D1"
+  },
+  "D10-s2-02": {
+   "found_by": "D10",
+   "owned_by": "D10"
+  },
+  "D17-s3-02": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-s3-03": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-s3-05": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D6-s11-04": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D6-s11-06": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D6-s11-09": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D6-s6-03": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  },
+  "D6-s6-07": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-SEAM-solver-dhw-legs": {
+  "D16-k1-2": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D16-k2-9": {
+   "found_by": "D16",
+   "owned_by": "D16"
+  },
+  "D17-k1-C2": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-k2-5": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  }
+ },
+ "R12-SEAM-solver-objective": {
+  "D0-k1-1": {
+   "found_by": "D0",
+   "owned_by": "D0"
+  },
+  "D0-k2-1": {
+   "found_by": "D0",
+   "owned_by": "D0"
+  },
+  "D12-k2-3": {
+   "found_by": "D12",
+   "owned_by": "D12"
+  },
+  "D14-k2-C2": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D17-k2-5": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D17-k2-6": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-k3-2": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D9-k1-1": {
+   "found_by": "D9",
+   "owned_by": "D9"
+  }
+ },
+ "R12-SEAM-solver-publish": {
+  "D17-k1-D3": {
+   "found_by": "D17",
+   "owned_by": "D17"
+  },
+  "D2-k3-1": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-4": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  },
+  "D2-k3-5": {
+   "found_by": "D2",
+   "owned_by": "D2"
+  }
+ },
+ "R12-SEAM-structure-counters": {
+  "D14-k2-D5": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  },
+  "D7-k1-1": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-11": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-12": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-17": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-27": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-28": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-29": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-30": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-k1-9": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-structure-counters-F": {
+  "D7-s1-01": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s1-02": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s1-03": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s1-04": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s1-05": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  },
+  "D7-s1-06": {
+   "found_by": "D7",
+   "owned_by": "D7"
+  }
+ },
+ "R12-SEAM-test-barriers": {
+  "D14-k1-14": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D14-k2-A2": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D14-k2-A3": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D14-k2-B3": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D14-k2-B4": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D14-k2-B5": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D14-k2-D6": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ },
+ "R12-SEAM-test-gates": {
+  "D14-k1-12": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D14-k2-D1": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D14-k2-D2": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D14-k3-1": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D14-k3-2": {
+   "found_by": "D14",
+   "owned_by": "D14",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D9-k3-1": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D9-k3-2": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D9-k3-4": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  },
+  "D9-k3-5": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#3837"
+    ],
+    "cause": "#3837",
+    "lines": 1
+   }
+  }
+ },
+ "R12-SEAM-test-gates-F": {
+  "D3-s1-04": {
+   "found_by": "D3",
+   "owned_by": "D3",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D3-s2-01": {
+   "found_by": "D3",
+   "owned_by": "D3",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D3-s3-01": {
+   "found_by": "D3",
+   "owned_by": "D3",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D9-s3-02": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D9-s3-04": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D9-s3-05": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D9-s3-06": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D9-s3-07": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D9-s3-08": {
+   "found_by": "D9",
+   "owned_by": "D9",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ },
+ "R12-TEXT-act-wrong-first": {
+  "D6-s6-12": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-TEXT-card": {
+  "D6-s4-01": {
+   "found_by": "D6",
+   "owned_by": "D6"
+  }
+ },
+ "R12-TEXT-comments-tests": {
+  "D5-s5-03": {
+   "found_by": "D5",
+   "owned_by": "D5"
+  }
+ },
+ "R12-TEXT-docs-setup": {
+  "D14-k2-D4": {
+   "found_by": "D14",
+   "owned_by": "D14"
+  }
+ },
+ "R12-TEXT-tools-stable": {
+  "D5-s5-05": {
+   "found_by": "D5",
+   "owned_by": "D5",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  },
+  "D5-s5-07": {
+   "found_by": "D5",
+   "owned_by": "D5",
+   "proposed": {
+    "candidates": [
+     "#1808"
+    ],
+    "cause": "#1808",
+    "lines": 1
+   }
+  }
+ }
+}

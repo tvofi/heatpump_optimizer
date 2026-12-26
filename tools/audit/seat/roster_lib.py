@@ -1109,6 +1109,53 @@ def is_cause(cause, names, me=None) -> bool:
     return cause in CAUSES or (isinstance(cause, str) and bool(_PR.match(cause))) or (cause in names and cause != me)
 
 
+#: The per-bug cause record, `group["bugs"][<key>]`, key a finding id or `#<issue>`
+#: (owner order: record the cause of every bug). `proposed` is loop_ledger.py
+#: `--propose-cause`'s blame reading; `caused_by` is the confirmation of the fix
+#: reviewer or the root-cause seat, never the fixer's.
+BUG_KEY = re.compile(r"\A(?:D(?:\d{1,2}|X0)-[\w.-]+|#[1-9]\d*)\Z")
+BUG_ROW_FIELDS = ("found_by", "owned_by", "proposed", "caused_by")
+_CONFIRM = re.compile(r"\A(?:reviewer:[\w./-]+@[0-9a-f]{7,40}|rca:[A-Za-z0-9][\w.-]*)\Z")
+
+
+def bug_why(key: str, row, names, me=None, root=None) -> "str | None":
+    """Why `row` is no admissible bug record under `key`, else None. A confirmed
+    cause the blame did not propose needs a `note` saying why it is corrected, so a
+    planted cause is refused; `rca:` must name a file under dev/audit/rca/."""
+    root = root or _ROOT
+    if not BUG_KEY.match(key or ""):
+        return f"bug key {key!r} is neither a finding id D<n>-... nor an issue #<n>"
+    if not isinstance(row, dict) or set(row) - set(BUG_ROW_FIELDS):
+        return f"{key}: a bug row holds only {', '.join(BUG_ROW_FIELDS)}"
+    for f in ("found_by", "owned_by"):
+        if f in row and (why := convergence_why(f, row[f], {}, (), root)):
+            return f"{key}: {why}"
+    prop = row.get("proposed")
+    if prop is not None and not (isinstance(prop, dict) and is_cause(prop.get("cause"), names, me)
+                                 and isinstance(prop.get("candidates"), list)
+                                 and prop["cause"] in prop["candidates"]):
+        return f"{key}: proposed must be {{cause, candidates}} with the cause among the candidates"
+    cb = row.get("caused_by")
+    if cb is None:
+        return None
+    if not isinstance(cb, dict) or not is_cause(cb.get("cause"), names, me):
+        return f"{key}: caused_by.cause is a pull request #<n>, a roster group, external or original"
+    who = cb.get("confirmed_by")
+    if not (isinstance(who, str) and _CONFIRM.match(who)):
+        return f"{key}: caused_by.confirmed_by is reviewer:<verdict ref>@<sha> or rca:<id>, never the fixer"
+    if who.startswith("rca:") and not (root / "dev/audit/rca" / f"{who[4:]}.md").is_file():
+        return f"{key}: confirmed_by {who} names no file under dev/audit/rca/"
+    if cb["cause"] not in ((prop or {}).get("candidates") or []) and not str(cb.get("note") or "").strip():
+        return f"{key}: cause {cb['cause']} is not one blame proposed; a correction needs a note"
+    return None
+
+
+def bug_recorded(key: str, row, names, me=None, root=None) -> bool:
+    """Whether the row is whole: found_by, owned_by and a confirmed, admissible caused_by."""
+    return (isinstance(row, dict) and all(f in row for f in ("found_by", "owned_by", "caused_by"))
+            and bug_why(key, row, names, me, root) is None)
+
+
 def convergence_why(field: str, value, group: dict, names, root=None) -> "str | None":
     """Why `value` is no admissible `field` of `group`, else None. `names` is every
     group name the reader can see (the cause, parent and follows targets).

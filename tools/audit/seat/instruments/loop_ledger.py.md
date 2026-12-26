@@ -65,3 +65,20 @@
   in the directory reads `unread` on every row it reaches until a green main
   run is read, because the run that opened it is before the window `produce`
   lists.
+
+  **A cause per bug** (from round 12). `group["bugs"][<finding id | #issue>]`
+  holds `found_by`, `owned_by`, `proposed` `{cause, candidates, lines}` and
+  `caused_by` `{cause, confirmed_by, note?}`, written only by `roster_edit.py
+  set-bug <group> <key> <row>` (or `set-bugs ALL @<file>`, all or none).
+
+      python3 -I tools/audit/seat/loop_ledger.py --propose-cause <base> <head> [--unanimous]
+
+  blames the lines the fix removed or replaced to their introducing pull
+  request (`original` before the first one); `--unanimous` for a fix of several
+  bugs. An additions-only fix proposes nothing. The fix reviewer (or the
+  root-cause seat) confirms or corrects, never the fixer: `confirmed_by` is
+  `reviewer:<verdict ref>@<sha>` or `rca:<id>`, and a cause blame did not
+  propose needs a `note`. `--require-recorded` refuses a round close while a
+  verified or weakened `bug` row of `REGISTER-r<N>.json` (`--register`, or
+  `--register-ref`) has no whole row. The report prints `injected` whole and per
+  owning dimension, confirmed and blame-only apart, and lists the unread.

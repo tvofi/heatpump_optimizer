@@ -18,6 +18,8 @@
     python3 tools/audit/seat/roster_edit.py set-source  <group> <outside | ->
     python3 tools/audit/seat/roster_edit.py set-field   <group> <source|hotfix|hotfix_by|savings|savings_source|class|gates_finders
                                                          |found_by|owned_by|caused_by|family|cm_kind|parent|follows> <value>
+    python3 tools/audit/seat/roster_edit.py set-bug     <group> <finding-id|#issue> <row JSON | ->
+    python3 tools/audit/seat/roster_edit.py set-bugs    ALL @<{group: {key: row}} file>
     python3 tools/audit/seat/roster_edit.py set-files   <group> [--add <path>...] [--set-files <p,p | ->]
         [--set-hot <p,p | ->] [--cite <ref>@<sha>]
         [--at-sha SHA] [--checkout DIR] [--roster-ref BR] [--branch OUT]
@@ -769,6 +771,48 @@ def op_mark_carry(roster, group, index, match, kind, arg):
     g["carry"][i] = f"{g['carry'][i]} [{kind}: {arg}]"
 
 
+def op_set_bug(roster, group, key, raw, note=True):
+    """Merge `raw` ({found_by, owned_by, proposed, caused_by}) into the group's bug
+    record `key`; `-` drops the row. Refused whole by roster_lib.bug_why."""
+    g = _need(roster, group)
+    bugs = g.get("bugs") or {}
+    if raw == "-":
+        if key not in bugs:
+            return
+        del bugs[key]
+    else:
+        try:
+            new = json.loads(raw) if isinstance(raw, str) else raw
+        except ValueError:
+            raise Refuse("set-bug: the row is a JSON object")
+        row = {**bugs.get(key, {}), **new} if isinstance(new, dict) else new
+        why = roster_lib.bug_why(key, row, {x.get("group") for x in roster.get("groups", [])}, group)
+        if why:
+            raise Refuse(f"set-bug: {why}")
+        if bugs.get(key) == row:
+            return
+        bugs[key] = row
+    g["bugs"] = bugs
+    if note:
+        _note_append(g, f"set-bug {key}{' dropped' if raw == '-' else ''}")
+
+
+def op_set_bugs(roster, raw):
+    """Many bug rows at once, `{group: {key: row}}` (a backfill's data): all or none."""
+    try:
+        data = json.loads(_text(raw))
+        rows = [(g, k, row) for g, bugs in data.items() for k, row in bugs.items()]
+    except (ValueError, AttributeError, OSError):
+        raise Refuse("set-bugs: the value is @<file> holding {group: {key: row}}")
+    trial = copy.deepcopy(roster)
+    for g, k, row in rows:
+        op_set_bug(trial, g, k, row, note=False)
+    for g, bugs in data.items():
+        _note_append(_need(trial, g), f"set-bugs {len(bugs)} row(s)")
+    roster.clear()
+    roster.update(trial)
+
+
 def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
              sizes=(), legacy=None, rest=(), into=None, reason=None):
     """One op on a loaded roster -- re-run on each attempt of a push race,
@@ -797,6 +841,10 @@ def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
         op_set_source(roster, group, value)
     elif op == "set-field":
         op_set_field(roster, group, value, (list(rest) or [""])[0])
+    elif op == "set-bug":
+        op_set_bug(roster, group, value, (list(rest) or [""])[0])
+    elif op == "set-bugs":
+        op_set_bugs(roster, value)
     elif op == "mark-carry":
         kind, *arg = list(rest) or [""]
         op_mark_carry(roster, group, value, match, kind, " ".join(arg))
@@ -1478,7 +1526,7 @@ def build_parser():
                                   "edit-brief", "append-carry", "set-resume",
                                   "set-after", "drop-carry", "mark-carry",
                                   "set-size", "set-files", "set-source", "set-field",
-                                  "set-price", "move-finding"))
+                                  "set-price", "move-finding", "set-bug", "set-bugs"))
     p.add_argument("group")
     p.add_argument("value", nargs="?")
     p.add_argument("rest", nargs="*",
@@ -1537,9 +1585,11 @@ def parse_op(argv):
         rest, a.value = [a.value] + rest, None
     if a.op == "set-field" and (len(rest) != 1 or a.value is None):
         p.error("set-field needs <group> <field> <value>")
+    if a.op == "set-bug" and (len(rest) != 1 or a.value is None):
+        p.error("set-bug needs <group> <finding-id|#issue> <json|->")
     if a.op == "move-finding" and (len(rest) != 1 or a.value is None):
         p.error("move-finding needs <group> <dest-group> <issue>")
-    if rest and a.op not in ("mark-carry", "set-field", "move-finding"):
+    if rest and a.op not in ("mark-carry", "set-field", "move-finding", "set-bug"):
         p.error(f"{a.op} takes one value; extra arguments: {rest}")
     if a.op == "mark-carry" and not rest:
         p.error("mark-carry needs implemented <sha>, moved <GROUP> or "
@@ -1815,6 +1865,23 @@ def _self_test() -> int:
     def gate_at(drv_n, lint_n, cwd_n):
         os.chdir(cwd_n)
         return lint_gate(drv_n, str(lint_n), lint_n / "README.md")
+
+    ros = {"groups": [{"group": "R12-A"}]}
+    row = {"found_by": "D7", "owned_by": "D7", "proposed": {"cause": "#5", "candidates": ["#5"]},
+           "caused_by": {"cause": "#5", "confirmed_by": "reviewer:verdict/9@abcdef1"}}
+    op_set_bug(ros, "R12-A", "D7-a", json.dumps(row))
+    wrong = json.dumps({"caused_by": {"cause": "#99999", "confirmed_by": "reviewer:verdict/9@abcdef1"}})
+    why = []
+    for call in (lambda: op_set_bug(ros, "R12-A", "D7-a", wrong),
+                 lambda: op_set_bugs(ros, json.dumps({"R12-A": {"D7-b": row, "D7-c": {"found_by": "nobody"}}}))):
+        try:
+            call()
+        except Refuse as e:
+            why.append(str(e))
+    check("set-bug records a row; a planted wrong cause is refused and nothing is written",
+          ros["groups"][0]["bugs"] == {"D7-a": row} and len(why) == 2 and "needs a note" in why[0], (ros, why))
+    op_set_bug(ros, "R12-A", "D7-a", "-")
+    check("set-bug - drops the row", ros["groups"][0]["bugs"] == {}, ros)
 
     here = os.getcwd()
     try:
