@@ -674,7 +674,7 @@ class ConfigAssistantMixin(_ConfigFlowBase):
             else:
                 parsed = assistant.parse_setup_answer(text)
                 if parsed.error or (not parsed.accepted and parsed.refused):
-                    errors["base"] = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
+                    errors["base"] = _ERROR_KEYS.get(parsed.error or "", "assistant_bad_format")
                 else:
                     self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
                     return await self.async_step_quick_setup()
