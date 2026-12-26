@@ -6,7 +6,7 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 
 python3 tests/doc_claims.py rc=0 (389 s, logs/000.log)
-python3 tests/features_plan.py: NOT RUN to its end yet: running for 9 min, last line: ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
+python3 tests/features_plan.py: NOT RUN to its end yet: running for 12 min, last line: ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (clamped, priced stops)
 mutation_table: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
