@@ -305,7 +305,8 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_mold_floors CLAMP_DROP 09d43866",
    "new": "return [floors if floors is None or cap is None else (floors) for cap in caps]",
    "passed": [
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -335,7 +336,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -354,7 +354,9 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:239 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_away_drops BOOLOP c602920c",
    "new": "if floor_c is None or zone.max_c is not None:",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -384,7 +386,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -404,6 +405,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL fb7e9274",
    "new": "pass",
    "passed": [
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {
@@ -411,7 +413,8 @@
    },
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/features_plan.py"
    ],
    "why": "",
    "table_says": "killed by tests/features_model.py",
@@ -435,8 +438,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

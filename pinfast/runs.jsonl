@@ -75,3 +75,6 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF", "driver": "tests/optimality.py", "seconds": 162.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/optimality.py", "seconds": 163.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/optimality.py", "seconds": 161.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:220 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 72.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:239 BOOLOP", "driver": "tests/features_surface.py", "seconds": 70.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL", "driver": "tests/features_surface.py", "seconds": 72.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
