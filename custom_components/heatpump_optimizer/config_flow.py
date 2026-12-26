@@ -1157,7 +1157,7 @@ def _questionnaire_fields(
 
 def _emitter_fields(current: dict[str, Any]) -> dict[Any, Any]:
     """Each floor's kinds of emitter and their sizes, each optional: none picked, the one answer above stands."""
-    kinds = selector.SelectSelector(selector.SelectSelectorConfig(options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.LIST))
+    kinds = selector.SelectSelector(selector.SelectSelectorConfig(options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.DROPDOWN))
     units, shown = emitters.emitter_form(current, two_zone_from_config(current))
     return {_suggested_optional(shown, field): _number(0, 1000, 0.1, unit) if unit else kinds for field, unit in units.items()}
 

@@ -133,6 +133,11 @@ def read_zone_emitters(stored: Any) -> tuple[ZoneEmitters, tuple[str, ...]]:
     return tuple(zones), tuple(dict.fromkeys(unknown))
 
 
+def unknown_kinds(config: Mapping[str, Any]) -> tuple[str, ...]:
+    """The stored kinds this version does not know, which setup names in a repair notice."""
+    return read_zone_emitters(config.get(CONF_ZONE_EMITTERS))[1]
+
+
 def zone_ids(two_zone: bool) -> tuple[str, ...]:
     """The ids ``CONF_ZONE_EMITTERS`` names a house's zones by, as ``legacy_zone_groups`` does."""
     return ("upper", "lower") if two_zone else ("house",)

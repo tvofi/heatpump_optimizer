@@ -8912,6 +8912,7 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_FAN_BOUND = "read only on a floor listed with fan convectors, which assign_entity cannot set"
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8935,6 +8936,8 @@ _UNPUBLISHED_ROLES = {
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
     const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
+    const.CONF_UPPER_FAN_ENTITY: _FAN_BOUND,
+    const.CONF_LOWER_FAN_ENTITY: _FAN_BOUND,
 }
 _role_pickers = {
     row.key

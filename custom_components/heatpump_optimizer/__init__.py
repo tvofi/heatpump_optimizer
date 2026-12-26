@@ -30,10 +30,9 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONFIG_ENTRY_MINOR_VERSION,
     CONFIG_ENTRY_VERSION,
-    CONF_ZONE_EMITTERS,
     DOMAIN,
 )
-from .emitters import read_zone_emitters
+from .emitters import unknown_kinds
 from .entry_config import (
     EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers, warn_refused_zone_groups,
 )
@@ -341,7 +340,7 @@ async def async_setup_entry(
     )
 
     warn_refused_zone_groups(config)
-    unknown = read_zone_emitters(config.get(CONF_ZONE_EMITTERS))[1]
+    unknown = unknown_kinds(config)
     (await _async_lazy(hass, "issues")).set_issue(
         hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
