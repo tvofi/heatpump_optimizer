@@ -5362,7 +5362,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
         extras = await solve_gate.async_publish_solved(
-            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, functools.partial(self._build_data_dict, landed=bool(self.data)), functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
@@ -7224,8 +7224,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "price_ratio": round(ratio, 3) if ratio is not None else None,
             },
         }
-    def _build_data_dict(self, landed: bool = False) -> Payload:
-        """Everything the entities read, assembled from the domain views; for a plan just ``landed``, only its own and the thermometers' part."""
+    def _build_data_dict(self) -> Payload:
+        """Everything the entities read, assembled from the domain views."""
         result = self._optimization_result
 
         data: Payload = {
@@ -7255,39 +7255,37 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._input_health_view,
             self._mixing_valve_view,
         ):
-            if not landed or view == self._thermal_view:
-                data = {**data, **view()}
+            data = {**data, **view()}
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
-        if not landed:
-            data = {
-                **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
-                **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
-                **hybrid_source.coordinator_payload(
-                    ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
-                    thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
-            }
-            # The date the lifetime accumulators started: a number that answers
-            # to no stated period reads as "very high", and this is the since.
-            if self._energy_totals_since is None:
-                self._energy_totals_since = dt_util.now().date().isoformat()
-            data["energy_totals_counting_since"] = self._energy_totals_since
-            data["dhw_advisor"] = self._dhw_setpoint_sweep(data.get("recent_kwh_price"))
-            # Which of the battery's stores stand on a thermometer. Labelled
-            # here rather than inside the view because this is where the
-            # reading map is already assembled (#282).
-            data["battery"] = battery_view.label_measured(self._battery_view(), data.get("reading_ok") or {})
-            # T6: narrative, scores, starts, receipts, tiles and the last
-            # diagnosis — one additive block, present even while everything in
-            # it is gated off (it reads as empty/inert).
-            data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
-            data["wood_fuel"] = wood_fuel_from_parts(
-                ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
-                current_state=ctx._current_state, result=result,
-                local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
-            )
-            if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
-                data["room_sources"] = room_view
+        data = {
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
+            **hybrid_source.coordinator_payload(
+                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
+                thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+        }
+        # The date the lifetime accumulators started: a number that answers
+        # to no stated period reads as "very high", and this is the since.
+        if self._energy_totals_since is None:
+            self._energy_totals_since = dt_util.now().date().isoformat()
+        data["energy_totals_counting_since"] = self._energy_totals_since
+        data["dhw_advisor"] = self._dhw_setpoint_sweep(data.get("recent_kwh_price"))
+        # Which of the battery's stores stand on a thermometer. Labelled
+        # here rather than inside the view because this is where the
+        # reading map is already assembled (#282).
+        data["battery"] = battery_view.label_measured(self._battery_view(), data.get("reading_ok") or {})
+        # T6: narrative, scores, starts, receipts, tiles and the last
+        # diagnosis — one additive block, present even while everything in
+        # it is gated off (it reads as empty/inert).
+        data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
+        data["wood_fuel"] = wood_fuel_from_parts(
+            ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
+            current_state=ctx._current_state, result=result,
+            local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
+        )
+        if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
+            data["room_sources"] = room_view
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.

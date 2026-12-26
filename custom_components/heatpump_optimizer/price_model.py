@@ -43,7 +43,7 @@ from .const import (
 )
 from .const import finite_float
 from .currency import declared_currency, money_scale
-from .drift import comparable_ts
+from .drift import comparable_ts, utc_instant
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
 from .log_latch import log_held
@@ -824,10 +824,10 @@ def known_prices_for(
         and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
         and (value := finite_float(entry.get("total"))) is not None
     ), key=lambda item: item[0])
-    starts = [ts for ts, _ in parsed]
+    starts = [utc_instant(ts).timestamp() for ts, _ in parsed]  # once a row, not once a row and step
     known: list[float] = []
     for step_start in step_starts:
-        idx = covering_index(starts, step_start, timedelta(hours=1))
+        idx = covering_index(starts, utc_instant(step_start).timestamp(), 3600.0)
         if idx is None:
             break
         known.append(parsed[idx][1])

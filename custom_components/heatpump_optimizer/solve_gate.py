@@ -63,7 +63,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any, cast
+from typing import Any
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
@@ -198,10 +198,6 @@ CURRENT: contextvars.ContextVar[SolveGate | None] = contextvars.ContextVar("hpo_
 FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")
 
 
-#: Keys a landed plan ends or that are only sometimes published: never carried into the publication of the next plan.
-_LANDING_DROPS = (*FIRST_SOLVE_PENDING_KEYS, "why_now", "manual_plan")
-
-
 def mark_first_solve_pending(payload: Payload, bound: timedelta | None) -> Payload:
     """``payload`` plus the first-solve marker: due since now, for at most ``bound`` (none: a zero bound, which holds for nothing)."""
     return {**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds() if bound else 0.0}
@@ -290,9 +286,8 @@ async def async_publish_solved(
     if not extras:
         return ()
     first, gate.landed = not gate.landed, True
-    # What the plan does not change stands as last published; the cycle's end, after the write, rebuilds it all.
-    kept = {k: v for k, v in (published or {}).items() if k not in _LANDING_DROPS}
-    await step(lambda: publish(cast(Payload, {**kept, **build()})),
+    seen = (published or {}).get("sensor_advisor")  # ranked again at the cycle's end
+    await step(lambda: publish({**build(), **({"sensor_advisor": seen} if seen else {})}),
                "Publishing the solved plan ahead of the pump's write skipped: %s")
     return extras if available and not first else ()
 
