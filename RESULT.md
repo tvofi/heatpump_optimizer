@@ -6,9 +6,9 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=bc2974a7357bec08985c06dc0e176e0679e92308
 
 doc_claims rc=0 (434 s, logs/000.log)
-config_flow_steps: NOT RUN
-md_tables: NOT RUN
-entities: NOT RUN
+config_flow_steps rc=0 (43 s, logs/001.log)
+md_tables rc=0 (0 s, logs/002.log)
+entities: NOT RUN to its end yet: running for 3 min, last line: ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
 features: NOT RUN
 deployment_shape: NOT RUN
 closure.py check: NOT RUN
