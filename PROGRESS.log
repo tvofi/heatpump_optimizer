@@ -239,3 +239,4 @@
 1798247229 HB waits for done-clo
 1798247423 CKPT WIP base for part 2: dd7f5d53c86e40469b1048f9c0838ea558f65599 (handoff-wip/r12-owner-emitter-conductance-p1-base). Works: 148 rows 0 worse, null 73 rows equal, features.py 6488 pass, all added sites pinned. Open: finite_boundary 3 of 164 (a -inf start value and the seed store of the test), archscore dS -0.1057 being paid by dedup in emitter_evidence.py, coordinator.py restore paths and one config_flow widget constant (names stay: emitters.emitter_circuits, evidence_stay, emitter_ends, EmitterEvidence, read, step, restore), re-pin after that, closure of entities.py, prepr. Estimate for the handoff: 90 to 120 minutes from now snapshot a7e5f6fda724
 1798247429 HB alive
+1798247430 HB waits for done-fc
