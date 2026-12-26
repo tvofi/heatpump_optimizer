@@ -9698,8 +9698,9 @@
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867,
-    "note": "D4-s1-01, D4-s1-02 and D4-s3-03 are done: cured on main by e03490e3c4 (#4828, this group), measured by the fix review seat."
-   }
+    "note": "D4-s1-01, D4-s1-02 and D4-s3-03 are done: cured on main by e03490e3c4 (#4828, this group), measured by the fix review seat. | set-field cm_kind unset -> new-refusal"
+   },
+   "cm_kind": "new-refusal"
   },
   {
    "group": "R12-SEAM-plan-breach-surface",
@@ -14318,7 +14319,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-card, R12-TEXT-verify-card, R12-SIMPLIFY-P11, R12-SIMPLIFY-P14, R12-SIMPLIFY-P16): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Design review 5de7b8d89d, item conductance-list: the one-engine design gives this part the per-zone conductance list in the order of zones; a null for every house (design.md 819eae91, section 1)."
+   ]
   },
   {
    "group": "R12-OWNER-COMBI-LAYERED-P0",
@@ -14848,7 +14852,7 @@
     "custom_components/heatpump_optimizer/zone_physics.py",
     "custom_components/heatpump_optimizer/zone_solver.py"
    ],
-   "brief": "R12-ONE-ENGINE-CPU (plan/r12 revision 18). The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts at the handoff of R12-SIMPLIFY-P08 (deviation, revision 21). Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "brief": "R12-ONE-ENGINE-CPU (plan/r12 revision 18). The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. Starts on the head of R12-ONE-ENGINE-P2 (coordinator, 26 December). Done when, measured on the exact step, every house a user can set up solves in 30 s on the box and the median solve is at most 1.1 times main's, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -14859,7 +14863,11 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Design review 5de7b8d89d, item order-with-part-2: starts on part 2's head; limits 30 s for every house a user can set up and median at most 1.1 times main's.",
+    "Design review 5de7b8d89d, item scalar-callers: two more single callers of simulate_step, diagnosis.py 56 and flow_lift.py 239."
+   ]
   },
   {
    "group": "R12-OWNER-ARCHSCORE-RECALIBRATION",
@@ -15077,7 +15085,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SEAM-actuation-feedback-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Design review 5de7b8d89d, item replay-closed-circuit: zone_learning.replay_params must close the circuit in the owner's list, by water_moves; check that a group with learned emitters whose thermostats are all closed draws 0 in the replay."
+   ]
   },
   {
    "group": "R12-ONE-ENGINE",
@@ -15085,7 +15096,7 @@
    "kind": "refactor",
    "class": "production",
    "severity": "medium",
-   "size": "XL",
+   "size": "L",
    "issues": [],
    "fixes": [],
    "findings": [],
@@ -15132,7 +15143,7 @@
     "custom_components/heatpump_optimizer/inputs.py",
     "custom_components/heatpump_optimizer/coordinator.py"
    ],
-   "brief": "R12-ONE-ENGINE (plan/r12 revision 18). One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row, P11 and R12-OWNER-COMBI-LAYERED; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25. Revision 19: the design seat starts when the layered note is approved, because it must read that note; both rows change the store path in thermal_model.py, valve_store.py and zone_physics.py.",
+   "brief": "R12-ONE-ENGINE (plan/r12 revision 18). One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row, P11 and R12-OWNER-COMBI-LAYERED; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25. Revision 19: the design seat starts when the layered note is approved, because it must read that note; both rows change the store path in thermal_model.py, valve_store.py and zone_physics.py. Split, coordinator 26 December: parts 1 to 3 are R12-ONE-ENGINE-P1, P2 and P3; this row is part 4 alone (the switch, design.md section 4), size L, with the four coordinator rows. It lands only with or after R12-ONE-ENGINE-CPU, at both limits.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -15142,8 +15153,13 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges. | set-size XL -> L"
+   },
+   "carry": [
+    "Design review 5de7b8d89d, item part1-coordinator-rows: stored_splits, read_groups and reanchored (D1-133, 415, 425, 426) are built here, not in part 1.",
+    "Design review 5de7b8d89d, item lower-floor-id: legacy_zone_groups says lower, the learner says lower floor; a two-floor store loads, publishes its ratio and saves back with the same bytes (a check, in the part that moves these functions).",
+    "Design review 5de7b8d89d, item unassigned-rows: D1-335 (SplitZone.air_c) and D1-383 (house_slab_c) belong with part 4."
+   ]
   },
   {
    "group": "R12-OWNER-STATELESS-DOCS-P2-MOVES",
