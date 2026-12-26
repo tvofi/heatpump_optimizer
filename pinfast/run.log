@@ -73,3 +73,5 @@
 10:40:03 harmless comment under tests/features_surface.py: LIVES 107s
 10:43:48 unchanged tests/boost_drift_replay.py: rc=0 failed=0 225s
 10:43:48 harmless comment under tests/boost_drift_replay.py: LIVES 224s
+10:48:01 unchanged tests/optimality.py: rc=0 failed=0 253s
+10:48:01 harmless comment under tests/optimality.py: LIVES 253s

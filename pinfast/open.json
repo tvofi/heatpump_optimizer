@@ -22,6 +22,7 @@
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
+    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/validate.py",
@@ -44,7 +45,6 @@
     "tests/env_drift.py",
     "tests/features_dhw.py",
     "tests/harness_headers.py",
-    "tests/optimality.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -60,7 +60,8 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -90,7 +91,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
