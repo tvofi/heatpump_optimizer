@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-26T18:28:34Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/ciproxy/disinfection-57c-form5-r4-t1-s2"
+  ],
+  "updated_at": "2026-12-26T18:51:58Z",
+  "note": "rc=0 VERDICT: PASS 99164c4b5a22bf9ab438752232c15821d9f5d4bb"
 }
