@@ -51,3 +51,6 @@
 09:34:57 unchanged tests/typing_ruler.py: rc=0 failed=0 21s traced
 09:34:57 unchanged tests/features_actuation.py: rc=0 failed=0 74s traced
 09:36:18 unchanged tests/features_model.py: rc=0 failed=0 277s traced
+09:41:24 unchanged tests/features_dhw.py: rc=1 failed=1 216s -- small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under the minimum of the same day solved without it and of 0.64, 0.69 and 0.75, and the store goes no higher than they need or the limit  [({40.0: (0.832,
+09:41:51 harmless comment under tests/guard_pins.py: LIVES 14s
+09:41:51 KILLED custom_components/heatpump_optimizer/coordinator.py:7879 CMP_BOUND by tests/guard_pins.py (13s): R11-D3-PINS-actuation fd1cc23d room at the floor is not below it

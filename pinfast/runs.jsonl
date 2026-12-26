@@ -1,0 +1,1 @@
+{"site": "custom_components/heatpump_optimizer/coordinator.py:7879 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 13.0, "verdict": "killed", "detail": "R11-D3-PINS-actuation fd1cc23d room at the floor is not below it", "rc": 1, "failed": 1, "ended_early": false}
