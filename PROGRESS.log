@@ -29,3 +29,4 @@
 1798261823 CKPT null holds: 57 goldens, 14 zone-group solves, 60000 houses; matrix red is the base's own snapshot 3474f1cb5304
 1798261827 HB waits for done-arch
 1798262364 HB waits for done-probe
+1798262381 HB waits for done-as-5b44b10d95
