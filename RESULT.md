@@ -51,9 +51,9 @@ self-test hooks-setup rc=0 (131 s, logs/042.log)
 self-test agy-local-ports rc=0 (2 s, logs/043.log)
 self-test throwaway-git-helper rc=0 (0 s, logs/044.log)
 self-test merge-train rc=0 (80 s, logs/045.log)
-self-test pin-rule: NOT RUN
-self-test ci-shards: NOT RUN
-self-test ci-probe-instrument: NOT RUN
+self-test pin-rule rc=0 (0 s, logs/046.log)
+self-test ci-shards rc=0 (0 s, logs/047.log)
+self-test ci-probe-instrument rc=0 (2 s, logs/048.log)
 self-test ci-predictor: NOT RUN
 self-test prepr: NOT RUN
 self-test open-pr: NOT RUN
@@ -69,4 +69,5 @@ self-test unread: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 VERDICT: INCOMPLETE
