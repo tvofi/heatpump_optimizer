@@ -6875,8 +6875,8 @@
     4763,
     4767,
     4772,
-    4926,
-    4927
+    4929,
+    4930
    ],
    "fixes": [
     4929,
@@ -7244,7 +7244,8 @@
     "#4611: refused by the owner (tvofi, 25 December): neither of its two rules is built; closed as not planned. The item leaves this group; nothing of it is owed here.",
     "dev/audit/harnesses/r10_heat_meter.py (from the #4923 carry audit): its stand-in coordinator is older than the zone learner and stops; repair it or retire the arms.",
     "Permanent rule to write into the policy beside the simplicity text, designer.md and design-review.md, one place each, by reference: tvofi, 25 December, verbatim: \"the general rule from now on should be that the AI should only do things no reasonably simple mechanical check can do\". Design review blocks where a simple check would do, for every feature that calls a language model. Policy texts may merge after an approving review.",
-    "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- verdict/4919 (R12-NZONE-LEARNER, merged): three audit harnesses still read the learners' trust region or loss rejection from the coordinator.\n- probe/pre-structure-counters-f-cdd6d942-local (R12-ARCHSCORE-COUNTERS, done): unpinned Awaitable/Coroutine arm of annotation_shape in tests/structure.py; quoted \"Any\" spellings in the entry census.\n- probe/pre-archscore-recalibration-5e4a1d7c-local (no roster row yet): the spellings of the copy census that still split or read 0."
+    "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- verdict/4919 (R12-NZONE-LEARNER, merged): three audit harnesses still read the learners' trust region or loss rejection from the coordinator.\n- probe/pre-structure-counters-f-cdd6d942-local (R12-ARCHSCORE-COUNTERS, done): unpinned Awaitable/Coroutine arm of annotation_shape in tests/structure.py; quoted \"Any\" spellings in the entry census.\n- probe/pre-archscore-recalibration-5e4a1d7c-local (no roster row yet): the spellings of the copy census that still split or read 0.",
+    "r12_refusal_reach.py cannot be measured as root, since beat_jobs.py's self-test is red there; it should print the failing check's name."
    ],
    "wave": 12,
    "resume": {
@@ -13708,7 +13709,11 @@
    "lane": "IN",
    "source": "user",
    "wave": 12,
-   "issues": [],
+   "issues": [
+    4926,
+    4927,
+    4928
+   ],
    "fixes": [
     4926,
     4927,
@@ -14177,7 +14182,7 @@
     "branch": "handoff/r12-simplify-p15",
     "commit": "98ce470e4953d1451e6f63e8ee6fc4c5090339bc",
     "last_step": null,
-    "next_step": "review claimed; in the simplification batch",
+    "next_step": "fix review merge 98ce470e",
     "pr": null,
     "note": "started on the owner's order of 2026-12-25"
    }
