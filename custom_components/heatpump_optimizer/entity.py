@@ -282,10 +282,10 @@ def _finite(value: Any) -> Any:
         return value if math.isfinite(value) else None
     if kind in _FINITE_LEAVES:
         return value
-    if kind is dict:
-        return {key: _finite(item) for key, item in value.items()}
+    if kind is dict:  # a leaf is passed here, not by a call of its own: nearly all of the walk is leaves
+        return {key: item if type(item) in _FINITE_LEAVES else _finite(item) for key, item in value.items()}
     if kind is list:
-        return [_finite(item) for item in value]
+        return [item if type(item) in _FINITE_LEAVES else _finite(item) for item in value]
     return _finite_foreign(value)
 
 

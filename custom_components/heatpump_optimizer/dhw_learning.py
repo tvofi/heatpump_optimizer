@@ -831,7 +831,10 @@ def setpoint_sweep(
     that tank temperature and at ``mean_price``.
     ``p90_of`` gives a window's learned heavy draw by its label, if any.
     """
-    c_dhw = params.dhw_store.capacity_kwh_per_c
+    # Both are properties built anew on each access, so read once for the loops.
+    store = params.dhw_store
+    draw_kw = params.dhw_draw_power
+    c_dhw = store.capacity_kwh_per_c
     # The heaviest ready energy any window needs, learned where
     # evidence exists, profile-mean otherwise. Without the fallback a
     # fresh install has a 0 kWh "heaviest window", every candidate
@@ -844,7 +847,7 @@ def setpoint_sweep(
         p90 = p90_of(label)
         if p90 is None:
             p90 = sum(
-                params.dhw_draw_power
+                draw_kw
                 * pattern[hour]
                 * overlap_fraction(float(hour), float(hour) + 1.0, [window])
                 for hour in range(24)
@@ -859,14 +862,14 @@ def setpoint_sweep(
     # setpoint, deliberately: the tank delivers at the tap mix whatever
     # the candidate stores at, so the term is candidate-independent and
     # cannot disturb the ranking.
-    draw_day_kwh = params.dhw_draw_power * 24.0
+    draw_day_kwh = draw_kw * 24.0
     candidates: list[DhwCandidate] = []
     best: DhwCandidate | None = None
     for setpoint in range(48, 61, 2):
         t = float(setpoint)
         standby_kwh = (
-            params.dhw_store.ua_kw_per_c
-            * max(0.5 * (t + params.dhw_min_temp) - params.dhw_store.ambient_c, 0.0)
+            store.ua_kw_per_c
+            * max(0.5 * (t + params.dhw_min_temp) - store.ambient_c, 0.0)
             * 24.0
         )
         cop = max(float(model.marginal_cop(outdoor, "dhw", t)), 0.5)

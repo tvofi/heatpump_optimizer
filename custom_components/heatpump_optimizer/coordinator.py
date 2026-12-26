@@ -6606,15 +6606,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             SNOW_ROOF_DAYS * 86400.0
         )
 
-    def _get_current_price(self) -> float | None:
+    def _get_current_price(self, spot: float | None = None) -> float | None:
         """The current price of a consumed kWh: spot plus the DSO fee.
 
         The second of the fee chokepoint's three sites (#1): everything that
         prices the present — the published current price, the comfort
         learner's relative price — goes through here, so the fee can never diverge between them. None when no
-        published price covers now.
+        published price covers now. A caller that has read the spot hands it over.
         """
-        spot = self._current_spot_price()
+        spot = self._current_spot_price() if spot is None else spot
         return None if spot is None or (fee := self._current_grid_fee(dt_util.now())) is None else spot + fee
 
     def _current_spot_price(self) -> float | None:
@@ -6719,10 +6719,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime, until: datetime | None = None) -> float | None:
-        return _current_grid_fee_value(
-            self._grid_fee_schedule(), when,
-            _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config), until,
-        )
+        schedule = self._grid_fee_schedule()
+        entity_value = _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config) if schedule.mode == MODE_ENTITY else None
+        return _current_grid_fee_value(schedule, when, entity_value, until)
 
     async def async_publish_ecl110_command(
         self,
@@ -7103,7 +7102,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         tariff = self._capacity_tariff()
         forecast = self._weather_forecast
         return {
-            "current_price": self._get_current_price(),
+            "current_price": self._get_current_price(spot := self._current_spot_price()),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
             "prices_available": len(self._prices),
@@ -7134,7 +7133,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "peak_month": self._peak_tracker.month,
             "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
-            **scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now(), owner=self.entry),
+            **scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, spot, dt_util.now(), owner=self.entry),
             "receipts": [self._month_reports[k] for k in sorted(self._month_reports)],
             "plan_replay": self._accuracy.replay(dt_util.now()),
         }
@@ -7952,7 +7951,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))
-        simulated = await self.async_simulate(  # the background path (#1753)
+        simulated = whatif.unreached_cap(cap_kw, self._optimization_result, record.params.max_electrical_power) or await self.async_simulate(
             {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True
         )
         if turn.owed:
@@ -8992,7 +8991,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "dhw_reason": self._current_action.get("dhw_reason"),
             # The third fee-chokepoint site (#1): the settlement books spot
             # and fee as separate lines, so the ledger can itemise the bill.
-            "spot_price": self._current_spot_price(),
+            "spot_price": (spot := self._current_spot_price()),
             "grid_fee": self._current_grid_fee(now),
             **pv_model.step_snapshot(price_steps(now, _price_reads(self)), self._pv_surplus, self._pv_config()),
             "predicted_temp": self._predicted_next_room_temp(),
@@ -9007,7 +9006,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
-            **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now, owner=self.entry),
+            **scenario_offer.pending_scenario_field(self.hass, ctx._config, spot, now, owner=self.entry),
             **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self), _live_reader(self), cooling=bool(self._pump_signals.mode.cooling)),
         }
     def _dhw_probe_temperature(self) -> float | None:
