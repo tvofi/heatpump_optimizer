@@ -91,8 +91,8 @@ ROWS=[ # name, extra config, plant: top K/h, loss K/h, outdoor, cadence min, due
  ("tank alone, tops out at 57",FREE,(15,1.0,-12,28,1,"cap57")),
  ("week: tops out at 57, taps",FREE,(15,1.0,-12,28,1,"cap57 taps")),
  ("week: tops out at 57, taps, house with room to spare",FREE,(15,1.0,0,28,1,"cap57 taps")),
- ("week, disinfection off: taps",{**FREE,"dhw_legionella_enabled":False},(15,1.0,-12,28,1,"cap57 taps")),
- ("week, disinfection off: taps, house with room to spare",{**FREE,"dhw_legionella_enabled":False},(15,1.0,0,28,1,"cap57 taps")),
+ ("week, disinfection off: taps",{**FREE,"dhw_legionella_enabled":False,"heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57 taps")),
+ ("week, disinfection off: taps, house with room to spare",{**FREE,"dhw_legionella_enabled":False,"heat_pump_max_outlet_temp":57.0},(15,1.0,0,28,1,"cap57 taps")),
  ("NULL full rate, mild",FREE,(40,.2,8,28,1)),
  ("NULL cycle not due",FREE,(15,1.0,-12,28,0)),
  ("combi store",{**FREE,"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
@@ -118,6 +118,15 @@ def run(row, H):
     async def flip(call): S(call.data["entity_id"],"on" if call.service=="turn_on" else "off")
     for s in("turn_on","turn_off"): hass.services.async_register("homeassistant",s,flip)
     T,R=45.0,21.0; cap={"cap57":57.0}.get(kind.split()[0] if kind else "",63.0); hotm=0; spm=0; rmin=R; rsum=0.0; cred=None; first=None; acts=[]; days={}; peak=T; UA=.18; C=9.0; short=0.0; under=0.0; taps="taps" in kind; low=float(co._ctx._thermal_params.dhw_min_temp); cold=float(co._ctx._opt_config.min_temp)
+    seed=int(os.environ.get("HPO_SEED","0"))
+    if seed:
+        import numpy as np
+        g_=np.random.default_rng(seed)
+        co._prices=[{k:(v*(1+1e-6*g_.uniform(-1,1)) if isinstance(v,float) else v) for k,v in p.items()} for p in co._prices]
+    from heatpump_optimizer.const import DEFAULT_DHW_WINDOWS as W_
+    hm=lambda x:int(x[:2])*60+int(x[3:5])
+    wins=[tuple(hm(y.strip()) for y in part.split("-")) for part in W_.split(",")]
+    c=dict(missed_in=0.0,missed_out=0.0,tank_starts=0,pump_starts=0,bill=0.0); was=[False,False]
     async def go():
         nonlocal short,under,T,R,hotm,spm,rmin,rsum,cred,first,peak
         g.last_cycle=N0-timedelta(days=8 if due else 1); old=g.last_cycle; g.attempt=None
@@ -136,13 +145,18 @@ def run(row, H):
                 r=co._optimization_result; i=plan_step_index(r,t); a=float(r.dhw_power_schedule[i]) if i is not None else 1; b=float(r.power_schedule[i]) if i is not None else 1
                 tank=(t.minute%15)<15*(a/(a+b) if a+b>0 else .5); tank=tank and T<cap-.05; space=not tank
             if tank and T<cap: T=min(cap,T+(topr if T>=50 else 40)/60)
+            at=t.hour*60+t.minute; inside=any(a<=at<b for a,b in wins)
+            c["missed_in" if inside else "missed_out"]+=max(low-T,0)/60
+            c["tank_starts"]+=bool(tank and not was[0]); c["pump_starts"]+=bool((tank or space) and not was[1]); was[:]=[tank,tank or space]
+            price=next(v for v in co._prices[min(m//60+2,len(co._prices)-1)].values() if isinstance(v,(int,float)))
+            c["bill"]+=price*(tank or space)/60
             hotm+=tank; spm+=space; T-=loss/60; R+=((6.5 if space else 0)-UA*(R-out))/C/60; peak=max(peak,T); short+=max(low-T,0)/60; days[m//1440]=days.get(m//1440,0.0)+max(low-T,0)/60; under+=max(cold-R,0)/60; rmin=min(rmin,R); rsum+=R
     t0=time.time()
     try: asyncio.run(go())
     except Exception as e: return name,{"ERR":repr(e)[:200]}
     import hashlib
     pp=co._ctx._thermal_params
-    return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,hot_min=hotm,space_min=spm,peak=round(peak,1),water_short=round(short,2),**({"water_short_days":[round(days[k],1) for k in sorted(days)]} if H>24 else {}),room_under=round(under,2),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
+    return name,dict(outlet_read=co._ctx._thermal_params.pump_max_outlet_c,seed=seed,windows=W_,**{k:round(v,3) for k,v in c.items()},on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,hot_min=hotm,space_min=spm,peak=round(peak,1),water_short=round(short,2),**({"water_short_days":[round(days[k],1) for k in sorted(days)]} if H>24 else {}),room_under=round(under,2),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
 
 
 def restart(kind):
