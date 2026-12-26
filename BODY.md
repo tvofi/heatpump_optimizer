@@ -30,7 +30,11 @@ One process on one Mac under load, processor time and peak memory:
 | the pin, measured first | 33.4 s, 402 MB | 23.4 s, 177 MB |
 | case `rt_57_footprint_static_wrap`, measured after it | 32.3 s, 468 MB | 16.7 s, 222 MB |
 
-Every value of both trees is the same. Every value of all 222 cases, old against new, and the time of the whole script are being measured in one cloud box (`ciproxy/archtime-7d02d97e-bf4db539`); they are not known yet.
+Every value of both trees is the same.
+
+One cloud box with four cores (`ciproxy/archtime-7d02d97e-bf4db539`): every value of the pin and of all 222 cases is identical, old against new (`cmp`). Measuring them took 1422 s at 7d02d97e and 966 s here. The whole of `tests/arch_score.py` took 988 s here, all 654 checks passed; 890 s of it is the case measurements. Carried over to the CI job this is an estimate of 26 to 30 minutes instead of 44; no CI job has run at this head.
+
+What is left, per case after the first on the pin (18.5 s of processor time on the Mac): the metrics of `tests/structure.py` 6.3 s, `hub_solve_writes` 4.9 s, `shared_inplace_writes` 2.2 s, `untyped_payload_keys` 1.7 s, the rest under 1 s each.
 
 `structure.py`, `comment_ratchet.py`, `class_ratchet.py` and `ci_predict.py` pass at this head.
 
