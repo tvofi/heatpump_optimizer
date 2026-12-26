@@ -1,15 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T19:06:02Z",
+  "updated_at": "2026-12-26T19:06:55Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
     "ciproxy-d2-suite-form5",
     "ciproxy-57c-r4-t2-s3",
-    "design-r13-per-room-r5"
+    "desrev-r13-per-room-50a19362"
   ],
-  "load_avg": "1.67",
-  "mem_free_mb": 14115,
-  "note": "polling; 3 active"
+  "load_avg": "1.98",
+  "mem_free_mb": 14111,
+  "note": "claimed desrev-r13-per-room-50a19362; 3 active"
 }
