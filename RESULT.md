@@ -40,7 +40,7 @@ card rc=0 (239 s, logs/031.log)
 card_drift rc=0 (4 s, logs/032.log)
 solar_alignment rc=0 (0 s, logs/033.log)
 typing_ruler rc=0 (25 s, logs/034.log)
-validate: NOT RUN
+validate rc=0 (36 s, logs/035.log)
 wood_advisor: NOT RUN
 finite_boundary: NOT RUN
 
