@@ -293,3 +293,7 @@
   ok   6d reads no glob from three listed siblings that left INERT, which a glob never files there (R10-CI-LAYOUT-P1)
   ok   and predicts it from three listed INERT siblings, the same plant otherwise (null control)
   ok   6d predicts UNDER-SCOPED for a file an INERT edit takes out while the table lists it under inert_reads alone (r10-rca-inert-closure-recording)
+  ok   and is quiet once the closure lists it, the INERT edit otherwise the same (null control)
+  ok   6d refuses an UNDER-SCOPED INERT a new top-level import adds: the module runs in the recording's process (the import-edge arm, #3345)
+  ok   --apply-inert writes no entry for the import-edge arm's INERT module, which it cannot clear: the prediction stands, its INERT_EXCEPT repair named
+  ok   an UNDER-SCOPED prediction names --single for its scripts, not ci-autofix.md's wait (M3)
