@@ -7,7 +7,7 @@ tree=433050d8f6c5f4e7a32707b2012508e35aea6c66
 
 batchf-1 rc=1 (1766 s, logs/000.log)
 main-1 rc=1 (1730 s, logs/001.log)
-batchf-2: NOT RUN to its end yet: running for 3 min, last line: -- replay install-away.json
+batchf-2: NOT RUN
 main-2: NOT RUN
 batchf-3: NOT RUN
 main-3: NOT RUN
@@ -111,6 +111,7 @@ main-3: NOT RUN
     | 
     | 2 of 233 replay checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: batchf-1 rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1233 over its budget 1065 | loop_cpu_ratio 0.3906 over its budget 0.2503]
 REASON: main-1 rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1078 over its budget 1065 | loop_cpu_ratio 0.3966 over its budget 0.2503]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
