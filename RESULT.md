@@ -12,7 +12,7 @@ old-2 rc=0 (27 s, logs/003.log)
 new-2 rc=0 (25 s, logs/004.log)
 old-3 rc=0 (24 s, logs/005.log)
 new-3 rc=0 (28 s, logs/006.log)
-agg: NOT RUN
+agg rc=0 (0 s, logs/007.log)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS job-stress-pair-outside-5fb7274c, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
