@@ -448,7 +448,7 @@ class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
     def __init__(
         self,
         coordinator: HeatPumpOptimizerCoordinator,
-        entry: Any,
+        entry: HeatPumpOptimizerConfigEntry,
         key: str,
         translation_key: str,
     ) -> None:

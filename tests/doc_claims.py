@@ -1601,7 +1601,7 @@ def bare_entry_annotations(trees: dict[str, ast.Module] | None = None) -> list[s
     return hits
 
 
-_ENTRY_PARAM_NAMES = frozenset({"entry", "config_entry"})
+_ENTRY_PARAM_NAMES = frozenset({"entry", "config_entry", "_entry"})
 _CONFIG_ENTRY_ATTRS = frozenset({
     "entry_id", "options", "data", "async_on_unload", "runtime_data",
     "async_create_background_task", "minor_version",
@@ -1609,8 +1609,13 @@ _CONFIG_ENTRY_ATTRS = frozenset({
 
 
 def untyped_entry_params(trees: dict[str, ast.Module] | None = None) -> list[str]:
-    """Parameters named ``entry``/``config_entry`` typed ``Any``/``object`` or unannotated
-    whose function body reads a ConfigEntry-only attribute (#4476)."""
+    """Parameters named as an entry that no type says anything about (#4476, D10-s3-02).
+
+    ``Any`` or no annotation is a hit whatever the body does: most functions
+    only hand the entry on, and reading no attribute hid them. ``object``
+    says the value is unknown, so it is a hit only where the body reads a
+    ConfigEntry attribute off it.
+    """
     hits: list[str] = []
     for name, tree in (_PKG_TREES if trees is None else trees).items():
         for node in ast.walk(tree):
@@ -1629,7 +1634,7 @@ def untyped_entry_params(trees: dict[str, ast.Module] | None = None) -> list[str
                     and isinstance(n.value, ast.Name)
                     and n.value.id == arg.arg
                 }
-                if used & _CONFIG_ENTRY_ATTRS:
+                if ann != "object" or used & _CONFIG_ENTRY_ATTRS:
                     hits.append(f"{name}:{node.lineno} {node.name}({arg.arg}: {ann or '<empty>'})")
     return hits
 
@@ -1882,14 +1887,17 @@ def check_census_self_test() -> None:
         "def g(config_entry):\n    return config_entry.options\n"
         "def h(entry: object):\n    return entry.data\n"
         "def ok(entry: HeatPumpOptimizerConfigEntry):\n    return entry.entry_id\n"
-        "def other(entry: Any):\n    return entry.title\n"
+        "def hands_on(_entry: Any):\n    return h(_entry)\n"
+        "def other(entry: object):\n    return entry.title\n"
+        "def row(entry: Mapping[str, Any]):\n    return entry['data']\n"
     )
     R.check(
-        "the untyped-entry-param census flags Any, empty, and object entry params reading ConfigEntry attrs and passes typed or unrelated ones (null control)",
+        "the untyped-entry-param census flags every Any or empty entry param, and an object one reading ConfigEntry attrs, and passes typed ones (null control)",
         untyped_entry_params(_ue_bad) == [
             "m.py:1 f(entry: Any)",
             "m.py:3 g(config_entry: <empty>)",
             "m.py:5 h(entry: object)",
+            "m.py:9 hands_on(_entry: Any)",
         ],
         repr(untyped_entry_params(_ue_bad)),
     )
@@ -1937,7 +1945,7 @@ def check_quality_scale() -> None:
     )
     any_entry = untyped_entry_params()
     R.check(
-        "#4476: no entry/config_entry parameter reading ConfigEntry attrs is typed Any, object, or unannotated",
+        "#4476, D10-s3-02: no entry parameter is typed Any or unannotated, nor object where its body reads ConfigEntry attrs",
         not any_entry,
         f"untyped {len(any_entry)}: {any_entry}",
     )
@@ -5275,8 +5283,12 @@ def check_docs_strings_residue() -> None:
                 f" {shown})" in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
-    R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",
-            "spot=spot + fee_per_kwh" in inspect.getsource(ledger.MonthlyLedger.observe_spot_and_settle_savings))
+    from datetime import datetime, timezone
+
+    booked, at = ledger.MonthlyLedger(), datetime(2026, 12, 1, tzinfo=timezone.utc)
+    booked.observe_spot_and_settle_savings(at, 1.0, {"baseline_kw": 2.0, "grid_fee": 0.5}, 1.0, 1.0)
+    R.check("observe_spot_and_settle_savings books both sides at spot plus the per-kWh fee (anchor)",
+            [booked.line("2026-12", n)["sek"] for n in ("savings_baseline", "savings_actual")] == [3.0, 1.5])
     card = flat.get("dashboard-card.md", "")
     R.check("dashboard-card.md says both sides are priced at spot plus the per-kWh grid fee",
             "both priced at spot plus the per-kWh grid fee" in card)

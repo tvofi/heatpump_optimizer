@@ -110,6 +110,7 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
 import heatpump_optimizer as integration
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from homeassistant import const as ha_const
 from heatpump_optimizer import (
     binary_sensor,
@@ -2537,8 +2538,7 @@ R.check(
 # R10-WHY-NOW-WIDGET: the space-plan sensor is the why-now carrier: it
 # publishes the payload's `why_now` as is, the DHW plan never does, and the
 # key is absent when the payload has none (the card's "no data").
-_WHY_NOW = {"t": "2026-02-01T05:00:00+00:00", "drivers": [
-    {"code": "price_rank", "direction": "run", "weight": 100.0}]}
+_WHY_NOW = {"t": "2026-02-01T05:00:00+00:00", "channels": [{"channel": "space", "reason": "cheap_price"}]}
 _why_data = {**_NO_DHW_DATA, "dhw_enabled": True, "space_plan": _LIVE_SPACE_PLAN,
              "dhw_plan": _LIVE_SPACE_PLAN, "why_now": _WHY_NOW}
 R.check(
@@ -3924,7 +3924,7 @@ def _p2_match_defrost_decides(n, parents):
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
 #: The cycle path: where a fenced step's direct call is an unfenced sibling.
 _P2_CYCLE = {
-    "_async_update_data", "async_run_optimization", "_apply_action",
+    "_async_update_data", "_solve_tail", "_apply_action",
     "_actuate_plan", "_async_step_tail",
 }
 #: Every step the cycle fences at this tree (#1644, F1.3's carry, #4566): a step
@@ -4173,6 +4173,10 @@ def _p2_registry(sources):
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
                      "from, which a re-reported 'hot_water' resets",
+                 # R12-OWNER-POWER-SWITCH-ON-STOP: two stamps of one state compared, never an age.
+                 "off_restore.py::_disarm_unwatched":
+                     "asks whether the state's last write is the one that changed its VALUE, so that its "
+                     "context names who turned the switch off; state_stamp folds the two stamps into one",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "
@@ -4405,14 +4409,12 @@ def _p2_registry(sources):
                      "the paired samples' predicted power: below it the ratio is noise",
                  "away.py::estimate_recovery_hours":
                      "a temperature gap in K (target minus room), not a power",
-                 "whatif.py::fuse_advice":
+                 "fuse_advisor.py::fuse_advice":
                      "a comfort shortfall in K (the fuse advisor's breach), not a power",
                  "accuracy.py::pairs_interval":
                      "an elapsed time in hours (the pairing window's lower edge), not a power",
                  "dhw_learning.py::DhwProfileLearner.async_learn_usage":
                      "a tank draw intensity in K/h, not a power",
-                 "dhw_learning.py::_is_falling":
-                     "a tank cooling margin in K/h above standby, not a power",
                  "ledger.py::freeze_month_report":
                      "a month-report reconciliation tolerance in kWh and SEK, not a power",
                  "narrative.py::build":
@@ -19066,7 +19068,10 @@ R.check(
 
 # The class barrier: every on_unload registration in the package hands HA a
 # callback that returns None, or an unsubscribe factory's result.
-_R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
+# async_add_shutdown_job: upstream core.py hands back remove_job, which returns
+# None (read in 2026.12.3).
+_R11UL_HA_UNSUB = {"async_listen_once", "async_add_shutdown_job",
+                   "add_update_listener", "async_add_listener",
                    "async_track_time_interval", "async_track_state_change_event",
                    "async_call_later"}  # Home Assistant's own, each -> CALLBACK_TYPE
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
@@ -19877,7 +19882,6 @@ R.check(
 # holiday night, 02:00-06:00 on 26 December.
 import numpy as _hs_np
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
-from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
 from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
 from profiles import solve_inputs as _hs_inputs
 from unittest import mock as _hs_mock
@@ -19918,18 +19922,6 @@ R.check(
     "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
     all(lo <= got <= hi for got, lo, hi in _hs_rows.values()),
     f"{ {k: v[0] for k, v in _hs_rows.items()} }",
-)
-# The why-now attribution names the floor the setback took off: 1.0 K at a
-# holiday 04:00 (19.0 everyday night floor less 18), 0 at a holiday noon
-# (19.5 both), none on a working day.
-_hs_drop = _hs_drops(
-    _hs_cfg(), _hs_np.array([4.0, 12.0]), [datetime(2026, 12, 25, 4, 0), datetime(2026, 12, 25, 12, 0)], None)
-R.check(
-    "away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None "
-    "with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)",
-    _hs_drop is not None and list(_hs_drop) == [1.0, 0.0]
-    and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
-    f"{_hs_drop}",
 )
 # A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
 # the 19.5 floor, never raises it to the target.
@@ -32957,11 +32949,14 @@ for _tree in _PKG_TREES.values():
             ):
                 # adopt_plan(coord, value): the value is the second argument.
                 _targets, _value = [_node.func], _node.args[1]
+            elif isinstance(_node, ast.Call) and ast.unparse(_node.func).endswith(".effects.adopt"):
+                # SolvePipeline.cut hands the action it cut to its ``adopt`` effect, first argument.
+                _targets, _value = [_node.func], _node.args[0]
             else:
                 continue
             if not any(
                 isinstance(_t, ast.Attribute)
-                and _t.attr in ("_current_action", "adopt_plan")
+                and _t.attr in ("_current_action", "adopt_plan", "adopt")
                 for _t in _targets
             ):
                 continue
@@ -32981,7 +32976,7 @@ while _pending:
                 _pending.append(_c)
 
 # The derivation has to reach the four D3 named, or it is weaker than the thing
-# it replaces. It reaches five: async_run_optimization is the function that
+# it replaces. It reaches five: SolvePipeline.cut is the function that
 # performs the get_current_action write and D3's list does not contain it -- the
 # list was complete only because the value came from a function that was named.
 R.check(
@@ -50128,8 +50123,6 @@ _R10_COVERING_ALLOWED = {
     ("plan_step.py", "covering_index"): (1, "the helper: its end bound is `now < starts[i] + span`"),
     ("coordinator.py", "_weather_series"): (1, "builds the future horizon; padding past the last "
                                                "entry is documented extrapolation, never published as current"),
-    ("sysid.py", "_probe_waits"): (1, "the newest run's start, no entry in force: its age in days is compared "
-                                      "with the wait on the next line"),
     ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
     ("zone_learning.py", "_rows"): (1, "every interval asked about starts at one of the record's own cycles "
                                        "(_close_fabric_interval sets the baseline and closes the watch with the same "
@@ -50607,6 +50600,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
         ("off_restore.py", "_warn_waiting"): 1,
+        # Once per stop or removal the switch did not answer, and once per setup after one.
+        ("off_restore.py", "async_let_go"): 1, ("off_restore.py", "async_setup"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.
@@ -50942,7 +50937,7 @@ R.check(
     not _r12_owner_verdict(_r12_owners)
     # non-vacuity: the relays are found by the rule, the scenario path's among them
     and {"_keep_plausible_rows", "prices_from_entity_attributes", "apply_price_adjustments",
-         "_entity_price_check", "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
+         "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
          "pending_scenario_field", "grid_view_bundle", "pull_prices", "save_held"} <= set(_r12_owners[0])
     # null control: held() names its owner at every relay; each other planted caller is refused
     # and every allowed owner is in use, so the list holds no spare spelling
@@ -52832,7 +52827,6 @@ _R11_CL_REGISTRY = {
     ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),
     ('room_source.py', 'learned_spec'): ('non_parameter', 'read-only: the slot spec with its learned coefficient and decay time where the option is empty; folds nothing'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
@@ -52897,11 +52891,12 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_cop_health'): ('guarded', ('count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5', 'count < COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._pipeline'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), 'adopts system identification fed by _interval_measured_heat_kw'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None and pairs_interval(_utc_age_seconds(now, pending['when']) / 3600.0, _longest_h(self, PAIR_MAX_H))", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -52913,7 +52908,6 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._void_heat_loss_learners'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_run_optimization'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), 'adopts system identification fed by _interval_measured_heat_kw'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -52999,7 +52993,7 @@ _R11_CL_REGISTRY = {
     ('driving_grade.py', 'fold'): ('non_parameter', 'daily driving-grade score aggregator; learns no model parameter'),
     ('duty_ledger.py', 'observe'): ('non_parameter', 'heat/DHW duty fraction counter for telemetry; learns no parameter'),
     ('duty_switch.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'BUFFER_COOLING_MAX_SAMPLE_HOURS'), 'features_surface.py', 'fold_buffer_cooling'),
+    ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'longest_h'), 'features_surface.py', 'fold_buffer_cooling'),
     ('fabric_learning.py', 'fold_house_heat_loss'): ('routed', (('thermal_model.py', 'learner_newton_step'),), 'one trust-region Newton step'),
     ('fabric_learning.py', 'fold_house_heat_loss_step'): ('routed', (('fabric_learning.py', 'fold_joint_heat_loss_and_gains'), ('fabric_learning.py', 'fold_house_heat_loss')), 'dispatches to joint (dT, z) OLS when enabled and ready, else the legacy gains and heat-loss folds'),
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
@@ -53050,6 +53044,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'ModeDwell.unseen_within'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_after'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_hours'): ('non_parameter', _R11_CL_WHY["split"]),
+    ('heat_energy.py', '_set_back'): ('non_parameter', 'pure comparison of two clock instants; folds nothing into a learner'),
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),
@@ -53096,24 +53091,24 @@ _R11_CL_REGISTRY = {
     ('pump_arbiter.py', '_observed'): ('non_parameter', 'pump arbiter mode telemetry'),
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
+    ('pump_slots.py', 'observed'): ('non_parameter', 'pump arbiter mode telemetry'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('services.py', 'handle_restore_snapshot'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('services.py', 'handle_run_optimization'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('services.py', 'handle_simulate_plan'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('settings_index.py', 'find_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
+    ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('snapshots.py', 'SnapshotRing.observe_bias'): ('non_parameter', 'diagnostic bias history ring; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.observe_health'): ('non_parameter', 'diagnostic health history ring; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.start_day'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('snapshots.py', 'SnapshotRing.take'): ('non_parameter', _R11_CL_WHY["ledger"]),
-    ('solve_gate.py', 'async_optimize_now'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('store.py', 'QuarantiningStore.async_load'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_replace'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
