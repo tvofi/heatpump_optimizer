@@ -64,9 +64,7 @@ from .thermal_model import (
     dhw_added_power_kw,
     dhw_heat_kw,
     dhw_power_kw,
-    heat_per_cop_kw,
 )
-from .valve_store import dhw_coil_debit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -851,9 +849,8 @@ class DhwPlanner:
         wood_temps: np.ndarray | None,
         dt: float,
     ) -> np.ndarray:
-        """Coil-reduced draws for planning. Caller keeps the raw array for physics.
-        The relief is held to what the wood tank has, as ``apply_dhw_coil`` holds
-        it, at the most a tap asks (a draw scale of 1)."""
+        """Coil-reduced draws for planning. Caller keeps the raw array for physics,
+        whose walk holds the relief to what the wood tank has (``apply_dhw_coil``)."""
         if wood_temps is None:
             return raw_draw_rates
         p = self.model.params
@@ -864,8 +861,7 @@ class DhwPlanner:
         inlet = p.dhw_inlet_reference
         for i, rate in enumerate(raw_draw_rates):
             idx = i if i <= last else last
-            left, coil = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)
-            out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
+            out[i] = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)[0]
         return out
 
     def _ready_when_full(self, store: DhwStore, ready: np.ndarray, floors: np.ndarray, h: _Horizon, least_kw: float) -> np.ndarray:
@@ -1423,15 +1419,12 @@ class DhwPlanner:
         n_extra = n_steps if headroom is not None else 0
 
         best: np.ndarray | None = None
-        beside = 0.0 if self._beside_kw is None else self._beside_kw
         for _ in range(2):
-            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, p_dhw_max, p_dhw_max + beside) * dt, 1e-9)
+            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, p_dhw_max, p_dhw_max + demand) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
-            # simply cannot be met (cold start, undersized pump). The variable
-            # is derated heat per COP, so ``g`` maps a draw to it, beside space.
-            g = partial(heat_per_cop_kw, params, cop=cop, beside_kw=demand)
+            # simply cannot be met (cold start, undersized pump).
             objective = np.concatenate(
-                [prices * (p_dhw_max / g(p_dhw_max)) / cop, np.full(n_steps, shortfall_price(prices))]
+                [prices / cop, np.full(n_steps, shortfall_price(prices))]
                 + ([premium * dt] if premium is not None else [])
             )
 
@@ -1446,17 +1439,13 @@ class DhwPlanner:
                 np.maximum(0.0, max_temp - free[1:]),
             ]
             if headroom is not None:
-                # E[j]/(cop[j]*dt) - slope[j]*disp[j] <= g(headroom[j]): disp
-                # is kW of draw, exact at the headroom and at the run power.
-                over = p_dhw_max - headroom
-                slope = np.divide(g(p_dhw_max) - g(np.minimum(headroom, p_dhw_max)), over,
-                                  out=np.ones(n_steps), where=over > 0)
+                # E[j]/(cop[j]*dt) - disp[j] <= headroom[j]: disp is kW of draw.
                 rows.append(np.hstack([np.diag(1.0 / (cop * dt)), zeros]))
-                b_parts.append(g(headroom))
+                b_parts.append(headroom)
             a_ub = np.vstack(rows)
             if n_extra:
                 extra = np.zeros((a_ub.shape[0], n_extra))
-                extra[2 * n_steps:, :] = -eye * slope
+                extra[2 * n_steps:, :] = -eye
                 a_ub = np.hstack([a_ub, extra])
             b_ub = np.concatenate(b_parts)
 
@@ -1494,7 +1483,7 @@ class DhwPlanner:
                 return best
             energy = np.asarray(solution[:n_steps], dtype=float)
             best = np.clip(
-                dhw_power_kw(params, cop_temps, energy / (cop * dt), cop, beside), 0.0, p_dhw_max
+                dhw_power_kw(params, cop_temps, energy / (cop * dt), cop, demand), 0.0, p_dhw_max
             )
 
             # Refine the COP estimate against the tank temperatures this plan
