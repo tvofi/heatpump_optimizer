@@ -1,11 +1,11 @@
 # design/r13-per-room: one zone per room, the umbrella
 
-Umbrella for R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE and R13-PER-ROOM-FLOW-CARD (ADR-R12-036, with 032 to 035). Round 3, after the review at 6fac5bf384ca44c8b8c9b1bee6fb651c900015e5 (`answers.md`). Read against batch D, 4a44a6f34277cbe03b5208247b718418bf136c6e. Built in round 13; this ref holds no production code. Parts: `part-1-solver.md`, `part-2-actuation.md`, `part-3-flow-card.md`; each has its own design review. This file wins where they differ. A name marked (new) does not exist yet.
+Umbrella for R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE and R13-PER-ROOM-FLOW-CARD (ADR-R12-036, with 032 to 035). Re-cut (round 4) after round 3 verdict `6cbc24e86c3ea975bd7099d43166a183559c2cf7` (`answers.md`). Verdict read against Batch D, `4a44a6f34277cbe03b5208247b718418bf136c6e` (not an ancestor of `origin/main`); `origin/main` is `d8f38327b87267b91f14ac81d5583ce166e986e0` (v11.3.1). Built in round 13; this ref holds no production code. Parts: `part-1-solver.md`, `part-2-actuation.md`, `part-3-flow-card.md`; each has its own design review. This file wins where they differ. A name marked (new) does not exist yet.
 
 ## Where the code stands
 
-- `zone_groups.py` holds up to `ZONE_GROUPS_MAX` groups, each with an optional `ZoneActuationSlot` (`climate_entities`, `valve_entities`, `control_mode`, `min_flow_share`) that nothing acts on. No form writes a group at this commit: R12-NZONE-CONFIG-FLOW does, and must have merged first.
-- The physics shares one series of pump heat by `emitter_share`. There is no decision per room, and no term that makes a closed emitter raise the water temperature or lower the COP.
+- At `4a44a6f342`, `zone_groups.py` held `ZoneActuationSlot` (`climate_entities`, `valve_entities`, `control_mode`, `min_flow_share`). On `origin/main`, commit `68cabfb91f` removed it as idle (along with `_in_order` and three idle `zone_learning` rules); `R12-NZONE-CONFIG-FLOW` / Part 1 must restore `ZoneActuationSlot` first.
+- The physics shares one series of pump heat by `emitter_share`. There is no decision per room, no term that makes a closed emitter raise the water temperature or lower the COP, and no learner for `valve_ua`.
 - `off_restore.py` restores one entity per consumer key; `register_release` serves a consumer with its own map. The adopt and hold rules in `pump_arbiter.py` are tied to the pump's slots.
 - **A trap in today's readers:** `rooms.py` `largest_shortfall` reads a thermostat's setpoint as what the person wants and lifts the comfort floor of that room's group by it. Once the integration writes that setpoint it would follow its own command.
 
@@ -34,7 +34,10 @@ An own plant with four rooms, no product import: without a tank, behind a thrott
    | 2 hours, limited command or some rooms controlled (`edge-2h.txt`) | 112 | 0 | -5.5 | -110.6 |
    | 6 hours, the same two (`loop.txt`, `edge.txt`) | 364 | 6 | +9.3 (1.0 %); in share +8.1 (5.4 %) | |
 
-   With a right model no cell of `loop` is worse than today's code or than the first plan. **Not solved:** the five cells left at 2 hours are all behind the valve, with a loss and mass or an emitter strength 15 % wrong. Against the first plan, which no house runs today, 15 of the 364 cells lose more than 1, up to +14.4, all of them with a wrong model. By the owner's rule a row that stays worse in part 1's independent plant sends this design back; the spike cannot say whether these do, at the product's half hour and with its real learner.
+   With a right model no cell of `loop` is worse than today's code or than the first plan. By layout in `loop-2h.txt`, `direct` (no throttling valve) has **0 of 168 cells above `0.00`**, while `valve` (throttling valve + tank) has **5 of 84 cells above `+1.00`**. **Point 1 diagnosed (`recut-valve.txt`, `answers.md`):**
+   - `one small emitter | valve | open | emitters -15%`: `F-P = 0.00`; `pr-P` (new pump, old ceilings) = `-0.61` (SE `0.34`, `0/9 > 1`); `nc-P` (ceilings only, old pump) = `+3.33` (SE `2.43`, max `+20.88`, `5/9 > 1`). The ceilings alone cause the loss: unlearned `valve_ua` is absorbed into room loss `z` (`1.15–1.19`), so the model drains `tk` below `curve` (at `hr=10`, `sd=2`: modelled `28.0 °C` vs real `31.0 °C`) and predicts `-60.12` gain from throttling rooms 1–3 to `21.5 °C`, whereas real `tk` is already above `curve` (`43.9–51.9 °C` vs `38.3–42.9 °C`), so throttling steals inter-room `link` heat from room 0 (`link=0` drops `sd=2` from `+20.88` to `+1.26`).
+   - `sun in one room | valve | 1 K over | emitters -15%`: `R-F = -1.72` (SE `0.79`, `1/9 > 1`), `F-P = +2.91` (SE `0.57`, max `+6.40`, `8/9 > 1`), `R-P = +1.19` (SE `0.75`, max `+5.36`, `4/9 > 1`). Wrong `valve_ua` + inflated `z` inside `first` (one physics) shifts the pump schedule, charging `tk` higher above `curve` and losing COP/bill (`sd=2` `db = +5.21`; `link=0` stays `+5.17`).
+   - Scalar `valve_ua` learning from the buffer tank energy residual (`cl_fixed`, `sd=0,2,3`) cures both `emitters -15%` cells at 30 min (`one small emitter`: `-0.05`, SD `0.16`, max `+0.06`, `dU_max = +0.00`, `e0 = 0.850`; `sun in one room`: `-4.12`, SD `5.73`, max `+0.08`, `dU_max = -1.42`, `e0 = 0.850`), but `equal rooms | valve | at wanted | leaky light` (`err=(1.15, 0.85)`, wrong mass `cap`) still reads `+0.91` (SD `7.19`, max `+5.59`, `e0 ≈ 1.001`) at 30 min. Therefore this re-cut adds **E8** (`throttled_valve`) to keep throttling valves as today until `R13-VALVE-UA-LEARN` lands and clears throttling-valve rows at 30 min over multiple weathers.
 6. **What cured the losing cells** (`cycle.txt`). With the wrong loss and commands down to the room's minimum, seven cells of 252 were worse than today by more than 1, the largest by 133 (`LEARN=0 LOW=-1.5 python3 spike.py loop`). The product already learns the level of the loss and a ratio per group; with that learner in every arm the largest was 13, in the small emitter without a tank whose emitters are weaker than configured. There the plan held the other rooms cool to help the short one, at a water limit where no more heat could reach it. With C3's lower bound at the wanted temperature that cell is 0.0.
 7. Minimum flow is held exactly when the common lift of C9 is part of the rollout (`flow.txt`), at 40, 60 and 80 % of the emitters. It costs up to 22 in J and never made a plan worse than today's.
 8. The width of the thermostat's band hardly matters: a plan made for 1 K is worse than today by 0.3 at most with a 2 K band and with an almost on/off thermostat (`plants.txt`).
@@ -89,8 +92,9 @@ A ceiling is a limit on heat, never a request: the pump's plan decides how much 
 | E5 | C9 can hold with every room open | slot, layout | `minimum_flow` |
 | E6 | the plan reaches the pump (duty mode control), and the pump does not regulate on a room (a space setpoint entity is set and `space_setpoint_unit` is indoor; indoor alone is only the default) | options | `pump_not_driven` |
 | E7 | on 7 of the last 10 days some plan had ceilings, that is, the judge of part 1 took them | part 1, shadow (decision 4 below) | `no_gain` |
+| E8 | the house is not behind a throttling valve (`not (buffer_is_store and mixing_valve.is_throttling)`) | options | `throttled_valve` |
 
-E1 to E4 belong to the room, E5 to E7 to the house. E3 and E7 are stored with the bindings they were taken for and lapse when these change. E2, E5 and E6 are checked each cycle. E7 is the same count before and after entry: when fewer than 7 of the last 10 days had ceilings, it is lost. Rooms that follow each other read `collinear` in E3 and stay as today, which matches point 1 of the spike.
+E1 to E4 belong to the room, E5 to E8 to the house. E3 and E7 are stored with the bindings they were taken for and lapse when these change. E2, E5, E6 and E8 are checked each cycle. E7 is the same count before and after entry: when fewer than 7 of the last 10 days had ceilings, it is lost. Rooms that follow each other read `collinear` in E3 and stay as today, which matches point 1 of the spike. E8 is the re-cut boundary until `R13-VALVE-UA-LEARN` learns `valve_ua` from the tank residual and clears throttling-valve rows at 30 min across multiple weathers.
 
 **C11. Restore.** At the first write the setpoint found is stored. It is written back, through `off_restore`, when control ends: not selected, off, cooling, stale plan (not while a fault hold stands), evidence lost, unload after its grace. A manual change in force at that moment stays, and nothing is written.
 
@@ -98,7 +102,7 @@ A plan without ceilings does not end control: the command is then the found setp
 
 **C12. Who rules, highest first:** a person's change in the room; off and cooling; fault hold (commands stand, no new ones); away; the plan. Boost, manual plan and hot-water runs change the pump alone; ceilings stay.
 
-**C13. One physics for both plans of a controlled house.** A house is controlled when at least one room passes E1 and E5. Its *first plan* is solved with the thermostat law and every thermostat where it is: at the setpoint it reports, or for a room we control at the setpoint found (C11), or at a person's value (C6). The *candidate* is the same in everything except the ceilings we choose. So what an untouched thermostat does today is in both, and planning again without a ceiling gains nothing (`day.txt`, column `again`: 0 in all 42 cells). Until the first write the pump runs today's plan, bit for bit, and both of these are shadow; from then on it runs the better of the two. Today's plan is the start of both, so the first plan is never worse than it in the same model.
+**C13. One physics for both plans of a controlled house.** A house is controlled when at least one room passes E1 and the house passes E5 and E8. Its *first plan* is solved with the thermostat law and every thermostat where it is: at the setpoint it reports, or for a room we control at the setpoint found (C11), or at a person's value (C6). The *candidate* is the same in everything except the ceilings we choose. So what an untouched thermostat does today is in both, and planning again without a ceiling gains nothing (`day.txt`, column `again`: 0 in all 42 cells). Until the first write the pump runs today's plan, bit for bit, and both of these are shadow; from then on it runs the better of the two. Today's plan is the start of both, so the first plan is never worse than it in the same model.
 
 **C14. What the pump is told.** The plan says how much heat. A pump that is told a water temperature gives that heat only if the temperature fits the circuits that are open. So one rule for every way of telling it:
 
@@ -109,15 +113,17 @@ Two readings decide all rows below, and no surface has a branch of its own: `fix
 | pump is told | fixes | room left for the shift |
 |---|---|---|
 | compressor frequency (`freq_control_mode` control) | heat: the water follows by itself | the shift is not sent; `direct_limits` bounds the plan |
-| flow setpoint (`space_setpoint_unit` flow or return) | water, on a map that reads the measured inlet (below); with `space_setpoint_power_feedback` the correction starts from the shifted figure and ends at the heat | heat ceiling (`_heat_ceiling_c`) minus today's target |
-| curve offset, `offset` or `persistent`, entity or MQTT | water | `ecl110_displace_max` minus today's displacement, inside the offset band |
+| flow setpoint (`space_setpoint_unit` flow or return) | water, on a map that reads the measured inlet (below); with `space_setpoint_power_feedback` see Part 2 carry note 1 | heat ceiling (`_heat_ceiling_c`) minus today's target |
+| curve offset, `offset` or `persistent`, entity or MQTT | water | `ecl110_displace_max` minus today's displacement after peak guard nudge and curve learner bias, inside the offset band |
 | `persistent` with its daily writes spent | water, and it stands | 0 until it may write again |
 | switch, or a mode, on the pump's own curve | water | 0 |
-| anything behind a throttling valve | heat into the tank (part 1 Shape 4) | no shift: the circuits are not in the pump's loop |
+| anything behind a throttling valve | stays as today under E8 (`throttled_valve`) | not controlled in this first cut |
 
 **A flow setpoint must not count a closed room twice.** `_flow_target` goes from a floor that follows the measured inlet (`_floor_on_c`) up to the ceiling, by the planned power's place in the band. When a room closes, the inlet rises by itself, and the floor with it. So "today's command" is there today's map read at (measured inlet - shift), and the shift is added to that. At place f in the band this is f x shift over today's figure for the same inlet, and never more than the shift over the figure the house would have with every room open. A curve offset reads no water temperature (`_power_to_displace_schedule`) and gets the whole shift. The spike's pump has no such inlet: `tests/room_plant.py` must have one, and one that regulates on the return.
 
-The shift is above or at 0 when circuits are closed and exactly 0 when all are open, so a house without a controlled room sends today's bytes. It can never pass a limit today's command has. A person's boost, comfort mode and hot-water runs keep today's command, without a shift.
+**One rule for measured water (Point 2 carry).** What a controlled house adds (`shift_in_force`) is taken off before measured water is compared with today's curve or map: the sample is `measured_water - shift_in_force`. That covers `pump_arbiter._map_inputs` (live and anchored inlet), `flow_anchor.note` (`space_inlet`), and `coordinator._fold_flow_lift` -> `FlowCurveBias.observe(supply - shift_in_force, curve)` (`flow_lift.py`). Without the last, `FlowCurveBias` learns the shift into `flow_curve_bias` and persists it into `curve_flow_temp`, polluting Shape 3, `flow_curve_cop` pricing, and `pump_arbiter._flow_target`'s comfort/fallback hold. Readers that judge physical compressor lift or actual written commands stay unreduced: `_watch_lift`, `_cop_reference_curve` (`space_reference_cop`/`dhw_reference_temp`), `draw_range.py` (`written_c`), and `flow_lift.fold_charge` (approach over tank temperature). Details, tests and mutations: `part-2-actuation.md`.
+
+The shift is above or at 0 when circuits are closed and exactly 0 when all are open, so a house without a controlled room sends today's bytes. It can never pass a limit today's command has. A person's boost, manual plan, comfort mode and hot-water runs keep today's command, without a shift (shift added for the plan's step only, never inside `async_publish_ecl110_command`'s shared clip).
 
 ## The null control
 
@@ -132,38 +138,40 @@ Axes from `check_scopes.py --population` and `enumerate.py d12-cells --pairs` (b
 | no groups: one zone; upper and lower zone (`two_zone_mode` auto, on, off) | T: no room to name |
 | groups of several rooms, or mixed with one-room groups | the several-room group T: it cannot be selected and shows nothing; one-room groups R |
 | `no_valve` | R with shares (E5), else T `minimum_flow`; the pump is told by C14 |
-| `single_tank_valve`, `two_tank_4way` (joined and separate) | throttling valve and store tank: R, part 1 Shape 4 |
-| `valve_upper_direct_slab`, `slab_shunt` | R; the group past the valve draws on the tank at tank temperature |
-| mixing valve none, manual, smart_read, smart_write; write kind indoor or flow | none: as `no_valve`. The rest R: the curve and the target sent are today's (part 1 Shape 4) |
-| a second heat source in series behind the valve (`source_lifts`) | R; it heats what the circuits draw, fuel in the objective |
-| a room's own source (`room_heat_kw`) | R; its heat is in the room's air, so its emitter may close |
+| `single_tank_valve`, `two_tank_4way` (joined and separate) | T `throttled_valve` (E8 in first cut; lifted after `R13-VALVE-UA-LEARN` when `buffer_tank_temp_entity` is mapped) |
+| `valve_upper_direct_slab`, `slab_shunt` | T `throttled_valve` (E8 in first cut: house-level predicate, no special case for `bypasses_valve`) |
+| mixing valve none, manual, smart_read, smart_write; write kind indoor or flow | none: as `no_valve`. The rest: T `throttled_valve` (E8 in first cut) |
+| a second heat source in series behind the valve (`source_lifts`) | T `throttled_valve` (E8 in first cut) |
+| a room's own source (`room_heat_kw`) | R (direct) or T `throttled_valve` (behind valve); its heat is in the room's air |
 | free hydronic heat without a valve (`_unvalved_flows` shares it over the emitters) | R with shares; C9's rule for heat the pump does not make |
-| buffer absent, small, store size; tank and house size at minimum, default, maximum | under store size: as `no_valve` |
-| emitter radiators, floor, mixed in one house | R; the slab is in the model, no rule of its own |
+| buffer absent, small, store size; tank and house size at minimum, default, maximum | absent or small (< store size): as `no_valve`. Store size with throttling valve: T `throttled_valve` (E8) |
+| emitter radiators, floor, mixed in one house | R (direct); the slab is in the model, no rule of its own |
 | pump modulating, on/off; duty mode control, observe, off | control: R, judged with starts; observe or off: T `pump_not_driven`, its ceilings would mean nothing |
 | pump surfaces climate, number, switch, frequency | R; each is one line of C14's table, a switch with no room left. The pump's own setpoint entity is refused as a room's thermostat |
 | heat-curve kind `offset`, `persistent` | R; both write the same displacement from the same plan. `persistent` has its own limit on writes a day, which can hold the pump's curve back: this row is run with that limit reached, C14 then has no room left |
-| a model that is wrong: loss, mass, emitter strength | R. Loss is the product's learner's; mass and emitter strength have none. The cells that remain worse in the spike are here (point 5), so `tests/room_plant.py` runs every row with each of the three 15 % off |
-| structure, foundation, era, house size, climate | R; they reach the feature only as the loss, mass and weather of the model. Run at the ends of each axis: they set how much a room gains, and E7 answers for a house without a gain |
+| a model that is wrong: loss, mass, emitter strength | R on direct houses (`0/168 > 0.0` in `loop-2h.txt`, `0/112 > 1.0` in `edge-2h.txt`). Loss is the product's learner's; mass and emitter strength have none. Counts as a row that may not get worse (owner order). Throttling-valve rows are T under E8 until `R13-VALVE-UA-LEARN` lands |
+| structure, foundation, era, house size, climate | R (direct); they reach the feature only as the loss, mass and weather of the model. Run at the ends of each axis: they set how much a room gains, and E7 answers for a house without a gain |
 | a space setpoint entity with unit indoor; flow or return | indoor: T `pump_not_driven`, the pump regulates on a room that the ceilings move; flow and return: R |
-| hot water: none, station, coil, tank in tank | R; a hot-water run gives the rooms no heat, as today; hot-water plan unchanged |
-| wood tank (always so in `two_tank_4way`), wood type and packing | R, with C9's rule for heat the pump does not make; a group that `bypasses_valve` beside a wood tank is refused at setup already (`validate_zone_groups_payload`) |
-| solar gain, PV, grid fee, every price shape | R; through the objective |
+| hot water: none, station, coil, tank in tank | R (direct) or T `throttled_valve` (store tank with valve); hot-water plan unchanged |
+| wood tank (always so in `two_tank_4way`), wood type and packing | T `throttled_valve` (E8 in first cut; `two_tank_4way` has a throttling valve); a group that `bypasses_valve` beside a wood tank is refused at setup already (`validate_zone_groups_payload`) |
+| solar gain, PV, grid fee, every price shape | R (direct); through the objective |
 | cooling | T while cooling: found setpoints restored |
 | away, holiday, boost, operation modes, manual plan | by C12 |
-| each optional sensor absent | only the room thermostat, room temperature and `hvac_action` matter: T with E2 to E4's reason. The rest as today |
+| each optional sensor absent | only the room thermostat, room temperature and `hvac_action` matter: T with E2 to E4's reason. The rest as today (for throttling valves after E8 is lifted, `buffer_tank_temp_entity` is needed by `R13-VALVE-UA-LEARN`) |
 | units, language, price and solar source, Home Assistant version | as today: read before or after the feature |
-| every room controlled; some; one | R; C8 and C9 |
+| every room controlled; some; one | R (direct); C8 and C9 |
 | wireless loss of one, half, all thermostats | C7: last reported setpoint in both plans, 0 in C9 |
-| thermostats found open, at the wanted temperature, 1 K over it, or mixed | R; C13. Every row above runs with the first three |
+| thermostats found open, at the wanted temperature, 1 K over it, or mixed | R (direct); C13. Every row above runs with the first three |
 
-**No row may get worse.** One number per row, in the independent plant: the bill plus the comfort terms with the product's own weights, end heat priced by what it costs to make again. Worse means above the paired null's noise. Missed hot water, a room under its minimum beyond today's, or flow under the minimum fails the row whatever the number says. A row that fails sends this design back. It is never switched off by name. A setup is left out only where a physical condition the product can read says why, as E5 and E6 do.
+**No row may get worse.** One number per row, in the independent plant: the bill plus the comfort terms with the product's own weights, end heat priced by what it costs to make again. Worse means above the paired null's noise. Missed hot water, a room under its minimum beyond today's, or flow under the minimum fails the row whatever the number says. A wrong-model row counts as a row that may not get worse. A row that fails sends this design back. It is never switched off by name. A setup is left out only where a physical condition the product can read says why, as E5, E6 and E8 do.
 
 ## Evidence all parts share
 
-- `tests/room_plant.py` (new, part 1 builds it): the spike's plant with all layouts, a series source, free heat, room sources, hot water, an on/off pump with starts, thermostats with own schedule, loss of contact, and a person. Its pump takes either heat or water, with a meter's correction and without, and a scale with an end. Its null arm has found setpoints: open, at the wanted temperature, and 1 K over. It imports nothing from the product. No plant with several independent zones exists in the tree today.
+- `tests/room_plant.py` (new, part 1 builds it): the spike's plant with all non-throttled layouts (and throttling-valve layouts to assert E8), a series source, free heat, room sources, hot water, an on/off pump with starts, thermostats with own schedule, loss of contact, and a person. Its pump takes either heat or water, with a meter's correction and without, a supply sensor feeding `FlowCurveBias`, and a scale with an end. It **runs C9 (`floor > 0`) together with a water-commanding pump (C14)** (verdict note 4). Its null arm has found setpoints: open, at the wanted temperature, and 1 K over. It imports nothing from the product.
+- Every test house: each house's settings proven read, the coordinator's own settings, and a settled start. Closed-loop re-planning runs at **30 minutes** (the product's own interval), with **2 hours** (the form's longest) beside it. Another interval proves nothing.
 - Rows: the pairwise rows of `tests/generality_matrix.py`, whose axes come from the population, times the slot axes above. That script solves without a plant and compares nothing; its rows are reused, not its verdict. It is red on two rows at this commit (`savings_oob`), which part 1 must not count as its own.
-- Paired runs: same weather, prices and seeds, 14 days closed loop, with and without slots. Noise: the spread of the null pair over seeds.
+- Paired runs: same weather, prices and seeds, 14 days closed loop, with and without slots, across multiple weathers reporting mean and spread (standard error, min, max).
+- **Noise (verdict note 5):** deterministic `today` vs `today` on the same weather seed differs by `0.00`. The noise floor of the new code path is the spread of `rule(no-op, equal rooms) - today` on the same weather seed across weather seeds (`0.00` unless solver tolerance/rounding jitter appears). Any repeatable rise above that floor counts as worse.
 
 ## Rules and constants this design adds
 
@@ -173,24 +181,26 @@ Every one, with its source. What is not here is an existing constant or the pers
 |---|---|---|
 | thermostat law, clip((ceiling - air) / band + 0.5, 0, 1) | how a proportional thermostat works | no link between a command and the heat |
 | band 1 K | physics, the usual order of size of a radiator thermostat; measured to matter by 0.3 in J at most from near 0 to 2 K (`plants.txt`) | a figure per device that no device reports |
-| four blocks a day | measured (`blocks.txt`): one a day loses up to 19 in J, two and four are within 3 of each other in every house, eight gains 5 at most and loses up to 14. Four is what every table was run with; two is as good on this evidence | a write at every plan, or no plan through the day |
+| four blocks a day | measured (`blocks.txt`): one a day loses up to 19 in J, two and four are within 3 of each other in every house, eight gains 5 at most and loses up to 14 | a write at every plan, or no plan through the day |
 | rises at once, drops at a block | physics: open is safe | a hold time and a daily count, and C9 waiting behind them |
 | lower bound = wanted temperature + half the band | the person's option; law above; `cycle.txt` | rooms held cool for another room's sake, and worse than today where the water is at its limit |
 | common lift for minimum flow | the pump's minimum flow, shares from the person | flow lost, or a ranking of rooms |
 | heat the pump cannot turn down: ceilings at the upper bound | physics: energy balance | heat with nowhere to go |
 | start of the descent at each room's block peak | where the law begins to limit; above it the gradient is zero | no descent |
-| today's plan as the start; found setpoints, and all our rooms open, as starts of the descent | measured in round 3's first spike, with the old lower bound: from the found setpoints alone the plan was up to 11 in J worse than today's code in two days | a plan stuck where the thermostats happened to stand |
+| today's plan as the start; found setpoints, and all our rooms open, as starts of the descent | measured in round 3's spike (`day.txt`, `loop.txt`) | a plan stuck where the thermostats happened to stand |
 | last reported setpoint for a silent thermostat | the most recent fact there is | room heat invented or denied by the plan |
 | shift of the pump's command | physics: heat = open conductance times (water - emitter) | the plan counts on heat the pump does not make (`day.txt`, column `old cmd`) |
+| measured water less `shift_in_force` | Point 2 carry: one rule for every comparison with today's curve or map | `FlowCurveBias` and `_map_inputs` double-count the shift |
 | E1 to E6 | the person's choice, or a condition without which the command means nothing | control that cannot work |
 | E7, 7 of 10 days | open, owner decision 4 | writes in a house where no plan gains |
+| E8, no throttling valve (`throttled_valve`) | readable from options (`buffer_is_store and mixing_valve.is_throttling`); no `valve_ua` learner exists yet (Point 1) | repeatable loss behind a valve when emitters are weaker than configured |
 | 2 hours at least for a person's change | open, owner decision 2 | a change made just before a boundary is lost at once |
 
 Dropped since round 1, each for want of a source: 0.5 K as "open", 60 minutes, 8 writes a day, 15 minutes, 4 resends, 24 hours' retry, 60 minutes silent, 4 foreign changes in a day and the 7 days after them, step at most 1 K, 3 K between sensors, 3 days without a gain, 6-hour cut at day and night, the slab rule, the 15 % models, 1 % and 0.5 K2h, "cheapest room first", one room open for the circulation pump. The step needs no limit because ceilings are planned in the device's steps.
 
 ## Order and budgets
 
-R12-NZONE-CONFIG-FLOW and R12-NZONE-CARD-DOCS, then part 1 (plans in shadow, writes nothing), part 2 (writes, reachable by stored options only), part 3 (the form that lets a person select it). So no install can turn control on before all three are in. Part 2 alone touches `coordinator.py`. Every budget row stands at its cap, so each part pays for its lines, and part 2 says with what.
+R12-NZONE-CONFIG-FLOW (restoring `ZoneActuationSlot` removed by `68cabfb91f`) and R12-NZONE-CARD-DOCS, then part 1 (plans in shadow, direct houses only via E8, writes nothing), part 2 (writes, reachable by stored options only, with Point 2 carry), part 3 (the form that lets a person select it). So no install can turn control on before all three are in. Part 2 alone touches `coordinator.py`. Every budget row stands at its cap, so each part pays for its lines, and part 2 says with what. `R13-VALVE-UA-LEARN` follows separately to lift E8 for throttling-valve houses with `buffer_tank_temp_entity`.
 
 **Architecture score** (`tools/audit/archscore/`). The base's vector is `archscore-base.json`, all but one metric measured one at a time with the tool's own `only`. `hub_solve_writes` is missing: it did not finish on this box in 200 s and 4 GB, and the whole tool passed 10 GB after 16 minutes; its recorded budget is 16 (`tests/ci_budgets.json`). The score is a difference between two trees, so there is no after-figure before there is code. Expected to be hardest: `coord_footprint` in part 2, which has to lose as many lines as it gains. Each part gives in its pull request the vector at its own base and at its head and `score.py --delta` between them; a part that reads WORSENS goes back to its fixer, not to a raise.
 
@@ -198,8 +208,8 @@ R12-NZONE-CONFIG-FLOW and R12-NZONE-CARD-DOCS, then part 1 (plans in shadow, wri
 
 - **Every thermostat at its wanted temperature.** Point 2 of the spike: worse than today in seven of fourteen cases.
 - **Commands down to the room's minimum** (rounds 1 and 2). It gains up to 91 more in J in the leaky house by keeping the other rooms under what their people want, and it is what lost against today when the emitters are weaker than configured.
-- **A learner of our own for the heat each room lacks** (tried in this round). `house_heat_loss_scale` and the ratios of `zone_learning.py` fit the same residual, so there would be two owners of one error. It also did worse: up to 18 over today's code when planned every 6 hours, against 8 with the product's learner and the same lower bound.
-- **Measuring the emitters' strength and planning with it.** With 5 % error in that figure the short house still lost by up to 51. The lower bound needs no such figure.
+- **A learner of our own for the heat each room lacks** (tried in round 3). `house_heat_loss_scale` and the ratios of `zone_learning.py` fit the same residual, so there would be two owners of one error.
+- **Measuring the emitters' strength with the old lower bound.** With 5 % error in that figure the short house still lost by up to 51 (round 3). With C3's lower bound and behind a throttling valve, learning scalar `valve_ua` from the tank residual DID cure both Point 1 cells (`answers.md`); it is deferred to `R13-VALVE-UA-LEARN` only because Part 1 does not own `coordinator.py` or `store.py` and `buffer_tank_temp_entity` is optional.
 - **No ceiling above what the plan's own temperatures need.** It changed no losing cell.
 - **The water taken as given without a tank too**, as behind a valve. The plan would be right, but it could no longer move heat from a closed room to a cold one, and the pump would run cooler than its scale allows. It is what C14 falls back to by itself where no room is left.
 - **Leave the pump's command, and let a meter's correction find the heat.** It exists for one surface, needs a meter and a planned heat below the top of the range, and moves 0.2 K a minute.
@@ -213,12 +223,41 @@ R12-NZONE-CONFIG-FLOW and R12-NZONE-CARD-DOCS, then part 1 (plans in shadow, wri
 ## Decisions pending owner confirmation
 
 1. "valve" mode stays without control in round 13. ADR-R12-036 names valves beside climates; C3 is the reason. Adding it needs a valve that opens by itself when it loses contact.
+   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
 2. A manual change ends at the room's next day or night boundary, after 2 hours at least.
+   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
 3. Minimum flow without a store tank needs shares the person types in; without them no room is controlled.
+   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
 4. E7 asks for 7 of 10 days in shadow before the first write. Since C13 these days count only what the ceilings gain.
+   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+5. *(Resolved by coordinator ruling)* Wrong-model houses count as rows that may not get worse; E8 keeps throttling-valve houses as today until `R13-VALVE-UA-LEARN` lands.
+   Carry: R13-PER-ROOM-SOLVER-ALLOC
 
 ## Carries
 
-- R12-NZONE-CONFIG-FLOW: an options save must keep a stored slot whole; the slot's meaning is C1 and C9.
-- All three parts: `hub_solve_writes` must be measured at the part's base first, in CI or on a larger box, or the comparison leaves it out.
-- R13-PER-ROOM-ACTUATION-CLIMATE: the shift of C14 at the two writers (part 2 Shape 11); the trap in `largest_shortfall`, and rows with a command of ours marked in the room history.
+Every verdict item from `6cbc24e86c3ea975bd7099d43166a183559c2cf7` and repo-drift carries:
+
+- **Revise 1 (`architecture-unsound`, Point 1):** diagnosed (`nc-P` ceilings alone in `one small emitter`; `F-P` in `sun in one room`; unlearned `valve_ua` absorbed into `z`), general rule proved (scalar `valve_ua` from tank residual), re-cut puts throttling valves behind E8 `throttled_valve` until `R13-VALVE-UA-LEARN` lands.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- **Revise 2 (`class-open`, Point 2):** `measured_water - shift_in_force` for `pump_arbiter._map_inputs`, `flow_anchor.note`, and `coordinator._fold_flow_lift` -> `FlowCurveBias.observe`; unmoved readers documented with test and mutation (`part-2-actuation.md`).
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- **Note 1 (`space_setpoint_power_feedback`):** move `rec.w_c` by `delta_shift` after `FEEDBACK_START_HOLD` or word test for the 25-minute ramp.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- **Note 2 (displacement clip):** apply shift for the plan's step only, never inside `async_publish_ecl110_command`'s clip shared by boost, manual plan and climate entity.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- **Note 3 (`room_left` order):** measure `room_left` after `PEAK_GUARD_DISPLACE_NUDGE_C` and `_curve_learner.bias`.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- **Note 4 (C9 + C14 pair):** `tests/room_plant.py` must run minimum flow (`floor > 0`) together with a water-commanding pump.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- **Note 5 (null pair definition):** deterministic `today` vs `today` is `0.00`; noise floor is spread of `rule(no-op, equal rooms) - today` over weather seeds.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- **Note 6 (copying wanted temperature beats rule in short-heat houses):**
+  Carry: dismissed: known consequence of C3
+- **Repo drift (`68cabfb91f` on `origin/main`):** restore `ZoneActuationSlot` in `zone_groups.py` and keep stored slot whole on save.
+  Carry: R12-NZONE-CONFIG-FLOW
+- **All three parts:** `hub_solve_writes` must be measured at the part's base first, in CI or on a larger box, or the comparison leaves it out.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- **Follow-up to lift E8:** learn scalar `valve_ua` from buffer tank energy residual when `buffer_tank_temp_entity` is mapped, verify at 30 min across multiple weathers (including `equal rooms | leaky light`).
+  Carry: R13-VALVE-UA-LEARN
+- **Part 2 existing carries:** trap in `largest_shortfall`, and rows with a command of ours marked in room history.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE

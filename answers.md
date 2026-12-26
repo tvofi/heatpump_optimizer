@@ -18,3 +18,46 @@ Round 2's eight answers are in this file at eb8931858bf1509b6c889594a3b5fe62d284
 **Open as they were:** the four owner decisions.
 
 **Not shown by the spike:** hot water, starts, a series source, a wood tank as its own store, circuits past the valve, a meter's correction, a flow setpoint that follows the inlet, a real house. Those rows are owed by `tests/room_plant.py` in part 1.
+
+---
+
+# Re-cut (round 4): answers to round 3 verdict `6cbc24e86c3ea975bd7099d43166a183559c2cf7`
+
+Coordinator ruling applied: re-cut to the smallest shape a fixer can start from, keeping the approved shape (ceiling as unknown, one opening law, one physics, one shift). Wrong-model houses count as rows that may not get worse. Re-cut adds **E8** (`not (buffer_is_store and mixing_valve.is_throttling)`, reason `throttled_valve`) so Part 1 starts on `direct` (non-throttled) houses only, where `loop-2h.txt` has **0 of 168 cells above `0.00`** and `edge-2h.txt` has **0 of 112 cells above `1.00`** (worst `-5.5`).
+
+Base SHA drift recorded: the verdict read Batch D (`4a44a6f34277cbe03b5208247b718418bf136c6e`, not an ancestor of `origin/main`). `origin/main` is `d8f38327b87267b91f14ac81d5583ce166e986e0` (v11.3.1), where commit `68cabfb91f` removed idle `ZoneActuationSlot` from `zone_groups.py`.
+
+## Revise points
+
+| point | disposition | where |
+|---|---|---|
+| 1 `architecture-unsound` (valve, wrong model) | Diagnosed exact step (`nc-P` ceilings alone in `one small emitter`, `F-P` in `sun in one room`; unlearned `valve_ua` absorbed into `z`). General rule tested (`valve_ua` scalar learned from buffer tank energy residual with fixed mixing-valve curve `cl_fixed`): cures both `emitters -15%` cells at 2 h and 0.5 h, plus per-room `-15%` mismatch at 2 h, but `equal rooms \| valve \| at wanted \| leaky light` (`err=(1.15, 0.85)`) still hits `+5.59` at 0.5 h (mean `+0.91`, SD `7.19`). Because no `valve_ua` learner exists at `origin/main` or `4a44a6f342`, `buffer_tank_temp_entity` is optional, and Part 1 does not touch `coordinator.py`/`store.py`, re-cut puts throttling valves behind **E8 (`throttled_valve`)** until `R13-VALVE-UA-LEARN` lands. Carry: R13-PER-ROOM-SOLVER-ALLOC | `design.md` point 5, C10 (E8), C13, D12, Alternatives, Carries; `part-1-solver.md` Shape 4; `part-3-flow-card.md`; `recut-valve.txt` |
+| 2 `class-open` (`FlowCurveBias` double-counts shift) | Carried with one general rule: **measured water less `shift_in_force`** before any comparison with today's curve or map (`pump_arbiter._map_inputs`, `flow_anchor.note` `space_inlet`, `coordinator._fold_flow_lift` -> `FlowCurveBias.observe(supply - shift_in_force, curve)`). Unmoved readers documented with rationale: `_watch_lift` (`1363`/`1391` at `4a44a6f342`), `_cop_reference_curve` (`4831` at `4a44a6f342`, `4690` at `origin/main`), `draw_range.py` (`written_c`), `flow_lift.fold_charge`. Test and mutation specified. Carry: R13-PER-ROOM-ACTUATION-CLIMATE | `design.md` C14, Carries; `part-2-actuation.md` Shape 11, Readers table, Evidence |
+
+## Decisions
+
+- Owner decisions 1–4 remain open; no fixer dispatches before rulings are quoted.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- Wrong-model rows behind a valve: resolved by coordinator ruling — wrong-model houses count as rows that may not get worse; E8 keeps throttling valves as today until `R13-VALVE-UA-LEARN` lands.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- Orchestrator re-cut after 3rd revise: smallest shape = `direct` houses only, E8 `throttled_valve`, Point 2 and notes carried.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+
+## Notes for the fixer
+
+- `space_setpoint_power_feedback`: move `rec.w_c` by `delta_shift` after `FEEDBACK_START_HOLD` (5 min), or word the test for the 25-minute ramp.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- Displacement clip (`async_publish_ecl110_command`, `6800` at `4a44a6f342`, `6615` at `origin/main`): apply shift for the plan's step only, never inside the clip shared by boost, manual plan and climate entity.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- `room_left` order: measure `room_left` after `PEAK_GUARD_DISPLACE_NUDGE_C` and `_curve_learner.bias`.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- Minimum flow (C9) + water-fixing pump (C14): `tests/room_plant.py` must run both together because C9's lift changes C14's shift in the same call.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- Paired null definition for Noise: deterministic `today` vs `today` on the same weather seed differs by `0.00`; the noise floor of the new path is the spread of `rule(no-op, equal rooms) - today` on the same weather seed across weather seeds.
+  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- Copying wanted temperature beats the rule in the two houses short of heat, by up to 48 in J.
+  Carry: dismissed: known consequence of C3
+- Repo drift: `68cabfb91f` on `origin/main` removed `ZoneActuationSlot` from `zone_groups.py`.
+  Carry: R12-NZONE-CONFIG-FLOW
+- Follow-up learner to lift E8 (`buffer_tank_temp_entity` required): scalar `valve_ua` from buffer tank energy residual, verified at 30 min across multiple weathers including `equal rooms | leaky light`.
+  Carry: R13-VALVE-UA-LEARN
