@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-owner-emitter-p2-018d0628",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T16:40:32Z",
-  "updated_at": "2026-12-26T16:40:32Z"
+  "verdict": "MERGE",
+  "commit": "c425d926b421758516af8c098a6ca6931d6a5e63",
+  "pushed_refs": {
+    "refs/heads/probe/pre-owner-emitter-p2-018d0628-local": "c425d926b421758516af8c098a6ca6931d6a5e63"
+  },
+  "note": "Fix review: merge 018d0628c6ea42c2c618acacbf9437c452e48c25",
+  "updated_at": "2026-12-26T16:59:41Z"
 }
