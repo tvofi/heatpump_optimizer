@@ -14408,9 +14408,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff-wip/r12-fix-r12-owner-emitter-p2-comms",
-    "commit": null,
+    "commit": "386c3ec5214c82e0a0814e1e0300da3c7a6a8adc",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
