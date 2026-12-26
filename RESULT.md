@@ -5,7 +5,7 @@ target=2dffeb3f1e5022e6c2fa3585d9fccf45140bed30
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=800bbddbf6b0ec7063756ce062738a6fcf3dce7b
 
-entities: NOT RUN to its end yet: running for 18 min, last line: ok   the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)
+entities: NOT RUN to its end yet: running for 21 min, last line: ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam 
 python3 tests/features_cycle.py: NOT RUN
 python3 tests/features.py: NOT RUN
 python3 tests/features_inputs.py: NOT RUN
