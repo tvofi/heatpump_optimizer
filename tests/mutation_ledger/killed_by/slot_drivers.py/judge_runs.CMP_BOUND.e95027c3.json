@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:judge_runs CMP_BOUND e95027c3",
+  "killed_by": "tests/features_surface.py",
+  "old": "            _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most > 0 else None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`_missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most >= 0 else None)`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended. Measured on a86ca348; the site's module is the same at e27af03c."
+}

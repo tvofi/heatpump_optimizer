@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import pickle
 import time
+from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 from weakref import WeakKeyDictionary
@@ -27,6 +28,7 @@ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
+    from .thermal_model import ThermalModel, WeatherSeries
 
 
 #: How far under a floor a tank may read and still hold it, K: the planners'
@@ -393,3 +395,26 @@ def commit_charges(
         fits(np.where((plan > 0.0) & (plan < floor), floor, plan)),
     )
     return min((c for c in proposed if isinstance(c, np.ndarray)), key=cost, default=plan)
+
+
+def tank_shared(model: ThermalModel) -> bool:
+    """Whether the house's own heat moves the hot-water tank: one store for both, or a coil in the wood tank."""
+    return bool(model.params.dhw_store.combi or model.params.dhw_coil_active)
+
+
+def planned_tank(
+    model: ThermalModel, walk: Any, walk_of: Callable[..., Any], dhw: np.ndarray, weather: WeatherSeries,
+    start_c: float, draws: np.ndarray, dt_hours: float,
+) -> Any:
+    """The tank under the hot-water plan ``dhw`` at its own draw's level.
+
+    The plan's ``walk`` already holds it where no part-load derate prices the
+    level of both circuits. Otherwise a tank of its own is walked alone, and
+    a shared one with the house (``walk_of``).
+    """
+    alone = model.params.cop_partload_derate
+    if walk is not None and not alone:
+        return walk[4]
+    if tank_shared(model):
+        return walk_of(weather=replace(weather, dhw_alone=True))[4]
+    return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)

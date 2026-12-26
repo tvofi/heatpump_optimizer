@@ -631,9 +631,9 @@ async function cardCollapse({ browser, check, plan, out }) {
       lines: NARRATIVE_ITEMS.slice(0, 3).map((it) => `${it.reason} line`) } };
   const spaceId = Object.keys(st).find((k) => st[k].attributes && st[k].attributes.plan_kind === "space");
   st[spaceId] = { ...st[spaceId], attributes: { ...st[spaceId].attributes, why_now: {
-    t: plan.space_plan.forecast[0].t, drivers: [
-      { code: "price_rank", direction: "run", weight: 57.1 },
-      { code: "away", direction: "idle", weight: -42.9 }] } } };
+    t: plan.space_plan.forecast[0].t, channels: [{ channel: "space", reason: "cheap_price", drivers: [
+      { code: "comfort", zone: "", direction: "run", weight: 57.1, cost: 4 },
+      { code: "energy", zone: "", direction: "idle", weight: -42.9, cost: -3 }] }] } } };
   for (const dark of [false, true]) {
     const theme = dark ? "dark" : "light";
     const ctx = await browser.newContext({ viewport: { width: 900, height: 900 } });

@@ -1,3 +1,32 @@
+## v11.3.0
+
+**A heat pump the optimizer has switched off is switched on again when Home Assistant stops, and learning and costs read the power meter over the whole interval.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If the card looks unchanged after the update, reload the browser without its cache.
+
+**Changed behaviour:** when Home Assistant stops or restarts while the optimizer has the heat pump's power switch off, the switch is now turned back on. Before, the pump stayed off for as long as Home Assistant was down. If you turned the switch off yourself, it is left alone. A power cut or a hard kill cannot do this. The pump then runs on its own control until Home Assistant is back, which can cost a little more when the stop falls in expensive hours.
+
+**Fixed:** learning and the cost figures used the one power reading at the end of each interval. They now use the meter's mean over the interval.
+
+**Fixed:** a planned hot-water run that the pump cannot start no longer takes that time from heating, and a compressor frequency target now matches the planned power.
+
+### Integration changes
+
+- #4935 This merge holds the changes below.
+  - Devices: the power switch is handed back when Home Assistant stops; a frequency target between two learned points matches the planned power.
+  - Learning and costs: the slab estimate, the heat-loss learning and the settled cost read the power meter's mean over the interval.
+  - Planning: a hot-water run the pump cannot start leaves its time to heating; the price tiles and the fuse advice are calculated after the plan is shown and acted on.
+  - Internal: the solve steps and the card's code are split into smaller parts; nothing looks or works differently.
+
+### Development and tests
+
+- #4898 Records which files the tools' own tests read.
+- #4921 Corrects the architecture score used during development.
+- #4924 Tests and development tools that stayed green although something was wrong.
+- #4925 Records decisions.
+- #4933 Records merged changes.
+- #4936 Records decisions and the development plan.
+
 ## v11.2.0
 
 **Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported.**

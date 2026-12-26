@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:_direction CMP_BOUND 6efc542f",
+  "old": "    return \"run\" if cost > 0 else \"idle\"",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): the line above returns \"neutral\" for a cost of 0, so `cost` is never 0 here and `>` and `>=` coincide.",
+  "verdict": "equivalent"
+}
