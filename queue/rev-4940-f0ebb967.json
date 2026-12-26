@@ -1,0 +1,14 @@
+{
+  "id": "rev-4940-f0ebb967",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "4940-f0ebb967",
+  "pr": 4940,
+  "head": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4940-f0ebb967.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4940-*"
+  ],
+  "created_at": "2026-12-26T12:22:41Z"
+}
