@@ -12,7 +12,7 @@ pd_hooks rc=0 (18 s, logs/003.log)
 structure rc=0 (132 s, logs/004.log)
 class_ratchet rc=0 (74 s, logs/005.log)
 check_scopes rc=0 (26 s, logs/006.log)
-entities: NOT RUN to its end yet: running for 12 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
+entities: NOT RUN to its end yet: running for 15 min, last line: ok   EG-B6: the collaborator reach scan names a planted reach of each spelling and none of their published twins (the scan's null control)
 arch_score: NOT RUN
 typing_ruler: NOT RUN
 comment_ratchet: NOT RUN
