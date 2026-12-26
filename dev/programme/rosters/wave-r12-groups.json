@@ -7249,7 +7249,8 @@
     "Permanent rule to write into the policy beside the simplicity text, designer.md and design-review.md, one place each, by reference: tvofi, 25 December, verbatim: \"the general rule from now on should be that the AI should only do things no reasonably simple mechanical check can do\". Design review blocks where a simple check would do, for every feature that calls a language model. Policy texts may merge after an approving review.",
     "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- verdict/4919 (R12-NZONE-LEARNER, merged): three audit harnesses still read the learners' trust region or loss rejection from the coordinator.\n- probe/pre-structure-counters-f-cdd6d942-local (R12-ARCHSCORE-COUNTERS, done): unpinned Awaitable/Coroutine arm of annotation_shape in tests/structure.py; quoted \"Any\" spellings in the entry census.\n- probe/pre-archscore-recalibration-5e4a1d7c-local (no roster row yet): the spellings of the copy census that still split or read 0.",
     "r12_refusal_reach.py cannot be measured as root, since beat_jobs.py's self-test is red there; it should print the failing check's name.",
-    "b1 (cut of 26 December): the six permanent rulings in dev/programme/RULINGS.md (lines 38, 186, 208 with 287, 338, 388, 414) go into policy, with the three homeless rules and the round-tied and wrong lines in policy, decision and dimension files (survey ref 23fe5d9eac36, RESULT.md)."
+    "b1 (cut of 26 December): the six permanent rulings in dev/programme/RULINGS.md (lines 38, 186, 208 with 287, 338, 388, 414) go into policy, with the three homeless rules and the round-tied and wrong lines in policy, decision and dimension files (survey ref 23fe5d9eac36, RESULT.md).",
+    "D7-s1-06 (a literal nested inside a copied literal is counted twice by the clone counter) is open again: batch F's head b747001e reverts batch F's own clone rule, whose three red-team cases then read IMPROVES in tests/arch_score.py. It goes with c15's next head in the next tools batch; a fix must keep rt_58, rt_58b and rt_58c reading WORSENS."
    ],
    "wave": 12,
    "resume": {
@@ -13796,9 +13797,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": null,
-    "commit": null,
+    "commit": "b96f5e294d8bea139954fb0131403f4e6604c4ec",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -14071,9 +14072,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": null,
-    "commit": null,
+    "commit": "6e9662f24a921c3251202034b4a63207111513f8",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -14532,7 +14533,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
