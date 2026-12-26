@@ -116,7 +116,7 @@ self-test roster-editor rc=0 (32 s, logs/107.log)
 self-test roster-ops-mutation-harness rc=0 (4 s, logs/108.log)
 self-test stamp-round-close-mutation rc=0 (0 s, logs/109.log)
 self-test ledger-mutation-harness rc=0 (2 s, logs/110.log)
-self-test mandate-guard-mutation-harness: NOT RUN
+self-test mandate-guard-mutation-harness rc=0 (0 s, logs/111.log)
 self-test roster-library: NOT RUN
 self-test roster-sync-reconciler: NOT RUN
 self-test twin-run-reader: NOT RUN
