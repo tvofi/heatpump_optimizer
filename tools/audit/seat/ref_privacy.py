@@ -12,8 +12,8 @@
 
 WHY THIS EXISTS (#2310). wt_sync.sh named its `wip-sync/<slug>` refs after the
 worktree's absolute path with only a `$HOME/` prefix stripped. A worktree
-outside the home directory -- a session scratch under the temp root, whose own
-name spells the home path with `/` turned to `-` -- kept the account name, and
+outside the home directory is a session scratch under the temp root, whose own
+name spells the home path with `/` turned to `-`. It kept the account name, and
 the uid in the temp root's name, in 70 remote ref names and their snapshot
 commit messages. The owner's ruling: it never recurs. This file is the one
 owner of that concern, in three parts.
@@ -21,8 +21,8 @@ owner of that concern, in three parts.
 SLUG. `slug(path, roots)` is the only way an instrument turns a local path into
 a ref component. A path under a named root (wt_sync.sh names the repository's
 main checkout `repo`) is `<name>-<path below it>`; any other path is
-`ext-<leaf>-<hash>`, the leaf directory's name and the first 8 hex digits of
-the sha256 of the resolved path -- stable for one path, distinct for two
+`ext-<leaf>-<hash>`: the leaf directory's name and the first 8 hex digits of the
+sha256 of the resolved path. It is stable for one path, distinct for two
 sharing a leaf, and recoverable to a path only by guessing that path whole. The
 result is checked like a ref name below; a candidate that leaks falls back to
 `ext-<hash>`, so no input yields a leaking slug. Each run of characters outside
@@ -31,9 +31,9 @@ result is checked like a ref name below; a candidate that leaks falls back to
 GUARD. `refusal(ref, messages)` returns why a push would publish the host, or
 None. Every instrument that composes a ref name or a commit message from a value
 it does not fix itself calls it before `git push`; the `guard` subcommand is the
-shell callers' form, and `--commits <rev>` adds the message, and the author
-and committer email, of every commit under <rev> that no remote-tracking ref
-already holds -- the ones the push publishes for the first time; `--over
+shell callers' form. The `--commits <rev>` flag adds the message, and the author and
+committer email, of every commit under <rev> that no remote-tracking ref already
+holds. These are the ones the push publishes for the first time. `--over
 <base>` widens that to every commit under <rev> that <base> does not hold, so a
 commit first published on another ref (a ci-probe/* or handoff/* push) is
 judged when a pull request carries it (R10-FLY-NO-FOOTERS-PUSH-PATHS). A refusal
@@ -79,8 +79,8 @@ host's identity, but the owner's ban on a tool's attribution (2026-10-22). The
 guard judges only what the push publishes first, or what a pull request adds
 over `--over`, so main's history is never charged.
 The accounts `root`, `runner` and `user`, and names under three characters, are
-not judged: the first three are the fixed accounts of a container, the CI
-runner and the cloud seat image, public by construction, and a shorter name
+not judged. The first three are the fixed accounts of a container, the
+CI runner and the cloud seat image, public by construction. A shorter name
 would refuse ordinary words.
 
 THE HOST-PATH GRAMMAR is this module's: `HOME_DIR`, `PUBLIC_ACCOUNTS`,
@@ -91,15 +91,15 @@ bar the cloud image's two fixed roots).
 
 CHECK. `--check` is the class rule as a standing registry (fixer.md step 8).
 It enumerates every tracked file, at <ref> through `git grep`, holding a push
-site -- a non-comment line on which `git` (or `$GIT`/`${GIT}`, a `g`/`rgit`
-wrapper, or a Python `git`/`g`/`run`/`sh` call) is followed by the word
-`push`; a continuation line opening `push` with a push option, `origin` or a
-variable; or a `gh api` call that writes a ref -- `git/refs` or `git/tags`
+site. A push site is a non-comment line on which `git` (or `$GIT`/`${GIT}`, a `g`/`rgit` wrapper, or
+a Python `git`/`g`/`run`/`sh` call) is followed by the word `push`. It is also
+a continuation line opening `push` with a push option, `origin` or a variable.
+Or it is a `gh api` call that writes a ref: `git/refs` or `git/tags`
 with a field (`-f`, `-F`, `--field`, `--input`) or a POST/PATCH/PUT method, or
-a `createRef`/`updateRef` mutation; or a release that makes a tag --
-`gh release create`, or `gh api .../releases` with a field or a write
-method; or `git send-pack`; or `gh api graphql -F query=@<file>`, whose
-mutation is in a file the line does not show -- in `tools/`,
+a `createRef`/`updateRef` mutation. Or it is a release that makes a tag: `gh release create`,
+or `gh api .../releases` with a field or a write method. Or it
+is `git send-pack`, or `gh api graphql -F query=@<file>`, whose mutation
+is in a file the line does not show. The search covers `tools/`,
 `.claude/workflows/` and `.github/workflows/`, less round evidence and vendored
 code. Each such file must have an entry in PUSHERS below: `guarded` (the file
 must call this module) or a stated reason it composes nothing a host could leak
@@ -121,22 +121,23 @@ later commit of the same branch takes out is refused as well (R12-OWNER-HOME-PAT
 `scrub --write <file>...` is the remedy: this host's spans, rewritten in place.
 
 WHAT IT DOES NOT CATCH. A push built across lines whose `push` line opens
-with neither a push option, `origin` nor a variable; a `gh api` ref write
-whose path and field sit on different lines; a commit written through the
+with neither a push option, `origin` nor a variable. A `gh api` ref write
+whose path and field sit on different lines. A commit written through the
 Contents API (`gh api .../contents/<path>` with a `message` field), whose
-message the guard never sees; a push through another wrapper
-name or a git variable not named GIT; a guarded
+message the guard never sees. A push through another wrapper
+name or a git variable not named GIT. A guarded
 file that gains a second, unguarded push (the registry is keyed on the file:
-review owns the site); on a runner, an
-account name standing alone, since a runner knows only its own; compressed
+review owns the site). On a runner, an
+account name standing alone, since a runner knows only its own. Compressed
 content other than gzip (a .zip blob is judged as its compressed bytes, which
-spell no path; a gzip blob is judged decompressed, `blob_text`); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
+spell no path; a gzip blob is judged decompressed, `blob_text`). Text in an
+encoding neither ASCII-compatible nor UTF-16. Also base64 (a path
 inside an encoded run, as a .har or an HTML report embeds one, is judged as the
 encoded text, which spells no path; no decoder is run, since decoding every
-base64-looking run is not sound); text encoded twice or JSON-escaped (`\\/Users\\/<x>`);
-and another machine's account name, unless it sits in a `/Users/`, `/home/` or
-`Users-` shape; an owner-only finding described without its id, or under an id
-written with a separator other than `-`; and any owner-only id when this
+base64-looking run is not sound). Text encoded twice or JSON-escaped (`\\/Users\\/<x>`).
+Another machine's account name, unless it sits in a `/Users/`, `/home/` or
+`Users-` shape. An owner-only finding described without its id, or under an id
+written with a separator other than `-`. And any owner-only id when this
 checkout's scopes.json cannot be read.
 """
 
@@ -294,7 +295,7 @@ CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path",
 
 #: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS, widened by R12-INSTR-REF-PRIVACY-ATTRIB / P805).
 #: The owner's ruling (tvofi, 2026-10-22): "please have your seats not post claude code
-#: footers, especially not with direct links to sessions", then "make this ban
+#: footers, especially not with direct links to sessions". Then: "make this ban
 #: persistent". .claude/settings.json's `attribution` turns the harness's own
 #: lines off; these are the refusal for a seat that writes them anyway. Judged
 #: on what a push or a post publishes -- a commit message, a comment body --
@@ -302,10 +303,10 @@ CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path",
 #: A trailer is a trailer only at the start of a line, as git reads one, so
 #: prose quoting one mid-line passes. Human co-author trailers (including
 #: numbered GitHub noreply addresses and ambiguous first names followed by a
-#: surname or ordinary address) and repo bots stay accepted. policy_lint.mjs's
+#: surname or ordinary address) and repo bots stay accepted. `policy_lint.mjs`'s
 #: body contract keeps the second reader (pr-contract runs only the base's
-#: programs, and this file is not one); agreement.mjs's `attribution` pair holds
-#: the two to one answer, so both read on the same terms: ASCII case folding,
+#: programs, and this file is not one). `agreement.mjs`'s `attribution` pair holds
+#: the two to one answer. So both read on the same terms: ASCII case folding,
 #: explicit word edges, and \r, \r\n, U+2028 and U+2029 read as \n, where
 #: JavaScript's `^` and `$` open and close a line.
 _TOOL_NAME = (
@@ -915,9 +916,9 @@ def blob_text(data: bytes) -> str:
     the host paths a compressed record carried), or as it is when it does not
     decompress. Text is UTF-8 (undecodable bytes replaced). A blob holding a NUL
     byte has its NULs dropped and every other byte kept one-for-one (Latin-1),
-    so the ASCII a binary carries -- a path in an image's metadata, or UTF-16
-    text, whose ASCII is every other byte -- reads as the guard's classes see
-    it. A segment between two newlines is a "line"."""
+    so the ASCII a binary carries reads as the guard's classes see it. That
+    covers a path in an image's metadata, or UTF-16 text, whose ASCII is every
+    other byte. A segment between two newlines is a "line"."""
     if data[:2] == GZIP_MAGIC:
         try:
             data = gzip.decompress(data)
@@ -982,7 +983,7 @@ TMP_ROOT = "/".join(("", "tmp"))
 def scrub(text: str, ident: Identity) -> str:
     """`text` with this host's spans rewritten in place, each to a fixed placeholder:
     a session scratchpad under the host's temp root to `<scratchpad>`, any other
-    path under that root to `<session-tmp>`, a macOS per-user temp to `<tmp>`, the
+    path under that root to `<session-tmp>`. Also a macOS per-user temp to `<tmp>`, the
     home directory to `~`, and a remaining account name to `<owner-home>`. Line
     breaks are untouched, so a line count and every line number survive."""
     if ident.uid is not None:

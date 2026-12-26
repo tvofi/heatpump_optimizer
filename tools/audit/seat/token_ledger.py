@@ -24,8 +24,8 @@ write it: every cloud seat is fired with a `cloud_dispatch.render` event, and
 `render` ends that event's seat line, the first after cloud_dispatch.SEAT_MARKER
 (the role's constant block comes first, R11-PROMPT-CACHE), with the key, the stub
 `publish_seat` fires included. Residue, by category: a local seat spawned by a host session's
-Agent tool, whose first message the spawning session writes and no rule keys;
-its row is `seat=-`, and check_scopes --round prints its refusal unread while
+Agent tool, whose first message the spawning session writes and no rule keys.
+Its row is `seat=-`, and check_scopes --round prints its refusal unread while
 the graded window holds one (`ledger_unread`).
 
 THE SOURCE. A Claude project directory holds `<session>.jsonl` (the session's
@@ -39,7 +39,7 @@ THE CLASS (round_metrics.SEAT_CLASSES): a session's own transcript with no seat
 key is the orchestrator's; with one, a local seat run as its own session; every
 subagent transcript is a local seat. `--seat-class cloud` labels every row cloud.
 A cloud seat's transcript lives only in its own container (the client's project
-directory for this checkout, `<$CLAUDE_CODE_SESSION_ID>.jsonl`); `publish-cloud`
+directory for this checkout, `<$CLAUDE_CODE_SESSION_ID>.jsonl`). `publish-cloud`
 publishes at exit only that session's validated usage rows (`tokens.tsv`, no
 free text) and `session_yield.py`'s count-only `yield.json` to
 `refs/heads/cloud-telemetry` via `cloud_dispatch.publish_tree_updates`

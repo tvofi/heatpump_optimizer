@@ -7,9 +7,9 @@ Two branches that each move the tree re-run the generator, and git's line merge
 then conflicts on the row both re-derived, though neither side's value is the
 merged tree's and the only right resolution is a re-run.
 
-So the register merges row by row, like the other generated ledgers: a row one
-side changed takes that side, a row both sides changed takes the incoming side
-whole, a row one side added or deleted is added or deleted. Each file merges
+So the register merges row by row, like the other generated ledgers. A row one
+side changed takes that side; a row both sides changed takes the incoming side
+whole. A row one side added or deleted is added or deleted. Each file merges
 alone (git hands a driver one path), and both apply the same rule to the same
 rows, so the merged ``claims.md`` is still the rendering of the merged
 ``claims.json``.
@@ -17,13 +17,13 @@ rows, so the merged ``claims.md`` is still the rendering of the merged
 A merged register is a merge of two runs, not a run, and the driver says so.
 What makes a wrong pick loud is ``tests/harness_headers.py``, which re-runs
 ``claims.py`` on every pull request and fails "the executed harnesses leave
-their committed output byte-identical" until the register is regenerated: the
+their committed output byte-identical" until the register is regenerated. The
 driver moves the re-derivation from a hand resolution of conflict markers to
 the gate that already owns the file.
 
 Anything that is not the generator's own layout refuses, so git's text merge
-takes the file and nothing is guessed: JSON that ``json.dumps(rows, indent=1)``
-does not reproduce byte for byte, a row without a unique string ``id``, a
+takes the file and nothing is guessed. That covers JSON that ``json.dumps(rows, indent=1)``
+does not reproduce byte for byte and a row without a unique string ``id``. It also covers a
 Markdown row that is not ``| <id> | ...``, a Markdown preamble both sides
 changed differently, or a row one side rewrote and the other deleted.
 

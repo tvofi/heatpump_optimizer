@@ -14,11 +14,12 @@ scratch; decision 0013 puts an instrument the programme runs in the tree.
 
 THE RULE. OK when the stamp is strictly later than the newest compaction in
 the transcript; otherwise OWED. A compaction is a parsed JSON event or Cortex
-step whose structured marker indicates compaction or a checkpoint (`compact_boundary`,
-`compaction`, `compaction_summary`, `compaction_checkpoint`, `context_compaction`,
-`checkpoint`, `CORTEX_STEP_TYPE_CHECKPOINT`, `CORTEX_STEP_TYPE_COMPACTION`, or
-`isCompaction` / `checkpoint` / `compaction` payload), timed by `timestamp`,
-`createdAt`, `created_at`, or `metadata` timestamps. The stamp file holds one
+step whose structured marker indicates compaction or a checkpoint. Markers are
+`compact_boundary`, `compaction`, `compaction_summary`, `compaction_checkpoint`,
+`context_compaction`, `checkpoint`, `CORTEX_STEP_TYPE_CHECKPOINT`,
+`CORTEX_STEP_TYPE_COMPACTION`, or an `isCompaction` / `checkpoint` / `compaction`
+payload. It is timed by `timestamp`, `createdAt`, `created_at`, or `metadata` timestamps. The stamp
+file holds one
 ISO-8601 UTC instant, the moment the re-read finished, written by `--write-stamp`
 so its format is this file's own.
 

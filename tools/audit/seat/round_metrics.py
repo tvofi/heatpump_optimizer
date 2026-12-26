@@ -46,17 +46,17 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   class of SEAT_CLASSES with no row in the window makes it unread.
   closure_slip    a round's read (`--round`): over the round's plan pages after its
                   register (the commit first adding dev/audit/rounds/round<N>/JUDGE.json
-                  to main), in the window, sampled once a day (each day's last page with
-                  a forecast, days counted from the register; SLIP_SAMPLE_S), the days the
-                  forecast closure moved later between consecutive samples (an earlier
-                  move pays nothing back), over the days between the first and last
-                  sample; beside it the samples and pages read, the net move (the
-                  last daily sample's forecast less the first's), pages
-                  with no forecast (an UNAVAILABLE page), the threshold
-                  `closure_slip_ceiling` of dev/audit/config/objective.json (null is
-                  undecided), round start to closure in days (the vN.0.0 tag, else the
-                  newest forecast) and the round's groups at stage `deferred`. Fewer
-                  than two daily samples read no slope: unread.
+                  to main), in the window, sampled once a day. A sample is each day's
+                  last page with a forecast, days counted from the register
+                  (SLIP_SAMPLE_S). The read is the days the forecast closure moved later
+                  between consecutive samples (an earlier move pays nothing back), over
+                  the days between the first and last sample. Beside it are the samples
+                  and pages read, the net move (the last daily sample's forecast less
+                  the first's) and pages with no forecast (an UNAVAILABLE page). So are
+                  the threshold `closure_slip_ceiling` of dev/audit/config/objective.json
+                  (null is undecided), round start to closure in days (the vN.0.0 tag,
+                  else the newest forecast) and the round's groups at stage `deferred`.
+                  Fewer than two daily samples read no slope: unread.
   unexamined      a round's read: production merges in the window that are no ancestor
                   of any finder baseline the round recorded (every `"baseline_sha"`
                   under dev/audit/rounds/round<N>/ on origin/main), over the window's
@@ -72,21 +72,23 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   seat a report lists as missing and none reports leaves its dimension unread, and
                   rows that state no universe (rounds 9 and 10) leave the round unread. A share is
                   floored to three decimals, so only a whole dimension prints 1.000.
-                  THE CARRY (0018's amendment for a trimmed round): where the round holds
+                  THE CARRY (0018's amendment for a trimmed round). Where the round holds
                   sweep_coverage.json, a `not_reached` cell of a step that ledger holds whole counts
-                  as examined if it names a file, and no file it names, nor any its tests/closures.json
-                  closure reads, changed between the ledger's `from` and the report's baseline. A
-                  cell naming no file or an ambiguous one, a cell holding a word shaped like a file
-                  (a slash, a known extension) that resolves to none, a list whose cells do not close the row, and
-                  a `whole_scope` dimension carry nothing. A step reported over fewer cells than the
-                  sweep's says so: a universe narrowed to the trim is the false move of 0018 section 5.
+                  as examined if it names a file. No file it names, and no file its
+                  tests/closures.json closure reads, may have changed between the ledger's `from`
+                  and the report's baseline. Nothing is carried by a cell naming no file or an
+                  ambiguous one. The same holds for a cell holding a word shaped like a file (a
+                  slash, a known extension) that resolves to none, a list whose cells do not close
+                  the row, and a `whole_scope` dimension. A step reported over fewer cells than the
+                  sweep's says so: a universe narrowed to the trim is the false move of 0018 section
+                  5.
 
-INPUTS under D, written by `produce` (the completed CI run listing since the open
-round's start -- split by `created` range when a query hits GitHub's 1000-run cap --
-and every run's job listing not yet cached at its latest attempt, concluded main push
-runs first; per-run fetch failures skip the run so the rest cache, retry once, and
-leave the failed run uncached so readers stay unread rather than partial; a rate limit
-stops fetching after saving progress so the next pass resumes):
+INPUTS under D, written by `produce`. It reads the completed CI run listing since the
+open round's start, split by `created` range when a query hits GitHub's 1000-run cap.
+It reads every run's job listing not yet cached at its latest attempt, concluded main
+push runs first. A per-run fetch failure skips the run so the rest cache, retries once,
+and leaves the failed run uncached so readers stay unread rather than partial. A rate
+limit stops fetching after saving progress so the next pass resumes. The files:
   runs.json       [{id, t, c, attempt}] main `CI` push runs (scorecard.py's A lines)
   ci_runs.json    [{id, t, c, attempt, head_sha, event, head_branch, pr, title}] every
                   completed `CI` run; pr is the first pull request the run lists, else
@@ -130,9 +132,11 @@ ROSTER_PATHS = ("dev/programme/rosters/", ".claude/workflows/")
 ADDED = re.compile(r'^\+\s*"group":\s*"([^"]+)"')
 TSV = ("sha", "pr", "ct", "class", "tokens", "group", "entered")
 DAY_S = 86400
-# closure_slip samples the plan history once a day (each day's last page, days counted from the register): summing
-# the later moves of every page makes the read a function of how often the page is committed (round 10's history:
-# 2.57 days per day over all 563 forecast pages, 1.27 over its 15 daily samples), so only a fixed cadence compares rounds.
+# closure_slip samples the plan history once a day (each day's last page, days counted from the
+# register). Summing the later moves of every page makes the read a function of how often the page
+# is committed. In round 10's history it was
+# 2.57 days per day over all 563 forecast pages and 1.27 over its 15 daily samples. So only a fixed
+# cadence compares rounds.
 SLIP_SAMPLE_S = DAY_S
 PLAN_REF = "origin/handoff/audit-r{n}-plan"
 PLAN_PAGE = "handoff/round{n}/state/PLAN.html"

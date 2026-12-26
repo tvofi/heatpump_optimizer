@@ -3,12 +3,12 @@
 
 Generalises the R9-DBG-0 smoke (``dbg_ingest_smoke.py`` at ``eae236d66``):
 schema and manifest, ``export.violations`` over the replay half with a
-planted-credential null control, every store document through
-``store._sanitize`` and ``AccuracyTracker.from_dict``, and the accuracy
-monitor re-derived from the store window vs the bundle's own cycle rows.
+planted-credential null control, and every store document through
+``store._sanitize`` and ``AccuracyTracker.from_dict``. The accuracy
+monitor is also re-derived from the store window vs the bundle's own cycle rows.
 Version 2 adds the minute trace and the lifecycle rows (R10-DRAW-MAP-EVIDENCE
-part F): every trace block decodes to its own count, the manifest's minutes and
-missing minutes are re-derived, no trace key is spelled like an entity id, and
+part F): every trace block decodes to its own count, and the manifest's minutes
+and missing minutes are re-derived. No trace key is spelled like an entity id, and
 a cell either diagnostics pass redacted is counted as a flagged gap. On a
 version 1 bundle each of those checks is unfinished, never passed. Version 3
 adds ``issued_forecasts``, decoded through the shared ``issued_forecasts``

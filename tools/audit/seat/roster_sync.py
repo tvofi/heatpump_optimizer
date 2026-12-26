@@ -19,9 +19,9 @@ stale stages. This step is that comparison, run every pass by
            carry (`roster_lib.pending_carries`) is written `carries-open`
            instead, the rule `roster_edit.py set-stage` shares (#2733).
            HELD: a group that still owns an open issue nothing else would
-           own is written `carries-open` instead (`hold_open`: carry_audit's
-           `--issues` test, asked at the transition rather than by a later
-           sweep), so the merge never orphans its issue; a person disposes
+           own is written `carries-open` instead. `hold_open` asks carry_audit's
+           `--issues` test at the transition rather than by a later
+           sweep, so the merge never orphans its issue; a person disposes
            the issue and sets `done`.
   OPEN     a group whose branch answers for an open pull request is
            `in-progress`, with the number in `resume.pr`.
@@ -35,21 +35,18 @@ rewritten; every other stage -- `deferred`, `refused`, `refuted`, `absorbed`,
 printed as skipped. The self-test refuses a stage the tree's rosters carry
 that neither tuple classifies, so a new wording is classified deliberately.
 
-BRANCH MATCHING is the design's B13 rule (`handoff/orch-machinery` 09174d94,
-`dev/audit/design/orch-machinery/DESIGN.md` section 6.4): the topic is the
-basename of `resume.branch` (else the lowercased group id), and a pull
-request's head matches when its name, minus a `handoff-body/`, `handoff/` or
-`fix/` prefix, equals the topic or starts with `<topic>-`. The rule's trailing
-`-pr` needs no strip of its own: `<topic>-pr` already starts with `<topic>-`.
+BRANCH MATCHING: the topic is the basename of `resume.branch` (else the
+lowercased group id). A pull request's head matches when its name, minus a
+`handoff-body/`, `handoff/` or `fix/` prefix, equals the topic or starts with
+`<topic>-`. A trailing `-pr` needs no strip of its own: `<topic>-pr` already starts with `<topic>-`.
 A head two groups' topics match belongs to the LONGER topic only, so a
 sibling's pull request (`r10-deeplink-census` against `r10-deeplink`) never
 decides the shorter group's stage.
 
-RECORD-INVALID is the design's commit predicate (6.4, item 3): every
-`resume.commit` is resolved by prefix (`git rev-parse --disambiguate`) in the
-checkout and must name one commit, and a done group's must be an ancestor of
-`origin/main` (an open group's records its handoff head, which is not yet);
-an unresolvable, ambiguous or off-main record is printed as
+RECORD-INVALID is the commit predicate. Every `resume.commit` is resolved by
+prefix (`git rev-parse --disambiguate`) in the checkout and must name one commit,
+and a done group's must be an ancestor of `origin/main` (an open group's records
+its handoff head, which is not yet). An unresolvable, ambiguous or off-main record is printed as
 `RECORD-INVALID <group> <why>`. It is a finding about the record, not a
 refusal of the pass, so it never stops the derived writes.
 
@@ -60,9 +57,9 @@ writes. `--roster-file` is a read-only source: a file has no branch to push,
 so `--apply` with it is refused.
 
 OFFLINE. `--pr-state FILE` replaces the `gh pr list` read with recorded output
-(the same shape: `number`, `state`, `headRefName`, `mergeCommit`), and
-`--issue-state FILE` (`{"<n>": "open" | "closed"}`) the issue reads the hold
-makes, so the self-test reaches no network; an issue it does not name is read
+(the same shape: `number`, `state`, `headRefName`, `mergeCommit`).
+`--issue-state FILE` (`{"<n>": "open" | "closed"}`) replaces the issue reads the hold
+makes, so the self-test reaches no network. An issue it does not name is read
 as open, the hold's own fail-safe direction. An unreadable read -- gh failing, a malformed
 row, a missing file -- is `UNREADABLE` and a refusal, never "no mismatches".
 The `gh` window is bounded by --limit and says when it is full: a pull request
@@ -102,7 +99,7 @@ DERIVABLE_STAGES = roster_lib.DERIVABLE
 #: Not exhaustive by design: anything unclassified is protected too, and the
 #: self-test refuses a roster stage the registry does not classify.
 #: `deferred` and `refuted` are the tree's own rosters' words; `refused` and
-#: `absorbed` are the orchestrator's and design 6.4's (`rca-done` is a closed
+#: `absorbed` are the orchestrator's (`rca-done` is a closed
 #: stage in the registry's DONE view, not a disposition).
 #: `carries-open`: the group's code is done but it still owns open carries (or,
 #: written by `hold_open`, an open issue nothing else owns); a disposition, so
@@ -116,7 +113,7 @@ def roster_sizes(root) -> dict:
 
     The durations model IS the size vocabulary (R10-ORCH-ROSTER-SCHEMA), so
     this is the reading a drift check dials: a size a roster carries and the
-    model does not is `replan.build_plan`'s `size_hours[...]` KeyError, seen
+    model does not is one `replan.build_plan` refuses with a PlanError, seen
     before it happens. `None` is not a size -- the r9 roster carries none and
     the planner defaults an absent one to M -- so it is skipped.
     """
@@ -134,7 +131,7 @@ def roster_sizes(root) -> dict:
 def unmodelled_sizes(seen: dict, model) -> dict:
     """The part of `seen` the duration model does not key: the drift."""
     return {s: w for s, w in seen.items() if s not in model}
-#: The branch prefixes a topic is read past (design 6.4's B13 rule).
+#: The branch prefixes a topic is read past (BRANCH MATCHING above).
 PREFIXES = ("handoff-body/", "handoff/", "fix/")
 OPEN, MERGED, CLOSED = "OPEN", "MERGED", "CLOSED"
 DEFAULT_LIMIT = 1000
@@ -195,7 +192,7 @@ def normalize_pr(row, where: str) -> PR:
 def load_prs(repo: str, pr_state: str | None, limit: int) -> tuple[list[PR], str]:
     """Every pull request the read returns, and the line saying what was read.
 
-    Fail-closed (design B11): a failed `gh`, an unparseable fixture or a
+    Fail-closed: a failed `gh`, an unparseable fixture or a
     malformed row refuses the pass rather than reporting "no mismatches".
     """
     if pr_state:
@@ -241,7 +238,7 @@ def pr_body(pr: PR, repo: str, pr_state: str | None) -> str:
 # --------------------------------------------------------------- the derive
 def norm_head(name: str) -> str:
     """A pull request's head branch as the topic it answers for: one working
-    prefix off (design 6.4's B13 rule; its `-pr` is the `<topic>-` arm's)."""
+    prefix off (BRANCH MATCHING; a trailing `-pr` is the `<topic>-` arm's)."""
     for prefix in PREFIXES:
         if name.startswith(prefix):
             return name[len(prefix):]
@@ -250,7 +247,7 @@ def norm_head(name: str) -> str:
 
 def topic_of(group: dict) -> str:
     """The topic a group's work is named after: `resume.branch`'s basename,
-    else the lowercased group id -- the design's rule, both arms."""
+    else the lowercased group id."""
     branch = (group.get("resume") or {}).get("branch")
     if branch:
         return branch.rstrip("/").rsplit("/", 1)[-1]
@@ -306,7 +303,7 @@ def hold_open(roster: dict, changes: list[Change], dests_for,
     The test is carry_audit's own (`orphaned`, the `sweep --issues` test),
     never a second copy, asked of the roster this pass leaves: `dests_for`
     builds the owners from it, so groups closing together do not count as
-    each other's owner; the projection reads `legacy`, the cut-over set
+    each other's owner. The projection reads `legacy`, the cut-over set
     derive() judged with, or a legacy-only group would project
     `carries-open`, live, and own its own issue. Eight round-10 issues lost
     their owner at this transition and were found only by a later sweep,
@@ -327,7 +324,7 @@ def hold_open(roster: dict, changes: list[Change], dests_for,
 
 def issue_reader(repo: str, issue_state: str | None):
     """carry_audit's issue reader, its refusals this module's: a failed read
-    refuses the pass, as every read here does (B11), and never escapes as the
+    refuses the pass, as every read here does, and never escapes as the
     SystemExit carry_audit refuses with, which would kill a beat's loop."""
     try:
         read = carry_audit.issue_reader(repo, issue_state)
@@ -353,7 +350,7 @@ def derive(roster: dict, prs: list[PR], legacy: dict | None = None
     claim (`review`, `in-review`) is left alone while its pull request is open
     and closed to `done` on the merge -- the transition that keeps a merged
     group from being stranded open. Every other derivable stage follows the
-    read: an open pull request makes it `in-progress`, a merge makes it `done`
+    read. An open pull request makes it `in-progress`; a merge makes it `done`
     -- or `carries-open` while the group still owes a carry
     (`roster_lib.closing_stage` over `legacy`, the roster's cut-over carries:
     the one rule `roster_edit.py set-stage` applies too; #2733 (b)).
@@ -399,7 +396,7 @@ def derive(roster: dict, prs: list[PR], legacy: dict | None = None
 
 def commit_verdict(prefix: str, commits: list[str],
                    on_main: bool | None) -> str | None:
-    """Why a `resume.commit` record is invalid, or None (design 6.4, item 3):
+    """Why a `resume.commit` record is invalid, or None (RECORD-INVALID):
     `commits` are the commit objects the prefix resolves to, `on_main`
     whether the one commit is an ancestor of origin/main (None: unread)."""
     if not commits:
@@ -416,7 +413,7 @@ def commit_verdict(prefix: str, commits: list[str],
 def invalid_commits(checkout: str, roster: dict) -> list[tuple[str, str]]:
     """(group, why) for every `resume.commit` that is not one commit, or,
     on a done group, not one on origin/main. The length test is gone: a
-    unique 12-hex prefix on main is a valid record (the design's B3)."""
+    unique 12-hex prefix on main is a valid record."""
     out = []
     for g in roster.get("groups", []):
         sha = (g.get("resume") or {}).get("commit")
@@ -506,16 +503,16 @@ def already_carried(carries: list, text: str, item: str | None = None) -> str | 
     """The destination carry that records this same finding, or None.
 
     The key is the finding, never the pull request (#2889's B1): one pull
-    request legitimately routes several findings to one destination, so a key
+    request legitimately routes several findings to one destination. So a key
     on the number refuses a genuine second finding, and a carry that mentions
     a number in prose (`a second instance beside #2447's`) matches it too. Two
-    records are the same finding when they cite the same triage ruling, or
-    when their substantive text is equal once markup and whitespace are
+    records are the same finding when they cite the same triage ruling. They are
+    also the same when their substantive text is equal once markup and whitespace are
     normalised (`finding_core`: the queue's landing and the body's own
-    `Carry:` clause are wrappers, not the finding), or when the carry is tagged
+    `Carry:` clause are wrappers, not the finding). A carry also matches when it is tagged
     with the body item's own carry_audit id `item`. A derived copy
     the destination already holds is refused before the write path's triage
-    gate sees it: that gate refuses an unresolvable `triage P<n>` citation,
+    gate sees it. That gate refuses an unresolvable `triage P<n>` citation,
     and `write_roster` is atomic, so the duplicate would abort the stage
     changes that stop it being re-derived.
     """
@@ -839,12 +836,12 @@ def self_test() -> int:
     ROSTER = f"{roster_lib.ROSTERS_DIR}/wave-r9-groups.json"
 
     # THE LIVE-CLAIM CLOSE (R10-ORCH-ROSTER-SCHEMA). `review` and `in-review`
-    # are a seat's claim that the work is live: the reconciler leaves the claim
+    # are a seat's claim that the work is live. The reconciler leaves the claim
     # alone while its pull request is open and closes it to `done` on the merge,
     # so a live claim can never strand a merged group open. A done group is a
     # settled record in both arms.
     #
-    # First, before any git fixture: these arms are pure, and a mutant on the
+    # First, before any git fixture: these arms are pure. A mutant on the
     # done guard breaks the fixtures below in ways that abort them -- a plant
     # must turn its OWN arm red, not die in a later block first.
     live = {"groups": [
@@ -900,7 +897,7 @@ def self_test() -> int:
           == ["carries-open", "carries-open"], hby)
     # The two closing rules together (the #3054 merge): a group whose only
     # carry is legacy derives `done`, and the hold's projection reads the
-    # same cut-over set, so its open issue is still held; read without it the
+    # same cut-over set, so its open issue is still held. Read without it the
     # group would project carries-open, live, and own its own issue.
     lz = {"groups": [{"group": "H-LEG", "issues": [75], "carry": ["legacy one"],
                       "resume": {"stage": "in-progress", "branch": "handoff/h-leg"}}]}
@@ -925,7 +922,7 @@ def self_test() -> int:
           and dby.get("D-TWO") is not None and dby["D-TWO"].stage == "in-progress" and not dsk, (dby, dsk))
 
     # The reader half of the vocabulary barrier: a word the registry does not
-    # classify is skipped with that reason and never derived, while a
+    # classify is skipped with that reason and never derived. A
     # classified word in the same fixture still derives -- so the skip is the
     # word's, not the fixture's shape.
     odd = {"groups": [
@@ -948,8 +945,8 @@ def self_test() -> int:
           by)
 
     # THE CARRY LEDGER (#2733 (b), carry 31): a merge over a group that still
-    # owes a carry writes carries-open, through roster_lib.closing_stage --
-    # the predicate roster_edit's set-stage shares -- and a group whose carries
+    # owes a carry writes carries-open, through roster_lib.closing_stage (the
+    # predicate roster_edit's set-stage shares), and a group whose carries
     # are all marked or legacy is written done. The body's carries are still
     # read: the transition is a merge either way.
     owed = {"groups": [
@@ -1074,7 +1071,7 @@ def self_test() -> int:
          "after": [], "brief": "held", "carry": ["already held. Carry: R9-HELD"],
          "resume": {"stage": "not-started"}},
         # A destination already holding THIS finding: both its carry and the
-        # derived row cite triage ruling P3 of s4, so the derived copy is the
+        # derived row cite triage ruling P3 of s4. So the derived copy is the
         # same finding in the body's words and is not appended (its unresolved
         # `triage P3` tail would otherwise reach the write path's triage gate).
         {"group": "R9-FROM", "lane": "L1", "issues": [], "fixes": [],
@@ -1511,7 +1508,7 @@ def self_test() -> int:
               == git("-C", str(bare2), "rev-parse", "refs/heads/main"),
               git("-C", str(wt2), "log", "--oneline", "-3"))
 
-        # RECORD-INVALID (design 6.4, item 3): resolution by prefix, not length.
+        # RECORD-INVALID: resolution by prefix, not length.
         main_sha = git("-C", str(drv), "rev-parse", "origin/main")
         tree = git("-C", str(drv), "rev-parse", "origin/main^{tree}")
         side = git("commit-tree", tree, "-p", main_sha, "-m", "off main",

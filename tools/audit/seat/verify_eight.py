@@ -5,16 +5,16 @@ features.py's baseline is red on the seat (the macOS BLAS float R9-F2.1 P3, so
 the tool returns MUTATION TABLE INCONCLUSIVE here). For each target site it
 applies that one site's mutation in a private git worktree (so the run uses the
 tree's own features.py), runs tests/features.py, and diffs the FAIL set against
-the clean baseline {R9-F2.1 P3}: a new deterministic early-cutoff FAIL == KILLED,
+the clean baseline {R9-F2.1 P3}. A new deterministic early-cutoff FAIL == KILLED,
 an unchanged set == SURVIVES (an equivalent or a genuine coverage gap).
 
-    python3 tools/audit/seat/verify_eight.py [HEAD] [site ...]
+    python3 tools/audit/seat/verify_eight.py [HEAD ['LINE KIND' ...]]
 
-With no sites, the eight the round-4 drive found features.py left unkilled are
-driven (early_cutoff.py:201/215/259/266/275/293 GUARD_OFF|CMP_BOUND|RETURN_DEL
-and :284 BOOLOP|CMP_BOUND). ROOT is the current directory; HEAD defaults to the
-working tree's HEAD. Prints one line per (site, kind) and a summary; writes
-nothing to the tree.
+With no sites, the nine (line, kind) pairs the round-4 drive found features.py
+left unkilled are driven: DEFAULT_TARGETS, early_cutoff.py lines 201, 215, 259,
+266, 275, 284 and 293. A site is one quoted 'LINE KIND' argument, after HEAD. ROOT is the current
+directory; HEAD defaults to the working tree's HEAD. Prints one line per (site, kind) and a summary;
+writes nothing to the tree.
 """
 from __future__ import annotations
 

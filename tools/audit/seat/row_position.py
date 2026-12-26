@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Where a pull request's delivery row sits relative to its merge verdict.
 
-    python3 dev/audit/harnesses/row_position.py [--limit N] [--repo O/R]
+    python3 tools/audit/seat/row_position.py [--limit N] [--repo O/R]
 
 Measures the friction `bus.sh dispatch` now refuses (R9-RCA-1990 class E): a
 `dev/programme/delivery/<N>.md` row written AFTER the merge verdict moves the
-head off the one the reviewer measured, and `app_approve --carry` refuses a
+head off the one the reviewer measured. `app_approve --carry` refuses a
 commit of the branch's own, so it costs a re-review. The rule, per pull request:
 
   * V = the SHA the newest `Fix review: merge <V>` comment names.

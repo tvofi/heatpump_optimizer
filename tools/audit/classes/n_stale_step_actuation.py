@@ -1,29 +1,30 @@
 """N-stale-step-actuation sweep enumerator (round 11, SW2).
 
-Seam: a function that reads the action cut once per solve -- the
+Seam: a function that reads the action cut once per solve. That is the
 attribute ``_current_action``, ``self._action()`` (legionella's view of
-it) or ``get_current_action(...)``, directly or through getters that
-read it and reach no write -- and reaches an actuator write
+it) or ``get_current_action(...)``, read directly or through getters that
+read it and reach no write. The seam function also reaches an actuator write
 (a Home Assistant service call, an MQTT publish, or a package write
 primitive) through the package's call graph.  Such a write carries the
 value of the step the last solve cut, not of the step covering the write
 instant, unless the path re-derives the step (``_step_index(plan, now)``).
 Functions that also call a :data:`STEP_CALLS` lookup are printed with step_keyed=1.
 
-A call joins the definitions the tree shows it reaches: ``self.x`` the class, its package bases
-and every override; ``self._attr.x`` the class each assignment of the attribute builds; a plain or
-module-qualified name its definition or import; a ``logging.getLogger(...)`` object none. A call the
-tree does not decide joins every function of that bare name. A name is undecided once anything but a
-plain ``def``, import or ``self.x = C()`` binds it: a class body, a store from outside or by name, a
-rebinding, a type parameter, a decorator the package binds itself or that PLAIN_DECORATORS does not
-name, a factory whose returns do not build the class, a class whose bases are not decided, or one
-that is decorated, has a metaclass, or defines ``__new__``, ``__class_getitem__`` or one of HOOKS.
-A store by name (``setattr``, an object's ``__dict__``, ``vars``, ``globals``, ``locals``, a class
-built by ``type``, ``new_class`` or from a tuple of bases) opens every string and keyword of the
-function it is in, of the statement of a caller and the locals that statement reads, of a function
-the ``__dict__`` is handed to that writes into a mapping, of a caller the ``__dict__`` is returned
-to, and of the module or class constants any of those reads. SHAPES plants one stale write per such
-binding.
+A call joins the definitions the tree shows it reaches. ``self.x`` joins the class, its package
+bases and every override; ``self._attr.x`` the class each assignment of the attribute builds. A
+plain or module-qualified name joins its definition or import; a ``logging.getLogger(...)`` object
+none. A call the tree does not decide joins every function of that bare name. A name is undecided
+once anything but a plain ``def``, import or ``self.x = C()`` binds it. Such binders are a class
+body, a store from outside or by name, a rebinding, a type parameter, a decorator the package binds
+itself or that PLAIN_DECORATORS does not name, a factory whose returns do not build the class. A
+class is also undecided if its bases are not decided, or it is one that is decorated, has a
+metaclass, or defines ``__new__``, ``__class_getitem__`` or one of HOOKS. A store by name is one
+through ``setattr``, an object's ``__dict__``, ``vars``, ``globals``, ``locals``, or a class built
+by ``type``, ``new_class`` or from a tuple of bases. It opens every string and keyword of the
+function it is in, and of the statement of a caller and the locals that statement reads. It also
+opens those of a function the ``__dict__`` is handed to that writes into a mapping, of a caller the
+``__dict__`` is returned to, and of the module or class constants any of those reads. SHAPES plants
+one stale write per such binding.
 
 Residue, not followed:
 - a function reached under a name other than its own, ``setattr`` and a class included: handed over
@@ -81,9 +82,9 @@ FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 PLAIN_DECORATORS = {"staticmethod", "classmethod", "abstractmethod", "override", "overload", "callback"}  # the name stays the def
 PLAIN_CLASS_DECORATORS = {"dataclass"}
 BY_NAME = {"setattr", "__setattr__", "delattr", "__delattr__", "vars"}
-OWN_NAMES = {"globals", "locals", "vars"}  # called with no argument: the names of the module, or of the function
-HOOKS = {"__getattribute__", "__setattr__"}  # a class that defines one answers a read, or keeps a store, as it likes
-# a store of one from outside retypes an object: nothing is decided then
+OWN_NAMES = {"globals", "locals", "vars"}  # Called with no argument: the names of the module, or of the function.
+HOOKS = {"__getattribute__", "__setattr__"}  # A class that defines one answers a read, or keeps a store, as it likes.
+# A store of one from outside retypes an object: nothing is decided then.
 RETYPED = {"__class__", "__bases__", "__dict__", "__new__", "__class_getitem__"} | HOOKS
 CONSTRUCTORS = {"__init__", "__new__", "__post_init__"}  # called under the class's name
 FILLERS = {"update", "setdefault", "setitem", "__setitem__", "__ior__", "ior"}  # what writes into a mapping by call
@@ -201,8 +202,9 @@ class Tree:
     def _open_stored(self):
         """The names stored where ``_self_stores`` does not read the value. ``open`` holds attribute names, ``rebound``
         the names of a module or of an object it binds. Code that stores by name (``setattr``, ``__dict__``) opens its
-        strings and keywords, those of a call to it with the locals the call reads, those of a function it hands the
-        ``__dict__`` to, those of a caller it returns the ``__dict__`` to, and those of a constant any of these reads."""
+        strings and keywords and those of a call to it with the locals the call reads. It also opens
+        those of a function it hands the ``__dict__`` to, of a caller it returns the ``__dict__``
+        to, and of a constant any of these reads."""
         units, consts, made = [], {}, {}  # made: the class names a constructor is called under, its heirs' included
         for cls in [n for _path, tree, _pkg in self.mods.values() for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
             for base in cls.bases:

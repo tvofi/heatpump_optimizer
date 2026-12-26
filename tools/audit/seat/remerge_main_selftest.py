@@ -5,25 +5,25 @@ Run: python3 -I tools/audit/seat/remerge_main_selftest.py
 
 Copies remerge_main.sh, pr_args.sh and gh_read.py into a throwaway repo beside a
 bare origin, with a fake `gh` and a fake tools/pr/app_push.sh that prints PUSHED
-unless REFUSE_PUSH is set, the detached case's refusal (the real one refuses a
+unless REFUSE_PUSH is set. That is the detached case's refusal (the real one refuses a
 detached HEAD; remerge_main.sh now attaches the worktree with `checkout -B`
 before it pushes, so the stub cannot read the refusal off the worktree). The detached case must end non-zero with `REMERGE FAILED ... at
-push`; the attached case must end 0 (null control). --mutant plants the old
+push`; the attached case must end 0 (null control). `--mutant` plants the old
 tail (RESULT with no exit) and expects the detached case to be seen passing,
 i.e. the self-test to fail.
 
 The fork cases (decision 0017, --head-repo): the head lives only at
 refs/pull/1/head of the origin, beside a branch of OURS with the fork's branch
-name. remerge_main.sh must refuse before it fetches, mints a token, merges or
-pushes, whatever the fork's state (a stale head, a head main conflicts with),
-and a fake `curl` and fake tools/pr/app_mint.sh record any call. --mutant=<name>
+name. `remerge_main.sh` must refuse before it fetches, mints a token, merges or
+pushes, whatever the fork's state (a stale head, a head main conflicts
+with). A fake `curl` and fake tools/pr/app_mint.sh record any call. --mutant=<name>
 deletes the line ending `# mut:<name>` (remergeforkrefuse, remergefresh) and
 expects the self-test to fail.
 
 The freshness cases (PC-1113-10): a commit lands on the origin's main after the
-clone, under tools/pr or tools/audit/seat (refused at step `fresh`, nothing merged
-or pushed), under docs/ (null control: pushes), or under tools/pr with
-HPO_ALLOW_STALE_TOOLS=1 (a NOTICE, then the push).
+clone. Under tools/pr or tools/audit/seat it is refused at step `fresh`, nothing merged or
+pushed. Under docs/ it pushes (null control). Under tools/pr with HPO_ALLOW_STALE_TOOLS=1
+it prints a NOTICE, then pushes.
 """
 import os
 import shutil

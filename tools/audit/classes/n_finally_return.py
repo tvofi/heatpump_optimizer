@@ -3,8 +3,8 @@ scope escapes a `finally`, swallowing the in-flight exception (PEP 765).
 
 Metric: count of jump statements (return, or break/continue whose target lies
 outside the finally) inside a `finally` body, over every tracked .py file and
-every tracked JavaScript file the repository runs (`JS_TREES`; #4550), each one
-a seam; key = the statement, not the file name. Python is read from its AST,
+every tracked JavaScript file the repository runs (`JS_TREES`; #4550). Each one
+is a seam; key = the statement, not the file name. Python is read from its AST,
 JavaScript from its tokens (`js_seams`).
 
 Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --js | --broken | --include-archive | --controls]
@@ -15,9 +15,10 @@ Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.
   --broken       a tree holding one unparsable file -> exit non-zero, naming it
 Expected:  RESULT seams_baseline=0 (exact; dev/archive/ excluded per R11-N-finally-return.md); RESULT refind_prefix_957f4a1ed7=1 when a .git
            is present (else n/a); RESULT seams_reintroduced=1 (exact);
-           RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
-Hooked symbol: tests/nightly_ha.py:_async_check_a4 (the R9 D7-s3-51 seam), driven
-           with an in-flight CancelledError; and every finally body the walks read.
+           RESULT runtime_swallowed_reintroduced=1 and runtime_swallowed_control=0.
+Runtime arm: a synthetic coroutine shaped(), built from text in the shape of the R9 D7-s3-51
+           seam, driven with an in-flight CancelledError; tests/nightly_ha.py itself is not
+           driven. The walks read every finally body.
 Not read:  JavaScript under dev/, docs/ and tools/audit/, which no lane runs; a
            statement ended by a line break alone after a loop with no braces.
 """
@@ -68,7 +69,7 @@ def scan_source(src, name):
     return seams
 
 
-# A clean source: a finally that only cleans up, and one whose break stays inside its own loop.
+# A clean source: one finally that only cleans up (releases the lock; its break stays in its loop).
 CLEAN = ("def f(lock, items):\n    try:\n        return work()\n    finally:\n        lock.release()\n"
          "        for i in items:\n            if i:\n                break\n")
 
@@ -335,8 +336,8 @@ def main():
     re_seams, at = reintroduced()
     print(f"RESULT seams_reintroduced={len(re_seams)} seams (at {at})")
 
-    # Runtime: drive the R9 seam with an in-flight CancelledError at baseline,
-    # and a re-introduced finally-return of the same shape, count swallowed.
+    # Runtime: drive a synthetic coroutine of the R9 seam's shape with an in-flight CancelledError,
+    # once clean and once with a re-introduced finally-return, and count swallowed.
     import asyncio
 
     # Built from text so this file holds no finally-jump of its own.

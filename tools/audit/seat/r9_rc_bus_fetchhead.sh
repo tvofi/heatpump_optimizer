@@ -14,18 +14,18 @@
 # `race` appends a second verdict onto an existing review/<pr> while a fetch of
 # an UNRELATED ref lands in the window between the script's own fetch of the ref
 # and its read of the tip. It injects the window with a git wrapper on PATH that
-# performs the unrelated fetch right after the first `fetch` it sees -- measured
-# (probe, 2026-10-09) that `git fetch` rewrites FETCH_HEAD even when the ref is
-# unchanged, so a plant placed BEFORE the script's own fetch is read by nothing
+# performs the unrelated fetch right after the first `fetch` it sees. A probe
+# measured (2026-10-09) that `git fetch` rewrites FETCH_HEAD even when the ref is
+# unchanged. So a plant placed BEFORE the script's own fetch is read by nothing
 # and would be green on the very bug it is meant to catch.
 #
 # It then reports the PARENT OF THE BUILT COMMIT, never whether the push
 # succeeded: a refused push is already today's behaviour, so an arm that passes
 # on refusal proves nothing. Exit 0 when that parent is the ref's previous tip.
 #
-# `ootree` runs `confirm` from a copy parked outside any checkout, where the
+# `ootree` runs `confirm` from a copy parked outside any checkout. There the
 # script's ROOT resolves above the tree and its default poster is a path that
-# cannot exist, and reports whether the verdict ref moved anyway -- the
+# cannot exist. It reports whether the verdict ref moved anyway -- the
 # half-applied bus operation. Exit 0 only when nothing was pushed and nothing
 # was posted.
 #
@@ -50,8 +50,8 @@ H1=1111111111111111111111111111111111111111
 H2=2222222222222222222222222222222222222222
 REAL=$(command -v git)          # before the shim is on PATH, or the wrapper recurses
 # The timestamps are pinned for the whole run so every sha printed here is a
-# measurement that can be DIFFED, not a claim that the output "looks the same":
-# run `append` against the pre-fix and the fixed bus.sh and the two outputs must
+# measurement that can be DIFFED, not a claim that the output "looks the same".
+# Run `append` against the pre-fix and the fixed bus.sh and the two outputs must
 # be identical, byte for byte, or the fix changed an append that already worked.
 # CEST+0200, the zone this box runs in, never labelled Z.
 export GIT_AUTHOR_DATE='2026-10-09T12:00:00+02:00' GIT_COMMITTER_DATE='2026-10-09T12:00:00+02:00'
@@ -66,8 +66,8 @@ MAIN=$(git -C "$W/origin.git" rev-parse refs/heads/main)
 
 # The dispatch row gate (#1990 class E, #2107): a `dispatch` refuses a head
 # that carries no dev/programme/delivery/<pr>.md of its own. The dispatching
-# arms (race, ootree) dispatch pull request 21, so H1 is a REAL head carrying
-# 21's row, not the literal sha it stood in for before the gate existed; the
+# arms (race, ootree) dispatch pull request 21. So H1 is a REAL head carrying
+# 21's row, not the literal sha it stood in for before the gate existed. The
 # append case plants its dispatch record and needs no object.
 mkdir -p "$W/seat/dev/programme/delivery"
 printf -- '- [#21](https://github.com/o/r/pull/21) — **open**\n' > "$W/seat/dev/programme/delivery/21.md"
@@ -96,10 +96,10 @@ ref_exists() { git -C "$W/origin.git" show-ref -q --verify "$1"; }
 
 # THE PLANT, for every mode that needs a fetch inside the window: a git wrapper
 # that, after the FIRST fetch whose arguments name $BUS_ST_PLANT_MATCH, performs
-# one more fetch of $BUS_ST_PLANT_REF in this same checkout -- the state any
+# one more fetch of $BUS_ST_PLANT_REF in this same checkout. That is the state any
 # other writer in the checkout leaves behind, in the exact window the instrument
-# reads in next. It must go INSIDE the window: measured (probe, 2026-10-09) that
-# `git fetch` rewrites FETCH_HEAD even when the ref is unchanged, so a plant
+# reads in next. It must go INSIDE the window. A probe measured (2026-10-09) that
+# `git fetch` rewrites FETCH_HEAD even when the ref is unchanged. So a plant
 # placed BEFORE the instrument's own fetch is overwritten by it and the arm
 # would be green on the very bug it pins.
 mkdir -p "$W/shim"
@@ -274,16 +274,16 @@ fi
 # ---- append: the null control ----
 # No plant at all: the ordinary two-round append that already worked. Printed
 # with the timestamps pinned, so running this mode against the pre-fix and the
-# fixed bus.sh and diffing the two outputs IS the null control -- a changed
+# fixed bus.sh and diffing the two outputs IS the null control. A changed
 # parent, tree or message shows up as a different sha, and nothing else here
 # depends on the working directory.
 if [ "$MODE" = append ]; then
-  # A fixed nonce, not one `dispatch` mints: the verdict file's bytes are part
+  # A fixed nonce, not one `dispatch` mints. The verdict file's bytes are part
   # of the commit, so a random nonce would change every sha below and the two
   # runs would differ for a reason that has nothing to do with the fix. The
   # nonce is planted into the dispatch state as a line in `dispatch`'s own
   # format (<pr> <head> <reviewer> <nonce>), because #2115 binds a verdict's
-  # nonce to its dispatch's pull request and head: an unplanted nonce is
+  # nonce to its dispatch's pull request and head. An unplanted nonce is
   # refused before any append, which would green the arm on a refusal and pin
   # nothing. With the plant, the bytes are what they always were.
   N=0123456789abcdef0123456789abcdef

@@ -38,7 +38,7 @@ in the budgets file's `exemptions` list exempts merge M only when all hold:
   - its `pr` is M's own number (the merge subject's; the event's for the
     candidate);
   - no entry for that number is in the budgets file at P (the merge base for
-    the candidate), and one is at M (the head): it was added by the merge it
+    the candidate), and one is at M (the head). It was added by the merge it
     exempts, so an entry appended later for an already-merged PR exempts
     nothing;
   - its improvement is strictly above 1/5, exactly: (before-after)/before
@@ -52,10 +52,10 @@ not a record of the status quo). `dev/governance/config/
 machinery_target_budgets.json` holds `anchor` (the commit the cap was recorded
 at), `every_merges` and `step`. With n the first-parent merges after the anchor
 up to the base (PR mode) or the head (push mode), the target is
-  nonproduction_merges - step * floor(n / every_merges), never below 0,
-compared against target plus nonproduction_merges' band, again by merge count,
+  nonproduction_merges - step * floor(n / every_merges), never below 0.
+It is compared against target plus nonproduction_merges' band, again by merge count,
 never hours. It refuses only a candidate that is not production and not
-exempted: a production candidate cannot raise the metric, and in push mode the
+exempted. A production candidate cannot raise the metric, and in push mode the
 target is a report line, so the schedule passing the window turns no check on
 main red. The caps above stay the ceiling in both modes. No file, no target.
 
@@ -586,7 +586,7 @@ def self_test() -> int:
         r = fresh("cap")
         r.merge(1, PRODM); r.merge(2, PRODM); r.merge(3, MACH); r.merge(4, MACH)
         r.change(budgets_ops(caps(m1=2, m1b=1, w=5)))
-        r.merge(5, [])  # commits the caps; a machinery merge, so the base reads 3 of 4
+        r.merge(5, [])  # commits the caps; a machinery merge, so the base reads 3 of 5
         base = r.tip
         ok("the base window reads 3 nonproduction of 5", m12(r, base, caps(m1=2, m1b=1, w=5))[0], 3)
         cand = r.side(MACH)

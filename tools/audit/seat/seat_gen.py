@@ -13,13 +13,14 @@ seat's prompt carries n. A writer that applies a seat's queue lines (`roster_que
 SUPERSEDED, so a superseded seat's lingering job cannot write. An unset `HPO_SEAT_GEN` behaves as
 before: the orchestrator's own calls carry none. Killing the old task is an agent tool, not scriptable here.
 
-`lock` records the session binary's pid -- `--pid N`, non-empty `HPO_SESSION_PID`, or the first ancestor
-whose command `is_session` accepts (`claude`, `antigravity`, `language_server`), never `$PPID`, which dies
-with the call -- and its process start time (`ps -o lstart=` under LC_ALL=C, as a local-time epoch; 0 if
-ps cannot say) in `$HPO_STATE_DIR/session.lock`. A holder pid that is alive AND whose `ps -p <pid> -o command=`
-matches the session binary with matching start time, and is not the caller's own session, refuses (exit 1,
-both pids printed); a gone pid, one naming another command, or one with a mismatched start time (reused pid)
-is stale and taken over. Dead/invalid caller PIDs fail closed (exit 2).
+`lock` records the session binary's pid. That is `--pid N`, non-empty `HPO_SESSION_PID`, or the
+first ancestor whose command `is_session` accepts (`claude`, `antigravity`, `language_server`);
+never `$PPID`, which dies with the call. It records also the process start time (`ps -o lstart=`
+under LC_ALL=C, as a local-time epoch; 0 if ps cannot say) in `$HPO_STATE_DIR/session.lock`. A
+holder pid that is alive AND whose `ps -p <pid> -o command=` matches the session binary with
+matching start time, and is not the caller's own session, refuses (exit 1, both pids printed). A
+gone pid, one naming another command, or one with a mismatched start time (reused pid) is stale and
+taken over. Dead/invalid caller PIDs fail closed (exit 2).
 """
 from __future__ import annotations
 

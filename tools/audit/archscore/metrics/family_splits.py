@@ -1,6 +1,6 @@
 """family_splits: declared entity families whose names do not sort together.
 
-Definition (RCA-BULK-4's ``name_sort_families.py`` / ``family_check.py``,
+Definition (the enumerator of dev/audit/rca/RCA-BULK-4.md,
 with the declaration production now carries). Over every entity name each
 shipped catalogue publishes (``translations/*.json`` ->
 ``entity.<platform>.<translation_key>.name``, all platforms in one list, the

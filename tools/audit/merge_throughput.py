@@ -24,8 +24,8 @@ prints is restated only in ## Figures, next to the command that produced
 it.
 
 The `flow` subcommand is the flow board (Lean study K1): throughput against
-the owner's demand of one roster group merged per hour, read from git alone --
-the first-parent log of the tree, the review/verdict bus refs (through
+the owner's demand of one roster group merged per hour, read from git alone.
+It reads the first-parent log of the tree, the review/verdict bus refs (through
 `review_strength`'s grammar) and the roster (through `roster_lib`). It
 publishes per rolling hour and per 24 h: groups closed against takt 1.0,
 fly-ins closed, main moves split by kind, WIP by flow lane, first-pass review
@@ -409,8 +409,8 @@ def self_test() -> int:
 
 def bottleneck_self_test() -> int:
     """The train-log reader's arms (proposal 2): a planted log with two batches,
-    the skip reasons classed, the running batch not done; the null control (a
-    log of no batch is UNAVAILABLE, never zero skips); and the literals the
+    the skip reasons classed, the running batch not done. Also the null control (a
+    log of no batch is UNAVAILABLE, never zero skips) and the literals the
     reader keys on, pinned in the writer, `merge_train.py`."""
     failures = 0
 
@@ -459,15 +459,15 @@ def flow_self_test() -> int:
     THE FIXTURE (one of each thing the board must tell apart): a roster edit
     merged on main that closes R1-A, one group-carrying merge (#1 from
     fix/r1-a), one record merge (#9 from record/autofix), one fly-in (#5 from
-    hotfix/urgent), and #1's two bus verdicts -- blocked on harness, then
+    hotfix/urgent). Also #1's two bus verdicts -- blocked on harness, then
     merge. Every exact count below is a function of that fixture.
 
     THE CONTROLS. A null control reads the unchanged fixture twice and
     demands byte-identical boards; its companion moves `--until` past the
     events and demands they leave the board. The perturbations are keyed to
-    the line each pins: `--record-prefix fix/` reclassifies the group and
+    the line each pins. `--record-prefix fix/` reclassifies the group and
     roster merges (the record predicate), a window starting after the events
-    zeroes every count (the window predicate), a missing roster and a
+    zeroes every count (the window predicate). A missing roster and a
     repository with no review refs each read UNAVAILABLE rather than 0
     (the source predicate).
     """
@@ -795,7 +795,7 @@ def flow_self_test() -> int:
               r["closed"][0], 1)
 
         # B5: an object git cannot read. A path probe that fails alike for an
-        # absent path and an unreadable object (`cat-file -e` reads the blob;
+        # absent path and an unreadable object (`cat-file -e` reads the blob.
         # `rev-parse --verify --quiet` answers rc 1 for an absent path and for
         # an unreadable tree on the way to it) turned each into "nothing here"
         # -- a zero on the takt headline, lane A 0 (#2883 review 2). Each
@@ -934,10 +934,10 @@ def move_kind(branch: str, files: list[str] | None, roster: dict | None,
               record_prefix: str) -> str:
     """One main move's kind, by this order: record, roster-edit, group, fly-in.
 
-    `record` is the branch prefix the record tooling publishes; `roster-edit`
+    `record` is the branch prefix the record tooling publishes. `roster-edit`
     is a merge whose diff touches the roster directory (or, when the diff is
     unreadable, a branch naming a roster), because the path is the property
-    and the branch name is its fallback; `group` is `roster_lib`'s own
+    and the branch name is its fallback. `group` is `roster_lib`'s own
     branch-to-group answer; everything else is a fly-in.
     """
     if branch.startswith(record_prefix):
@@ -956,7 +956,7 @@ def flow_moves(ctx: FlowCtx, a: datetime, b: datetime):
     """The first-parent PR merges of the tree in [a, b], classified.
 
     The window is CLOSED at both ends. Its end is a ref tip's own committer
-    time (`flow_default_until`), so a half-open window would drop the newest
+    time (`flow_default_until`). A half-open window would drop the newest
     merge -- the tip of whichever ref is later -- from every column, including
     the 1 h column whose whole job is the last hour (#2883).
     """
@@ -1061,7 +1061,7 @@ def _bus_verdicts(ctx: FlowCtx):
     The grammar is `review_strength`'s -- its ref patterns and its
     PREFIX_RE/VERDICT_RE, imported, never copied. Its `load()` is not used
     because it reads `VERDICT.md` per verdict (the nonce, cloud family and
-    model this board does not measure); that is ~900 `git show` calls and
+    model this board does not measure). That is ~900 `git show` calls and
     takes minutes on this repository, which a beat cannot pay per pass. None
     of the review refs at all is None (UNAVAILABLE); refs with no subject in
     the window is a real empty list.
@@ -1184,7 +1184,7 @@ def flow_wip(roster: dict | None, critical: set | None) -> dict | None:
     """Open groups by flow lane, a snapshot at the window's end.
 
     None when the roster cannot be read, and None when the critical-path set
-    could not be either: a None `critical` is UNAVAILABLE, not an empty set,
+    could not be either. A None `critical` is UNAVAILABLE, not an empty set,
     and answering it as one would print lane A 0 while lane B swallowed A's
     groups (#2883). "No group is critical" is `set()`.
     """
@@ -1276,7 +1276,7 @@ def flow_merge_wait(ctx: FlowCtx, a: datetime, b: datetime):
 #: The landing-path benchmark's rule (R11-PRE-PARALLEL-PIPELINE carry 0, owner
 #: ruling C9), fixed before any data: the chains' median merge wait more than
 #: BENCH_MARGIN below the train's, over at least BENCH_MIN_PRS pull requests
-#: each, with no wrong merge, makes their posting-at-GREEN behaviour a proposal
+#: each, with no wrong merge. That makes their posting-at-GREEN behaviour a proposal
 #: into P750 and P754; otherwise the chains are retired.
 BENCH_MIN_PRS = 10
 BENCH_MARGIN = 0.20
@@ -1291,10 +1291,10 @@ def train_merged(text: str) -> "dict[int, str]":
 
 def merge_wait_bench(rows: list, green_at: dict, by_train: dict, train_skips: int | None) -> dict:
     """Carry 0's benchmark over `flow_merge_wait`'s rows: per pull request, the
-    minutes from the later of its merge verdict (`verdict_at`; a verdict the
-    train carried counts) and `merge_train.py classify` reading GREEN
-    (`green_at[pr]`, recorded by the benchmark's seat -- this script reads no
-    network) to its merge commit's committer time. The landing path is `train`
+    minutes it waited. The wait starts at the later of its merge verdict
+    (`verdict_at`; a verdict the train carried counts) and `merge_train.py classify`
+    reading GREEN (`green_at[pr]`, recorded by the benchmark's seat; this script
+    reads no network). It ends at its merge commit's committer time. The landing path is `train`
     when the train log records that merge (`by_train`), else `chain` (the
     session-local landers, never tracked: C9). A row with no GREEN instant is
     unmatched, never a zero wait. The train's rows in the same window are the
@@ -1390,7 +1390,7 @@ def skip_reason(phase: str, why: str) -> str:
 
 def train_batches(text: str) -> list:
     """Every batch in a train log, oldest first: its tag, start (the tag is
-    UTC), queue size and PRs, the skips logged before the next batch --
+    UTC), queue size and PRs. Also the skips logged before the next batch --
     `(pr, reason class)` each -- and `done`, set by the batch's closing
     `SKIP REPORT` line: a batch still running has no skip share yet."""
     out = []
@@ -1432,8 +1432,8 @@ SKIP_BATCHES = 2
 def bottleneck_metrics(ctx: FlowCtx, until: datetime | None, train_log: Path | None,
                        wip_cap: int) -> dict:
     """The flow metrics the plan page draws and the bottleneck alert judges,
-    each `(value, reason)` and UNAVAILABLE as a None value, never a zero:
-    throughput over 6 h against takt, first-pass yield and the blocked-class mix
+    each `(value, reason)` and UNAVAILABLE as a None value, never a zero.
+    They are throughput over 6 h against takt, first-pass yield and the blocked-class mix
     over 24 h, lead time per size over 24 h, in-progress WIP against `wip_cap`,
     merge-wait per PR over 24 h, and the train's batches."""
     out: dict = {"until": until, "wip_cap": wip_cap, "takt": TAKT_PER_HOUR}
@@ -1479,7 +1479,7 @@ def board(ctx: FlowCtx, until: datetime | None) -> dict:
 
     `until` is None when neither watched ref yields a commit time. There is
     then no window, so every per-period measure is UNAVAILABLE with that
-    reason rather than a zero -- the board's own last rule -- and the board is
+    reason rather than a zero -- the board's own last rule. The board is
     still rendered, so a state beat that cannot read a ref publishes the
     reason instead of refusing and dropping the documents generated before it
     (#2883).

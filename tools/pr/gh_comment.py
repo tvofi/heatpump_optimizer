@@ -114,7 +114,7 @@ def in_shared_root(path: str) -> bool:
     Seats of one session share a scratchpad and a machine shares /tmp, so a
     body.md there is overwritten by the next seat choosing the obvious name --
     the #201 root-cause comment for the pull request that added this counts the
-    instances. `tools/audit/prepr.sh`'s `shared_root` is the same predicate, and
+    instances. `tools/pr/prepr.sh`'s `shared_root` is the same predicate, and
     its comment states the scope, including why a mkstemp file is refused.
     """
     d = os.path.dirname(os.path.realpath(path))

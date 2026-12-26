@@ -11,8 +11,8 @@ seat is rewarded for moving. ``gate.py`` is the required check that reads it (R9
   S(cur) - S(base), and a tripwire has weight 0.
 * Weights: ``weights.json``, frozen -- its sha256 is in ``weights.sha256`` and ``tests/arch_score.py``
   refuses a file that does not hash to it. A weight change is a policy change.
-  w = log2(1 + defect cost in hours) of the register class the metric guards, 1.0 for a metric that
-  guards none.
+  w = log2(1 + cost_h shared equally among the metrics guarding that register class), 1.0 for a
+  metric that guards none.
 * Verdict: IMPROVES if admissible and delta-S > 0; NULL if admissible and delta-S == 0; WORSENS
   otherwise (a gate rise, or delta-S < 0).
 

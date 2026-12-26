@@ -27,19 +27,19 @@
 #                 pull request body). A future script of that kind that does
 #                 import the package must NOT be added here.
 #
-# THE PATTERN ALSO DROPS ONE SCRIPT SILENTLY, named here so the next reader does
+# THE PATTERN ALSO DROPS SCRIPTS SILENTLY, named here so the next reader does
 # not have to re-measure to learn it: tests/run.sh invokes
 #   run_always "$PYTHON" tests/closure.py selftest
-# and the substring `run "` does not occur in `run_always "`, so closure.py is in
-# the default gate and not in DERIVED. Re-derive the dropped set with
+# and the substring `run "` does not occur in `run_always "`, so closure.py, layout.py and
+# harness_headers.py are in the default gate and not in DERIVED. Re-derive the dropped set with
 #   grep -nE 'run_always "\$PYTHON" tests/' tests/run.sh
-# which returns env_drift (already excluded above, symmetrically) and closure.
-# Harmless here, measured rather than argued: run tests/closure.py selftest alone
-# under this file's own coveragerc and `coverage report` shows every statement of
-# custom_components/heatpump_optimizer still missed -- it covers none of them, so
-# no module gains a covered line and the partition is unchanged by the drop. It
-# is a gate-scoping selftest, not a package exercise, so widening the pattern to
-# catch it would add a script and no coverage.
+# which returns env_drift (already excluded above, symmetrically), closure, layout
+# and harness_headers. Harmless for closure.py, measured rather than argued: run tests/closure.py
+# selftest alone under this file's own coveragerc and `coverage report` shows every statement of
+# custom_components/heatpump_optimizer still missed -- it covers none of them, so no module gains a
+# covered line and the partition is unchanged by the drop. It is a gate-scoping selftest, not a
+# package exercise, so widening the pattern to catch it would add a script and no coverage.
+# layout.py and harness_headers.py have no such measurement here.
 #
 # WHAT THIS INSTRUMENT CANNOT MEASURE, established at both ends rather than argued:
 # a timing check. tests/features.py passes every check at 44f914a when run bare, and
@@ -133,7 +133,7 @@ export COVERAGE_PROCESS_START="$WORK/coveragerc"
 export PYTHONPATH="$WORK/site:$PWD/tests/hastub"
 "$PY" -c "import coverage" || { echo "coverage not importable" >&2; exit 2; }
 
-# Decided BEFORE COVERAGE_PROCESS_START is exported, so the decision itself
+# The split runs under `env -u COVERAGE_PROCESS_START`, so the decision itself
 # is not traced. A split that fails measures every script.
 SCOPED_PLAN=""
 if [ -n "${W5P_SCOPE:-}" ] && [ -n "${W5P_REUSE:-}" ]; then

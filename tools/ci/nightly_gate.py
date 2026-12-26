@@ -17,14 +17,14 @@ green night's record and answers, per lane, run or skip:
 * the main sha AND the HA version both equal the record's: every lane skips
   (`NIGHTLY UNCHANGED`);
 * otherwise a lane runs when `git diff --name-only <its last sha>..<sha>`
-  meets its inputs (`all_paths`: the measured closures `lane_paths` reads,
-  and what the lane's own jobs read, derived by `job_reads`), or its last sha
-  is unreadable or not an ancestor of this one; `nightly-ha (stable)` also runs when the HA
+  meets its inputs (`all_paths`: the measured closures `lane_paths` reads.
+  It also holds what the lane's own jobs read, derived by `job_reads`), or its last sha
+  is unreadable or not an ancestor of this one. `nightly-ha (stable)` also runs when the HA
   version moved or could not be resolved. A path outside every closure runs
   no lane.
 
 Fails open to running, never to skipping. `record` is called only by a run
-whose lanes all concluded green or were skipped by this gate; it writes the
+whose lanes all concluded green or were skipped by this gate. It writes the
 lanes that ran at this sha and run, and carries each skipped lane's last
 green run forward, so a red night is never recorded and the next night
 reruns what it did not prove.
@@ -256,7 +256,7 @@ def static_reads(starts, index: TreeIndex, measured: dict,
 
 def job_reads(lane: str, index: TreeIndex, workflow: str | None = None,
               measured: dict | None = None) -> tuple[set[str], list[str]]:
-    """(files, globs) the jobs `lane` decides read: every tracked path their
+    """(files, globs) the jobs `lane` decides read. That is every tracked path their
     text names, each local composite action they use, and every script among
     them (or imported from a directory an inline `sys.path` names) followed
     by `static_reads`, a measured script by its closure."""
@@ -421,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"NIGHTLY RECORD sha={args.sha} ha={args.ha or '-'} "
               f"ran={' '.join(args.ran) or '-'}")
         return 0
-    # A forced night runs every lane, so it reads no lane table: the
+    # A forced night runs every lane, so it reads no lane table. The
     # entities check runs this entry point forced, and the case table it
     # would open is INERT (tests/closure.py), which would put all of tests/
     # in that script's measured reach.

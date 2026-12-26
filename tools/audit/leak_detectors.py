@@ -26,9 +26,9 @@ The classes:
                             MAC address;
   person-entity             a `person.`, `device_tracker.` or `zone.` entity
                             id other than the documented placeholders.
-NOT DETECTED, each a cell a seat reads by hand: a name, a street address or a
-phone number in prose; an entity id of any other domain (the tree's own
-examples use them throughout); a value split across lines, encoded, or inside
+NOT DETECTED, each a cell a seat reads by hand. A name, a street address or a
+phone number in prose. An entity id of any other domain (the tree's own
+examples use them throughout). A value split across lines, encoded, or inside
 a compressed blob; an opinion (a reading, never a pattern).
 
 `scan` writes one JSON row per candidate -- file, class, offset, length -- to

@@ -11,28 +11,30 @@
   (before the subcommand: --repo O/R, --briefs-dir DIR, --roster-ref REF, repeatable)
 
 WHY. `dev/governance/rules/finding-propagation.md` requires every finding to
-reach an owner, and nothing enforced it: a sweep of round 10 found 39 of 95
-findings with none, recorded in a body's `## Friction` or `## Forward-carry`,
+reach an owner, and nothing enforced it. A sweep of round 10 found 39 of 95
+findings with none. They were recorded in a body's `## Friction` or `## Forward-carry`,
 in a `Fix review:` verdict's non-blocking notes, in the orchestrator's ledger,
 or as an auto-filed issue no group lists. That rule now states the marker:
 
     Carry: <GROUP> | #<issue> | O<n>[-name] | dismissed: <reason>
 
-AN ITEM (`items()`): fenced code and HTML comments dropped; a section is the
-text under one heading; an item is one bullet with its continuation, one
-paragraph, or one table row; in `## Friction` a line shaped `<id>: <word>:`
-starts an item without a bullet. A FINDING item:
+AN ITEM (`items()`): fenced code (``` or ~~~) and each line opening with `<!--`
+dropped. A section is the text under one heading; an item is one bullet with its
+continuation, one paragraph, or one table row. In `## Friction` a line shaped
+`<id>: <word>:` starts an item without a bullet. A FINDING item:
   body     anything under `## Forward-carry` or `## Friction` but `none` or
            `n/a: <reason>`; elsewhere, an item whose heading or first words
-           match LEAD (out of scope, residual, distinct finding, follow-up ...);
-  verdict  a comment whose first line is `Fix review: <word> <sha>`. In a
-           FINDINGS SECTION (a heading opening with FINDINGS_HEADING's words:
-           Findings, Friction, Block, Residuals, Follow-ups ...), and in every
-           section of a `blocked` verdict but `## Evidence`: an item saying
-           NONBLOCK (non-blocking, not a block, minor, deferred ...) outside an
-           owner-approval merge condition and a negated deferral ("nothing is
-           deferred"); else, outside a section holding the block, one under a
-           NOTE_HEADING (residual, owed ...) or led by LEAD.
+           match LEAD (out of scope, residual, distinct finding, follow-up ...),
+           or one stating a carry as not done (`owed_carry`);
+  verdict  a comment whose first line is `Fix review: <word> <sha>`. Words are
+           read in a FINDINGS SECTION (a heading opening with FINDINGS_HEADING's
+           words: Findings, Friction, Block, Residuals, Follow-ups ...) and in
+           every section of a `blocked` verdict but `## Evidence`. There, an item
+           saying NONBLOCK (non-blocking, not a block, minor, deferred ...) counts,
+           unless in an owner-approval merge condition or a negated deferral
+           ("nothing is deferred"). Else, outside a section holding the block, an
+           item counts under a NOTE_HEADING (residual, owed ...; in a `blocked`
+           verdict, a NONBLOCK heading) or led by LEAD.
   structural  `## Evidence` of any verdict, and every other section of a merge
            verdict (P308, P314): only an item led by LEAD, under a lead, or
            carrying a `Carry:` marker; no word inside it is read.
@@ -42,12 +44,12 @@ starts an item without a bullet. A FINDING item:
 
 A DESTINATION (`Dests.check`):
   GROUP      a group of the newest roster (`roster_lib`), at no `roster_lib.CARRY_DEST_CLOSED`
-             stage and no receiver-only sink (no PR, issue or fix; files []) (a refusal
-             lists the live groups after-edged on `check --pr-group G` as valid targets); with no
-             --roster-ref, also one open on the round's roster branch
-             (`roster_lib.round_ref`), printed NOTE ... resolved on <ref>;
-             a checkout lacking origin/main reads the roster there instead of
-             its tree, printed NOTE stale tree: <HEAD> lacks origin/main <sha>
+             stage and no receiver-only sink (no PR, issue or fix; files []). A refusal
+             lists the live groups after-edged on `check --pr-group G` as valid targets.
+             A group open on the round's roster branch (`roster_lib.round_ref`) also
+             counts when that is not the ref read, printed NOTE ... resolved on <ref>.
+             With no --roster-ref, a checkout lacking origin/main reads the roster there
+             instead of its tree, printed NOTE stale tree: <HEAD> lacks origin/main <sha>
              (a shallow clone, or one with no origin/main, keeps its tree);
   #N         owned: a live group lists it in `issues`/`fixes`, it has a
              `dev/programme/carries/carry-N.json`, or an O-brief's file name
@@ -56,34 +58,37 @@ A DESTINATION (`Dests.check`):
              or $HPO_BRIEFS_DIR; with neither (CI) it passes, printed UNVERIFIED;
   FOLDS      a body saying `Closes #N` answers each `Fold (x): <ask>` line of the issue
              with `Fold (x): built`, `Fold (x): Carry: <dest>` or `Fold (x): dismissed:
-             <reason>`; FOLD-UNANSWERED names the letter (`check --issue-folds-file`
-             reads issue texts offline; an unfetchable issue passes with a NOTE).
-  dismissed: a reason of two words or more; `Carry: <GROUP> | dismissed: <reason>`
-             is the dismissal alone, GROUP a pointer valid when any group of the roster.
+             <reason>`. FOLD-UNANSWERED names the letter. `check --issue-folds-file`
+             reads issue texts offline; an unfetchable issue passes with a NOTE.
+  dismissed: a reason of two words or more, each two characters or more.
+             `Carry: <GROUP> | dismissed: <reason>` is the dismissal alone; GROUP is a
+             pointer, valid when any group of the roster.
 An item is also routed by a `Carry:` elsewhere in the body or a later verdict
 that names its id -- `Carry: R10-X (item 1a2b3c4d)`; every refusal prints it.
-Every marker naming an item adds its destinations, and each must hold.
+Every marker naming an item adds its destinations, and each must hold, except an
+invalid one a `(item <id>, supersedes <old>)` marker retires.
 The id counts only inside that marker's own segment, so a quoted refusal
 (`UNROUTED body item <id>`) beside a marker routes nothing. A `Carry:` inside
 a code span is a quoted example, never a marker.
 
 `sweep` reads the round's live roster ref when no `--roster-ref` is given
-(`roster_lib.reader_ref`; main's copy lags it), and adds three reads:
-`--issues`, every open issue nothing owns (`Dests.owns`, the test
-`orphaned` asks at a group's done transition in roster_sync.py and
-roster_edit.py); given
-two `--roster-ref`, every carry or brief text the first holds and the second
-lacks (a roster PR cut from the second reverts it without a conflict); and
-`--ledger`, every orchestrator-ledger line saying `FINDING:` or `LESSON:`
-with no `Carry:` (the ledger's work-queue OWED lines are tasks, not read).
+(`roster_lib.reader_ref`; main's copy, which lags it, when that ref is absent).
+It adds three reads. `--issues`: every open issue nothing owns (`Dests.owns`, the
+test `orphaned` asks at a group's done transition in roster_sync.py and
+roster_edit.py). Given two `--roster-ref`: every carry the first holds and the
+second lacks, and lost brief text of a group the second still briefs (a roster PR
+cut from the second reverts it without a conflict). `--ledger`: every
+orchestrator-ledger line saying `FINDING:` or `LESSON:` with no `Carry:` (the
+ledger's work-queue OWED lines are tasks, not read).
 `owners` is the sweep's owner-corpus search. `roster` is #2733's offline
-routing check over the roster alone: every pending carry on a done or
-absorbed group (STRANDED, by `roster_lib.pending_carries`; a carry a closed
-group held at `roster_lib.CARRY_CUTOVER` is legacy and exempt) and, given
-`--open-issues FILE`, every open issue but the record issues that no live group lists
-(ISSUE-STRANDED when only closed groups do, ISSUE-UNLISTED when none does);
-`CARRY-ROSTER:` is its summary line. EXIT 0 when every finding item
-is routed to a valid destination; `CARRY-AUDIT:` is the summary line;
+routing check over the roster alone. It reports every pending carry on a group at a
+`roster_lib.CARRY_CLOSED` stage, refused and deferred ones included (STRANDED, by
+`roster_lib.pending_carries`; a carry a closed group held at
+`roster_lib.CARRY_CUTOVER` is legacy and exempt). Given `--open-issues FILE`, it
+reports every open issue but the record issues that no live group lists
+(ISSUE-STRANDED when only closed groups do, ISSUE-UNLISTED when none does).
+`CARRY-ROSTER:` is its summary line. EXIT 0 when every finding item is routed to
+a valid destination and no fold is unanswered; `CARRY-AUDIT:` is the summary line.
 `--self-test` prints `carry_audit self-test: N checks, 0 failed`. Reads only:
 `gh api` GETs, `git show`/`ls-tree`; nothing is written.
 """
@@ -113,10 +118,10 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 BULLET = re.compile(r"^( {0,1})(?:[-*+]|\d+[.)])\s+")
 TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{3,}")
 # A `## Friction` line that opens an item, read on the stripped line: a list marker or
-# an `<id>:` shape. Every line policy_lint.mjs `frictionEntries` (the grammar's owner)
-# opens an entry on opens an item here too, whatever its indent; else an entry
-# indented under a routed one folded into it and owed no `Carry:` of its own. A line
-# that opens on `Carry:` is the marker of the item above, never an entry.
+# an `<id>:` shape. A line policy_lint.mjs `frictionEntries` (the grammar's owner) opens
+# an entry on opens an item here too, whatever its indent, except a `*<id>:` line, which
+# this pattern misses. Else an entry indented under a routed one folded into it and owed
+# no `Carry:` of its own. A line that opens on `Carry:` is the marker of the item above.
 FRICTION_OPENS = re.compile(r"^(?!Carry:)(?:[-*+]\s|`?[A-Za-z0-9_./#-]+`?\s*:)")
 VERDICT = re.compile(r"^Fix review:\s+\w+\s+[0-9a-f]{7,40}\b")
 
@@ -128,11 +133,11 @@ NONE_ITEM = re.compile(r"^\W*(?:none|n/a)\W*$|^\W*n/a\s*:", re.I)
 # trailers (`bus-nonce:`, `Round: <n>`), raw RESULT lines.
 TRAILER = re.compile(r"^\W*(?:\U0001f916|Co-Authored-By|bus:|bus-nonce:|Round:\s*\d+\W*$|Evidence:|RESULT\b)", re.I)
 # A verdict's `## Evidence` section, and every section of a merge verdict but a
-# findings section, is read by its structure alone (P308, P314): a check's
-# state or a measurement there says "not blocking" or "deferred" as often as a
-# finding does, and the word tuning that freed one shape at a time (P293, P306)
-# parked the train on the next. An item there is a finding only when it opens
-# with LEAD, sits under a lead, or carries a `Carry:` marker.
+# findings section, is read by its structure alone (P308, P314). A check's state
+# or a measurement there says "not blocking" or "deferred" as often as a finding
+# does, and the word tuning that freed one shape at a time (P293, P306) parked
+# the train on the next. An item there is a finding only when it opens with LEAD,
+# sits under a lead, or carries a `Carry:` marker.
 EVIDENCE_HEADING = re.compile(r"evidence\b", re.I)
 # A findings section: its heading OPENS with one of these words (a declared
 # grammar, CARRY 5: `## Body (steps 7, 10, non-blocking note 1)` holds check
@@ -150,14 +155,17 @@ APPROVAL_BARE = re.compile(r"\s*(?:this (?:review|verdict) |this is |it )?(?:fla
 # A negated deferral, "nothing is deferred or owed", defers nothing (#2955 2471d3e6).
 NOTHING = re.compile(r"\bnothing (?:is|was|remains)\b[^.;]*", re.I)
 # The words a seat uses for "this is not done here". LEAD keys an item's first
-# words (or, in a body, its section heading); NONBLOCK flags a verdict item
-# wherever it says so, and is what a blocking section still lets through.
+# words (or, in a body, its section heading). NONBLOCK flags a verdict item wherever
+# `items` reads words (not `## Evidence`, a merge verdict's structural sections, an
+# approval condition or a negated deferral); a blocking section still lets it through.
 NONBLOCK = re.compile(r"non-?blocking|not blocking|not a block|neither blocks?|does not block"
                       r"|not owed here|owed to the record|\bminor\b|advisory|secondary note|\bdeferred\b", re.I)
 LEAD = re.compile(r"(?:(?:a|an|one|two|three)\s+)?(?:out of scope|residuals?\b|distinct finding"
                   r"|not fixed here|known[- ]open|follow-?up|non-?blocking|not blocking"
                   r"|caveat|observation|deferred|advisory|minor\b)|(?:[\w-]+\s+){1,3}residuals?\s*:", re.I)
-# A verdict section heading that makes every item under it a note.
+# A verdict section heading that makes every item under it a note. A `blocked`
+# verdict does not consult it; a merge verdict does only where the heading also
+# opens with a FINDINGS_HEADING word and names no block.
 NOTE_HEADING = re.compile(NONBLOCK.pattern + r"|residual|\bowed\b|instrument findings"
                           r"|out of scope|follow-?up|^carry\b", re.I)
 BLOCK_HEADING = re.compile(r"\bblock", re.I)
@@ -219,7 +227,7 @@ def items(text: str, verdict: bool) -> list[dict]:
     finding-shaped ones)."""
     lines, fenced = [], False
     for ln in text.split("\n"):
-        if ln.lstrip().startswith(("```", "~~~")):  # a fence, as tests/doc_claims.py reads one
+        if ln.lstrip().startswith(("```", "~~~")):  # a fence at any indent; doc_claims reads ```
             fenced = not fenced
             continue
         if not fenced and not ln.lstrip().startswith("<!--"):
@@ -331,7 +339,7 @@ def marker_shaped(seg: str) -> bool:
 
 def carry_segments(text: str, shaped: bool = False) -> list[str]:
     """The text of every `Carry:` marker in <text>, each cut at the next `Carry:`
-    or the line end; a `Carry:` inside a code span or a double-quoted phrase is a
+    or the line end. A `Carry:` inside a code span or a double-quoted phrase is a
     quoted example, not one. <shaped> keeps only a segment opening with a destination
     token (`marker_shaped`), as a structural section reads a marker."""
     # a quote inside a code span opens no phrase: pair the quotes of the text with its code spans blanked
@@ -351,10 +359,10 @@ def carry_segments(text: str, shaped: bool = False) -> list[str]:
 
 
 def carry_refs(text: str) -> "tuple[list[str], dict[str, list[str]], dict[str, list]]":
-    """The destinations of <text>'s markers; each item id a marker names, with
-    every destination the markers naming it name (an id counts only as
-    `(item <id>)` or `(item <id>, supersedes <old>)` inside a marker's own
-    segment); and each superseded token, `(old, its marker's destinations)`."""
+    """Returns the destinations of <text>'s markers; each item id a marker names,
+    with every destination the markers naming it name; and each superseded token,
+    `(old, its marker's destinations)`. An id counts only as `(item <id>)` or
+    `(item <id>, supersedes <old>)` inside a marker's own segment."""
     found, refs, sups = [], {}, {}
     for seg in carry_segments(text):
         ds = seg_dests(seg)
@@ -509,7 +517,7 @@ def orphaned(dests: Dests, group: dict) -> list[int]:
     """The open issues `group` lists that nothing would own once it is done.
 
     `sweep --issues`' own test (ISSUE-UNOWNED), asked of one group's issues
-    at its done transition instead of after it: `dests` is built from the
+    at its done transition instead of after it. `dests` is built from the
     roster as that write will leave it, so the closing group owns nothing
     there and only another live owner keeps an issue. A state the reader
     cannot give counts as open: a group held open is visible on the roster,
@@ -565,7 +573,7 @@ def load_dests(repo: Path = ROOT, ref: str | None = None, briefs_dir: str | None
     # The roster at main, or at an explicit ref, lags the round's branch
     # (finding-propagation.md counts a carry landed there), on either path
     # (P319: the pre-flight's explicit origin/main parked two carries the round
-    # branch held); a branch this clone lacks is skipped, which only narrows
+    # branch held). A branch this clone lacks is skipped, which only narrows
     # what passes, and a ref that is the round's own is not read twice.
     rref = roster_lib.round_ref(git)
     if rref and rref != ref and not git(["rev-parse", "--verify", "--quiet", rref + "^{commit}"])[0]:
@@ -668,10 +676,10 @@ def norm_pr(pr: str) -> str:
 
 def landed(body: str, dests: Dests, source: str = "", statuses: "list[dict] | None" = None) -> list[dict]:
     """Each (finding item, GROUP destination) of a body whose group's brief or
-    carries do not hold the item id and whose carries do not hold the source
-    (`#<pr>` or the handoff topic: P310, an id re-minted by a reword still lands
-    by its source; a brief naming the source lands nothing, #3234), or
-    whose group is no valid destination. A `dismissed:` item, a `#N` and an
+    carries do not hold the item id and whose carries do not hold the source, or
+    whose group is no valid destination. The source is `#<pr>` or the handoff topic
+    (P310: an id re-minted by a reword still lands by its source; a brief naming the
+    source lands nothing, #3234). A `dismissed:` item, a `#N` and an
     O-brief need no landing. Each: {"group", "id", "text", "why"}.
 
     An item naming the source's OWN group (`own_group`) and one of that group's carries by
@@ -872,16 +880,18 @@ def unowned_issues(repo: str, dests: Dests) -> list[tuple[int, str]]:
 
 
 def sweep_ref(repo: Path, ref: str | None) -> str:
-    """The roster a sweep reads: `--roster-ref` when given, else the round's
-    live roster ref (`roster_lib.reader_ref`, its note on stderr), never main's
-    copy: main lags the round's edits, so a group done on the live ref but open
-    on main would still own its issues there (#2492's and #2731's miss)."""
+    """The roster a sweep reads: `--roster-ref` when given, else
+    `roster_lib.reader_ref`'s answer (its note on stderr). That is the round's live
+    roster ref, or main's copy when the ref is absent from the clone. Main lags the
+    round's edits, so a group done on the live ref but open on main would still own
+    its issues there (#2492's and #2731's miss)."""
     return roster_lib.reader_ref(str(repo), ref)
 
 
 def roster_drift(repo: Path, refs: list[str]) -> list[str]:
-    """A carry or brief the first roster ref holds that a later one lacks:
-    a roster pull request cut from the later ref reverts it with no conflict."""
+    """A carry the first roster ref holds that a later one lacks, or part of a
+    brief a group still has on the later ref: a roster pull request cut from the
+    later ref reverts it with no conflict."""
     out = []
     rosters = [(ref, roster_lib.groups_of(roster_lib.show_roster(str(repo), ref))) for ref in refs]
     (ref0, g0), rest = rosters[0], rosters[1:]
@@ -914,11 +924,11 @@ def log_issues() -> frozenset[int]:
     """The issues every seat writes to and no group owns (the round's log):
     #201, and its continuation past GitHub's 2,500-comment cap --
     `budget_raise_gate.RECORD_ISSUES`, the one record-issue definition.
-    Imported on call, because only the roster arm reads it: `check --body`
-    runs where the gate is not this tree's -- pr-contract restores the base's
+    Imported on call, because only the roster arm reads it. `check --body`
+    runs where the gate is not this tree's: pr-contract restores the base's
     copy of budget_raise_gate.py, and prepr's carry_line fixture copies this
-    file with roster_lib.py alone -- so a module-level import refused every
-    body there with an ImportError, whatever it carried."""
+    file with roster_lib.py and topic_grammar.py only. A module-level import
+    refused every body there with an ImportError, whatever it carried."""
     sys.path.insert(0, str(ROOT / "tools/policy"))
     from budget_raise_gate import RECORD_ISSUES
     return frozenset(RECORD_ISSUES)
@@ -971,7 +981,7 @@ def owner_corpus(repo: Path = ROOT, ref: str | None = None, briefs_dir: str | No
                  ledger: str | None = None) -> list[tuple[str, str]]:
     """Where an owner can hold a finding: every roster group's brief, carry,
     architect note, resume, findings and files; each O-brief; the ledger;
-    each carry file (the sweep's own.py)."""
+    each carry file."""
     roster = (roster_lib.show_roster(str(repo), ref) if ref else
               roster_lib.load_roster_file(str(repo / roster_lib.roster_path(str(repo)))))
     out = []
@@ -1551,8 +1561,8 @@ def _self_test() -> int:
     git("reset", "-q", "--hard", "HEAD~1")
 
     def dests_out(at: str = gtmp.name) -> "tuple[Dests | None, str]":
-        # A refusal (RosterNotFound, SystemExit) is a None the checks fail on,
-        # never a crash: a crash names no check (the mutant harness's rule).
+        # A refusal (RosterNotFound, SystemExit) returns (None, the refusal text).
+        # A later run(..., d=None) raises AttributeError in audit() and crashes the self-test.
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             try:
@@ -1935,8 +1945,8 @@ def _self_test() -> int:
     item_grammar += [("under ## Findings a nit after a not-required check is a finding", head,
                       verdict_of("merge", "## Findings\n\n- composed-proof is not a required check; "
                                  "one nit, not blocking: x.\n"), [("non-blocking", U)])]
-    # The carve-out frees the check's own clause, never its sentence: each
-    # nit or defect sharing a sentence with it is a finding (round 2's attack).
+    # Under ## Findings no clause about a not-required check is freed: each
+    # nit or defect sharing a sentence with one is a finding (round 2's attack).
     item_grammar += [(f"under ## Findings a {k} beside a not-required check is a finding", head,
                       verdict_of("merge", f"## Findings\n\n- {v}\n"), [("non-blocking", U)]) for k, v in (
         ("nit", "nightly-status is not a required check, and one nit is not blocking: the usage string."),
@@ -1952,9 +1962,10 @@ def _self_test() -> int:
                       [])]
     item_grammar += [("a later-stage compound is no deferral", head,
                       verdict_of("merge", "## Evidence\n\n- I found no later-stage finding.\n"), [])]
-    # The field items (dev/audit/harnesses/r10_carry_field_verdicts.json, verbatim): each was flagged at
-    # origin/main 7539d1675 and is no finding -- P308's four, P293's class A and C, P329's #3005 and
-    # #3013, CARRY 5's #2683 `## Body (steps 7, 10, non-blocking note 1)` four, #2955's "None."
+    # The field items (dev/audit/harnesses/r10_carry_field_verdicts.json, verbatim) are no
+    # finding; each was flagged at origin/main 7539d1675. They are P308's four, P293's class A
+    # and C, P329's #3005 and #3013, CARRY 5's #2683
+    # `## Body (steps 7, 10, non-blocking note 1)` four and #2955's "None."
     fx = json.loads((ROOT / "dev/audit/harnesses/r10_carry_field_verdicts.json").read_text())
     item_grammar += [(f"field item {i} (#{x['pr']} {x['verdict']}, ## {x['section']}) is no finding", head,
                       verdict_of(x["verdict"], f"## {x['section']}\n\n{x['text']}\n"), [])

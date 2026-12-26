@@ -1596,8 +1596,9 @@ def infra_due(attempt: int, failed: list[dict], logs: dict) -> "tuple[float, lis
     return last + INFRA_WAIT_SECONDS, sorted(matched)
 
 
-# One check-runs read per head every five minutes (tvofi, 2026-10-07: every
-# seat shares one API quota, and it ran out); 24 reads wait two hours.
+# Five minutes between re-asks (tvofi, 2026-10-07: every seat shares one API
+# quota, and it ran out). `wait_ci` reads a head's check-runs every
+# min(POLL_SECONDS, HEARTBEAT_SECONDS), so its 24 polls wait about 96 min.
 POLL_SECONDS = 300
 # Carry 6 (ii): a re-run the train starts for a non-priority pull request waits
 # while a priority run is queued, re-asked each POLL_SECONDS; past six polls
@@ -1609,8 +1610,8 @@ HOLD_POLLS = 6
 # app_push's prepr takes 5-15 min per entry) and inside wait_ci's poll cycle,
 # and two HEALTHY trains were killed as dead. Every HEARTBEAT_SECONDS of
 # elapsed wait one `beat:` line goes out -- time-based, not poll-based, so a
-# poll slower or faster than the beat never hides it. Log lines only: no gate,
-# wait, merge decision or exit code reads them.
+# poll slower or faster than the beat never hides it. The `beat:` lines are log
+# only. The constant also bounds wait_ci's sleep and sets SWEEP_SETTLE_SECONDS.
 HEARTBEAT_SECONDS = 240
 #: Seconds after the newest green GATE suite completed during which a red GATE
 #: beside it, with no ci.yml run busy or re-running, is still a wait for the

@@ -3,16 +3,16 @@
 A library, no command: its rules are driven by review_packet.py's and
 tests/ci_ratchet.py's self-tests, the two programs that call it.
 
-A check that grades the process (the push-time CI ratchet, the review packet's
-introduced-red read) and cannot read its input -- a cancelled run, a job still
-running, a spent API budget, a stale checkout -- prints one `unread` line and
-passes; the third consecutive unread result of the same check on the same key
+A check that grades the process is the push-time CI ratchet or the review
+packet's introduced-red read. Its input may be unreadable: a cancelled run, a job
+still running, a spent API budget, a stale checkout. It then prints one `unread`
+line and passes. The third consecutive unread result of the same check on the same key
 escalates and fails closed, so an input that stays unreadable is not a silent
 pass. A product check keeps failing closed at once: this helper is only for the
 process checks that call it.
 
-The count is the caller's: the CI ratchet derives it from its push window (each
-newer completed push run graded the same unreadable run once), and the review
+The count is the caller's. The CI ratchet derives it from its push window (each
+newer completed push run graded the same unreadable run once). The review
 packet keeps it per pull request in the clone's git directory (`tally`), where
 a clean read resets it.
 """

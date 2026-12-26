@@ -2,13 +2,13 @@
 """The code-scanning alerts behind a pull request's merge ref, one red each.
 
 pr-contract's "List the red checks" step lists the alerts of the analyses its
-code-scanning wait matched (owner ruling R-10, option B; DESIGN-P2.md 4.3 step 5).
+code-scanning wait matched (owner ruling R-10, option B; codescan_wait.py's steps).
 Pure decision code over JSON: every read goes through an injected
-`get(path, params=None, headers=None) -> (status, headers, json)` (the P2a
-interface contract, item 2). This module imports no HTTP client, and a
+`get(path, params=None, headers=None) -> (status, headers, json)` (ghapi.py's
+signature). This module imports no HTTP client, and a
 `RateLimited` raised by `get` propagates unchanged: it is never an empty list.
 `headers` is the one addition to the contract's signature: the SARIF read needs
-`Accept`. `bind` is the P2a glue's binding to ghapi.get, which takes the same
+`Accept`. `bind` binds it to ghapi.get, which takes the same
 optional `headers`; this module's paths are relative to repos/<repo>/.
 
   step 4: for each leg S uploaded, the newest entry of
@@ -18,7 +18,7 @@ optional `headers`; this module's paths are relative to repos/<repo>/.
   step 5: GET code-scanning/analyses/<id> with Accept: application/sarif+json; every
       result carries properties["github/alertNumber"]. Subtract the alerts open on
       refs/heads/<base> when `base_repeats`. Then read each remaining alert itself
-      (no ref) and drop it when its state is dismissed (N5-2). Each one left is a
+      (no ref) and drop it when its state is dismissed. Each one left is a
       line "code-scanning alert <n> (<rule id>)", the text `--red` must carry.
   Any failed read (an analysis or alert answering 404 included), a result with no
   alert number, or a leg with no match FAILs closed.
@@ -36,7 +36,7 @@ import os
 import sys
 
 ACCEPT_SARIF = "application/sarif+json"
-PINS = {"sort": "created", "direction": "desc"}      # N5-3: newest first, stated, not defaulted
+PINS = {"sort": "created", "direction": "desc"}      # newest first, stated, not defaulted
 LISTING = "code-scanning/analyses"
 
 
@@ -111,7 +111,7 @@ def reds(get, ref, sha, legs, base, base_repeats):
         for n in sorted(found):
             if n in on_base:
                 continue
-            alert = read(get, f"code-scanning/alerts/{n}", f"alert {n}")      # N5-2: alert-level, no ref
+            alert = read(get, f"code-scanning/alerts/{n}", f"alert {n}")      # alert-level, no ref
             if not isinstance(alert, dict):
                 raise ReadFailed(f"alert {n}: not an object")
             if alert.get("state") != "dismissed":
@@ -260,7 +260,7 @@ def self_test() -> int:
     for label, get, kw, want_ok, want in cases():
         ok, got = reds(get, R, kw.get("M", M), kw.get("legs", LEGS), BASE, kw.get("base_repeats", False))
         check(label, ok == want_ok and (not ok or got == want), f": {'listed ' + str(got) if ok else got}")
-    # N5-3: the listing carries the pinned sort and direction, and --pins prints them.
+    # The listing carries the pinned sort and direction, and --pins prints them.
     seen = []
     pinned = world(THREE, {13: sarif(), **EMPTY}, [])
     reds(lambda p, q=None, h=None: (seen.append((p, q)), pinned(p, q, h))[1], R, M, LEGS, BASE, False)

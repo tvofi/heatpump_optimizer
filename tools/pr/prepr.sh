@@ -22,7 +22,7 @@
 #
 # Self-test (used by the `pr-contract` job, and by anyone changing this file):
 #
-#   tools/audit/prepr.sh --self-test
+#   tools/pr/prepr.sh --self-test
 #
 set -uo pipefail
 # This file. A seat runs `bash tools/pr/prepr.sh`; CI may restore the base
@@ -1472,7 +1472,7 @@ moved_line() { # tree root, merge base -> one line; rc 0 clean, 1 refused, 3 ski
 }
 
 # THE DIFF'S ADDED LINES MUTATED (R10-MUTANT-RUN-DRIVER, card 4; fixer.md step 2
-# makes running it the fixer's). `mutant_run.py --diff` applies its five
+# makes running it the fixer's). `mutant_run.py --diff` applies its
 # operators to each added Python line outside tests/ and dev/, the first
 # MUTANT_MAX (40) in file order, and runs MUTANT_CMD once per mutant. A run that
 # measured nothing -- the command failing on the unedited tree, a killed NULL, a
@@ -5205,7 +5205,7 @@ if test -f .claude/workflows/rules_sync.mjs; then heavy_run /tmp/prepr-rules.$$ 
 step "rules_sync" $? "$(tail -1 /tmp/prepr-rules.$$)"
 rm -f /tmp/prepr-rules.$$
 
-# --- 3c. the five copies of the shared prompt block are the canonical text.
+# --- 3c. the web-*.js copies of the shared prompt block are the canonical text.
 if test -f .claude/workflows/fragments_sync.mjs; then heavy_run /tmp/prepr-frag.$$ node .claude/workflows/fragments_sync.mjs; else heavy_run /tmp/prepr-frag.$$ node tools/policy/fragments_sync.mjs; fi
 step "fragments" $? "$(tail -1 /tmp/prepr-frag.$$)"
 rm -f /tmp/prepr-frag.$$
@@ -5545,7 +5545,7 @@ if [ -n "$BODY" ] && [ "$BODY" != "--self-test" ]; then
   # THE INTENDED ISSUES ARE FORWARDED, and before they were, this step refused
   # every body that closed one. `preflight.sh` refuses a closing keyword whose
   # number is not in the list it was given, and this script gave it none -- so
-  # `Closes #N`, which `tools/audit/briefs/fixer.md` step 7 REQUIRES of a fix
+  # `Closes #N`, which `dev/governance/roles/fixer.md` step 7 REQUIRES of a fix
   # body, made the pre-PR gate exit non-zero with nothing wrong. CI does not
   # catch that in either direction: `pr-contract` runs the same script as
   # `preflight.sh ... || true`, so the check binds nowhere. Found by the first

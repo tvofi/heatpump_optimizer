@@ -1,5 +1,5 @@
 #!/bin/bash
-# openpr.sh [--over-cap <reason>] <topic> <code-sha> <title> <group> [intended-issue...]: open a draft PR from handoff/<topic> as hpo-author,
+# open_pr.sh [--over-cap <reason>] <topic> <code-sha> <title> <group> [intended-issue...]: open a draft PR from handoff/<topic> as hpo-author,
 # add its own delivery row, re-push, print N and the final head. Body from handoff-body/<topic>:BODY.md.
 # The PR worktree and body live under $HPO_STATE_DIR/pr/<topic> (default ~/.local/state/hpo), and the
 # seat venv seat_venv.sh builds there comes first on PATH.

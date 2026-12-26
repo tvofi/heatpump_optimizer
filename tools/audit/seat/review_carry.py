@@ -12,14 +12,14 @@ THE TEST IS A COMMIT RANGE, NOT AN OPINION:
     git rev-list --count <reviewed-head>..<new-head> --not origin/main
 
 The range carries only where `tools/pr/app_approve.sh --carry` carries it,
-and this prints CARRY: each merge git's own automatic merge of its parents
+and this prints CARRY. That needs each merge git's own automatic merge of its parents
 outside main's driver files, each claim file the pure union of both sides or
-main's claim-driver output on them, each bot or delivery-row commit confined
-to its subject's paths as its writer, each commit of the branch's own leaving
-the head's tree git's automatic merge of the reviewed head onto main, each of
+main's claim-driver output on them. It also needs each bot or delivery-row commit confined
+to its subject's paths as its writer. And it needs each commit of the branch's own leaving
+the head's tree git's automatic merge of the reviewed head onto main. It also needs each of
 main's driver files at the head that merge, main's driver output, the claim
-union or what the newest carried bot commit left (#3077), and the
-branch's own diff equal at both heads (Lever L6, tvofi 2026-10-30: the PR's
+union or what the newest carried bot commit left (#3077). Last, the branch's
+own diff is equal at both heads (Lever L6, tvofi 2026-10-30: the PR's
 patch at the new head equals the reviewed one's). A merge of the branch's own
 previous head, the shape update_pr.sh re-cuts one into, and a revert with
 its re-apply both pass. A hand-resolved conflict, a line a merge or a commit
@@ -114,7 +114,7 @@ def parents_of(repo, commit):
 # The one carry predicate (R10-REVIEW-CARRY review round 1): this instrument
 # and `app_approve.sh --carry` once answered the same range oppositely, for a
 # hand-resolved merge and for a merge whose main side rewrote the branch's hunk
-# context, so `bus.sh dispatch` refused the re-review that app_approve.sh
+# context. So `bus.sh dispatch` refused the re-review that app_approve.sh
 # refused to carry. A second copy of the merge rules is what drifted; this
 # asks the first one.
 APP_APPROVE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -123,10 +123,10 @@ APP_APPROVE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 def app_approve_carry(repo, reviewed, new, main):
     """-> None when app_approve.sh --carry carries reviewed -> new, else its
-    reason: each merge git's automatic one outside main's driver files, each
-    claim file the pure union of both sides or main's claim-driver output on
-    them, each driver file at the head an automatic writer's, the branch's own
-    diff equal."""
+    reason. It carries when each merge git's automatic one outside main's driver files. Each claim
+    file is the pure union of both sides or main's claim-driver output on them. Each driver
+    file at the head is an automatic writer's, and the branch's own diff
+    is equal."""
     proc = subprocess.run(["bash", APP_APPROVE, "--carry", reviewed, new, main],
                           cwd=repo, capture_output=True, text=True)
     out = proc.stdout.strip()

@@ -3,12 +3,12 @@
 
 Mechanism: one actuator serves two heat targets; on a pump with no mode
 separating them, the write for the served target leaves the other target's gate
-floored at a fixed value above the case, so the off-duty thermostat starts
+floored at a fixed value above the case. So the off-duty thermostat starts
 (D16-s1-02: a space row under Heating + DHW wrote the tank DHW_GATE_C).
 
 Rule (dev/audit/rounds/round11/sweep-N-mode-coupled-write.md, "Enumerator"):
 every `_bounded(inp, <slot>, <value>, ...)` call in the package whose written
-value is fixed -- a literal number or an UPPER_CASE constant -- is a seam; a seam
+value is fixed -- a literal number or an UPPER_CASE constant -- is a seam. A seam
 is an INSTANCE when that value is a named `*_GATE_C` constant and the call gives
 no lower entity bound (`lo=`); otherwise it is guarded. The count is the
 instances.

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Are the five web-*.js copies of the shared prompt block still the canonical text?
+// Is each web-*.js copy of the shared prompt block still the canonical text?
 //
 // WHY BY HAND AT ALL. A workflow script here is evaluated as a function body
 // handed `args`/`agent()`/`phase()`, with a top-level `return`, so a static
-// `import` is not legal syntax in one. The five `web-*.js` scripts therefore
-// each carry their own copy of the block in `web-fragments.md`, and that file
+// `import` is not legal syntax in one. Each `web-*.js` script therefore
+// carries its own copy of the block in `web-fragments.md`, and that file
 // says in as many words: "Keep the copies in sync by hand." Nothing checked it.
 //
 // The block is not decoration. It tells a seat that `/tmp/hpo-gate.lock` exists

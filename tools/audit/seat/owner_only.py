@@ -463,7 +463,7 @@ def name_corpus() -> tuple[list[str], list[str]]:
     # first the variables this tree's own writers read a credential from (merge_main_bot.py, the workflows' env blocks)
     yes, no = ["PUSH_AUTH", "PUSH_TOKEN", "CLOSURES_PUSH_TOKEN", "HPO_RUNS_PEM", "RUNS_PEM", "HPO_LEDGER_PEM", "HPO_RECORD_PEM", "HPO_APPROVER_PEM"], ["PATH", "HOME", "LANG", "TOKENIZER", "AUTHOR_NAME", "KEYBOARD_LAYOUT", "COMPAT_MODE", "SECRETARY",
                               "HPO_IDENTITY_DIR", "HPO_PRIVATE_ROOT", "HPO_STATE_DIR", "HPO_OWNER_ONLY", "SSH_AUTH_SOCK", "PASSAGE_ID", "STATUS", "ACCESS_MODE"]
-    # then the spellings the round-2 review found passing (its ev/repro_probe_r2.txt): plurals, a word glued behind another, five more words
+    # then the spellings the round-2 review found passing: plurals, a word glued behind another, five more words
     yes += ["DEPLOYKEY", "SSHKEY", "PRIVATEKEY", "ACCESS_TOKENS", "PUSH_SECRETS", "SIGNING_KEYS", "GH_PASS", "PUSH_BEARER", "SESSION_COOKIE", "PUSH_JWT",
             "PUSH_AUTHORIZATION", "NETRC"]
     for word in ENDING + WHOLE:

@@ -9,8 +9,8 @@ is the baseline from which thresholds can later be set. Read-only on every
 input and no GitHub call; the inputs are refreshed by round_metrics.py and an input it
 cannot read prints `<line>  unread (<why>)`, never a guessed value.
 
-INPUTS, all under D (the beat's `<state>/scorecard/`) except the train log,
-written by `round_metrics.py produce`:
+INPUTS, written by `round_metrics.py produce`, all under D (the beat's
+`<state>/scorecard/`) except the train log:
   runs.json      [{id, t, c, attempt}] main `CI` push runs: id, UTC stamp, run conclusion
   jobs/jobs_<id>.json   the run's job listing, every attempt (`{"attempt", "jobs": [{name, conclusion, run_attempt, ...}]}`)
   verdicts.json  {"verdicts": [{pr, head, kind, cls, t}]} review verdicts
@@ -58,7 +58,7 @@ THE LINES (rule, then the null control the self-test holds it to):
   E        escapes: roster groups whose source is `outside`, and hotfix or bug
            groups (group names HOTFIX, or kind bug|hotfix) whose files include
            the product (`custom_components/`); and how many of both are still
-           open (resume.stage not `done`); beside them both sets split by
+           open (resume.stage not `done`). Beside them are both sets split by
            owning dimension (`owned_by`, card P7), unread while any of them
            has none (loop_ledger.owned_split).
            NULL: a round with no escape adds none.
