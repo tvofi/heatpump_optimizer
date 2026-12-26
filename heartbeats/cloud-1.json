@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T19:17:31Z",
+  "updated_at": "2026-12-26T19:20:57Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "ciproxy-disinfection-57c-form5-r3",
     "ciproxy-57c-r4-t2-s0"
   ],
-  "load_avg": "6.77",
-  "mem_free_mb": 13524,
-  "note": "3 active subagent(s); last ciproxy-57c-r4-t2-s0 -> claimed"
+  "load_avg": "7.61",
+  "mem_free_mb": 13602,
+  "note": "polling queue; 3 active, 0 unclaimed"
 }
