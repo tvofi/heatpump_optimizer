@@ -326,3 +326,4 @@
 1798255334 HB waits for done-clo3
 1798255405 HB waits for done-clo3
 1798255422 CKPT entities.py 3357, features.py 6488 pass; closures all recorded; prepr on 9c3979f0c1a93a4cda5819fefb75277423a31a43, then the handoff push snapshot 01eca7114b61
+1798255430 HB waits for done-prepr
