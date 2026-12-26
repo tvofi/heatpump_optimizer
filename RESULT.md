@@ -26,7 +26,8 @@ self-test round-metrics rc=0 (266 s, logs/017.log)
 self-test selftest-absorb rc=0 (4 s, logs/018.log)
 self-test survivor-list rc=0 (0 s, logs/019.log)
 self-test verdict-bus rc=0 (195 s, logs/020.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/021.log)
+instrument self-tests rc=2 (19 of 19 steps)
 
     FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sen
     ok   a3:roster fails when the registered ids are not collect()'s set
