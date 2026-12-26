@@ -59,3 +59,4 @@
 1798275246 CKPT full run vs v11.2.0 and null done; final entities run snapshot 3ad015aec87b
 1798275268 HB alive
 1798275269 HB waits for done-gate
+1798275542 HB waits for done-gate
