@@ -155,7 +155,7 @@ def _reprice(coord):
 async def _one(hour):
     coord = _solve_coord()  # noqa: F821
     _reprice(coord)
-    coord._fuse_advisor_at = dt_util.now()
+    coord._fuse_advisor_due = dt_util.now() + timedelta(days=7)
     await coord.async_run_optimization()
     record = _solve_record_now(coord)  # noqa: F821
     c = record.config

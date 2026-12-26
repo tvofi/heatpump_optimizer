@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review CMP_BOUND 58bf3723",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        fresh = (self.due is not None and utc_elapsed_seconds(self.due, ask.now) > 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`fresh = (self.due is not None and utc_elapsed_seconds(self.due, ask.now) >= 0`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+}
