@@ -105,9 +105,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures BOOLOP f3860c14",
    "new": "if widen_by or low is not None:",
    "passed": [
+    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -132,10 +134,8 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -155,9 +155,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_entries GUARD_OFF 85b4388e",
    "new": "if False:",
    "passed": [
+    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -182,10 +184,8 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -205,9 +205,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept CLAMP_DROP 2800409e",
    "new": "inside = (max(asked, floor))",
    "passed": [
+    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -232,10 +234,8 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -255,9 +255,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept CLAMP_DROP 2800409e",
    "new": "inside = min((asked), math.inf if high is None else high)",
    "passed": [
+    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -282,10 +284,8 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

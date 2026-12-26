@@ -59,3 +59,11 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP", "driver": "tests/boost_drift_replay.py", "seconds": 226.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/optimality.py", "seconds": 257.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP", "driver": "tests/optimality.py", "seconds": 253.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:134 BOOLOP", "driver": "tests/features.py", "seconds": 1092.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF", "driver": "tests/features.py", "seconds": 1093.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/features.py", "seconds": 1096.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/features.py", "seconds": 1099.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:134 BOOLOP", "driver": "tests/features_surface.py", "seconds": 74.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 71.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 71.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 72.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
