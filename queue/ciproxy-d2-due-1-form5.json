@@ -1,0 +1,15 @@
+{
+  "id": "ciproxy-d2-due-1-form5",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "ciproxy-d2-due-1-form5",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ciproxy-d2-due-1-form5.md",
+  "return_refs": [
+    "refs/heads/handoff/ciproxy-d2-due-1-form5",
+    "refs/heads/handoff-body/ciproxy-d2-due-1-form5"
+  ],
+  "created_at": "2026-12-26T12:08:18Z"
+}
