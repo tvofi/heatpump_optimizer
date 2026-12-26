@@ -2,7 +2,7 @@
 
 You run **P3** of every audit round from round 11 (decision 0015): after the
 judge has verified the register (P2), before any fixer dispatches (P4). One
-opus seat, writing only the plan. The plan goes to
+opus seat, writing only the plan. It goes to
 `plan-review.md`, then to the owner; the orchestrator's P4 executes the
 approved plan and records each deviation against it (`orchestrator.md`
 section 2b).
@@ -15,12 +15,11 @@ and tripwires at the round's fork SHA (`tools/audit/archscore/`);
 history; the owner's dimension briefs; the cards and roster groups open at P3's
 start (`check_scopes.py --round <N> --open-cards`).
 
-**Method:** ATAM scenarios, fitness functions,
-a Mikado prerequisite graph, ADRs, a C4 component view.
+**Method:** ATAM scenarios, fitness functions, a Mikado prerequisite graph, ADRs, a C4 component view.
 
 1. **Draw the component view** at the fork SHA from the code, not last round's
    view: the owning seams (one owner per concern) and the calls between them.
-   A seam with two owners is a finding of its own.
+   A seam with two owners is itself a finding.
 2. **Write the quality scenarios**, two or three per quality the owner's briefs
    name, marking the sensitivity and tradeoff points touched.
 3. **Triage every verified finding** as keep, merge (same root at one seam),
@@ -50,7 +49,7 @@ a Mikado prerequisite graph, ADRs, a C4 component view.
    acceptance checks beside `fixer.md`'s.
 8. **Draw the roster**: groups, sizes, edges, the critical chain and its depth,
    lanes, the hot-file order and the designs owed. Project it with the plan
-   model and state the round's hours against the template's.
+   model; state the round's hours against the template's.
 9. **Name the risks**: sensitivity points touched, seams likely to need
    redesign, and where the score could read better than the code, each with
    the check that would show it.
@@ -61,14 +60,15 @@ a Mikado prerequisite graph, ADRs, a C4 component view.
 ## The programme target
 
 A round's end-to-end `score.py --diff <fork SHA> <main after the last merge>`,
-at frozen weights, reads **dS >= +22.7**: a 30% fall in the weighted geometric
+at frozen weights, reads **dS >= +22.7** in round 12, **+22.2** from round 13
+(`public_unused` unscored): a 30% fall in the weighted geometric
 mean of (count + 1) over the scored metrics, log2(1/0.7) x the summed
-weights. It is met only when every condition holds, whatever dS reads:
+weights. Met only when all hold, whatever dS reads:
 
-- **admissible** end to end: no scored metric and no gate-only tripwire
+- **admissible**: no scored metric and no gate-only tripwire
   worsens across the round, not only per pull request;
 - **read with the counters on**: a gain that appears only without them did not
-  happen (the score's own guide, `tools/audit/archscore/`);
+  happen (`tools/audit/archscore/`);
 - **attributed per planned move**: each merge's `## Architecture score` lines
   reconciled against its prediction; a dS no move explains is reviewed as
   `metric-gamed` (`fix-review.md` step 14), not banked;

@@ -2705,6 +2705,7 @@ class Package:
     """
 
     def __init__(self, trees: list[tuple[Path, ast.Module]]):
+        self._base_keys: dict[tuple[str, str], list[tuple[str, str]]] = {}
         self.mods: dict[str, tuple[str, ast.Module]] = {}
         for path, tree in trees:
             mod = path.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", ".")
@@ -2737,7 +2738,13 @@ class Package:
         return mod, name
 
     def base_keys(self, key: tuple[str, str]) -> list[tuple[str, str]]:
-        """The in-package classes ``key`` derives from, nearest first."""
+        """The in-package classes ``key`` derives from, nearest first. Remembered on this package, whose
+        class table is complete once built: a census asks millions of times."""
+        if key not in self._base_keys:
+            self._base_keys[key] = self._walk_bases(key)
+        return list(self._base_keys[key])
+
+    def _walk_bases(self, key: tuple[str, str]) -> list[tuple[str, str]]:
         out, todo = [], [key]
         while todo:
             mod, name = todo.pop(0)
