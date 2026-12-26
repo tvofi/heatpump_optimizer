@@ -62,6 +62,8 @@ Above, under the matrix. In `tests/features_plan.py`, starts run side by side an
 
 ## Red checks
 
+`body_push.sh` refuses this head, so this body stands on `handoff-wip/r12-simplify-p09-body`, as P08's does. Its predictor reads the branch against main: 13 reds, all from the base, which has 41. They are the conflict named below, `published_plan.py` missing from five closures, and mutation records without a site in `thermal_model.py` and `pump_schedule.py`. Against the base (`python3 tools/pr/ci_predict.py --base 9e7ba119bd`) none is predicted.
+
 No pull request exists and no red history was read. `tests/entities.py` has four failures here, the same four on the base: the unpinned-site total over its cap (equal on both), and three of the confounded-learner census, whose list names lines the base moved. It ends only with a newer copy of the architecture score, as above. `check_scopes.py` refuses D5 s10, 4522 units at the base and 4519 here. The conflict with main in `tests/features_cycle.py` and `tests/features_frozen_budgets.json` is the base's too. 28 mutation records in the touched files named lines that earlier commits removed; they are deleted.
 
 Tests that pinned a removed rule and changed with it: `features_model.py` (the lifted descents, the yields, the coil credit on an empty wood tank), `features_plan.py` (the COP memo, the turn-taking, one re-solve, the coil credit at a one-hour step no install plans at), `features_surface.py` (the COP column, one re-solve), `guard_pins.py` (the law of the first refused end). In `features.py` two result doubles gain the hot-water field and the scalar-call check counts per thread.
