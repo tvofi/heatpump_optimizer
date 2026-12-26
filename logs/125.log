@@ -1,0 +1,11 @@
+  ok   a pure Python self-test is accepted (null control)
+  ok   a subprocess the Python file starts is counted
+  ok   a socket connect is counted and refused
+  ok   a non-zero exit is refused
+  ok   a gh call from a shell file is counted and refused
+  ok   a git call naming a URL remote is counted and refused
+  ok   clone and fetch against a local bare repository are not remote (null control for the URL rule)
+  ok   a clone of a local path from a cwd whose origin is a URL is not remote
+  ok   a bare fetch resolves origin through the cwd's remotes and is remote
+  ok   a shell file's subprocess count is n/a, never a zero
+offline_spy self-test: 10 checks, 0 failed

@@ -130,7 +130,7 @@ self-test heartbeat-andon rc=0 (1 s, logs/121.log)
 self-test beat-job-rows rc=0 (71 s, logs/122.log)
 self-test selftest-absorb rc=0 (3 s, logs/123.log)
 self-test hooks-setup rc=0 (168 s, logs/124.log)
-self-test offline-spy: NOT RUN
+self-test offline-spy rc=0 (0 s, logs/125.log)
 self-test agy-local-ports: NOT RUN
 self-test throwaway-git-helper: NOT RUN
 self-test merge-train: NOT RUN
