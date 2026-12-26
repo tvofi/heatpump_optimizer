@@ -53,11 +53,12 @@ def above_room_limit(config: Any, params: Any) -> float:
     radiator loop's hot water is only true of a store no heavier than that loop
     (``presets.radiator_loop_mass``). There no limit applies: the water runs at
     the heating curve's flow temperature. Any other store is a floor's, whatever
-    the emitter answer says, and :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` holds.
+    the emitter answer says, and :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` holds. So it
+    does with zone groups: their stores are their own, and a radiator group has none.
     """
     house = presets.preset_from_config(config, config)
     radiators = (house.lower_emitter == presets.EMITTER_RADIATORS
-                 and not any(group.emitter_kind == "slab" for group in params.zone_groups)
+                 and not params.zone_groups
                  and params.slab_thermal_mass <= presets.radiator_loop_mass(house))
     return math.inf if radiators else SLAB_SEED_MAX_ABOVE_ROOM_K
 

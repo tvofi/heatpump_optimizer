@@ -6351,6 +6351,7 @@ from heatpump_optimizer import slab_seed as _fr_seed  # noqa: E402
 from heatpump_optimizer import config_flow as _fr_cf  # noqa: E402
 from heatpump_optimizer import presets as _fr_presets  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _fr_TP  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _fr_ZoneGroupSpec  # noqa: E402
 
 
 class _FrNotices:
@@ -6377,11 +6378,16 @@ def _fr_form(derive, stored=None, **answers):
         None, "", {"building_preset_enabled": derive, "heated_area_m2": 150.0, **answers}, stored or {}))[1]
 
 
-def _fr_limit(config, *kinds, **params):
-    """The limit in force for a stored configuration, with zone groups of ``kinds``."""
-    groups = tuple(_fr_NS(emitter_kind=kind) for kind in kinds)
-    house = _fr_dc.replace(_fr_TP.from_config(dict(config)), **params)
-    return _fr_seed.above_room_limit(config, _fr_NS(slab_thermal_mass=house.slab_thermal_mass, zone_groups=groups))
+def _fr_limit(config, **params):
+    """The limit in force for a stored configuration, its parameters overridden by ``params``."""
+    return _fr_seed.above_room_limit(config, _fr_dc.replace(_fr_TP.from_config(dict(config)), **params))
+
+
+def _fr_groups(*kinds):
+    """Zone groups of ``kinds``, as the zone page stores them."""
+    return tuple(_fr_ZoneGroupSpec(f"g{i}", f"G{i}", ua_share=0.5, emitter_share=0.5, area_share=0.5, emitter_kind=kind,
+                                   **({"slab_mass_kwh_per_k": 2.0, "slab_transfer_kw_per_k": 0.4} if kind == "slab" else {}))
+                 for i, kind in enumerate(kinds))
 
 
 _FR_RAD = {"lower_floor_emitter": "radiators"}
@@ -6400,14 +6406,13 @@ _fr_kept = {
     "radiators, switch off, default mass": _fr_limit(_fr_form(False, **_FR_RAD)),
     "radiators, switch off, stored floor mass": _fr_limit(_fr_form(False, {"slab_thermal_mass": 12.0}, **_FR_RAD)),
     "radiators, just over the loop's mass": _fr_limit(_fr_derived, slab_thermal_mass=0.31),
-    "radiators derived, a slab zone group": _fr_limit(_fr_derived, "direct", "slab"),
-    "radiator zone groups, default house slab": _fr_limit(_fr_form(False, **_FR_RAD), "direct", "direct"),
+    "radiators derived, a slab zone group": _fr_limit(_fr_derived, zone_groups=_fr_groups("direct", "slab")),
+    "radiators derived, radiator zone groups": _fr_limit(_fr_derived, zone_groups=_fr_groups("direct", "direct")),
 }
 R.check("#4929 null: every store that is not a radiator loop's keeps 12 K, and a 38 C return is refused and named",
         set(_fr_kept.values()) == {12.0} and _fr_judge(38.0, 12.0) == (False, ["sensor.ret"]), f"{_fr_kept}")
-R.check("#4929: a radiator-size mass counts whoever entered it, and radiator zone groups drop the limit with it",
-        _fr_limit(_fr_form(False, {"slab_thermal_mass": 0.3}, **_FR_RAD)) == _fr_math.inf
-        and _fr_limit(_fr_derived, "direct", "direct") == _fr_math.inf)
+R.check("#4929: a radiator-size mass counts whoever entered it",
+        _fr_limit(_fr_form(False, {"slab_thermal_mass": 0.3}, **_FR_RAD)) == _fr_math.inf)
 R.check("#4929: the store derived for a radiator loop is that loop's mass at every area, zoned or not", all(
     _fr_presets.derive(house)["slab_thermal_mass"] == _fr_presets.radiator_loop_mass(house)
     for house in (_fr_presets.BuildingPreset(heated_area_m2=area, lower_emitter="radiators", two_zone=zoned)
