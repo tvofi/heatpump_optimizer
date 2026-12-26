@@ -148,7 +148,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_together
+from .lockstep import ranked_starts, run_together
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -262,7 +262,6 @@ def _descend(
     pair = _descent_pair(opt, objective, objective_batch, descent)
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
-        free_batch=partial(pair[1], held=False),
         move_starts=partial(_with_continuation, opt, pair, bounds, args=(dhw_plan,)))
     return res
 
@@ -1589,41 +1588,6 @@ def _lbfgsb_restart(
     return best
 
 
-class _Descents:
-    """One multi-start's runs, on ``free``, the batch with the supply ceiling lifted, until one ends on refused heat.
-
-    Refused heat warms nothing, so under the law a start over the ceiling
-    crosses a flat stretch. ``objective`` keeps the law: where it reads
-    ``free``'s own value at the point a run ended on, refusing the plan's heat
-    changes no cost there and the run stands. Else that start runs again under
-    the law, and so does every later one: the solve is then the law's own
-    (#4859). With no ``law`` batch there is nothing to lift, and scipy
-    differences ``objective`` itself."""
-
-    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
-        self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
-        self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
-        self.memo: dict[bytes, Any] = {}
-        self.lifted, self.lawful = 0, 0  # evaluations of the runs without the ceiling and under it, their restarts aside
-
-    def run(self, x0: np.ndarray) -> Any:
-        bounds, args, maxiter = self.scope
-        while True:
-            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
-            evaluations = int(getattr(res, "nfev", 0))
-            self.lifted, self.lawful = (
-                (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
-            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
-            if self.batch is self.law:
-                return res
-            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
-            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
-            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
-            if free == self.objective(res.x, *args):
-                return res
-            self.batch, self.memo = self.law, {}
-
-
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, args: tuple[Any, ...] = (),
@@ -1683,7 +1647,6 @@ def _multi_start_minimize(
     move_starts: Callable[[list[np.ndarray], int], list[np.ndarray]] = (
         lambda candidates, maxiter: candidates
     ),
-    free_batch: Callable[..., Any] | None = None,
 ) -> Any:
     """Run L-BFGS-B from several starting points and keep the best result.
 
@@ -1711,23 +1674,24 @@ def _multi_start_minimize(
 
     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
 
-    kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
-
-    def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
-        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
-        batch = own.batch
-        return own.run(starts[index]), law or own.batch is not batch
+    def descend(start: np.ndarray, shared: Any) -> tuple[int, Any]:
+        """The run's evaluations, its restart's aside, and where it ended."""
+        batch, memo = shared(batch_objective), dict[bytes, Any]()
+        res = _lbfgsb_run(memoized, batch, start, bounds, args, maxiter, memo)
+        return int(getattr(res, "nfev", 0)), _lbfgsb_restart(res, memoized, bounds, args, maxiter, batch, memo)
 
     ended: list[tuple[float, Any]] = []
+    evaluations = 0
     last_error: Exception | None = None
     with _one_blas_thread():  # runs that overlap would give back each other's count
-        outcomes = run_in_order(descend, len(starts))
+        outcomes = run_together([partial(descend, start) for start in starts])
     for outcome in outcomes:
         if isinstance(outcome, Exception):
             last_error = outcome
             continue
-        res, _ = outcome
-        # Every solved candidate is polished (``_Descents.run``), not only the
+        spent, res = outcome
+        evaluations += spent
+        # Every solved candidate is polished (``_lbfgsb_restart``), not only the
         # raw best: that shipped up to 1.40% above the best the same starts
         # reach (#1208). The polish is about a third of the solve; every
         # cheaper form measured moved the shipped plan (#1463).
@@ -1739,7 +1703,7 @@ def _multi_start_minimize(
     ended.sort(key=lambda end: end[0])
     best = ended[0][1]
     best.fun = ended[0][0]  # a failed line search leaves another point's value
-    best.evaluations = evaluations_in_order([kept[index] for index in sorted(kept)])
+    best.evaluations = evaluations
     best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
@@ -5264,10 +5228,10 @@ class HeatPumpOptimizer:
         """
         schedule = np.asarray(result.power_schedule, dtype=float)
         # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
-        dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
+        dhw = _padded_nonneg(result.dhw_power_schedule, schedule.size)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state, power_schedule=schedule, dt_hours=dt, valve_targets=valve_targets,
-            weather=_with_buffer_exo(self, weather, None, dhw if dhw.any() else None),
+            weather=_with_buffer_exo(self, weather, None, dhw),
             # The internal gains the objective was scored under (#53).
             step_hours=step_hours,
         )
@@ -5637,7 +5601,7 @@ class HeatPumpOptimizer:
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200,
-                batch_objective=descent_batch, free_batch=partial(descent_batch, held=False),
+                batch_objective=descent_batch,
                 move_starts=partial(_with_continuation, self, (descent, descent_batch), bounds),
             )
             optimal_power = _commit_runs(
