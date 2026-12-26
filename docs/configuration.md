@@ -468,7 +468,9 @@ ignored until then.
 
 It needs Home Assistant's recorder. It asks about: one sensor chosen for two
 different waters; two sensors that look swapped; a sensor that does not react to
-hot water as its place should; a floor loop warmer than floor heating gets; a hot
+hot water as its place should; a loop return that never parts from the pump's
+own return behind a tank; hot water runs that end under the set-point at the same
+water temperature, with a higher or no highest water temperature entered; a floor loop warmer than floor heating gets; a hot
 water sensor far under your minimum in the hours you ask for hot water; a learned
 heat loss the building answers cannot give; and a power draw over the entered
 highest power. Where the entries do not say enough it stays silent and says why.

@@ -18,6 +18,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from . import const, dhw_schedule, issues, presets, process_plant, pump_mode
+from .const import finite_float
 from .entry_config import EntryConfig
 from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit
 from .mixing_valve import is_throttling
@@ -32,6 +33,7 @@ _LOGGER = logging.getLogger(__name__)
 SPAN = timedelta(days=10)
 _OTHERS = {
     "power": const.CONF_POWER_ENTITY, "duty": const.CONF_HEAT_PUMP_DUTY_ENTITY, "mode": const.CONF_HEAT_PUMP_MODE_ENTITY,
+    "set_point": const.CONF_DHW_SETPOINT_ENTITY,
     "space_heater": const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, "tank_heater": const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
 }
 _ISSUE = "setup_check_"
@@ -146,6 +148,13 @@ def _power(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:
     return np.array([np.nan if value is None else value for value in read]) if read else None
 
 
+def _set_points(states: Sequence[Any]) -> np.ndarray | None:
+    """The set-point a recorded number held, by its unit. A thermostat or water heater states none, so it reads nothing."""
+    read = [None if s is None else normalize_temperature_c(finite_float(s.state, np.nan), state_unit(s)) for s in states]
+    known = np.array([np.nan if value is None else value for value in read])
+    return known if np.isfinite(known).any() else None
+
+
 def _mapped(config: Mapping[str, Any]) -> dict[str, str]:
     """The entity in each slot the rules read, by role."""
     keys = {role: key for key, role in ROLES.items()} | _OTHERS
@@ -206,6 +215,8 @@ def _evidence(
         floor_loop=loop_is_floor(config, params),
         on_kw=on_threshold_kw(params),
         max_kw=params.max_electrical_power,
+        set_point=_set_points(at.get("set_point", ())),
+        max_outlet_c=params.pump_max_outlet_c,
         hot_water_min_c=params.dhw_min_temp if params.dhw_enabled else None,
     )
 

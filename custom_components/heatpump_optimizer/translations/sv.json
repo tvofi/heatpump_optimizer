@@ -2612,7 +2612,9 @@
         "loop_level": "Golvslingans temperatur",
         "tank_level": "Varmvattnets temperatur",
         "building": "Värmeförlust, inlärd mot besvarad",
-        "power": "Högsta effekt"
+        "power": "Högsta effekt",
+        "same_water": "Slingans och pumpens vatten skilda åt",
+        "outlet_limit": "Varmaste vattnet pumpen gör"
       }
     },
     "setup_check_reason": {
@@ -2640,7 +2642,8 @@
         "mains_water": "kallvattnet följer marken, inget här prövar det",
         "plant_room_air": "luften runt tanken kan vara varm eller lika kall som ute",
         "set_point": "ett börvärde, inte en uppmätt temperatur",
-        "fire_not_recorded": "en kamin: när det brinner spelas inte in"
+        "fire_not_recorded": "en kamin: när det brinner spelas inte in",
+        "no_set_point": "kräver pumpens börvärde för varmvatten"
       }
     }
   },
@@ -2812,6 +2815,14 @@
     "setup_check_power": {
       "title": "Värmepumpen drar mer än den inställda högsta effekten",
       "description": "{sensors} har visat {value} medan pumpen gick, mer än den högsta effekt du angett. Är siffran pumpens elektriska effekt, och går något annat genom samma mätare? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer."
+    },
+    "setup_check_same_water": {
+      "title": "Slingans returgivare följer värmepumpens egen retur",
+      "description": "{sensors}: de två håller sig inom {value} från varandra medan pumpen går, fast det står en tank emellan i det system du beskrivit. Sitter den första i pumpens eget vatten? Då tror planen att slingan är varmare än den är. Välj givaren i själva radiator- eller golvslingan, eller lämna fältet tomt. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer."
+    },
+    "setup_check_outlet_limit": {
+      "title": "Varmvattnet stannar under den planerade temperaturen",
+      "description": "{sensors}: pumpen avslutar varmvattenkörningarna innan tanken når börvärdet den fått, och dess varmaste vatten är då {value} varje gång. Är det det varmaste vatten den kan göra? Ange då den temperaturen som pumpens högsta vattentemperatur, så räknar planen med den. Pumpen kan också ha en egen tidsgräns för varmvatten. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",

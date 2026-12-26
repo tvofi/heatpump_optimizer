@@ -2612,7 +2612,9 @@
         "loop_level": "Temperatur des Fußbodenkreises",
         "tank_level": "Warmwassertemperatur",
         "building": "Wärmeverlust, gelernt gegenüber beantwortet",
-        "power": "Höchste Leistung"
+        "power": "Höchste Leistung",
+        "same_water": "Kreis- und Pumpenwasser getrennt",
+        "outlet_limit": "Heißestes Wasser der Pumpe"
       }
     },
     "setup_check_reason": {
@@ -2640,7 +2642,8 @@
         "mains_water": "Kaltwasser folgt dem Erdreich, nichts hier prüft es",
         "plant_room_air": "die Luft um den Speicher darf warm oder so kalt wie draußen sein",
         "set_point": "ein Sollwert, keine gemessene Temperatur",
-        "fire_not_recorded": "ein Ofen: Wann das Feuer brennt, wird nicht aufgezeichnet"
+        "fire_not_recorded": "ein Ofen: Wann das Feuer brennt, wird nicht aufgezeichnet",
+        "no_set_point": "braucht den Warmwasser-Sollwert der Pumpe"
       }
     }
   },
@@ -2812,6 +2815,14 @@
     "setup_check_power": {
       "title": "Die Wärmepumpe zieht mehr als die eingetragene höchste Leistung",
       "description": "{sensors} zeigte {value}, während die Pumpe lief, mehr als die eingetragene höchste Leistung. Ist die Zahl die elektrische Leistung der Pumpe, und läuft noch etwas anderes über denselben Zähler? Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen."
+    },
+    "setup_check_same_water": {
+      "title": "Der Rücklaufsensor des Kreises folgt dem Rücklauf der Wärmepumpe",
+      "description": "{sensors}: Die beiden bleiben innerhalb von {value} beieinander, während die Pumpe läuft, obwohl in der beschriebenen Anlage ein Speicher dazwischen steht. Sitzt der erste im Wasser der Pumpe? Dann hält der Plan den Kreis für wärmer, als er ist. Wähle den Sensor im Heizkörper- oder Fußbodenkreis selbst, oder lass das Feld leer. Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen."
+    },
+    "setup_check_outlet_limit": {
+      "title": "Warmwasser bleibt unter der geplanten Temperatur",
+      "description": "{sensors}: Die Pumpe beendet ihre Warmwasserläufe, bevor der Speicher den vorgegebenen Sollwert erreicht, und ihr heißestes Wasser hat dann jedes Mal {value}. Ist das das heißeste Wasser, das sie machen kann? Dann trage diese Temperatur als höchste Wassertemperatur der Pumpe ein, und der Plan rechnet damit. Die Pumpe kann auch ein eigenes Zeitlimit für Warmwasser haben. Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen."
     },
     "lower_floor_modelled": {
       "title": "Die Temperatur im Untergeschoss wird modelliert, nicht gemessen",

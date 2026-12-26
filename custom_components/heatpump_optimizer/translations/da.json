@@ -2612,7 +2612,9 @@
         "loop_level": "Gulvkredsens temperatur",
         "tank_level": "Varmtvandets temperatur",
         "building": "Varmetab, lært i forhold til besvaret",
-        "power": "Højeste effekt"
+        "power": "Højeste effekt",
+        "same_water": "Kredsens og pumpens vand adskilt",
+        "outlet_limit": "Det varmeste vand, pumpen laver"
       }
     },
     "setup_check_reason": {
@@ -2640,7 +2642,8 @@
         "mains_water": "koldt vand følger jorden, intet her kan prøve det",
         "plant_room_air": "luften omkring tanken kan være varm eller lige så kold som ude",
         "set_point": "et sætpunkt, ikke en målt temperatur",
-        "fire_not_recorded": "en ovn: hvornår der brænder ild, registreres ikke"
+        "fire_not_recorded": "en ovn: hvornår der brænder ild, registreres ikke",
+        "no_set_point": "kræver pumpens sætpunkt for varmt vand"
       }
     }
   },
@@ -2812,6 +2815,14 @@
     "setup_check_power": {
       "title": "Varmepumpen bruger mere end den indtastede højeste effekt",
       "description": "{sensors} har vist {value}, mens pumpen kørte, mere end den højeste effekt, du har indtastet. Er tallet pumpens elektriske effekt, og bruger noget andet den samme måler? Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer."
+    },
+    "setup_check_same_water": {
+      "title": "Kredsens retursensor følger varmepumpens egen retur",
+      "description": "{sensors}: de to holder sig inden for {value} af hinanden, mens pumpen kører, selv om der står en tank imellem i det system, du har beskrevet. Sidder den første i pumpens eget vand? Så tror planen, at kredsen er varmere, end den er. Vælg sensoren i selve radiator- eller gulvkredsen, eller lad feltet stå tomt. Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer."
+    },
+    "setup_check_outlet_limit": {
+      "title": "Varmtvandet stopper under den planlagte temperatur",
+      "description": "{sensors}: pumpen afslutter varmtvandskørslerne, før beholderen når det sætpunkt, den har fået, og dens varmeste vand er da {value} hver gang. Er det det varmeste vand, den kan lave? Indtast så den temperatur som pumpens højeste vandtemperatur, så regner planen med den. Pumpen kan også have sin egen tidsgrænse for varmt vand. Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen på nederste etage er modelleret, ikke målt",

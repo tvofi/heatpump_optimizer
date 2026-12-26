@@ -2612,7 +2612,9 @@
         "loop_level": "Gulvsløyfens temperatur",
         "tank_level": "Varmtvannets temperatur",
         "building": "Varmetap, lært mot besvart",
-        "power": "Høyeste effekt"
+        "power": "Høyeste effekt",
+        "same_water": "Sløyfens og pumpens vann atskilt",
+        "outlet_limit": "Det varmeste vannet pumpen lager"
       }
     },
     "setup_check_reason": {
@@ -2640,7 +2642,8 @@
         "mains_water": "kaldtvannet følger bakken, ingenting her prøver det",
         "plant_room_air": "luften rundt tanken kan være varm eller like kald som ute",
         "set_point": "et settpunkt, ikke en målt temperatur",
-        "fire_not_recorded": "en ovn: når det brenner, registreres ikke"
+        "fire_not_recorded": "en ovn: når det brenner, registreres ikke",
+        "no_set_point": "krever pumpens settpunkt for varmtvann"
       }
     }
   },
@@ -2812,6 +2815,14 @@
     "setup_check_power": {
       "title": "Varmepumpen trekker mer enn den oppgitte høyeste effekten",
       "description": "{sensors} har vist {value} mens pumpen gikk, mer enn den høyeste effekten du har oppgitt. Er tallet pumpens elektriske effekt, og bruker noe annet den samme måleren? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_same_water": {
+      "title": "Sløyfens retursensor følger varmepumpens egen retur",
+      "description": "{sensors}: de to holder seg innenfor {value} av hverandre mens pumpen går, selv om det står en tank imellom i anlegget du har beskrevet. Sitter den første i pumpens eget vann? Da tror planen at sløyfen er varmere enn den er. Velg sensoren i selve radiator- eller gulvsløyfen, eller la feltet stå tomt. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_outlet_limit": {
+      "title": "Varmtvannet stopper under den planlagte temperaturen",
+      "description": "{sensors}: pumpen avslutter varmtvannskjøringene før berederen når settpunktet den har fått, og det varmeste vannet er da {value} hver gang. Er det det varmeste vannet den kan lage? Oppgi i så fall den temperaturen som pumpens høyeste vanntemperatur, så regner planen med den. Pumpen kan også ha en egen tidsgrense for varmtvann. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen i underetasjen er modellert, ikke målt",

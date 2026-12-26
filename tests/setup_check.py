@@ -59,7 +59,7 @@ WATER = ("pump_supply", "pump_return", "house_supply", "house_return", "loop_ret
 def plant(seed, days=10, pipe="direct", emitter="floor", dhw=True, tank_sensor=True, onoff=False, wood=False, power=True, water=True, house=True,
           heater=False, signals=("space_heater", "tank_heater"), answer=None, mode=True, duty=True, cool=False, season="winter", warmer=0., off=0.,
           two=False, upper=None, lower=None, draw_k=0., away=False, own=True,
-          layout=None, tank="probe", form=None, minimum=42., tank_loss=None, draws=True, status=False, prefill=False, shared=False, holiday=False, loss=None, over=0.):
+          layout=None, tank="probe", form=None, minimum=42., tank_loss=None, draws=True, status=False, prefill=False, shared=False, holiday=False, loss=None, over=0., hottest=None):
     """(configuration, states by entity id). `emitter` is what the loop feeds; `upper` and `lower` are what is answered.
 
     `pipe`: direct, buffer (tank, no valve), valve (tank and valve), "valve only". `tank`: how a tank is entered, "probe" or "volume".
@@ -93,7 +93,9 @@ def plant(seed, days=10, pipe="direct", emitter="floor", dhw=True, tank_sensor=T
         setp = np.clip(24 + want / HA, 22, 55); store = Tb - over if store_ else mass; d = charge and dhw
         if not d: run = True if store < setp - 2 and heat else False if (store > setp + 2 or not heat) else run
         q = e = 0.; cold = 1 - draw_k * max(55 - ps, 0)
-        if d: e = Mx * (1 if onoff else .85); q = e * 2.6; ps = Td + q / flow * .6 + 3; pr = ps - q / flow
+        if d:
+            e = Mx * (1 if onoff else .85); q = e * 2.6; ps = Td + q / flow * .6 + 3; pr = ps - q / flow
+            if hottest and ps >= hottest: ps, charge = hottest, False  # the pump ends the run at its hottest water
         elif chill: e = Mx * .5; q = -e * 3; pr = 20.; ps = pr + q / flow; K[i] = 1
         elif run: e = (Mx if onoff else np.clip(want / 3.5 * 1.2, Mn, Mx)) * cold; q = e * 3.5
         Ht[i] = heater and d and Td < 46; Hs[i] = heater and heat and o < -4 and run and not d; extra = 3. * (Ht[i] or Hs[i])
@@ -139,6 +141,9 @@ def plant(seed, days=10, pipe="direct", emitter="floor", dhw=True, tank_sensor=T
         if role not in skip: add(role, np.round(X[role][s] + r.normal(0, .15, len(X[role][s])) + wander, 1), units)
     if power: add("power", np.round(E[s], 3), {"unit_of_measurement": "kW", "device_class": "power"})
     if duty and dhw: add("duty", np.where(D[s], "hot_water", np.where(K[s], "cooling", "heating")))
+    if dhw:
+        add("set_point", np.full(len(E[s]), minimum + 8), {"unit_of_measurement": "°C"})
+        if duty and tank_sensor and hottest is None: config[C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP] = 65.
     if status: add("mode", np.where(E[s] <= 0, "idle", np.where(K[s], "cooling", "heating")))
     elif mode: add("mode", np.where(K[s], "cool", "heat_dhw" if dhw else "heat"))
     for role, on in (("space_heater", Hs), ("tank_heater", Ht)):
@@ -414,6 +419,37 @@ def building_and_other_heat() -> None:
     R.check("null control: without the learner's own step it comes and goes", turns > 0, str(turns))
 
 
+def added_checks() -> None:
+    """The coordinator's two additions of 26 December."""
+    for name, kw in (("no hot water, radiators", dict(pipe="valve", dhw=False, emitter="radiators")), ("no hot water, floor", dict(pipe="valve", dhw=False)),
+                     ("hot water, radiators, tank without a valve", dict(pipe="buffer", emitter="radiators"))):
+        houses = [plant(s, **kw) for s in range(10)]
+        wrong = [take("loop_return", "pump_return")(m) for m in houses]
+        found = sum("same_water:loop_return+pump_return" in asked(m) for m in wrong)
+        R.check(f"{name}: the pump's return in the loop slot is named, 10 of 10; the right sensor in none", found == 10 and not any(asked(m) for m in houses), f"{found}, {[asked(m) for m in houses if asked(m)][:2]}")
+    one = asked(take("loop_return", "pump_return")(plant(0, dhw=False, emitter="radiators")))
+    R.check("without a tank between the two are one water: not named", not one, str(one))
+    capped = [plant(s, pipe="valve", hottest=48.0) for s in range(10)]
+    got = [[v for v in sc.review(evidence(m)) if v.rule == "outlet_limit"][0] for m in capped]
+    named = [v for v in got if v.state == Q]
+    R.check("charges that end under the set-point at the pump's hottest water are named, with that temperature", len(named) >= 6 and all(abs(v.value - 48) <= 1 for v in named), f"{len(named)} of 10, {sorted(round(v.value, 1) for v in named)}")
+    off = take("loop_return", "pump_return")(plant(0, pipe="valve", dhw=False))
+    for k, want in ((0.5, Q), (1.5, sc.FITS)):
+        moved = (off[0], {**off[1], "sensor.pump_return_2": [NS(state=str(round(float(x.state) + k, 1)), entity_id=x.entity_id, attributes=x.attributes) for x in off[1]["sensor.pump_return_2"]]})
+        v = next(v for v in sc.review(evidence(moved)) if v.rule == "same_water")
+        R.check(f"a second sensor {k:g} K off in the pump's return: {want}", v.state == want, str(v))
+    for entered, want in ((47.0, sc.FITS), (48.0, sc.FITS), (55.0, Q)):
+        v = next(v for v in sc.review(evidence(({**capped[0][0], C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: entered}, capped[0][1]))) if v.rule == "outlet_limit")
+        R.check(f"with {entered:g} °C entered: {want}", v.state == want, str(v))
+    v = next(v for v in sc.review(evidence(plant(0, pipe="valve"))) if v.rule == "outlet_limit")
+    R.check("charges that reach the set-point are not", v.state == sc.FITS, str(v))
+    bare = ({k: x for k, x in capped[0][0].items() if k != C.CONF_DHW_SETPOINT_ENTITY}, capped[0][1])
+    R.check("without the pump's set-point nothing is said", next(v for v in sc.review(evidence(bare)) if v.rule == "outlet_limit").why == "no_set_point")
+    number = lambda v, unit: NS(state=v, entity_id="number.w", attributes={"unit_of_measurement": unit} if unit else {})  # noqa: E731
+    R.check("a set-point is read by its unit; one that states none reads nothing",
+            np.allclose(sh._set_points([number("122", "°F"), number("50", "°C")]), 50.0) and sh._set_points([number("50", None), number("unavailable", "°C"), None]) is None)
+
+
 def life_of_a_finding() -> None:
     made = plant(0, pipe="valve", signals=())
     say = lambda raised, m: sc.speak(raised, sc.review(evidence(m)))  # noqa: E731
@@ -471,7 +507,7 @@ def tables_are_complete() -> None:
             named = {r for v in rule(Told(read)) for r in v.roles}
             entered(Told(declared))
             # What is measured is no entry; tank_new only words a reason.
-            gaps |= {(rule.__name__, k) for k in read - declared - {"c", "entity", "kw", "hot_water", "cooling", "heater", "tank_kept", "tank_new", "loss_scale"}}
+            gaps |= {(rule.__name__, k) for k in read - declared - {"c", "entity", "kw", "hot_water", "cooling", "heater", "tank_kept", "tank_new", "loss_scale", "set_point"}}
             gaps |= {(rule.__name__, k) for k in seen - set(roles) - named}
     R.check("each rule's id names every entry it reads", not gaps, str(sorted(gaps)))
     pages = {row.key for row in flow_mod._OPTION_FIELDS}
@@ -487,7 +523,7 @@ def _reasons() -> set[str]:
     """Every reason in the rules' source: the string after ``UNCHECKED``, the two chosen by an expression, and the table's."""
     import re
     source = (COMPONENT / "setup_check.py").read_text(encoding="utf-8")
-    said = set(re.findall(r'UNCHECKED, "(\w+)"', source)) | {"ask_heater", "heater_on_meter", "may_be_one_water", "too_few_hours_since_change"}
+    said = set(re.findall(r'UNCHECKED, "(\w+)"', source)) | {"no_set_point", "cooling_not_known", "ask_heater", "heater_on_meter", "may_be_one_water", "too_few_hours_since_change"}
     said |= set(re.findall(r'return "(\w+)"$', source, re.M)) | {"too_few_runs", "no_tank_sensor"}
     return said | set(sc.NOT_JUDGED.values())
 
@@ -815,7 +851,7 @@ def waters_apart() -> None:
 
 def main() -> int:
     full = "--full" in sys.argv
-    sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, life_of_a_finding,
+    sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
                 lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart, figures]
     for section in sections:

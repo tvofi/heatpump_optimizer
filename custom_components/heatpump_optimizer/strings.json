@@ -2612,7 +2612,9 @@
         "loop_level": "Floor loop temperature",
         "tank_level": "Hot water temperature",
         "building": "Heat loss, learned over answered",
-        "power": "Highest power"
+        "power": "Highest power",
+        "same_water": "Loop and pump water apart",
+        "outlet_limit": "Hottest water the pump makes"
       }
     },
     "setup_check_reason": {
@@ -2640,7 +2642,8 @@
         "mains_water": "cold water follows the ground, nothing here tests it",
         "plant_room_air": "the air around the tank may be warm or as cold as outdoors",
         "set_point": "a set-point, not a measured temperature",
-        "fire_not_recorded": "a stove: when the fire burns is not recorded"
+        "fire_not_recorded": "a stove: when the fire burns is not recorded",
+        "no_set_point": "needs the pump's hot water set-point"
       }
     }
   },
@@ -2812,6 +2815,14 @@
     "setup_check_power": {
       "title": "The heat pump draws more than its entered highest power",
       "description": "{sensors} has shown {value} while the pump ran, more than the highest power you entered. Is the figure the pump's electrical power, and does something else use the same meter? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_same_water": {
+      "title": "The loop return sensor follows the heat pump's own return",
+      "description": "{sensors}: the two stay within {value} of each other while the pump runs, though a tank stands between them in the system you described. Is the first one a sensor in the pump's own water? Then the plan reads the loop as warmer than it is. Pick the sensor in the radiator or floor loop itself, or leave the field empty. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_outlet_limit": {
+      "title": "Hot water stops below the planned temperature",
+      "description": "{sensors}: the pump ends its hot water runs before the tank reaches the set-point it was given, and its hottest water is then {value} each time. Is that the hottest water it can make? Then enter that temperature as the pump's highest water temperature, and the plan counts on it. The pump may also have a time limit of its own for hot water. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
     },
     "lower_floor_modelled": {
       "title": "The downstairs temperature is modelled, not measured",

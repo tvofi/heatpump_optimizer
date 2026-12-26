@@ -71,6 +71,8 @@ class Evidence:
     one_circuit: bool = True                         # the house pair and the loop return are one circuit: no circuit runs beside the valve
     one_tank: bool = False                           # rooms and hot water share one tank
     tank_kept: np.ndarray | None = None              # hot water was asked for: by the schedule, not away, not switched off; None: not known
+    set_point: np.ndarray | None = None              # the hot-water set-point the pump was given; None: not read
+    max_outlet_c: float | None = None                # the entered highest water temperature; None: empty
     tank_new: bool = False                           # the entry changed within the history, so fewer hours count
     schedule: str = ""                               # the hot-water schedule as entered
     loss_scale: float | None = None                  # the learned correction of the heat loss, once it has settled
@@ -203,6 +205,60 @@ def hot_water_answer(e: Evidence) -> Iterator[Verdict]:
         yield Verdict(*name, QUESTION if wrong else FITS, value=mid)
 
 
+def same_water(e: Evidence) -> Iterator[Verdict]:
+    """A second sensor in the pump's own water keeps its temperature the whole run; a loop behind a tank or valve parts from it."""
+    if "loop_return" in e.c and "pump_return" in e.c and e.entity["loop_return"] != e.entity["pump_return"]:
+        on, roles = _running(e), ("loop_return", "pump_return")
+        heats = None if on is None else _heating(e, on)
+        if not e.one_circuit:
+            # The lower circuit drinks tank water beside the valve, and may send it back as warm as the pump gets it.
+            yield Verdict("same_water", roles, UNCHECKED, "two_circuits")
+        elif not e.apart_return:
+            yield Verdict("same_water", roles, UNCHECKED, "may_be_one_water")
+        elif heats is None:
+            yield Verdict("same_water", roles, UNCHECKED, "no_power_sensor" if on is None else "cooling_not_known")
+        else:
+            apart = _latest(np.abs(e.c["loop_return"] - e.c["pump_return"]), heats)
+            if len(apart) * SAMPLE_H < MIN_HOURS:
+                yield Verdict("same_water", roles, UNCHECKED, "too_few_hours")
+            else:
+                most = float(np.percentile(apart, 90))
+                yield Verdict("same_water", roles, QUESTION if most <= SENSORS_DIFFER_K else FITS, value=most)
+
+
+def _stops(e: Evidence, hot_water: np.ndarray, asked: np.ndarray) -> tuple[list[float], list[float]]:
+    """For each hot-water run read whole: how far under the set-point, still standing after it, the tank ended, and the hottest water the pump made."""
+    short, top = [], []
+    for start in np.flatnonzero((hot_water[1:] == 1) & (hot_water[:-1] == 0)) + 1:
+        end = start + int(np.argmin(np.append(hot_water[start:] == 1, False)))
+        if end >= len(hot_water):
+            continue                                 # still under way
+        tank, supply = e.c["hot_water"][start:end + 1], e.c["pump_supply"][start:end]
+        if np.isfinite([*tank, *supply, asked[end]]).all():
+            short.append(float(asked[end] - tank.max()))
+            top.append(float(supply.max()))
+    return short[-3 * MIN_RUNS:], top[-3 * MIN_RUNS:]
+
+
+def outlet_limit(e: Evidence) -> Iterator[Verdict]:
+    """Hot-water runs that end under a set-point still standing, each at the same water temperature: the pump makes no hotter water."""
+    if not (e.dhw and "hot_water" in e.c and "pump_supply" in e.c):
+        return
+    name = ("outlet_limit", ("pump_supply", "hot_water"))
+    if e.hot_water is None or e.set_point is None:
+        yield Verdict(*name, UNCHECKED, "duty_not_known" if e.hot_water is None else "no_set_point")
+        return
+    short, top = _stops(e, e.hot_water, e.set_point)
+    if len(short) < MIN_RUNS:
+        yield Verdict(*name, UNCHECKED, "too_few_runs")
+        return
+    # The grid can miss a run's last minutes, never overstate them: the highest is the one to offer.
+    reached = max(top)
+    stops = np.median(short) > SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS
+    known = e.max_outlet_c is not None and e.max_outlet_c <= reached + SENSORS_DIFFER_K
+    yield Verdict(*name, QUESTION if stops and not known else FITS, value=reached)
+
+
 def loop_level(e: Evidence) -> Iterator[Verdict]:
     """A floor loop fed with water made for it is never this far over its room."""
     if "loop_return" in e.c and "indoor" in e.c:
@@ -272,6 +328,8 @@ RULES: Mapping[Callable[[Evidence], Iterator[Verdict]], tuple[tuple[str, ...], C
     same_sensor: ((), lambda e: (e.apart_supply, e.apart_return, e.one_tank)),
     order: ((*_DUTY, "pump_supply", "pump_return", "house_supply", "house_return", "loop_return", "indoor", "outdoor"), lambda e: (e.dhw, e.on_kw, e.one_circuit)),
     hot_water_answer: ((*_DUTY, "hot_water"), lambda e: (e.dhw, e.apart_supply, e.apart_return, e.one_tank)),
+    same_water: ((*_DUTY, "pump_supply", "house_supply", "house_return", "indoor", "outdoor"), lambda e: (e.apart_return, e.on_kw, e.one_circuit)),
+    outlet_limit: (("duty", "mode", "set_point"), lambda e: (e.dhw, e.max_outlet_c)),
     loop_level: (_DUTY, lambda e: (e.floor_loop, e.loop_tempered, e.dhw, e.apart_return)),
     tank_level: ((), lambda e: (e.hot_water_min_c, e.schedule)),
     building: ((), lambda e: (e.loss_answered, e.answers)),
@@ -308,6 +366,7 @@ def speak(raised: Collection[str], verdicts: Collection[Verdict]) -> tuple[tuple
 #: The answers a rule's question may be about beside the sensors it names, so the page can lead to them.
 _ANSWERS: Mapping[str, tuple[str, ...]] = {
     "tank_level": (const.CONF_DHW_MIN_TEMP,),
+    "outlet_limit": (const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP,),
     "power": (const.CONF_HEAT_PUMP_MAX_POWER,),
 }
 _UNITS: Mapping[str, str] = {"building": "×", "power": " kW"}
