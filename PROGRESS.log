@@ -101,3 +101,4 @@
 1798283053 HB waits for done-pp
 1798283337 CKPT all 185 reached rows: 76 better, 109 same, 0 worse; suites green, two reds are batch D's own; body in the pre-PR check snapshot fe259011696c
 1798283341 HB waits for done-pp
+1798283575 HB alive
