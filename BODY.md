@@ -1,4 +1,4 @@
-R12-OWNER-ASSISTANT-GUIDE part 0: the setup assistant sends the house description whole, or says it is too long. Part of #4898.
+R12-OWNER-ASSISTANT-GUIDE part 0: the setup assistant sends the house description whole, or says it is too long.
 
 The description was cut at 200 characters with no word to the user, because it went through the cap meant for the model's `reason` lines. It now keeps the markdown, URL and control-character stripping and loses the cap. When the prompt would pass its existing byte cap, the description field shows `assistant_notes_too_long` (six languages), nothing is sent, and the typed text stays in the box.
 
@@ -14,11 +14,11 @@ The description was cut at 200 characters with no word to the user, because it w
 
 ## Head
 
-`06f04a4fbeb2d11f82e17c71f0d383c0f0a9b6a0`
+`c8553d641193d17da49fb920a323d20def2db5dd`
 
 ## Mutation proof
 
-Failing first at 659aa761a9d8: both new behaviour checks in `tests/assistant.py` failed and the third raised. At the head, each removal reddens its check: the reply cap put back on the description ("reaches the AI task whole"), the suggested value removed ("stays in the box"), the length check before stripping removed ("refused before it is cleaned").
+Failing first at 659aa761a9d8: both new behaviour checks in `tests/assistant.py` failed and the third raised. At the head, each removal reddens its check: the reply cap put back on the description ("reaches the AI task whole"), the suggested value removed ("stays in the box"), the length check before stripping removed ("refused before it is cleaned"). Added after review, each shown red with its removal and green with it restored: the `raise DescriptionTooLong(str(err)) from err` replaced by a bare `raise` (the script ends on the uncaught `ValueError`), and the description sent without `_plain_text` ("a description with a link is sent cleaned").
 
 ## Null control
 
@@ -26,13 +26,13 @@ Failing first at 659aa761a9d8: both new behaviour checks in `tests/assistant.py`
 
 ## Figures
 
-- `python3 tests/assistant.py`: 191 checks passed at the head.
+- `PYTHONPATH=tests/hastub python3 tests/assistant.py`: 193 checks passed at the head.
 - `python3 tools/audit/archscore/score.py --diff 659aa761a9d8 HEAD` (at 8bc3568113): `Architecture score: dS +0.0000 NULL`.
-- Scoped gate (`GATE_SCOPE=auto`) at 2b269831b4: one script failed, `tests/typing_ruler.py` (one `arg-type` in the refusal branch), fixed by restoring that branch as on main. The gate was not run again; at later commits `assistant.py`, `typing_ruler.py`, `structure.py` and `config_flow_steps.py` were re-run and passed, the last two before the test-only commit.
+- Scoped gate (`GATE_SCOPE=auto`) at 2b269831b4: one script failed, `tests/typing_ruler.py` (one `arg-type` in the refusal branch), fixed by restoring that branch as on main. The gate was not run again; at later commits `assistant.py`, `typing_ruler.py`, `structure.py` and `config_flow_steps.py` were re-run and passed, the last two before the test-only commit. The last commit adds two checks and rewords one docstring; only `tests/assistant.py` was run on it.
 
 ## Red checks
 
-- `tests / mutation` at 06f04a4fbeb2: red by construction on the 4 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at 06f04a4fbeb2: red by construction on 4 unpinned sites; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
