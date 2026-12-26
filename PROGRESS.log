@@ -1,3 +1,4 @@
 1798265382 INIT r12-fix-r12-owner-install-replay
 1798265505 HB alive
 1798265645 CKPT read brief, contract, replay.py; scouting snapshot 1f68faaae36d
+1798265657 HB waits for done-scout
