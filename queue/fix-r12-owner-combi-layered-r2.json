@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-owner-combi-layered-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-owner-combi-layered",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-owner-combi-layered-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-combi-layered",
+    "refs/heads/handoff-body/r12-owner-combi-layered"
+  ],
+  "created_at": "2026-12-26T19:51:52Z"
+}
