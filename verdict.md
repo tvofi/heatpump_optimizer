@@ -1,69 +1,78 @@
-Design review: revise 13fb915239bf63f4913320f6aa1c8c2918580f9f product-tradeoff-regression
+Design review: revise 1a89346835fe892db03cc6486d94f29ac043e005 product-tradeoff-regression
 
-Judged by the coordinator's rules of 25 December. The note says itself that "no row worse by the one number" does not hold, and my own rows agree. By the owner's order a worse row blocks, so this shape is not dispatched. Rule (3) also fails, and the setup guard does not do what the matrix says. The three points of the last verdict are answered as asked.
+The shape is right and far better than the four notes before it. On Return units, my own rows confirm it. It is sent back for one bound that makes large pumps on Flow units colder and dearer, for the Flow rows the real solver never saw, and for matrix rows still handed to the fixer. The first has a one-line cure, measured below.
 
-## What was measured
+## Points
 
-The note's own prototype and `m4_bar.py`, on rows of my own: 64 rows, `draw(7101, 32)` and `draw(7102, 32, long)`. The unseen seeds 5 and 6 were neither run nor read. This plant is the note's, not an independent one. Controls red in every line.
+1. **Flow with the supply read is worse for large pumps, and the note says it is not.** `design.md`, matrix row "Flow, supply read: one worse by 0.01"; `spike.patch`, `_feedback_bounds`, `highs = [base]`. On 24 rows of my own (`m5_level.py --draw 9303:12 --draw 9304:12 --unit flow`, six minutes, paired) **7 are worse at one price** and 9 at a moving one. Five are clear, and they are exactly the five pumps with a top of 7.4 kW or more:
 
-| rule | minutes mixed | all at minute 10 |
-|---|---|---|
-| (1a), (1b), (2), (4) | hold | hold |
-| (3) starts | **2 rows** (a run with 7 starts against 3; a row with one more) | holds |
-| rows worse, price moving / one price | **13 / 13**, at most 7.6 | **12 / 12**, at most 3.4 |
-| starts, main's | 263, 379 | 267, 386 |
+   | row | pump, kW | one price: mean, error | room under the plan |
+   |---|---|---|---|
+   | 9303-0 | 1.6 to 7.9 | +0.701, 0.091 | up to 1.30 K over the 24 rows, main 0.79 |
+   | 9304-6 | 2.1 to 7.4 | +0.369, 0.059 | |
+   | 9303-10 | 1.9 to 7.6 | +0.204, 0.047 | |
+   | 9304-0 | 2.1 to 7.6 | +0.128, 0.038 | |
+   | 9304-7 | 2.0 to 7.4 | +0.039, 0.020 | |
 
-- Every third seen row at minute 10 gives the note's picture too: 16 / 16 rows worse, at most 16.5 (row 3-38), and (1a) over by 0.01 kWh in one row.
-- Runs over 8 hours: of those that open their row, none differs from main's (5 of mine, 11 of the seen third). The strike and the cut do what they say.
-
-**Which worse rows are real.** One solve minute is one throw of the dice. I ran 14 of my rows, eight of them picked because they had come out worse or erratic, at six solve minutes (0 to 25), both arms, paired:
-
-| row | mean against main | standard error | reading |
-|---|---|---|---|
-| 7102-23 | +2.11 | 0.52 | worse |
-| 7102-26 | +1.26 | 0.10 | worse at all six |
-| 7101-16 | +0.23 | 0.06 | worse |
-| 7102-8 | +0.22 | 0.02 | worse at all six |
-| 7102-19, the +7.6 above | -47.83 | 21.03 | chance, -121 to +14 |
-| the other nine | -2.69 to +0.10 | | two better, seven undecided |
-
-So the rule as read counts chance as harm, and yet a real, small harm remains. Neither half can be waved off.
-
-## The points
-
-1. **Rows are worse, and the note keeps the part that makes them so.** `design.md`, "Not met" and "Why rows are worse": the open-loop target puts the kWh in early, and the comfort terms price that. Class `product-tradeoff-regression`. Wanted: a shape in which no row is worse by the paired reading below, or the rule off where one is.
+   **Cause.** The rule never writes over the open-loop target. The note calls that "today's bounds". It is not: today's `_feedback_bounds` ends at `_heat_ceiling_c`, and only the start writes the open-loop target. On a Flow unit the supply rises with the draw, so a large pump needs a target over the open-loop one to hold its level. It is held under it and delivers too little.
+   **Shown.** The same law with main's own upper bound (the heating ceiling and the controller's limit), three minutes, same 24 rows: worse at one price falls from 7 to 1 (+0.008), the sum goes from -0.14 to -1.85, the mean miss of the level from 0.37 to 0.12 kW, the coldest room from 1.22 to 0.75 K under the plan. 12 rows on Return with floor and 12 with radiators do not change by a digit.
+   Wanted: main's bound kept, which also removes a rule; every Flow row of the matrix run again; the sentence corrected.
 Carry: R12-SEAM-actuation-feedback
-2. **Rule (3) fails by the decided words, "a second such row does".** The note reports one seen row and 3 to 5 check rows; mine add two with minutes mixed, 7101-17 (run 3: 7 starts against 3) and 7102-23. This is no longer one row for the fixer to look into. Class `product-tradeoff-regression`. Wanted: the cause found in the design, starting from 7101-17, the largest.
+2. **The real solver, which the note makes the judge, never ran a Flow unit.** `m6_solver.py` fixes the unit to `return`; the note says so under Limits, but the Outcome reads as if for all. I ran five Flow rows with four lines changed (unit, controlled temperature, the supply sensor and its reading), at minutes 3, 8, 18 and 23:
+
+   | row | the note's law | with main's upper bound |
+   |---|---|---|
+   | floor/winter_moderate | -0.040, 0.049 | not run |
+   | floor/winter_typical | 0.000 | not run |
+   | buffer/winter_moderate | -0.119, 0.127 | not run |
+   | radiators/winter_moderate | **+0.061, 0.019** of 16.4 | **+0.058, 0.012** |
+   | floor_dhw/winter_moderate | +0.157, 0.162 of 19.7 | +0.035, 0.123 |
+
+   So Flow gains nothing certain in money there, and radiators are 0.4 % worse. Starts fall: 541 to 447 over the five. Wanted: the Flow unit as an axis of `m6_solver.py`, the setups run on it, and radiators explained or cured.
 Carry: R12-SEAM-actuation-feedback
-3. **The buffer guard does not cover the buffer row.** The matrix keeps "buffer on the heating water" as today's; "Shape" implements that as no `buffer_is_store`. `thermal_model.py:291` makes that true only with a throttling valve **and** 100 L or more. A tank with no such valve, up to the form's 1500 L (`config_flow.py:1779`), therefore gets the rule. The plant on which the note measured (2) failing in 7 rows has no valve in it at all, so it is exactly the install the guard lets through. On 22 of my rows with 200 and 500 L added, (1a) to (4) held, so the harm the note measured is not certain there; but the matrix and the guard contradict each other. Class `class-open`. Wanted: guard on the tank's volume on the heating water, or a matrix row for a tank without a valve with its own measurement.
+3. **A supported pump gets worse and stands in no decision.** Matrix row "start programme over the booked level", Flow: the note's own 4 of 11 worse, at most 0.66, are left out of the Outcome's "3 worse" and of Decisions. Mine: 3 of 12 at one price, 7 of 12 at a moving one. The cure of point 1 leaves 2 and 5, at most 0.044 at one price. Not learning the offset in a run's first five minutes changed nothing. Wanted: run again after point 1; what is left goes under Decisions by name.
 Carry: R12-SEAM-actuation-feedback
-4. **The emitter guard has no reader to follow.** "Read as the model reads them": no model code reads `upper_floor_emitter` or `lower_floor_emitter`. `presets.py` uses them for the preset, `topology.py:1015` for the drawing, and the two treat an unanswered key differently (upper radiators, lower floor; against None). Two installs go wrong. A one-zone floor house stores the default `radiators` for the upper floor (`quick_setup.py:221`), so "floor in every zone" read literally switches the rule off. A one-zone radiator house with no stored answer is read as floor by the preset's default, and gets a rule the note measured as unfit for radiators. Class `class-open`. Wanted: one zone reads the lower answer only, as `_zone_emitters` does, and unanswered means today's behaviour; a matrix row and a test for each.
-Carry: R12-SEAM-actuation-feedback
-5. **The matrix leaves supported combinations out.** Class `class-open`.
-   - Hot water is "not measured" and handed to the fixer. The owner's order has it compared before and after, per row, in the design; a tank, a combi store and none are supported today.
-   - The D12 layouts (`slab_shunt`, `single_tank_valve`, `two_tank_4way`, `valve_upper_direct_slab`, `no_valve`) and valve modes are not named; one row says "mixing valve shut down".
-   - Zones shut, light and heavy house carry the rule although rows are worse there (at most 1.34, 38 and 1.08). The note is right that no setting tells a heavy house from a light one, and by the owner's words the rule then stays as today unless point 1 is cured.
-   Wanted: each named, with a measurement or the reason it stays as today.
+4. **The matrix still hands supported rows to the fixer.** "Not measured: the fixer's first run" was point 5 of the last verdict. By the owner's order the design compares them. I closed what I could, through `m6_solver.py` with added setups, Return, `winter_moderate`:
+
+   | setup | law less main, error | starts |
+   |---|---|---|
+   | `two_tank_4way`, wood probe set, no fire | -1.751, 0.117 of 34.3 | 42, 24 |
+   | `valve_upper_direct_slab`, 12 h, two minutes | -1.703, 0.199 of 19.7 | 6, 3 |
+   | hot water with radiators | -3.285, 0.505 | 21, 20 |
+   | hot water with a buffer and valve | -0.202, 0.124 | 21, 21 |
+   | hot water, light house / heavy house | -0.386, 0.141 / -0.107, 0.098 | 16, 13 / 17, 10 |
+   | hot water with two zones, 12 h, two minutes | -1.314, 0.588 | 25, 16 |
+   | radiators / heavy / light, `shoulder` | -0.011, 0.022 / +0.012, 0.012 / 0.000 | 3, 6 / 1, 1 / 0, 0 |
+
+   Hot water never went under its minimum in these, and no room did.
+   Still open: **combi stores**, **a burning wood furnace or second source**, **solar**. `slab_shunt` needs no run but its reason: `topology_layout_valid` never accepts it, so it runs as `single_tank_valve`. For combi stores the harness itself does not work yet: with the option on, main's own tank is under the hot-water minimum for 16.7 of 24 hours (28.6 °C at the lowest), so its -0.301 says nothing. Wanted: a harness that keeps a combi store's hot water on main, then the three rows, or the reason each stays as today.
 Carry: R12-SEAM-actuation-feedback
 
-## The decision the note asks for
+## The two decisions: does the evidence hold?
 
-decision: orchestrator, and it touches the owner's wording ("beyond the null control's noise"), so tvofi's word is needed if the noise is redefined.
-
-- **Not (b) as written.** Taking main's move at another solve minute as the allowance widens it to about 3.0 on my rows. That hides 7102-23 (+2.1) and 7102-26 (+1.3), which are worse on average. `EARLY=60` does not cure the harm either: 11 / 13 and 10 / 6 of my rows stay worse, 7102-19 goes from +7.6 to +10.5 with minutes mixed, (3) fails in 3 rows and 1, and the starts rise from 263 to 305 and 267 to 300.
-- **Recommended: keep the rule, measure it fairly.** Per row, both arms at the same six or more solve minutes and meter draws, paired; a row is worse where the mean difference is above zero by more than its own error. It removes the chance rows and keeps the real ones, and needs no wider allowance. It must be fixed before the next run, and the unseen set stays closed until the seen rows hold.
-- **If no shape passes that, (a): part 2 stops** and #4402, #4403 and #4747 stay open. This is the fourth note and the re-cut; a fifth on the same target would repeat this result.
+- **decision: owner. No loop where the supply is not read.** The evidence holds. On 12 rows of mine, six minutes: 7 worse at one price (at most +0.62) and 8 at a moving one (at most +1.01), starts 2999 to 2139. So that decision and "no setup worse" do conflict, as the note says. It is a comparison with today's loop, which starts such a pump very often; no third way was measured by the note or by me.
+Carry: R12-SEAM-actuation-feedback
+- **decision: orchestrator. The three small real-solver rows.** The evidence holds for the two with hot water: they look like chance. `floor_dhw/winter_moderate` at six fresh minutes reads -0.035 +- 0.079, against the note's +0.072 +- 0.049 over twelve; together about +0.036 over eighteen, less than its error. `floor_dhw/winter_typical` at four fresh minutes reads 0.000. Every other hot-water row above is better. "One in six" is right for a mean over its own error with one side read. I did not run `buffer/winter_typical` (+0.001) again. But the question is too narrow: it leaves out the Flow rows of points 1 to 3, which are not chance.
 Carry: R12-SEAM-actuation-feedback
 
 ## Notes for the fixer
 
-- (1a) at most 0.08 kWh over is put down to the meter's standby and carried to part 1b. That fits the note's own run without standby; on my rows (1a) holds with it.
+- **A run that outlives a skipped loop.** `desired` returns before `_feedback` in a cooling mode and passes it by under a frost hold. Main drops a run not seen for three minutes; the spike removed that line and the matrix says these states are "today's". Called directly on the spike with such a gap between runs, each start after the first is asked for 45 °C instead of 35 °C, and the offset climbs 0.3 K a gap to its 1.5 K limit. With the run dropped, neither happens. In the usual order an idle pass comes first and resets it, so I do not claim it is common. Keep main's drop, and test a run, a gap of each kind, and a start.
 Carry: R12-SEAM-actuation-feedback
-- `design/r12-owner-emitter-conductance` part 1 adds `lower_floor_emitter` to `ThermalParameters`, with unanswered meaning floor, the opposite of what point 4 needs here. One of the two must own the read, and the two notes must agree.
+- **#4747 does not close with this part.** It is a roll-up, and its members #4405 and #4654 are open and not touched here.
+Carry: #4747
+- **A shared record.** `handoff/r12-outside-learn-freeze` edits `ArbiterState` in `arbiter_record.py` too. The later of the two takes the other's fields.
 Carry: R12-SEAM-actuation-feedback
-- `run_end` over 8 hours is read once, as the run opens. The note's test for 32 and 33 steps should also cover a run a re-solve lengthens past 8 hours, which keeps the rule.
-Carry: R12-SEAM-actuation-feedback
+- **A pump limited by its own controller** (30 % of its band over its floor for the first three hours) was tried on 10 Return rows: no worse than without the limit, and none worse at one price. The offset does not run away there.
+Carry: dismissed: checked and nothing to change
+
+## Checked and confirmed
+
+- The spike is the law that was measured: with `spike.patch` applied, production and `final` give the same cost and starts on 12 rows at six minutes, all differences 0.
+- Return, my rows at one price: floor 12 + 12 + 10 rows, radiators 12, none worse; the level's mean miss falls from about 2.3 to 0.2 kW. At a moving price 2 of 12, 4 of 12, 4 of 10 and 1 of 12 are worse, at most 1.17. The harness planner does not see that price, so the note is right to leave those to the real solver.
+- One owner, no new setting, entity or stored key; the rule has no branch for a house, an emitter or a store. That is what the last verdict asked for.
+- The option is on by default, and it acts on Flow and Return units with a power meter in Control. So point 1 reaches such installs without their choosing it.
 
 ## Limits
 
-Not run by me: `m4_fold.py`, the light, heavy, shut-zone and on/off plants, the check rows, the real solver, hot water. The amounts for those are the note's. On 22 of my rows the 500 L tank had 5 / 4 rows worse at minute 10; over six minutes none of 14 was clearly worse, so I make no claim of harm there. With radiators 3 of 22 were worse, by up to 742, which supports leaving radiators as today.
+The harness plant for Flow has one water flow, 1 kW/K; a larger pump with a larger flow would be hurt less by point 1. The real-solver rows are 24 hours or 12, four minutes or two, one price shape. Seeds 5 and 6 were neither run nor read. The held-back rows are the other reader's. The feature suites were not run. The seat's token count is not reported by this harness.
