@@ -644,6 +644,11 @@ def is_handover(rel: str) -> bool:
 # INERT-and-recorded pair #357 exists to refuse, so the bot returns skip-still-fails.
 INERT_EXCEPT = (
     "tools/pr/preflight.sh",
+    # tests/entities.py reads both (the class catalogue and the policy sweep's
+    # known-bad list); CI's closures job said UNDER-SCOPED. The dev/audit/ and
+    # dev/governance/ prefixes stay INERT, these two join the recorded closure.
+    "dev/audit/config/bugclasses.json",
+    "dev/governance/config/policy_known_bad.json",
     # R11-SEAM-comments-tests: tests/doc_claims.py's comment ratchet imports the
     # D5 unit enumerator. Same route as orchestrator_tick.py: tools/audit/ stays
     # INERT, this file joins the recorded closure.

@@ -29,9 +29,9 @@ per-seat null control that an omission is visible.
 Markdown or HTML file, a `heading` row (`h<n> <text>`) for each heading and a `link` row for each link or
 image target, fenced code skipped; any other file prints nothing.
 
-The splitter is textual: a JavaScript regex literal holding a quote can merge two strings, and a
-sentence ending in an abbreviation can split early. Either way the unit is still rowed, which is
-the property this instrument owns; the truth of each row is the seat's, by executed check.
+The splitter is textual: a sentence ending in an abbreviation can split early. The unit is still
+rowed, which is the property this instrument owns. The truth of each row is the seat's, by executed
+check.
 """
 import argparse, ast, hashlib, io, json, re, subprocess, sys, tempfile, tokenize
 from pathlib import Path
@@ -184,38 +184,130 @@ def py_units(text, dim):
     return out
 
 
-def scan_c_like(text, hash_comments):
-    """(line, kind, text) comments and string literals of JavaScript (or shell when hash_comments)."""
+# After one of these words, or a character of OPERAND_NEXT, an operand follows: a slash there opens a regex literal.
+OPERAND_WORDS = frozenset("return typeof case do else in of new delete void throw yield await instanceof".split())
+OPERAND_NEXT = frozenset("(,=:[!&|?{};+-*/%<>~^")
+WORD = re.compile(r"[\w$]+")
+# One line's regex literal: escapes, and classes in which a slash does not close it.
+REGEX = re.compile(r"/(?![*/])(?:[^\\/\[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/[\w$]*")
+
+
+def skip_quoted(text, i, line, breaks):
+    """(index of the closing quote, its line) of the literal opened at `i`; a raw newline ends it unless `breaks`."""
+    c, j, n = text[i], i + 1, len(text)
+    while j < n and text[j] != c:
+        if text[j] == "\\":
+            if j + 1 < n and text[j + 1] == "\n":
+                line += 1
+            j += 1
+        elif text[j] == "\n":
+            line += 1
+            if not breaks:
+                break
+        j += 1
+    return j, line
+
+
+def scan_sh(text):
+    """Raw (line, text) comments and strings of shell; a trailing comment starts with NUL."""
     comments, strings, i, n, line = [], [], 0, len(text), 1
     while i < n:
         c = text[i]
         if c == "\n":
             line += 1; i += 1
-        elif not hash_comments and text.startswith("//", i) or hash_comments and c == "#" and (i == 0 or text[i - 1] in " \t\n;(") and not text.startswith("#!", i) and not text.startswith("${#", i - 2):
+        elif c == "#" and (i == 0 or text[i - 1] in " \t\n;(") and not text.startswith("#!", i) and not text.startswith("${#", i - 2):
             j = text.find("\n", i)
             j = n if j < 0 else j
-            own = not text[text.rfind("\n", 0, i) + 1:i].strip()
-            comments.append((line, text[i:j] if own else "\0" + text[i:j])); i = j
-        elif not hash_comments and text.startswith("/*", i):
+            comments.append((line, own_line(text, i) + text[i:j])); i = j
+        elif c in "'\"`":
+            j, end = skip_quoted(text, i, line, True)
+            strings.append((line, text[i + 1:j])); i, line = j + 1, end
+        else:
+            i += 1
+    return comments, strings
+
+
+def own_line(text, i):
+    """The mark of a comment at `i`: NUL when code precedes it on its line, else nothing."""
+    return "\0" if text[text.rfind("\n", 0, i) + 1:i].strip() else ""
+
+
+def scan_js(text):
+    """Raw (line, text) comments and strings of JavaScript; a trailing comment starts with NUL.
+
+    A slash is a regex literal where an operand is expected and a division elsewhere. `operand` holds
+    that state. `opened` holds, for each open bracket, whether an operand follows its close: after a
+    block or an `if (...)` head it does, after an object literal or a call it does not. A template's
+    `${` pushes the template itself, so its closing brace resumes the template's text.
+    """
+    comments, strings, i, n, line = [], [], 0, len(text), 1
+    operand, word, opened, template, last = True, "", [], None, ""
+    while i < n:
+        c = text[i]
+        if template is not None:   # inside a template's text
+            if c == "`":
+                strings.append((template[0], template[1], text[template[0] + 1:i]))
+                template, operand = None, False
+            elif text.startswith("${", i):
+                opened.append(template)
+                template, operand, word, last = None, True, "", "{"
+                i += 1
+            elif c == "\\" and text[i + 1:i + 2] != "\n":
+                i += 1
+            line += c == "\n"; i += 1
+        elif c.isspace():
+            line += c == "\n"; i += 1
+        elif text.startswith("//", i) or text.startswith("#!", i) and i == 0:
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            if c == "/":
+                comments.append((line, own_line(text, i) + text[i:j]))
+            i = j
+        elif text.startswith("/*", i):
             j = text.find("*/", i + 2)
             j = n if j < 0 else j + 2
             comments.append((line, text[i:j])); line += text.count("\n", i, j); i = j
-        elif c in "'\"`":
-            j, start = i + 1, line
-            while j < n and text[j] != c:
-                if text[j] == "\\":
-                    if j + 1 < n and text[j + 1] == "\n":
-                        line += 1
-                    j += 1
-                elif text[j] == "\n":
-                    if c != "`" and not hash_comments:
-                        line += 1
-                        break
-                    line += 1
-                j += 1
-            strings.append((start, text[i + 1:j])); i = j + 1
+        elif c == "`":
+            template = (i, line)
+            word, last = "", c; i += 1
+        elif c in "'\"":
+            j, end = skip_quoted(text, i, line, False)
+            strings.append((i, line, text[i + 1:j]))
+            operand, word, last = False, "", c; i, line = j + 1, end
+        elif c == "/" and operand and (m := REGEX.match(text, i)):
+            operand, word, last = False, "", c; i = m.end()
+        elif m := WORD.match(text, i):
+            member = last == "."
+            word = "" if member else m.group()
+            operand, last = word in OPERAND_WORDS, "w"; i = m.end()
         else:
-            i += 1
+            if c == "(":
+                opened.append(word in ("if", "while", "for", "with")); operand = True
+            elif c == "[":
+                opened.append(False); operand = True
+            elif c == "{":   # a block where a statement can start or a body follows, else an object literal
+                opened.append(not operand or last in ("", ";", "{", "}", ")", "=>") or word == "else")
+                operand = True
+            elif c in ")]}":
+                was = opened.pop() if opened else c == "}"
+                if isinstance(was, tuple):
+                    template = was
+                else:
+                    operand = was
+            elif text.startswith(("++", "--"), i):
+                i += 1   # after a value it leaves a value, before one an operand still follows
+            else:
+                operand = c in OPERAND_NEXT or text.startswith("...", i - 2)
+            last = "=>" if c == ">" and last == "=" else c
+            word = ""; i += 1
+    if template is not None:
+        strings.append((template[0], template[1], text[template[0] + 1:]))
+    return comments, [(ln, t) for _at, ln, t in sorted(strings)]
+
+
+def scan_c_like(text, hash_comments):
+    """(line, kind, text) comments and string literals of JavaScript (or shell when hash_comments)."""
+    comments, strings = scan_sh(text) if hash_comments else scan_js(text)
     blocks, prev = [], None
     for ln, t in comments:
         if t.startswith("\0"):
@@ -373,6 +465,55 @@ def run_check(root, files, dim, ledger_text, do_plant, out=print):
     return rc
 
 
+def JS_CASES():
+    """[(source, [(line, comment)])]: where a slash opens a regex, where it divides, and templates with code in them."""
+    regexes = ["/'/", '/"/g', "/`/", "/[/'\"]/u", "/\\/'/", "/[\\]'/]/", "/'\\\\/", "/(?:\"|x)/.source"]
+    opens = ["a = {};", "f({});", "f(1, {});", "a = [{}];", "a = !{}.test(b);", "a = b && {}.test(b);", "a = b ? {} : {};",
+             "a = {{ k: {} }};", "const f = () => {};", "function f() {{ return {}; }}", "f(typeof {});", "a = [...{}.exec(b)];",
+             "if (b) {}.test(b);", "while (f(b)) {}.exec(b);", "if (b) {{ a = 1; }}\n{}.test(b);", "{{ a = 1; }}\n{}.test(b);", "a = b\n  || {}.test(b);",
+             "a = b + /* note's */ {};", "a = `${{b.replace({}, '')}} it's`;", "for (const m of {}[Symbol.matchAll](b)) f(m);"]
+    divides = ["a = b / c;", "a = (b) / c;", "a = b[0] / c;", "a = 2 / c;", "a = 2. / c;", "a = b++ / c;", "a = b.of / c;",
+               "a = {{ k: 1 }} / c;", "a = 'b' / c;", "a = `b` / c;", "a = /b/.lastIndex / c;", "a = b\n  / c;", "a = f({{}}) / c;",
+               "a = b.if(c) / c;", "a = b /* c */ / c;", "a = $ / c;", "a = this / c;", "a = `${{b}}` / c;"]
+    templates = ["a = `x ${{b ? `it's ${{c}}` : '}}'}} y`;", "a = `${{ {{ k: '}}' }}.k }}\"`;", "a = `\\${{'`;", "a = `$'`;",
+                 "a = `${{f(() => {{ return `\"`; }})}}`;"]
+    srcs = [o.format(r, r) for o in opens for r in regexes]
+    # A quoted pair after the division: read as a regex, the slashes would swallow the first quote.
+    srcs += [d.format() + tail for d in divides for tail in ("", " b = 'x/y';", ' b = "//";', " b = c / '//'.length;")]
+    srcs += [t.format() for t in templates]
+    # One spelling per keyword, operator and bracket rule, each closed by a quote that a misread slash would leave open.
+    srcs += ["switch (s) { case /'/.source: break; }", "do /'/.test(s); while (0)", "if (a) {} else /'/.test(s);", "'a' in /'/;",
+             "new /'/.constructor();", "delete /'/.x;", "void /'/;", "throw /'/;", "function* g() { yield /'/; }", "await /'/;",
+             "a instanceof /'/.constructor;", "a();/'/.test(s);", "/'/.test(s);", "x = a$of / 2; // it's", "a = 'x\\'// y';",
+             "a = `\\``;", "x = `s` > {} / 2; c = '/';", "x = 's' > {} / 2; c = '/';", "x = /s/ > {} / 2; c = '/';", "a = /x/ / 2; b = '/';",
+             "function f() { return {} / 2 + '/'; }", "for (;;) /'/.test(s);", "x = {a: [1]} / 2; b = '/';", "a = [1] / 2; b = '/';",
+             "x[/'/.source] = 1;", "a = b\n{}\n/'/.test(s);", "a();{} /'/.test(s);", "{{} /'/.test(s)}", "{}{} /'/.test(s);",
+             "a = () => {}\n/'/.test(s);", "if (a) b(); else {} /'/.test(s);",
+             "function f() { /'/.test(s) }", "if (a[0]) /'/.test(s);", "a = i-- / 2; b = '/';", "if (i++) /'/.test(s);",
+             "a = i++/2; b = '/';", "a = b > {} / 2; c = '/';", "if ((a) / 2 > b.indexOf('/')) f();", "a = `${/'/.source}`;",
+             "a = /[\\]/']/;"] + [f"a = b {op} /'/.x;" for op in "-*/%<>^&|"] + ["a = ~/'/.x;", "a = b ? /'/ : 0;"]
+    out = []
+    for src in srcs:
+        n = src.count("\n") + 1
+        note = [(1, "/* note's */")] if "/* note's */" in src else [(1, "/* c */")] if "/* c */" in src else []
+        if src.endswith("// it's"):
+            note = [(n, "// it's")]
+        elif not note:   # on the source's own line: a raw newline would close a string opened by mistake
+            src, note = src + " // e", [(n, "// e")]
+        out.append((f"{src}\n// it's c\nb = 1; // d\n", note + [(n + 1, "// it's c"), (n + 2, "// d")]))
+    out.append(("a = `${b /* in */ + 1}`;\n// c\n", [(1, "/* in */"), (2, "// c")]))
+    out.append(("a = `x\n${b // in\n}`;\n// c\n", [(2, "// in"), (4, "// c")]))
+    out += [("#!/usr/bin/env -S node /*\nf(); // c\n", [(2, "// c")]), ("#!/usr/bin/env node", []), ("a(); // c", [(1, "// c")]),
+            ("/*\n*/\nx(); // c\n", [(1, "/*\n*/"), (3, "// c")]), ("a = `${//c\n1}`;\n", [(1, "//c")]),
+            ("  // a\n  // b\n", [(1, "// a\n// b")]), ("with (a) /'/.test(s); // c\n", [(1, "// c")])]
+    return out
+
+
+SH_CASES = [("# c", [(1, "# c")]), ("x=1\t# c\n", [(1, "# c")]), ("x=1;# c\n", [(1, "# c")]), ("(# c\n)\n", [(1, "# c")]),
+            ("echo a!# 'x'\n", []), ("x=1 # c", [(1, "# c")]), ('echo "a # b"\n', []), ("echo 'a # b'\n", []),
+            ("echo `echo a # b`\n", []), ("echo 'a\nb # c'\n", []), ('echo "a\nb" # c\n# d\n', [(2, "# c"), (3, "# d")])]
+
+
 def self_test():
     ok, results = True, []
     def arm(name, cond):
@@ -425,6 +566,19 @@ def self_test():
                 lost.append(src)
         lost += [t for t in ('// c\na = "x\\', "// c\na = 'x") if scan_c_like(t, False)[0] != [(1, "comment", "// c")]]
         arm(f"a comment after an unterminated string or an escaped newline keeps its line ({len(cases)} spellings)", not lost)
+        # D5-s8-10: a quote inside a regular expression literal opens no string, and a division opens no regex.
+        cases = JS_CASES()
+        lost = [src for src, want in cases if [(ln, t) for ln, _, t in scan_c_like(src, False)[0]] != want]
+        arm(f"a comment after a regex literal, a division or a template is listed on its line ({len(cases)} spellings)"
+            + "".join(f"; lost {src!r}" for src in lost[:3]), not lost)
+        lost = [src for src, want in SH_CASES if [(ln, t) for ln, _, t in scan_c_like(src, True)[0]] != want]
+        arm(f"a shell comment is told from a quoted or joined # ({len(SH_CASES)} spellings){lost}", not lost)
+        arm("shell and JavaScript strings are listed whole, in the order they open",
+            scan_c_like("echo 'Pump duty now'\n", True)[1] == [(1, "string", "Pump duty now")]
+            and [t for _, _, t in scan_c_like("a = 'Pump is off' + `Duty run now`;", False)[1]] == ["Pump is off", "Duty run now"])
+        tpl = [t for _, _, t in scan_c_like("s = `Heat ${on ? `pump\"s run on` : 'pump is off'} now`;\nt = 'Pump duty now';", False)[1]]
+        arm("a template with a nested literal is one string, and the literals inside its expression are listed too",
+            tpl == ["Heat ${on ? `pump\"s run on` : 'pump is off'} now", "pump\"s run on", "pump is off", "Pump duty now"])
         files6 = ["docs/a.md", "c/strings.json", "c/mod.py", "c/card.js", "img/x.png"]
         good = "\n".join(["\t".join(HEADER)] + [
             "\t".join([u[0], str(u[1]), "claim", "grep -n x const.py", "x = 1", "true", ""]) if i % 2 else

@@ -1,3 +1,25 @@
+## v11.2.0
+
+**Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported.**
+
+**Do first:** nothing is required. No setting is renamed and no published attribute changes.
+
+**Handing back:** when the optimizer stops steering a switch, pump or number, it now puts back your own value once, and no longer switches a pump on from a value it could not read. Stopping Home Assistant still writes nothing.
+
+**Setup pages:** a page saves only the fields it showed, "Continue setup" keeps the answers from Quick setup and the pre-fill, and saving the grid-fee page again no longer overwrites your edited fee rules with the catalogue's.
+
+**Sensors:** a secondary sensor that stops reporting is now listed as an input problem.
+
+### Integration changes
+
+- #4923 This merge holds the changes below.
+  - Devices: every held device is returned to its own value when the optimizer lets go; a repair or notice goes away when its cause ends; a compressor frequency range that is empty or reversed is refused.
+  - Setup: each price source asks its own required field on its own page; Quick setup suggests the wood furnace that runs; the card sends only the settings you changed.
+  - Inputs: secondary sensors join the input health check; a lost floor return clears; setting the clock back no longer stretches how old a plan may be.
+  - Planning: a "what if" run while away keeps the mold floor the live plan uses.
+  - Lighter: the plan is held once instead of four times; the sensors show the same rows as before.
+  - Groundwork for more than two heating zones, including what each zone learns. No form writes it yet, so nothing changes.
+
 ## v11.1.1
 
 **The plan is shown and acted on as soon as it is ready after a restart.**

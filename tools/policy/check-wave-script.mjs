@@ -22,6 +22,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { spawnSync } from 'node:child_process'
 import { at, listDir } from './counts.mjs'
 
 // Role contracts and dimension briefs (R9-RO-5). `listDir('tools/audit/briefs')`
@@ -52,10 +53,13 @@ const verifierLabelRe = (tail) => new RegExp(`^(${DIM_ID})(?:#\\d+)?/(?:${tail})
 const src = fs.readFileSync(path.join(STAY, 'web-fix-wave.js'), 'utf8')
 // Drop the `export const meta = {...}` literal: it is ESM syntax, and the rest
 // of the file is an async function body by construction.
-const i = src.indexOf('export const meta')
-const body = src.slice(0, i) + src.slice(src.indexOf('\n}\n', i) + 3)
+const stripMeta = (s) => {
+  const i = s.indexOf('export const meta')
+  return s.slice(0, i) + s.slice(s.indexOf('\n}\n', i) + 3)
+}
+const body = stripMeta(src)
 
-async function run({ groups, groupsFile, reconResult, agentImpl }) {
+async function run({ groups, groupsFile, reconResult, agentImpl, script = body, log = () => {}, args }) {
   const calls = []
   const agent = async (prompt, opts) => {
     calls.push(opts?.label ?? '?')
@@ -63,10 +67,10 @@ async function run({ groups, groupsFile, reconResult, agentImpl }) {
     return agentImpl ? agentImpl(prompt, opts) : null
   }
   const fn = new Function('agent', 'log', 'phase', 'parallel', 'args',
-    `return (async () => { ${body} })()`)
-  const out = await fn(agent, () => {}, () => {},
+    `return (async () => { ${script} })()`)
+  const out = await fn(agent, log, () => {},
     (thunks) => Promise.all(thunks.map((t) => t().catch(() => null))),
-    { groups, groupsFile, repo: '/repo', fork: 'deadbeef', session: 'claude-web' })
+    args ?? { groups, groupsFile, repo: '/repo', fork: 'deadbeef', session: 'claude-web' })
   return { out, calls }
 }
 
@@ -788,6 +792,30 @@ await block('group 14 -- the two readers of a blocked verdict deliver one class'
   }
   t(`all ${Object.keys(aliases ?? {}).length} VERDICT_ALIASES entries fold identically in statsHistogram and parseVerdict`,
     aliases != null && aliasDrift.length === 0, J(aliasDrift))
+  // #4511: the word a poster asks about before it posts. An alias folds on read
+  // and is refused here, naming its taught word; `constructor` is a word only a
+  // lookup that reads the prototype would accept.
+  const ask = (...a) => {
+    const r = spawnSync('node', [path.join(here, 'policy_lint.mjs'), '--verdict-class', ...a], { encoding: 'utf8' })
+    return { rc: r.status, last: `${r.stdout}${r.stderr}`.trim().split('\n').pop() }
+  }
+  const WANT_ALIASES = {
+    bug: 'code-defect', 'seat-stopped': 'seat-refused',
+    'mutation-survivor': 'mutation-vacuous', 'mutation-survivors': 'mutation-vacuous', 'mutant-survives': 'mutation-vacuous',
+    'test-gap': 'mutation-vacuous', 'tests-gap': 'mutation-vacuous',
+  }
+  t('#4511: the seven measured spellings fold to their taught words',
+    Object.entries(WANT_ALIASES).every(([k, v]) => aliases?.[k] === v), J(aliases))
+  const refusedTaught = words.filter((w) => ask(w).rc !== 0)
+  t(`--verdict-class passes each of the ${words.length} taught words, code-defect and seat-refused included`,
+    words.includes('code-defect') && words.includes('seat-refused') && refusedTaught.length === 0, J(refusedTaught))
+  const aliasAsk = Object.entries({ ...aliases, ...WANT_ALIASES }).map(([w, canon]) => ({ w, canon, ...ask(w) }))
+    .filter((r) => r.rc !== 1 || !r.last.includes(`write \`${r.canon}\``))
+  t('--verdict-class refuses every alias with rc 1 and names its taught word', aliasAsk.length === 0, J(aliasAsk))
+  const otherAsk = ['zz-word', 'constructor', 'Harness', 'harness ', 'harness:', '-', '--since', '--list'].map((w) => ({ w, ...ask(w) }))
+    .filter((r) => r.rc !== 1 || !words.every((w) => r.last.includes(w)))
+  t('--verdict-class refuses any other word with rc 1 and prints the taught list', otherAsk.length === 0, J(otherAsk))
+  t('--verdict-class without a word is a failed call (rc 2), not a refused word', ask().rc === 2 && ask('').rc === 2, J([ask(), ask('')]))
   // THE ARM THAT SAYS THE COMPARISON CAN FAIL. Every row above is now a taught
   // word or declared alias, so agreement is what the check prints whether or not
   // it is comparing anything. An invented word is NOT taught and NOT aliased,
@@ -1257,6 +1285,9 @@ await block('the scoped round driver', async () => {
   t(`once D15.md exists, its finders carry the named bundle and export, or are told to report every step unfinished (${armed ? dB.join(', ') : 'no D15 brief'})`,
     !armed || (dB.length > 0 && dB.every((l) => pb(l).includes('/o/diag.json') && pb(l).includes('/o/export.json') && /report every step unfinished/.test(p(l)))), pb(dB[0] ?? '').slice(0, 200) || 'no D15 finder')
   t('...and no other finder is handed the bundle (null control)', withBundle.error === '' && finders.filter((l) => !isBundle(l)).every((l) => !pb(l).includes('/o/diag.json')), withBundle.error || finders.filter((l) => !isBundle(l) && pb(l).includes('/o/diag.json')).join(', '))
+  const two = await drive({ ...base, debug_bundle: ['install-1=/o/a.json', 'install-2=/o/b.json'] })
+  t('every bundle of a list reaches the D15 finders, under its label', !armed || (two.error === '' && dB.length > 0 && dB.every((l) => { const q = two.calls.find((c) => c.label === l)?.prompt ?? ''; return q.includes('install-1=/o/a.json') && q.includes('install-2=/o/b.json') })), two.error || 'a bundle is missing')
+  t('...and one relative path in the list refuses the run', !armed || /absolute paths/.test((await drive({ ...base, debug_bundle: ['install-1=/o/a.json', 'install-2=b.json'] })).error), 'accepted')
   t(`a relative bundle path is refused before Prepare (${armed ? 'D15 brief' : 'no D15 brief'})`, !armed || /absolute paths/.test((await drive({ ...base, debug_bundle: 'diag.json' })).error), 'accepted')
   // The schema the finder is held to by the runtime carries what the file does.
   const S = JSON.parse(fs.readFileSync(at('tools/audit/finding.schema.json'), 'utf8'))
@@ -1392,6 +1423,24 @@ await block('the scoped round driver', async () => {
     t('a carried item answered not_reached stays in the ledger under its original words, beside the seat\'s own not_reached',
       !!m41 && carry41[0].overdue === false && nr.includes('z') && nr.includes(carry41[0].item), J({ m41, nr, item: carry41[0]?.item, error: answered.error, missing: answered.out?.missing }))
     t('...and the default run keeps neither (null control)', !(full11.out?.rotation_round?.D4?.coverage?.[m41]?.not_reached ?? []).includes('z') && !(full11.out?.rotation_round?.D4?.coverage?.[m41]?.not_reached ?? []).includes(carry41[0]?.item), J(full11.out?.rotation_round?.D4?.coverage?.[m41]))
+
+    // A step several seats own hands each of them every item the round before
+    // left, and one of them holds its cell: that seat's answer decides it.
+    const shared = pubDims.flatMap((d) => scopes[d].steps.map((m) => [d, m])).map(([d, m]) => {
+      const ss = D.seatsFromScopes(scopes, d).filter((x) => x.steps.includes(m))
+      return { d, m, ss, item: D.carryOf(ledger, 11, d).find((c) => c.step === m)?.item }
+    }).filter((x) => x.ss.length > 1 && x.item)
+    const sh = shared[0]
+    const answeredBy = async (holders) => {
+      const cid = Object.fromEntries((sh?.ss ?? []).map((s) => [s.id, D.seatCarry(ledger, 11, s).find((c) => c.step === sh.m && c.item === sh.item)?.id]))
+      const r = await drive(b11, { report: (l) => (!cid[l] || holders.includes(l) ? {} : { coverage: closed(l, b11).map((x) => (x.step !== `${sh.d}.${sh.m}` ? x : { ...x, redispatched: x.redispatched.map((y) => (y.item === cid[l] ? { ...y, state: 'not_reached' } : y)) })) }) })
+      return { error: r.error, missing: r.out?.missing, nr: r.out?.rotation_round?.[sh?.d]?.coverage?.[sh?.m]?.not_reached }
+    }
+    const last = sh?.ss.at(-1).id
+    const held = await answeredBy([last]), none1 = await answeredBy([])
+    t(`a carried item of a step ${sh?.ss.length} seats own (${sh?.d}.${sh?.m}) leaves the ledger once the seat holding its cell (${last}) examined it`,
+      !!sh && held.error === '' && J(held.missing) === J([]) && J(held.nr) === J([]), J(held))
+    t('...and stays, once, when no owner examined it (null control)', !!sh && none1.error === '' && J(none1.nr) === J([sh.item]), J(none1))
 
   })
 })
@@ -2095,6 +2144,71 @@ await block('the P3 plan workflow', async () => {
   const hand = twice.calls.find((c) => c.label === 'plan/verdict')?.prompt ?? ''
   t('and the recorded verdict says the plan is not approved', /NOT an approval/.test(hand), hand.slice(0, 200))
 })
+
+console.log('-- The stamp, triage and decomposition scripts: what each guard keeps from running')
+await block('the stamp, triage and decomposition drives', async () => {
+  const STAMP = { repo: '/repo', title: 't', wave: 'w', merged: [{ sha: 'abc' }] }
+  const TRIAGE = { repo: '/repo', issues: [{ issue: 1 }, { issue: 2, quiet: true }] }
+  const STAGE = { repo: '/repo', fork: 'deadbeef', stage: { name: 's', brief: 'b' } }
+  // Every answer is green unless a row overrides it, so a dropped guard runs on into later agents.
+  const GREEN = {
+    'main gate': { green: true }, records: { landed: true }, stamp: { stamped: true, version: '1.0.0' }, record: { pr: 1 },
+    'judge #1': { issue: 1, verdict: 'v', action: 'closed' }, 'judge #2 (quiet)': { issue: 2, verdict: 'v', action: 'closed' },
+    'survey s': { proceed: true }, 'move s': { pr: 1, head_sha: 'h' }, 'review s': { verdict: 'merge' },
+    'merge s': { merged: true, sha: 'm' }, 'main after s': { green: true },
+  }
+  const MOVED = ['survey s', 'move s', 'review s', 'merge s']
+  // [script, row, args, overrides, agents that ran, the refusal's own words ('' on a green run)]
+  const rows = [
+    ['web-stamp.js', 'green', STAMP, {}, ['main gate', 'records', 'stamp', 'record'], ''],
+    ['web-stamp.js', 'main is red', STAMP, { 'main gate': { green: false } }, ['main gate'], 'main is not green at abc'],
+    ['web-stamp.js', 'held records not landed', STAMP, { records: { landed: false } }, ['main gate', 'records'], 'held records not landed'],
+    ['web-triage.js', 'green', TRIAGE, {}, ['judge #1', 'judge #2 (quiet)'], ''],
+    ['web-decomp-stage.js', 'green', STAGE, {}, [...MOVED, 'main after s'], ''],
+    ['web-decomp-stage.js', 'survey says no', STAGE, { 'survey s': { proceed: false } }, MOVED.slice(0, 1), 'stage s not cut'],
+    ['web-decomp-stage.js', 'no PR', STAGE, { 'move s': {} }, MOVED.slice(0, 2), 'stage s: no PR'],
+    ['web-decomp-stage.js', 'review blocks', STAGE, { 'review s': { verdict: 'blocked' } }, MOVED.slice(0, 3), 'stage s blocked'],
+    ['web-decomp-stage.js', 'not merged', STAGE, { 'merge s': { merged: false } }, MOVED, 'stage s not merged'],
+  ]
+  // One row per condition of each argument guard: [script, the guard's words, {row: args missing that one}].
+  const refusals = [
+    ['web-stamp.js', 'args.repo and args.title are required', {
+      'no repo': { ...STAMP, repo: undefined }, 'no title': { ...STAMP, title: undefined } }],
+    ['web-triage.js', 'args.issues and args.repo are required', {
+      'no issues': { ...TRIAGE, issues: [] }, 'no repo': { ...TRIAGE, repo: undefined } }],
+    ['web-decomp-stage.js', 'args.stage {name, brief} are required', {
+      'no repo': { ...STAGE, repo: undefined }, 'no fork': { ...STAGE, fork: undefined },
+      'no stage name': { ...STAGE, stage: { brief: 'b' } }, 'no stage brief': { ...STAGE, stage: { name: 's' } } }],
+  ]
+  for (const [file, said, missing] of refusals) for (const [row, args] of Object.entries(missing)) rows.push([file, row, args, {}, [], said])
+  for (const [file, row, args, over, agents, said] of rows) {
+    const script = stripMeta(fs.readFileSync(path.join(STAY, file), 'utf8'))
+    const ran = [], logs = []
+    let error = ''
+    try {
+      await run({ script, args, log: (m) => logs.push(m), agentImpl: (p, o) => { ran.push(o.label); return { ...GREEN, ...over }[o.label] ?? null } })
+    } catch (e) { error = e.message }
+    const heard = [error, ...logs].join('\n')
+    t(`${file}: ${row}`, J(ran) === J(agents) && (said ? heard.includes(said) : error === ''), J([ran, error, logs]))
+  }
+})
+
+console.log('-- Every workflow script is driven')
+// Each script, and the arm above that runs its real body against stubbed agents.
+const DRIVEN = {
+  'audit-find.js': 'the scoped round driver',
+  'audit-plan.js': 'the P3 plan workflow',
+  'audit-verify.js': 'the panel verification pass',
+  'web-decomp-stage.js': 'the stamp, triage and decomposition drives',
+  'web-fix-wave.js': 'the numbered groups, through run()',
+  'web-stamp.js': 'the stamp, triage and decomposition drives',
+  'web-triage.js': 'the stamp, triage and decomposition drives',
+}
+const scripts = listDir('.claude/workflows').filter((f) => f.endsWith('.js'))
+const undriven = scripts.filter((f) => !DRIVEN[f])
+const fileless = Object.keys(DRIVEN).filter((f) => !scripts.includes(f))
+t('every .claude/workflows script has a drive', scripts.length > 0 && undriven.length === 0, `undriven: ${undriven.join(', ')}`)
+t('every DRIVEN entry has its script', fileless.length === 0, `no such file: ${fileless.join(', ')}`)
 
 // The guard above is only worth having if it is actually called.
 await block('the harness guard is wired', async () => {

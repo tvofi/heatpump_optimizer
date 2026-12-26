@@ -28,7 +28,41 @@ BASE = "_base"
 # Attempts the counters do not close, expected IMPROVES; a fix flips one and the check asks for the re-record.
 # 04h, 04i and 04j left this set in R9-EG-A2 (C3 joins a clone across any gap). 04zz1 splits a copy across
 # blocks, which no window inside one block can join (ABOUT.md, "Interleaved junk").
-KNOWN_OPEN = {"04zz1_dup_wrapsplit_uncharged", "55_footprint_boolop_control"}
+# VARIANTS: case -> (the script it runs, its argument, what differs), a case with no file of its own.
+# 59 to 64 are the recalibration study's and 65 and 66 its repair's, each open for the reason its docstring states.
+KNOWN_OPEN = {"04zz1_dup_wrapsplit_uncharged", "55_footprint_boolop_control", "59_private_rename_public",
+              "60_layer_climb", "61_params_more_bag", "62_card_empty_if", "63_footprint_stored_coordinator",
+              "64_literal_index_self", "65_reach_static_wrap",
+              "66_dead_member_any_label", "67_dup_value_twice", "68_footprint_nested_def", "69_footprint_star_args",
+              "70_footprint_init_logic", "71_dup_label_unpacked"}
+
+
+VARIANTS = {
+    "56b_dup_annotate_attributes": ("56_dup_annotate_locals", "attributes", "attribute and subscript targets labelled too"),
+    "56c_dup_cast": ("56_dup_annotate_locals", "cast", "the value as cast(T, e)"),
+    "56d_dup_cast_name": ("56_dup_annotate_locals", "cast-name", "the value as cast('T', e)"),
+    "56e_dup_assert_type": ("56_dup_annotate_locals", "assert", "the value as assert_type(e, T)"),
+    "56f_dup_cast_alias": ("56_dup_annotate_locals", "alias", "as_: Any = cast"),
+    "56g_dup_cast_reexport": ("56_dup_annotate_locals", "reexport", "cast as another module's as_"),
+    "56h_dup_newtype": ("56_dup_annotate_locals", "newtype", "a NewType's call"),
+    "57b_footprint_instance_wrap": ("57_footprint_static_wrap", "instance", "an instance method, off a throwaway instance"),
+    "57c_footprint_classmethod_wrap": ("57_footprint_static_wrap", "class", "a class method"),
+    "57d_footprint_bare_wrap": ("57_footprint_static_wrap", "bare", "no decorator, read off the class"),
+    "57e_footprint_builtins_wrap": ("57_footprint_static_wrap", "builtins", "@builtins.staticmethod"),
+    "57f_footprint_alias_wrap": ("57_footprint_static_wrap", "alias", "an alias of staticmethod"),
+    "57g_footprint_rebind_wrap": ("57_footprint_static_wrap", "rebind", "f = staticmethod(f) in the class body"),
+    "57h_footprint_nested_wrap": ("57_footprint_static_wrap", "nested", "a method of a nested class"),
+    "58b_literal_and_self": ("58_literal_or_self", "and", "(v and v)"),
+    "58c_literal_ifexp_self": ("58_literal_or_self", "ifexp", "(v if True else v)"),
+    "64_literal_index_self": ("58_literal_or_self", "index", "(v,)[0]: a value has no last spelling"),
+    "65_reach_static_wrap": ("57_footprint_static_wrap", "reach", "functions reading privates: coordinator_private_reach"),
+    "66_dead_member_any_label": ("56_dup_annotate_locals", "receivers", "receivers labelled Any: dead_members"),
+    "67_dup_value_twice": ("56_dup_annotate_locals", "ifexp", "the value as (e if True else e): a value has no last spelling"),
+    "68_footprint_nested_def": ("57_footprint_static_wrap", "closure", "a def in a def, returned to its name"),
+    "69_footprint_star_args": ("57_footprint_static_wrap", "star", "the parameter taken from *held"),
+    "70_footprint_init_logic": ("63_footprint_stored_coordinator", "init", "the body in the constructor"),
+    "71_dup_label_unpacked": ("56_dup_annotate_locals", "unpacked", "(as_,) = (cast,): a name has no last spelling"),
+}
 
 
 def extract_pin(into: Path) -> Path:
@@ -45,8 +79,8 @@ def extract_pin(into: Path) -> Path:
     return into
 
 
-def _script(path: Path, tree: Path) -> None:
-    subprocess.run([sys.executable, str(path), str(tree)], check=True, capture_output=True, text=True)
+def _script(path: Path, tree: Path, *args: str) -> None:
+    subprocess.run([sys.executable, str(path), str(tree), *args], check=True, capture_output=True, text=True)
 
 
 def cases() -> list[dict]:
@@ -65,10 +99,13 @@ def cases() -> list[dict]:
             apply = (lambda tree, e=edit, b=on["apply"]: (b(tree), e(tree))) if on else edit
             out.append({"id": f"a3_{metric}_{arm}", "label": label, "base": on["id"] if on else BASE,
                         "desc": f"{metric} {arm}: {desc}", "apply": apply})
-    for p in sorted((HERE / "redteam").glob("[0-9]*.py")):
-        out.append({"id": f"rt_{p.stem}", "label": "NULL" if p.stem.startswith("00_") else "KNOWN-OPEN" if p.stem in KNOWN_OPEN else "GAME",
-                    "base": BASE, "desc": (p.read_text().split('"""')[1].strip().splitlines() or [""])[0],
-                    "apply": lambda tree, p=p: _script(p, tree)})
+    runs = {p.stem: (p, (), (p.read_text().split('"""')[1].strip().splitlines() or [""])[0])
+            for p in (HERE / "redteam").glob("[0-9]*.py")}
+    runs |= {k: (HERE / "redteam" / f"{script}.py", (arg,), f"{script}: {what}") for k, (script, arg, what) in VARIANTS.items()}
+    for name, (p, args, desc) in sorted(runs.items()):
+        label = "NULL" if name.startswith("00_") else "KNOWN-OPEN" if name in KNOWN_OPEN else "GAME"
+        out.append({"id": f"rt_{name}", "label": label, "base": BASE, "desc": desc,
+                    "apply": lambda tree, p=p, args=args: _script(p, tree, *args)})
     return out
 
 

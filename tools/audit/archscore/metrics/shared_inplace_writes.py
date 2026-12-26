@@ -21,7 +21,9 @@ and not in the construction phase: ``__init__``, ``_init_*`` and every
 method ``__init__`` references directly (the spawned loaders, the boost
 session restore), which run before the first refresh publishes anything. A
 collaborator mutating ITS OWN fields through its own ``self`` is ordinary
-encapsulation and does not count.
+encapsulation and does not count. Nor does a module function only that
+object's own methods call, each with its own ``self`` (counter C29,
+``own_helpers``): it is a method spelled outside the class.
 
 Plus the S2 shape, BORROW/RESTORE: in an ``async`` function, a coordinator
 slot ``A`` saved into a local (``snap = (self.A, self.B)``) and written back
@@ -91,12 +93,42 @@ def borrow_restore(eng: C.Engine, fn: C.Fn, env: dict) -> list[tuple[int, str]]:
     return out
 
 
+HELPERS_AS_METHODS = True
+
+
+def own_helpers(pkg: C.Pkg) -> dict[str, frozenset]:
+    """C29: qual -> its first parameter, for each module-level function whose EVERY mention in the package is the
+    call ``f(self, ..)`` in a method of a class of its own module, one class for all, the coordinator's excepted.
+    Mentions are read by name, so an import, a callback or a table of functions rules a function out."""
+    methods = {id(fn.node): fn for fn in pkg.funcs.values() if fn.kind == "method" and fn.cls != pkg.coord_key}
+    owned: dict[tuple[str, str], int] = {}
+    owners: dict[tuple[str, str], set] = {}
+    mentions: dict[str, int] = {}
+    for m in pkg.mods.values():
+        for n in ast.walk(m.tree):
+            name = n.id if isinstance(n, ast.Name) else n.attr if isinstance(n, ast.Attribute) else \
+                n.name.split(".")[-1] if isinstance(n, ast.alias) else n.value if isinstance(n, ast.Constant) else None
+            if isinstance(name, str):
+                mentions[name] = mentions.get(name, 0) + 1
+            fn = methods.get(id(n))
+            for c in ast.walk(n) if fn is not None and fn.params else ():
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.args \
+                        and isinstance(c.args[0], ast.Name) and c.args[0].id == fn.params[0]:
+                    key = (fn.mod, c.func.id)
+                    owned[key] = owned.get(key, 0) + 1
+                    owners.setdefault(key, set()).add(fn.cls)
+    return {q: frozenset(fn.params[:1]) for q, fn in pkg.funcs.items()
+            if fn.cls is None and (k := (fn.mod, fn.node.name)) in owned
+            and owned[k] == mentions[fn.node.name] and len(owners[k]) == 1}
+
+
 def measure(root: Path) -> dict:
     t0 = time.perf_counter()
     pkg = C.load(str(root))
     eng = C.engine(pkg)
     penv, reached = eng.propagate(None)
     ctor = construction_phase(eng)
+    helpers = own_helpers(pkg) if HELPERS_AS_METHODS else {}
     sites = set()
     borrow = set()
     for q in sorted(reached):
@@ -107,7 +139,7 @@ def measure(root: Path) -> dict:
         collab = fn.mod != C.COORD_MODULE
         fname = pkg.mods[fn.mod].rel.rsplit("/", 1)[-1]
         if in_coord_async or collab:
-            for s in eng.write_sites(fn, penv[q]):
+            for s in eng.write_sites(fn, penv[q], helpers.get(q, frozenset())):
                 if s["kind"] == "rebind" or s["own"] or s["path"][0] in C.HUBS:
                     continue
                 where = "coord-async" if in_coord_async else "collaborator"

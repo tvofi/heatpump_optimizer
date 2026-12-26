@@ -6,7 +6,8 @@
   swimlanes on the plan's time axis with the slot-occupancy strip,
   critical-path marks and planned stamps; the group ledger with status
   classes, PRs, struck closed issues and blockers; waves, stamps and the
-  ETA method, every figure plan.json's. First section: open issues on
+  ETA method, every figure plan.json's. After the swimlanes, capacity
+  section, status counts and phases comes the issue chart: open issues on
   not-done groups projected to close at the last carrying group's finish
   (closed ones dropped, unplanned ones flat), omitted with a note when `gh`
   is absent. When: after a replan at a wave
@@ -33,11 +34,14 @@
   `plan-beat` row passes from the overlay's `train_log`); `--no-flow` draws no
   flow metrics. Its mutants are in
   `dev/audit/harnesses/r10_outside_intake_p2_mutants.py`.
-- Round phases (R11-PRE-PLAN-RENDER): above the group lanes the page draws
-  the round's phases file, `dev/programme/round<N>/phases.json` (`--phases
-  FILE`, else the checkout's highest-numbered one), through
+- Round phases (R11-PRE-PLAN-RENDER): below the group lanes the page draws
+  the round's phases file, `dev/programme/round<N>/phases.json`. It is
+  `--phases FILE`, else the file of the plan's own round
+  (`discover(..., round_n=plan.generated.round)`), and the highest-numbered
+  one only when the plan names no round. It is drawn through
   `tools/audit/seat/plan_phases.py`: every playbook phase in the playbook's
-  order on the file's own time axis, with status, started, finished, the
+  order on the plan's time axis (the file's own under `plan_phases.py
+  --html`), with status, started, finished, the
   planned window and its basis, entry and exit, and the open phases' items. A
   phase the file omits is drawn not started; a date the file does not carry
   is a dash. `plan_phases.py --check FILE` lints the file (unknown status or

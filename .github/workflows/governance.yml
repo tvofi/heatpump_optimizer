@@ -623,6 +623,27 @@ jobs:
         id: owner-only-channel
         if: steps.scope.outputs.owner-only-channel == 'true'
         run: python3 -I dev/audit/harnesses/owner_only_channel.py
+      # D14's GitHub and Actions reader (R12-GOV-metrics p3): its seven rows over a
+      # throwaway repository and a stub of gh, the slice-landed reading it shares with
+      # r10_rca_flush_dispatch.py included. No network.
+      - name: Show the D14 GitHub input reader refusing its own fixtures
+        id: d14-gh-inputs
+        if: ${{ !cancelled() && steps.scope.outputs.d14-gh-inputs == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/harnesses/r12_d14_gh_inputs.py --self-test | tee "$RUNNER_TEMP/d14-gh-inputs-self-test.txt"
+          grep -Eq '^r12_d14_gh_inputs self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/d14-gh-inputs-self-test.txt"
+
+      # The early-return replay (#3656): what merge_train.first_owed_red would have done at a
+      # past reviewer dispatch, over fixture runs and a stub of gh. No network.
+      - name: Show the early-red replay listing each wrong return
+        id: early-red-replay
+        if: ${{ !cancelled() && steps.scope.outputs.early-red-replay == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/harnesses/r12_early_red_replay.py --self-test | tee "$RUNNER_TEMP/early-red-replay-self-test.txt"
+          grep -Eq '^r12_early_red_replay self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/early-red-replay-self-test.txt"
+
       # The convergence record's loop ledger (R11-PRE-ROUND-METRICS part 2; cards
       # P7 and L1): escapes by found_by and owning dimension, injected, refix and
       # the countermeasure loop per round and week; a partial ledger reads unread.
@@ -946,6 +967,33 @@ jobs:
           grep -Eq '^ci_critpath self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/ci-critpath-self-test.txt"
           python3 -I tools/audit/seat/flow_metrics.py --self-test | tee "$RUNNER_TEMP/flow-metrics-self-test.txt"
           grep -Eq '^flow_metrics self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/flow-metrics-self-test.txt"
+
+      # D13's three instruments (R12-GOV-metrics), each over a stub `gh` and a
+      # throwaway repository: a rate over nothing, over a listing the API cut
+      # short or over a read that failed prints n/a, never 0. No network.
+      - name: Show the shared readers paging to the window and raising on a failed read
+        id: d11lib
+        if: ${{ !cancelled() && steps.scope.outputs.d11lib == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/round4/D11/d11lib.py --self-test | tee "$RUNNER_TEMP/d11lib-self-test.txt"
+          grep -Eq '^d11lib self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/d11lib-self-test.txt"
+
+      - name: Show the change-failure rates counting measured merges only
+        id: dora-keys
+        if: ${{ !cancelled() && steps.scope.outputs.dora-keys == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/rounds/round4/D11/dora_keys.py --self-test | tee "$RUNNER_TEMP/dora-keys-self-test.txt"
+          grep -Eq '^dora_keys self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/dora-keys-self-test.txt"
+
+      - name: Show the governance cost counting each execution once on its three surfaces
+        id: governance-cost
+        if: ${{ !cancelled() && steps.scope.outputs.governance-cost == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/round4/D11/governance_cost.py --self-test | tee "$RUNNER_TEMP/governance-cost-self-test.txt"
+          grep -Eq '^governance_cost self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/governance-cost-self-test.txt"
 
       # The body-only PATCH (R10-FLOW-BODY-PATCH): a moved head refuses before
       # any write, a body the contract refuses is never sent, --dry-run prints
@@ -1549,6 +1597,17 @@ jobs:
           python3 -I tools/audit/seat/head_ready.py --self-test | tee "$RUNNER_TEMP/hr-self-test.txt"
           grep -Eq '^head_ready self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/hr-self-test.txt"
 
+      # The batch builder (R12-OWNER-BATCH-BUILDER): a planted unreviewed member
+      # refuses, a conflict stops the build, a hand edit in a merge is listed;
+      # the null is one member alone. The tally line must say 0 failed.
+      - name: Show the batch builder planning, building and checking throwaway batches
+        id: batch-build
+        if: steps.scope.outputs.batch-build == 'true'
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/batch_build.py --self-test | tee "$RUNNER_TEMP/bb-self-test.txt"
+          grep -Eq '^batch_build self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/bb-self-test.txt"
+
       # The carry check (tools/audit/carry_audit.py; finding-propagation.md's
       # `Carry:` marker): a planted unrouted finding refuses and its routed twin
       # passes, an invented or done group, an unowned or closed issue, a missing
@@ -1774,6 +1833,42 @@ jobs:
           bg_wait update-pr | tee "$RUNNER_TEMP/update-pr-self-test.txt"
           grep -Eq '^delivery_row self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/update-pr-self-test.txt"
           grep -Eq '^pr_args self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/update-pr-self-test.txt"
+
+      # Controls under dev/ that a tool names or runs, and that nothing started
+      # until selftest_wiring.py read past tools/ (#4638).
+      - name: Show the dev/ controls the tools name refusing their own fixtures
+        id: dev-controls
+        if: ${{ !cancelled() && steps.scope.outputs.dev-controls == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/rca/inherited_red.py --self-test | tee "$RUNNER_TEMP/inherited-red-self-test.txt"
+          grep -Eq '^inherited_red self-test: OK$' "$RUNNER_TEMP/inherited-red-self-test.txt"
+          python3 -I dev/audit/harnesses/mutant_guard.py --self-test | tee "$RUNNER_TEMP/mutant-guard-self-test.txt"
+          grep -Eq '^MUTANT GUARD SELF-TEST PASSED$' "$RUNNER_TEMP/mutant-guard-self-test.txt"
+
+      # Two controls that take no --self-test word: each file is the control.
+      - name: Show the remerge driver and the kill hook refusing their own fixtures
+        id: seat-controls
+        if: ${{ !cancelled() && steps.scope.outputs.seat-controls == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/remerge_main_selftest.py | tee "$RUNNER_TEMP/remerge-main-self-test.txt"
+          grep -Eq '^remerge_main self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/remerge-main-self-test.txt"
+          python3 -I tools/audit/seat/r10_bash_kill_hook_drive.py | tee "$RUNNER_TEMP/bash-kill-hook-drive.txt"
+          grep -Eq '^MUTANT M-pgrepkill killed=yes$' "$RUNNER_TEMP/bash-kill-hook-drive.txt"
+
+      # A plant whose anchor is gone measures nothing (#4630). The anchors are
+      # read here; the plants themselves run by hand, one deep-link plant being
+      # a whole run of tests/card.mjs.
+      - name: Refuse a mutant driver whose plants no longer apply
+        id: mutant-driver-anchors
+        if: ${{ !cancelled() && steps.scope.outputs.mutant-driver-anchors == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/r10_roster_sync_mutants.py --self-test | tee "$RUNNER_TEMP/roster-sync-mutants-self-test.txt"
+          grep -Eq '^r10_roster_sync_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/roster-sync-mutants-self-test.txt"
+          python3 -I tools/audit/seat/r10_deeplink_mutants.py --self-test | tee "$RUNNER_TEMP/deeplink-mutants-self-test.txt"
+          grep -Eq '^r10_deeplink_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/deeplink-mutants-self-test.txt"
 
       # The scope's own refusals, and on a pull request its static check: the
       # job's gating agrees with itself and the table is not stale against
@@ -2229,10 +2324,18 @@ jobs:
       # enumerate beside them the window walks outgrew the 5,000-call bucket
       # every required check reads from. `report` is true on the weekly
       # schedule, a dispatch and the stamp's own push (the commit that changes
-      # VERSION), and the histogram, the filer and the sunset run only then
-      # (#959 option B's cadence, moved off the push). The stamp reports the
-      # release it closes: its window is the tag before the stamp, never the
-      # empty one its own tag opens.
+      # VERSION), and the histogram and the sunset run only then. The stamp
+      # reports the release it closes: its window is the tag before the stamp,
+      # never the empty one its own tag opens.
+      #
+      # THE FILER'S WINDOW IS THE WEEK (#4605). On the schedule and a dispatch
+      # (`weekly`) the histogram and the filer read the week `friction_issues.mjs
+      # --window` names, because an id recurring across several releases of one
+      # week reaches the threshold in none of them. The stamp prints its release's
+      # histogram and files nothing. `--record` and `--sunset` read the release
+      # window always. A week that cannot be computed is an empty `stats_since`:
+      # the histogram and the filer both refuse one, the filer red, and the
+      # disposition check still runs.
       - name: Choose the window
         id: window
         env:
@@ -2243,8 +2346,10 @@ jobs:
           # than v6.3.18 and yields an empty window.
           SINCE=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
           REPORT=false
+          WEEKLY=false
+          CACHE=window.json
           case "$EVENT" in
-            schedule|workflow_dispatch) REPORT=true ;;
+            schedule|workflow_dispatch) REPORT=true; WEEKLY=true; CACHE=window-week.json ;;
             *)
               if git rev-parse -q --verify HEAD^ >/dev/null && ! git diff --quiet HEAD^ HEAD -- VERSION; then
                 REPORT=true
@@ -2254,7 +2359,15 @@ jobs:
           if [ -z "$SINCE" ]; then SINCE=$(git rev-list --max-parents=0 HEAD | tail -1); fi
           echo "since=$SINCE" >> "$GITHUB_OUTPUT"
           echo "report=$REPORT" >> "$GITHUB_OUTPUT"
-          echo "window: $SINCE..origin/main; friction, verdict and sunset reports: $REPORT"
+          echo "weekly=$WEEKLY" >> "$GITHUB_OUTPUT"
+          echo "stats_cache=$CACHE" >> "$GITHUB_OUTPUT"
+          STATS_SINCE=$SINCE
+          if [ "$WEEKLY" = true ]; then
+            if test -f .claude/workflows/friction_issues.mjs; then _fi=.claude/workflows/friction_issues.mjs; else _fi=tools/policy/friction_issues.mjs; fi
+            STATS_SINCE=$(node "$_fi" --window "$(date -u +%Y-%m-%dT%H:%M:%SZ)") || true
+          fi
+          echo "stats_since=$STATS_SINCE" >> "$GITHUB_OUTPUT"
+          echo "window: $SINCE..origin/main; friction, verdict and sunset reports: $REPORT; histogram window: $STATS_SINCE..origin/main; filer: $WEEKLY"
 
       # THE REFUSAL, kept whole. A merged pull request with no disposition in
       # the plan of record or the living handover is a refusal: the
@@ -2292,12 +2405,17 @@ jobs:
       # produced must never redden this lane, because the disposition check
       # above already owns this job's deliberate failures. `tee` captures the
       # histogram for that step without changing this step's exit behaviour.
+      # The weekly histogram has its own cache file: a cache file holds one
+      # window, so in `window.json` it would evict the walk the refusal above left
+      # there for the sunset below.
       - name: Friction and verdict histograms
         id: histogram
         if: always() && steps.window.outputs.report == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --stats --since "${{ steps.window.outputs.since }}" --window-cache "$RUNNER_TEMP/window.json" 2>&1; else node tools/policy/policy_lint.mjs --stats --since "${{ steps.window.outputs.since }}" --window-cache "$RUNNER_TEMP/window.json" 2>&1; fi| tee "$RUNNER_TEMP/stats.txt" || true
+          SINCE: ${{ steps.window.outputs.stats_since }}
+          CACHE: ${{ steps.window.outputs.stats_cache }}
+        run: if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; else node tools/policy/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; fi| tee "$RUNNER_TEMP/stats.txt" || true
 
       # THE LANES THAT CAN REDDEN THIS JOB (#959, D11-04). The step below is one
       # path in this job allowed to ACT, and it runs WITHOUT `|| true`: a filing
@@ -2337,10 +2455,11 @@ jobs:
       # command, and states that a seat -- never the bot -- disposes it.
       - name: File the recurring-friction issues the histogram named
         id: filer
-        if: always() && steps.window.outputs.report == 'true'
+        if: always() && steps.window.outputs.report == 'true' && steps.window.outputs.weekly == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: if test -f .claude/workflows/friction_issues.mjs; then node .claude/workflows/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "${{ steps.window.outputs.since }}"; else node tools/policy/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "${{ steps.window.outputs.since }}"; fi
+          SINCE: ${{ steps.window.outputs.stats_since }}
+        run: if test -f .claude/workflows/friction_issues.mjs; then node .claude/workflows/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "$SINCE"; else node tools/policy/friction_issues.mjs --stats-file "$RUNNER_TEMP/stats.txt" --since "$SINCE"; fi
 
       - name: Rules that have outlived their reason
         id: sunset

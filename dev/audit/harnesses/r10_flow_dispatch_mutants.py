@@ -161,7 +161,7 @@ def main(names: list[str]) -> int:
     mutant_guard.arm([REL, ROSTER_REL])
     origs = {rel: (ROOT / rel).read_text() for rel in (REL, ROSTER_REL)}
     survived = 0
-    picked = [m for m in MUTANTS if not names or m[0] in names]
+    picked = mutant_guard.select(MUTANTS, names, name=lambda m: m[0])
     try:
         for name, old, new, *where in picked:
             target = ROOT / (where[0] if where else REL)

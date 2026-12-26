@@ -8,6 +8,7 @@ tip's own committer time. A handoff the head does not contain is `uncarried`.
 Reads refs only; no REST. Exit 1 when any lag exceeds --limit minutes.
 
   python3 -I relay_handoff_lag.py [--repo DIR] [--limit MIN] [--since ISO]
+  python3 -I relay_handoff_lag.py --self-test
 """
 import argparse, subprocess, sys
 
@@ -36,6 +37,9 @@ def lags(repo, since=0):
         rows.append((topic, hs[:9], (first[0] - int(ht)) / 60.0, first[1]))
     return rows
 
+def late(lag, limit):
+    return lag is not None and lag > limit
+
 def self_test():
     """A synthetic origin: one handoff carried after 2 min (green), one after 40 min (red), one never."""
     import os, tempfile
@@ -57,17 +61,20 @@ def self_test():
     assert round(got["fast"][0]) == 2 and round(got["slow"][0]) == 40, got
     assert got["never"][0] is None, got
     print("self-test ok: fast=2m (green), slow=40m (LATE at 15m), never=uncarried (not scored)")
+    planted, null = int(late(got["slow"][0], 15)), int(late(got["fast"][0], 15))
+    print(f"RESULT self_test planted={planted} null={null}")
+    return 0 if planted >= 1 and null == 0 else 1
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
-        self_test(); sys.exit(0)
+        sys.exit(self_test())
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default="."); ap.add_argument("--limit", type=float, default=15)
     ap.add_argument("--since", type=int, default=0, help="unix time; older handoffs are ignored")
     a = ap.parse_args()
     bad = 0
     for topic, hs, lag, who in sorted(lags(a.repo, a.since), key=lambda r: -(r[2] or -1)):
-        flag = lag is not None and lag > a.limit
+        flag = late(lag, a.limit)
         bad += flag
         print(f"{'LATE' if flag else 'ok  '} {topic} {hs} lag={'-' if lag is None else f'{lag:.0f}m'} {who}")
     print(f"late={bad} limit={a.limit}m"); sys.exit(1 if bad else 0)

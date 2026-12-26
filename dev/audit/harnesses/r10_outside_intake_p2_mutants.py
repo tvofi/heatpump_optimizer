@@ -114,12 +114,10 @@ def failures(out: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    want = set(argv)
+    chosen = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     mutant_guard.arm(sorted(SELF))
     survived = 0
-    for name, rel, old, new, extra in MUTANTS:
-        if want and name not in want:
-            continue
+    for name, rel, old, new, extra in chosen:
         path = ROOT / rel if rel else None
         orig = path.read_bytes() if path else b""
         try:

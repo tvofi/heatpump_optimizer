@@ -129,7 +129,7 @@ reason: <its message>}. Return {stamped: true, version, tag_sha}.`
 // One wave: every group is fixed, adversarially reviewed and merged. A group
 // with `after` waits for its dependencies to be MERGED (not merely to have a
 // PR) and then starts by merging origin/main, so its claim file and its
-// budget table are its own -- two consecutive movers that each kept the
+// budget table are its own. Two consecutive movers that each kept the
 // other's claims is how a green PR turns main red.
 //
 // Concurrency is the runtime's own agent cap (min(16, CPUs-2)); this script
@@ -144,27 +144,27 @@ reason: <its message>}. Return {stamped: true, version, tag_sha}.`
 const { groups = [], groupsFile, repo, fork, session = 'claude-web' } = args ?? {}
 if (!groups.length || !repo || !fork) throw new Error('args.groups, args.repo and args.fork are required')
 // PROVENANCE. The briefs are the most expensive artefact in a programme and the
-// container they were written in is the least durable thing about it, so a wave
-// runs from a roster committed to the repository -- never from an array that
+// container they were written in is the least durable thing about it. So a wave
+// runs from a roster committed to the repository. It never runs from an array that
 // exists only in one orchestrator's head. groupsFile names it; Reconcile below
 // reads it from the repo and refuses if what was passed does not match.
 if (!groupsFile) throw new Error('args.groupsFile is required: a wave runs from a committed roster (e.g. .claude/workflows/wave-ux-groups.json), so the briefs survive the session that wrote them')
 // THE STAGE VOCABULARY, DEFINED ONCE. The committed rosters and this script had
-// drifted into two vocabularies sharing ONE word: the script branched on
+// drifted into two vocabularies sharing ONE word. The script branched on
 // fix/merge/review/done, the rosters carried pending/in-review/blocked/done, and
 // 29 of 84 groups therefore fell through to the fresh-fixer branch -- which
 // re-opens merged work and hands a reviewer a head nobody measured. `fix`,
 // `merge` and `review` appeared in no roster at all.
 //
 // Both spellings are accepted and normalised, rather than the rosters renamed:
-// a roster is a record of what happened, and rewriting one to suit the script is
+// a roster is a record of what happened. Rewriting one to suit the script is
 // how the record stops being evidence. `pending` normalises to null, which is
 // the fresh-fixer path -- the same outcome as before, but reached deliberately.
 // Every stage tools/audit/seat/roster_lib.py's STAGE_KIND registers (the writer's
 // vocabulary: roster_edit.py refuses any other word) is known here, and routed to one
-// of this script's branches; check-wave-script.mjs refuses a registered word missing
-// (R11-CARRY-MACHINERY-CHECK carry 5: 15 of 18 were). The derivable words before any
-// work starts take the fresh-fixer path; a word naming work live in another seat
+// of this script's branches; roster_lib.py's self-test refuses a registered word
+// missing (R11-CARRY-MACHINERY-CHECK carry 5: 15 of 18 were). The derivable words before any
+// work starts take the fresh-fixer path. A word naming work live in another seat
 // (design, a fixer, a handoff) or a settled disposition is HELD like `blocked`: the
 // wave starts no second fixer over it and records it for the orchestrator.
 const STAGE_ALIASES = {
@@ -181,7 +181,7 @@ const normaliseStage = (raw) =>
 
 // THE VERDICT GRAMMAR. `fix-review.md` told a reviewer to return
 // "Fix review: blocked - <why>", and no script read the reason: every non-merge
-// verdict was one undifferentiated "not merged", so an orchestrator could not
+// verdict was one undifferentiated "not merged". So an orchestrator could not
 // tell a vacuous mutation proof from a head that moved under the review, and
 // the root-cause seat both other contracts delegate to was dispatched by
 // nothing at all. A class is the smallest thing that makes a blocked verdict
@@ -193,7 +193,7 @@ const VERDICT_CLASSES = [
   // #1475 (D13-05). A class a REVIEWER wrote and this vocabulary never taught:
   // round 7's window carries `Fix review: blocked <sha>
   // product-tradeoff-regression: <why>` at #1429 -- the window's only block
-  // naming a defect in the fixed code -- and a word the vocabulary lacks is a
+  // naming a defect in the fixed code. A word the vocabulary lacks is a
   // word parseVerdict routes to `other` while policy_lint.mjs's statsHistogram
   // keys the histogram on it raw, so the two readers of ONE verdict delivered
   // two different classes (1 of the window's 2 blocked verdicts). The list is
@@ -222,11 +222,14 @@ const VERDICT_CLASSES = [
   'absorb-verify',
   // fixer.md's mechanical-only paragraph (tvofi, 2026-11-09) and bus.sh's
   // MECHANICAL_CLASSES, which reads a block's class to dispatch without a
-  // re-cut: a word bus.sh routes and this list lacks is one parseVerdict sends
+  // re-cut. A word bus.sh routes and this list lacks is one parseVerdict sends
   // to `other` (carry 5 of R11-CARRY-MACHINERY-CHECK, D13-s2-01: 9 of 12).
   // bus.sh's self-test refuses a MECHANICAL_CLASSES word missing here.
   'ci-red', 'ci-wait', 'ci-pending', 'ci-cancelled', 'red-unanswered', 'body',
   'contract', 'carry', 'ungated', 'introduced-red', 'class-ratchet-red',
+  // #4511: a defect in the fixed code no other word names; and a seat stopped
+  // by a setup or hook refusal, which judged nothing (cloud_dispatch.py's brief).
+  'code-defect', 'seat-refused',
 ]
 // A class that means the fix is sound but the PROCESS owes an answer. The
 // root-cause seat runs beside a fix and never inside it (root-cause.md), so it
@@ -236,11 +239,11 @@ const ROOT_CAUSE_CLASSES = ['root-cause-unanswered', 'root-cause-detectable', 'r
 
 // THE CLAUSE EACH CLASS ENFORCES (card E11-N-ROLE-CLAUSE, decision 0018 section
 // 3). A role contract is scorable per clause only when a block's class names
-// the clause, so each taught class is keyed here, once, to the step of its
+// the clause. So each taught class is keyed here, once, to the step of its
 // role contract whose breach it reports: `<role>.md step N`, the role file
 // under dev/governance/roles/. `null` is a value: no numbered step teaches
 // that word. tools/audit/seat/review_strength.py reads this literal from the
-// tree (`--by clause`), never a copy, refuses a map whose keys are not exactly
+// tree (`--by clause`), never a copy. It refuses a map whose keys are not exactly
 // VERDICT_CLASSES, and prints a clause the role file does not number as
 // UNRESOLVED. Keyed on the class word, so no verdict subject changes and a
 // window reviewed before this map reads by clause without a re-review. Keep
@@ -276,12 +279,16 @@ const VERDICT_CLAUSES = {
   'ungated': null,
   'introduced-red': 'fix-review.md step 11',
   'class-ratchet-red': null,
+  'code-defect': null,
+  'seat-refused': null,
 }
 
 // Non-canonical spellings reviewers have written for `ci-red` and `conflict`
-// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT). Kept out of
+// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT), and for
+// `mutation-vacuous`, `code-defect` and `seat-refused` (#4511). Kept out of
 // VERDICT_CLASSES so the prompt teaches only canonical words; parseVerdict folds
-// these on read while keeping the raw spelling in `why`. Every value is in
+// these on read while keeping the raw spelling in `why`, and the posters refuse
+// them (`policy_lint.mjs --verdict-class`). Every value is in
 // VERDICT_CLASSES and no key is in VERDICT_CLASSES (pinned by
 // check-wave-script.mjs). Keep every comment above the literal:
 // policy_lint.mjs:blockClassAliases reads the text between the braces.
@@ -299,11 +306,18 @@ const VERDICT_ALIASES = {
   'merge-conflict': 'conflict',
   'main-conflict': 'conflict',
   'merge-resolution': 'conflict',
+  'mutation-survivor': 'mutation-vacuous',
+  'mutation-survivors': 'mutation-vacuous',
+  'mutant-survives': 'mutation-vacuous',
+  'test-gap': 'mutation-vacuous',
+  'tests-gap': 'mutation-vacuous',
+  'bug': 'code-defect',
+  'seat-stopped': 'seat-refused',
 }
 
 // The SHA must be the full 40-hex head SHA, not an unconstrained \S+: an
 // abbreviated form parses here but tools/pr/app_approve.sh requires exact
-// equality against the full head SHA and refuses it there, so an abbreviated
+// equality against the full head SHA and refuses it there. So an abbreviated
 // verdict passed this parser clean while being inert at the gate (#1106
 // comment 5721119468, reposted at the full SHA as 5721133970 before the merge
 // could proceed). The gate is the thing that must be exact; this parser
@@ -311,16 +325,16 @@ const VERDICT_ALIASES = {
 // an unconstrained reporter.
 //
 // THE CLASS ARM IS OPTIONAL, AND THE HEAD IS WHY (#1239, D13-02). Measured at
-// the round-5 baseline, 16 of 30 blocked verdicts fell outside this grammar --
-// 7 bare (`blocked <sha>`, no class), 9 with a class word the vocabulary never
-// taught -- and every one took the unparseable path, which drops the head SHA
+// the round-5 baseline, 16 of 30 blocked verdicts fell outside this grammar.
+// 7 were bare (`blocked <sha>`, no class), 9 had a class word the vocabulary never
+// taught. Every one took the unparseable path, which drops the head SHA
 // the reviewer measured and leaves the roster patch pointing nowhere. A
 // verdict that names a full head SHA is evidence about a tree; discarding it
 // unreadable costs more than routing it loosely. So the class word, when one
-// is written, may be ANY word: a taught word routes as itself, an untaught
+// is written, may be ANY word. A taught word routes as itself. An untaught
 // word routes to `other` with the word kept at the front of the why (visible
 // to the repair agent and the orchestrator, not silently accepted as
-// vocabulary), and a bare verdict routes to `other` with no why -- the same
+// vocabulary). A bare verdict routes to `other` with no why -- the same
 // destination readVerdict already gave the unparseable ones, minus the lost
 // head. A `blocked <sha>: <why>` reason line without a class word parses the
 // same way. What still refuses is everything about the HEAD and the VERDICT
@@ -335,7 +349,7 @@ const VERDICT_RE = new RegExp(
 )
 
 // Throws on anything that does not parse. Called from inside the per-group
-// fan-out, where a throw is swallowed, so runGroup catches it and records the
+// fan-out, where a throw is swallowed. So runGroup catches it and records the
 // raw text -- the failure mode to avoid is a verdict nobody can read being
 // treated as a merge, not a wave that stops.
 function parseVerdict(review) {
@@ -386,7 +400,7 @@ for (const g of groups) {
   if (!tierOk(g.fixerModel ?? 'opus', g.reviewerModel ?? 'opus')) throw new Error(`${g.group}: a reviewer below the fixer measures nothing`)
   // Checked HERE, before Reconcile and before a single agent is spent, not
   // inside the per-group function: parallel() settles its thunks, so a throw
-  // down there is swallowed into one null result and the wave carries on
+  // down there is swallowed into one null result. The wave then carries on,
   // having silently skipped the group. An unrecognised stage has to fail the
   // wave, because falling through to a fresh fixer is the one outcome that
   // destroys work that already exists.

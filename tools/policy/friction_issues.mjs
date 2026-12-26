@@ -53,13 +53,17 @@
 //   node .claude/workflows/friction_issues.mjs --stats-file <path> --since <ref>
 //   node .claude/workflows/friction_issues.mjs --stats-file <path> --since <ref> --dry-run
 //   node .claude/workflows/friction_issues.mjs --self-test
+//   node tools/policy/friction_issues.mjs --window <iso>   # the weekly window's start, one SHA
 //
 // --dry-run performs the read-only half against the live repository (the
 // search) and prints the decision and the exact body it would file, writing
 // nothing. --self-test drives the decisions offline over fixture shapes,
 // network-free, the same pattern as push.sh's and gh_comment.py's.
 import fs from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 const FRICTION_PREFIX = '[policy] recurring friction: '
 // The same two homes the workflows' `if test -f` probes. One constant both
@@ -154,6 +158,42 @@ export function parseHistogram(text) {
   return out
 }
 
+// --- the weekly window -------------------------------------------------------
+// The filer's window is a week, not a release (#4605): releases are cut several
+// times a week, so an id that recurs across them reaches the threshold in none.
+// The cron fires on Mondays at 07:00 UTC, so weeks counted from there tile, and
+// a run that starts hours late measures the same one. The start is one week
+// before the latest Monday 07:00 UTC at or before `iso`; null when `iso` is not
+// a full date and time with a zone (`Date.parse` rolls February 30 into March).
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const A_MONDAY_0700 = Date.UTC(1970, 0, 5, 7)
+export function weekStart(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(iso ?? '')) return null
+  const at = Date.parse(iso)
+  const day = iso.slice(0, 10)
+  if (Number.isNaN(at) || new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) !== day) return null
+  return new Date(A_MONDAY_0700 + (Math.floor((at - A_MONDAY_0700) / WEEK_MS) - 1) * WEEK_MS)
+}
+
+function printWindow(iso) {
+  const start = weekStart(iso)
+  if (!start) {
+    console.error('usage: friction_issues.mjs --window <iso>, for example 2026-12-21T07:00:00Z')
+    return 2
+  }
+  const git = (...args) => spawnSync('git', args, { encoding: 'utf8' })
+  const ref = git('rev-parse', '--verify', '--quiet', 'origin/main^{commit}').status === 0 ? 'origin/main' : 'HEAD'
+  // `--before` includes its own second; a commit made at the start is in the window.
+  const last = git('rev-list', '-1', '--first-parent', `--before=${new Date(start - 1000).toISOString()}`, ref)
+  const found = last.status === 0 && !last.stdout ? git('rev-list', '--first-parent', '--max-parents=0', ref) : last
+  if (found.status !== 0) {
+    console.error(`friction_issues.mjs --window: git could not walk ${ref}: ${String(found.stderr).trim()}`)
+    return 1
+  }
+  console.log(found.stdout.trim())
+  return 0
+}
+
 // --- the close path ----------------------------------------------------------
 // The filer creates and edits and never closes, so an issue filed off a window
 // that has since moved past it stays open with nothing saying so. This half
@@ -231,7 +271,7 @@ export function parseNormalization(rc, stdout, sent) {
 
 // The idempotence control, and the reason the marker carries the window: one
 // comment per issue per WINDOW. The same window re-measured on the next beat
-// finds its own marker and writes nothing; a new window (a tag was cut) is a
+// finds its own marker and writes nothing; a new window (the week turned) is a
 // new measurement and earns one new comment. The marker is an HTML comment so
 // a reader sees the prose and the parser sees the key.
 export function markerFor(key, since) {
@@ -262,8 +302,8 @@ export function commentFor(entry, since, threshold, tool = STATS_TOOL) {
     ``,
     `This is not a close. The bot files and re-measures; a seat disposes, per`,
     `\`CLAUDE.md\` and \`.claude/rules/delivery-status-tracking.md\`. A key below`,
-    `the threshold in one window is not a fixed problem -- the window moved when`,
-    `the last tag was cut, and the friction may simply be older than it. Close`,
+    `the threshold in one window is not a fixed problem -- the window moves every`,
+    `Monday, and the friction may simply be older than it. Close`,
     `this if the underlying friction is dealt with; leave it open if it is not.`,
     ``,
     `One comment per issue per window: the next beat over this same window finds`,
@@ -477,7 +517,7 @@ export function titleFor(key) {
 // every closed issue as absent re-filed #1498 and #1494 as #1501 and #1502 on
 // the next push, over the same three pull requests each. A closed issue whose
 // body carries this window at a count no lower than this one's is the window's
-// one issue, disposed: nothing is filed until the count grows or a tag turns
+// one issue, disposed: nothing is filed until the count grows or the week turns
 // the window. A body naming neither proves nothing was disposed, and files.
 const MEASURED_RE = /^- histogram line: `.* at (\d+) in this window, threshold \d+\.[\s\S]*^- window: `([^`]+)`$/m
 function disposedHere(closedBody, body) {
@@ -1160,6 +1200,75 @@ export function selfTest() {
     'the comment talks about closing without carrying a closing keyword that would close something itself')
   st(cmt.includes('This is not a close'), true, 'and says in words that it is not one: a seat disposes, per CLAUDE.md')
 
+  // A policy file that moved keeps its issue: the title an older run filed
+  // resolves through the normaliser to the live path, so the entry updates that
+  // issue and opens no second one. The map is given here, not read from the tool.
+  const MOVED = [
+    [4512, 'a role', 'tools/audit/briefs/fixer.md', 'dev/governance/roles/fixer.md'],
+    [1095, 'a rule', '.claude/rules/gate-scoping.md', 'dev/governance/rules/gate-scoping.md'],
+  ]
+  const moved = new Map(MOVED.map(([, , was, now]) => [was, now]))
+  const oldRows = MOVED.map(([number, , was]) => ({ number, state: 'OPEN', title: titleFor(was) }))
+  for (const [number, what, was, now] of MOVED) {
+    const plan = (normalize) => planEntry({ key: now, kind: 'friction rule id', count: 3, threshold: 3, line: 'x' }, 'v1', {
+      search: () => ({ unknown: false, rows: [] }),
+      getNormalizedLookup: () => ({ rows: oldRows, normalize }),
+      readBody: () => ({ unknown: false, body: 'an older measurement' }),
+    })
+    st(pickNormalized(oldRows, now, moved)?.number, number, `the live path of ${what} finds its issue under the old title ${was}`)
+    st(`${plan(moved).action} #${plan(moved).existing?.number}`, `edit #${number}`, `and the filer updates that issue for ${what}, opening no second one`)
+    st(plan(new Map()).action, 'create', `NULL CONTROL: without the mapping ${what} would get a second issue`)
+  }
+
+  // THE WEEKLY WINDOW (#4605), over a real repository: three releases inside
+  // one week, one merge each, all naming one friction id. `--window` is run as
+  // the workflow runs it.
+  const self = fileURLToPath(import.meta.url)
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'friction-window-'))
+  try {
+    // tests/throwaway_git.py is the one way a tracked script makes a throwaway
+    // repository; it returns the environment every git call here runs under.
+    const env = JSON.parse(execFileSync('python3', ['-c',
+      'import json, sys; sys.path.insert(0, sys.argv[2]); from throwaway_git import throwaway_git_init; print(json.dumps(throwaway_git_init(sys.argv[1], "-q", "-b", "main")))',
+      repo, path.resolve(path.dirname(self), '../../tests')], { encoding: 'utf8' }))
+    const git = (when, ...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', env: { ...env, GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when } }).trim()
+    const commit = (when, subject) => { git(when, 'commit', '-q', '--allow-empty', '-m', subject); return git(when, 'rev-parse', 'HEAD') }
+    const window = (args, extra = {}) => {
+      const r = spawnSync(process.execPath, [self, '--window', ...args], { cwd: repo, encoding: 'utf8', env: { ...env, ...extra } })
+      return `${r.status} ${r.stdout.trim()}`
+    }
+    const root = commit('2026-12-01T09:00:00Z', 'root')
+    const early = commit('2026-12-02T09:00:00Z', 'early')
+    const before = commit('2026-12-14T06:00:00Z', 'release')
+    git('', 'tag', 'v1.0.0')
+    const releases = [['2026-12-14T07:00:00Z', 1], ['2026-12-16T10:00:00Z', 2], ['2026-12-20T10:00:00Z', 3]]
+    for (const [when, n] of releases) {
+      git(when, 'checkout', '-q', '-b', `b${n}`)
+      commit('2026-12-14T06:30:00Z', `work ${n}`)
+      git(when, 'checkout', '-q', 'main')
+      git(when, 'merge', '-q', '--no-ff', '-m', `Merge #${n} friction gate-scoping`, `b${n}`)
+      git(when, 'tag', `v1.0.${n}`)
+    }
+    const ids = (since, to = 'HEAD') => git('', 'log', '--first-parent', '--reverse', '--format=%s', `${since}..${to}`).match(/#\d+/g)?.join(' ') ?? ''
+    const onTime = window(['2026-12-21T07:00:00Z'])
+    st(onTime, `0 ${before}`, 'the weekly window starts at the last first-parent commit before the Monday 07:00 UTC one week back: not the newer side-branch commit, not the merge made at 07:00:00 itself')
+    st(window(['2026-12-21T12:00:00Z']), `0 ${before}`, 'a run 5 hours late gives the same start')
+    st(window(['2026-12-27T23:59:59+00:00']), `0 ${before}`, 'and so does a dispatch later in the same week, written with an offset')
+    st(window(['2026-12-21T06:59:59Z']), `0 ${early}`, 'one second before that Monday 07:00 the window is still the one a week earlier')
+    st(ids(onTime.split(' ')[1] || 'HEAD'), '#1 #2 #3', 'the id recurring across the three releases of one week is in the weekly window once per release')
+    st(releases.map(([, n]) => ids(`v1.0.${n - 1}`, `v1.0.${n}`)).join('|'), '#1|#2|#3', 'NULL CONTROL: no single release window holds more than one of the three, so none reaches the threshold')
+    st(window(['2026-11-20T00:00:00Z']), `0 ${root}`, 'with no commit before the start the root commit is printed')
+    for (const bad of [[], [''], ['yesterday'], ['2026-12-21'], ['2026-12-21T07:00:00'], ['2026-02-30T07:00:00Z'], ['2026-13-01T07:00:00Z']]) {
+      st(window(bad), '2 ', `--window ${JSON.stringify(bad[0] ?? 'with no value')} exits 2 and prints no commit`)
+    }
+    st(window(['2026-12-21T07:00:00Z'], { GIT_DIR: path.join(repo, 'none') }), '1 ', 'a repository git cannot read exits 1 and prints no commit')
+    git('', 'update-ref', 'refs/remotes/origin/main', early)
+    st(window(['2026-12-21T07:00:00Z']), `0 ${early}`, 'origin/main is read before HEAD where it exists')
+    st(weekStart('2026-12-21T12:00:00Z')?.toISOString(), '2026-12-14T07:00:00.000Z', 'weekStart is the pure half: an instant in, the start out')
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true })
+  }
+
   console.log(`\n${pass} passed, ${fail} failed`)
   return fail ? 1 : 0
 }
@@ -1168,4 +1277,5 @@ export function selfTest() {
 
 const argv = process.argv.slice(2)
 if (argv.includes('--self-test')) process.exit(selfTest())
+if (argv.includes('--window')) process.exit(printWindow(valueOf(argv, '--window')))
 run(argv)

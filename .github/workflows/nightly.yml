@@ -742,6 +742,14 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/replay.py
 
+      # The gate skips the controls of a class whose `gate_self_test` is false
+      # (too slow for it); with no class named this runs every class's.
+      - name: Self-test every class ratchet, the slow ones included
+        if: success() || failure()
+        env:
+          PYTHONPATH: tests/hastub
+        run: python3 tests/class_ratchet.py --self-test
+
   # Real Home Assistant, nightly and on demand (#521): the steps are the
   # composite action tests.yml's pull-request arm of this job also runs, so
   # the two cannot drift. tests.yml's own comment on that job carries the

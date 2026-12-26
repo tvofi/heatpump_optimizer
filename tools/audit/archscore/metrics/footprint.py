@@ -1,4 +1,4 @@
-"""coord_footprint: logic statements in the coordinator class plus every function handed it.
+"""coord_footprint: logic statements in the coordinator class plus every function or method handed it.
 
 A function is charged when a parameter of it carries the coordinator, found by ROLE (the
 role engine follows call sites, so renaming ``coord`` to ``owner`` hides nothing: v0 read
@@ -172,16 +172,30 @@ def logic_stmts(node: ast.AST) -> int:
                and not _plumbing(n))
 
 
+METHODS_TOO = True
+
+
+def _handed(pkg: C.Pkg, eng: C.Engine, q: str, env: dict) -> bool:
+    """Whether ``q`` is code outside the coordinator class that is handed the coordinator. Counter C27: a method
+    counts as a function does, so wrapping one in a class moves nothing. What a call binds as the receiver is not
+    handed over, the coordinator's own methods are counted with their class, and a constructor is wiring."""
+    fn, params = pkg.funcs[q], pkg.funcs[q].params
+    if fn.cls is not None:
+        if not METHODS_TOO or fn.cls == pkg.coord_key or fn.name == "__init__":
+            return False
+        argued, received = eng.handed_over
+        if fn.kind == "classmethod" or (q in received and not set(params[:1]) & argued.get(q, set())):
+            params = params[1:]
+    return any(C.COORD in env.get(p, frozenset()) for p in params)
+
+
 def coord_footprint(pkg: C.Pkg, eng: C.Engine) -> tuple[int, list[str]]:
     cls = pkg.classes[pkg.coord_key].node
     total = logic_stmts(cls)
     penv, _ = eng.propagate(None)
     charged = []
     for q, fn in sorted(pkg.funcs.items()):
-        if fn.cls is not None or fn.node not in pkg.mods[fn.mod].tree.body:
-            continue
-        env = penv.get(q, {})
-        if any(C.COORD in env.get(p, frozenset()) for p in fn.params):
+        if _handed(pkg, eng, q, penv.get(q, {})):
             n = logic_stmts(fn.node)
             total += n
             charged.append(f"{fn.mod}.{fn.name}:{n}")
