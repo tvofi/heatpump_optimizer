@@ -47,7 +47,8 @@ from . import cop_law
 from . import mixing_valve
 from . import presets
 from .emitters import (
-    THERMAL_MASS_FLOOR, Floors, circuit_nodes, emitter_circuits, emitter_setup, fed_direct, floor_slabs, kept_slabs, with_upper_slab,
+    THERMAL_MASS_FLOOR, Floors, circuit_nodes, emitter_circuits, emitter_setup, fed_direct, floor_slabs, kept_slabs,
+    read_fields, with_upper_slab,
 )
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
@@ -4305,7 +4306,7 @@ class ThermalModel:
     def update_slab_from_return_temp(
         self, state: ThermalState, return_temp: float | None
     ) -> ThermalState:
-        """Update slab temperature estimate from actual floor return sensor.
+        """Update the read slab's temperature (``emitters.read_fields``) from the actual floor return sensor.
 
         The return temperature of the floor heating circuit is a good proxy
         for the average slab temperature (typically return_temp ≈ T_slab - 2°C
@@ -4322,6 +4323,7 @@ class ThermalModel:
         # Weighted merge with model prediction
         merged_slab = 0.7 * estimated_slab + 0.3 * state.slab_temperature
 
-        state.slab_temperature = merged_slab
+        for field_name in read_fields(self.params):
+            setattr(state, field_name, merged_slab)
         state.floor_return_temperature = return_temp
         return state

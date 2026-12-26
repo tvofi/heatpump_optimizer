@@ -3046,6 +3046,9 @@
       "upper_floor_temperature": {
         "name": "Temperatur Obergeschoss"
       },
+      "upper_slab_temperature_estimated": {
+        "name": "Estrichtemperatur oben (geschätzt)"
+      },
       "valve_target_recommendation": {
         "name": "Ventil-Zielwert-Empfehlung"
       },

@@ -888,6 +888,8 @@ class ThermalView(PlanSettingsView, total=False):
     indoor_temperature: float
     outdoor_temperature: float
     slab_temperature: float
+    #: The heated upper floor's own slab, only where the lower floor has one too.
+    upper_slab_temperature: float | None
     upper_floor_temperature: float
     lower_floor_temperature: float
     buffer_tank_temperature: float

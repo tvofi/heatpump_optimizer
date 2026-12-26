@@ -4548,7 +4548,7 @@ def _nc_slab(rise_k, *, power_kw=2.0, heat_kw=None, observed_space=False):
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, prior)
-    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))["slab_temperature"]
 
 
 _nc_slabs = {
@@ -5502,7 +5502,7 @@ def _ef_slab(layout, mean_kw):
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, prior)
-    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))["slab_temperature"]
 
 
 _ef = {(lay, k): _ef_slab(lay, kw) for lay in ("slab_shunt", "valve_upper_direct_slab")
@@ -11029,20 +11029,20 @@ def _zk_cycle(minutes=30.0, power=1.5, metered=None, opened=True, slabs=(26.0, 2
     async def run():
         interval = await _zk_cm._closed_carrying_lower_zone(coord)
         told = interval and await _zk_cm._replay_fabric(coord, interval, None, "House heat loss")
-        slab = await _zk_cm._propagated_slab(coord, now, _zk_t0 if opened else None, interval)
-        return interval, told, slab
+        slabs_c = await _zk_cm._propagated_slab(coord, now, _zk_t0 if opened else None, interval)
+        return interval, told, slabs_c
 
     _zk_dt.freeze(_zk_t0 + timedelta(minutes=minutes))
     try:
         with _zk_mock.patch.object(_zk_cm, "_replay_interval", replay), _zk_mock.patch.object(type(coord), "_interval_space_power", lambda self: power), \
                 _zk_mock.patch.object(_zk_cm.draw_range, "space_draw_kw", lambda *a, **k: metered):
-            interval, told, slab = asyncio.run(run())
+            interval, told, slabs_c = asyncio.run(run())
     finally:
         _zk_dt.freeze(None)
     base = coord._last_house_sample
     return {"interval": interval is not None and (interval.power, interval.end - interval.start), "told": told and told.zone_slab_temperatures,
-            "asked": asked, "air": base.zone_temperatures, "slabs": base.zone_slab_temperatures, "house slab": slab,
-            "fields": _zk_zl.carry(coord._thermal_params, base, slab)}
+            "asked": asked, "air": base.zone_temperatures, "slabs": base.zone_slab_temperatures, "house slab": slabs_c["slab_temperature"],
+            "fields": _zk_zl.carry(coord._thermal_params, base, slabs_c)}
 
 
 _ZK_LONGEST = 60.0 * _zk_fl.HOUSE_LOSS_MAX_SAMPLE_HOURS
@@ -11071,7 +11071,7 @@ _zk_zl.GroupWatch().observe(_zk_unwatched, _zk_plain, (), ())
 _zk_places = [_zk_zl.SplitZone("g", 0.1, 2.0, place=place).air_c(state) for place, state in (
     (0, _zk_floors_state), (1, _zk_floors_state), (1, replace(_zk_floors_state, zone_temperatures=None)))]
 R.check("without groups the watch leaves the state alone, the carry gives nothing, and the lower floor's zone reads the lower floor",
-        _zk_unwatched.zone_temperatures is None and _zk_zl.carry(_zk_plain, _zk_cold, None) == {} and _zk_places == [19.0, 2.0, 19.0], f"{_zk_unwatched} {_zk_places}")
+        _zk_unwatched.zone_temperatures is None and _zk_zl.carry(_zk_plain, _zk_cold, {}) == {} and _zk_places == [19.0, 2.0, 19.0], f"{_zk_unwatched} {_zk_places}")
 
 # The card's rows.
 _zk_snap = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"zone_loss_samples": {"g1": 100}}}}]
@@ -12149,7 +12149,7 @@ R.check("a draw under a kelvin of the tank is no window, though it is over half 
             (0.62, _oe_tank), (0.66, _oe_tank), (0.5, _oe_replace(_oe_tank, buffer_tank_volume=100.0)), (0.62, _oe_replace(_oe_tank, buffer_tank_volume=100.0)))] == [0, 1, 0, 1])
 _oe_second = _oe_window((38.0, 37.0, 36.0, 36.0, 35.0, 34.0), 2.0)
 R.check("the slab is carried by the measured draw: from 21.88 degC towards 19 + 3.04864 / 1.5 over an hour and a half at 1.5 / 8 an hour",
-        _oe_second.windows == 2 and abs(_oe_second._slab_c - (21.032427 + 0.847573 * 0.754840)) < 1e-5, f"{_oe_second._slab_c}")
+        _oe_second.windows == 2 and abs(_oe_second._slabs_c[1] - (21.032427 + 0.847573 * 0.754840)) < 1e-5, f"{_oe_second._slabs_c}")
 _oe_judged = []
 for _oe_gain in (2.9, 3.1):
     _oe_x = _oe_ev.EmitterEvidence()
@@ -12203,7 +12203,7 @@ R.check("a draw of exactly the least is not worth reading",
 R.check("a window still open after exactly its longest is dropped",
         _oe_cycles(*(float(h) for h in range(int(_oe_ev.WINDOW_MAX_H) + 1)), kw=0.0)._window is None)
 R.check("one zone with an outlet under its slab draws nothing and carries the slab, not a ratio of nothing",
-        _oe_math.isfinite(_oe_cycles(0.0, 0.5, p=_oe_one, outlet=10.0)._slab_c))
+        _oe_math.isfinite(_oe_cycles(0.0, 0.5, p=_oe_one, outlet=10.0)._slabs_c[1]))
 _oe_fresh = _oe_cycles(0.0).as_dict()
 R.check("stored evidence with no window yet comes back with its end points",
         _oe_fresh["windows"] == 0 and _oe_load(_oe_fresh, _oe_tank).as_dict() == _oe_fresh)
@@ -12794,6 +12794,9 @@ for _fl_c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD)):
 
 
 # Every reader of stored heat counts each slab the house has, once, up to what that slab's own floor can spend.
+from heatpump_optimizer import battery as _sh_bat
+from profiles import solve_inputs as _sh_inputs
+
 _SH_N, _SH_OUT, _SH_TARGET = 8, -5.0, 21.0
 _sh_flat = np.full(_SH_N, _SH_OUT)
 _SH_START = dict(room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5, slab_temperature=21.5,
@@ -12820,7 +12823,7 @@ def _sh_readers(p, start):
     caps = opt._settlement_caps(_sh_flat)
     h = SimpleNamespace(n_steps=1, humidity=None, comfort_targets=None, dt=1.0, initial_state=_oe_State(**_SH_START), room_heat_kw=None,
                         outdoor_temps=_sh_flat[:1], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
-    view = _tr_bat.build(p, s, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0,
+    view = _sh_bat.build(p, s, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0,
                          slab_max=_tr_opt.slab_settlement_caps(p, _SH_TARGET, _SH_OUT))
     return {"horizon end": -row, "horizon end, batch": -float(rows[0]), "stored heat": opt._stored_thermal_energy(s),
             "stored heat, capped": opt._stored_thermal_energy(s, caps=caps),
@@ -12859,7 +12862,7 @@ R.check("unequal floors: each slab counts up to its own cap and nothing past it,
         all(abs(got[name]) < 1e-9 for got in _sh_past.values() for name in ("horizon end", "horizon end, batch", "stored heat, capped"))
         and all(abs(got[name] - 0.5) < 1e-9 for got in _sh_under.values() for name in _sh_kwh) and all(got["horizon end"] > 0.0 for got in _sh_under.values()),
         f"{_sh_past} {_sh_under}")
-_sh_view = _tr_bat.build(_sh_uneven, _oe_State(**_SH_START), comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=_sh_caps)
+_sh_view = _sh_bat.build(_sh_uneven, _oe_State(**_SH_START), comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=_sh_caps)
 R.check("the battery view fills each slab to its own cap",
         {c.name: c.max_temperature for c in _sh_view.components if "slab" in c.name} == _sh_caps, str(_sh_view.components))
 _sh_heat = {rk: _tr_opt.slab_settlement_caps(_sh_like, _SH_TARGET, _SH_OUT, rk) for rk in (None, (0.2, 0.0), (0.0, 0.2))}
@@ -12900,6 +12903,180 @@ def _sh_need(kinds, r, loss, temps):
 R.check("swapping the floors, their kinds and temperatures leaves the thermostat's need where it was",
         all(abs(_sh_need(c, 0.35, (0.05, 0.09), (20.0, 20.8, 23.0, 25.0)) - _sh_need(c[::-1], 0.65, (0.09, 0.05), (20.8, 20.0, 25.0, 23.0))) < 1e-9
             for c in _FL_COMBOS))
+
+# A fit's room, and what the house keeps of its slabs from one cycle to the next.
+def _sh_night(plant, ua, mass):
+    """An experiment's night on ``plant`` with its loss at ``ua`` times and its air's mass at ``mass`` times the configured, fitted from the configured figures."""
+    fit = _oe_sys.SystemIdentification(_oe_sys.SysIdConfig())
+    assert fit.seed_from_plant(_oe_sys.KIND_FIT, plant) is None
+    air = {k: getattr(plant, k) * mass for k in ("room_thermal_mass", "upper_floor_thermal_mass", "lower_floor_thermal_mass")}
+    true = _oe_Model(_oe_replace(plant, house_heat_loss_scale=ua, internal_gains=fit.config.gains_prior_kw, wind_sensitivity=0.0, **air))
+    state, hold = _oe_sys._held_equilibrium(true, 21.0, 0.0)
+    at, dt = datetime(2026, 1, 10, 22, 0), 1.0 / 12.0
+    for phase, kw, n in ((_oe_sys.PHASE_SETTLING, hold, 12), (_oe_sys.PHASE_STEP, hold + 3.0, 24), (_oe_sys.PHASE_RELAX, 0.0, 24), (_oe_sys.PHASE_RELAX, 0.0, 1)):
+        for _ in range(n):
+            fit.samples.append(_oe_sys.SysIdSample(at, float(state.upper_floor_temperature), 0.0, kw, phase))
+            state = _oe_sys._valve_drive(true, state, kw, 0.0, dt)
+            at += timedelta(hours=dt)
+    return fit, fit.identify_slab()
+
+
+_sh_plants = {"one zone of radiators": _oe_P(lower_floor_emitter=_FL_RAD), "one zone, floor heating": _oe_P(lower_floor_emitter=_FL_FLOOR),
+              "radiators on both floors": _fl_house(_FL_RAD, _FL_RAD), "floor heating on both": _fl_house(_FL_FLOOR, _FL_FLOOR)}
+for _sh_name, _sh_p in _sh_plants.items():
+    _sh_fit, _sh_res = _sh_night(_sh_p, 1.3, 1.5)
+    _sh_air = _sh_p.upper_floor_thermal_mass + _sh_p.lower_floor_thermal_mass if _sh_p.two_zone_enabled else _sh_p.room_thermal_mass
+    _sh_loss = _sh_p.house_heat_loss_base * 1.3
+    _sh_mass = 1.5 * _sh_air + sum(slab.mass for slab in _oe_em.slabs(_sh_p))
+    R.check(f"the experiment finds the loss and the mass of a house it is wrong about, {_sh_name}: no slab, no slab's mass in it",
+            _sh_res.completed and abs(_sh_res.heat_loss_kw_per_c / _sh_loss - 1.0) < 0.01 and abs(_sh_res.thermal_mass_kwh_per_c / _sh_mass - 1.0) < 0.01,
+            f"{_sh_res.reason} {_sh_res.heat_loss_kw_per_c} of {_sh_loss}, {_sh_res.thermal_mass_kwh_per_c} of {_sh_mass}")
+    _sh_steps = [_oe_sys._predict_step_excursion_plant(_oe_sys.HousePlant.of_params(_sh_p), 21.0, 0.0, 6.0, 3.0, 3.0, model=m)
+                 for m in (None, _oe_Model(_oe_replace(_sh_p, wind_sensitivity=0.0)))]
+    R.check(f"the step is sized on the house's own slabs, {_sh_name}",
+            _sh_p.two_zone_enabled or max(abs(a - b) for a, b in zip(*_sh_steps)) < 1e-12, f"{_sh_steps}")
+_sh_short = _sh_night(_sh_plants["one zone of radiators"], 1.3, 1.5)[0]
+_sh_short.samples = [_oe_replace(x, when=x.when + timedelta(hours=3.0 * (i > 20))) for i, x in enumerate(_sh_short.samples)]
+R.check("a gap in the night is refused for the gap where the house has no slab to be too slow",
+        "cadence gap" in _sh_short.identify_slab().reason, _sh_short.identify_slab().reason)
+
+_sh_pair, _sh_e = _fl_house(_FL_FLOOR, _FL_FLOOR, **_FL_VALVE), _oe_ev.EmitterEvidence()
+_sh_first = _sh_e._carried(_sh_pair, _fl_reading, np.array([0.3, 0.1]), 40.0, 0.25)
+_sh_want = [room + 0.5 * 0.14 * (room + 5.0) / 0.7 for room in (19.0, 18.0)]
+_sh_e._drawn_kw = 4.0
+_sh_kw = [ua * (40.0 - slab) for ua, slab in zip((0.3, 0.1), _sh_want)]
+_sh_settled = [room + kw / sum(_sh_kw) * 4.0 / 0.7 for room, kw in zip((19.0, 18.0), _sh_kw)]
+R.check("the evidence carries each floor's own slab: with two, each is warmed by its own circuit's part of the draw",
+        max(abs(a - b) for a, b in zip(_sh_first, _sh_want)) < 1e-9
+        and max(abs(a - b) for a, b in zip(_sh_e._carried(_sh_pair, _fl_reading, np.array([0.3, 0.1]), 40.0, 1e6), _sh_settled)) < 1e-9, f"{_sh_first} {_sh_e._slabs_c}")
+
+# The slabs' life outside the plan: seeded, advanced, kept, read back.
+from heatpump_optimizer import coordinator as _sh_cm, slab_keep as _sh_keep, topology as _sh_topo
+from homeassistant.helpers import storage as _sh_disk
+from homeassistant.util import dt as _sh_dt
+
+_SH_T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
+
+
+def _sh_life(kinds, saved=None, returned=None, cycles=1, plan=None, two=True):
+    """A house's coordinator after ``cycles`` half hours at 2 kW, its floors at 21 and 19 degC, ``saved`` on disk beforehand:
+    the state's slabs after each, what the thermal view says of them, and the record on disk."""
+    _sh_disk._reset_store_disk()
+    _sh_dt.freeze(_SH_T0)
+    hass = FakeHass()
+    for name, value in (("indoor", 21.0), ("lower", 19.0), ("outdoor", -2.0), ("power", 2.0), ("return", returned)):
+        if value is not None:
+            hass.states.set(f"sensor.{name}", FakeState(str(value), attributes={"unit_of_measurement": "kW"} if name == "power" else {}))
+    data = {**_fl_entry(*kinds, r=0.5), "two_zone_mode": "on" if two else "off", "indoor_temp_entity": "sensor.indoor", "lower_floor_temp_entity": "sensor.lower",
+            "outdoor_temp_entity": "sensor.outdoor", "heat_pump_power_entity": "sensor.power", "floor_return_temp_entity": "sensor.return" if returned else None}
+    coord = _sh_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=data, entry_id="sh"))
+    coord._optimization_result = plan
+    out = []
+    try:
+        if saved is not None:
+            asyncio.run(coord.slab_keep.store().async_save(saved))
+        for i in range(cycles):
+            at = _SH_T0 + timedelta(minutes=30 * i)
+            _sh_dt.freeze(at)
+            for key, state in list(hass.states._states.items()):
+                hass.states._states[key] = FakeState(state.state, attributes=state.attributes, last_updated=at)
+            asyncio.run(coord._update_current_state())
+            state = coord._ctx._current_state
+            out.append((state.slab_temperature, state.upper_slab_temperature))
+        view = coord._thermal_view()
+        asyncio.run(coord.slab_keep.async_flush())
+        kept = json.loads(_sh_disk._DISK[coord.slab_keep.key])
+        kept = kept.get("data", kept)
+        return SimpleNamespace(slabs=out, view={k: view.get(k, "absent") for k in ("slab_temperature", "upper_slab_temperature")},
+                               read=view["reading_ok"], kept={k: v for k, v in kept.items() if k.endswith("slab_c")}, coord=coord,
+                               battery={c["name"]: c for c in coord._battery_view()["components"] if "slab" in c["name"]})
+    finally:
+        _sh_dt.freeze(None)
+
+
+_sh_two = _sh_life((_FL_FLOOR, _FL_FLOOR), cycles=3)
+R.check("two slabs nothing reads: both start 1 K over the room, and each half hour's heat moves both on",
+        _sh_two.slabs[0] == (22.0, 22.0) and all(b != a for a, b in zip(_sh_two.slabs[1], _sh_two.slabs[2])) and _sh_two.slabs[2][1] != 22.0
+        and _sh_two.slabs[2][0] != _sh_two.slabs[2][1], f"{_sh_two.slabs}")
+_sh_record = {"slab_c": 25.0, "upper_slab_c": 27.0, "at": (_SH_T0 - timedelta(hours=1)).isoformat()}
+_sh_back = _sh_life((_FL_FLOOR, _FL_FLOOR), saved=_sh_record)
+_sh_tau = {slab.cap: slab.mass / slab.transfer for slab in _oe_em.slabs(_sh_back.coord._ctx._thermal_params)}
+_sh_want = (19.0 + 6.0 * math.exp(-1.0 / _sh_tau["slab"]), 21.0 + 6.0 * math.exp(-1.0 / _sh_tau["upper_slab"]))
+R.check("a restart takes both slabs back, each cooled towards its own floor; the record holds both",
+        max(abs(a - b) for a, b in zip(_sh_back.slabs[0], _sh_want)) < 1e-6
+        and max(abs(_sh_back.kept[k] - v) for k, v in zip(("slab_c", "upper_slab_c"), _sh_back.slabs[0])) < 1e-3, f"{_sh_back.slabs} {_sh_want} {_sh_back.kept}")
+_sh_old = _sh_life((_FL_FLOOR, _FL_FLOOR), saved={k: v for k, v in _sh_record.items() if k != "upper_slab_c"})
+R.check("an older record gives the lower slab, and the upper starts 1 K over the room",
+        abs(_sh_old.slabs[0][0] - _sh_want[0]) < 1e-6 and _sh_old.slabs[0][1] == 22.0, f"{_sh_old.slabs}")
+_sh_read = _sh_life((_FL_FLOOR, _FL_FLOOR), saved=_sh_record, returned=27.0, cycles=2)
+R.check("the floor return reads the lower slab of two; the upper is seeded and moved by the model alone",
+        _sh_read.slabs[0][0] == 0.7 * 28.0 + 0.3 * 22.0 and abs(_sh_read.slabs[0][1] - _sh_want[1]) < 1e-6
+        and _sh_read.slabs[1][0] == 0.7 * 28.0 + 0.3 * _sh_read.slabs[0][0] and _sh_read.slabs[1][1] not in (_sh_read.slabs[0][1], _sh_read.slabs[1][0]),
+        f"{_sh_read.slabs}")
+_sh_above = _sh_life((_FL_FLOOR, _FL_RAD), returned=27.0)
+R.check("where only the upper floor has a slab, the floor return is that slab's reading, and it is the house's slab",
+        _sh_above.slabs[0] == (0.7 * 28.0 + 0.3 * 22.0,) * 2 and list(_sh_above.kept) == ["slab_c"]
+        and _sh_above.view == {"slab_temperature": _sh_above.slabs[0][0], "upper_slab_temperature": "absent"}, f"{_sh_above.slabs} {_sh_above.kept} {_sh_above.view}")
+_sh_none = _sh_life((_FL_RAD, _FL_RAD), returned=27.0)
+R.check("a house of radiators has no slab to read, keep or show",
+        _sh_none.slabs[0] == (22.0, None) and _sh_none.kept == {} and _sh_none.battery == {} and not _sh_none.read["slab_temperature"], f"{vars(_sh_none)}")
+R.check("a second slab is published beside the first, only where there are two; the battery says which one is read",
+        _sh_read.view == dict(zip(("slab_temperature", "upper_slab_temperature"), _sh_read.slabs[1]))
+        and _sh_life((_FL_RAD, _FL_FLOOR)).view["upper_slab_temperature"] == "absent"
+        and [_sh_read.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature")] == [True, False]
+        and _sh_above.read["upper_slab_temperature"] is True
+        and {n: c["temperature"] for n, c in _sh_read.battery.items()} == {"slab": round(_sh_read.slabs[1][0], 2), "upper_slab": round(_sh_read.slabs[1][1], 2)},
+        f"{_sh_read.view} {_sh_read.read} {_sh_read.battery}")
+
+# The plan carries both, and hands the next cycle both where nothing metered the interval.
+_sh_walk = _oe_Model(_sh_like).simulate_trajectory(_oe_State(**_SH_START), np.full(_SH_N, 1.0), _fl_W(outdoor_temps=_sh_flat))
+_sh_solved = _sh_opt(_sh_like).optimize(inputs=_sh_inputs(
+    initial_state=_oe_State(**_SH_START), prices=np.linspace(1.0, 2.0, _SH_N), outdoor_temps=_sh_flat, wind_speeds=np.zeros(_SH_N), precipitation=np.zeros(_SH_N),
+    solar_radiation=np.zeros(_SH_N), start_time=datetime(2026, 1, 15)))
+_sh_end = _oe_Model(_sh_like).simulate_trajectory(_oe_State(**_SH_START), np.array(_sh_solved.power_schedule), _fl_W(outdoor_temps=_sh_flat))
+R.check("a plan's result carries the upper slab where there is one, and an empty track where there is none",
+        np.allclose(_sh_solved.upper_slab_temp_trajectory, _sh_end.upper_slab, atol=1e-9) and np.allclose(_sh_solved.slab_temp_trajectory, _sh_end.slab, atol=1e-9)
+        and _sh_opt(_fl_house(_FL_RAD, _FL_FLOOR)).optimize(inputs=_sh_inputs(
+            initial_state=_oe_State(**_SH_START), prices=np.ones(_SH_N), outdoor_temps=_sh_flat, wind_speeds=np.zeros(_SH_N), precipitation=np.zeros(_SH_N),
+            solar_radiation=np.zeros(_SH_N), start_time=datetime(2026, 1, 15))).upper_slab_temp_trajectory == [], f"{_sh_solved.upper_slab_temp_trajectory}")
+_sh_two.coord._optimization_result = SimpleNamespace(slab_temp_trajectory=[31.0], upper_slab_temp_trajectory=[29.0], timestamps=[_SH_T0])
+_sh_dt.freeze(_SH_T0)
+try:
+    _sh_planned = asyncio.run(_sh_cm._propagated_slab(_sh_two.coord, _sh_two.coord._ctx._current_state, None))
+finally:
+    _sh_dt.freeze(None)
+R.check("without a metered interval each slab is the plan's own prediction for it",
+        _sh_planned == {"slab_temperature": 31.0, "upper_slab_temperature": 29.0}, f"{_sh_planned}")
+R.check("the sensor advisor compares the upper slab too, where there is one",
+        "upper_slab_temperature" in _sh_topo._ADVISOR_SPREAD_FIELDS
+        and all(_sh_topo._advisor_spread_c(_fl_house(*c), "house_heat_loss_scale", 0.9, 1.1, 1.0) > 0.0 for c in _FL_COMBOS))
+
+
+# One list of slabs, ``emitters.slabs``: outside the steps themselves and the state's own keeping, no function names a house's one slab.
+_SH_NAMES_A_SLAB = {
+    "coordinator.py": {"_thermal_view"}, "emitters.py": {"floor_slabs"}, "sysid.py": {"told"},
+    "thermal_model.py": {"_opened", "_simulate_step_single", "_single_zone_rates", "simulate_trajectory", "simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
+    "valve_store.py": {"valve_top_equilibrium"}, "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
+    "zone_physics.py": {"house_tracks", "step_legacy_two_zone"}}
+
+
+def _sh_reads_of_one_slab(source):
+    """The innermost functions of ``source`` that read ``slab_thermal_mass`` or ``slab_temperature`` off something."""
+    found = set()
+
+    def walk(node, name):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.Attribute) and isinstance(child.ctx, ast.Load) and child.attr in ("slab_thermal_mass", "slab_temperature"):
+                found.add(name)
+            walk(child, child.name if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else name)
+    walk(ast.parse(source), "")
+    return found
+
+
+_sh_named = {path.name: names for path in sorted(Path(_tr_tm.__file__).parent.glob("*.py")) if (names := _sh_reads_of_one_slab(path.read_text(encoding="utf-8")))}
+R.check("no function outside the named few reads the one slab a house may not have, or not alone: a reader loops over emitters.slabs",
+        _sh_named == _SH_NAMES_A_SLAB and _sh_reads_of_one_slab("def f(s):\n    s.slab_temperature = 1\n    return s.slab_thermal_mass\ndef g(s): s.slab_temperature = 1") == {"f"},
+        f"{ {k: sorted(v ^ _SH_NAMES_A_SLAB.get(k, set())) for k, v in _sh_named.items() if v != _SH_NAMES_A_SLAB.get(k)} }")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

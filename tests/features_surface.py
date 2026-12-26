@@ -278,7 +278,7 @@ R.check("the house's air is its groups' by floor area and its slab its slabs'; a
         [tuple(None if v is None else round(float(v), 9) for v in t) if isinstance(t, tuple) else t for t in _br_temps]
         == [(20.5, 21.0, 19.0, 25.0), (20.0, 21.0, 19.0, None)], repr(_br_temps))
 _br_own = (_br_house.slab_thermal_mass, _br_house.slab_heat_transfer_floored)
-_br_circuits = {name: _br_say(_br_seed._slab_circuit, _br_replace(_br_start, zone_temperatures=temps), _br_replace(_br_house, zone_groups=groups))
+_br_circuits = {name: _br_say(_br_seed._slab_circuit, _br_replace(_br_start, zone_temperatures=temps), _br_replace(_br_house, zone_groups=groups), _br_seed.slabs(_br_house)[0])
                 for name, temps, groups in (("read", (22.0, 18.0), (_br_slab, _br_rads)), ("not yet stepped", None, (_br_slab, _br_rads)),
                                             ("no slab", (22.0, 18.0), (_br_rads, _br_replace(_br_rads, group_id="q"))))}
 R.check("the slab a stopped house starts from is its slab groups' where they have been stepped, else the house's own",
@@ -1130,9 +1130,9 @@ _br_table("the state takes every slab and the unread groups' air from the replay
           _bd_carried, ((_br_replace(_bd_air, zone_temperatures=(22.0, 18.0), zone_slab_temperatures=(27.0, 18.0)),), ((21.0, 18.0), (27.0, 18.0))),
           ((None,), ((21.0, 19.0), None)), ((_br_start,), ((21.0, 19.0), None)))
 _br_table("an interval gives the state the house's slab where one was fitted, and the groups' temperatures where it has groups",
-          lambda params, base, slab: _br_zl.carry(params, base, slab),
-          ((_br_floors, _bd_air, 25.0), {"slab_temperature": 25.0}), ((_br_floors, _bd_air, None), {}), ((_bd_house, None, None), {}),
-          ((_bd_house, _bd_air, None), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
+          lambda params, base, slabs_c: _br_zl.carry(params, base, slabs_c),
+          ((_br_floors, _bd_air, {"slab_temperature": 25.0}), {"slab_temperature": 25.0}), ((_br_floors, _bd_air, {}), {}), ((_bd_house, None, {}), {}),
+          ((_bd_house, _bd_air, {}), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
 _br_table("the groups' slabs read as the one slab there is; none without groups, without a state and before one is carried",
           _br_zl.house_slab_c, ((_bd_house, _bd_air), 26.0), ((_br_floors, _bd_air), None), ((_bd_house, None), None), ((_bd_house, _br_start), None))
 
@@ -6727,6 +6727,7 @@ from harness import FakeState as _SkState, ha_setup_entry as _sk_setup, ha_unloa
 from heatpump_optimizer import slab_keep as _sk, slab_seed as _sk_seed  # noqa: E402
 from heatpump_optimizer.coordinator import _ctx_of as _sk_ctx  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore as _SkStore  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _SkParams  # noqa: E402
 
 _SK_T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 _SK_ROOM, _SK_SAVED = 21.0, 25.0
@@ -6916,27 +6917,33 @@ R.check("slab_seed.refusal(): a stopped loop refuses a plausible reading as no_f
 
 # The pure restore: a stamp ahead of the clock is unknowable, never age 0; the
 # store's own clamp of it (``bounded``) refuses alike; two zones relax toward the lower floor.
-_sk_p1 = SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False,
-                         nzone_active=False, zone_groups=())
-_sk_p2 = SimpleNamespace(**{**vars(_sk_p1), "two_zone_enabled": True})
-_sk_state = SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0)
+_sk_p1 = _SkParams(slab_thermal_mass=5.0, slab_heat_transfer=0.8)
+_sk_p2 = _SkParams(slab_thermal_mass=5.0, slab_heat_transfer=0.8, two_zone_enabled=True)
+
+
+def _sk_kept(saved, ahead, params):
+    (key, slab), = _sk_seed.recorded(params)
+    return _sk_seed.kept(saved, key, slab, ahead, _SK_T0, _sk_state, params)
+
+
+_sk_state = SimpleNamespace(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0, slab_temperature=23.5)
 R.check("slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)",
-        _sk_seed.kept(_sk_saved(-1), False, _SK_T0, _sk_state, _sk_p1) is None
-        and _sk_seed.kept(_sk_saved(0), True, _SK_T0, _sk_state, _sk_p1) is None
-        and _sk_seed.kept(_sk_saved(0), False, _SK_T0, _sk_state, _sk_p1) == _SK_SAVED,
+        _sk_kept(_sk_saved(-1), False, _sk_p1) is None
+        and _sk_kept(_sk_saved(0), True, _sk_p1) is None
+        and _sk_kept(_sk_saved(0), False, _sk_p1) == _SK_SAVED,
         "")
 R.check("slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor",
-        _sk_seed.kept(_sk_saved(375), False, _SK_T0, _sk_state, _sk_p1) is not None
-        and _sk_seed.kept(_sk_saved(375.01), False, _SK_T0, _sk_state, _sk_p1) is None
-        and abs(_sk_seed.kept(_sk_saved(60), False, _SK_T0, _sk_state, _sk_p2) - _sk_advanced(60, 19.0)) < 1e-12,
+        _sk_kept(_sk_saved(375), False, _sk_p1) is not None
+        and _sk_kept(_sk_saved(375.01), False, _sk_p1) is None
+        and abs(_sk_kept(_sk_saved(60), False, _sk_p2) - _sk_advanced(60, 19.0)) < 1e-12,
         "")
 
-_sk_short = SimpleNamespace(**{**vars(_sk_p1), "slab_thermal_mass": 0.5})  # tau 0.625 h
-_sk_massless = SimpleNamespace(**{**vars(_sk_p1), "slab_thermal_mass": 0.0})
+_sk_short = _SkParams(slab_thermal_mass=0.5, slab_heat_transfer=0.8)  # tau 0.625 h
+_sk_massless = _SkParams(slab_thermal_mass=0.0, slab_heat_transfer=0.8)
 R.check("slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing",
-        abs(_sk_seed.kept(_sk_saved(10), False, _SK_T0, _sk_state, _sk_short)
+        abs(_sk_kept(_sk_saved(10), False, _sk_short)
             - (21.0 + 4.0 * np.exp(-(10 / 60.0) / 0.625))) < 1e-12
-        and _sk_seed.kept(_sk_saved(0), False, _SK_T0, _sk_state, _sk_massless) is None,
+        and _sk_kept(_sk_saved(0), False, _sk_massless) is None,
         "")
 
 
@@ -6945,7 +6952,7 @@ async def _sk_notes(stamps_min):
     _cm_storage._reset_store_disk()
     keep, disk = _sk.SlabKeep(FakeHass(), "sk_notes"), []
     for k, minute in enumerate(stamps_min):
-        await keep.async_note_cycle(22.0 + k, _SK_T0 + timedelta(minutes=minute))
+        await keep.async_note_cycle(SimpleNamespace(**{**vars(_sk_state), "slab_temperature": 22.0 + k}), _sk_p1, _SK_T0 + timedelta(minutes=minute))
         disk.append(json.loads(_cm_storage._DISK[_sk_key("sk_notes")])["slab_c"])
     return disk
 
@@ -6959,7 +6966,7 @@ async def _sk_unreadable():
     store = keep.store()
     store.async_load = _raise
     keep.store = lambda: store
-    return await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
+    return (await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1))["slab_temperature"]
 
 
 R.check("a store whose read raises restores nothing: the first seed is room + 1 K (#4239)",
@@ -6980,12 +6987,12 @@ async def _sk_forked():
     _cm_storage._reset_store_disk()
     keep = _sk.SlabKeep(FakeHass(), "sk_fork")
     await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
-    await keep.async_note_cycle(23.5, _SK_T0)
+    await keep.async_note_cycle(_sk_state, _sk_p1, _SK_T0)
     return copy.deepcopy(keep).noted
 
 
 R.check("a record that has restored and noted copies with copy.deepcopy, its noted pair with it (#4239)",
-        asyncio.run(_sk_forked()) == (23.5, _SK_T0), "")
+        asyncio.run(_sk_forked()) == ({"slab_c": 23.5}, _SK_T0), "")
 
 R.check("the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, "
         "or behind a clock set back, writes (#4239)",

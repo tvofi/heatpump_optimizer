@@ -3046,6 +3046,9 @@
       "upper_floor_temperature": {
         "name": "Temperatur övervåning"
       },
+      "upper_slab_temperature_estimated": {
+        "name": "Övre golvplattans temperatur (uppskattad)"
+      },
       "valve_target_recommendation": {
         "name": "Rekommenderat läge för shuntventil"
       },

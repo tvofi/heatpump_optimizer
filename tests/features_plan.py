@@ -93,7 +93,7 @@ def _br_slab_now(hours):
 
     with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's"):
         return _br_at_noon(lambda: _br_co._propagated_slab(
-            coord, _br_start, None if hours is None else _br_min(-60.0 * hours)))
+            coord, _br_start, None if hours is None else _br_min(-60.0 * hours)))["slab_temperature"]
 
 
 _br_table("the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one",

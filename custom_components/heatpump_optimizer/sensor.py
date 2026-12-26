@@ -50,6 +50,7 @@ from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
+from .emitters import slabs
 from .entry_config import EntryConfig
 from . import plan_rows
 from .payload import Payload, PlanHorizon
@@ -276,6 +277,8 @@ async def async_setup_entry(
     if EntryConfig.from_mapping(coordinator.effective_config).room_temperature_entities:
         entities += [RoomAverageTempSensor(coordinator, entry), RoomSpreadSensor(coordinator, entry),
                      RoomSeparabilitySensor(coordinator, entry)]
+    if len(slabs(ThermalParameters.from_config(coordinator.effective_config))) > 1:
+        entities.append(UpperSlabTempSensor(coordinator, entry))
     # The duty ledger runs while the pump duty option is not off; changing it reloads the entry.
     if pump_arbiter.duty_mode(coordinator.effective_config) != pump_arbiter.DUTY_OFF:
         entities.append(DutyStepSensor(coordinator, entry))
@@ -886,6 +889,21 @@ class SlabTempSensor(
     _payload_path = ("slab_temperature",)
     _payload_digits = 1
     _key, _attr_translation_key = "slab_temp", "slab_temperature_estimated"
+
+
+class UpperSlabTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+    """The heated upper floor's own slab, where the lower floor has one too. The model alone
+    moves it: the floor return reads the lower slab. So it is off until asked for."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_suggested_display_precision = 1
+    _attr_entity_registry_enabled_default = False
+
+    _payload_path = ("upper_slab_temperature",)
+    _payload_digits = 1
+    _key, _attr_translation_key = "upper_slab_temp", "upper_slab_temperature_estimated"
 
 
 class NextOptimizationSensor(HeatPumpOptimizerSensorBase):

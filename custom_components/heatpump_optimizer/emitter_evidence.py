@@ -24,7 +24,7 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
-from .emitters import SERIES_CAP, Slab, configured_loss, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs
+from .emitters import SERIES_CAP, configured_loss, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs
 from .external_heat import wood_surplus_k
 from .valve_store import buffer_capacity, buffer_loss_kw
 
@@ -157,7 +157,7 @@ class EmitterEvidence:
         self._over: list[tuple[float, float]] = []
         self._hour: float | None = None
         self._resume = 0.0
-        self._slab_c: float | None = None
+        self._slabs_c: dict[int, float] = {}  # by circuit, as `_carried` lists them
         self._drawn_kw: float | None = None
 
     def _clear(self) -> None:
@@ -233,32 +233,26 @@ class EmitterEvidence:
         """What each position draws now, kW."""
         today, first = np.array(self.ends).reshape(2, 2)
         ua = today ** (1.0 - GRID[:, None]) * first ** GRID[:, None]
-        # Each circuit's drive, K: the upper floor's and the lower's, or one zone's as the lower. No house
-        # with evidence has two slabs (``one_kind_two_floors``); the one there is is followed here.
-        room_c = (r.upper_c, r.slab_room_c)
-        drive = [max(0.0, outlet_c - c) for c in room_c]
-        for slab in slabs(p):
-            at = slab.zone - len(floor_kinds(p))  # from the end, where one zone's circuit is
-            drive[at] = 1.0
-            slab_c = self._slab_c = self._carried_slab(p, r, slab, room_c[at], ua[self.index] * drive, outlet_c, step_h)
-            drive[at] = max(0.0, outlet_c - slab_c)
-        return np.asarray(ua @ drive)
+        return np.asarray(ua @ [max(0.0, outlet_c - node_c) for node_c in self._carried(p, r, ua[self.index], outlet_c, step_h)])
 
-    def _carried_slab(
-        self, p: ThermalParameters, r: Reading, slab: Slab, room_c: float, circuits: np.ndarray, outlet_c: float, step_h: float,
-    ) -> float:
-        """``slab``, under a room at ``room_c``, after ``step_h``, warmed by its part of the measured draw,
-        and until there is one by the configured loss. ``circuits``: its own kW/K, and the other circuit's kW."""
-        drawn = self._drawn_kw
-        if drawn is None:
-            drawn = configured_loss(p) * max(0.0, room_c - r.outdoor_c)
-        if self._slab_c is None:
-            return room_c + heat_shares(p)[slab.zone] * drawn / slab.transfer
-        at = slab.zone - len(floor_kinds(p))
-        floor_kw = circuits[at] * max(0.0, outlet_c - self._slab_c)
-        part = floor_kw / (circuits[-3 - at] + floor_kw) if floor_kw > 0.0 else 0.0
-        settled = room_c + part * drawn / slab.transfer
-        return float(settled + (self._slab_c - settled) * math.exp(-slab.transfer * step_h / slab.mass))
+    def _carried(self, p: ThermalParameters, r: Reading, ua: np.ndarray, outlet_c: float, step_h: float) -> list[float]:
+        """What the upper floor's circuit and the lower's heat, degC, one zone's being the lower: that floor's air, or its
+        slab after ``step_h``, warmed by its part of the measured draw, and until there is one by the configured loss.
+        ``ua``: the two circuits' kW/K now."""
+        rooms_c = (r.upper_c, r.slab_room_c)
+        nodes_c = [self._slabs_c.get(at, room_c) for at, room_c in enumerate(rooms_c)]
+        kw = [float(k) * max(0.0, outlet_c - node_c) for k, node_c in zip(ua, nodes_c)]
+        for slab in slabs(p):
+            at = slab.zone + 2 - len(floor_kinds(p))
+            drawn = configured_loss(p) * max(0.0, rooms_c[at] - r.outdoor_c) if self._drawn_kw is None else self._drawn_kw
+            if at not in self._slabs_c:
+                nodes_c[at] = rooms_c[at] + heat_shares(p)[slab.zone] * drawn / slab.transfer
+            else:
+                part = kw[at] / (kw[0] + kw[1]) if kw[at] > 0.0 else 0.0
+                settled = rooms_c[at] + part * drawn / slab.transfer
+                nodes_c[at] = float(settled + (nodes_c[at] - settled) * math.exp(-slab.transfer * step_h / slab.mass))
+            self._slabs_c[at] = nodes_c[at]
+        return nodes_c
 
     def _judge(self, p: ThermalParameters) -> None:
         """Move to the best position where it is clear and, for a rise, where the store is the limit.

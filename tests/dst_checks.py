@@ -3055,9 +3055,9 @@ _kt_s_iso_edge = _kt_try(_kt_stored_iso, _kt_edge_lo, _kt_mp_now)
 _kt_s_iso_pad = _kt_stored_iso(" 2026-01-01T06:00:00+00:00 ", None)
 _kt_out_edge = _kt_try(_kt_outage, _kt_edge_lo, _kt_mp_now, False)
 _kt_slab_edge = _kt_try(
-    _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, False, _kt_mp_now,
+    _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, "slab_c", None, False, _kt_mp_now,
     SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0),
-    SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False),
+    None,
 )
 _kt_wf_edge = _kt_try(_wood_fuel._as_dt, _kt_edge_lo, [_kt_mp_now])
 with _kt_mock.patch.object(_kt_arb, "_slot_entity", return_value="number.night_start"):

@@ -440,7 +440,7 @@ things are left behind on purpose, because deleting them is your call:
   hand),
   `heatpump_optimizer_<entry id>_notifier` (the notifications already sent, so a
   restart does not repeat them),
-  `heatpump_optimizer_<entry id>_slab_state` (the last floor-slab temperature
+  `heatpump_optimizer_<entry id>_slab_state` (each floor slab's last temperature
   estimate),
   `heatpump_optimizer_<entry id>_room_history` (14 days of room temperatures,
   written only with room sensors configured),
@@ -689,7 +689,8 @@ group it is in.
 | Upper Floor Temperature | °C | The radiator zone | Compatibility duplicate of Indoor Temperature — the stated two-zone convention makes the indoor thermometer the upper floor, so this ships disabled by default; enable it only to keep an existing card, and its `source` attribute names what it reads |
 | Lower Floor Temperature | °C | The slab zone | Disabled by default unless the lower-floor probe is configured at setup; unavailable without it |
 | Floor Heating Return Temperature | °C | The return-water reading the slab estimate uses | Disabled by default unless the floor-return probe is configured at setup; unavailable without it |
-| Slab Temperature (Estimated) | °C | Modelled slab temperature | Disabled by default unless the floor-return probe is configured at setup; unavailable until it feeds the model |
+| Slab Temperature (Estimated) | °C | Modelled slab temperature: the lower floor's, or the upper's where only that floor has floor heating | Disabled by default unless the floor-return probe is configured at setup; unavailable until it feeds the model |
+| Upper Slab Temperature (Estimated) | °C | Modelled temperature of the upper floor's own slab | Only where both floors have floor heating; disabled by default, since no probe reads it |
 | Buffer Tank Temperature | °C | Measured buffer tank temperature | Disabled by default unless the buffer-tank probe is configured at setup; unavailable without it |
 | DHW Temperature | °C | Tank temperature, with the demand-window state and the learned cooling rate in attributes | Disabled by default unless the tank thermometer is configured at setup; unavailable without it |
 

@@ -186,7 +186,7 @@ def _bb_seeded(unsensed, params):
                    _learn_measured_cop=lambda _draw: None, _accuracy=_bb_ns(draw=None), _measured_cop=_bb_ns(refusal=None), effective_config=None,
                    _ctx=_bb_ns(_thermal_params=params))
     with _BrSwap(_br_co, _closed_carrying_lower_zone=_bb_later(None), _observe_hybrid_interval=_bb_later(None), _async_learn_splits=_bb_later(True),
-                 _async_learn_heat_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
+                 _async_learn_heat_span=_bb_later(None), _propagated_slab=_bb_later({"slab_temperature": 25.0})), \
             _BrSwap(_br_co.boost, persist_room_source=_bb_later(None)):
         return _br_at_noon(lambda: _bb_co._async_learn_interval(house, None, slab_unsensed=unsensed))
 

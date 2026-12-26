@@ -3046,6 +3046,9 @@
       "upper_floor_temperature": {
         "name": "Temperatur på øverste etage"
       },
+      "upper_slab_temperature_estimated": {
+        "name": "Øvre gulvplades temperatur (estimeret)"
+      },
       "valve_target_recommendation": {
         "name": "Anbefaling for ventilens mål"
       },

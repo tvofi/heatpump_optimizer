@@ -1590,6 +1590,7 @@ _ADVISOR_DUTY_FRACTION: Final = 0.5
 _ADVISOR_SPREAD_FIELDS: tuple[str, ...] = (
     "room_temperature",
     "slab_temperature",
+    "upper_slab_temperature",
     "upper_floor_temperature",
     "lower_floor_temperature",
     "buffer_tank_temperature",
@@ -1647,7 +1648,7 @@ def _advisor_spread_c(
         abs(
             float(getattr(ends[0], name)) - float(getattr(ends[1], name))
         )
-        for name in _ADVISOR_SPREAD_FIELDS
+        for name in _ADVISOR_SPREAD_FIELDS if getattr(ends[0], name) is not None
     )
 
 

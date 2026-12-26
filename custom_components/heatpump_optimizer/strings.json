@@ -3046,6 +3046,9 @@
       "upper_floor_temperature": {
         "name": "Upper Floor Temperature"
       },
+      "upper_slab_temperature_estimated": {
+        "name": "Upper Slab Temperature (Estimated)"
+      },
       "valve_target_recommendation": {
         "name": "Valve Target Recommendation"
       },

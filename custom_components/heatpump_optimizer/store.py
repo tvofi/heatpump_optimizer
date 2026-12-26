@@ -814,8 +814,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
            for leaf in ("samples/#/1", "samples/#/2", "raised")},
         "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
-    # slab_keep.py: the last slab estimate and the instant it held (#4239).
-    "slab_state": {"slab_c": _R, "at": _AT._replace(ahead_told=True)},
+    # slab_keep.py: each slab's last estimate and the instant they held (#4239).
+    "slab_state": {"slab_c": _R, "upper_slab_c": _R, "at": _AT._replace(ahead_told=True)},
     # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244), and the
     # learned surface coefficient and decay time with their sample counts (D3b).
     "room_source": {

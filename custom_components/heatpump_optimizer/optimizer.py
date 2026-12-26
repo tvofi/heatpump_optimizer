@@ -2698,7 +2698,8 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
-    # Two-zone trajectories
+    # Two-zone trajectories; the upper slab's only where that floor has one
+    upper_slab_temp_trajectory: list[float] = field(default_factory=list)
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
     #: The priced second source (#4001): its planned kW per step and the fuel
@@ -4161,6 +4162,7 @@ class HeatPumpOptimizer:
             power_schedule=space_power.tolist(),
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
+            upper_slab_temp_trajectory=_float_list(trajectories.upper_slab),
             buffer_temp_trajectory=_float_list(
                 buffer_temps, mixing_valve.buffer_modelled(
                     self.model.params.two_zone_enabled, self.model.params.mixing_valve_mode)),
