@@ -1,6 +1,10 @@
 {
   "job_id": "desrev-r13-per-room-13d3703a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T17:28:12Z"
+  "updated_at": "2026-12-26T17:33:17Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r13-per-room@ef8b1df72d8145cf4c05e05b785ee9712996b95a"
+  ],
+  "note": "Design review: revise 13d3703a2a52565b8757109b44d96bc4360ab0eb (E8 gates on buffer_is_store, leaving throttling-valve houses with buffer_tank_volume < 100 L unguarded). Point 2 (FlowCurveBias / _fold_flow_lift) resolved. ref_privacy passed."
 }
