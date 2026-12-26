@@ -13797,7 +13797,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": null,
     "commit": "b96f5e294d8bea139954fb0131403f4e6604c4ec",
     "last_step": null,
