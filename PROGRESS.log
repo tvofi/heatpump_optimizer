@@ -8,3 +8,5 @@
 1798248761 HB waits for done-layered
 1798249034 HB waits for done-layered
 1798249123 HB alive
+1798249187 CKPT result published and read back from origin: ciproxy/job-layered-text-e404079a snapshot e61d06ffbb6e
+1798249223 DONE finished
