@@ -1718,6 +1718,9 @@ async def test_ai_task_transport() -> None:
     R.check("notes: too long to send is said on the field, nothing sent",
             out.get("step_id") == "assistant_setup_ai_task" and len(calls) == n_before
             and out["errors"] == {assistant.NOTES_FIELD: "assistant_notes_too_long"}, str(out.get("errors")))
+    out2 = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "#" * 13000, assistant.AI_TASK_FIELD: GOOD})
+    R.check("notes: an over-long box is refused before it is cleaned", len(calls) == n_before
+            and out2["errors"] == {assistant.NOTES_FIELD: "assistant_notes_too_long"}, str(out2.get("errors")))
     R.check("notes: the refused description stays in the box",
             {str(k): (k.description or {}).get("suggested_value") for k in out["data_schema"].schema}[assistant.NOTES_FIELD] == huge)
     box["v"] = _typed((c.CONF_TARGET_TEMP, 21.0, "R2"))
