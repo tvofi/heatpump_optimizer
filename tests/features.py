@@ -42550,7 +42550,7 @@ _ET_KEYS = {
     # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
     **{f"quiet_windows_overlap_{k}": {"window", "other", "day"} for k in ("hot_water", "silent")},
     **{f"comfort_band_{v}": {*ph, "count"} for v, ph in (  # #3798: the first contradiction's variant, digits, count
-        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
+        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("night_below_limit", ("night", "limit")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
     # #3798: ManualPlanError's reasons, filled from the caller's own values.
