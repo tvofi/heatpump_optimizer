@@ -9,7 +9,7 @@ fold_ledger check rc=0 (1 s, logs/000.log)
 wave-script: Restore the check source from the base commit rc=0 (0 s, logs/001.log)
 wave-script: Drive the wave script's branching rc=1 (3 s, logs/002.log)
 wave-script: Refuse two readers of one concept that disagree rc=0 (22 s, logs/003.log)
-wave-script: Show the agreement lane refusing each shape it exists to refuse: NOT RUN
+wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (0 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree: NOT RUN
 node tools/policy/policy_lint.mjs: NOT RUN
 node tools/policy/brief_lint.mjs: NOT RUN
