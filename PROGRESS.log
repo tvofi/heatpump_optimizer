@@ -2,3 +2,4 @@
 1798275464 HB alive
 1798275542 HB waits for done-whole
 1798275815 HB waits for done-whole
+1798275951 DONE measurement published (BATCH); claimed ciproxy-batch-g-nightly-stable-29f5879b but its brief was lost to output truncation, not run
