@@ -9,3 +9,4 @@
 1798269136 HB waits for done-whole
 1798269250 HB alive
 1798269408 HB waits for done-whole
+1798269684 CKPT DONE ref ciproxy/batch-g-entities-680ef8f6: entities rc=0, VERDICT PART-PASS (plan lacks whole-test steps) snapshot f582940021d8
