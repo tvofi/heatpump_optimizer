@@ -21,3 +21,4 @@
 1798247712 HB waits for done-pinfast
 1798247898 HB alive
 1798247986 HB waits for done-pinfast
+1798248074 DONE pinfast outside shard 1/2 INCOMPLETE: 11 killed and pinned, 2 open; result at ciproxy/pinfast-outside-a86ca348-s1
