@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:mark_later_floor BOOLOP 5ed6e48b",
+  "killed_by": "tests/features_surface.py",
+  "old": "        REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`REASON_LATER_FLOOR if reason == REASON_SCHEDULED or i in why.steps else reason`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended. Measured on a86ca348; the site's module is the same at e27af03c."
+}

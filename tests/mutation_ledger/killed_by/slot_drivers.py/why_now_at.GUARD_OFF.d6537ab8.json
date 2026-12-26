@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at GUARD_OFF d6537ab8",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if why.floor is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended. Measured on a86ca348; the site's module is the same at e27af03c."
+}
