@@ -13108,7 +13108,8 @@
     "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
     "The dividing line between the two learners (from the circulation design's review): with the room over its set point, one sample moves one learner, never both.",
     "From R12-NZONE-LEARNER (not built there): the emitter learner per zone group, on the shared emitter code (owner order, 24 December).",
-    "Special-case judge (b752a0e03207): the zone learner\u2019s separability gate stays."
+    "Special-case judge (b752a0e03207): the zone learner\u2019s separability gate stays.",
+    "From the design review of R12-OWNER-COMBI-LAYERED (design-verdict/r12-owner-combi-layered 24d4e7d1), point N12: read it in verdict.md there and answer it in this group."
    ]
   },
   {
