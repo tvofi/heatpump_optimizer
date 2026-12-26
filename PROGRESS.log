@@ -8,3 +8,4 @@
 1798256648 HALT ended the run 4628
 1798256648 HALT ciproxy/c15speed-7d02d97e stays as the box published it, f821c51f1153
 1798256648 DONE STOPPED: Your result is already stored (ciproxy/ciproxy-c15speed-7d02d97e 469f59d5): stop now.
+1798256657 DONE stopped by orchestrator STOP; result reported as already stored
