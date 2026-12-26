@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CMP_BOUND b373b301",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                planned = planned[1:] if planned.size > req.size else planned",
-  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`planned = planned[1:] if planned.size >= req.size else planned`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer b373b301 equal-length tank trajectory from its first'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
-}
