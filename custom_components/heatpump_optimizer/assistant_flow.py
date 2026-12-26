@@ -125,8 +125,12 @@ def ai_task_entity_selector() -> selector.EntitySelector:
     )
 
 
-def transport_errors(hass: HomeAssistant, err: AssistantTransportError) -> dict[str, str]:
-    """Key a transport error on the entity field while the re-rendered form shows it, else ``base``."""
+def transport_errors(
+    hass: HomeAssistant, err: AssistantTransportError | assistant.DescriptionTooLong
+) -> dict[str, str]:
+    """Key a failed ask on the field it is about: the description, else the entity, else ``base``."""
+    if isinstance(err, assistant.DescriptionTooLong):
+        return {assistant.NOTES_FIELD: "assistant_notes_too_long"}
     field = assistant.AI_TASK_FIELD if ai_task_available(hass) else "base"
     return {field: TRANSPORT_ERROR_KEYS[err.kind]}
 
@@ -667,14 +671,14 @@ class ConfigAssistantMixin(_ConfigFlowBase):
             try:
                 instructions = assistant.render_setup_prompt(brief, lang, notes)
                 text = await async_answer_from_ai_task(self.hass, entity, instructions, assistant.SETUP_KEYS)
-            except AssistantTransportError as err:
+            except (AssistantTransportError, assistant.DescriptionTooLong) as err:
                 errors.update(transport_errors(self.hass, err))
-            except assistant.DescriptionTooLong:
-                errors[assistant.NOTES_FIELD] = "assistant_notes_too_long"
             else:
                 parsed = assistant.parse_setup_answer(text)
-                if parsed.error or (not parsed.accepted and parsed.refused):
-                    errors["base"] = _ERROR_KEYS.get(parsed.error or "", "assistant_bad_format")
+                if parsed.error:
+                    errors["base"] = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
+                elif not parsed.accepted and parsed.refused:
+                    errors["base"] = "assistant_bad_format"
                 else:
                     self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
                     return await self.async_step_quick_setup()
