@@ -130,6 +130,8 @@ NOT_A_TEST = {
     # and the seam scripts both read, imported and never run. Measured through
     # the closure of each script importing it.
     "plants.py",
+    # The setters of what a solve leaves, imported by the suites that set it.
+    "solve_state.py",
     # The process view's population (R11-OWNER-SETUP-PROCESS-VIEW): the
     # install cells features_surface.py imports and card.mjs runs for JSON.
     # Measured through the closure of each script reading it.

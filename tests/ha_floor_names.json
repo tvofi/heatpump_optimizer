@@ -154,6 +154,7 @@
   "name:homeassistant.const:UnitOfSpeed": true,
   "name:homeassistant.const:UnitOfTemperature": true,
   "name:homeassistant.const:UnitOfVolume": true,
+  "name:homeassistant.core:HassJob": true,
   "name:homeassistant.core:HomeAssistant": true,
   "name:homeassistant.core:ServiceCall": true,
   "name:homeassistant.core:SupportsResponse": true,

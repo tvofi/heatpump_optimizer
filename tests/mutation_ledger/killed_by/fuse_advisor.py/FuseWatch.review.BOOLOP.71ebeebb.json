@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review BOOLOP 71ebeebb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if self.at is None and (loaded := await ask.stored()) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.at is None or (loaded := await ask.stored()) is not None:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
