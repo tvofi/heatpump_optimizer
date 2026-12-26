@@ -136,3 +136,4 @@
 1798278606 HB waits for f1.jsonl.done
 1798278681 HB alive
 1798279017 CKPT final code committed; affected tests running, then prepr and handoff snapshot f9eeff159614
+1798279023 HB waits for done-tf
