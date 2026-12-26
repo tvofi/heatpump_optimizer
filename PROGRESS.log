@@ -1,3 +1,4 @@
 1798258756 INIT r12-fix-r12-simplify-p09
 1798258765 HB alive
 1798258955 CKPT removals M01 M05b M08 M11 M22 COP cache written snapshot 9662b6cc6a22
+1798259047 HB waits for done-rows
