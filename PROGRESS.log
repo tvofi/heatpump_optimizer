@@ -1,3 +1,4 @@
 1798279975 INIT r12-ciproxy-disinfection-57c-setting
 1798279989 HB alive
 1798279992 CKPT setup: worktrees H=2c4d51f6 T=ab7f45c2, script patched snapshot fbf897061936
+1798280005 HB waits for done-57c
