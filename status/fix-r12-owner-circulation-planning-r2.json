@@ -1,7 +1,12 @@
 {
-  "id": "fix-r12-owner-circulation-planning-r2",
-  "state": "claimed",
+  "job_id": "fix-r12-owner-circulation-planning-r2",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T15:42:56Z",
-  "note": "claimed by cloud-4"
+  "commit": "2ccf35ebc562910986729c342359667401ae7b94",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-owner-circulation-planning": "2ccf35ebc562910986729c342359667401ae7b94",
+    "refs/heads/handoff-wip/r12-owner-circulation-planning-body": "6f6d35492667e65e232340ebe371e4d15dbe03c4"
+  },
+  "note": "Merged origin/main (22 conflicts resolved), added before_stop hook for tank-held space pump, 30/30 circ + 653/653 actuation + 4/4 mutants killed; BODY.md updated.",
+  "updated_at": "2026-12-26T16:47:55Z"
 }
