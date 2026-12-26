@@ -1,2 +1,3 @@
 1798312991 INIT r12-fix-r12-owner-disinfection-cycle-r9
 1798313010 CKPT worktree ready snapshot 9a518525056d
+1798314191 CKPT blocked on step 3 verification: 951 unpinned sites vs 405 at base, published_plan.py under-scoped, and features_dhw.py conflict with 60032bc8eb snapshot 1f7038c99234
