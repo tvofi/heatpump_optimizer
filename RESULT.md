@@ -8,7 +8,7 @@ tree=bc2974a7357bec08985c06dc0e176e0679e92308
 doc_claims rc=0 (434 s, logs/000.log)
 config_flow_steps rc=0 (43 s, logs/001.log)
 md_tables rc=0 (0 s, logs/002.log)
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
 features: NOT RUN
 deployment_shape: NOT RUN
 closure.py check: NOT RUN
