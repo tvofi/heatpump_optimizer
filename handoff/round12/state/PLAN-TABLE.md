@@ -320,7 +320,7 @@ gantt
 | R12-SIMPLIFY-P08 | CORE | 4 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P08 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P10 | CORE | 4 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P10 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P11 | CORE | 4 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P11 (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P12 | CORE | 2 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P12 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P12 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P12 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P14 | CORE | 6 | handoff | - | opus/opus | - | R12-SIMPLIFY-P14 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P15 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P15 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P16 | CORE | 2 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P16 (plan/r12 revision 18). |  |
@@ -328,7 +328,7 @@ gantt
 | R12-OWNER-COMBI-LAYERED-P0 | CORE | 1 | handoff | - | opus/opus | - | R12-OWNER-COMBI-LAYERED-P0 (plan/r12 revision 21). |  |
 | R12-SIMPLIFY-P01 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P01 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P02 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P02 (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P04 | CORE | 3 | not-started | - | opus/opus | - | R12-SIMPLIFY-P04 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P04 | CORE | 3 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P04 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P05 | CORE | 1 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P05 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P06 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P06 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09 | CORE | 5 | not-started | - | sonnet/opus | - | R12-SIMPLIFY-P09 (plan/r12 revision 18). |  |
