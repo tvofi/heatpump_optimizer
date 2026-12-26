@@ -21,7 +21,7 @@ entities rc=0 (1647 s, inside tests/run.sh, logs/012.log)
 check_scopes rc=0 (34 s, logs/013.log)
 ha-floor rc=2 (15 s, logs/014.log)
 derive_closures rc=0 (3256 s, logs/015.log)
-closure-check: NOT RUN
+closure-check rc=0 (0 s, logs/016.log)
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
