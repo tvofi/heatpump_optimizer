@@ -14385,6 +14385,7 @@
     "tools/audit/seat/round_metrics_selftest.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/ci/ghapi.py",
+    "tools/ci/selftest_scope.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/counts.mjs",
     "tools/policy/dependabot_contract.mjs",
