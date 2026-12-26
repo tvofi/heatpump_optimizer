@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T20:11:50Z",
+  "updated_at": "2026-12-26T20:12:08Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "design-r12-seam-actuation-feedback-p2-r3",
     "fix-r12-batch-tools-2-r2"
   ],
-  "load_avg": "7.93",
-  "mem_free_mb": 13464,
+  "load_avg": "8.08",
+  "mem_free_mb": 13566,
   "note": "polling; 3 active"
 }
