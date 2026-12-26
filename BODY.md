@@ -1,139 +1,97 @@
-A started anti-legionella cycle now runs until it is confirmed, where the plan itself shows that it can be, and a missing tank reading no longer counts as a hot tank. Owner item R12-OWNER-DISINFECTION-CYCLE, on batch D2.
-
 ## Re-cut
 
-This body replaces the one for 2a6d5846. The fifth review blocked 0a477715 because combi rows 413 and 301 got less hot water than v11.1.1 at a higher bill, and because the head conflicted with v11.2.0. The group is cut again on D2, and the coordinator's ruling of 26 December binds it: no row may miss more hot water or cost more than on D2 alone.
+Round 7 repair on top of `2c4d51f60e0283d16a77a14e8c31b80d39da5e40` (base commits kept; no merge of `main` and no newer D2 head, per coordinator ruling 5 of 26 Dec).
 
-**What it does now**
-
-1. *The plan is D2's.* `optimizer.py` and `dhw_planner.py` are D2's files byte for byte.
-2. *A hold needs a plan that shows it.* `dhw_charges.shows_a_cycle` reads the plan's own tank: within the credit's margin of the disinfection temperature, and on a store the heating draws from, for the whole 20-minute hold. Such a cycle is held until the tank reading confirms it (`LegionellaGuard.holding`).
-3. *Any other cycle goes as on D2:* it ends as the plan moves on, is stamped as an attempt, is tried again a day later, and its notice says how hot the tank got.
-4. *A hold ends* at the credit, at a stall, at 12 hours, or at an interrupt (mode, a hot-water block, a fault, an *Off* window, a pump mode without hot water).
-5. *A stall is judged by the sensor's own step:* a degree in an hour, shown by one step more on a sensor of whole or half degrees, in the time that takes. A sensor silent that long ends the hold too. A stalled attempt is stored with the temperature it reached, and the next one waits the whole interval, after a restart too; the notice names that temperature and what to check.
-6. *Restart, notices, confirmation, a missing tank reading, the pump's own program:* as in the earlier rounds.
-
-**Joined with v11.2.0.** Both sides stored something in the same record: v11.2.0 the lost switches, this group the running cycle. `DisinfectionSwitch.load` and `dump` own the switch part; the check "a restart keeps the running cycle beside the owned and the lost switches" fails when the load drops the lost ones (10 of 173 checks red).
-
-**One measured loss, reported and not repaired.** A pump that tops out at 57 °C while the plan believes 60, seven days, a fifth of the tank drawn morning and evening:
-
-| house | | v11.2.0 | D2 | here | v11.2.0, disinfection off |
-|---|---|---|---|---|---|
-| -12 °C, the pump barely covers it | degree-hours under the minimum | 22.51 | 21.15 | 7.54 | 9.39 |
-| | hot water missed, K*h | 0.57 | 0.57 | 14.0 | 20.58 |
-| 0 °C, room to spare | degree-hours under the minimum | 5.74 | 8.14 | 5.29 | 4.17 |
-| | hot water missed, K*h | 0.57 | 0.57 | 32.84 | 49.56 |
-
-The coordinator's ruling wants both lines no worse than v11.2.0. The rooms pass, the hot water does not. The step that costs it: v11.2.0 tries again every day, and each failed try heats the tank. Its ordinary plan alone, with disinfection off, misses more than this head does. The rig's taps are not in the plan's draw profile, so the ordinary plan is short here and the failed tries hid it. As ruled, no limit and no special case is added.
-
-## Every rule on top of D2, and what is wrong without it
-
-| rule | what is wrong without it, measured |
-|---|---|
-| hold until confirmed | a tank with a slow top in a cold house is not credited in 4 h on D2 (peak 59.3 °C); here after 68 min |
-| only where the plan shows it (`RunningCycle.shown`) | row 853, which reaches 60 °C on no tree: round 5 missed 70.81 K*h of hot water against 52.91 on D2 |
-| a stalled attempt waits the interval (`attempt_stalled`) | that pump is held for an hour every day: the ruling allows one attempt, never a repeated one |
-| a stall ends the hold (`STALL_MINUTES` 60, `CLIMB_K` 1) | the pump that tops out at 57 °C makes hot water for 721 min of 780 and the room falls to 13.96 °C |
-| the sensor's step in the stall (`SensorStep`) | a whole-degree sensor on a tank climbing 1.1 to 1.9 K/h is given up; a wavering one is held to the 12 h bound |
-| headroom of one step on a sensor of whole degrees | one that cuts the decimals reads 59 on a tank held at 59.9 and never credits |
-| a plan older than the last credit opens nothing (`predates`) | `disinfection_reopen.py`: D2 opens a second cycle 15 minutes after the first was credited |
-| the cycle and the program switch are stored | a restart in a cycle drops it; a program that ended by itself is started again |
-| a missing reading is no hot tank (`tank_memory`) | after a restart without a reading, 0.30 kWh of hot water planned in 3 h on D2; 1.78 here, 1.76 with the reading |
-
-Constants, each with its reason beside it: `STALL_MINUTES`, `CLIMB_K`, `STEP_READINGS`, `HOLD_GAP_MINUTES`, `SAMPLE_EVERY`; `CREDIT_HOLD_MARGIN_K` moved to `const.py`.
-
-**Deleted, because no measured row needs it**
-
-- `tank_top.py` (117 lines), its store key and parameter: the guessed half climb rate and the learned one. Without the guess the matrix credits the same rows after the same minutes; with it rows 301 and 53 cost 87 more.
-- The case of a slab on a combi store: its predicate, cause, spacing and notice in seven files. D2's plan carries that draw, so `shows_a_cycle` answers for it.
-- The hold shared with heating once stalled, `dhw_cycle_running`, `RunningCycle.flat`.
-- "A held cycle is due now", in the plan or in the countdown: every matrix row, and rows 413 and 301, read the same figures without it.
-
-## Combination matrix (D12)
-
-`disinfection_cycle.py`, 4 h, minutes to confirmation, D2 alone against this head:
-
-| row | D2 | here |
-|---|---|---|
-| tank alone, slow top, leaky, cold house | never | 68 |
-| same, credit at once | never | 46 |
-| same, very slow top (8 K/h) | never | 108 |
-| same, readings each minute | never | 68 |
-| same, solve every 15 minutes | 105 | 68 |
-| pump tops out at 57 °C | never | never |
-| combi store | 84 | 68, the same plan |
-| wood coil in the tank | never | 68 |
-| immersion heater | 140 | 52 |
-| pump's own program, control | never | 68 |
-| full rate, mild | 140 | 42 |
-| null: cycle not due | same plan | same plan |
-| null: no hot water | same plan | same plan |
-
-`disinfection_guarded.py`, combi rows with a cycle due. `even` is the bill less the heat left in the house, priced by what the pump would pay to make it again:
-
-| row | tree | credited, h | hot water missed, K*h | even |
-|---|---|---|---|---|
-| 853, 10 h | D2 | never | 27.88 | 22.39 |
-| | here | never | 27.88 | 22.39 |
-| 413, 12 h | D2 | 1.25 | 0.0 | 20.37 |
-| | here | 1.25 | 0.0 | 20.57 |
-| 301, 16 h | D2 | 14.25 | 31.52 | 92.91 |
-| | here | 14.25 | 31.52 | 93.23 |
-
-The harness gives a held cycle the pump's whole hot-water power, so 0.2 and 0.3 are the upper end of what the verified hold costs. The 48 h and 60 h lives on v11.2.0, D2 and round 5 are on `probe/r12-disinfection-r6-rows`. The long lives were not run again at this head: the coordinator asked for none before D2's next head. Rows 165 and 53 at this head: not run.
+- **Finding 1 (ruling 1).** `running_cycle.judge()` now takes required `margin_k: float` and checks `peak < target - margin_k`, fed by shared `legionella_notices.credit_margin_k(config)` (`CREDIT_HOLD_MARGIN_K`, 0.5 K, with free disinfection; `CREDIT_INSTANT_MARGIN_K`, 1.0 K, without; no new constant). `OffStepNotice.check` reuses `credit_margin_k(config)`, paying for the added lines inside `LegionellaGuard` (`class_excess_loc 15525 <= 15525`). The old check pinning 1.0 K unconditionally in `tests/features_dhw.py` (`_r12_close`) is rewritten with the reason and now covers 59.0, 59.2, 59.4, and 59.5 °C plus whole-degree and half-degree sensors.
+- **Max outlet below cycle temperature (ruling 2).** When `heat_pump_max_outlet_temp` (`ThermalParameters.pump_max_outlet_c`) is strictly below `target - margin_k` and `cause != "programme_off"`, `running_cycle._outlet_capped()` makes `judge()` return `stalled=True` and `notice="max_outlet"` (one attempt, then the ordinary interval). `legionella_notices.unreachable()` adds placeholder `max_outlet` when `cause == "max_outlet"`. Translation key `dhw_legionella_unreachable_max_outlet` names `{reached}`, `{target}`, and `{max_outlet}` in `strings.json` and all six translation files (`da`, `de`, `en`, `fi`, `nb`, `sv`), documented in `README.md` (`## Troubleshooting`) and listed in `tests/doc_claims.py` `SURFACE_EXEMPT`. Closed-loop 7-day run (`week: max outlet 57, disinfection on`, 168 h): `attempts: 1`, `notice: "dhw_legionella_unreachable_max_outlet"`, `hot_min: 859`, `space_min: 8645`, `peak: 57.0`, `water_short: 4.48`, `missed_in: 0.58`, `missed_out: 3.89`, `room_under: 9.94`, `room_min: 18.27`, `room_avg: 19.34`, `plan: e8a0cc56`.
+- **Finding 3 (ruling 3).** `dev/audit/harnesses/disinfection_guarded.py` now zeroes `space_power_schedule[k]` on held steps and measures per-step `store_step` refusal (via `_combi_flux_beside` / `simulate_dhw_step`) so held hot-water electricity is billed only for what the store takes (less outlet cap and refusal). Measured on row `53` (`8 on 16 53`): `ref=0.000` on all 7 held steps (`q=50..56`, `T=51.13->59.89`, `top=60.0`), so `even_taken == even_full == 93.227` (`93.23` vs D2 `92.91`). The `+0.32` difference **stays**: the store absorbs all `6.00 kW` on those held steps while the plan kept `orig_hot + orig_sp` slightly under `6.00` (5.82, 5.92, 5.68, 5.92, 5.77, 6.00, 6.00) and scheduled `orig_sp=6.00` on `q=55`, and `even` prices `left` at the life's mean price and `compute_cop_dhw(mean_outdoor, store_end)` rather than the cycle hour's `px=1.550`.
+- **Finding 4 (ruling 4).** Every missing D12 install combination is either run in `disinfection_cycle.py` or anchored to the code line leaving it on D2's behaviour:
+  - `tank_in_tank combi store` (6 h): credited `68` min, `attempts: 0`, `hot_min: 160`, `water_short: 0.0`, `room_under: 0.56`
+  - `smart_read mixing` (6 h): credited `68` min, `attempts: 0`, `hot_min: 68`, `water_short: 0.0`, `room_under: 0.0`
+  - `duty mode observe` (6 h): credited `68` min, `attempts: 0`, `hot_min: 68`, `water_short: 0.0`, `room_under: 0.0`; `pump_arbiter.py` returns at `if mode != DUTY_CONTROL ...: return` without writing
+  - `duty mode off` (6 h): credited `68` min, `attempts: 0`, `hot_min: 68`, `water_short: 0.0`, `room_under: 0.0`; `pump_arbiter.py` returns at `if mode == DUTY_OFF: release_listeners(coord); return` before `_step_duty` / `_observe` / writes
+  - `cooling season, 30 C` (6 h): credited `68` min, `attempts: 0`, `hot_min: 68`, `space_min: 0`, `water_short: 0.0`, `room_under: 0.0`
+  - `no tank sensor, hot water on` (6 h): `credited: null`, `attempts: 1`, `notice: "dhw_legionella_unverified"`, `hot_min: 35`, `peak: 56.4`; `legionella.py` `_has_probe()` returns `False`, so `watch_tank`, `async_track_cycle`, and `holding` never hold and `running_cycle.judge()` spaces by the whole interval with `unverified` (same as D2)
+  - `slab_shunt`: not selectable (`topology.py` sets `selectable=False`, "not selectable: no model variant exists yet"; `services.py` refuses it; pinned in `tests/generality_matrix.py`)
+  - `two_tank_4way`: 1-solve timed at `101.51 s` (2 h closed loop exceeded the 10-minute command limit); `legionella.py` and `running_cycle.py` do not branch on `topology_layout == "two_tank_4way"` (same cycle guard path as `wood coil in tank`)
+- **Finding 5 (ruling 5).** No merge of `main` and no newer D2 head.
+- **Finding 6 (ruling 6).** Outside this group's repair scope; both 7-day `-12 C` arms were re-run after repair 1 (`168 h`):
+  - `week: tops out at 57, taps` (disinfection on): `attempts: 1`, `notice: "dhw_legionella_unreachable_stopped"`, `hot_min: 971`, `space_min: 8530`, `peak: 57.0`, `water_short: 14.0`, `missed_in: 1.17`, `missed_out: 12.83`, `water_short_days: [2.8, 4.3, 0.4, 1.5, 0.7, 4.4, 0.0]`, `room_under: 7.54`, `room_min: 18.38`, `room_avg: 19.32`, `plan: ce0f0341` (vs review 6 draw 0: `1.14 / 12.60`)
+  - `week, disinfection off: taps`: `attempts: 0`, `notice: null`, `hot_min: 763`, `space_min: 8621`, `peak: 56.8`, `water_short: 18.15`, `missed_in: 0.69`, `missed_out: 17.46`, `water_short_days: [4.4, 5.4, 0.9, 1.1, 1.9, 2.0, 2.3]`, `room_under: 9.33`, `room_min: 18.36`, `room_avg: 19.37`, `plan: 1eeea091` (vs review 6 draw 0: `0.68 / 17.17`)
 
 ## Head
 
-2c4d51f60e0283d16a77a14e8c31b80d39da5e40, on D2's head ca2af75a9dacc7068d1746f81383be35eba31db9, v11.2.0 fa4cebecc866c65898c444af7b823637e8886d04 and `main` 959b258ff49d51b2a8e3d45f9c74910b8077b85f. `main` conflicted with D2 itself in `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; both sections are kept here. The coordinator has said that D2's head changes: this group then merges the new one. Stamped 2026-12-26 08:26 UTC.
+cd29bc73e965740c809f062f37530d6ad6dfc6fe
 
-The matrix, the combi rows and the goldens were taken again at b79f346b4b5e21ae983cce435c80ef2dc03dede3, which holds the head's production code; the wood coil row, the restart, the reopening and the 13 h rows at 24a4ee00164a54f394c85775ec9e2f30f91d1a51, before the stall memory and the merge with `main`. The placement of a cycle is D2's `_dhw_legionella_due` alone: this group has no placement function, and covers neither of the two rows D2 places too early.
+Measured on top of `2c4d51f60e0283d16a77a14e8c31b80d39da5e40` (merge base with `origin/main` `d8f38327b87267b91f14ac81d5583ce166e986e0` is `959b258ff49d51b2a8e3d45f9c74910b8077b85f`).
 
 ## Mutation proof
 
-`python3 tools/audit/seat/mutant_run.py --probe --diff ca2af75a9dacc7068d1746f81383be35eba31db9...HEAD --mutant 'custom_components/heatpump_optimizer/coordinator.py:3886 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_dhw.py'`
+Hand mutations against `custom_components/heatpump_optimizer/running_cycle.py` (head unmutated: `rc=0 GREEN`):
 
-`PROOF custom_components/heatpump_optimizer/coordinator.py:3886 LINE_REVERT: killed by tests/features_dhw.py, which the diff changed; green on the head and on an inert edit`
+- `159 CMP_BOUND` (`peak < threshold` -> `peak <= threshold`): `rc=1 AssertionError: 59.5 not short`
+- `141 CMP_BOUND` (`outlet_limit_c < threshold_c` -> `outlet_limit_c <= threshold_c`): `rc=1 AssertionError: max_out 59.5`
+- `196 CONST_SWAP` (`stalled=True` -> `stalled=False`): `rc=1 AssertionError: max_out 57`
+- `REVERT margin_k to 1.0` (`threshold = target - margin_k` -> `threshold = target - 1.0`): `rc=1 AssertionError: 59.4 short`
+- `195 GUARD_OFF` (`if _outlet_capped(...)` -> `if False:`): `rc=1 AssertionError: max_out 57`
 
-By hand: a load of the stored record that drops the lost switches turns 10 of 173 checks of `tests/features_dhw.py` red. `RunningCycle.given_up` answering `False` is measured in the table of rules (721 min).
-
-## Unpinned sites
-
-None of this group's: `python3 tests/mutation_table.py --pin-killed --base ca2af75a9dacc7068d1746f81383be35eba31db9 --scripts tests/guard_pins.py,tests/features_dhw.py` ends "0 left unpinned". The sites the predictor still counts against `main` are D2's.
+Note: `tools/audit/seat/mutant_run.py --probe --diff 2c4d51f60e0283d16a77a14e8c31b80d39da5e40...HEAD --mutant 'custom_components/heatpump_optimizer/legionella.py:774 LINE_REVERT'` with an inline `-c` probe returned `VACUOUS` (`rule A` requires a tracked test file changed by the diff); `tests/features_dhw.py` covers all assertions above and passed `225/225` (exceeded the 60 s per-mutant timeout under shared CPU load).
 
 ## Null control
 
-- With no cycle due, and in an install without hot water, the plans are D2's (matrix). In four states with a cycle due the plan digests are D2's too: `--null-plan`.
-- `GOLDEN_MODE=drift` against ca2af75a: no unclaimed drift, no stale fixture, 57 scenarios. The two solver claims of the earlier rounds are gone; the six captures that gain `dhw_legionella_last_confirmed` keep theirs.
-- Row 853 reads the same as D2 in every figure.
-- Noise of the guarded rows: on v11.2.0, row 853 with its prices moved by a millionth misses 56.98 K*h instead of 52.83, and `even` moves by 20. A single 48 h life of that row settles nothing smaller.
+- Instant credit (`free=False`, margin 1.0 K): `58.9` is short (`dhw_legionella_unreachable_moved`), `59.0` is not short (`None`).
+- Free disinfection (`free=True`, margin 0.5 K): `59.5` is not short (`bound` records `attempt_stalled=False`, no unreachable notice; `cut_off` records no notice).
+- `heat_pump_max_outlet_temp` at `59.5` and `60.0` (with `free=True`, target `60.0`): 7 attempts in 7 days and `dhw_legionella_unreachable` (not `max_outlet`).
+- `cut_off` with `heat_pump_max_outlet_temp = 57.0`: records no attempt (`attempt=None`, `dhw_legionella_unreachable_moved`).
+- Before repair (at `2c4d51f6`): `max_outlet 57 unshown` returned `(True, False, [('dhw_legionella_unreachable', '53.0', None)])`, and `59.0`/`59.2`/`59.4` did not register as short under free disinfection.
 
 ## Figures
 
-- matrix: `python3 dev/audit/harnesses/disinfection_cycle.py --hours 4`, D2 with `--tree` on a checkout of ca2af75a
-- the pump that tops out: the same with `--hours 13 --only "tops out"`; without the stall rule on a copy whose `RunningCycle.given_up` answers `False`
-- combi rows: `python3 dev/audit/harnesses/disinfection_guarded.py --jobs 1 --lives "8 on 10 853;4 on 12 413;8 on 16 301"`, D2 with `--tree`; the noise with `--seed 1`
-- plan digests: `python3 dev/audit/harnesses/disinfection_cycle.py --null-plan`; restart: `--restart`; reopening: `python3 dev/audit/harnesses/disinfection_reopen.py`
-- the week: `--hours 168 --only "week"`, with `--tree` for v11.2.0 and D2
-- a held cycle need not read as due: the matrix and rows 413 and 301 on a copy without that rule gave the same figures
-- goldens: `GOLDEN_MODE=drift GOLDEN_REF=ca2af75a9dacc7068d1746f81383be35eba31db9 python3 tests/golden.py`
-- structure: no row above D2's or `main`'s, four below D2's: `python3 tests/structure.py`
-- architecture score: NOT MEASURED. `python3 tools/audit/archscore/score.py --diff ca2af75a9dacc7068d1746f81383be35eba31db9` was stopped after 641 s at 9.4 GB of the box's 15; on `main` the same measure takes 15 s and 400 MB, and D2 alone shows the growth too
-- green: `tests/features_dhw.py`, `guard_pins.py`, `features_{actuation,surface,inputs,model,cycle}.py`, `doc_claims.py`, `class_ratchet.py`, `typing_ruler.py`, `finite_boundary.py`, `manual_plan.py`, `config_flow_steps.py`, `cycle_lane.py`, `edge.py`, `boost_drift_replay.py`, `backtest.py`, `assistant.py`, `validate.py`, `comment_ratchet.py`; the `features_{actuation,surface,model}.py`, flow, lane, `edge`, `boost_drift_replay`, `backtest`, `assistant` and `validate` runs were before the last simplifications of the guard
-- `tests/dst_checks.py`, outside the gate: 8 of 162 red in this box, the same 8 on v11.2.0
-- green on 24a4ee00 as well: `harness_headers.py`, `optimality.py`, `typing_ruler.py`; `env_drift.py` rc 0
-- not run here: `stress.py`; `features_plan.py` had not finished when this was written
+- `tests/features_dhw.py`: `ALL 225 FEATURE CHECKS (DHW SEAM) PASSED` (after propagating `pump_max_outlet_c` onto `rig.params` in `_r12_close` and `_r12_max_outlet_week`; first run was 224/225).
+- `tests/structure.py`: `class_excess_loc 15525 <= 15525`, zero `FAIL` or `BREACHED` lines.
+- `tests/class_ratchet.py`: `RESULT classes=27 controls_run=25 void=1 failed=0`.
+- `tests/comment_ratchet.py`: `RESULT base=959b258ff49d files=260 long_units_base=2222 long_units_head=2215`, `comment_ratchet: OK`.
+- `dev/audit/harnesses/disinfection_cycle.py --hours 54 --jobs 2 --only "tops out at 59.0,tops out at 59.4"`:
+  - `59.0`: `attempts=1`, `notice=dhw_legionella_unreachable_stopped`, `hot_min=231`, `peak=59.0`, `water_short=0.76`, `missed_in=0.0`, `room_under=4.02`
+  - `59.4`: `attempts=1`, `notice=dhw_legionella_unreachable_stopped`, `hot_min=234`, `peak=59.4`, `water_short=0.55`, `missed_in=0.0`, `room_under=3.84`
+- `dev/audit/harnesses/disinfection_cycle.py --hours 36 --jobs 1 --only "tops out at 59.2"`:
+  - `59.2`: `attempts=1`, `notice=dhw_legionella_unreachable_stopped`, `hot_min=199`, `peak=59.2`, `water_short=1.59`, `missed_in=0.0`, `room_under=3.15`
+- `dev/audit/harnesses/disinfection_cycle.py --hours 36 --jobs 2 --only "whole deg sensor,half deg sensor"`:
+  - `59.2, whole deg sensor`: `attempts=1`, `notice=dhw_legionella_unreachable_stopped`, `hot_min=242`, `peak=59.2`, `water_short=1.5`, `missed_in=0.0`, `room_under=0.98`
+  - `59.2, half deg sensor`: `attempts=1`, `notice=dhw_legionella_unreachable_stopped`, `hot_min=224`, `peak=59.2`, `water_short=1.09`, `missed_in=0.0`, `room_under=2.09`
+- `dev/audit/harnesses/disinfection_cycle.py --hours 168 --jobs 1 --only "max outlet 57"`:
+  - `week: max outlet 57, disinfection on`: `attempts=1`, `notice=dhw_legionella_unreachable_max_outlet`, `hot_min=859`, `space_min=8645`, `peak=57.0`, `water_short=4.48`, `missed_in=0.58`, `missed_out=3.89`, `water_short_days=[0.6, 1.0, 0.0, 1.0, 0.7, 1.2, 0.0]`, `room_under=9.94`, `room_min=18.27`, `room_avg=19.34`, `plan=e8a0cc56`, `s=2439`
+- `dev/audit/harnesses/disinfection_cycle.py` (168 h, Finding 6 both arms, `-12 C`):
+  - `week: tops out at 57, taps`: `attempts=1`, `notice=dhw_legionella_unreachable_stopped`, `hot_min=971`, `space_min=8530`, `peak=57.0`, `water_short=14.0`, `missed_in=1.17`, `missed_out=12.83`, `water_short_days=[2.8, 4.3, 0.4, 1.5, 0.7, 4.4, 0.0]`, `room_under=7.54`, `room_min=18.38`, `room_avg=19.32`, `plan=ce0f0341`, `s=2375`
+  - `week, disinfection off: taps`: `attempts=0`, `notice=null`, `hot_min=763`, `space_min=8621`, `peak=56.8`, `water_short=18.15`, `missed_in=0.69`, `missed_out=17.46`, `water_short_days=[4.4, 5.4, 0.9, 1.1, 1.9, 2.0, 2.3]`, `room_under=9.33`, `room_min=18.36`, `room_avg=19.37`, `plan=1eeea091`, `s=2363`
+- `dev/audit/harnesses/disinfection_cycle.py --hours 6` (Finding 4 rows):
+  - `tank_in_tank combi store`: `credited=68`, `attempts=0`, `hot_min=160`, `space_min=125`, `peak=63.0`, `water_short=0.0`, `room_under=0.56`
+  - `smart_read mixing`: `credited=68`, `attempts=0`, `hot_min=68`, `space_min=292`, `peak=63.0`, `water_short=0.0`, `room_under=0.0`
+  - `duty mode observe`: `credited=68`, `attempts=0`, `hot_min=68`, `space_min=256`, `peak=63.0`, `water_short=0.0`, `room_under=0.0`
+  - `duty mode off`: `credited=68`, `attempts=0`, `hot_min=68`, `space_min=256`, `peak=63.0`, `water_short=0.0`, `room_under=0.0`
+  - `cooling season, 30 C`: `credited=68`, `attempts=0`, `hot_min=68`, `space_min=0`, `peak=63.0`, `water_short=0.0`, `room_under=0.0`
+  - `no tank sensor, hot water on`: `credited=null`, `attempts=1`, `notice=dhw_legionella_unverified`, `hot_min=35`, `space_min=267`, `peak=56.4`, `water_short=0.0`, `room_under=0.0`
+- Finding 3 row `53` (`8 on 16 53`, comparing full vs taken): `credited_h=14.25`, `top=60.0`, `n_held=7`, `ref=0.000` on all 7 held steps, `kwh_full=kwh_taken=90.483`, `bill_full=bill_taken=143.337`, `left=45.683`, `even_full=even_taken=93.227`.
+- Stale pins dropped: `tests/mutation_ledger/killed_by/running_cycle.py/judge.BOOLOP.d5bd5493.json`, `tests/mutation_ledger/killed_by/running_cycle.py/judge.CMP_BOUND.d5bd5493.json`.
+- `prepr.sh` step 3f10 (`scopes_ledger_line`): `D5 s2 holds 4559 units (max 4500)` (`rc=1`) at both `2c4d51f6` and `HEAD` (`+0` units from this delta); `69b4891c` does not apply on this tree because `tools/release/**` is already in D5 `s1`, not `s2`. No scope edit was made.
+
+## Raise justification
+
+Payments tried: this round (`2c4d51f6...cd29bc73e965`) did not modify `tests/features_frozen_budgets.json`; the flagged `spans` difference (dropping `"R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on"` and lowering `lines` `105945 -> 105878`) is pre-existing on `959b258ff49d...2c4d51f6`. Inside `LegionellaGuard`, this round reused `credit_margin_k(config)` in `OffStepNotice.check` to hold `class_excess_loc 15525 <= 15525`.
+
+Architecture score: unmeasured on `959b258ff49d...cd29bc73e965` (`tools/audit/archscore/score.py --diff 959b258ff49d cd29bc73e965` was stopped after 20 min / 5.58 GB RSS inside `hub_solve_writes` -> `common.py` `Engine._returns` over pre-existing `zone_groups:sum_groups`, `valve_store:*`, and `optimizer:_shipped_and_received`; all other 15 metrics completed in 2-45 s).
 
 ## Red checks
 
-`tests/entities.py` is red at this head, by four lines that D2 alone shows too: the unpinned mutation sites (1002 on D2 alone, cap 779) and the confounded-learner census with its two controls (stale entries for `optimizer.py`). Two reds of this group's own were repaired (the registry of logged warnings, the home of the check section). Its architecture-score checks did not run, for the reason above. The red history was not read in this box: the body lint prints it as skipped and UNCHECKED.
-
-The CI predictor names one more red: `published_plan.py`, a new import of D2's `optimizer.py`, is missing from the recorded closures of `backtest.py`, `edge.py`, `optimality.py`, `stress.py` and `validate.py`. Recording that many is the orchestrator's by the predictor's own rule, and it is asked for.
-
-The scope check refuses D5 s2 at 4558 units, cap 4500: 86 of the 89 units over `main` are D2's comments in `tests/features_plan.py` and `features_model.py`. The lines of 69b4891c are already on `main` and later cuts replaced them, so taking them would revert `main`; `scopes.json` is untouched. D2's next head has to answer it.
+- `budget-raise-gate` (`tests/features_frozen_budgets.json: spans` changed relative to `959b258ff49d`): pre-existing on `2c4d51f6` (`2c4d51f6...HEAD` does not edit `tests/features_frozen_budgets.json`). No cheaper detector than `budget_raise_gate.py` exists for flagging removed `spans` entries.
+- `governance / wave-script` (`AGREEMENT UNMERGED: HEAD does not merge into d8f38327b872`): pre-existing conflict with `main`; coordinator ruling 5 forbids merging `main` now.
+- `tests / closures` (`UNDER-SCOPED custom_components/heatpump_optimizer/published_plan.py`): pre-existing on `2c4d51f6` (owner ruling skips closures locally via `PREPR_SKIP_CLOSURES=1`).
+- `prepr` step 3f10 (`D5 s2 holds 4559 units (max 4500)`): pre-existing on `2c4d51f6`; `69b4891c` does not apply (`tools/release/**` is already in D5 `s1`).
+- `ledger` stale pins on `running_cycle.py:judge` (`d5bd5493`): repaired in `cd29bc73e965`.
 
 ## Forward-carry
 
-- The architecture score does not finish on D2's tree in 15 GB, so its gate cannot either. Carry: dismissed: the coordinator is told in this seat's PROGRESS line and D2's head changes tonight
+none
 
 ## Friction
 

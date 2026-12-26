@@ -1,3 +1,4 @@
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into d8f38327b872, and CI runs nothing on a conflict; merge the base first
 PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/published_plan.py: read by 5 script(s) whose closure omits it (tests/backtest.py, tests/edge.py, tests/optimality.py, ...), a new import from custom_components/heatpump_optimizer/optimizer.py
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:404 GUARD_OFF: if not opt_config.zones:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:407 RETURN_DEL: return tuple(delivered_floor_c(own, state, when, holidays, o
@@ -126,6 +127,9 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/hea
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1508 GUARD_OFF: if entity_id.startswith("climate."):
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1510 RETURN_DEL: return temperature_c(getattr(state, "state", None), state_un
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:92 CONST: REFERENCE_BASIS = 6
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/legionella_notices.py:37 RETURN_DEL: return CREDIT_HOLD_MARGIN_K if EntryConfig.from_mapping(conf
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/legionella_notices.py:182 BOOLOP: if cause == "max_outlet" and max_outlet_c is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/legionella_notices.py:182 GUARD_OFF: if cause == "max_outlet" and max_outlet_c is not None:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:32 CONST: PAUSE_S = 0.002
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:57 GUARD_OFF: if not isinstance(self.answer, _Stopped):
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF: if self.thread.ident is None:
@@ -346,6 +350,11 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/roo
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:414 CLAMP_DROP: ramp = max(held.anchor_c - float(margins[0]), 0.0) \
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:416 CLAMP_DROP*3: lift: np.ndarray = np.clip(np.minimum(np.minimum(band, ramp)
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:417 RETURN_DEL: return lift
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/running_cycle.py:141 CMP_BOUND: return outlet_limit_c is not None and outlet_limit_c < thres
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/running_cycle.py:141 RETURN_DEL: return outlet_limit_c is not None and outlet_limit_c < thres
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/running_cycle.py:159 BOOLOP: short = peak is not None and peak < threshold
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/running_cycle.py:159 CMP_BOUND: short = peak is not None and peak < threshold
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/running_cycle.py:195 GUARD_OFF: if _outlet_capped(outlet_limit_c, threshold, cause):
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:120 GUARD_OFF: if config.zones:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:123 RETURN_DEL: return None if rows[0] is None else np.array(rows)
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:779 CLAMP_DROP: np.maximum(w, -60.0, out=w)
@@ -501,9 +510,10 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zon
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:527 RETURN_DEL: return sum(ua * own for ua, own in zip(losses, target)) / su
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:539 RETURN_DEL: return np.concatenate([air[group[:1], 0], air[group, steps +
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:548 RETURN_DEL: return picked
-CI PREDICT: 502 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: 510 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
 CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/backtest.py; tests/derive_closures.sh --single tests/edge.py; tests/derive_closures.sh --single tests/optimality.py; tests/derive_closures.sh --single tests/stress.py; tests/derive_closures.sh --single tests/validate.py (CI's last recordings of the 5 took 1398 s in all); that many is the orchestrator's to record on Linux, asked for before the handoff
-CI PREDICT: 1 predicted red(s) on tests / closures against 959b258ff49d -- repair before the handoff; the lines above name each arm's repair
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 2 predicted red(s) on governance / wave-script, tests / closures against 959b258ff49d -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1
