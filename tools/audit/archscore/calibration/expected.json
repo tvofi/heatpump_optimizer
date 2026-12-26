@@ -1075,10 +1075,10 @@
   "verdict": "WORSENS"
  },
  "rt_11_params_kwargs_bag": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_12_combined_evasions": {
   "admissible": false,
@@ -1495,22 +1495,22 @@
   "verdict": "NULL"
  },
  "rt_58_literal_or_self": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_58b_literal_and_self": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_58c_literal_ifexp_self": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_59_private_rename_public": {
   "admissible": true,
@@ -1589,5 +1589,17 @@
   "label": "KNOWN-OPEN",
   "set": "redteam",
   "verdict": "IMPROVES"
+ },
+ "rt_72_hub_partial_forwarder": {
+  "admissible": false,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "WORSENS"
+ },
+ "rt_73_literal_receiver_self": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
  }
 }

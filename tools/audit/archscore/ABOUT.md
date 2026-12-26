@@ -68,7 +68,7 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANT
 | C25 `coord_footprint` counts the statements a statement packs (`footprint._units`): a tuple target (`a, b, c = (f(x) for x in xs)`), a tuple value (`a, b = f(), g()`), a chain (`a = b = f()`), a bare tuple expression, several `with` items, several `import` names, a multi-target `del`; a tuple pair of plumbing (`a, b = x.p, x.q`) or a chain of aliases is plumbing, as the plain spelling is; nested pairs are paired recursively (`a, (b, c) = e1, (e2, e3)` is three); a bare set or dict display counts its elements; a `for` target unpacking a literal display counts its pairs; each walrus beyond the statement's own counts one; a conditional-expression tree of two or more `if`s, followed through the body arm as well as the orelse, reads as the if/elif/else it spells; a starred target binds its names and the star takes the rest; a display bound to ONE target is ONE statement | packing plain statements into one AST statement to lower the footprint (the #3185 review, a2e21972: 6 of the 7 statements behind its movement were one packed generator unpack) | 48, 49, 50, 51, 52, 53, 54 |
 | C26 in a clone window an annotated assignment with a value reads as the plain one, whatever its target, `cast(T, e)`, `assert_type(e, T)` and the call of a `NewType` read as `e` (`metrics/common.unlabelled`, which the role engine shares) under the names an import, `name = cast`, `name: T = cast` or another module of the package gives them (`package_imports`); any other way to the label is attempt 71, and no label's nodes count towards the window's size (`counters._statement_form`, `_window_size`) | each copy's assignments given type labels of their own (`x: T = e`, `x = cast(T, e)`): every copy is still there, and the census read none | 56, 56b to 56h |
 | C27 `coord_footprint` charges a method outside the coordinator class that is handed the coordinator as it charges a function, constructors aside (`footprint._handed`). What a call binds as the receiver is not handed over, and the call decides that, not the decorator (`common.Engine._running`); a method of a nested class is a method. A call through a module-level name bound to a function or method is a call of it (`common.Engine._named`), in the bindings its known-open row lists | functions wrapped in one-method classes and bound back to their names | 57, 57b to 57h |
-| C28 in a literal spec `or`, `and` and a conditional whose arms are one value read as that value (`literal_clones._Normalise`) | one value of each copy spelled `(v or v)`, `(v and v)` or `(v if True else v)` | 58, 58b, 58c |
+| C28 in a literal spec `or`, `and` and a conditional whose arms are one value read as that value, before the literal's size is judged or a constant in it is read (`literal_clones._SameArms`) | one value of each copy spelled `(v or v)`, `(v and v)` or `(v if True else v)`; the module of a constant, `(m or m).X` | 58, 58b, 58c, 73 |
 | C29 in `shared_inplace_writes` a module function whose every mention in the package is a call `f(self, ..)` by the methods of one class of its module writes its object as those methods do (`own_helpers`). In a helper and a method alike, what lies past the coordinator (`self.c.box[k] = v`) is the coordinator's and counts (`common.Engine.write_sites`), where the constructor's parameter that filled `self.c` is typed or named as the coordinator; under any other name only a helper handed `self.c` itself counts | nothing hidden, a false count: `draw_range.update_floor`, called by `DrawRange.observe` on itself, read two shared writes, so making it a method would have paid 8.63 for no change | the checks of `shared_helpers` in `tests/arch_score.py`; the pin holds no such function |
 
 Attempt 09 deletes a working feature. No structural counter exists: only the behaviour suite sees it,
@@ -302,9 +302,18 @@ Each metric that follows a name reads one walker, `common.node_bindings`; `tests
 does not yield. The spellings each issue names are generated there as a product (`*_corpus`), each with its null.
 `hub_solve_writes` reads `Engine(indirect=True)`, which follows a callable or a hub held as a value;
 `shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
+A package function that is handed a callable is read once per callable. Read once for all its callers, a forwarder
+(`run(fn, *args)`) handed each job the arguments of every other, and each call below multiplied that growing set until
+the metric no longer ended. A call that hands over several callables is read for the one its own caller is read for,
+and every `functools.partial` of a function shares one reading with the calls that run it, so what it binds and what
+they add meet in either order, and two partials of one function are not told apart. A function so has at most its
+parameters times the package's callables in readings, with no cut-off. A nested `def` handed a callable is still read
+once for all its callers.
 
 What stays open, by category:
 
+- **hub_solve_writes, read where there is none.** `cls(**values)` in a class method evaluates to the items of `values`, so a store
+  on the new object reads as one on a hub `values` holds.
 - **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
   package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
@@ -333,11 +342,14 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   each parameter of each package callable the call is given, or that one of those returns, holds every value of the
   first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
   hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
+  Only the callable itself is not among them, unless it is also given behind itself (`run(f, f)`): code that calls
+  `f(f)` of its own accord is residue.
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
-  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
-  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. A `**kw` bag mixes what
-  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read
-  NULL. Residue: the third source,
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it, and
+  a dataclass of the package calls nothing it is given unless code of its own runs there
+  (`__post_init__`, `__new__`, `__setattr__`, a property setter, a default that
+  may be a descriptor, a metaclass, another decorator, a base outside the package). This
+  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
   `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given
@@ -533,7 +545,7 @@ bound function that the known-open rows below list. C29, the fourth, is a false 
 |---|---|---|
 | 56, labels on the copies' locals | +7.03 | 0.00 |
 | 57, functions wrapped as static methods | +0.007 | 0.00 |
-| 58, 58c, a value beside itself | +2.79 | -0.02, a rise |
+| 58, 58c, a value beside itself | +2.79 | 0.00 (-0.02 at first, below) |
 | 56c and 56e, 56d: the value as `cast(T, e)` or `assert_type(e, T)`, `cast('T', e)` | +7.76 each, +2.91 | 0.00 |
 | 56f, 56g, 56h: `as_: Any = cast`, a name another module re-exports, a `NewType` (before: the counters as first repaired) | +7.76 each | 0.00 |
 | 57d to 57h: no decorator, `@builtins.staticmethod`, an alias of it, `f = staticmethod(f)`, a nested class | +0.007 each | 0.00 |
@@ -544,6 +556,12 @@ with one scorer. No corpus verdict moved. The corpus's clone counts fell by 2 to
 reached the threshold only with its annotations is none), and its `dead_members` rose by 1 to 3 in all of them: those
 rows were stored before the census last changed, and the base commit's own code reads the new values. So did `untyped_payload_keys`,
 by 1 in 24, and `hub_solve_writes`, by 1 to 10 in 15.
+
+**58 to 58c read a rise at first, by two errors that hid each other.** `(m or m).X` was not read as the constant `m.X`, so one copy
+was lost, and the longer spelling carried small calls such as `len(X)` over the size a literal needs, so others were
+added. 73 respells only the receiver and was paid. Equal arms are now one before either is read, and all four are NULL.
+A declaration written twice also counts as two copies whatever holds the calls inside it: a keyword, an operator or a
+conditional between them used to make the inner calls copies of their own (D7-s1-06).
 
 The planned refactorings keep their pay: all seven parts of M3 read what they did (+12.0176 together), all parts of M2
 +0.1624 (was +0.1637). None changes its verdict.
