@@ -14,7 +14,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/debug_collect.py rc=0 (1 s,
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/deployment_shape.py rc=0 (2 s, logs/006.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/validate.py rc=0 (23 s, logs/007.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=0 (178 s, logs/008.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its end yet: running for 3 min, last line: solve-time guard: reference solve 27.1 ms of CPU on this machine, budget 387x that per scenario (= 10.5 s of CPU), sweep budget 69x, absolute wall ceiling 60000
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py: NOT RUN to its end yet: running for 6 min, last line: empty-probe baseline (same imports, no scenario): 123.4 MiB of RSS, subtracted from every probe below
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
