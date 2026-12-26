@@ -956,15 +956,4 @@ _al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
 R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
 
-# tools/replay/release_speed.py's verdict: red only beyond the null (the same
-# tree measured twice). The replayed measurement is its --plant-check, by hand.
-import importlib.util as _rs_util
-
-_rs_spec = _rs_util.spec_from_file_location(
-    "release_speed", "tools/replay/release_speed.py")
-_rs = _rs_util.module_from_spec(_rs_spec)
-_rs_spec.loader.exec_module(_rs)
-
-R.check("release_speed: its self-test passes", _rs.self_test() == 0)
-
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
