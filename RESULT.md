@@ -10,7 +10,7 @@ pd_policy_lint rc=0 (72 s, logs/001.log)
 pd_policy_lint_report rc=0 (73 s, logs/002.log)
 pd_hooks rc=0 (21 s, logs/003.log)
 structure rc=0 (178 s, logs/004.log)
-class_ratchet: NOT RUN
+class_ratchet rc=0 (91 s, logs/005.log)
 check_scopes: NOT RUN
 entities: NOT RUN
 arch_score: NOT RUN
