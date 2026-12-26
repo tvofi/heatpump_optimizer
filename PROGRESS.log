@@ -239,3 +239,4 @@
 1798282734 HB waits for done-e
 1798282821 INBOX acked through 4
 1798282872 HB waits for done-e
+1798283169 CKPT Answer: A taken. Code head for Part 3: 7b5f0f6a985962c55cb77abaeedc41a4a37d85ff (refs/heads/handoff-wip/r12-owner-emitter-p2; one-kind condition not in it yet, all else built). Handoff expected about 14:15 UTC. Open: the one-kind condition and its null, every suite to its end, the rest of the matrix, mutation proof, archscore, body. snapshot 7ec4534543d8
