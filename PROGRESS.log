@@ -1,3 +1,5 @@
 1798248763 INIT r12-review-r12-owner-disinfection-cycle-0a477715
 1798249023 CKPT read the delta, first checks run snapshot 0f2b50ad8717
 1798249402 HB waits for done-whole-head
+1798249548 HB waits for done-whole-prev
+1798249549 HB waits for done-entities
