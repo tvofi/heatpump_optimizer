@@ -1,7 +1,12 @@
 {
   "id": "review-r12-text-comments-tooling-tools-330d9dec",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T14:24:57Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T14:39:57Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-text-comments-tooling-tools-330d9dec-local"
+  ],
+  "commit": "eb90095d9bfdc5b151d9b5d50d6716a71e6ec845",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked 330d9deca0c159d74729bff24a84acd829ecdc6f conflict: merge-tree against origin/main exits 1 on tools/audit/seat/r10_deeplink_mutants.py and tools/ci/selftest_closures.json"
 }
