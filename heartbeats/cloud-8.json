@@ -1,14 +1,13 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-26T19:51:35Z",
+  "updated_at": "2026-12-26T19:51:48Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "ciproxy-57c-r4-t2-s2",
     "fix-r12-one-engine-p3-r2"
   ],
-  "load_avg": 3.28,
-  "mem_free_mb": 7581,
-  "note": "ciproxy-57c-r4-t2-s1 done; 2 active"
+  "load_avg": 3.54,
+  "mem_free_mb": 7528,
+  "note": "ciproxy-57c-r4-t2-s1 and s2 done; 1 active"
 }
