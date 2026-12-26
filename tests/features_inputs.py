@@ -4157,6 +4157,15 @@ R.check(
     f"{_ig_pre_nf}",
 )
 
+from plants import _BrSwap  # noqa: E402
+
+_ig_told = []
+with _BrSwap(_ig_in._LOGGER, debug=lambda text, *args: _ig_told.append(args[-1])):
+    for _ig_unit in ("furlong", "kW", None, "°C"):
+        _ig_in._value_in_model_units(FakeState("1", unit=_ig_unit), 1.0, _ig_in.InputReading("k", "sensor.x"))
+R.check("a unit no reader converts is named in the debug log; null: a power unit, no unit and a converted one are not",
+        _ig_told == ["furlong"], f"{_ig_told}")
+
 # #4720: a step-0 (or negative-step) set-point entity falls back to DEFAULT_SETPOINT_STEP
 # instead of dividing by zero in on_entity_grid.
 _ig_step_hass = FakeHass({

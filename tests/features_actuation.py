@@ -5457,6 +5457,14 @@ R.check(
     _as_rows == ("space", "idle", None), f"{_as_rows}",
 )
 
+_as_offs = {}
+for _as_mode in (_PA_OFF, _PA_AUTO):
+    _as_bare._mode = _as_mode
+    _as_offs[_as_mode] = _pa._planned_duty(_as_bare, _as_bare.arbiter_inputs(), _PA_T0)
+R.check("an optimizer that is off has no planned duty, whatever plan it still holds; null: in Auto the plan's step is it",
+        _as_offs == {_PA_OFF: None, _PA_AUTO: "dhw"}, f"{_as_offs}")
+
+
 class _AsEntry:
     pass
 
