@@ -1,0 +1,53 @@
+# Results of the frozen law (`final` in m5_level.py; `hold5` is the same law but on an on/off pump). Written by script from the runs.
+# One number per row: law less main, mean of the solve minutes, both arms at the same minute. worse: mean over its own error (sd/sqrt n).
+# one price / moving price: the price inside a run is flat, or moves at random where the harness planner does not see it.
+
+## Synthetic planner
+setup | rows | minutes | one price: worse, better, most worse | moving price: worse, better, most worse | starts main, law
+floor | 21 | 6 | 0, 21, - | 6, 12, 1.11+-0.18 4x1 8 | 1017, 742
+radiators | 21 | 6 | 0, 21, - | 3, 18, 0.55+-0.21 4x1 8 | 1419, 800
+buffer | 21 | 6 | 0, 21, - | 1, 16, 0.16+-0.06 1-60 1-60 | 612, 736
+zones shut | 21 | 6 | 0, 21, - | 5, 14, 0.93+-0.08 4x1 8 | 1807, 766
+light house | 21 | 6 | 0, 21, - | 2, 18, 0.46+-0.33 4x1 8 | 1077, 717
+heavy house | 21 | 6 | 0, 21, - | 11, 10, 1.37+-0.15 4x1 8 | 1006, 749
+on/off | 21 | 6 | 0, 0, - | 0, 0, - | 539, 539
+fresh rows, floor | 16 | 6 | 0, 16, - | 1, 14, 0.10+-0.07 8201-5 8201-5 | 525, 627
+fresh rows, radiators | 16 | 6 | 0, 16, - | 0, 16, - | 661, 612
+fresh rows, buffer | 16 | 6 | 0, 16, - | 0, 16, - | 393, 489
+fresh rows, on/off | 16 | 6 | 0, 0, - | 0, 0, - | 383, 383
+floor, entity minimum 25 | 11 | 3 | 0, 11, - | 1, 10, 0.80+-0.71 3-56 3-56 | 421, 448
+Flow, supply read | 11 | 3 | 1, 8, 0.01+-0.00 3x3 8 | 2, 8, 0.16+-0.02 first 4 | 1469, 437
+Flow, sensor +1 K | 11 | 3 | 2, 8, 0.02+-0.02 3-8 3-8 | 1, 7, 0.19+-0.06 first 4 | 1469, 470
+Flow, sensor -1 K | 11 | 3 | 1, 9, 0.02+-0.01 3x3 8 | 0, 10, - | 1469, 485
+Flow, sensor 1 min late | 11 | 3 | 1, 8, 0.02+-0.00 3x3 8 | 1, 6, 0.33+-0.06 3-8 3-8 | 1469, 536
+Flow, meter noise | 11 | 3 | 1, 8, 0.01+-0.00 3x3 8 | 4, 6, 0.28+-0.01 first 4 | 1469, 437
+Flow, start programme 3 kW | 11 | 3 | 4, 6, 0.66+-0.03 3-56 3-56 | 2, 5, 0.79+-0.00 3-56 3-56 | 6823, 4823
+Return, sensor +1 K | 11 | 3 | 0, 11, - | 0, 8, - | 133, 202
+Return, sensor -1 K | 11 | 3 | 0, 11, - | 3, 7, 0.95+-0.06 first 4 | 505, 247
+Return, meter noise | 11 | 3 | 0, 11, - | 2, 9, 0.48+-0.16 1-0 1-0 | 258, 183
+Return, start programme 1.5 kW | 11 | 3 | 0, 11, - | 1, 9, 1.24+-0.22 first 4 | 246, 286
+Return, start programme 3 kW | 11 | 3 | 0, 11, - | 1, 9, 0.48+-0.15 4x1 6b | 246, 583
+Flow, supply not read: no loop | 11 | 6 | 6, 3, 1.66+-0.05 3-32 3-32 | 9, 1, 1.08+-0.08 3-32 3-32 | 2927, 1505
+
+## The product's own solver and house (m6_solver.py), 24 h, six minutes
+row | mean | error | of | bill, comfort, end heat | starts main, law
+buffer/winter_moderate | -0.080 | 0.024 | 11.0 | -0.94, -0.05, +0.91 | 18, 16
+buffer/winter_typical | +0.001 | 0.000 | 24.5 | -0.00, +0.00, +0.00 | 12, 12 | worse
+buffer_valve/winter_moderate | -0.345 | 0.061 | 13.9 | -1.09, -0.01, +0.75 | 29, 25
+buffer_valve/winter_typical | -0.245 | 0.044 | 21.4 | -0.81, +0.06, +0.51 | 38, 12
+floor/winter_moderate | -0.013 | 0.032 | 11.8 | -2.54, +0.16, +2.37 | 22, 13
+floor/winter_typical | +0.000 | 0.000 | 24.5 | +0.00, +0.00, +0.00 | 12, 12
+floor_dhw/shoulder | +0.004 | 0.004 | 9.5 | -0.06, -0.05, +0.12 | 2, 2
+floor_dhw/winter_moderate | +0.115 | 0.078 | 22.6 | -2.09, +0.13, +2.07 | 43, 18 | worse
+floor_dhw/winter_typical | +0.020 | 0.010 | 42.7 | -0.07, +0.01, +0.08 | 17, 17 | worse
+heavy/winter_moderate | -0.074 | 0.049 | 11.6 | -2.33, -0.06, +2.32 | 22, 17
+heavy/winter_typical | +0.000 | 0.000 | 24.0 | +0.00, +0.00, +0.00 | 12, 12
+light/winter_moderate | -0.033 | 0.023 | 12.2 | -2.02, +0.35, +1.64 | 40, 19
+light/winter_typical | +0.026 | 0.041 | 26.0 | -0.14, +0.02, +0.15 | 13, 12
+on_off/winter_moderate | +0.000 | 0.000 | 8.6 | -0.00, +0.00, +0.00 | 12, 12
+on_off/winter_typical | +0.000 | 0.000 | 24.7 | +0.00, +0.00, +0.00 | 12, 12
+radiators/winter_moderate | -3.829 | 0.372 | 20.3 | -5.04, +0.02, +1.19 | 72, 39
+radiators/winter_typical | -0.540 | 0.119 | 27.1 | -2.64, +0.06, +2.05 | 24, 29
+two_zone/winter_moderate | -0.162 | 0.072 | 30.9 | -2.17, -0.08, +2.09 | 148, 78
+two_zone/winter_typical | -2.749 | 0.436 | 84.0 | -5.44, +0.04, +2.64 | 218, 116
+floor_dhw/winter_moderate at minutes 2,7,12,17,22,27, chosen before the run | +0.028 | 0.061; all twelve +0.072 | 0.049
