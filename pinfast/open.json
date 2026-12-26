@@ -8,6 +8,7 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
+    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -36,7 +37,6 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
@@ -55,6 +55,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band_edges CLAMP_DROP 7cdbe38f",
    "new": "low = config.min_temp if high is None else (config.min_temp)",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -74,7 +75,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",

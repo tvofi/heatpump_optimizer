@@ -55,3 +55,5 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP", "driver": "tests/features.py", "seconds": 1078.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 107.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 108.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF", "driver": "tests/boost_drift_replay.py", "seconds": 223.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP", "driver": "tests/boost_drift_replay.py", "seconds": 226.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
