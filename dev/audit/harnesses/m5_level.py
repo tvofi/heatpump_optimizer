@@ -37,6 +37,8 @@ import m4_bar as bar  # noqa: E402
 
 solve = bar.solve
 PARTS = ("bill", "comfort", "end")
+#: Minutes between two solves (--cycle): the product's default is 30, its form's longest 120.
+CYCLE = [30]
 GLOBALS = ("GAIN", "TRIM_RATE", "TRIM_MAX_K")
 
 
@@ -152,7 +154,7 @@ def _learn(tau=10.0, gain=1.0, share=0.1, most=1.5, closing=False, band=False, w
     return law
 
 
-def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, top=False):
+def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, top=False, ceiling=False):
     """The level law, the offset learnt only from a pump that does not follow the target it was sent.
 
     target = cv + offset + e, e = gain * (aim - draw), no lower than -FEEDBACK_DOWN_K, rounded up on the entity's step.
@@ -190,6 +192,9 @@ def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, to
         level = cv + off
         lo = max(v for v in (level - down, clear, pa._setpoint_limits_c(inp)[0]) if v is not None)
         hi = max(base, lo)
+        if ceiling:  # main's own upper bound: the heating ceiling and the controller's limit, not the open-loop target
+            limit = pa._space_limit_c(inp)
+            hi = max(min([pa._heat_ceiling_c(inp.config)] + ([limit] if limit is not None and limit >= _lowest else [])), lo)
         want = min(max(level + gain * (aim - draw), lo), hi)
         out = pa._bounded(inp, "space_setpoint", want, pa._gate_floor_c(inp.config), lo=want, hi=hi)
         run["ask"] = 0.0 if out is None or level < clear else out - level
@@ -203,7 +208,8 @@ def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, to
 
 
 LAWS.update(follow=_follow(), follow10=_follow(10.0), followb=_follow(band=True),
-            hold10=_follow(10.0, wanted=True), hold5=_follow(5.0, wanted=True), final=_follow(5.0, wanted=True, top=True))
+            hold10=_follow(10.0, wanted=True), hold5=_follow(5.0, wanted=True), final=_follow(5.0, wanted=True, top=True),
+            bound=_follow(5.0, wanted=True, top=True, ceiling=True))
 LAWS.update(learn=_learn(), learn5=_learn(5.0), learn20=_learn(20.0),
             learnc=_learn(closing=True), learnc5=_learn(5.0, closing=True), learnb=_learn(closing=True, band=True), learnb5=_learn(5.0, closing=True, band=True),
             learnw=_learn(5.0, window=True), learnwb=_learn(5.0, window=True, band=True), learnwb10=_learn(10.0, window=True, band=True))
@@ -247,7 +253,7 @@ def one(job):
         _low, top, level = solve.PUMPS[row[1]]
         solve.PUMPS[row[1]] = top - 0.01, top, level
     solve.m4.Pump.C_W, solve.m4.Pump.UA, solve.FLOOR, solve.ROOM, solve.LOSS = bar.PLANTS[plant]
-    solve.PHASE = phase
+    solve.CYCLE, solve.PHASE = CYCLE[0], phase
     solve.rate.random = SimpleNamespace(Random=lambda _seed: random.Random(5))
 
     law, errors, served = install(spec), [], [0]
@@ -384,11 +390,13 @@ def main():
     ap.add_argument("--plant", choices=tuple(bar.PLANTS), default="floor")
     ap.add_argument("--phases", default="0,5,10,15,20,25")
     ap.add_argument("--unit", choices=tuple(arms.ARMS), help="put every row on this set-point unit")
+    ap.add_argument("--cycle", type=int, default=30, help="minutes between two solves; phases stay under it")
     ap.add_argument("--null", action="store_true")
     ap.add_argument("--json")
     a = ap.parse_args()
     if a.rows not in (None, "seen", "check"):
         sys.exit(f"refused: --rows {a.rows}; only seen or check")
+    CYCLE[0] = a.cycle
     names = list(dict.fromkeys(a.arm))
     for spec in names:  # an unknown law fails here, not in a worker
         kept = [getattr(arms, g) for g in GLOBALS]
