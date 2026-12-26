@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "b9486b721bdf4e31f52e5f453c684f26",
-  "updated_at": "2026-12-26T19:59:22Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T20:38:42Z",
+  "note": "merge 8fa0b15572 ref=19921c602422332dd6970c38b5aeb64674726d63"
 }
