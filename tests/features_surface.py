@@ -11071,10 +11071,10 @@ R.check("a layout with a way around the valve feeds the groups that take it ther
         == ("slab_shunt", "zone_g2"))
 _nz_at = _nz_dt(2026, 1, 15, 12, 0, tzinfo=_nz_utc)
 _nz_sp = _nz_plant(3, "none", None).params
-_nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, False, _nz_at,
+_nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, *_nz_seed.recorded(_nz_sp)[0], False, _nz_at,
                               _NzS(room_temperature=15.0, zone_temperatures=(18.0, 22.0, 18.0)), _nz_sp)
 _nz_direct = _NzP(two_zone_enabled=True, zone_groups=_nz_groups(1))
-_nz_house_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, False, _nz_at,
+_nz_house_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, *_nz_seed.recorded(_nz_direct)[0], False, _nz_at,
                                _NzS(room_temperature=15.0, lower_floor_temperature=25.0, zone_temperatures=(18.0,)), _nz_direct)
 R.check("a kept slab estimate relaxes toward the groups that have a slab, at their slabs' own rate, and with no slab among "
         "them toward the room",
