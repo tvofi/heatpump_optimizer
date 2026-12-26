@@ -1,8 +1,8 @@
 {
   "id": "ciproxy-batch-tools-33a9a0e7",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T12:10:21Z",
+  "updated_at": "2026-12-26T12:35:14Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "note": "done: ciproxy-batch-tools-33a9a0e7 completed and published"
 }
