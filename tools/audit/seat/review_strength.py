@@ -15,7 +15,7 @@ REST call, so no rate limit and no 403. `--fetch` first fetches
 THE RULE. A verdict is a commit on a `review/<pr>` ref, or on its
 `archive/review/<pr>` tag once prune_refs.py has archived the ref (and a
 `verdict/<pr>` copy likewise), whose subject matches
-`verdict: #<pr> Fix review: merge|blocked <40hex>`; a blocked one carries
+`verdict: #<pr> Fix review: merge|blocked <40hex>`. A blocked one carries
 `<class>:` after the sha. A commit reachable from several review refs counts
 once. A window holds the verdicts whose COMMITTER time falls in
 [from, until); its reviewed PRs are the distinct PRs of those verdicts.
@@ -27,7 +27,7 @@ never folded in.
 THE VOCABULARY. The block classes the reviewer is taught are read from
 `--tree`'s web-fix-wave.js VERDICT_CLASSES literal, never copied here; a
 tree without one refuses. REAL_CATCH is the study's judgement of which words
-name a catch, and is the one list this file types: the header prints it
+name a catch, and is the one list this file types. The header prints it
 split into the taught real words, the taught words it leaves bookkeeping
 (so a newly taught class shows there until REAL_CATCH judges it) and the
 untaught real words reviewers wrote. `--by route` keys a block on the class
@@ -54,35 +54,35 @@ read.
                   counts 6, so a few long PRs dominate it)
     incidence   = reviewed PRs with >= 1 real block / reviewed PRs
 
-STRATA (`--by`). kind: `cloud` when the verdict's bus nonce prefix names a
+STRATA (`--by`). Kind: `cloud` when the verdict's bus nonce prefix names a
 probe return, a ref `probe/rev-<pr>-<nonce[:8]>` or tag
 `archive/probe/rev-<pr>-<nonce[:8]>` (cloud_relay.sh's return path), or its
 `verdict/<pr>` copy's `bus-confirmed:` id starts with `cloud` or ends in
-`-cloud`; `local` otherwise. route: above. prior-merge: the PR already had a `merge`
-verdict on the bus (a re-review a carry could replace). class: the raw class
-word, `(merge)` for a merge verdict, `(no class)` for a block naming none. origin, fixer: from the roster file at `--roster REF:PATH`, joined on
+`-cloud`; `local` otherwise. Route: above. Prior-merge: the PR already had a `merge`
+verdict on the bus (a re-review a carry could replace). Class: the raw class
+word, `(merge)` for a merge verdict, `(no class)` for a block naming none. Origin, fixer: from the roster file at `--roster REF:PATH`, joined on
 the first `R<n>-...` group token of `dev/programme/delivery/<pr>.md` at
-`--tree`, else on the roster `resume.branch`; origin is `finding` when the
+`--tree`. Else they are joined on the roster `resume.branch`. Origin is `finding` when the
 group lists issues, findings or fixes, `group` when it lists none, `none`
-with no group. size, product: the PR's diff, `--tree`'s first-parent merge of
-it when there is one, else its last verdict's head against its merge base
-with `--tree`, delivery rows excluded; product means it touches
+with no group. Size, product: the PR's diff, `--tree`'s first-parent merge of it when
+there is one, else its last verdict's head against its merge base with `--tree`.
+Delivery rows are excluded, and product means it touches
 `custom_components/` or `blueprints/`. `a+b` crosses two strata.
 
 AS OF (`--as-of T`, default the latest window's until). The four fact strata
 are taken as of T, so a verdict, merge or roster edit after T moves none of
-them: the last verdict is the last one before T, and `--tree` and the roster
+them. The last verdict is the last one before T, and `--tree` and the roster
 REF are each resolved to their last first-parent commit dated at or before
 T (both printed). A PR with no verdict before T reads `(unreviewed at T)`
 in every fact stratum. Every figure is then a function of the bus, the two refs
 and T, not of a tip's position when it is run.
-first-pass m/n: of the PRs whose FIRST bus verdict falls in the window, the
+First-pass m/n: of the PRs whose FIRST bus verdict falls in the window, the
 m whose first verdict is `merge`.
 
 GUARDRAIL (`--guardrail`; R10-FLY-YIELD-GUARD, yield-probe.md's threshold).
 REAL is widened by REAL_EXTRA, the record's nine words outside the study's
 list. Each arm takes the last N PRs by first verdict before the latest
-window's until (a tie broken by PR number), restricted for a seat-family arm
+window's until (a tie broken by PR number). A seat-family arm restricts them
 to the verdicts that family gave, and reads its incidence k/N against the
 binomial P(X <= k | N, P0), P0 = 0.28 (24/85, the post-cloud regime). The
 all arm is N = 30 and trips at k <= 4 (P = 0.0495); the cloud and local arms
@@ -337,8 +337,8 @@ def pr_facts(repo: Path, tree: str, roster: str | None, verdicts: list[dict],
 
 
 def row_group(row: str, groups: dict) -> dict | None:
-    """The roster group a delivery row names: of each GROUP_RE match in turn, its longest
-    `-`-segment prefix that is a roster member, so a part suffix (`R11-X-p2`, a lower-case
+    """The roster group a delivery row names. It is, of each GROUP_RE match in turn, its longest
+    `-`-segment prefix that is a roster member. So a part suffix (`R11-X-p2`, a lower-case
     segment GROUP_NAME reads as part of the id) resolves to its group `R11-X`."""
     for m in GROUP_RE.finditer(row):
         parts = m[1].split("-")
@@ -678,9 +678,9 @@ def self_test() -> int:
         verdict(rv(13), f"verdict: #13 Fix review: merge {h13}", N[5], "2026-10-05T05:00:00Z")
         # PR 14's verdict commit carries no VERDICT.md (so no nonce).
         g("update-ref", rv(14), mk(None, {}, f"verdict: #14 Fix review: merge {h14}", "2026-10-05T06:00:00Z"))
-        # main grows: PR 14 merged from fix/r1-res-pr with 10 lines the merge itself adds; an octopus
-        # merge naming PR 10 (700 lines on its side x1); a two-parent merge whose subject holds a tab;
-        # a one-parent commit subject-shaped like a PR merge (12).
+        # Main grows: PR 14 merged from fix/r1-res-pr with 10 lines the merge itself adds. Also an
+        # octopus merge naming PR 10 (700 lines on its side x1); a two-parent merge whose subject
+        # holds a tab; a one-parent commit subject-shaped like a PR merge (12).
         m6 = mk(f"{m5} {h14}", {"docs/s14.md": lines(145), "docs/resolution.md": lines(10)},
                 "Merge pull request #14 from tvofi/fix/r1-res-pr", "2026-10-05T06:30:00Z")
         x1 = mk(m1, {"docs/oct.md": lines(700)}, "x1", "2026-10-05T01:00:00Z")
@@ -999,7 +999,7 @@ def _self_test_seams(R: Path, g, mk, verdict, lines, m1: str, RP: str, r2: str, 
     rv = lambda pr: f"refs/remotes/origin/review/{pr}"
     N16, N17 = "09abcdef1234567876543210fedcba98", "90fedcba" * 4
     # PR 16: 145 lines plus one each in files a prefix cut would wrongly read: the delivery
-    # exclusion and the product prefixes all hold at their trailing '/', and tests/ and tools/
+    # exclusion and the product prefixes all hold at their trailing '/'. And tests/ and tools/
     # are top-level directories outside the product (150 lines, M<600, not product).
     h16 = mk(m1, {"docs/s16.md": lines(145), "dev/programme/delivery.md": lines(1), "tests/t16.py": lines(1),
                   "tools/t16.py": lines(1), "custom_components.md": lines(1), "blueprints.md": lines(1)},
@@ -1057,8 +1057,8 @@ def _self_test_seams(R: Path, g, mk, verdict, lines, m1: str, RP: str, r2: str, 
     tip = g("rev-parse", "main")
     # main: rows naming groups whose letters hold a 0 and a 9 at every position the group regex
     # reads, a digit inside the ranges at each (R1-555), and a group holding three dashes as the
-    # real bus's do; a merge of 17 reached only through a side branch; 18's merge; and a two-parent commit
-    # whose subject names 16's merge after a prefix.
+    # real bus's do. Also a merge of 17 reached only through a side branch, 18's merge, and a
+    # two-parent commit whose subject names 16's merge after a prefix.
     m10 = mk(tip, {"dev/programme/delivery/16.md": "| 16 | R1-0909 |\n",
                    "dev/programme/delivery/17.md": "| 17 | R1-9090 |\n",
                    "dev/programme/delivery/18.md": "| 18 | R10-FLOW-YIELD-PROBE |\n",
@@ -1181,8 +1181,9 @@ def _self_test_main(R: Path, d: str, tip: str, roster: str, path: str, check) ->
         "  other                    E      PRs 1 verdicts 1 real 0 (0.00/PR) book 1 (1.00/PR) incidence 0/1 (0.00) first-pass 0/0\n"
         "  other                    L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
         # clause: the class rows under the row the map gives each word, and route's merge row (PR 11's
-        # merge verdict naming a class is a merge here too): harness on its step, carry-missing mapped
-        # to null, the untaught test-vacuous and the classless block each on their own row.
+        # merge verdict naming a class is a merge here too). That is harness on its step,
+        # carry-missing mapped to null, the untaught test-vacuous and the classless block each on
+        # their own row.
         "## clause\n"
         "  (merge)                  E      PRs 2 verdicts 3 real 0 (0.00/PR) book 0 (0.00/PR) incidence 0/2 (0.00) first-pass 0/0\n"
         "  (merge)                  L      PRs 8 verdicts 8 real 0 (0.00/PR) book 0 (0.00/PR) incidence 0/8 (0.00) first-pass 7/7\n"

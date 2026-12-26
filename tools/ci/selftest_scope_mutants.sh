@@ -27,8 +27,8 @@ apply() { # <file> <old> <new> <out>: the file with old, present once, replaced 
   python3 -I -c 'import sys; s=open(sys.argv[1]).read(); a, b = sys.argv[2], sys.argv[3]; assert s.count(a) == 1, a; open(sys.argv[4], "w").write(s.replace(a, b))' \
     "$1" "$2" "$3" "$4"
 }
-# The mutants run JOBS at a time (55 runs of a self-test that waits more than
-# it computes: in line they outlast the step replay of tools/pr/ci_predict.py
+# The mutants run JOBS at a time (every mutant is a run of a self-test that waits
+# more than it computes: in line they outlast the step replay of tools/pr/ci_predict.py
 # and a third of the job's own timeout); each writes its report to a file of
 # its own and the reports are printed in order once all have ended. Four to a
 # processor: a run computes for about a quarter of the time it takes, and one

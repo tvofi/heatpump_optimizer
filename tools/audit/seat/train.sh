@@ -10,9 +10,9 @@
 #                             [--verdict-comment ID] [--priority] [--front] [--only] [any flag above but --queue]
 #
 # `add` loads one verdicted pull request into the state dir's live train -- it
-# joins the batch after the one running -- or, with no train live, starts one
+# joins the batch after the one running. With no train live, it starts one
 # with the flags given whose first batch is the entry plus every ready verdicted
-# pull request (merge_train.py's `add`, `Train.ready_batch`; `--only` below, or
+# pull request (merge_train.py's `add`, `Train.ready_batch`). `--only` below, or
 # `--queue Q.json`, starts over a chosen set; `merge_train.py queue` prints the
 # ready set without starting anything). One flock, one train per state dir,
 # ALREADY for a pull request already queued, ADD REFUSED <rule> for one the
@@ -33,8 +33,8 @@
 #     shows a train stop, a SKIP line or an OVERLAP recarry in real time, not
 #     after a block buffer fills;
 #   * a pidfile per state dir refusing a second live train on the same state
-#     (two concurrent trains on one state dir have corrupted a queue mid-run);
-#     the train it runs takes merge_train.py's repository lock (`repo_train`),
+#     (two concurrent trains on one state dir have corrupted a queue mid-run).
+#     The train it runs takes merge_train.py's repository lock (`repo_train`),
 #     so a second train on main under another state dir refuses too;
 #   * the log and the exit code under the state dir (train.log, rc), so a
 #     detached caller and the next session read the same places.
@@ -267,10 +267,10 @@ if [ "$selftest" = 1 ]; then
   esac
   rm -rf "$st"
   # 7. launched WITHOUT --checkout, the child runs from the REPOSITORY ROOT,
-  #    where tools/audit/seat/merge_train.py is (R10-TICK-TRAIN: the default
+  #    where tools/audit/seat/merge_train.py is (R10-TICK-TRAIN). The default
   #    resolved to tools/, and every launch without --checkout died with
-  #    "can't open file '<repo>/tools/tools/audit/seat/merge_train.py'" --
-  #    arm 4's stub records argv only, so it never saw the cwd). The stub
+  #    "can't open file '<repo>/tools/tools/audit/seat/merge_train.py'".
+  #    Arm 4's stub records argv only, so it never saw the cwd. The stub
   #    records its cwd; the new options reach the child too.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
@@ -367,7 +367,7 @@ if [ "$selftest" = 1 ]; then
     || die "self-test: a child exiting 3 left train.sh rc $rc, state/rc '$src', log '$lrc'"
   # 9. a stopped train ends its whole tree (R10-PUSHER-REAP): TERM or HUP to the pid
   #    in train.pid reaches the merge_train.py child, the tree under it is reaped,
-  #    and the pidfile goes only once that tree is gone -- a pidfile removed while
+  #    and the pidfile goes only once that tree is gone. A pidfile removed while
   #    the train still runs lets a second train start on the same state dir. The
   #    child is a stub running a two-level tree (5 pids, the review's harness);
   #    the seat venv's python3 is the ambient one. "early": the pidfile was gone
@@ -424,8 +424,8 @@ if [ "$selftest" = 1 ]; then
   [ "$live $marks$pf" = "0 G removed" ] \
     || die "self-test: a TERMed train did not stop merge_train.py first (alive $live, marks '$marks', pidfile $pf)"
   # 11. `add` hands merge_train.py's `add` the pull request, the verdict and its
-  #     comment, the train.sh flags a started train gets after `--` (the comment
-  #     not among them, --front and --only before `--`), and takes no pidfile: it is no train.
+  #     comment. It also hands it the train.sh flags a started train gets after `--` (the comment
+  #     not among them, --front and --only before `--`). It takes no pidfile: it is no train.
   #     --queue is refused.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
@@ -445,9 +445,9 @@ if [ "$selftest" = 1 ]; then
     *) die "self-test: add's argv shape wrong: $flags" ;;
   esac
   # 12. the checkout's tools against the promoted toolchain/stable (checkout_fresh). A commit lands on
-  #     the fixture origin's main after the checkout was cut: under docs/, promoted, the launch runs
-  #     (null control); under tools/pr unpromoted it runs too (null control: main moving stales no
-  #     seat); promoted, the launch and `add` refuse STALE CHECKOUT before the child runs, and
+  #     the fixture origin's main after the checkout was cut. Under docs/, promoted, the launch runs
+  #     (null control). Under tools/pr unpromoted it runs too (null control: main moving stales no
+  #     seat). But promoted, the launch and `add` refuse STALE CHECKOUT before the child runs, and
   #     HPO_ALLOW_STALE_TOOLS=1 names it and goes on. Last, because the origin stays moved.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
@@ -513,9 +513,9 @@ if [ -f "$pidfile" ]; then
 fi
 echo $$ > "$pidfile"
 # A stopped train ends its whole tree, and frees the state dir only after
-# (R10-PUSHER-REAP): pr_args.sh's EXIT trap runs when TERM, INT or HUP end this
-# shell, TERMs merge_train.py first as the lead -- its own stop TERMs the tool it
-# runs and releases the train's hold -- then reaps whatever is left, and only
+# (R10-PUSHER-REAP). pr_args.sh's EXIT trap runs when TERM, INT or HUP end this
+# shell, TERMs merge_train.py first as the lead. Its own stop TERMs the tool it
+# runs and releases the train's hold. The trap then reaps whatever is left, and only
 # then removes the pidfile. A bare `rm` trap removed it at once, while the
 # child, which no signal reached, went on pushing.
 . "$(dirname -- "$0")/pr_args.sh"

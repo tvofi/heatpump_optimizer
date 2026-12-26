@@ -23,23 +23,23 @@ afterwards, so this file is P3's measuring half:
   for score.py's own output, reconciles each metric against the plan, and runs
   `score.py --diff <fork> <head>` for the round's end-to-end reading. A metric
   a merged PR moved that no planned move names, a merged group with no body,
-  and a dS the sum of the moves does not account for are each refused: a dS no
+  and a dS the sum of the moves does not account for are each refused. A dS no
   planned move explains is `metric-gamed` (`fix-review.md` step 14), not
   banked.
-* **The holdout check.** `snapshot` records, for one ref, the five measures the
-  score does not contain or must not be traded against: `tests/structure.py`'s
-  budget metrics, the archscore gate-only tripwires, a behaviour inventory
+* **The holdout check.** `snapshot` records, for one ref, five measures. The
+  score does not contain them or must not be traded against them. They are
+  `tests/structure.py`'s budget metrics, the archscore gate-only tripwires, a behaviour inventory
   (entities, services, options and the card's pages), the mutation ledger's
   kill rate, and change coupling over the last `--window` first-parent PR
   merges. `compare` fails on any regression. The fork is snapshotted with
   `--instrument <fork>`, so both sides are read by the base's scorer and the
-  base's `tests/structure.py`; `--allow structure:<metric>` (or tripwire:) is
+  base's `tests/structure.py`. `--allow structure:<metric>` (or tripwire:) is
   the plan's declared exception for a number the stamp's own ratchet reads
   differently, printed as ALLOWED and never silently dropped.
 
 Neither re-implements an instrument it can call: `end-to-end` runs `score.py`
 itself, and `snapshot` imports the instrument tree's own `archscore.vector` and
-runs its `tests/structure.py` over the target -- the measuring code is the
+runs its `tests/structure.py` over the target. The measuring code is the
 instrument's on both sides, so a round cannot lower a number by editing the
 measurer. `ARCHSCORE_ABLATE` is refused, because
 a gain that appears only without the counters did not happen.
@@ -142,7 +142,7 @@ def reconcile(plan: dict, bodies: dict, end: dict, tolerance: float) -> dict:
     one per (group, metric) either side names, with predicted, merged and the
     difference. A merged metric no planned move names, a merged group with no
     body or no planned move, and a residual larger than ``tolerance`` are
-    failures; a planned metric that did not move is a warning (the plan is a
+    failures. A planned metric that did not move is a warning (the plan is a
     prediction, and a fixer may have found a sounder route).
     """
     failures, warnings, rows = [], [], []
@@ -243,7 +243,7 @@ def structure_metrics(tree: Path, instrument: Path | None = None) -> dict:
     """`tests/structure.py`'s budget metrics for `tree`.
 
     The measuring *code* is the `instrument` tree's, copied into the throwaway
-    worktree before it runs: a round that lowers a number by editing
+    worktree before it runs. A round that lowers a number by editing
     `structure.py` would otherwise read as no regression, because the fork's
     snapshot would use the fork's file and the stamp's the lowered one. The
     budgets it reads stay the target's own data, so the metrics are the
@@ -320,7 +320,7 @@ def coupling(ref: str, window: int, repo: Path = ROOT) -> dict:
         # because a collapse hides a deleted path from a list the gate scopes
         # on (`closure.py`'s own `changed_between` reads both sides). The
         # question here is module identity, so detection is kept and the
-        # destination taken: one rename is one module, never a false pair --
+        # destination taken: one rename is one module, never a false pair.
         # `--no-renames` would split it into a deleted plus an added module and
         # count a co-change that no one made.
         changed = []
@@ -372,7 +372,7 @@ def unallowed(bad: list[str], allow: set[str]) -> list[str]:
     """Structure and tripwire regressions the plan did not declare.
 
     `--allow structure:<metric>` / `--allow tripwire:<metric>` is the declared
-    exception: the base's measuring code can flag a number the stamp's own
+    exception. The base's measuring code can flag a number the stamp's own
     ratchet does not (a detector that changed between them), and a round must
     be able to say so with its ADR rather than be stopped by the base's drift.
     It never hides a rise silently -- `compare` prints every allowed line.
@@ -749,7 +749,7 @@ def settle(plan: dict, baseline: dict, record: dict, merged: set[str], threshold
     """One line per prediction: HELD, MISSED, UNDECIDED, NOT-DUE or UNPREDICTED.
 
     A record of the plan's own round settles the terms and the effects due at
-    its close (a removal, a card, an examining pass); cause, re-report and
+    its close (a removal, a card, an examining pass). Cause, re-report and
     escape keys fall due at the next round's close (0018 section 4 link 3), so
     they print NOT-DUE until a record of round + 1 is given. A record carries
     keyed rows under `keyed.<kind>`; a kind with none prints UNDECIDED.
@@ -1138,7 +1138,7 @@ def self_test() -> int:
     from throwaway_git import IDENTITY, throwaway_git_environ, throwaway_git_init
     # The harness owns its git identity for this block (`throwaway_git_environ`,
     # the tree's mechanism for a self-test that drives production code making
-    # its own git calls): `coupling()` runs `git` itself, so threading an `env`
+    # its own git calls). `coupling()` runs `git` itself, so threading an `env`
     # argument through it would put a test-only parameter on the production
     # signature. Without this the fixture inherits whatever identity the box
     # has, and a box without one fails at the first `git commit` (exit 128).

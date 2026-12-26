@@ -2,7 +2,7 @@
 """The refusal class a changed file carries, for merge_train.py's batch routing.
 
 `merge_train.py` routes a pull request touching a workflow, claim, grader or
-unmeasured budget file serial -- never in a batch -- so a change to the gate
+unmeasured budget file serial -- never in a batch. So a change to the gate
 itself, a claim, a required grader or a cap no closure measures cannot
 interleave with what it grades. `file_class` is that classifier; `grader_specs`
 and `workflow_texts` read it the restore pathspecs the workflows name.

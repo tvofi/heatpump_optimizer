@@ -3,7 +3,7 @@
 
 Metric, one line per plant: `RESULT mutant=<name> rc=<rc> fails=<n>`, then the
 failing check names. Each plant is a set of exact one-occurrence replacements
-in the card (or, for the X lines, in tests/card.mjs); the driver applies one
+in the card (or, for the X lines, in tests/card.mjs). The driver applies one
 plant, runs `node tests/card.mjs`, restores the file byte for byte, and refuses
 to start on a dirty tree or an unplanted run that is not green. Expected: every
 plant rc=1 with fails>=1 -- a FAIL line, not a crash -- except the GREEN ones
@@ -12,15 +12,15 @@ graded. The run exits 1 and names each plant that reads ERR (stale anchor),
 gets the wrong verdict or crashes without a FAIL line.
 
 Plants:
-  M1,M2,   the fixer's round-1 mutants (haLink routes, reach, focus). M3 and
+  M1,M2,   the fixer's #2283 mutants (haLink routes, reach, focus). M3 and
   M4,M5    M6 (a PENDING row and its stale refusal) are retired: the card has
            no unconverted link left and PENDING is empty.
-  R4-R7d   the review's round-1 to round-3 plants and the fixer's variants
+  R4-R7d   the #2283 reviews' plants and the fixer's variants
            (registry lookup ignored, anchor, hass-more-info, setAttribute).
-  N1-N5,   the round-3 review's mut3.py, verbatim: replaceState, open and
+  N1-N5,   a #2283 review's plants, verbatim: replaceState, open and
   H1-H10   location navigations, in and out of try; href in eight spellings,
            on a selector the stub resolves (".zz") and one it cannot ("a.zz").
-  K*       the round-4 review's mut4.py (#2317), and this fix's isolating
+  K*       a #2283 review's plants (#2317), verbatim, and this fix's isolating
            variants of them: a bare open() on a row nothing rendered, the
            Navigation API under three spellings, a form's action, and an
            Event-built more-info. K5r and K3c are the review's own controls:
@@ -28,18 +28,18 @@ Plants:
   W*       two seams this fix found for itself: a global the census cannot see
            the use of, read behind a feature test, and the history object's own
            back step behind a name built at run time.
-  Z2, Z3   the round-5 review's two written spellings in the chart's undriven
-           keydown handler -- an indirect open (`globalThis.open.call(...)`)
-           and `navigateTo ("...")` with a space before the paren -- plus the
+  Z2, Z3   a #2345 review's two written spellings in the chart's undriven
+           keydown handler. They are an indirect open (`globalThis.open.call(...)`) and
+           `navigateTo ("...")` with a space before the paren. Also here are the
            other written invocation forms the name rules must catch (`.apply`,
            a computed key, `Reflect.apply`, `.call` on the reach side, a
            newline before the paren). Z3c is the control: the standard spelling
            in the same position is red on reach.
-  V1-V13   the round-7 review's written programmatic form (#2345) and its
-           isolating variants: createElement("form") (V2, V13 upper case), an
+  V1-V13   the #2345 review's written programmatic form and its
+           isolating variants. They are createElement("form") (V2, V13 upper case), an
            action written through setAttribute (V3), createAttribute (V9),
            setAttributeNS (V12), Reflect.set (V7), Object.assign (V8) or a
-           computed key (V11), and a submit by name (V4), computed key (V5),
+           computed key (V11). They also include a submit by name (V4), computed key (V5),
            requestSubmit (V6) or .call (V10). Since R10-DEEPLINK-HANDLERS the
            keydown they sit in is driven, so each is the dynamic arm's except
            the submits, which the bare `submit` / `requestSubmit` names
@@ -48,7 +48,7 @@ Plants:
            refused it.
   T1c,T2c  a press that throws, or rejects, only inside the census. The card
            tells the census by the selector-list shim it alone installs: since
-           round 3 the navigation surface is the same object everywhere, so
+           #2452 the navigation surface is the same object everywhere, so
            the census's one-parameter `open` is no longer a tell.
   Y1       the residual's witness, expected GREEN: a run-time name written
            through a selector the stub DOM cannot resolve (see the census's
@@ -60,17 +60,17 @@ Plants:
            beside it: if the mutant alone leaves the plant green, the plant's
            catch DEPENDS on that line. Read each alone and paired; the body
            of the pull request that added a line records both verdicts.
-  RV1-RV7  the round-8 review's written spellings in the chart's keydown
+  RV1-RV7  the #2345 review's written spellings in the chart's keydown
            handler, which R10-DEEPLINK-HANDLERS drives: expected RED. RV1-RV3
-           and RV5-RV7 are red on the drive; RV4 is a form appended to
+           and RV5-RV7 are red on the drive. RV4 is a form appended to
            document.body and submitted by a button's click(), the same shape
-           as RD4, so it is red on the document-level read, not on the drive
-           -- RD4's entry below states that read. RV1c and RV5c, their
+           as RD4, so it is red on the document-level read, not on
+           the drive. `RD4-RD6c` below states that read. RV1c and RV5c, their
            controls, stay red.
   RD4-RD6c markup appended outside the shadow root inside a driven press
-           (rounds 9 and 10): RD4 a form submitted by click(), RD6 an anchor
-           with a run-time-built href, click()ed -- expected RED under the
-           document-level read; RD5 and RD6c, the same elements in the shadow
+           (the #2345 reviews): RD4 a form submitted by click(), RD6 an anchor
+           with a run-time-built href, click()ed. Each is expected RED under the
+           document-level read. RD5 and RD6c, the same elements in the shadow
            root, stay red.
   RD7      a detached anchor, never appended, built href, click()ed: RED, the
            read covers every element the document made.
@@ -81,7 +81,7 @@ Plants:
   FT1,ON1  key literal (KD1), in a handler a drive registers (FT1, the slot
            menu's Escape), and a handler wired as an `on<event>` property
            (ON1): each RED, and each green beside the X line that closes it.
-  OWN1-3   the #2452 round-1 review's plants (its own_plants.py, verbatim) in
+  OWN1-3   a #2452 review's plants (verbatim) in
            the driven chart keydown: a head meta refresh, and the location
            object's pathname and search setters under a built name. OWN2c,
            its href control, stays red.
@@ -89,25 +89,25 @@ Plants:
   I*,MR*,  member, alias, interface or element through which a browser leaves
   B*,UQ*,  the page": each URL part of the location object (hash, host,
   TM*      hostname, port, protocol), its reload, a write through
-           Object.assign, the location assigned whole on the global, the
-           window and the document, the location reached through every alias
+           Object.assign, and the location assigned whole on the global, the window and
+           the document. It includes the location reached through every alias
            of the window (top, parent, frames, window.self, defaultView), the
            history and Navigation members reached through their interface's
-           prototype, the document's open / write / writeln, the refresh
+           prototype, the document's open / write / writeln. It includes the refresh
            pragma as a member, as quoted markup and as unquoted markup, a base
            element's href, an area's href, single-quoted and unquoted markup
            attributes the stub's parser drops, and navigation deferred to a
            timer the handler starts. Each RED. LRc, MRc and TMc are their
            controls, GREEN: a location read, a meta that is no pragma, and a
            timer that does nothing.
-  REV_*,   the round-2 review's plants (its rev_plants.py, verbatim): a
+  REV_*,   a #2452 review's plants (verbatim): a
   CAP*,    reference to the surface taken when the card LOADS (REV_CAP1-4),
   TMX      deferred work five timers deep, an svg anchor's xlink:href in
-           markup, and its other probes; and the captured-at-load class beyond
-           them -- document.write, the element factory, CustomEvent,
+           markup, and its other probes. Beyond them is the
+           captured-at-load class: document.write, the element factory, CustomEvent,
            setTimeout, the registration method, the Navigation API, the
            History prototype, the location's own descriptor and a window
-           alias, each taken at load (CAP5-CAP13) -- and a timer chain 80 deep
+           alias, each taken at load (CAP5-CAP13). Last is a timer chain 80 deep
            (TMX), past the settle cap, refused as unsettled. Each RED;
            REV_CAP4c and REV_XL1c, the review's controls, stay red.
 
@@ -171,7 +171,7 @@ def test(old, new):
     return [(TEST, old, new)]
 
 
-# The four nav-less spellings the round-4 review planted, and this fix's
+# The four nav-less spellings a #2283 review planted, and this fix's
 # isolating variants of them.
 K5 = card(DISMISS, '        open("/config/entities", "_self");\n' + DISMISS)
 K5B = card(DISMISS, '        globalThis["open"]("/config/entities", "_self");\n' + DISMISS)
@@ -180,15 +180,15 @@ K2B = after_nav('{ const f = document.createElement("form"); f.setAttribute("act
 K3T = after_nav('try { const ev = new Event(%s, { bubbles: true, composed: true }); ev.detail = { entityId: "sensor.x" }; globalThis.dispatchEvent(ev); } catch (_e) { /* no router */ }' % RUNTIME_MORE_INFO)
 KEYDOWN = '      const wantsRemove = key === "Delete" || key === "Backspace";'
 Z_KEYDOWN = card(KEYDOWN, '      open("/config/entities", "_self");\n' + KEYDOWN)
-# The round-5 review's two written spellings that passed both arms in that same
+# A #2345 review's two written spellings that passed both arms in that same
 # unreached handler: an indirect `open` (`open.call(` names the member without
 # matching a `open(` token) and `navigateTo` split from its `(` by a space. Z3c
 # is the control: the standard spelling in the same position is red on reach,
 # so the space alone is what hid the call.
 Z2_KEYDOWN_OPEN_CALL = card(
     KEYDOWN, '      globalThis.open.call(globalThis, "/config/entities", "_self");\n' + KEYDOWN)
-# The other written ways to invoke the member by name, so the round closes the
-# CLASS the review's spelling belongs to rather than that one spelling: an
+# The other written ways to invoke the member by name, so the list closes the
+# CLASS the review's spelling belongs to rather than that one spelling. They are an
 # `.apply`, a computed string key, a function value handed to `Reflect.apply`,
 # and the same on the reach side. Each must be refused by the census's name
 # rules in that unreached handler.
@@ -202,14 +202,14 @@ Z3_KEYDOWN_NAV_SPACE = card(KEYDOWN, '      navigateTo ("/config/entities");\n' 
 Z3B_KEYDOWN_NAV_CALL = card(KEYDOWN, '      navigateTo.call(globalThis, "/config/entities");\n' + KEYDOWN)
 Z3D_KEYDOWN_NAV_NEWLINE = card(KEYDOWN, '      navigateTo\n        ("/config/entities");\n' + KEYDOWN)
 Z3C_KEYDOWN_NAV_SPACE_CONTROL = card(KEYDOWN, '      navigateTo("/config/entities");\n' + KEYDOWN)
-# The round-7 review's plant (#2345): a form built, given an action and
+# A #2345 review's plant: a form built, given an action and
 # submitted entirely by name, in that same undriven keydown handler. The
 # written `"form"` and `"action"` strings matched neither markup row
 # (`/<form\b/`, `action\s*=`) and `submit` was on no list, so it passed both
 # arms. V2-V10 isolate each written spelling the class admits -- creating the
 # form by name, writing its action through an attribute, a member, a
 # computed key or a setter, and submitting it by name directly, indirectly or
-# through a computed key -- so the surface closes the CLASS rather than this
+# through a computed key. So the surface closes the CLASS rather than this
 # one plant. Every one is a written spelling; a name BUILT at run time stays
 # the residual the census states.
 V1_KEYDOWN_PROGRAMMATIC_FORM = card(
@@ -311,9 +311,9 @@ X23 = test('      if (f.type === "click" || !(isDoc(f.on) || madeNow.has(f.on)))
 X24 = test('    inline.size === 0, [...inline].join(", "));', '    true, [...inline].join(", "));')
 X25 = test('    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1);',
            '    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1).filter((i) => driven.has(i));')
-# #2452 round 1: the location object's every member, its aliases, the
+# #2452: these plants cover the location object's every member, its aliases, the
 # interfaces, the document's page-replacing members, the refresh pragma and
-# markup the stub's parser drops, and deferred work -- each in the driven
+# markup the stub's parser drops, and deferred work. Each is in the driven
 # chart keydown, each name built so the static arm cannot see it.
 LOC = 'globalThis[["loc", "ation"].join("")]'
 BUILT_LOC = '[["loc", "ation"].join("")]'
@@ -336,10 +336,10 @@ IH = kd('try { globalThis[["Hist", "ory"].join("")].prototype[["push", "State"].
 DW = kd('try { document[["wri", "te"].join("")]("<p>x</p>"); } catch (_e) {}')
 UQ1 = kd('try { document.body.innerHTML += `<a ${%s}=/config/integrations>x</a>`; } catch (_e) {}' % HREF)
 TM1 = kd('setTimeout(() => { try { globalThis.history.back(); } catch (_e) {} }, 50);')
-# #2452 round 3: a reference to the surface taken when the card LOADS, before
-# the census switches its recorders on (the round-2 review's rev_plants.py,
-# verbatim, and the class it belongs to: every member, factory, timer, event
-# class and registration method the census records through, captured at load).
+# #2452: a reference to the surface taken when the card LOADS, before
+# the census switches its recorders on (a #2452 review's plants,
+# verbatim, and the class they belong to). That is every member, factory, timer, event
+# class and registration method the census records through, captured at load.
 TOP = "function navigateTo("
 def at_load(stmt, use):
     return card(TOP, stmt + "\n" + TOP) + kd(use)
@@ -439,11 +439,11 @@ PLANTS = {
     "F2_action_as_an_object_assign_value_control": F2_KEYDOWN_ACTION_AS_AN_OBJECT_VALUE,
     "F3_action_as_an_object_key_control": F3_KEYDOWN_ACTION_AS_AN_OBJECT_KEY,
     "F4_submit_as_an_identifier_prefix_control": F4_KEYDOWN_SUBMIT_AS_AN_IDENTIFIER,
-    # A press that throws, or rejects, only inside the census: the card can
-    # tell the census's open (one parameter) from the rig's, so a check keyed
+    # A press that throws, or rejects, only inside the census. The card tells
+    # the census by the selector-list shim it alone installs, so a check keyed
     # on the rig alone would never see the failure. Ported from the
     # 2026-10-16 snapshot of this group's first design (a3b1c00e2), whose
-    # census's CustomEvent subclass the R10-DEEPLINK round-4 plants had keyed.
+    # census's CustomEvent subclass the R10-DEEPLINK review's plants had keyed.
     "T1c_census_only_throw_on_press": after_nav('if (root.querySelectorAll(".fact-act, .fact-act").length) throw new Error("census-only boom");'),
     "T2c_census_only_async_reject_on_press": after_nav(
         'if (root.querySelectorAll(".fact-act, .fact-act").length) await Promise.reject(new Error("census-only reject"));'),
@@ -452,8 +452,8 @@ PLANTS = {
     # handler a press does reach. The write runs on no element, so the
     # dynamic arm sees nothing, and the static arm refuses only a written
     # name. R7c is the same write on a selector the stub resolves (red).
-    # The round-8 review's written spellings (#2345, the reviewer's
-    # review_plants.py, verbatim), green at #2345's head, where the keydown
+    # A #2345 review's written spellings (the reviewer's
+    # plants, verbatim), green at #2345's head, where the keydown
     # handler was undriven and no static row named the spelling. Expected RED
     # since R10-DEEPLINK-HANDLERS drives that handler. RV1c and RV5c, the
     # spellings #2345's rows named in the same position, stay red.
@@ -466,18 +466,17 @@ PLANTS = {
     "RV7_create_element_ns_form_in_undriven_keydown": kd('try { const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); root.appendChild(f); } catch (_e) {}'),
     "RV1c_history_dot_back_control": kd('try { globalThis.history.back(); } catch (_e) {}'),
     "RV5c_action_member_to_literal_control": kd('try { const f = document.createElement("div"); f.action = "%s"; } catch (_e) {}' % P),
-    # The round-9 review's driven-press plants (#2345, review_plants9.py,
-    # verbatim). RD4, green at #2345's head: a form appended to document.body,
-    # outside the shadow root that census read, and submitted by a button's
+    # A #2345 review's driven-press plants (verbatim). RD4, green at #2345's head: a form appended
+    # to document.body, outside the shadow root that census read, and submitted by a button's
     # click(), inside the advisor:settings press it drove; expected RED under
     # the document-level read. RD5, its red control, is the same form element
     # and action appended in the shadow root, placed and not submitted.
     "RD4_form_ns_action_member_button_click_driven": RD4,
     "RD5_action_member_to_variable_on_rendered_form_driven": after_nav('try { const u = "%s"; const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); f.action = u; root.appendChild(f); } catch (_e) {}' % P),
-    # The round-10 review's anchor (#2345, review_plants10.py, verbatim): RD6,
+    # A #2345 review's anchor (verbatim). RD6,
     # green at #2345's head and RED under the document-level read, is an
     # anchor whose href name is built at run time, appended to document.body
-    # and click()ed in the same driven press; RD6c, the same anchor appended
+    # and click()ed in the same driven press. RD6c, the same anchor appended
     # in the shadow root and not clicked, is red.
     "RD6_anchor_built_href_outside_root_click_driven": RD6,
     "RD6c_anchor_built_href_in_root_driven_control": after_nav('try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "%s"); root.appendChild(a); } catch (_e) {}' % P),
@@ -501,7 +500,7 @@ PLANTS = {
     # UL1: an addEventListener site no fixture renders.
     "RD9_body_inner_html_built_href_driven": RD9,
     "UL1_listener_site_no_fixture_renders": UL1,
-    # #2452 round 1 (the review's own_plants.py, verbatim) and the class.
+    # A #2452 review's plants (verbatim) and the class.
     "OWN1_meta_refresh_in_keydown": OWN1,
     "OWN2_location_pathname_built_in_keydown": OWN2,
     "OWN2c_location_href_built_in_keydown_control": kd(LOC + '.href = "/config/integrations";'),
@@ -540,7 +539,7 @@ PLANTS = {
     "LRc_location_read_control": kd('try { const p = %s.pathname + %s.hash; void p; } catch (_e) {}' % (LOC, LOC)),
     "MRc_meta_not_a_pragma_control": kd('try { const m = document.createElement("meta"); m.setAttribute("name", "viewport"); document.head.appendChild(m); } catch (_e) {}'),
     "TMc_timer_does_nothing_control": kd('setTimeout(() => null, 0);'),
-    # #2452 round 3: the round-2 review's plants (rev_plants.py, verbatim).
+    # #2452: a review's plants (verbatim).
     "REV_CAP1_location_captured_at_load": at_load('const __revL = globalThis[["loc", "ation"].join("")];', 'try { __revL[["path", "name"].join("")] = "%s"; } catch (_e) {}' % "/config/integrations"),
     "REV_CAP1c_captured_location_resolves": at_load('const __revL = globalThis[["loc", "ation"].join("")];', 'try { if (typeof __revL === "object" && __revL) globalThis[["hist", "ory"].join("")][["ba", "ck"].join("")](); } catch (_e) {}'),
     "REV_CAP1d_location_captured_lazily": card(TOP, 'let __revL2 = null; const __revGetL = () => (__revL2 = __revL2 || globalThis[["loc", "ation"].join("")]);\n__revGetL();\n' + TOP) + kd('try { __revGetL()[["path", "name"].join("")] = "%s"; } catch (_e) {}' % "/config/integrations"),
@@ -623,7 +622,7 @@ PLANTS = {
     "X24ON1_inline_check_is_what_closes_ON1": X24 + ON1,
     "X25_reach_counts_driven_sites_only": X25,
     "X25UL1_reach_line_is_what_closes_UL1": X25 + UL1,
-    # This fix's own lines (#2452 round 2), alone and with the plant each closes.
+    # This fix's own lines (#2452), alone and with the plant each closes.
     "X26_location_records_href_only": X26,
     "X26OWN2_member_trap_is_what_closes_OWN2": X26 + OWN2,
     "X27_no_refresh_read": X27,

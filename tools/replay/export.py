@@ -20,19 +20,19 @@ Run on the install's own Home Assistant box. It reads, and only reads:
 
 It opens no socket but the database's, for a ``db_url`` recorder. The
 standard library is all it imports on the SQLite path, so it runs under the
-interpreter inside the Home Assistant container as it is -- and the rules
-below, which it loads by path from the integration's own
+interpreter inside the Home Assistant container as it is. So do the rules
+below. It loads them by path from the integration's own
 ``custom_components/heatpump_optimizer/replay_doc.py`` (the checkout's, else a
-copy beside this file, else the one installed under ``/config``), because
-Download diagnostics writes the same document through the same rules (#2271).
+copy beside this file, else the one installed under ``/config``). Download
+diagnostics writes the same document through the same rules (#2271).
 
 WHAT IT EXPORTS, for the window ``[end - days, end)`` in the instance's zone:
 every entity id the config entry maps under a key the installed integration
-reads (any value in ``data`` or ``options`` spelled like an entity id, under a
-``CONF_*`` key; a key a release retired is named on stderr and left out --
-thermometers, the price and weather entities, the
-pump's mode, switch, power and valve entities), the entities this integration
-publishes (from the registry; carried for comparison, never fed back), and any
+reads. That is any value in ``data`` or ``options`` spelled like an entity id,
+under a ``CONF_*`` key: thermometers, the price and weather entities, the
+pump's mode, switch, power and valve entities. A key a release retired is named
+on stderr and left out. It also exports the entities this integration publishes
+(from the registry; carried for comparison, never fed back), and any
 ``--extra-entity``. For each, the last state before the window and every state
 inside it. It refuses a window in which a mapped input has no state, updated
 or reported -- naming the inputs by their masked role and the recorder it read
@@ -40,10 +40,10 @@ or reported -- naming the inputs by their masked role and the recorder it read
 
 WITH THE TIBBER PRICE SOURCE the integration fetches prices itself, so the
 replay builds the day's series from a recorded price sensor
-(``price_series_entity``). ``--price-entity`` names it; without the flag the
+(``price_series_entity``). ``--price-entity`` names it. Without the flag the
 export takes the Tibber integration's own price sensor from the entity
 registry (``tibber_price_candidates``) that has a numeric state in the
-window, says which on stderr, and refuses -- listing the candidates -- when
+window, and says which on stderr. It refuses -- listing the candidates -- when
 there is none or, with several homes, when the entry's ``price_entity`` does
 not name one of them.
 
@@ -54,13 +54,13 @@ repository:
   installed ``const.py``); a key naming an entity (``*_entity``) must hold an
   entity id, and ``*_entities`` only entity ids;
 * the state attributes the replay reads (``ATTRIBUTE_KEYS``), each cut to its
-  shape (``ATTRIBUTE_SHAPES``): numbers where numbers belong, a three-letter
-  currency, select options as short word labels with no digits, price series
-  as rows of an ISO time and a number and nothing else;
+  shape (``ATTRIBUTE_SHAPES``). Numbers stay where numbers belong, a currency
+  is three letters, and select options are short word labels with no digits.
+  A price series is rows of an ISO time and a number and nothing else;
 * string values, at any depth, that are an entity id, a number, an ISO time or
-  a short label -- letters first, none of ``@ : , ?``, no run of four digits,
-  no host followed by a path (``nas.example.se/x``, scheme or not), no run of
-  twelve hex digits (a MAC without separators).
+  a short label. A label starts with letters and has none of ``@ : , ?``. It
+  has no run of four digits, no host followed by a path (``nas.example.se/x``,
+  scheme or not), and no run of twelve hex digits (a MAC without separators).
 
 Every key naming a credential is dropped wherever it occurs, and every
 coordinate key (``latitude``, ``lat``, ``lon``, any case) is cut to two
@@ -73,14 +73,14 @@ not its meaning, so a person reads the file before it is committed:
 
 * any text state, and any entry value under a key not naming an entity, of
   up to 40 characters that starts with a letter and breaks none of the rules
-  above -- several words and short numbers included: a full name, a bare
+  above. Several words and short numbers pass: a full name, a bare
   hostname, a random-looking token;
 * the same for units (up to 16 characters) and for ``device_class``,
   ``state_class`` and ``hvac_action`` (any ``[a-z_]`` word up to 32
   characters, a snake-case name included) -- and a select's option labels
   (no digits, otherwise the same);
 * nothing of the entity ids, which the user named and which may embed a
-  name, a street or a device's MAC: ``replay_doc.mask`` renames every one to
+  name, a street or a device's MAC. ``replay_doc.mask`` renames every one to
   a role (``sensor.price``) or a keyed hash, and a street and house number in
   any text is dropped (``replay_doc.ADDRESS``);
 * numbers: a state, a numeric attribute or a price or forecast value is kept

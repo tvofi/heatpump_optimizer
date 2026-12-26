@@ -28,7 +28,7 @@ Roles flow into callees through arguments (a parameter's role set is the union
 over every analysed call site that hands the function the same callable) and through local
 aliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in
 that function). That is the whole abstraction; its blind spots are listed in
-new_metrics.md.
+ABOUT.md ("Known limits", "What it does not see").
 
 A type label is what it labels: ``unlabelled`` reads ``cast(T, e)``, ``assert_type(e, T)`` and a call of a ``NewType`` as
 ``e``, under the names an import, a plain or annotated ``name = label`` or another module's gives them. A class may stand in a class (its key's name is dotted, ``Outer.Inner``), and a

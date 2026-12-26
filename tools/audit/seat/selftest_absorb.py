@@ -18,14 +18,14 @@ pushes nothing, by the beatd row `selftest-absorb` (tools/audit/seat/beat_jobs.p
 
 ONE PASS:
   1. Reads main's newest ci.yml push runs (or the --run ids) and, per run, the
-     drift step DRIFT of the JOB job: `red` when it concluded failure, `owed`
+     drift step DRIFT of the JOB job. It is `red` when it concluded failure, `owed`
      when it concluded success with a `selftest-absorbed` artifact (the drift
      step's ABSORB OWED note, .github/workflows/governance.yml), `clean` when
      it succeeded without one; any other conclusion is no measurement.
   2. The newest measured run clean: `SELFTEST-ABSORB CLEAN`, rc 0, nothing written.
   3. Otherwise the `selftest-closures` artifact of every red or owed run back
-     to the last clean one (at most --max-runs), absorbed by origin/main's TIP
-     (or --at): a scratch clone under --work runs that commit's own
+     to the last clean one (at most --max-runs) is absorbed by origin/main's TIP
+     (or --at). A scratch clone under --work runs that commit's own
      `tools/ci/selftest_scope.py absorb --from A1 --from A2 ...`. At the tip,
      not at the runs' heads, so a merge since the runs is under the result and
      cannot outrun it.
@@ -34,39 +34,39 @@ ONE PASS:
      ref STANDING, force-pushed by tools/pr/app_push.sh --branch-only
      (`pushed <sha>`), unless that ref already holds the same table on the
      same tip (`unchanged <sha>`); a refused push is `PUSH-REFUSED`.
-  5. absorb added nothing: a refusal it reports remaining over the runs' own
+  5. absorb added nothing. A refusal it reports remaining over the runs' own
      steps, or the newest run red at the tip itself (a refusal absorb cannot
      see: UNMEASURED, EXTRA, a wiring gap), is `SELFTEST-ABSORB RECORD-OWED`,
-     rc 4, which only `selftest_scope.py record` repairs; else a repair merged
+     rc 4, which only `selftest_scope.py record` repairs. Else a repair merged
      since the runs: `SELFTEST-ABSORB CLEAN`, rc 0.
   rc 2: `SELFTEST-ABSORB UNREADABLE <why>` (gh, a run, an artifact, the clone
   or absorb).
 
 A STOP ENDS THE TOOL IT RUNS (tools/audit/seat/pr_args.sh's pusher census,
-`runner-py`). The pass runs app_push.sh, so a TERM or HUP unwinds like Ctrl-C
+`runner-py`). The pass runs app_push.sh. So a TERM or HUP unwinds like Ctrl-C
 (`stop_on_signal`) and `sh` TERMs the running tool, whose own EXIT trap reaps
-its tree, then waits for it; subprocess.run's own handler SIGKILLs, which runs
+its tree, then waits for it. The handler of subprocess.run itself SIGKILLs, which runs
 no trap, and an untrapped TERM orphans the push. The scratch clone carries
 `maintenance.auto=false` (tests/throwaway_git.py's local layer), so no detached
 repack outlives the pass in --work.
 
 THE REVIEW of the standing pull request is mechanical
-(dev/governance/roles/fix-review.md), and `verify` is it: the head changes
-only the table; the commit message's `--at` is the head's parent; a pass
+(dev/governance/roles/fix-review.md), and `verify` is it. It checks that the head
+changes only the table and the commit message's `--at` is the head's parent. A pass
 re-run there over the message's `--run` ids writes a table byte-identical to
-the head's (`cmp`); and the parent's own `selftest_scope.py grows` finds no
+the head's (`cmp`), and the parent's own `selftest_scope.py grows` finds no
 read of the parent's table the head's drops. `SELFTEST-ABSORB VERIFIED`, rc 0;
 else `SELFTEST-ABSORB VERIFY-REFUSED <why>`, rc 1; rc 2 unreadable.
 
 THE LAND (R11-SELFTEST-SCOPE-P3, carry 8689c635; owner ruling 2026-11-29,
 option 1) is .github/workflows/selftest-absorb.yml's pass, and the only pass
-that pushes: the table alone is outside code ownership (D1), and a pull
+that pushes. The table alone is outside code ownership (D1), and a pull
 request whose diff is that table alone, from this job, merges on its word
 (D2). `land` holds an open pull request on STANDING that `automerge_refusals`
 (the author App by id, STANDING -> main in one repository, open, not
 conflicting, TABLE alone modified in place) and `verify` both pass at its live
-head: the approver App reviews that head once, the author App merges it with
-`sha` pinned to it, and a merge the ruleset refuses for now (405, 409) is
+head. The approver App reviews that head once, and the author App merges it with
+`sha` pinned to it. A merge the ruleset refuses for now (405, 409) is
 `pending` for a later pass (each CI completion on main or STANDING). One
 another author opened on STANDING is refused before any write or push. One
 either refuses has the approver App's approvals dismissed and is re-cut by

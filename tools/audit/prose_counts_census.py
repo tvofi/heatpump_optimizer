@@ -6,11 +6,11 @@
 
 The rule that enumerates the stale-prose-count class's seams. `tests/doc_claims`
 `check_prose_tree_counts` reads the count SHAPES over the reader corpus and
-compares each to a measurement the tree derives; this command enumerates every
+compares each to a measurement the tree derives. This command enumerates every
 `<number> <plural noun>` the corpus states, subtracts the spans those shapes
 claimed, and prints what is left against a disposition. A noun with no entry is
 REFUSED, so a count shape that lands tomorrow without a reader is found by
-running this, without anyone listing it in advance -- and an entry whose noun
+running this, without anyone listing it in advance. An entry whose noun
 states no unclaimed count any more is DEAD, so the table cannot rot into a
 second hand-maintained enumeration (the bounded direction, decision 0003).
 

@@ -27,7 +27,7 @@ commit exists to push. Every other path at the state ref's tip is carried
 untouched -- the ref holds a round's evidence beside the state docs -- and
 a tip whose content is already current is reported and left alone. The
 commit is built with git plumbing over a TEMPORARY index (GIT_INDEX_FILE),
-so the calling checkout's index is never touched, and the push shape is
+so the calling checkout's index is never touched. The push shape is
 body_push.sh's: commit-tree onto the ref's tip, parentless when the ref
 does not exist yet, a fast-forward afterwards -- never a force.
 
@@ -38,9 +38,9 @@ are RUN, never re-implemented -- their logic lives in exactly one place.
 `--plan` adds the plan page: `plan_page.py` draws that plan.json (the one
 `tools/plan/replan.py` just wrote) as `PLAN.html`, published in the same
 commit as `PLAN-TABLE.md` -- one ref, one durable path. A page that refuses
-(a stale or violating plan, an unreadable roster) is the UNAVAILABLE page: the
+(a stale or violating plan, an unreadable roster) is the UNAVAILABLE page. The
 ref keeps the last good PLAN.html, with its own snapshot time, when it holds
-one, and carries the UNAVAILABLE page when it holds none; either way the call
+one, and carries the UNAVAILABLE page when it holds none. Either way the call
 publishes the other docs and exits 1, so the caller sees the plan unread.
 `--train-log` is handed on to `plan_page.py` (its flow section's skips). The
 beat runs no replan, so it never passes `--plan`.
@@ -62,7 +62,7 @@ a caller looping that form needs `--tip-file`, the loop's memo kept on disk;
 
 `beat --apply` runs the roster-sync step (`roster_sync.py`) at the START of
 every pass, before the memo check, so an open pull request that moved no ref
-is still recorded: the repository-measured half of `resume.stage` is derived
+is still recorded. The repository-measured half of `resume.stage` is derived
 (MERGED -> done at the merge commit, OPEN -> in-progress) and written through
 `roster_edit.py`'s lint gate. Without `--apply` the beat derives nothing; a
 dry run per interval would print the same lines forever, so the dry-run form
@@ -235,7 +235,7 @@ def remote_tip(checkout: str, refspec: str) -> str | None:
 
     `refspec` is a FULL ref name -- `refs/heads/main`,
     `refs/heads/<state-ref>` -- because `ls-remote` treats a shorter one as a
-    pattern: a name that is a prefix of another ref answers with the wrong tip
+    pattern. A name that is a prefix of another ref answers with the wrong tip
     and the beat would then see a move that never happened.
     """
     r = subprocess.run(["git", "-C", checkout, "ls-remote", "origin", refspec],
@@ -397,7 +397,7 @@ def beat_pass(a, recorded: str | None) -> tuple[int, str | None]:
 
     The tip is recorded on a 0 from `main()` ALONE: a refusal -- a failed
     generation or a push the remote rejected -- returns the tip that was
-    already recorded, so the next pass still sees the ref as moved and
+    already recorded. So the next pass still sees the ref as moved and
     retries, rather than losing that merge from the record.
     """
     if a.apply:
@@ -944,7 +944,7 @@ def self_test() -> int:
 
         # --- the push race (R10-STATE-DOCS-PUSH-RACE) ---------------------------
         # A rival lands on the state ref INSIDE this run's generation window (the
-        # real one takes ~30 s): the hook below pushes a rival commit to origin
+        # real one takes ~30 s). The hook below pushes a rival commit to origin
         # from a second clone each time generate() runs, up to `times` times.
         rival = root / "rival"
         throwaway_git_clone(bare, rival, "-q")
@@ -1032,7 +1032,7 @@ def self_test() -> int:
 
     # --- the beat (R9-RO-14) -----------------------------------------------
     # The three arms the issue names, each driven through `beat --once` with
-    # the tip file the loop keeps its memo in: a moved tip regenerates and
+    # the tip file the loop keeps its memo in. A moved tip regenerates and
     # pushes exactly once, an unchanged tip writes nothing at all, and a
     # refused push leaves the tip unrecorded so the next pass retries. The
     # loop is `while True` around this same pass, so a mutation of the memo
@@ -1260,7 +1260,7 @@ def self_test() -> int:
 
         # ARM 5 (O17) -- no --roster-ref: every generator, run standalone in
         # the driver, reads the ROUND's roster branch (handoff/audit-r9-roster
-        # here, set at the fixplan tip, whose stage main never got); with that
+        # here, set at the fixplan tip, whose stage main never got). With that
         # ref absent each reads main's stage and says why on stderr.
         git("-C", str(bare), "update-ref", "refs/heads/handoff/audit-r9-roster",
             git("-C", str(bare), "rev-parse",
@@ -1294,7 +1294,7 @@ def self_test() -> int:
 
     # --- the roster-sync step (--apply) ------------------------------------
     # A beat --apply derives the factual half of resume.stage from a pull
-    # request read: a merged PR makes its group done at the merge commit, an
+    # request read. A merged PR makes its group done at the merge commit, an
     # open one makes it in-progress, a deferred stage is left alone. Without
     # --apply the roster branch is not written at all (the null control), and
     # a second applying pass rewrites nothing (the round-trip rule).
@@ -1394,7 +1394,7 @@ def self_test() -> int:
         ok("sync arm 3: and moves nothing (byte-identical roster)",
            roster_tip() == tip and roster_bytes() == before)
         # ARM 4 -- a ref-lock race in the sync pass's fetch (another process
-        # moved a remote-tracking ref mid-fetch) must not end the beat: one
+        # moved a remote-tracking ref mid-fetch) must not end the beat. One
         # race is retried inside the pass; a race outlasting the bound is a
         # refused pass (rc 2, retried at the next interval), not a traceback.
         re_ = roster_sync.roster_edit

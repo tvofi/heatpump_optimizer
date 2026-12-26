@@ -25,7 +25,7 @@ failed and writes nothing:
   unused       a declared name the sweep never uses: the table has rotted;
   host-path    a home directory (`ref_privacy.py`'s `HOME_DIR` grammar, the one
                owner of what names a host) in the rendered text that does not
-               lie wholly inside one overlay value -- the template is tracked
+               lie wholly inside one overlay value. The template is tracked
                text and may name no host; a session that puts its own paths in
                the overlay is supplying them, and a match that straddles
                template text and a value is the template's;
@@ -40,14 +40,16 @@ failed and writes nothing:
   structure    a missing or repeated marker, an overlay that is not a JSON
                object, a table row that repeats a name.
 
-THE OPTIONAL FLAG PLACEHOLDERS (`OPTIONAL_FLAGS`): `seat_alives` and
-`launch_ledger` hand `pulse.py` the standing seats' alive files and the launch
-ledger. The overlay may omit them or give an empty string or list: the flag is
-then left out of step (1b) and the render does not fail. `seat_alives` is
-`SEAT=FILE[:MIN]` entries, a list or whitespace-separated, rendered as one
-`--seat-alive ENTRY` each, however many the session runs; `launch_ledger` is
-one file, rendered `--launch-ledger FILE`. An entry that is not `SEAT=FILE`
-is refused as `unfilled`.
+THE OPTIONAL FLAG PLACEHOLDERS (`OPTIONAL_FLAGS`), each rendered as a flag of
+the instrument its step runs: `seat_alives` (`--seat-alive`) and `launch_ledger`
+(`--launch-ledger`) for `pulse.py`, `plan_coordinator_cap` (`--coordinator-cap`)
+for `replan.py`, `sweep_record` (`--sweep-record`) for `scorecard.py`, and
+`train_state` (`--train-state`) for `cancel_superseded.py`. The overlay may omit
+them or give an empty string or list: the flag is then left out and the render
+does not fail. `seat_alives` is `SEAT=FILE[:MIN]` entries, a list or
+whitespace-separated, rendered as one `--seat-alive ENTRY` each, however many the
+session runs; `launch_ledger` is one file. A `seat_alives` entry that is not
+`SEAT=FILE` is refused as `unfilled`.
 
 WHAT IT DOES NOT CHECK. Whether a step restates policy instead of citing it,
 and whether a cited section number says what the step claims: those are a
@@ -88,8 +90,9 @@ DEFAULTS = {
 }
 
 
-#: Placeholders the overlay may omit or leave empty; each renders as the pulse.py
-#: flag given, repeated once per entry, or as nothing when there is none.
+#: Placeholders the overlay may omit or leave empty. Each renders as its
+#: consumer's flag (pulse.py, replan.py, scorecard.py, cancel_superseded.py),
+#: repeated once per entry, or as nothing when there is none.
 OPTIONAL_FLAGS = {"seat_alives": "--seat-alive", "launch_ledger": "--launch-ledger",
                   "plan_coordinator_cap": "--coordinator-cap", "sweep_record": "--sweep-record",
                   "train_state": "--train-state"}

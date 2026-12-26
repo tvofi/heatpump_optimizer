@@ -2,32 +2,32 @@
 """Enumerate every text unit a D5 or D6 seat must judge, and refuse a ledger that skips one.
 
 Usage:
-  text_ledger.py units --dim D6|D5 [--root DIR] FILE... | --seat D<k>-s<n> --repo R --ref X
-  text_ledger.py check --dim D6|D5 LEDGER.tsv [--root DIR] [--plant] FILE... | --seat ...
-  text_ledger.py outline [--root DIR] FILE... | --seat D<k>-s<n> --repo R --ref X
-  text_ledger.py --self-test
+  $ text_ledger.py units --dim D6|D5 [--root DIR] FILE... | --seat D<k>-s<n> --repo R --ref X
+  $ text_ledger.py check --dim D6|D5 LEDGER.tsv [--root DIR] [--plant] FILE... | --seat ...
+  $ text_ledger.py outline [--root DIR] FILE... | --seat D<k>-s<n> --repo R --ref X
+  $ text_ledger.py --self-test
 
-A unit is what one ledger row judges (dev/governance/dimensions/D6.md step 1, D5.md step 4):
-D6: every sentence of a document (Markdown, HTML, YAML, text; a fenced code block is one unit),
+A unit is what one ledger row judges (dev/governance/dimensions/D6.md step 1, D5.md step 4).
+D6: every sentence of a document (Markdown, HTML, YAML, text; a fenced code block is one unit). Also
 every sentence of every JSON string leaf (strings.json, translations), and every string literal
-of two or more words in Python and JavaScript, the user-visible text the code builds; D5: every
+of two or more words in Python and JavaScript, the user-visible text the code builds. D5: every
 comment block (consecutive comment lines) and every docstring in Python, JavaScript and shell.
 A file yielding none (an image, a stylesheet with no prose) is one unit of kind `file`, so every
 file in a seat's cells has at least one row. The id is `<path>#<sha1 of the normalized text>[:10]`,
 `.<k>` on its k-th repeat, so it survives a line move and a later round diffs ledgers by id.
 
-The ledger is TSV with the header `unit line kind command result verdict truth`: kind `claim` or
-`no-claim`; a claim carries the executed command, its result and a verdict (true, false, stale,
-unverifiable), `truth` filled when the verdict is not true; a no-claim row carries verdict `-`.
+The ledger is TSV with the header `unit line kind command result verdict truth`. Its kind is `claim`
+or `no-claim`; a claim carries the executed command, its result and a verdict (true, false, stale,
+unverifiable), `truth` filled when the verdict is not true. A no-claim row carries verdict `-`.
 `check` prints RESULT lines (units, rows, claims, each verdict, unrowed, orphan, malformed) and
-exits 1 on any unrowed unit, orphan row or malformed row, naming each. `--plant` re-enumerates
-with one sentence planted in a copy of the first file whose plant yields a unit
-under the dimension and exits 1 unless that unit is refused as unrowed: the
-per-seat null control that an omission is visible.
+exits 1 on any unrowed unit, orphan row or malformed row, naming each. `--plant` re-enumerates with
+one sentence planted in a copy of the first file whose plant yields a unit under the dimension and
+exits 1 unless that unit is refused as unrowed: the per-seat null control that an omission is
+visible.
 
-`outline` prints the structure D5.md steps 1 and 2 judge, one row per item: a `document` row for each
-Markdown or HTML file, a `heading` row (`h<n> <text>`) for each heading and a `link` row for each link or
-image target, fenced code skipped; any other file prints nothing.
+`outline` prints the structure D5.md steps 1 and 2 judge, one row per item. It prints a `document`
+row for each Markdown or HTML file, a `heading` row (`h<n> <text>`) for each heading and a `link`
+row for each link or image target, fenced code skipped; any other file prints nothing.
 
 The splitter is textual: a sentence ending in an abbreviation can split early. The unit is still
 rowed, which is the property this instrument owns. The truth of each row is the seat's, by executed
