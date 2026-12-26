@@ -374,6 +374,26 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
     return tuple(None if tracks[name] is None else tracks[name][0] for name in names)
 
 
+def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
+    """Shallow-copy ``state`` with ``changes`` applied, field-for-field the
+    same result as ``dataclasses.replace(state, **changes)``.
+
+    Equivalent here and only here: ``ThermalState`` has no
+    ``__post_init__`` and no init-only fields, so ``replace`` is exactly a
+    field copy plus overrides. Exists because the stability-subdivided step
+    loops call it millions of times per solve -- the sysid rollout's
+    candidate fits multiply the sub-step count -- and ``replace``'s field
+    iteration was measured at about half the frontier harness's runtime
+    (R9-F2.3, #1723: the harness exceeded CI's per-harness budget at the
+    F4.2+F2.3 tree; before/after numbers are in that pull request's
+    ## Red checks).
+    """
+    new = object.__new__(type(state))
+    new.__dict__.update(state.__dict__)
+    new.__dict__.update(changes)
+    return new
+
+
 def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
@@ -402,35 +422,35 @@ def step_legacy_two_zone(
         thermal_power += buffer_exo_kw
 
     house = house or house_emitters(p)
-    (above, below), circuits = floors, _ = house
+    floors, circuits, C_buf = house.floors, house.circuits, house.c_buf
+    above, below = floors
     T_upper, T_lower = state.upper_floor_temperature, state.lower_floor_temperature
     nodes = (T_upper if above is None else cast(float, state.upper_slab_temperature), T_lower if below is None else state.slab_temperature)
-    heated = heated_by(circuits, (T_upper, T_lower), nodes)
+    heated = heated_by(house, (T_upper, T_lower), nodes)
     T_buf = state.buffer_tank_temperature
-
-    C_buf = buffer_capacity(p)
 
     q_buf_loss = buffer_loss_kw(p, T_buf)
 
-    lifted: Sequence[float] = [0.0] * len(circuits)
+    lifted: Sequence[float] = ()
     refused = 0.0
     if throttled:
         flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, house)
         *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor, c_buf=C_buf, house=house, heated=heated,
+            emitter_factor=model._emitter_factor, house=house, heated=heated,
         )
         if source is not None:
             lift = lift_delivery(
                 p, state, heats, thermal_power, q_buf_loss,
-                flow_set, dt_hours, source, emitter_factor=model._emitter_factor)
+                flow_set, dt_hours, source, emitter_factor=model._emitter_factor, house=house)
             heats, lifted = list(lift[:len(circuits)]), lift[len(circuits):]
         model._step_emitter_kwh += circuit_total([*heats, *lifted]) * dt_hours
     else:
-        over = step_two_zone_excess(p, limits, metered, pump_heat_kw, heated, dt_hours, circuits)
+        over = step_two_zone_excess(p, limits, metered, pump_heat_kw, heated, dt_hours, house)
         heats = shared_heat(circuits, thermal_power, over)
-        refused = circuit_total(over)
-        thermal_power -= refused
+        if over is not None:
+            refused = circuit_total(over)
+            thermal_power -= refused
 
     new_wood, q_x = state.wood_tank_temperature, None
     # Reset before the wood block, whose booking must survive it, and so that a
@@ -456,9 +476,11 @@ def step_legacy_two_zone(
     if throttled:
         dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
             p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
-    model._step_source_kw = circuit_total(lifted)
+    model._step_source_kw = circuit_total(lifted) if lifted else 0.0
+    if lifted:
+        heats = [store + source_kw for store, source_kw in zip(heats, lifted)]
 
-    every, beside = zone_heat(house, [store + source_kw for store, source_kw in zip(heats, lifted)])
+    every, beside = (heats, None) if house.alone else zone_heat(house, heats)
     d_upper, d_lower, d_above, d_below = model._two_zone_rates(
         floors, (T_upper, T_lower), nodes, outdoor_temp, every,
         (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw, beside,
@@ -467,7 +489,7 @@ def step_legacy_two_zone(
     new_lower = T_lower + d_lower * dt_hours
     slab, upper_slab = kept_slabs(
         floors, (nodes[0] + d_above * dt_hours, nodes[1] + d_below * dt_hours), state.slab_temperature)
-    return replace(
+    return _copy_state_with(
         state,
         room_temperature=floor_weighted_room(new_upper, new_lower, p.upper_floor_area_ratio),
         slab_temperature=slab,

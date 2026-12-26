@@ -7361,8 +7361,8 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         _seen.append(1)
         return _law(*a)
 
-    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> tuple[float, float, float]:
-        return (*_take(p, dt, held)[:2], 0.0)
+    def _ct_uncertified(p: object, dt: float, held: bool = True, house: object = None, _take=_hm_tm.direct_limits) -> tuple[float, float, float]:
+        return (*_take(p, dt, held, house)[:2], 0.0)
 
     def _ct_walk(m=_ct_m, s0=_ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
         rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]
