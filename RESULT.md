@@ -81,7 +81,7 @@ self-test self-tests-outside-seat rc=0 (611 s, logs/072.log)
 self-test ci-watcher rc=0 (3 s, logs/073.log)
 self-test cloud-dispatcher rc=0 (20 s, logs/074.log)
 self-test cloud-relay rc=0 (273 s, logs/075.log)
-self-test obligations-ledger: NOT RUN
+self-test obligations-ledger rc=0 (4 s, logs/076.log)
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
 self-test roster-queue-runner: NOT RUN
