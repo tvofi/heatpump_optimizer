@@ -1,10 +1,11 @@
 """The zone physics: how the air and the slab of any number of zone groups move in a step.
 
 The groups' air is coupled group to group, and each slab to its own air. The
-step solves all of them together, implicitly (backward Euler), so it is
-monotone at any step length and any mass: no group leaves the envelope of its
-neighbours, its slab, the outdoor air and its own heat. ``StepOperators`` holds
-the solve, factored once per horizon step and shared by every row of a batch.
+step solves all of them together and exactly, for heat and weather held over
+it, so it is monotone at any step length and any mass: no group leaves the
+envelope of its neighbours, its slab, the outdoor air and its own heat.
+``StepOperators`` holds the solve, built once per horizon step and shared by
+every row of a batch.
 
 The plant stays outside it. ``simulate_nzone`` is handed the pump's heat, and
 ``valve_store`` splits it over the circuits. Only that split is explicit, so it
@@ -56,42 +57,45 @@ PumpHeat = Callable[[int, np.ndarray], np.ndarray]
 
 @dataclass(frozen=True, slots=True)
 class StepOperators:
-    """The implicit step's coefficients over ``n`` horizon steps of one length.
+    """The exact step's coefficients over ``n`` horizon steps of one length.
 
-    ``s_inv``, ``[n, K, K]`` K/kWh, is the inverse of the air balance, with no
-    entry negative. ``alpha`` is the part of a slab's heat its air has by the end
-    of the step, ``k_slab_eff`` slab to air over the step in kW/K, and ``beta``
-    what a slab gains of its emitter's heat in K/kW: ``[K]`` each, 0 without a
-    slab. ``c_air`` is ``[K]`` kWh/K, ``u_eff`` ``[n, K]`` kW/K, weather-adjusted.
+    The ``N`` nodes are the ``K`` groups' air, then the slabs of the groups
+    ``slabs`` names. ``phi``, ``[n, N, N]``, is the part of each node's temperature
+    every node keeps or takes over by the end of the step, and ``gain``, ``[n, N, N]``
+    K/kW, what heat held into a node raises each: both ``[into, from]``, no entry
+    negative. ``u_eff`` is ``[n, K]`` kW/K, weather-adjusted.
     """
 
-    s_inv: np.ndarray
-    alpha: np.ndarray
-    k_slab_eff: np.ndarray
-    beta: np.ndarray
-    c_air: np.ndarray
+    phi: np.ndarray
+    gain: np.ndarray
     u_eff: np.ndarray
-    is_slab: np.ndarray
-    dt_hours: float
+    slabs: np.ndarray
 
 
 def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) -> StepOperators:
-    """The implicit step of ``dt_hours`` at each of ``u_eff``'s ``[n, K]`` losses.
+    """The exact step of ``dt_hours`` at each of ``u_eff``'s ``[n, K]`` losses.
 
-    Eliminating each slab from its own balance leaves one ``K`` by ``K`` system
-    in the air. Its matrix is symmetric, no entry off its diagonal is positive,
-    and each row sums to the group's mass, its loss and its
-    slab's transfer, above 0. So its inverse
-    has no negative entry, which is what makes the step monotone.
+    With heat ``q`` held, the masses ``C`` and the conductances ``G``, the nodes
+    follow ``C x' = q - G x``. ``G`` is symmetric, so ``C^-1/2 G C^-1/2`` is too, and
+    in its eigenvectors each part decays on its own at its rate. No entry off
+    ``G``'s diagonal is positive, which is what makes the step monotone; an
+    entry under 0 is rounding.
     """
-    held = np.where(zones.is_slab, zones.c_slab + dt_hours * zones.k_slab, 1.0)
-    k_slab_eff = zones.k_slab * zones.c_slab / held
-    diagonal = zones.c_air + dt_hours * (u_eff + zones.conductance.sum(axis=1) + k_slab_eff)
-    matrix = diagonal[..., None] * np.eye(len(zones.c_air)) - dt_hours * zones.conductance
+    k, slabs = len(zones.c_air), np.flatnonzero(zones.is_slab)
+    air, node = np.arange(k), k + np.arange(len(slabs))
+    g = np.zeros((len(u_eff), k + len(slabs), k + len(slabs)))
+    g[:, :k, :k] = -zones.conductance
+    g[:, air, air] += u_eff + zones.conductance.sum(axis=1) + zones.k_slab
+    g[:, slabs, node] = g[:, node, slabs] = -zones.k_slab[slabs]
+    g[:, node, node] = zones.k_slab[slabs]
+    root = np.sqrt(np.concatenate([zones.c_air, zones.c_slab[slabs]]))
+    rate, mode = np.linalg.eigh(g / (root[:, None] * root))
+    decay = np.maximum(rate * dt_hours, np.finfo(np.float64).tiny)  # a house without a loss has a mode at rate 0, whose limit this is
+    back = np.swapaxes(mode, 1, 2)
     return StepOperators(
-        s_inv=np.linalg.inv(matrix), alpha=dt_hours * zones.k_slab / held, k_slab_eff=k_slab_eff,
-        beta=np.where(zones.is_slab, dt_hours / held, 0.0), c_air=zones.c_air, u_eff=u_eff,
-        is_slab=zones.is_slab, dt_hours=dt_hours,
+        phi=np.maximum((mode * np.exp(-decay)[:, None, :]) @ back * (root / root[:, None]), 0.0),
+        gain=np.maximum((mode * (-np.expm1(-decay) / decay * dt_hours)[:, None, :]) @ back / (root[:, None] * root), 0.0),
+        u_eff=u_eff, slabs=slabs,
     )
 
 
@@ -103,13 +107,18 @@ def step_air_slab(
 
     ``emitter_kw`` heats each group's slab, or its air without one; ``free_kw``
     (sun, occupancy, a room's own source) its air. ``einsum`` adds the
-    groups in order for every row alike. A matrix product does not: a schedule
+    nodes in order for every row alike. A matrix product does not: a schedule
     alone would end on another float than as a row of a batch.
     """
-    gained = np.where(ops.is_slab, ops.alpha, 1.0) * emitter_kw
-    held = ops.c_air * air + ops.dt_hours * (ops.u_eff[i] * outdoor + ops.k_slab_eff * slab + gained + free_kw)
-    new_air = np.einsum("bk,kj->bj", held, ops.s_inv[i])
-    return new_air, (1.0 - ops.alpha) * slab + ops.alpha * new_air + ops.beta * emitter_kw
+    k = air.shape[1]
+    to_air = emitter_kw.copy()
+    to_air[:, ops.slabs] = 0.0
+    nodes = np.concatenate([air, slab[:, ops.slabs]], axis=1)
+    heat = np.concatenate([to_air + free_kw + ops.u_eff[i] * outdoor, emitter_kw[:, ops.slabs]], axis=1)
+    after = np.einsum("bj,kj->bk", nodes, ops.phi[i]) + np.einsum("bj,kj->bk", heat, ops.gain[i])
+    new_slab = slab.copy()
+    new_slab[:, ops.slabs] = after[:, k:]
+    return after[:, :k], new_slab
 
 
 def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
@@ -118,7 +127,7 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
     Each circuit's conductance over the mass it heats, and all of them over each
     tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
     tanks add the rate at which the pump's flow evens them out, at its nominal
-    heat. The air and the slabs add nothing: their step is implicit.
+    heat. The air and the slabs add nothing: their step is exact.
     """
     if not mixing_valve.is_throttling(p.mixing_valve_mode):
         return 1
