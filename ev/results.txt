@@ -1,0 +1,109 @@
+-- partials new
+
+=== architecture score calibration (R9-EG-A1) ===
+1	control: the direct call
+1	control: partial of the writer
+1	control: the forwarder in one step
+1	control: partial binds both
+1	the callable bound, then the hub
+1	the hub bound, then the callable
+1	the callable bound by keyword
+1	through *args
+1	bound in one line, called in the next
+1	the partial handed to the executor
+1	the partial returned by a helper
+1	the partial kept on an object
+-- probes new
+
+=== architecture score calibration (R9-EG-A1) ===
+1	1	partial forwarder
+0	0	partial forwarder, other job
+1	1	forwarder of a forwarder
+1	0	forwarder of a forwarder, other job
+1	1	star args
+1	1	star args tuple
+1	1	keywords
+1	1	recursion that fills the callable in
+1	1	two callables that change places
+1	1	a list of callables
+1	0	a list of callables, other job
+1	1	the forwarder itself writes
+1	1	the forwarder itself writes, two jobs
+1	1	returned through a forwarder
+0	1	default callable
+0	1	returned nested def
+1	1	returned nested def, two
+1	1	a box of a callable
+1	0	a box of a callable, other job
+1	1	lambda inside
+1	1	lambda inside, other first
+1	1	bound method
+1	1	conditional callable
+1	1	kept in a list, run later
+-- extra new
+
+=== architecture score calibration (R9-EG-A1) ===
+1	1	dataclass then its field called
+0	0	inherited dataclass only keeps
+1	1	inherited dataclass then called
+1	1	frozen dataclass then called
+0	1	DIFFERS dataclass whose __setattr__ calls
+1	1	dataclass that is callable
+1	1	partial of a callable dataclass
+1	1	partial(callable dataclass) called with the hub
+1	1	dataclass in a list, run later
+1	1	callable dataclass handed to the executor
+0	1	DIFFERS partial with starred operands
+1	1	partial with starred rest
+1	1	partial with double star
+0	1	DIFFERS partial of a nested def
+1	1	partial through a forwarder
+1	1	partial through two forwarders
+1	1	partial in a dict
+1	1	partial in a list
+1	1	partial of a lambda
+0	1	DIFFERS partial of a partial, three steps
+0	1	DIFFERS two callables in two parameters
+1	0	DIFFERS two partials of one function, one with a reader
+0	0	partial and direct call, other job
+0	0	a partial of a reader over the hub
+1	1	list of a reader and a writer
+-- extra old
+
+=== architecture score calibration (R9-EG-A1) ===
+1	1	dataclass then its field called
+1	0	DIFFERS inherited dataclass only keeps
+1	1	inherited dataclass then called
+1	1	frozen dataclass then called
+1	1	dataclass whose __setattr__ calls
+1	1	dataclass that is callable
+1	1	partial of a callable dataclass
+0	1	DIFFERS partial(callable dataclass) called with the hub
+1	1	dataclass in a list, run later
+1	1	callable dataclass handed to the executor
+0	1	DIFFERS partial with starred operands
+0	1	DIFFERS partial with starred rest
+0	1	DIFFERS partial with double star
+0	1	DIFFERS partial of a nested def
+0	1	DIFFERS partial through a forwarder
+0	1	DIFFERS partial through two forwarders
+0	1	DIFFERS partial in a dict
+0	1	DIFFERS partial in a list
+1	1	partial of a lambda
+0	1	DIFFERS partial of a partial, three steps
+0	1	DIFFERS two callables in two parameters
+0	0	two partials of one function, one with a reader
+0	0	partial and direct call, other job
+0	0	a partial of a reader over the hub
+1	1	list of a reader and a writer
+-- metric alone
+{"tool": "new", "tree": "tmain", "s": 32.0, "out": {"_inlined_bases": 0, "hub_solve_writes": 0}, "sha": "88794f25b557"}
+{"tool": "new", "tree": "tf", "s": 24.0, "out": {"_inlined_bases": 0, "hub_solve_writes": 0}, "sha": "88794f25b557"}
+{"tool": "new", "tree": "td2", "s": 430.8, "out": {"_inlined_bases": 0, "hub_solve_writes": 4}, "sha": "23b9e367a8e1"}
+R3DONE
+moved 3
+{"tool": "new", "tree": "p0", "s": 9.8, "out": {"_inlined_bases": 0, "hub_solve_writes": 74}, "sha": "0d98738c53ca"}
+{"tool": "new", "tree": "p72", "s": 6.9, "out": {"_inlined_bases": 0, "hub_solve_writes": 81}, "sha": "d23b82f55e07"}
+{"tool": "old", "tree": "p0", "s": 6.8, "out": {"_inlined_bases": 0, "hub_solve_writes": 74}, "sha": "0d98738c53ca"}
+{"tool": "old", "tree": "p72", "s": 10.3, "out": {"_inlined_bases": 0, "hub_solve_writes": 65}, "sha": "b2808b903ee0"}
+{"tool": "new", "tree": "td2", "s": 430.8, "out": {"_inlined_bases": 0, "hub_solve_writes": 4}, "sha": "23b9e367a8e1"}
