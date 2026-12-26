@@ -1253,7 +1253,7 @@ _COMFORT_FLOOR_L1 = 2.0
 #: The rounding of the bounds' corners a start is moved over, K a zone: each zone pays the linear price whole.
 #: A sharper one after it rides the minimum closer, which a house losing more than planned pays for.
 _CONTINUATION_WIDTH_K = 0.05
-#: How many moved starts descend on the true objective, the lowest first.
+#: How many moved starts descend beside the originals, the lowest first.
 _CONTINUATION_KEPT = 2
 
 # Strength of the pull towards the comfort *target*, as distinct from the
@@ -1635,9 +1635,9 @@ def _with_continuation(
     corner refuses the joint move that would pay, a different stop from
     each start. Every start is therefore first refined with the corners
     rounded (``_CONTINUATION_WIDTH_K`` a zone; one L-BFGS-B run each in the multi-start's
-    budget, side by side; one that raises is left out). The true objective descends from the lowest
-    ``_CONTINUATION_KEPT`` and alone judges what ships. A combi store keeps its own starts: this
-    objective leaves out the hot water it owes, so a start moved deeper into it is no better.
+    budget, side by side; one that raises is left out). The lowest ``_CONTINUATION_KEPT`` moved starts
+    descend beside the originals, never in their place, so the descent ends no higher than from those
+    alone. A combi store keeps its own: this objective leaves out the hot water it owes.
     """
     if not opt.model.params.several_zones or opt.model.params.dhw_store.combi:
         return cands
@@ -1649,10 +1649,10 @@ def _with_continuation(
     try:
         opt._breach_width_k = _CONTINUATION_WIDTH_K * len(zone_table(opt.model.params))
         with _one_blas_thread():
-            cands = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
+            moved = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
     finally:
         opt._breach_width_k = 0.0
-    return sorted(cands, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]
+    return [*cands, *sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]]
 
 
 def _gil_yield() -> None:
