@@ -7,7 +7,7 @@ state=partial
 written=4
 survivors=0
 
-5 site(s): 4 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 39 min on 4 workers.
+5 site(s): 4 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 43 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:402 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:416 BOOLOP -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
@@ -15,5 +15,5 @@ pinned   custom_components/heatpump_optimizer/dhw_charges.py:418 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/dhw_charges.py:420 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 19 
 
-still running: base tests/features.py for 16 min; null tests/features.py for 15 min; null tests/optimality.py for 3 min
+still running: base tests/features.py for 20 min; null tests/features.py for 19 min
 VERDICT: INCOMPLETE
