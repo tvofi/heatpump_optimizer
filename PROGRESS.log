@@ -5,3 +5,4 @@
 1798253140 HB both merges resolved and committed locally; 5 rows on v11.2.0, D2, D2+group running (~70 min)
 1798253624 HB alive
 1798254231 HB alive
+1798254398 HB waits for show.py
