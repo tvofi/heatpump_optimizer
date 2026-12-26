@@ -26,3 +26,4 @@
 1798255087 HB waits for done-ent
 1798255364 HALT ended the run 1589
 1798255364 DONE STOPPED: #4924 merged; entities run cut short, no result pushed
+1798255368 DONE STOPPED: STOP: #4924 is merged (4fe49cec1b17); this result is no longer needed. End.
