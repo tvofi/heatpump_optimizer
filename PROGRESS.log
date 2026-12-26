@@ -1,3 +1,4 @@
 1798282978 INIT r12-ciproxy-d2-twotank-main
 1798282993 HB alive
 1798282997 CKPT unshallow fetch started detached; probe SHA verified 4a31ca7 snapshot d95eea24ceab
+1798283033 HB waits for done-fetch
