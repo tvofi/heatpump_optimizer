@@ -19,7 +19,7 @@ debug_collect rc=0 (2 s, logs/010.log)
 deployment_shape rc=0 (3 s, logs/011.log)
 doc_claims rc=0 (358 s, logs/012.log)
 edge rc=0 (49 s, logs/013.log)
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
 env_drift: NOT RUN
 features: NOT RUN
 features_actuation: NOT RUN
