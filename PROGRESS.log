@@ -50,3 +50,4 @@
 1798264357 HB waits for done-builder
 1798264487 HB waits for done-builder
 1798264683 HB alive
+1798264867 CKPT one condition (_can_bind) for the ask and both halves; settlement reads its spot from its own price steps snapshot 4c71987f7ea4
