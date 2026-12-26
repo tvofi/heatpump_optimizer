@@ -129,6 +129,11 @@ from plants import (  # the shared fixture plants, not local copies
 
 _br_table = _br_tables(R)
 
+# Ahead of every solve: with this guard off a solve raises, and a crash names no failing check.
+R.check("a run with no floor to name, or no judged run, leaves the plan's reasons as they were",
+        _br_drivers.mark_later_floor(["scheduled"] * 4, _br_drivers.RunWhy(range(1, 3), {}, None)) == ["scheduled"] * 4
+        and _br_drivers.mark_later_floor(["scheduled"] * 4, None) == ["scheduled"] * 4, "")
+
 
 # Money: which interval is settled, and what it cost.
 R.check("a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included",
