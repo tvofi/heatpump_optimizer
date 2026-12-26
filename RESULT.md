@@ -19,7 +19,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (262 s, 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/comment_ratchet.py rc=0 (28 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=0 (274 s, logs/012.log)
 mypy-1 rc=0 (20 s, logs/013.log)
-mypy-2: NOT RUN
+mypy-2 rc=0 (0 s, logs/014.log)
 mypy-3: NOT RUN
 
     FAIL class_excess_loc 15539 > 15430 (+109)
