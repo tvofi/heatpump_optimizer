@@ -11,3 +11,4 @@
 1798277629 HB alive
 1798277717 HB waits for done-seed1
 1798277786 CKPT seeds 0 and 1 done, partial result pushed to ciproxy/disinfection-57c-arms-d2; seed 2 running snapshot f94184e08bb7
+1798277793 HB waits for done-seed2
