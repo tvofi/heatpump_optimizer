@@ -65,6 +65,12 @@
   "seconds": 48.0,
   "harmless": "not needed"
  },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 276.9,
+  "harmless": "not needed"
+ },
  "tests/finite_boundary.py": {
   "rc": 0,
   "failed": 0,
