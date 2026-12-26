@@ -9,7 +9,7 @@ arch_score rc=0 (1825 s, logs/000.log)
 nightly_ha floor rc=1 (4 s, logs/001.log)
 nightly_ha stable rc=1 (1 s, logs/002.log)
 features_actuation rc=0 (133 s, logs/003.log)
-derive_closures: NOT RUN to its end yet: running for 6 min, last line: [07:21:32] record tests/features.py
+derive_closures: NOT RUN to its end yet: running for 9 min, last line: [07:21:32] record tests/features.py
 closure-check: NOT RUN
 stress: NOT RUN
 
