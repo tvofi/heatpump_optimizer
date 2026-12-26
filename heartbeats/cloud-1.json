@@ -1,14 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T11:54:24Z",
-  "state": "polling",
+  "updated_at": "2026-12-26T12:10:56Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "prepr-r12-ci-stress-scope-r2",
-    "prepr-r12-owner-dependabot-meteorjson"
+    "prepr-r12-owner-dependabot-meteorjson",
+    "ciproxy-d2-cand-3"
   ],
-  "load_avg": "3.07",
-  "mem_free_mb": 14366,
-  "note": "polling queue; 2 active, 0 unclaimed"
+  "load_avg": "2.32",
+  "mem_free_mb": 14326,
+  "note": "3 active subagent(s); claimed ciproxy-d2-cand-3"
 }
