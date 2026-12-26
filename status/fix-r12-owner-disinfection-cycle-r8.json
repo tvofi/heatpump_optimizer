@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-owner-disinfection-cycle-r8",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T16:58:40Z"
+  "updated_at": "2026-12-26T18:16:03Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-disinfection-cycle",
+    "refs/heads/handoff/fix-r12-owner-disinfection-cycle-r8",
+    "refs/heads/handoff-wip/r12-owner-disinfection-cycle-body",
+    "refs/heads/handoff-body/fix-r12-owner-disinfection-cycle-r8"
+  ],
+  "note": "28ae9ef83616a9c785d73d1e131ccf47afb8cb9f (body a5f6b43088a1566f2adc1a80ae4c8bcbda6b2846 / wip 48e703d77b)"
 }

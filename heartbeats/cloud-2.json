@@ -2,10 +2,9 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "fix-r12-owner-disinfection-cycle-r8",
     "fix-r12-owner-combi-layered"
   ],
-  "updated_at": "2026-12-26T17:11:29Z"
+  "updated_at": "2026-12-26T18:16:03Z"
 }
