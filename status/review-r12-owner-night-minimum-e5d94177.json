@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-owner-night-minimum-e5d94177",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T18:16:55Z",
-  "updated_at": "2026-12-26T18:16:55Z"
+  "verdict": "MERGE",
+  "commit": "6fd31725eaef1723eae4a212c826d6b810662d6d",
+  "pushed_refs": {
+    "refs/heads/probe/pre-owner-night-minimum-e5d94177-local": "6fd31725eaef1723eae4a212c826d6b810662d6d"
+  },
+  "note": "Fix review: merge e5d941771290027068758b53178637651a472147",
+  "updated_at": "2026-12-26T18:37:46Z"
 }
