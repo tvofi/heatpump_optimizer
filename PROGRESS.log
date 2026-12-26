@@ -2,3 +2,4 @@
 1798282755 CKPT cand-3 claimed; setup delegated to scout (ref check, checkout, README read) snapshot 18983b343ea0
 1798282796 CKPT cand-3 run started detached: pip requirements then go.sh 3/4 at b9597309 snapshot c94311a50598
 1798282835 HB waits for done-d2-cand-3
+1798283108 HB waits for done-d2-cand-3
