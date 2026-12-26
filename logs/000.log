@@ -194,3 +194,5 @@ anchor occurs once in tests/card.mjs
 r10_deeplink_mutants self-test: 615 checks, 61 failed
 
 OK      16.4s selftest-scope
+OK     245.0s selftest-scope-mutants
+OK       0.0s unread
