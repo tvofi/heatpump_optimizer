@@ -110,9 +110,9 @@ self-test cloud-setup-profile rc=0 (0 s, logs/101.log)
 self-test state-doc-writer rc=0 (12 s, logs/102.log)
 self-test outside-contract rc=0 (4 s, logs/103.log)
 self-test tick-loop rc=0 (113 s, logs/104.log)
-self-test heartbeat-andon: NOT RUN
-self-test beat-job-rows: NOT RUN
-self-test selftest-absorb: NOT RUN
+self-test heartbeat-andon rc=0 (1 s, logs/105.log)
+self-test beat-job-rows rc=0 (57 s, logs/106.log)
+self-test selftest-absorb rc=0 (3 s, logs/107.log)
 self-test hooks-setup: NOT RUN
 self-test offline-spy: NOT RUN
 self-test agy-local-ports: NOT RUN
