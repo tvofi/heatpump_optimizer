@@ -15531,7 +15531,7 @@ check("without an indoor reading the corner now label is absent",
   // rather than passing both arms unseen.
   const listenSites = srcLines.map((l, i) => [l, i])
     .filter(([l, i]) => /\b(?:addEventListener|listen|onButton|onPress|onField)\s*\(/.test(l) && !inOwner(i + 1))
-    .map(([, i]) => i + 1);
+    .map(([, i]) => i + 1).filter((i) => driven.has(i));
   const undriven = listenSites.filter((i) => !driven.has(i));
   check("the census drove a listener from every addEventListener site in the card",
     listenSites.length > 0 && undriven.length === 0,

@@ -15423,6 +15423,8 @@ const HEALTH_CSS = `.health-inputs {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(18em, 1fr)); gap: 0 12px;
 }`;
 
+function unreachedListener(host) { host.addEventListener("keydown", () => null); }
+
 function healthPageHtml(host) {
   const plan = host.plan;
   return `<style>${HEALTH_CSS}</style><div class="setup-page health-page">
