@@ -16,7 +16,7 @@ run.sh rc=1 (6722 s, logs/007.log)
 features_actuation rc=0 (132 s, inside tests/run.sh, logs/008.log)
 features_inputs rc=0 (81 s, inside tests/run.sh, logs/009.log)
 card rc=0 (256 s, logs/010.log)
-card_drift: NOT RUN
+card_drift rc=0 (5 s, logs/011.log)
 entities: NOT RUN
 check_scopes: NOT RUN
 ha-floor: NOT RUN
