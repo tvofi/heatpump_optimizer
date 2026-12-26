@@ -52,3 +52,4 @@ OK       1.4s d11lib
 OK       6.7s dora-keys
 OK       8.4s governance-cost
 OK      83.7s body-patch
+OK      44.5s regret-oracle
