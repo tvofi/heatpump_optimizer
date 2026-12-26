@@ -233,3 +233,4 @@
 1798282078 HB alive
 1798282318 CKPT Question: closed loop, start 0, 22 weak rows. Direct slab lifted: 5 of 5 mixed-kind rows far better (13134 to 2531, 22843 to 11996). ONE KIND ON BOTH FLOORS with weak emitters: 7 of 10 rows worse (rad_rad_weak 138 to 637, rad_rad_weak_below 617 to 3599, floor_floor_weak_above 6890 to 13337), strong ones far better (floor_floor_strong 192 to 96, rad_rad_strong 165 to 108). Cause: the old model gave one floor no heat, so it overheated by accident; the cure is a strength learned per floor, Part 3. Choose: (A) one-kind houses keep today's model until Part 3, one condition in floor_kinds, mixed kinds and direct slab go now [my default, the no-setup-worse order]; (B) all four go now, worse rows accepted; (C) Part 2 waits for Part 3. Without an answer by the end of the matrix I build A. snapshot c3309bea66e4
 1798282323 HB waits for done-e
+1798282448 INBOX acked through 3
