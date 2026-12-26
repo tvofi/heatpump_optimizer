@@ -1,0 +1,36 @@
+=== COPY-FILTER SELF-TEST ===
+{"ok": true, "after_copies": [], "after_real_read": ["dhw_tank_volume"]}
+
+=== BASELINE FULL HOUSE (check oc_diff=[], tp_diff=[], cap_diff=False) ===
+{"refused": true, "unknown": [], "ec_diff": [], "tp_diff": [], "oc_diff": [], "cap_diff": false, "unread_ents": ["flow_meter_entity", "heat_pump_thermal_power_entity", "house_supply_temp_entity", "hybrid_source_availability_entity", "hybrid_source_cost_entity", "mixing_valve_write_entity", "room_source_a_flag_entity", "room_source_a_power_entity", "room_source_a_surface_entity", "room_source_b_power_entity", "room_source_b_surface_entity", "weather_entity"], "unread_stored_count": 24, "read_keys_count": 258}
+  unread_stored (24): ['away_enabled', 'building_era', 'building_foundation', 'building_preset_enabled', 'building_structure', 'dhw_combi_tank_type', 'flow_meter_entity', 'heat_curve_target_kind', 'heated_area_m2', 'house_supply_temp_entity', 'hybrid_source_availability_entity', 'hybrid_source_cost_entity', 'lower_floor_emitter', 'mixing_valve_write_entity', 'mixing_valve_write_target_kind', 'open_window_relax_enabled', 'outage_recovery_enabled', 'peak_guard_enabled', 'space_setpoint_high_limit_entity', 'space_setpoint_low_limit_entity', 'system_identification_enabled', 'tibber_token', 'upper_floor_emitter', 'weather_entity']
+  unread_ents (12): ['flow_meter_entity', 'heat_pump_thermal_power_entity', 'house_supply_temp_entity', 'hybrid_source_availability_entity', 'hybrid_source_cost_entity', 'mixing_valve_write_entity', 'room_source_a_flag_entity', 'room_source_a_power_entity', 'room_source_a_surface_entity', 'room_source_b_power_entity', 'room_source_b_surface_entity', 'weather_entity']
+
+=== CLEAN MINIMAL HOUSE (no dead optional entities) ===
+{"refused": true, "unknown": [], "ec_diff": [], "tp_diff": [], "oc_diff": [], "cap_diff": false, "unread_ents": ["weather_entity"], "unread_stored_count": 1, "unread_stored": ["weather_entity"], "read_keys_count": 241, "disqualified_levels": ["weather_entity"]}
+
+=== COORDINATOR-INTERNAL DROP CONTROLS (ec_diff MUST be [] and refused MUST be True) ===
+  coord_drops_away_day             refused=True ec_diff=[] tp_diff=['dhw_daily_consumption', 'dhw_min_temp'] oc_diff=['comfort_temp_day', 'comfort_temp_night', 'target_temp'] cap_diff=False
+  coord_drops_quiet_silent_cap     refused=True ec_diff=[] tp_diff=[] oc_diff=[] cap_diff=True
+  coord_drops_peak_tariff          refused=True ec_diff=[] tp_diff=[] oc_diff=['peak_price_per_kw', 'peak_threshold_kw'] cap_diff=False
+  coord_drops_pv_export_price      refused=True ec_diff=[] tp_diff=[] oc_diff=['pv_export_price'] cap_diff=False
+  coord_drops_mode_leg_heat_min    refused=True ec_diff=[] tp_diff=[] oc_diff=['mode_leg_heat_min_minutes'] cap_diff=False
+
+=== UNREAD LIST-VALUED ENTITY CONTROL (ec_diff MUST be [] and caught in unread_ents) ===
+  unread_list_entities             refused=True ec_diff=[] unread_ents=['pv_forecast_entities', 'weather_entity']
+
+=== ROUND-2 PLANTED CONTROLS (given != stored; all must refuse) ===
+  wrapped                          refused=True unknown=['config'] ec_diff=[] tp_diff=[] oc_diff=[] cap_diff=False
+  dhw_tank_volume_lost             refused=True unknown=[] ec_diff=['dhw_tank_volume'] tp_diff=['dhw_tank_volume'] oc_diff=[] cap_diff=False
+  compressor_modulation_lost       refused=True unknown=[] ec_diff=['compressor_modulation'] tp_diff=[] oc_diff=['clamp_planned_levels'] cap_diff=False
+  pump_duty_mode_lost              refused=True unknown=[] ec_diff=['pump_duty_mode'] tp_diff=[] oc_diff=['serves_duty_legs'] cap_diff=False
+  space_setpoint_unit_lost         refused=True unknown=[] ec_diff=['space_setpoint_unit'] tp_diff=[] oc_diff=[] cap_diff=False
+  grid_fee_mode_lost               refused=True unknown=[] ec_diff=['grid_fee_mode'] tp_diff=[] oc_diff=[] cap_diff=False
+  peak_tariff_price_lost           refused=True unknown=[] ec_diff=['peak_tariff_price_per_kw'] tp_diff=[] oc_diff=['peak_price_per_kw'] cap_diff=False
+  special_day_away_lost            refused=True unknown=[] ec_diff=['away_enabled'] tp_diff=[] oc_diff=[] cap_diff=False
+  special_day_quiet_off_lost       refused=True unknown=[] ec_diff=['quiet_off_windows'] tp_diff=[] oc_diff=[] cap_diff=False
+  special_day_grid_rules_lost      refused=True unknown=[] ec_diff=['grid_fee_rules'] tp_diff=[] oc_diff=[] cap_diff=False
+  special_day_pv_lost              refused=True unknown=[] ec_diff=['pv_enabled'] tp_diff=[] oc_diff=[] cap_diff=False
+  special_day_peak_lost            refused=True unknown=[] ec_diff=['peak_tariff_enabled'] tp_diff=[] oc_diff=['peak_price_per_kw'] cap_diff=False
+
+SUMMARY: copy_filter_ok=True baseline_clean_fields=True coord_controls_ok=True list_entity_ok=True r2_controls_ok=True

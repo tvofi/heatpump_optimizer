@@ -1,0 +1,8 @@
+i=119: {'layout': 'two_tank_4way', 'buffer': 'small', 'hot_water': 'none', 'house_size': 'max', 'climate': 'winter_mild', 'day': 'own_solar', 'mixing_valve_mode': 'smart_read', 'two_zone_mode': 'on'} p_max=8.0 load=8.36
+settle: src=plant s=0.051
+  -> start optimize_in_process cpu_t=3.28
+  <- done  optimize_in_process cpu=143.82s wall=218.98s
+  -> start rank_sensor_advisor cpu_t=147.13
+  <- done  rank_sensor_advisor cpu=0.04s wall=0.04s
+cycle 0: cpu=143.90s wall=219.08s
+  -> start optimize_in_process cpu_t=147.18 (timed out at 240s wall)
