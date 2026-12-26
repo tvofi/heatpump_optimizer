@@ -1,0 +1,14 @@
+{
+  "worker": "cloud-6",
+  "updated_at": "2026-12-26T19:17:57Z",
+  "state": "busy",
+  "max_slots": 3,
+  "free_slots": 1,
+  "active_jobs": [
+    "prepr-r12-eval-regret-installs",
+    "prepr-r12-gov-policy-dedup-v2"
+  ],
+  "load_avg": 0.11,
+  "mem_free_mb": 15350,
+  "note": "claimed 2 requeued prepr jobs"
+}
