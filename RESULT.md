@@ -5,11 +5,11 @@ target=33a9a0e73d92e8fcc9f8fa9d3b9668a3e374b916
 main=0bba75592750000e6ef6c349aba9be5db8cb853a
 tree=720dc762ec99fc86e60968626b29423f6e5bde3b
 
-fold_ledger check: NOT RUN
-wave-script: Restore the check source from the base commit: NOT RUN
-wave-script: Drive the wave script's branching: NOT RUN
-wave-script: Refuse two readers of one concept that disagree: NOT RUN
-wave-script: Show the agreement lane refusing each shape it exists to refuse: NOT RUN
+fold_ledger check rc=0 (4 s, logs/000.log)
+wave-script: Restore the check source from the base commit rc=0 (0 s, logs/001.log)
+wave-script: Drive the wave script's branching rc=1 (23 s, logs/002.log)
+wave-script: Refuse two readers of one concept that disagree rc=0 (155 s, logs/003.log)
+wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (6 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree: NOT RUN
 policy_restore: NOT RUN
 policy_lint: NOT RUN
@@ -176,5 +176,59 @@ self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 
+    FAIL the stamp, triage and decomposition drives threw: ENOENT: no such file or directory, open '$TMP/wave/.claude/workflows/web-decomp-stage.js'
+    -- Every workflow script is driven
+    ok   every .claude/workflows script has a drive
+    FAIL every DRIVEN entry has its script no such file: web-decomp-stage.js
+    FAIL every DRIVEN entry has its script no such file: web-decomp-stage.js
+    FAIL (probe, expected) threw: deliberate
+    ok   a throwing block is reported as a failure rather than ending the run
+    
+    FAIL (probe, expected) threw: deliberate
+    ok   a throwing block is reported as a failure rather than ending the run
+    
+    324 passed, 2 failed
+    the last lines:
+    |   ok   the pass returns each dimension's judge-surviving count per step, refuted and unreproduced not counted (from judge)
+    |   ok   and the register writer is told to write exactly that into dev/audit/config/rotation.json (from judge)
+    |   ok   the read step is asked for each finding's step, or the count has nothing to key on
+    |   ok   rulePaths is exported
+    |   ok   and reads the same declared path globs as parseRuleFrontmatter (null control: the rule declares some)
+    | -- P3: the architect, the plan reviewer, and the plan ref (R10-FLOW-AUDIT-PLAN)
+    |   ok   an empty or absent draft roster stops P3
+    |   ok   a triage that drops a verified finding stops P3
+    |   ok   a triage that keeps one finding twice stops P3
+    |   ok   a group with no move entry stops P3
+    |   ok   a publish that is not a 40-hex commit stops P3
+    |   ok   a plan the objective check refuses is not published (P3 stops)
+    |   ok   a reviewer answering for another tree stops P3
+    |   ok   a recorded verdict that is not a 40-hex commit stops P3
+    |   ok   an approved plan is published once and its verdict recorded at a 40-hex commit
+    |   ok   the read step is pointed at the audit-verify draft and measures the fork holdouts
+    |   ok   the architect returns the objective block and the publish runs objective-check before the push (R11-ARCH-OBJECTIVE)
+    |   ok   and the PLAN.json written carries the block the architect returned
+    |   ok   and the publish schema requires objective_rc, so a publish that reports no check is refused
+    |   ok   and the moves schema requires the objective block, so a reply without one is refused
+    |   ok   the reviewer re-runs objective-check at the plan SHA
+    |   ok   the reviewer is pointed at the published plan ref and its SHA
+    |   ok   the verdict file carries the contract line with the SHA it answers for
+    |   ok   the verdict push is the constant plan/r11 ref and opens no pull request
+    |   ok   one revise round re-plans, re-publishes and approves, and the owner is not troubled
+    |   ok   two revise rounds at most, then the owner gets the open points (no third review)
+    |   ok   and the recorded verdict says the plan is not approved
+    | -- The stamp, triage and decomposition scripts: what each guard keeps from running
+    |   ok   web-stamp.js: green
+    |   ok   web-stamp.js: main is red
+    |   ok   web-stamp.js: held records not landed
+    |   ok   web-triage.js: green
+    |   FAIL the stamp, triage and decomposition drives threw: ENOENT: no such file or directory, open '$TMP/wave/.claude/workflows/web-decomp-stage.js'
+    | -- Every workflow script is driven
+    |   ok   every .claude/workflows script has a drive
+    |   FAIL every DRIVEN entry has its script no such file: web-decomp-stage.js
+    |   FAIL (probe, expected) threw: deliberate
+    |   ok   a throwing block is reported as a failure rather than ending the run
+    | 
+    | 324 passed, 2 failed
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: wave-script: Drive the wave script's branching rc=1: FAIL the stamp, triage and decomposition drives threw: ENOENT: no such file or directory, open '$TMP/wave/.claude/workflows/web-decomp-stage.js'
 VERDICT: INCOMPLETE
