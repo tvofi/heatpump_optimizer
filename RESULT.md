@@ -145,7 +145,7 @@ self-test prepr rc=0 (115 s, logs/136.log)
 self-test open-pr rc=0 (0 s, logs/137.log)
 self-test pr-args rc=0 (0 s, logs/138.log)
 self-test beatd rc=0 (0 s, logs/139.log)
-self-test update-pr: NOT RUN
+self-test update-pr rc=0 (0 s, logs/140.log)
 self-test dev-controls: NOT RUN
 self-test seat-controls: NOT RUN
 self-test selftest-scope: NOT RUN
