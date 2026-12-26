@@ -75,3 +75,5 @@
 10:29:58 unchanged tests/features.py: rc=0 failed=0 1357s
 10:30:04 harmless comment under tests/features.py: LIVES 1341s
 10:30:11 KILLED custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND by tests/features_actuation.py (85s): a what-if's coldest figure is the coldest of the heated groups, never the unheated store, and without groups of both floors and the room
+10:40:52 unchanged tests/features_surface.py: rc=0 failed=0 92s
+10:42:24 harmless comment under tests/features_surface.py: LIVES 92s

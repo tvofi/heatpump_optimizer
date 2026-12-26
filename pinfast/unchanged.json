@@ -89,6 +89,12 @@
   "seconds": 918.4,
   "harmless": "LIVES"
  },
+ "tests/features_surface.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 92.4,
+  "harmless": "LIVES"
+ },
  "tests/finite_boundary.py": {
   "rc": 0,
   "failed": 0,
