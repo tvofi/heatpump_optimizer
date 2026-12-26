@@ -1,91 +1,3 @@
-  ok   an unattributable merge is UNCHECKED, loudly, and never EMPTY
-  ok   a direct-push merge commit is dispositioned -- record-only by its files, anything else by a tracked line naming its sha -- or stays UNCHECKED (R9-RO-9a)
-  ok   a release stamp alone is EMPTY, not UNCHECKED -- the guard keys on parents
-  ok   the OVERDUE alarm is reachable from a first-parent LOG, not only from hand-built entries
-  ok   the ledger and the record lane pick the window with the same tag filter
-  ok   --check raises OVERDUE and UNCHECKED, and passes OK and EMPTY
-  ok   delivery_status --head selects its window
-  ok   delivery_status --head at the tip is unchanged (null control)
-  ok   delivery_status default head is origin/main
-  ok   --require-rows refuses a PENDING window, and every red --check raises
-  ok   a disposition is matched on the whole number, in both spellings
-  ok   the #201 region is replaced in place, and the issue's own text survives
-  ok   exactly two governance jobs override the workflow's read-only floor
-  ok   plant: record's pre-U4-resume `if:` reaches a dispatch at a PR branch
-  ok   record (issues: write) runs at main only: push, schedule, dispatch there
-  ok   record holds a write grant and is unreachable from a PR branch
-  ok   and the contract lane's widening is the one read it needs
-  ok   the class is non-empty: base restores in governance and tests jobs gate requires
-  ok   a dispatch naming a PR restores every gate-required grader from the base, never the head
-  ok   plant: the same callees with no base passed grade the head on a dispatch
-  ok   and on a pull_request and a push every such restore reads the event's own commit
-  ok   governance.yml declares every `with:` key its ci.yml caller passes (GitHub refuses the run otherwise)
-  ok   the contract lane reads the body off the API at run time, not the payload
-  ok   the contract lane passes the head's red checks to the body check
-  ok   the red filter lists a red non-required job and neither `gate` nor the contract's own name (plant and null)
-  ok   pr-contract's carry step passes `--branch "$HEAD_REF"`, bound to the PR head ref (plant and null)
-  ok   the contract lane waits for code scanning before listing reds, fail-closed, with the base's program
-  ok   the red-check listing stays fail-closed (pipefail guard, jq filter, output pinned)
-  ok   and a listing with the guard and the RED filter stripped is not (null control)
-  ok   the body check holds a token, so red-history is read rather than skipped
-  ok   and the same step with its token removed is not (null control)
-  ok   the preflight step derives and passes the intended list and its refusal gates
-  ok   and the same step re-adding the swallow is not (null control)
-  ok   the contract lane refuses a version edit on every pull request
-  ok   the instrument self-test job runs both App identity self-tests
-  ok   and a job with the poster's step removed is not (null control)
-  ok   governance.yml's instrument-self-tests skips on selftests=='none' PRs/light pushes and runs on schedule and non-light main pushes (null control: old machinery-only guard fails)
-bare_array self-test: ok
-  ok   no tools/**/*.sh script, as committed at HEAD, expands a bare "${array[@]}"
-  ok   bare_array: an uncommitted bare site is invisible to the HEAD scan this row runs and red to the tree scan
-  ok   bare_array: the base bus.sh call is refused
-  ok   bare_array: the guarded form passes (control)
-  ok   bare_array: an allow-marked never-empty site passes (null)
-  ok   bare_array: a file without set -u is judged too (a sourced library runs under its caller's -u)
-  ok   bare_array: the guarded form passes without set -u (null)
-  ok   bare_array: a never-empty reason after a mut marker is refused (it unanchors the mutant)
-  ok   bare_array: a never-empty reason after a mut marker is refused in a set -u file too
-  ok   bare_array: a reason on the line above keeps the mut marker last (control)
-  ok   bare_array: its own self-test passes
-  ok   tools/audit/seat/record_row.py --self-test passes
-  ok   a merged pull request's branch answers for its roster group, and only its group
-  ok   tools/audit/seat/roster_lib.py --self-test passes: the newest roster, the override, the loud refusal
-  ok   tools/audit/seat/state_docs.py --self-test passes, beat arms included
-  ok   the generator's row is read by the tree's own row reader, and a table-row shape is not
-  ok   the generator's write set is dev/programme/delivery/<N>.md and nothing else
-  ok   a pull request whose row already exists plans and writes nothing
-  ok   the generated record body passes policy_lint --pr-body and figure_lint
-  ok   and the generated prose closes nothing and never emits a table row
-  ok   the record beat's sections: head named, red named, approval kept manual, handover untouched
-  ok   no errexit `run:` block reads `$?` after a bare producer (the unit is every workflow and composite action, R10-RCA-HOTFIX-BATCH-ERREXIT A)
-  ok   and the errexit check reads the shapes, not one call (null controls)
-  ok   every `bash -c` / `sh -c` a check runs carries errexit, as GitHub's step shell does, unless it runs no workflow step (countermeasure B)
-  ok   nightly.yml's record-autofix job: main-only, its own environment, loop-guarded ci: subject, guarded write set
-  ok   and the pin reads the job's own lines, not its name (null controls)
-  ok   nightly.yml's batch gate, run under the runner's `bash -e`: exit 0 applies, 4 batches, any other nonzero skips, and the step finishes
-  ok   and the run reads the job's own lines (null control: the bare call dies under `-e`)
-  ok   nightly.yml's hold, run under `bash -e`: exit 0 and 3 hold the open record pull request, a refusal does not
-  ok   nightly.yml's record-autofix finds its own open pull request by head=<owner>:record/autofix
-  ok   and the lookup pin refuses the repository-form filter (null control)
-  ok   nightly.yml's automerge reviews a record pull request the guard passes under a live merge train hold, then skips the merge (executed, issue #2302, V118)
-  ok   and under a live hold a head the guard refuses is refused, its approver App approvals dismissed and no review posted
-  ok   and the hold moved back ahead of the review leaves the held head unreviewed, so the reviewed-under-a-live-hold check sees it (mutant)
-  ok   and a hold at the bound, one dated ahead of the runner's clock, an absent one (the API's own 422) and an unreadable one do not skip -- and only the unreadable ones warn (null controls)
-  ok   and with no hold, or a stale one, a passing head is reviewed, passes the pitch and merges as before (null control)
-  ok   nightly.yml's automerge waits the pitch when record_row.py says so, after the guard, the approver App's review and the train hold, before the merge (executed)
-  ok   and no pitch, or a pitch check that crashed, reaches the green wait; a head the guard refuses never waits the pitch (null controls)
-  ok   the beat's hold ref and the train's hold ref name the same branch
-  ok   every pinned grader given a token runs its own copy under the Actions token on the pull request
-  ok   and the arm fires on exactly the pathspec policy-docs restores from the base
-  ok   and any edit to the arm's job, or to what reaches it, disarms it (null control)
-  ok   and the arm's trigger fires on a restored path and only there
-  ok   and a trigger whose firing branch writes false is refused (null control)
-  ok   a `## Friction` opening with `none` that then carries a malformed entry is refused
-  ok   frictionEntries reads the entries after a leading `none`, not an empty section
-  ok   and `none` alone stays zero entries while a stray entry is refused (null controls)
-  ok   a `## Friction` id frictionKey resolves to no policy file is refused (#3766)
-  ok   and an id that resolves to a policy file still passes (null control)
-  ok   a `## Friction` `none` that goes on to record something is an entry, as carry_audit reads it
   ok   policy_lint: a reusable-workflow caller job `pr-contract` (`uses:`) is not a definition of the contract job, so ci.yml's caller cannot make the wiring pin vacuous
   ok   and the real job, steps using actions included, still defines it; another job does not; the tree has exactly one definer (null controls)
   ok   a trailer block pasted under `none` is not friction: only the attribution arm refuses it
@@ -398,3 +310,91 @@ ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has
   ok   and the inline artifacts fetch that swallowed its own failure is gone
   ok   every HPO_CI_METRICS emitter keeps the file from the children it runs
   ok   derive_closures.sh writes its own metrics row and hands its child none
+  ok   the CI ratchet counts no `reused` coverage row as a script run
+  ok   the coverage floor re-validation re-measures only the scripts it reused
+  ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
+  ok   the coverage lanes' queue runs each script once, longest-timed unit first
+  ok   the coverage stage's per/walls.tsv times every measured script and carries each reused script's base wall
+  ok   a measured script's late-writing descendant is waited for, not recorded as nodata
+  ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
+  ok   one script run past the every-script-once budget turns the CI ratchet red, and the budget is that count
+  ok   the architecture-score pair runs in lane_golden and not in lane_units
+  ok   arch-instrument takes fast's scope from the same input, and each runs its own RUN_PART
+  ok   the CPU-bounded harness check runs alone: in lane_stress after stress.py, in no parallel lane
+  ok   derive_closures.sh takes a heavy slot standalone and joins one it is inside (#2267)
+  ok   the C1 composition stays removed at its source (W1): no carrier names a C1 token
+  ok   and the pattern finds the composition where it lived (null control)
+  ok   every workflow pins each actions/* action at one canonical commit
+  ok   a red baseline on the pull-request scope is INCONCLUSIVE, not a failure
+  ok   and it names the red script, because the report is useless without it
+  ok   and it names each red CHECK, not only the script that carries it (#1134)
+  ok   a red script whose output has no FAIL line still names its reason
+  ok   the nightly scope still refuses with exit 1 on the same baseline
+  ok   a green baseline takes no verdict at either scope; the table proceeds
+  ok   run_script returns the stdout whose FAIL line names the red check (#1134)
+  ok   and a passing run yields no failing check name
+  ok   off CI a mutant's stress.py run waits for the gate lease; on a CI runner it runs at once (null control)
+  ok   the baseline drives its drivers over every worker tree at once
+  ok   and the ref-driven shared drivers start first, stress.py last and alone
+  ok   the stress.py baseline shares the runner with no other driver
+  ok   the harness_headers.py baseline shares the runner with no other driver, and only stress.py takes the gate lease
+  ok   a mutant's stress.py run shares the runner with no other driver, and only a mutant no shared driver killed pays for one
+  ok   a deferred stress.py baseline runs only once a mutant survives every shared driver, once, before that mutant's stress.py run
+  ok   a changed-scope run defers stress.py's baseline, the nightly never does, and main() takes its deferral from that rule
+  ok   the full scope drops the EXCLUSIVE pair out of its net, the changed scope drops nothing, and main() takes the drop from that rule
+  ok   a healthy full-scope run still drives every other driver on every file it reached, and the drop costs the pair alone
+  ok   the census names every disposition the drop leaves unverified, and nothing it does not
+  ok   and the clause names each deferred driver, its reason and the count, where a scope that defers nothing prints nothing
+  ok   a changed-scope run makes every shared, non-ref driver lazy; the nightly none, and main() takes its lazy set from that rule
+  ok   env_drift stays eager: recorded seconds time the stub, not CI --all (#1930 (b))
+  ok   a lazy driver's green run settles nothing; its first red runs settle its baseline once and are judged kills against it
+  ok   a lazy baseline or null control that refuses stops the table: no kill, the refusal's status kept, and no later driver settled
+  ok   a mutant's drivers sweep in the ledger's kill-rate order, every one kept
+  ok   an idle worker helps drive a survivor's remaining drivers
+  ok   a mutant is not LIVES while a helper's driver is still running
+  ok   every verdict is the serial sweep's: killed iff a driver kills it, LIVES only after every driver ran once
+  ok   a mutant whose driver only overran its timeout is not killed, not LIVES, and never pinned (R9-F10.12)
+  ok   and a null control whose driver timed out still refuses the run
+  ok   a driver's timeout scales from its own measured seconds over the fixed floor, and main() times every baseline, null and mutant run with it
+  ok   RCA-1565: the baseline bound covers the MEASURED pool cost with the scale's margin, not TIMEOUT_SCALE x a band-stale solo recording
+  ok   RCA-1565 null control: a healthy driver's bound still covers its pool cost, the seed never lowers a bound, and env_drift stays floor-bound (not scaled)
+  ok   RCA-1565: the pool measurement round-trips through pool_seconds.json, and an absent/unreadable/malformed file seeds nothing (fail-soft, never a smaller bound)
+  ok   RCA-1565: a baseline that TIMED OUT against a green committed recording names the stale recording and the bound, not 'fix the suite first'
+  ok   RCA-1565 null control: a real red baseline (a failing check, not a timeout) still says 'fix the suite first' and names the check
+  ok   RCA-1565 wired in the driver: main() takes --pool-seconds, seeds the bound with it, records each pool baseline, and persists from the finally
+  ok   RCA-1565 wired in the workflow: both nightly lanes pass --pool-seconds, and mutation-ledger persists on an if: always() cache save in the measuring job, never in the success-gated push job
+  ok   a budget too small for its pool starts mutants only while they fit, names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer fits as SKIP-BUDGET-TAIL
+  ok   budget admission spreads the outstanding work over the workers: a 25-driver mutant a serial sweep would overrun runs at --jobs 3 under 120 minutes, and a driver longer than the budget still refuses
+  ok   budget admission charges the shared runs an admitted, undecided mutant still owes: a second 25-driver mutant is refused beside the first
+  NOT RUN x.py:1 CONST -- not started: it would have overrun --budget-minutes
+
+MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not started for --budget-minutes
+  NOT RUN x.py:1 CONST -- not started: it would have overrun --budget-minutes
+  ok   a run the budget let evaluate no mutant is refused; one that evaluated some, or skipped none for the budget, is not
+  ok   a budget refusal names a tail-cut site as one that survived every shared driver, a never-started one as not started, and a tail-cut-only run as no verdict measured -- all refused, none PASSED
+  ok   mutation-nightly, mutation-ledger and the pin step each pass a budget under their timeout, and the plan deals the ledger's budget
+  ok   a budget cut falls on an anchor boundary, so no anchor is split and no killed twin is listed for a human verdict
+  ok   a mutant whose driver timed out runs no further driver
+  ok   a twin granted with its anchor is started even after a dearer site between them closes the pool
+  ok   the drain lists no site of an anchor the budget split, nor one whose EXCLUSIVE tail was cut
+  ok   a timed-out mutant releases the EXCLUSIVE run it reserved
+  ok   a run whose mutants all timed out or went unstarted is refused by cause, and a partial PASSED counts the timed-out ones and the tails cut
+  ok   the pin drive holds four (mutant, driver) runs in flight at once -- the split exists, and is not drive_pool's one-mutant-at-a-time schedule
+  ok   the split's verdicts and pins are byte-identical to the serial schedule's, the named killer included
+  ok   under the split a timed-out driver is never a kill: the mutant runs nothing further, reads SKIP-TIMED-OUT, and pins nothing
+  ok   the split's budget admission divides the outstanding work by the workers, measuring a pool the serial estimate closes after two
+  ok   budget admission charges no pair reach_skip frees, in both schedules, and main() hands the schedule its reach predicate
+  ok   the split admits a mutant on its shared work and charges the EXCLUSIVE tail only to a survivor that reaches it; a lazy driver costs one run
+  ok   the pin shards are disjoint, cover the pool and keep an anchor's twins together; their merge is measured when any shard measured, one shard too
+  ok   a shard whose files hold no whole-line comment inherits the whole pool's null control: null_for reads the pre-split pool, and main() wires it that way
+  ok   CI-17: every job pip-installing the hash-locked requirements caches pip on their lock files, and a job stripped of its cache lines is refused (null control)
+  ok   the pin shard count scales with the diff's new sites, five a shard, capped at twelve, and sizes the matrix the shards run, four at a time (CI-7)
+  ok   and a plan step without always(), or a pin job still reading the old plan job, is refused (null control)
+  ok   the pin summary counts budget cuts, exclusive-tail cuts and timeouts apart from survivors, and names a survivor's remedy only when one survived
+  ok   main() routes the pin-measurement phase through the split and every other mode through drive_pool
+  ok   a site holding a survivor_triage mark is recognised as triaged; a moved line, an unmarked site and an empty triage are not (R9-F10.13)
+  ok   the nightly reports a pin its script did not kill, and never reads a site the budget, a timeout or another driver left unrun as re-verified (R9-F10.13)
+  ok   a triage-marked site is driven by every driver but the one that judges the marks, and left out when that is its only driver; an unmarked site keeps it (R9-F10.13)
+  ok   the PR lane's draw holds at most COSTLY_PIN_DRAWS sites pinned to a driver over COSTLY_PIN_SECONDS, fills its cap in draw order with the rest, and passes over only those pinned sites; a pin at the threshold, or no pin, draws exactly the uncapped pool (R11-HOTFIX-MUTATION-DRIVER-CAP)
+  ok   a pinned site's killer is driven first however dear it is; an unpinned site and a stale pin keep the cost order (R9-F10.13)
+  ok   --anchor re-drives one site: the real pin is reproduced, a pin planted on a script that does not kill it is reported NOT REPRODUCED after its own run, and nothing is recorded (R9-F10.13)
