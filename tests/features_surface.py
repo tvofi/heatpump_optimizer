@@ -6367,11 +6367,10 @@ R.check(
 
 # ---------------------------------------------------------------------------
 # R11-SEAM-product-text: the layout catalog's emitter names, and the buffer
-# named by its modelled role. Two layouts name a floor by an emitter (the
-# valve's floor "the radiators", the other "the slab"); an install whose
-# answer for that floor says otherwise reads the positional text, as the
-# card's zone boxes do. Null control: an answer that agrees, or none, keeps
-# the catalog byte-identical to the one an install with no answers gets.
+# named by its modelled role. Two layouts name a circuit by its emitter: the
+# radiators behind the valve, the slab around it. The model feeds every
+# combination of answers that way (R12-OWNER-EMITTER-CONDUCTANCE), so no
+# answer changes the catalog.
 # ---------------------------------------------------------------------------
 R.section("R11-SEAM-product-text: layout and buffer text name what is configured")
 
@@ -6382,45 +6381,7 @@ from heatpump_optimizer import topology as _pt_topo  # noqa: E402
 _pt_answers = (*_pt_topo.EMITTERS, None, "steam")
 _pt_cases = [(two, up, lo) for two in (False, True) for up in _pt_answers for lo in _pt_answers]
 
-_pt_layout_want = {
-    "en": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Valve on the radiators, slab fed direct",
-            "Valve on the upper floor, lower floor fed direct"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separate slab shunt", "Separate lower floor shunt"),
-    },
-    "sv": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil på elementen, plattan matas direkt",
-            "Ventil på övervåningen, nedervåningen matas direkt"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat plattshunt", "Separat shunt för nedervåningen"),
-    },
-    "de": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil am Heizkörperkreis, Estrich direkt versorgt",
-            "Ventil am Obergeschoss, Untergeschoss direkt versorgt"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: (
-            "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
-    },
-    "fi": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Venttiili pattereilla, laatta syötetään suoraan",
-            "Venttiili yläkerrassa, alakerta syötetään suoraan"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Erillinen laatan shuntti", "Erillinen alakerran shuntti"),
-    },
-    "nb": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil på radiatorene, platen mates direkte",
-            "Ventil i øvre etasje, nedre etasje mates direkte"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat platesjunt", "Separat shunt for nedre etasje"),
-    },
-    "da": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil på radiatorerne, pladen fødes direkte",
-            "Ventil på øverste etage, nederste etage fødes direkte"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat pladeshunt", "Separat shunt til nederste etage"),
-    },
-}
+_pt_languages = ("en", "sv", "de", "fi", "nb", "da")
 
 
 def _pt_catalog(two, up, lo, language):
@@ -6432,34 +6393,10 @@ def _pt_catalog(two, up, lo, language):
     return _pt_topo.describe_setup(cfg, language)["catalog"]
 
 
-def _pt_contradicts(up, lo):
-    return up == "floor" or lo == "radiators"
-
-
 _pt_rows = {
     (two, up, lo, lang): _pt_catalog(two, up, lo, lang)
-    for (two, up, lo) in _pt_cases for lang in _pt_layout_want
+    for (two, up, lo) in _pt_cases for lang in _pt_languages
 }
-_pt_bad = [
-    (k, e["key"], e["label"])
-    for k, cat in _pt_rows.items() for e in cat
-    if e["key"] in _pt_layout_want[k[3]]
-    and e["label"] != _pt_layout_want[k[3]][e["key"]][_pt_contradicts(k[1], k[2])]
-]
-R.check(
-    f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
-    len(_pt_rows) == 192 and not _pt_bad, str(_pt_bad[:4]),
-)
-# The positional text replaces the whole entry's prose, description and
-# requirement included: no "slab" or "radiator" word is left in it.
-_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper",
-             "patter", "laat", "plate", "plade")
-_pt_left = [
-    (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
-    for e in cat if e["key"] in _pt_layout_want[k[3]]
-    for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
-]
-R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
 # Every catalog field outside English reads the language's own text: a
 # missing table entry falls back to English, which this check refuses.
 _pt_english = [
@@ -6469,12 +6406,9 @@ _pt_english = [
 ]
 R.check("layout catalog: every language's label, description and requirement is translated",
         not _pt_english, str(_pt_english[:4]))
-# Null control: rows whose answers agree (or are not given) carry the catalog
-# of an install with no answers at all, every field byte-identical.
-_pt_null = [k for k, cat in _pt_rows.items()
-            if not _pt_contradicts(k[1], k[2]) and cat != _pt_catalog(k[0], None, None, k[3])]
-R.check("layout catalog: agreeing or absent answers keep the catalog byte-identical",
-        not _pt_null, str(_pt_null[:4]))
+_pt_moved = [k for k, cat in _pt_rows.items() if cat != _pt_catalog(k[0], None, None, k[3])]
+R.check(f"layout catalog: no combination of emitter answers changes it ({len(_pt_rows)} rows)",
+        len(_pt_rows) == 192 and not _pt_moved, str(_pt_moved[:4]))
 
 
 # The buffer: a buffer the model does not run as a store is the system's

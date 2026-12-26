@@ -12925,6 +12925,22 @@ R.check("a list naming the kind the answer names is the same house, to the bit",
         all(np.array_equal(a, b) for a, b in zip(*([x for x in _kl_walks(_oe_at(p, 0.7))[0].values() if x is not None] for p in (
             _oe_two, _kl_listed(_oe_two, upper=["radiators"], lower=["floor"]))))))
 
+# The setup description, which the card draws from.
+_KL_TWO = {"two_zone_mode": "on", "upper_floor_emitter": "radiators", "lower_floor_emitter": "floor"}
+
+
+def _kl_described(language="en", **zones):
+    setup = _ze_topo.describe_setup({**_KL_TWO, "zone_emitters": {zone: [{"kind": k} for k in kinds] for zone, kinds in zones.items()}}, language)
+    return setup["zone_emitters"], next(s["label"] for s in setup["slots"] if s["key"] == "floor_return_temp_entity")
+
+
+R.check("a listed floor is drawn as its kind, or as several, and its loop's return is named by it",
+        [_kl_described(**z) for z in ({}, {"lower": [_KL_FAN]}, {"upper": [_KL_FAN], "lower": ["radiators"]}, {"lower": ["floor", "radiators"]})]
+        == [({"upper_zone": "radiators", "lower_zone": "floor"}, "Floor loop return"), ({"upper_zone": "radiators", "lower_zone": _KL_FAN}, "Fan convector loop return"),
+            ({"upper_zone": _KL_FAN, "lower_zone": "radiators"}, "Radiator loop return"), ({"upper_zone": "radiators", "lower_zone": "several"}, "Floor loop return")]
+        and _ze_topo.describe_setup({"two_zone_mode": "off", "zone_emitters": {"house": [{"kind": _KL_FAN}]}})["zone_emitters"] == {"upper_zone": _KL_FAN, "lower_zone": None}
+        and len({_kl_described(lang, lower=[_KL_FAN])[1] for lang in ("en", "sv", "de", "fi", "nb", "da")}) == 6)
+
 # The evidence.
 R.check("a zone of several kinds stays at the nameplate figure, by name; one of fan convectors does not, and a listed floor needs no answer",
         [_oe_em.evidence_stay(p) for p in (_kl_listed(_oe_two, lower=["floor", "radiators"]), _kl_listed(_oe_two, upper=[_KL_FAN]),
