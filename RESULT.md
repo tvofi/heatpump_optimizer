@@ -35,7 +35,7 @@ self-test toolchain rc=0 (1 s, logs/026.log)
 self-test replay_draws rc=0 (0 s, logs/027.log)
 self-test round-metrics rc=0 (234 s, logs/028.log)
 self-test token-ledger rc=0 (30 s, logs/029.log)
-self-test session-yield: NOT RUN
+self-test session-yield rc=0 (9 s, logs/030.log)
 self-test plant-recall: NOT RUN
 self-test finder-overlap: NOT RUN
 self-test owner-only-launcher: NOT RUN
