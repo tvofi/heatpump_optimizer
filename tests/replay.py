@@ -3414,6 +3414,12 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     worker = InProcessWorker()
     cm._ensure_worker = lambda: worker
     inject_cost(cm, inject)
+    probe = None
+    if fixture.get("measure"):  # tools/replay/install_replay.py's figures
+        import install_replay
+
+        probe = install_replay.Probe(cm)
+    plan = None
 
     class RestoringHass(FakeHass):
         """``FakeHass`` that keeps the session restore a coordinator spawns -- the
@@ -3619,6 +3625,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             coord.last_update_success = False
             data = coord.data or {}
 
+        if probe and plan is None:
+            plan = install_replay.plan_figures(data, config.get(const.CONF_DHW_WINDOWS, ""))
         away_seen.append({**away_observation(data, t), "commanded_return": commanded})
         action = data.get("current_action") or {}
         records = sweep(entities, action, results["cycle"], t)
@@ -3680,7 +3688,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     ref_ms = sorted(ref_cpu)[len(ref_cpu) // 2]
     # The budget is the job's, graded in main() over every run (``job_cost``).
     results["cycle_cost"] = uncovered_files(traced)
-    return {"fixture": path.name, "cycles": cycles, "entities": len(entities),
+    measured = {} if probe is None else {
+        "plan": plan, "read": sorted(probe.read),
+        "held": {k: getattr(probe.solved[-1], k, probe.solved[-1].raw.get(k))
+                 for k in config} if probe.solved else {}}
+    return {**measured, "fixture": path.name, "cycles": cycles, "entities": len(entities),
             "cost": {**figures, **share, "timed": len(cycle_cpu), "traced": len(peaks),
                      "ref_ms": ref_ms,
                      "loop_ref_ms": sorted(loop_ref_cpu)[len(loop_ref_cpu) // 2]},
