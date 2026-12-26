@@ -1,0 +1,31 @@
+model name	: Intel(R) Xeon(R) Processor @ 2.30GHz
+null rc 0
+u-1 rc 0
+u-64 rc 0
+one-64 rc 0
+u-100 rc 0
+u-0.1 rc 0
+u-10 rc 0
+one-10 rc 0
+m-10 rc 0
+m-1 rc 0
+m-64 rc 0
+null    T I S rows rows 25 other plan 0 missed 761.09->761.09 over 232.34->232.34 under 0.00->0.00 bill 939.19->939.19 cpu 112.98->114.34 largest bill moves []
+null    X rows     rows 46 other plan 0 missed 11.70->11.70 over 388.16->388.16 under 1066.44->1066.44 bill 1388.15->1388.15 cpu 112.57->111.09 largest bill moves []
+one-64  T I S rows rows 25 other plan 10 missed 761.09->762.08 over 232.34->232.42 under 0.00->0.00 bill 939.19->939.90 cpu 112.98->117.88 largest bill moves [('T h10', 30.382, 26.432), ('S 845', 28.077, 30.464), ('I 287', 47.624, 49.856), ('I 173', 26.707, 28.032), ('T c0', 28.719, 27.968)]
+one-64  X rows     rows 46 other plan 32 missed 11.70->11.71 over 388.16->388.16 under 1066.44->1049.41 bill 1388.15->1394.24 cpu 112.57->110.10 largest bill moves [('X row 39', 20.954, 26.88), ('X row 36', 27.447, 32.768), ('X row 33', 133.8, 132.288), ('X row 24', 172.556, 171.072), ('X row 15', 5.194, 6.656)]
+u-64    T I S rows rows 25 other plan 21 missed 761.09->762.08 over 232.34->231.38 under 0.00->0.00 bill 939.19->939.78 cpu 112.98->111.47 largest bill moves [('T c15', 85.505, 81.6), ('T h10', 30.382, 26.816), ('I 287', 47.624, 50.368), ('S 845', 28.077, 30.464), ('T c6', 94.857, 93.824)]
+u-64    X rows     rows 46 other plan 32 missed 11.70->11.68 over 388.16->388.16 under 1066.44->1049.41 bill 1388.15->1393.15 cpu 112.57->115.23 largest bill moves [('X row 39', 20.954, 26.88), ('X row 36', 27.447, 32.768), ('X row 33', 133.8, 132.288), ('X row 24', 172.556, 171.072), ('X row 15', 5.194, 6.656)]
+one-10  T I S rows rows 25 other plan 23 missed 761.09->755.67 over 232.34->229.85 under 0.00->0.00 bill 939.19->941.97 cpu 112.98->126.56 largest bill moves [('T c6', 94.857, 90.9), ('S 845', 28.077, 30.39), ('I 287', 47.624, 49.59), ('T h22', 14.894, 15.87), ('T c15', 85.505, 84.64)]
+one-10  X rows     rows 46 other plan 32 missed 11.70->11.71 over 388.16->388.16 under 1066.44->1064.03 bill 1388.15->1391.49 cpu 112.57->113.03 largest bill moves [('X row 36', 27.447, 31.24), ('X row 6', 35.236, 34.25), ('X row 39', 20.954, 21.82), ('X row 0', 12.983, 12.14), ('X row 66', 12.983, 12.14)]
+u-0.1   T I S rows rows 25 other plan 21 missed 761.09->757.77 over 232.34->229.81 under 0.00->0.00 bill 939.19->932.32 cpu 112.98->120.75 largest bill moves [('T c6', 94.857, 89.387), ('T h10', 30.382, 25.656), ('I 125', 46.094, 43.462), ('T c15', 85.505, 87.963), ('S 845', 28.077, 30.373)]
+u-0.1   X rows     rows 46 other plan 33 missed 11.70->11.68 over 388.16->388.16 under 1066.44->1065.73 bill 1388.15->1393.94 cpu 112.57->113.35 largest bill moves [('X row 6', 35.236, 38.974), ('X row 36', 27.447, 29.761), ('X row 21', 34.219, 33.416), ('X row 9', 19.926, 19.239), ('X 116', 38.269, 37.767)]
+u-10    T I S rows rows 25 other plan 22 missed 761.09->755.70 over 232.34->230.38 under 0.00->0.00 bill 939.19->942.75 cpu 112.98->127.64 largest bill moves [('T c6', 94.857, 90.23), ('S 845', 28.077, 30.39), ('T h10', 30.382, 32.65), ('T h16', 17.672, 18.96), ('T c15', 85.505, 84.28)]
+u-10    X rows     rows 46 other plan 32 missed 11.70->11.71 over 388.16->388.16 under 1066.44->1064.03 bill 1388.15->1391.49 cpu 112.57->110.96 largest bill moves [('X row 36', 27.447, 31.24), ('X row 6', 35.236, 34.25), ('X row 39', 20.954, 21.82), ('X row 0', 12.983, 12.14), ('X row 66', 12.983, 12.14)]
+u-100   T I S rows rows 25 other plan 21 missed 761.09->760.84 over 232.34->228.42 under 0.00->0.00 bill 939.19->935.30 cpu 112.98->121.96 largest bill moves [('T c15', 85.505, 81.8), ('T c6', 94.857, 91.3), ('T h16', 17.672, 20.6), ('T h10', 30.382, 27.7), ('I 125', 46.094, 43.9)]
+u-100   X rows     rows 46 other plan 33 missed 11.70->11.66 over 388.16->388.50 under 1066.44->1048.28 bill 1388.15->1394.60 cpu 112.57->111.77 largest bill moves [('X row 39', 20.954, 26.8), ('X row 36', 27.447, 32.3), ('X row 24', 172.556, 170.2), ('X row 33', 133.8, 131.6), ('X row 15', 5.194, 6.7)]
+m-64    T I S rows rows 25 other plan 15 missed 998.00->996.99 over 246.46->249.27 under 0.00->0.00 bill 1046.67->1039.81 cpu 66.86->58.62 largest bill moves [('S 845', 31.802, 28.096), ('T h13', 33.362, 31.104), ('T h7', 57.469, 55.744), ('S 839', 42.201, 43.648), ('I 287', 30.063, 29.056)]
+m-64    X rows     rows 46 other plan 32 missed 11.70->11.68 over 388.16->388.16 under 1066.44->1049.40 bill 1409.59->1408.83 cpu 169.03->183.38 largest bill moves [('X row 39', 21.38, 26.88), ('X row 6', 38.838, 35.968), ('X row 36', 30.971, 33.664), ('X row 33', 133.8, 132.288), ('X row 24', 172.557, 171.072)]
+m-10    T I S rows rows 25 other plan 15 missed 998.00->991.01 over 246.46->249.39 under 0.00->0.00 bill 1046.67->1049.61 cpu 66.86->64.44 largest bill moves [('T h10', 32.929, 40.44), ('S 845', 31.802, 28.08), ('T h7', 57.469, 55.85), ('S 839', 42.201, 43.51), ('T h25', 87.263, 85.96)]
+m-10    X rows     rows 46 other plan 32 missed 11.70->11.71 over 388.16->388.16 under 1066.44->1064.03 bill 1409.59->1424.68 cpu 169.03->169.96 largest bill moves [('X row 6', 38.838, 46.65), ('X row 36', 30.971, 32.4), ('X row 0', 15.234, 15.97), ('X row 66', 15.234, 15.97), ('X row 21', 34.107, 34.83)]
+rc 0
