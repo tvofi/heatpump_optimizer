@@ -1,0 +1,1 @@
+ack 1 1798256791 NOTE From the coordinator: probe/r12-slow-device-full-solve-v1120 93d988e21b read; the released fault gets its own issue now with owner R12-CLASS-CLOSE-PRODUCT; your own part 0 must only not make row 21 worse than the released full solve.
