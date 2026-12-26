@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE (seeds 0 and 1 published; seed 2 running; seed 3 not started)
+VERDICT: PASS (seeds 0, 1 and 2; seed 3 not started, see below)
 
 Topic: ciproxy-disinfection-57c-arms-d2
 Decision: whether the 57 C pump's missed hot water comes from the ordinary plan (a D2 row) or from r6's rules.
@@ -19,11 +19,17 @@ Columns: missed_in / missed_out = hot water missed inside / outside the windows 
 | room to spare | on | 1 | 0.954 | 0.0 | 0.96 | [0.6,0.4,0,0,0,0,0] | 198 | 167 | 83.447 | 57.0 | 419 |
 | taps | off | 1 | 0.646 | 16.55 | 17.5 | [5.2,0.9,0.9,1.2,1.4,3.0,5.0] | 100 | 35 | 127.75 | 57.0 | 582 |
 | room to spare | off | 1 | 5.589 | 37.047 | 43.2 | [2.1,7.3,2.4,7.9,7.0,6.3,10.2] | 104 | 128 | 75.213 | 55.2 | 449 |
+| taps | on | 2 | 0.568 | 0.0 | 0.57 | [0.6,0,0,0,0,0,0] | 245 | 37 | 130.895 | 57.0 | 493 |
+| room to spare | on | 2 | 0.568 | 0.0 | 0.57 | [0.6,0,0,0,0,0,0] | 197 | 167 | 83.499 | 57.0 | 434 |
+| taps | off | 2 | 0.761 | 15.848 | 16.91 | [5.2,0.9,0.9,2.9,2.3,2.2,2.5] | 104 | 34 | 127.626 | 57.0 | 635 |
+| room to spare | off | 2 | 5.781 | 37.92 | 44.27 | [2.0,8.4,2.8,7.2,5.4,7.5,10.9] | 105 | 133 | 74.542 | 54.7 | 459 |
 
-Seed 2: running. Seed 3: not started (its start would fall past 20 minutes after the first run).
+Seed 3: not started. Its start would have fallen more than 20 minutes after the first run started (first run 09:21 UTC), so the brief's rule stopped it.
 
-ERR rows: none in seeds 0 and 1.
+ERR rows: none in seeds 0, 1 and 2. Every row ended rc 0 with four rows.
 
-Reading so far: with disinfection on, the taps house misses 0.57-0.68 K*h inside the windows in both seeds; the room-to-spare house misses 0.95 K*h at most. With disinfection off, misses inside the windows stay about the same, and misses outside the windows rise to 17-44 K*h. The 57 C pump's missed hot water therefore does not come from the disinfection rules in these two draws. The v11.2.0, D2 base and r6 arms of this brief were not run here; this box ran only the D2 tree 613130a3, so the comparison against v11.2.0 and ca2af75a is not made in this result.
+Reading so far: with disinfection on, the taps house misses 0.57-0.68 K*h inside the windows across seeds; the room-to-spare house misses 0.57-0.95 K*h at most. With disinfection off, misses inside the windows stay about the same, and misses outside the windows rise to 17-44 K*h. The 57 C pump's missed hot water therefore does not come from the disinfection rules in these three draws. Seed 2 agrees with seeds 0 and 1. The v11.2.0, D2 base and r6 arms of this brief were not run here; this box ran only the D2 tree 613130a3, so the comparison against v11.2.0 and ca2af75a is not made in this result.
 
-Host paths: replaced.
+Host paths: none in the published files (scanned).
+
+VERDICT: PASS
