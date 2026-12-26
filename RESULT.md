@@ -1,6 +1,6 @@
-VERDICT: INCOMPLETE
+VERDICT: PASS
 
-Planned: six runs, MAIN/HEAD alternating (MAIN, HEAD, MAIN, HEAD, MAIN, HEAD). Finished: 4 of 6.
+Planned: six runs, MAIN/HEAD alternating (MAIN, HEAD, MAIN, HEAD, MAIN, HEAD). Finished: 6 of 6.
 
 Environment: .github/workflows/ci.yml pins no BLAS or pip version; the runs use the box environment (python3 3.14, numpy 2.5.5, PYTHONPATH=tests/hastub).
 
@@ -32,12 +32,25 @@ Environment: .github/workflows/ci.yml pins no BLAS or pip version; the runs use 
     | FAIL install-away.json: cycle_cost  [1 offender(s): loop_cpu_ratio 0.4455 over its budget 0.2503]
     | FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 2.81 over its budget 2.708 | loop_cpu_ratio 0.349 over its budget 0.1838]
 
-## run 5 (MAIN) NOT RUN (did not finish)
+## run 5 (MAIN) rc=1
+    | 16 cycles over 85 entities in 1961.8 s; cost {'cpu_ratio': 1385.1856, 'peak_kib': 3233.6, 'loop_cpu_ratio': 0.4756, 'timed': 7, 'traced': 8, 'ref_ms': 25.98717699993358, 'loop_ref_ms': 83.96839700003511}
+    | 48 cycles over 84 entities in 15.2 s; cost {'cpu_ratio': 3.6565, 'peak_kib': 1988.5, 'loop_cpu_ratio': 0.3813, 'timed': 23, 'traced': 24, 'ref_ms': 27.10185399999998, 'loop_ref_ms': 86.50440299999995}
+    | 48 cycles over 84 entities in 13.8 s; cost {'cpu_ratio': 3.7061, 'peak_kib': 1990.0, 'loop_cpu_ratio': 0.3881, 'timed': 23, 'traced': 24, 'ref_ms': 24.225955000000354, 'loop_ref_ms': 74.69738200000009}
+    | FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1385 over its budget 1065 | loop_cpu_ratio 0.3973 over its budget 0.2503]
+    | FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 3.706 over its budget 2.708 | loop_cpu_ratio 0.2884 over its budget 0.1838]
+
+## run 6 (HEAD) rc=1
+    | 16 cycles over 85 entities in 2045.7 s; cost {'cpu_ratio': 964.096, 'peak_kib': 3193.9, 'loop_cpu_ratio': 0.3638, 'timed': 7, 'traced': 8, 'ref_ms': 39.34866500003409, 'loop_ref_ms': 126.72672800022156}
+    | 48 cycles over 84 entities in 13.3 s; cost {'cpu_ratio': 3.4677, 'peak_kib': 1991.8, 'loop_cpu_ratio': 0.3448, 'timed': 23, 'traced': 24, 'ref_ms': 23.934181, 'loop_ref_ms': 76.75544199999962}
+    | 48 cycles over 84 entities in 14.5 s; cost {'cpu_ratio': 3.9678, 'peak_kib': 1990.8, 'loop_cpu_ratio': 0.4295, 'timed': 23, 'traced': 24, 'ref_ms': 23.184262999999206, 'loop_ref_ms': 74.426412}
+    | FAIL install-away.json: cycle_cost  [1 offender(s): loop_cpu_ratio 0.5442 over its budget 0.2503]
+    | FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 3.968 over its budget 2.708 | loop_cpu_ratio 0.3773 over its budget 0.1838]
 
 ## min / median / max per fixture and tree (primary cost line of each run)
-- install-away.json HEAD: cpu_ratio min/median/max 751.6095 / 1088.59235 / 1425.5752; loop_cpu_ratio min/median/max 0.2658 / 0.39469999999999994 / 0.5236 (n=2)
-- install-away.json MAIN: cpu_ratio min/median/max 1300.394 / 1389.4175500000001 / 1478.4411; loop_cpu_ratio min/median/max 0.3537 / 0.4541 / 0.5545 (n=2)
-- synthetic-dhw-only.json HEAD: cpu_ratio min/median/max 2.7298 / 2.9675000000000002 / 3.2052; loop_cpu_ratio min/median/max 0.2238 / 0.27525 / 0.3267 (n=2)
-- synthetic-dhw-only.json MAIN: cpu_ratio min/median/max 3.1253 / 3.1610500000000004 / 3.1968; loop_cpu_ratio min/median/max 0.2565 / 0.2912 / 0.3259 (n=2)
+- install-away.json HEAD: cpu_ratio min/median/max 751.6095 / 964.096 / 1425.5752; loop_cpu_ratio min/median/max 0.2658 / 0.3638 / 0.5236 (n=3)
+- install-away.json MAIN: cpu_ratio min/median/max 1300.394 / 1385.1856 / 1478.4411; loop_cpu_ratio min/median/max 0.3537 / 0.4756 / 0.5545 (n=3)
+- synthetic-dhw-only.json HEAD: cpu_ratio min/median/max 2.7298 / 3.2052 / 3.4677; loop_cpu_ratio min/median/max 0.2238 / 0.3267 / 0.3448 (n=3)
+- synthetic-dhw-only.json MAIN: cpu_ratio min/median/max 3.1253 / 3.1968 / 3.6565; loop_cpu_ratio min/median/max 0.2565 / 0.3259 / 0.3813 (n=3)
 
 Judge nothing: figures are reported as the runs printed them.
+VERDICT: PASS
