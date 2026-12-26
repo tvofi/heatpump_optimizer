@@ -28,3 +28,4 @@
 1798247316 INBOX acked through 1
 1798247322 HALT ended the run 25758
 1798247326 DONE STOPPED: Coordinator, 26 Dec: the harness ran with a wrong start price, so these rows cannot decide anything now. Publish nothing further and end the session.
+1798247331 CKPT STOP received from coordinator: publishing nothing further snapshot f671cc89d90c
