@@ -11,7 +11,7 @@ wave-script: Drive the wave script's branching rc=1 (3 s, logs/002.log)
 wave-script: Refuse two readers of one concept that disagree rc=0 (22 s, logs/003.log)
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (0 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
-node tools/policy/policy_lint.mjs: NOT RUN
+node tools/policy/policy_lint.mjs rc=0 (66 s, logs/006.log)
 node tools/policy/brief_lint.mjs: NOT RUN
 python3 tests/closure.py no-copies: NOT RUN
 python3 tests/env_drift.py --claims-only $PINNED: NOT RUN

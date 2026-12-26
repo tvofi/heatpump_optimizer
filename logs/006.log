@@ -1,0 +1,10 @@
+  skip     required-contexts     ruleset 22628467 field `bypass_actors` is declared in `ruleset_unrecorded`; it is UNCHECKED this run, not confirmed
+  skip     required-contexts     ruleset 23937752 field `bypass_actors` is declared in `ruleset_unrecorded`; it is UNCHECKED this run, not confirmed
+  skip     required-contexts     ruleset 28726563 field `bypass_actors` is declared in `ruleset_unrecorded`; it is UNCHECKED this run, not confirmed
+  skip     required-contexts     ruleset 28726572 field `bypass_actors` is declared in `ruleset_unrecorded`; it is UNCHECKED this run, not confirmed
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
