@@ -60,6 +60,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-INSTALL-REPLAY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-RELEASE-SPEED (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-BUG-CAUSE (stage handoff, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-FINDER-PAIRS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-SETUP-TESTS (stage design, branch `handoff-wip/r12-design-r12-owner-setup-tests-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-setup-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-selftest-refusals (stage in-progress): no branch pushed yet, so nothing to fetch
 
