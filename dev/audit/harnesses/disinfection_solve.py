@@ -103,9 +103,11 @@ def solve(params, cfg, state, px, ot, wi, ra, so, start):
     floor = np.asarray(SCORED[0].temp_min_bounds, dtype=float)  # the product's own minimum in each step
     if floor.shape != (n,):
         raise ValueError(f"one minimum per step wanted, got {floor.shape}")
+    target_s = np.asarray(SCORED[0].comfort_targets, dtype=float)
+    ceil_s = np.asarray(SCORED[0].temp_max_bounds, dtype=float)
     return {"status": str(r.status)[:60], "reasons": list(r.dhw_reasons or ["idle"]), "pump": float(params.max_electrical_power),
             "combi": bool(getattr(params, "combi_tank_active", False)), "space": keep(r.power_schedule),
-            "hot": keep(r.dhw_power_schedule) if len(r.dhw_power_schedule or ()) else [0.0] * n, "heat": keep(heat), "floor": keep(floor), "max": cfg.max_temp,
+            "hot": keep(r.dhw_power_schedule) if len(r.dhw_power_schedule or ()) else [0.0] * n, "heat": keep(heat), "floor": keep(floor), "target": keep(target_s), "ceil": keep(ceil_s), "max": cfg.max_temp,
             "need": keep(o._dhw_requirement), "room": keep(r.room_temp_trajectory), "upper": keep(r.upper_temp_trajectory) if two else [],
             "lower": keep(r.lower_temp_trajectory) if two else [], "slab": keep(r.slab_temp_trajectory), "buffer": keep(r.buffer_temp_trajectory),
             "wood": keep(r.wood_temp_trajectory), "dhw": keep(r.dhw_temp_trajectory)}

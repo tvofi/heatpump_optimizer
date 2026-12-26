@@ -2342,6 +2342,58 @@ _r12_table(
 )
 
 
+def _r12_max_outlet_combo(kind):
+    """(attempted, stalled, notice) with heat_pump_max_outlet_temp=57.0 paired with ``kind``."""
+    extra = {"heat_pump_max_outlet_temp": 57.0}
+    if kind == "programme_off":
+        extra[_DH_ENTITY] = _DH_SWITCH
+    elif kind in ("programme_control_held", "programme_control_held_stopped"):
+        extra.update({_DH_ENTITY: _DH_SWITCH, "dhw_disinfection_mode": "control"})
+    elif kind == "wood_coil":
+        extra.update({"dhw_wood_coil_enabled": True, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wood"})
+    elif kind == "immersion_booster":
+        extra.update({"heat_pump_dhw_booster_entity": "binary_sensor.boost", "immersion_feedback_enabled": True})
+    elif kind == "combi_store":
+        extra.update({"dhw_combi_tank_enabled": True, "buffer_tank_volume": 300.0})
+    rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
+    rig.params = _dh_replace(rig.params, pump_max_outlet_c=57.0)
+    guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.shown = kind in ("programme_off", "programme_control_held_stopped")
+    if kind == "off_step":
+        guard.off_step.signature = (60.0, 58.0, 2.0, 58.0, 60.0)
+    if kind == "programme_off":
+        rig.start(50.0)
+        for state in ("on", "off"):
+            rig.service.states[_DH_SWITCH] = state
+            _asyncio.run(guard.async_observe(53.0, _DhReader(rig.service)))
+        rig.at(0.5, 53.0)
+    elif kind in ("programme_control_held", "programme_control_held_stopped"):
+        rig.service.states[_DH_SWITCH] = "on"
+        rig.start(50.0)
+        if kind == "programme_control_held_stopped":
+            rig.at(0.5, 53.0)
+            rig.at(1.6, 53.0)
+        else:
+            rig.at(0.5, 53.0)
+    else:
+        rig.start(53.0)
+        rig.at(0.5, 53.0)
+    return guard.attempt is not None, guard.attempt_stalled, rig.notice()
+
+
+_r12_table(
+    "R12: heat_pump_max_outlet_temp paired with programme switch, secondary sources, combi store, and off_step",
+    _r12_max_outlet_combo,
+    (("programme_off",), (True, False, _R12_KEY + "programme_off")),
+    (("programme_control_held",), (True, False, "dhw_legionella_unreachable")),
+    (("programme_control_held_stopped",), (True, True, _R12_KEY + "stopped")),
+    (("wood_coil",), (True, True, _R12_KEY + "max_outlet")),
+    (("immersion_booster",), (True, True, _R12_KEY + "max_outlet")),
+    (("combi_store",), (True, True, _R12_KEY + "max_outlet")),
+    (("off_step",), (True, True, None)),
+)
+
+
 def _r12_ceiling(dhw, setpoint, again=False):
     rig, guard = _r12_guard()
     rig.params = _dh_replace(rig.params, dhw_enabled=dhw, dhw_setpoint=setpoint)

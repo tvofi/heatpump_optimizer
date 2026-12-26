@@ -6952,11 +6952,11 @@ def _lgm_reset_band(reading):
     return guard.hold_minutes
 
 
-def _lgm_boost(peak, *, credit_at_start):
+def _lgm_boost(peak, *, credit_at_start, free=True):
     """A commanded boost peaking at ``peak``, closed one cycle later: (attempt, unreachable raised)."""
     action = {"dhw_reason": legionella_mod.REASON_LEGIONELLA, "cycle_shown": True}
     hass = FakeHass()
-    guard = _lgm_guard(action=lambda: action, hass=hass)
+    guard = _lgm_guard(free=free, action=lambda: action, hass=hass)
     if credit_at_start:
         guard.last_cycle = _LGM_T0
     with _lgm_at(0.0):
@@ -7010,12 +7010,18 @@ def _lgm_pins() -> dict[str, bool]:
         "null dc140971 an uncredited boost records its attempt": (
             _lgm_boost(59.0, credit_at_start=False)[0] is not None
         ),
-        # bb4d484e: a peak on target less 1.0 reached temperature.
-        "bb4d484e a peak on target less 1.0 raises no unreachable notice": (
-            _lgm_boost(59.0, credit_at_start=False)[1] is False
+        # bb4d484e: a peak on target less the credit margin in force reached temperature (0.5 K free, 1.0 K instant).
+        "bb4d484e free=True a peak on target less 0.5 raises no unreachable notice": (
+            _lgm_boost(59.5, credit_at_start=False, free=True)[1] is False
         ),
-        "null bb4d484e a peak under target less 1.0 raises it": (
-            _lgm_boost(58.99, credit_at_start=False)[1] is True
+        "null bb4d484e free=True a peak under target less 0.5 raises it": (
+            _lgm_boost(59.49, credit_at_start=False, free=True)[1] is True
+        ),
+        "bb4d484e free=False a peak on target less 1.0 raises no unreachable notice": (
+            _lgm_boost(59.0, credit_at_start=False, free=False)[1] is False
+        ),
+        "null bb4d484e free=False a peak under target less 1.0 raises it": (
+            _lgm_boost(58.99, credit_at_start=False, free=False)[1] is True
         ),
         # d21ebba6: due in exactly 0 h is due, not overdue.
         "d21ebba6 a cycle due this hour is not mode-blocked overdue": _lgm_mode_block(7 * 24.0) is None,
