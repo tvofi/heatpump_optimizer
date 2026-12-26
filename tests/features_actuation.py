@@ -7896,7 +7896,6 @@ _tp_repaired = []
 
 
 def _tp_with(flow, begun):
-    """The product's own stop, its walk over the plan alone replaced."""
     return type("_TpStop", (_ts_ps.PlannedStop,), {"flow": staticmethod(flow)})(_ts_ps.TankStop(begun), ("room",), None, -_ts_math.inf, 70.0)
 
 
