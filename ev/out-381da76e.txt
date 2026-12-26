@@ -1,0 +1,5 @@
+RESULT tree=381da76e plan='night+afternoon off' frost_hold=True meter_kw=None holding_cycles=600 room_counts=[839, 839, 839, 828, 812] tank_counts=[839, 839, 839, 828, 812] room_sigma24=0.70 trust=0.50 margin_24h=0.35
+RESULT tree=381da76e plan='2h off a day' frost_hold=True meter_kw=None holding_cycles=120 room_counts=[1318, 1314, 1308, 1296, 1276] tank_counts=[1318, 1314, 1308, 1296, 1276] room_sigma24=0.70 trust=0.50 margin_24h=0.35
+RESULT tree=381da76e plan='never off (null)' frost_hold=True meter_kw=None holding_cycles=0 room_counts=[1438, 1434, 1428, 1416, 1392] tank_counts=[1438, 1434, 1428, 1416, 1392] room_sigma24=0.70 trust=0.50 margin_24h=0.35
+RESULT tree=381da76e plan='night+afternoon off' frost_hold=True meter_kw=0.02 holding_cycles=600 room_counts=[1438, 1434, 1428, 1416, 1392] tank_counts=[1438, 1434, 1428, 1416, 1392] room_sigma24=0.70 trust=0.50 margin_24h=0.35
+RESULT tree=381da76e plan='night+afternoon off' frost_hold=False meter_kw=None holding_cycles=0 room_counts=[1438, 1434, 1428, 1416, 1392] tank_counts=[1438, 1434, 1428, 1416, 1392] room_sigma24=0.70 trust=0.50 margin_24h=0.35
