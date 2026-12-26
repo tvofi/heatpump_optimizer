@@ -69,3 +69,4 @@
 09:57:31 crash only custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF under tests/features_cycle.py: NameError: name 'gone' is not defined. Did you mean: 'Zone'?
 10:01:49 harmless comment under tests/features_actuation.py: LIVES 94s
 10:01:49 KILLED custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF by tests/features_actuation.py (84s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
+10:05:48 KILLED custom_components/heatpump_optimizer/zone_solver.py:161 GUARD_OFF by tests/features_actuation.py (97s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; with three groups the power guard, t
