@@ -12,7 +12,7 @@ python3 tests/features_inputs.py rc=0 (53 s, logs/003.log)
 python3 tests/features_surface.py rc=0 (68 s, logs/004.log)
 python3 tests/rolling.py rc=0 (260 s, logs/005.log)
 python3 tests/harness_headers.py rc=0 (153 s, logs/006.log)
-python3 tests/arch_score.py: NOT RUN to its end yet: running for 3 min, last line: === architecture score calibration (R9-EG-A1) ===
+python3 tests/arch_score.py: NOT RUN to its end yet: running for 6 min, last line: === architecture score calibration (R9-EG-A1) ===
 closure.py check: NOT RUN
 python3 tests/finite_boundary.py: NOT RUN
 
