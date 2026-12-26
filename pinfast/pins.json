@@ -1,1 +1,17 @@
-{}
+{
+  "custom_components/heatpump_optimizer/sysid.py:HousePlant.delivered_heat RETURN_DEL c8ff1eef": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return float(delivered_heat_kw(self.pump, cop, power_kw))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify_slab RETURN_DEL 2062cbe4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
