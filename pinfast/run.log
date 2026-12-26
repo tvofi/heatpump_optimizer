@@ -73,3 +73,5 @@
 04:17:05 KILLED custom_components/heatpump_optimizer/ledger.py:383 GUARD_OFF by tests/features.py (107s): the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state
 04:19:26 unchanged tests/features_model.py: rc=0 failed=0 141s
 04:19:27 harmless comment under tests/features_model.py: LIVES 141s
+04:31:35 unchanged tests/boost_drift_replay.py: rc=0 failed=0 254s
+04:32:56 unchanged tests/features_plan.py: rc=0 failed=0 809s

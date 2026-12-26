@@ -17,6 +17,12 @@
   "seconds": 14.3,
   "harmless": "not needed"
  },
+ "tests/boost_drift_replay.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 254.1,
+  "harmless": "not needed"
+ },
  "tests/boost_duration.py": {
   "rc": 0,
   "failed": 0,
@@ -82,6 +88,12 @@
   "failed": 0,
   "seconds": 141.0,
   "harmless": "LIVES"
+ },
+ "tests/features_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 809.4,
+  "harmless": "not needed"
  },
  "tests/features_surface.py": {
   "rc": 0,

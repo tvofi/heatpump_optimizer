@@ -21,3 +21,4 @@
 {"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 78.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/features.py", "seconds": 1124.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/boost_drift_replay.py", "seconds": 245.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/features_plan.py", "seconds": 811.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
