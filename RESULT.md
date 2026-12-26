@@ -167,8 +167,9 @@ self-test seat-controls rc=0 (3 s, logs/158.log)
 self-test mutant-driver-anchors rc=1 (1 s, logs/159.log)
 self-test selftest-scope rc=0 (15 s, logs/160.log)
 self-test selftest-scope-mutants rc=0 (130 s, logs/161.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/162.log)
 wave-script rc=0 (5 of 5 steps)
+instrument self-tests rc=1 (146 of 146 steps)
 
     >>> FAILED: python3 tests/stress.py
     FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 259.7x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 266.2x over 3 re-solves (min 265.6x, max 276.2x); winter/tariff+pv+cycle at 254.1x its reference vs its own budget 212.
