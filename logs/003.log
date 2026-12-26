@@ -1,22 +1,3 @@
-  ok   run.sh's two script-accounting exclusion lists name the same scripts
-  ok   every script run.sh skips is one closure.py already refuses to select
-  ok   and a script closure.py will not select is either skipped by run.sh or run by it
-  ok   a run whose OWN conclusion is not a passing one is FAILED, whatever its jobs say
-  ok   and the same jobs under a passing run conclusion are still PASSED
-  ok   and when no job failed the report names the run's conclusion as the evidence
-  ok   pick_runs picks the newest concluded and newest in-flight by created_at, not by listing order
-  ok   a failed lane is superseded only by a NEWER in-flight run that concluded the same job green; every other arm stays FAILED
-  ok   main fetches the in-flight run's jobs and grades with them: a superseded failure exits 0, a newer failed or unreadable lane stays FAILED, and a green concluded run fetches nothing
-  ok   a run carrying no created_at is UNREADABLE, not a KeyError and not a verdict
-  ok   a jobs page that does not carry every job of the run is UNREADABLE, not a partial answer
-  ok   a stale first listing is corroborated before the nightly is called ABSENT, and a nightly every listing agrees is old stays ABSENT
-  ok   the staleness boundary is the one the constant's comment defends
-  ok   a workflow younger than its first cron slot reads NEW and green, the same one 26 h on with no run reads ABSENT, and a disabled one names its state
-  ok   the reporter's schedule period is the nightly cron's: daily
-  ok   the workflow's record is read once when no run exists, and never otherwise
-  ok   nightly.yml titles a lanes=beat run nightly_status.BEAT_TITLE, and no other run
-  ok   a lanes=beat dispatch is never the graded nightly, by discovery or by --run-id; a newer lanes=all dispatch still is (null control)
-  ok   a rowless merge is PENDING until the threshold, and OVERDUE at it
   ok   an EMPTY window is its own verdict and is not reported as a pass
   ok   a record-class merge's open self-row rows it; an ordinary merge's open row does not (null control)
   ok   a row file rows its own pull request and no other
@@ -398,3 +379,22 @@ MUTATION LEDGER: measured -- a measured slice did not reach main
   ok   and main() passes the committed table at its own recorded count (the null control)
   ok   a derived metric with no budget row is a growth, not a pass
 ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+  ok   the CI ratchet counts a lane's rows only from that lane's own artifact
+  ok   the CI ratchet's window parser refuses an empty artifacts response by naming the fetch (a failed fetch is not an empty window)
+  ok   and a good response still yields the same window (the null control)
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 2/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
+  ok   the CI ratchet retries the artifacts list and uses the retry's window
+ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has expired (HTTP 404)
+  ok   a 404 on one artifact's zip is skipped, and the rest of the window lives
+  ok   the ci-ratchet job runs the gather and its self-test from the module
+  ok   and the inline artifacts fetch that swallowed its own failure is gone
+  ok   every HPO_CI_METRICS emitter keeps the file from the children it runs
+  ok   derive_closures.sh writes its own metrics row and hands its child none
+  ok   the CI ratchet counts no `reused` coverage row as a script run
+  ok   the coverage floor re-validation re-measures only the scripts it reused
+  ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
+  ok   the coverage lanes' queue runs each script once, longest-timed unit first
+  ok   the coverage stage's per/walls.tsv times every measured script and carries each reused script's base wall
+  ok   a measured script's late-writing descendant is waited for, not recorded as nodata
+  ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
