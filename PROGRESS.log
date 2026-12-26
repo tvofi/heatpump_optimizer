@@ -50,3 +50,4 @@
 1798254251 HB waits for done-wood
 1798254514 INBOX acked through 1
 1798254516 CKPT NOTE one-engine s1 taken; wood rows start 0 compared snapshot 825b290c6924
+1798254554 CKPT wood rows start 0: 9 of 9 paired movers far better, 18 rows today's bits: the wood stay goes; building snapshot 8883475d6440
