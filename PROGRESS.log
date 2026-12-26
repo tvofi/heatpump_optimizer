@@ -1,2 +1,3 @@
 1798244494 INIT r12-ciproxy-pinfast-outside-a86ca348-s2
 1798244509 CKPT pinfast run started detached; waiting for done-pinfast snapshot a94e0fab01b4
+1798244513 HB waits for done-pinfast
