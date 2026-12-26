@@ -1,2 +1,3 @@
 1798282726 INIT r12-ciproxy-d2-cand-0
 1798282758 HB alive
+1798282762 CKPT cand laid over tree; pinned deps installed; waiting on extractor for run steps snapshot b235bffce8ad
