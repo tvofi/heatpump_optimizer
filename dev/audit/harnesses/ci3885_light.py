@@ -60,6 +60,8 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 sys.path.insert(0, str(ROOT / "tools" / "ci"))
 import prelude  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 P = ROOT / "tools/ci/prelude.py"
 WF = ROOT / ".github/workflows"
@@ -128,6 +130,7 @@ def _selftest() -> tuple[int, list[str], str]:
 
 
 def mutants() -> int:
+    mutant_guard.arm(sorted({m[1] for m in MUTANTS}), root=ROOT)
     rc, fails, last = _selftest()
     print(f"baseline: rc={rc} {last}")
     if rc or fails:
@@ -392,7 +395,8 @@ def main(argv: list[str]) -> int:
     du.add_argument("day")
     sp = sub.add_parser("stalepin")
     sp.add_argument("day")
-    a = ap.parse_args(argv)
+    a, extra = ap.parse_known_args(argv)
+    mutant_guard.select([], extra)  # no subcommand takes a mutant name
     if a.cmd == "stalepin":
         return stalepin(a.day)
     if a.cmd == "dup":

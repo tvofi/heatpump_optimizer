@@ -376,7 +376,11 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"`{head}` (e.g. `ev/HEAD.txt` holding the head you reviewed, beside your command output): "
             f"bus.sh refuses a verdict whose `ev/` names no head. Do NOT run "
             f"bus.sh: its dispatch record lives on the orchestrator's machine, which publishes the verdict "
-            f"there (cloud_relay.sh). Return the verdict on a probe ref, and push nothing else but {TELEMETRY_ALLOWED}; this builds one "
+            f"there (cloud_relay.sh). Before you push a `blocked` verdict, run "
+            f"`node tools/policy/policy_lint.mjs --verdict-class <class>` from a checkout of `origin/main` (the "
+            f"reviewed head may predate the flag), and on rc 1 take a taught word from what it prints; when the word "
+            f"is `mutation-vacuous`, also run `python3 -I tools/audit/seat/survivor_list.py check $W/verdict.md $W/ev` "
+            f"there and name every survivor it prints as UNLISTED. Return the verdict on a probe ref, and push nothing else but {TELEMETRY_ALLOWED}; this builds one "
             f"parentless commit with a private index and touches no branch of your checkout: "
             f"`R=$(git rev-parse --show-toplevel); G=$(git rev-parse --absolute-git-dir); mkdir -p $W/pr && "
             f"cp -r $W/verdict.md $W/ev $W/pr/ && cd $W/pr && T=$(GIT_DIR=$G GIT_INDEX_FILE=$W/idx GIT_WORK_TREE=$W/pr "
@@ -2397,6 +2401,14 @@ def self_test() -> int:
               and "never end your turn while a background poll runs" in t for t in (rv, hv))
           and "`git ls-remote origin refs/heads/probe/rev-7-abc123`" in rv
           and "`git ls-remote origin refs/heads/probe/revt-t-1-abc123`" in hv)
+    check("the reviewer checks a blocked verdict's class word against origin/main before the push, and lists the "
+          "survivors of a mutation-vacuous one, at the PR and at the handoff (#4511)",
+          all("Before you push a `blocked` verdict, run `node tools/policy/policy_lint.mjs --verdict-class <class>` "
+              "from a checkout of `origin/main`" in t and "on rc 1 take a taught word from what it prints" in t
+              and "`python3 -I tools/audit/seat/survivor_list.py check $W/verdict.md $W/ev`" in t
+              and t.index("--verdict-class <class>") < t.index("Return the verdict on a probe ref") for t in (rv, hv)))
+    check("no other role is told to check a class word (null control)",
+          all("--verdict-class" not in t and "survivor_list.py" not in t for r, t in prompts.items() if r != "reviewer"))
     check("a required-red packet does not stop the reviewer while classify reads WAIT: classify decides",
           "A review_packet `required-red` signal does not stop you while classify prints WAIT: classify decides" in rv)
     check("WAIT is bounded: past about 30 minutes an incomplete review pushes `ci-wait` with the classify line",

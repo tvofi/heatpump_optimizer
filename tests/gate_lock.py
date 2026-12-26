@@ -10,7 +10,7 @@ proceed after crash or expiry.
 
 The owner file may also carry ``pid=`` — the process the holder names as its
 own (``--owner-pid``;#1143). A lease that is neither expired nor holding-marked
-but whose named process is gone, with nothing holding flock, is orphaned: take()
+but whose named process is gone, with nothing holding flock, is orphaned. take()
 steals it at once instead of serialising the box behind a seat that has exited.
 The probe is opt-in because no safe default exists — the pid that invoked this
 process is a per-command shell (measured: it changes on every command), not the
@@ -51,8 +51,8 @@ advisory (``dev/governance/rules/gate-scoping.md``). ``needs_lease`` classifies 
 ``run.sh`` dispatches on: ``lease``, ``slot`` or ``none``.
 
 A pool slot is held for the LIFE of its run, not for its lease: the taker's pid
-is recorded and an expired slot is freed only when that pid is gone, because
-under load a prepr routinely runs past ``LEASE_SECONDS`` and expiry-stealing
+is recorded and an expired slot is freed only when that pid is gone. That is
+because under load a prepr routinely runs past ``LEASE_SECONDS`` and expiry-stealing
 admitted a fifth while the first still ran. The exclusive lease keeps its
 expiry rule, since a stress run measures the machine and must not be extended
 past a waiter. ``slot-status`` counts both witnesses of an over-subscribed
@@ -112,8 +112,8 @@ SLOTS_OWNER_ENV = "HPO_HEAVY_SLOTS_OWNER"
 SLOT_LABEL_ENV = "HPO_SLOT_LABEL"
 # The recorded seconds (tests/closures_recorded/) at or above this are
 # the multi-minute CPU side: they join the slots. Below it they are seconds and
-# run unleased. stress.py (760 s) and harness_headers.py (100 s) measure the
-# machine and take the exclusive lease whatever this says.
+# run unleased. stress.py and harness_headers.py measure the machine and take
+# the exclusive lease whatever `_recorded_seconds` reads for them.
 SLOT_MIN_SECONDS = 69
 MACHINE_MEASURING = ("tests/stress.py", "tests/harness_headers.py")
 # A waiter rewrites its ticket every poll; one this far past it is dead.
@@ -138,9 +138,9 @@ PRIORITY_AGING_SECONDS = 600
 # --- the pool's liveness rule (R10-GATE-PRIORITY, tvofi 2026-10-20) ----------
 # A slot is held for the LIFE of its run. `take_slot` records a pid (the
 # caller's, else its own) and `_free_slot` frees an expired slot only when that
-# pid is gone: a prepr under load routinely outlives the 30-minute lease, and
+# pid is gone. A prepr under load routinely outlives the 30-minute lease, and
 # expiry-based stealing let a later run take the freed slot while the first was
-# still running, so the pool admitted more heavy runs than HEAVY_SLOTS while
+# still running. So the pool admitted more heavy runs than HEAVY_SLOTS while
 # reporting the cap. The exclusive lease keeps its expiry rule -- a stress run
 # measures the machine and must not be extended past a waiter.
 UNLEASED_PREFIX = "unleased-"
@@ -346,8 +346,8 @@ def _orphaned(lock_dir: Path, owner: Owner) -> bool:
     """A lease that named its owner's process and that process is gone (#1143).
 
     Requires all three: the owner recorded a pid, the pid is provably dead, and
-    nothing holds flock. flock_available keeps the gate's own children honest —
-    a gate that inherited the fd still holds flock after its parent is killed,
+    nothing holds flock. flock_available keeps the gate's own children honest.
+    A gate that inherited the fd still holds flock after its parent is killed,
     and must not be read as orphaned. A pid the kernel has REUSED reads as
     alive and the lease is kept, which is conservative rather than wrong.
     """
@@ -434,7 +434,10 @@ def _enqueue(lock_dir: Path, label: str, ticket: Path | None, *,
 
 
 def _read_priority(raw: str | None) -> int:
-    """A declared priority as an int in ``0..PRIORITY_MAX``; 0 for anything else.
+    """A declared priority as an int in ``0..PRIORITY_MAX``.
+
+    An integer outside the range is clamped to it; anything that is no integer
+    reads as 0.
 
     Absent, empty, non-integer and out-of-range values all land in the range
     rather than outranking work or crashing the queue: a caller's typo must not
@@ -756,11 +759,11 @@ def take_slot(
     """Claim one of ``slots`` heavy slots for ``label``; return (index, owner).
 
     Priority, then arrival like the single lease: while every slot is held a
-    caller queues behind older live tickets, and a free slot goes to the oldest
+    caller queues behind older live tickets. A free slot goes to the oldest
     ticket in the highest band present, so a fifth caller waits rather than
     loading the box. ``owner_pid`` names a process that outlives the commands
     holding the slot, so a later take steals a slot whose seat has exited
-    (#1143); when it is omitted the taking process's own pid is recorded, and
+    (#1143). When it is omitted the taking process's own pid is recorded, and
     that live pid is what holds the slot past ``expires_at`` (``_free_slot``).
     ``slots`` defaults to `heavy_slots()`, the pool's own capacity.
     ``priority`` (or ``$HPO_GATE_PRIORITY``) orders the waiter; see the module
@@ -1050,7 +1053,7 @@ def needs_lease(scope_run: str) -> str:
     MACHINE_MEASURING script is leased whatever the recordings say. And a name
     the recordings do NOT carry -- `tests/rolling.py` is the one run.sh
     dispatches, gated behind `SLOW=1` so nothing ever timed it -- JOINS THE
-    SLOTS: an untimed script's weight is unknown, and the conservative answer
+    SLOTS. An untimed script's weight is unknown, and the conservative answer
     for an unknown is the pool, which bounds it, never `none`, which leaves it
     unbounded beside three other scripts. Only a recordings reader that cannot load at
     all -- a corrupted tree, where no name at all can be classified -- takes
@@ -1887,7 +1890,7 @@ def _priority_cases(g) -> list[tuple[str, bool, str]]:
     def delayed_read(d: Path, got: list[str]) -> tuple[bool, str]:
         # The free-slot step reads a slot, sees nothing, then acts. A rival that
         # creates the slot in that gap (the delay-only plant, made exact: it fires
-        # right after the missing read) must keep it: `_free_slot` once looked a
+        # right after the missing read) must keep it. `_free_slot` once looked a
         # second time (`is_file`), saw the rival's file and unlinked it, so both
         # held the one slot.
         pool = g.pool_dir(d)
@@ -2056,7 +2059,7 @@ def _priority_cases(g) -> list[tuple[str, bool, str]]:
 def _slot_hold_cases(g) -> list[tuple[str, bool, str]]:
     """The pool's liveness rule and its two witnesses, against module ``g``.
 
-    A slot is held for the life of its run: a holder whose named process is
+    A slot is held for the life of its run. A holder whose named process is
     alive keeps it past ``expires_at``, a dead or absent one is stolen at once,
     and only a legacy slot with no pid is freed by expiry alone. Every arm
     PLANTS the lease state it measures -- a past ``expires_at`` -- so none
