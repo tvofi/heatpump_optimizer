@@ -398,6 +398,6 @@ def describe_plant(
         other = _Builder(b.layout, edges, next(inlet for inlet in _PUMP_INLET_PIPES if inlet != (p.pump_inlet or PUMP_INLET_BUFFER_BOTTOM)))
         other.parts = b.parts
         _add_pipes(other)
-        coupling["other_inlet"] = {"pipes": other.pipes, "junctions": other.junctions}
+        plant["other_inlet"] = {"pipes": other.pipes, "junctions": other.junctions}
         plant["templates"]["coupling"] = coupling
     return plant

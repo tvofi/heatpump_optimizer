@@ -18588,7 +18588,7 @@ const PROCESS_PLACE = {
     col: 3, band: "B", dx: 0.5, dy: 3, w: 7, h: 6, title: "above", ports: {},
   },
   buffer: {
-    col: 4, band: "A", vessel: true, center: true, mid: 11, clear: 3.75, front: "left", title: "above",
+    col: 4, band: "A", vessel: true, center: true, mid: 11, front: "left", title: "above",
     store: "primary",
     ports: {
       top: ["front", 0.14], mid: ["front", 0.5], bottom: ["bottom", 0.5],
@@ -18918,7 +18918,7 @@ function processTagRouting(plant, parts, junctions, segs) {
   const direct = hasSeg(segs, "lower_zone.out", B) || hasSeg(segs, "lower_zone.out", `${B}_e`);
   const split = segs.some((s) => s.from === `${V}_e`);
   const jTable = [
-    [T, { lane: L.coupling, anchor: { ref: "buffer_tank.top" }, fixedTrack: wv }],
+    [T, { lane: L.coupling, anchor: { col: parts.has("mixing_valve") ? 3 : 4 }, fixedTrack: wv }],
     [`${T}_e`, { lane: L.coupling, anchor: { col: 4, order: 1 }, fixedTrack: wv }],
     [`${T}_s`, { anchor: { col: 4, order: 1 } }],
     [S, { anchor: { col: 4, yRef: "buffer_tank.supply" } }],
@@ -20399,7 +20399,7 @@ function plumbingDrawn(plant, draft) {
     templates.coupling = { ...coupling, tanks: draft.tank_coupling || coupling.tanks };
     if (draft.tank_coupling) templates.coupling.typical = false;
     if (draft.pump_inlet) templates.coupling.inlet = draft.pump_inlet;
-    if (draft.pump_inlet && draft.pump_inlet !== plumbingAnswers(plant).pump_inlet.value) piped = coupling.other_inlet;
+    if (draft.pump_inlet && draft.pump_inlet !== plumbingAnswers(plant).pump_inlet.value) piped = plant.other_inlet;
   }
   const parts = plant.parts.map((p) => (p.kind === "dhw_tank" && p.exchanger && draft.dhw_exchanger
     ? { ...p, exchanger: draft.dhw_exchanger, typical: false } : p));
