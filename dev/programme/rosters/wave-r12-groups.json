@@ -7245,7 +7245,8 @@
     "dev/audit/harnesses/r10_heat_meter.py (from the #4923 carry audit): its stand-in coordinator is older than the zone learner and stops; repair it or retire the arms.",
     "Permanent rule to write into the policy beside the simplicity text, designer.md and design-review.md, one place each, by reference: tvofi, 25 December, verbatim: \"the general rule from now on should be that the AI should only do things no reasonably simple mechanical check can do\". Design review blocks where a simple check would do, for every feature that calls a language model. Policy texts may merge after an approving review.",
     "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- verdict/4919 (R12-NZONE-LEARNER, merged): three audit harnesses still read the learners' trust region or loss rejection from the coordinator.\n- probe/pre-structure-counters-f-cdd6d942-local (R12-ARCHSCORE-COUNTERS, done): unpinned Awaitable/Coroutine arm of annotation_shape in tests/structure.py; quoted \"Any\" spellings in the entry census.\n- probe/pre-archscore-recalibration-5e4a1d7c-local (no roster row yet): the spellings of the copy census that still split or read 0.",
-    "r12_refusal_reach.py cannot be measured as root, since beat_jobs.py's self-test is red there; it should print the failing check's name."
+    "r12_refusal_reach.py cannot be measured as root, since beat_jobs.py's self-test is red there; it should print the failing check's name.",
+    "b1 (cut of 26 December): the six permanent rulings in dev/programme/RULINGS.md (lines 38, 186, 208 with 287, 338, 388, 414) go into policy, with the three homeless rules and the round-tied and wrong lines in policy, decision and dimension files (survey ref 23fe5d9eac36, RESULT.md)."
    ],
    "wave": 12,
    "resume": {
@@ -13469,7 +13470,8 @@
     "R12-MOVE-M8-LEARNER-STATE",
     "R12-OWNER-COMBI-LAYERED-P0",
     "R12-OWNER-ARCHSCORE-RECALIBRATION",
-    "R12-OWNER-LEARNED-EDITS"
+    "R12-OWNER-LEARNED-EDITS",
+    "R12-OWNER-STATELESS-DOCS-P2-MOVES"
    ],
    "files": [
     "tools/audit/seat/closeout.py",
@@ -13503,7 +13505,7 @@
    "kind": "instrument",
    "class": "process",
    "severity": "medium",
-   "size": "L",
+   "size": "S",
    "wave": 12,
    "issues": [],
    "fixes": [],
@@ -13538,12 +13540,13 @@
    "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP. Correction (tvofi, 25 December, verbatim): \"Archives of past work history should not be classified as dead\". The record of past work is kept and never listed as dead (audit round reports, root-cause records, decision records, delivery rows, finished rosters and state folders, triage, register, dev/archive); for such a file the only questions are whether it poses as current (then marked or moved as archive, text unchanged) and whether a living document still sends readers to it as in force. Dead means only neither history nor in use.\n\nPart 1, may start before the survey: tvofi, verbatim: \"Yes, remove the Cursor copy of the rules\". Job fix-r12-stateless-docs-p1-cursor on sonnet, base the tools batch\u2019s next head; it lands after the tools batch together with R12-LEDGERED-SURVIVORS part 2. Delete .cursor/rules and whatever under .cursor serves only Cursor; rules_sync.mjs writes and checks only .claude/rules; CI steps, closure.py lists, layout, policy budgets (recorded down), policy_lint and every sentence naming .cursor/rules or a rule as .mdc follow; instruments that exist only for Cursor sessions are named for the survey, not deleted.",
    "resume": {
     "stage": "not-started",
-    "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents"
+    "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S"
    },
    "carry": [
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last.",
     "Owner rulings, 2026-12-25, verbatim: \"You may delete the first 2. Pictures and logos stay, since they define the integrations visual design voice. I agree with moving round 9-11 to the archive, I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\" and \"Yes, I still use antigravity\".\n- Delete exactly .claude/workflows/web-decomp-stage.js, and codeql-triage-poll.sh with its instrument page; in the same change the edits that go with them (the INERT line in tests/closure.py, the INSTRUMENTS.md index line, any skill or workflow listing). The commit message names ab7f45c2ad as the last commit that holds the two.\n- Nothing else is deleted: the pictures in docs/img/brand and the SVG pictures in docs/img/readme stay; make_readme_figures.py is not changed.\n- The round 9, 10 and 11 state folders move to dev/archive, text unchanged, with tests/layout.json and the location in closeout.py edited along.\n- Every agy_* script, its pages, .agents/ and tools/policy/agy_hook_bridge.py are in use and stay.\n- Cursor removal (fix-r12-stateless-docs-p1-cursor): first check whether .agents/, agy_sync_from_claude.py or agy_hook_bridge.py reads .cursor/rules or the generator's Cursor output; show with those scripts' own self-tests before and after that they keep working without .cursor/.",
-    "Supersedes the Cursor bullets above and the earlier ruling \"Yes, remove the Cursor copy of the rules\". tvofi, 2026-12-25, verbatim: \"Changed my mind on the cursor rules, they stay. Both antigravity's and cursors general rules should be generated mechanically from the canonical Claude rules, and only platform specific details are added by that platform\".\n- fix-r12-stateless-docs-p1-cursor is cancelled; nothing under .cursor/ is removed.\n- Part 1 is fix-r12-stateless-docs-p1-platform-rules (sonnet): table of what each platform loads, hand-written general text moved into the generator's canonical source, one platform-detail file per platform, and a check that refuses a hand edit, a missing general rule and a stale plugin source."
+    "Supersedes the Cursor bullets above and the earlier ruling \"Yes, remove the Cursor copy of the rules\". tvofi, 2026-12-25, verbatim: \"Changed my mind on the cursor rules, they stay. Both antigravity's and cursors general rules should be generated mechanically from the canonical Claude rules, and only platform specific details are added by that platform\".\n- fix-r12-stateless-docs-p1-cursor is cancelled; nothing under .cursor/ is removed.\n- Part 1 is fix-r12-stateless-docs-p1-platform-rules (sonnet): table of what each platform loads, hand-written general text moved into the generator's canonical source, one platform-detail file per platform, and a check that refuses a hand edit, a missing general rule and a stale plugin source.",
+    "Cut of 26 December (coordinator): this row's scope is now only the handover rewrite and the check that no page names a round number; it stays after R12-CLASS-CLOSE-GOV. The ruling 'moves and labels after the text groups' is replaced by the coordinator's ruling of 26 December: the moves go now, as job fix-r12-stateless-docs-p1-moves; the records moves are R12-OWNER-STATELESS-DOCS-P2-MOVES."
    ]
   },
   {
@@ -15133,6 +15136,51 @@
     "next_step": "dispatch designer.md",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
+  },
+  {
+   "group": "R12-OWNER-STATELESS-DOCS-P2-MOVES",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "files": [
+    "dev/programme/carries/",
+    ".claude/workflows/carry-1921.json",
+    ".claude/workflows/wave-3l-groups.json",
+    "docs/design/",
+    "tools/audit/archscore/ABOUT.md",
+    "dev/README.md",
+    ".github/CODEOWNERS",
+    "dev/programme/RULINGS.md"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders to dev/archive/ text unchanged, cut spent sections of RULINGS.md verbatim into dev/archive/, move the history passages of archscore ABOUT.md, and remove CODEOWNERS lines naming paths that do not exist without any file losing its owner. Job fix-r12-stateless-docs-p2-records-moves, after the p1 moves; opus reviews the carry table. No chain predecessor; finishes before R12-CLOSEOUT-CLEANUP.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R12-TEXT-dev-docs): Approved cut of R12-OWNER-STATELESS-DOCS: the records part runs on its own beside the chain."
    }
   }
  ]
