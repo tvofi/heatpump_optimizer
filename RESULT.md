@@ -54,7 +54,7 @@ self-test app-push rc=0 (61 s, logs/045.log)
 self-test app-approval rc=0 (43 s, logs/046.log)
 self-test merge-main-bot rc=0 (0 s, logs/047.log)
 self-test superseded-run-canceller rc=0 (1 s, logs/048.log)
-self-test figure-block: NOT RUN
+self-test figure-block rc=0 (0 s, logs/049.log)
 self-test dependabot-merge-decision: NOT RUN
 self-test dependency-graph-census: NOT RUN
 self-test app-verdict-poster: NOT RUN
