@@ -332,10 +332,9 @@ def _scaled(base_minutes: float, scale: float) -> float:
 _POLLING_SOURCES: WeakKeyDictionary[Any, set[str]] = WeakKeyDictionary()
 
 
-#: What may go quiet past its limit without being an Input Problem, since its source pushes on change: the
-#: pump's flags, which hold for days (defrost off through a mild day, online on; D14-s2-01), and the sensors that
-#: rest on one value for hours -- a solar meter at 0 W all night, a still plant room, steady indoor air. Stale for
-#: their reader all the same, the safe direction for control: a flag latched on yesterday excludes no COP sample today.
+#: What may go quiet past its limit without being an Input Problem (D14-s2-01): the pump's flags, pushed on
+#: change and held for days, and the sensors that rest on one value for hours, as a solar meter at night. Stale
+#: for their reader all the same: a flag latched on yesterday excludes no COP sample today.
 QUIET_WHEN_PUSHED_KEYS: frozenset[str] = frozenset({
     CONF_HEAT_PUMP_FAULT_ENTITY, CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,

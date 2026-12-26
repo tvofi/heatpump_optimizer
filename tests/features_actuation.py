@@ -5106,9 +5106,7 @@ R.check(
     and _pa_dhw_let_go == [(0, "DHW (Hot Water)"), (31, "DHW (Hot Water)"), (122, "Heating + DHW")],
     f"{_pa_dhw_mild} / {_pa_both_ledger[89:]} / {_pa_dhw_obs} / {_pa_obs_ledger[89:]} / {_pa_dhw_let_go}",
 )
-# One lease on the duty served, whatever path served it (R12-SIMPLIFY-P04). A frost hold serves heating, so the
-# hot-water-only stretch after it is a new one, with an Off in or after the hold too; and the ledger books the pass
-# that lapsed as the baseline on a both step as on a hot-water one.
+# One lease on the duty served, whatever path served it (R12-SIMPLIFY-P04): a frost hold serves heating.
 _pa_led_both, _pa_led_warm = [], []
 _pa_both_dhw(20.0, ledger=_pa_led_both), _pa_both_dhw(21.0, ledger=_pa_led_warm)
 _pa_frosts = [_pa_both_dhw(20.0, until=135, space_kw=0.0, frost=range(30, 40), optimizer_off=off) for off in ((), (40,), (35,))]

@@ -25169,8 +25169,7 @@ R.check(
     "the guard holds the configured comfort target through the setback",
 )
 
-# A what-if caps its floor by the live plan's rule, moved as far as the ask moves its target: the card's from the
-# configured one, so at the ask itself; a degree tile's from its solve's, as an away or economy solve has its own.
+# (the target an ask moves from, the ask): the card's moves from the configured 21, an away solve's tile from 16.
 _wic_cap = [_whatif_mod.WhatIfSnapshot.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
     (21.0, {}), (21.0, {"target_temp": 18.0}), (21.0, {"target_temp": 21.3}), (16.0, {"target_temp": 17.0}), (16.0, {}))]
 R.check(
