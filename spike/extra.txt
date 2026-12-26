@@ -1,0 +1,27 @@
+one tank, one sensor in both slots, entered so questions in 0 of 10 {}
+  the same, two tanks entered questions in 10 of 10 {'same_sensor:buffer+hot_water': 10, 'hot_water_answer:buffer': 2}
+tank off while away questions in 0 of 10 {}
+  the same without the kept mask questions in 10 of 10 {'level:hot_water': 10}
+direct piping, one sensor for both returns, allowed questions in 0 of 10 {}
+loop return repaired 0 days ago questions in 10 of 10 {'hot_water_answer:loop_return': 10}
+loop return repaired 1 days ago questions in 10 of 10 {'hot_water_answer:loop_return': 10}
+loop return repaired 2 days ago questions in 10 of 10 {'hot_water_answer:loop_return': 10}
+loop return repaired 3 days ago questions in 10 of 10 {'hot_water_answer:loop_return': 10}
+loop return repaired 4 days ago questions in 1 of 10 {'hot_water_answer:loop_return': 1}
+loop return repaired 5 days ago questions in 0 of 10 {}
+loop return repaired 7 days ago questions in 0 of 10 {}
+piping not known, right questions in 0 of 10 {}
+two floors: loop on one floor, main thermometer -3 K on the other questions in 0 of 20 {}
+two floors: loop on one floor, main thermometer +3 K on the other questions in 0 of 20 {}
+wood tank, floor fed past the valve questions in 0 of 10 {}
+wood tank, radiators fed past the valve questions in 0 of 10 {}
+cooling with buffer and valve, summer questions in 0 of 10 {}
+nothing optional entered questions in 0 of 10 {}
+
+wrong entries found over all rows; and without one rule
+all rules {'supply/return swapped': 68, 'in/out swapped': 74, 'hot water sensor outdoors': 76, 'highest power at half': 68, 'pump return as loop return': 47, 'loop return as pump return': 44, 'tanks swapped': 54, 'same sensor twice': 60} of {'supply/return swapped': 76, 'in/out swapped': 80, 'pump return as loop return': 76, 'loop return as pump return': 76, 'hot water sensor outdoors': 76, 'highest power at half': 76, 'same sensor twice': 76, 'tanks swapped': 60}
+without same_sensor {'same sensor twice': -60}
+without order {'supply/return swapped': -68, 'in/out swapped': -23}
+without hot_water_answer {'pump return as loop return': -38, 'loop return as pump return': -44, 'tanks swapped': -26}
+without level {'in/out swapped': -8, 'hot water sensor outdoors': -71, 'pump return as loop return': -2, 'tanks swapped': -7}
+without power {'highest power at half': -68}
