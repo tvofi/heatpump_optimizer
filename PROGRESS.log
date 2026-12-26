@@ -1,3 +1,4 @@
 1798284666 INIT r12-ciproxy-batch-h-pin
 1798284673 HB alive
 1798284686 HB waits for done-setup
+1798284858 CKPT setup done; batch H pin run started (steps 1-9) snapshot f23f54ec5d2a
