@@ -23,7 +23,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .zone_groups import (
-    ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+    ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
 
 if TYPE_CHECKING:
@@ -256,8 +256,12 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> S
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
     ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0
-    sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
-               p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
+    if p.zone_groups:
+        zones = zone_arrays(p.zone_groups)
+        sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt_hours, 1e-6)).min()))
+    else:
+        sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
+                   p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
@@ -1155,22 +1159,19 @@ def valve_two_zone_batch(
     )
     floor_temp = np.minimum(T_upper, T_slab)
     drawn = q_rad + q_floor
-    scale, zero, wood_draw, q_wood_loss = _stores_backing(
+    backed, wood_draw, q_wood_loss = _stores_backing(
         p, (T_buf, T_wood if two_tank else None, floor_temp), flow_set, drawn, thermal_power,
         q_buf_loss, ext, dt, (C_buf, C_w))
-    q_rad = q_rad * scale * zero
-    q_floor = q_floor * scale * zero
-    return q_rad, q_floor, wood_draw, q_wood_loss
+    return q_rad * backed, q_floor * backed, wood_draw, q_wood_loss
 
 
 def _stores_backing(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray | None, np.ndarray], flow_set: float,
     drawn: np.ndarray, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any, dt: float,
     capacities_kwh_k: tuple[float, float],
-) -> tuple[np.ndarray, np.ndarray, Any, Any]:
-    """What the stores can back of the circuits' draw, for a batch: the two
-    factors every circuit takes, ``scale`` where they fall short and ``zero``
-    where they hold nothing, then the wood tank's draw and loss, kW.
+) -> tuple[np.ndarray, Any, Any]:
+    """What the stores can back of the circuits' draw, for a batch: the part of
+    it every circuit gets, then the wood tank's draw and loss, kW.
 
     ``temps`` is the tank, the wood tank (``None`` where it is not its own
     store) and the coldest zone the circuits feed."""
@@ -1194,17 +1195,10 @@ def _stores_backing(
             drawn - wood_draw, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
     else:
         delivered = tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
-    # The scalar three-way branch, as multiplicative
-    # selectors on already-computed values: bit-identical
-    # in every arm (q*scale, q*1.0, or 0.0 exactly). The
-    # division guards drawn==0 -- np.where evaluates both
-    # arms, and an unguarded 0/0 NaN would poison states
-    # through the subsequent multiplications.
-    cond_scale = (drawn > delivered) & (delivered > 0.0)
-    drawn_safe = np.where(drawn > 0.0, drawn, 1.0)
-    scale = np.where(cond_scale, delivered / drawn_safe, 1.0)
-    zero = np.where(delivered <= 0.0, 0.0, 1.0)
-    return scale, zero, wood_draw, q_wood_loss
+    # The scalar branch to the bit: what is delivered of the draw, 0 included, and the whole of it where nothing falls short.
+    # Only a row that falls short divides, so a draw of 0 never does.
+    backed = np.divide(delivered, drawn, out=np.ones_like(drawn), where=delivered < drawn)
+    return backed, wood_draw, q_wood_loss
 
 
 def two_tank_rates(
@@ -1355,7 +1349,7 @@ def _nzone_top_equilibrium(
 
 class ZoneDelivery(NamedTuple):
     """What the zone groups' circuits get in one step behind the valve, kW: from
-    the stores and from a second source, ``[B, K]``, and the wood tank's draw and
+    the stores and from a second source, ``[K, B]``, and the wood tank's draw and
     standing loss, ``[B]``, 0 where it is not its own store."""
 
     stores: np.ndarray
@@ -1370,28 +1364,28 @@ def nzone_valve_delivery(
 ) -> ZoneDelivery:
     """:func:`valve_two_zone_delivery` for any number of circuits, over a batch.
 
-    ``node`` is what each circuit heats, ``[B, K]``. ``tanks`` is the tank and
+    ``node`` is what each circuit heats, ``[K, B]``. ``tanks`` is the tank and
     the wood tank, ``None`` where it is not its own store. The stores back the
     circuits' sum down to the coldest of them, and a shortfall is shared in
     proportion. ``source`` is a step's second source where the plant lifts one."""
     zones = zone_arrays(p.zone_groups)
     ua = valve_ua(p) * zones.emitter_share
     T_buf, T_wood = tanks
-    q_buf_loss, floor_temp = buffer_loss_kw(p, T_buf), node.min(axis=1)
+    q_buf_loss, floor_temp = buffer_loss_kw(p, T_buf), np.minimum.reduce(node)
     if source is not None:
         stores, sources = series_lift(
-            [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],
+            [(np.maximum(0.0, ua[k] * (flow_set - node[k])) * emitter_factor, node[k]) for k in range(len(ua))],
             flow_set, T_buf,
             lambda drawn: tank_bounded_draw(
                 drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf, floor_temp, dt_hours),
             source, p.emitter_design_delta_t_floored,
         )
-        return ZoneDelivery(np.stack(stores, axis=1), np.stack(sources, axis=1))
+        return ZoneDelivery(np.stack(stores), np.stack(sources))
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
-    inlet = np.where(zones.bypasses_valve, T_buf[:, None], np.minimum(supply, flow_set)[:, None])
-    q = np.maximum(0.0, ua * (inlet - node)) * emitter_factor
-    scale, zero, wood_draw, wood_loss = _stores_backing(
-        p, (T_buf, T_wood, floor_temp), flow_set, sum_groups(q), thermal_power, q_buf_loss, ext, dt_hours,
+    inlet = np.where(zones.bypasses_valve[:, None], T_buf, np.minimum(supply, flow_set))
+    q = np.maximum(0.0, ua[:, None] * (inlet - node)) * emitter_factor
+    backed, wood_draw, wood_loss = _stores_backing(
+        p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(q), thermal_power, q_buf_loss, ext, dt_hours,
         (buffer_capacity(p), p.wood_tank_thermal_mass))
-    q = q * scale[:, None] * zero[:, None]
+    q = q * backed
     return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)

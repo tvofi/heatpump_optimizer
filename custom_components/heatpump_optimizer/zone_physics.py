@@ -36,7 +36,7 @@ from .valve_store import (
     valve_two_zone_delivery, valve_ua,
 )
 from .zone_groups import (
-    ZoneArrays, house_temperatures, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+    ZoneArrays, house_temperatures, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
 
 if TYPE_CHECKING:
@@ -52,8 +52,12 @@ if TYPE_CHECKING:
 # it ``simulate_step`` subdivides only an extreme configuration.
 EULER_MONOTONE_MAX_RATIO: float = 1.0
 
-#: The pump's heat, kW per row, at a step and the tank temperatures it charges.
-PumpHeat = Callable[[int, np.ndarray], np.ndarray]
+#: The pump's heat, kW, at a step, the tank temperatures it charges, and the rows of the batch they are.
+PumpHeat = Callable[[int, np.ndarray, Any], np.ndarray]
+
+#: Steps between two looks at which schedules of a batch have parted (``_spans``). Each look costs about half a step of a
+#: one-zone house, and until the next one a row that parts early is walked beside its twin.
+_SPAN_STEPS = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,13 +68,15 @@ class StepOperators:
     ``slabs`` names. ``phi``, ``[n, N, N]``, is the part of each node's temperature
     every node keeps or takes over by the end of the step. ``gain``, ``[n, N, N]``
     K/kW, is what heat held into a node raises each. Both are ``[into, from]``, no entry
-    negative. ``u_eff`` is ``[n, K]`` kW/K, weather-adjusted.
+    negative. ``u_eff`` is ``[n, K]`` kW/K, weather-adjusted. ``laws`` is each step's
+    ``phi`` beside the ``K`` columns of ``gain`` the emitters heat, ``[N, N + K]``.
     """
 
     phi: np.ndarray
     gain: np.ndarray
     u_eff: np.ndarray
     slabs: np.ndarray
+    laws: tuple[np.ndarray, ...]
 
 
 def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) -> StepOperators:
@@ -100,33 +106,29 @@ def _operators(zones: ZoneArrays, losses: bytes, dt_hours: float) -> StepOperato
     rate, mode = np.linalg.eigh(g / (root[:, None] * root))
     decay = np.maximum(rate * dt_hours, np.finfo(np.float64).tiny)  # a house without a loss has a mode at rate 0, whose limit this is
     back = np.swapaxes(mode, 1, 2)
-    return StepOperators(
-        phi=np.maximum((mode * np.exp(-decay)[:, None, :]) @ back * (root / root[:, None]), 0.0),
-        gain=np.maximum((mode * (-np.expm1(-decay) / decay * dt_hours)[:, None, :]) @ back / (root[:, None] * root), 0.0),
-        u_eff=u_eff, slabs=slabs,
-    )
+    phi = np.maximum((mode * np.exp(-decay)[:, None, :]) @ back * (root / root[:, None]), 0.0)
+    gain = np.maximum((mode * (-np.expm1(-decay) / decay * dt_hours)[:, None, :]) @ back / (root[:, None] * root), 0.0)
+    # Column by column in memory, so that ``step_nodes`` adds the nodes in their order however many schedules it is given.
+    laws = tuple(np.asfortranarray(law) for law in np.concatenate([phi, gain[:, :, zones.heated]], axis=2))
+    return StepOperators(phi, gain, u_eff, slabs, laws)
 
 
-def step_air_slab(
-    ops: StepOperators, i: int, air: np.ndarray, slab: np.ndarray, emitter_kw: np.ndarray, free_kw: np.ndarray,
-    outdoor: float,
-) -> tuple[np.ndarray, np.ndarray]:
-    """The groups' air and slab, ``[B, K]``, after step ``i``.
+def held_rise(ops: StepOperators, free_kw: np.ndarray, outdoor: Sequence[float]) -> np.ndarray:
+    """What the heat no plan moves raises each node by over each step, K ``[n, N, 1]``:
+    ``free_kw`` into the air, ``[n, K]`` (sun, occupancy, a room's own source), and the outdoor air."""
+    held = free_kw + ops.u_eff * np.asarray(outdoor)[:, None]
+    return np.einsum("nkj,nj->nk", ops.gain[:, :, :held.shape[1]], held)[:, :, None]
 
-    ``emitter_kw`` heats each group's slab, or its air without one; ``free_kw``
-    (sun, occupancy, a room's own source) its air. ``einsum`` adds the
-    nodes in order for every row alike. A matrix product does not: a schedule
-    alone would end on another float than as a row of a batch.
+
+def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndarray:
+    """The house's nodes, ``[N, B]``, after a step of ``StepOperators.laws``.
+
+    ``driven`` is the nodes before it over the emitters' kW, ``[N + K, B]``, and
+    ``rise`` the step of ``held_rise``. ``einsum`` over a law stored column by
+    column adds the terms in order for every schedule alike. A matrix product does not: a schedule
+    alone would end on another float than as one of a batch.
     """
-    k = air.shape[1]
-    to_air = emitter_kw.copy()
-    to_air[:, ops.slabs] = 0.0
-    nodes = np.concatenate([air, slab[:, ops.slabs]], axis=1)
-    heat = np.concatenate([to_air + free_kw + ops.u_eff[i] * outdoor, emitter_kw[:, ops.slabs]], axis=1)
-    after = np.einsum("bj,kj->bk", nodes, ops.phi[i]) + np.einsum("bj,kj->bk", heat, ops.gain[i])
-    new_slab = slab.copy()
-    new_slab[:, ops.slabs] = after[:, k:]
-    return after[:, :k], new_slab
+    return np.asarray(np.einsum("kj,jb->kb", law, driven) + rise)
 
 
 def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
@@ -233,7 +235,8 @@ class _Step(NamedTuple):
 
 
 class _Flows(NamedTuple):
-    """One sub-step's plant: each circuit's kW, the tanks after it, and what it books, kW."""
+    """One sub-step's plant: each circuit's kW, ``[K, B]``, the tanks after it, and what it books, kW,
+    0.0 for a flow the plant has not."""
 
     emitter_kw: np.ndarray
     buffer: np.ndarray
@@ -253,20 +256,18 @@ def _unvalved_flows(
     """The plant without a valve: the pump's heat and the free hydronic heat
     reach the circuits by their shares, less what a circuit cannot pass at the hottest flow, and the tank
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
-    q = zones.emitter_share * (pump_kw + step.ext)[:, None]
+    q = zones.emitter_share[:, None] * (pump_kw + step.ext)
     stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
     refused: Any = 0.0
     if limits is None:
         return _Flows(q, stood, wood, refused)
     ua, ceiling = limits.ua, limits.ceiling_c
-    # Heat at or under this, per kelvin the hottest circuit is under the ceiling, passes whole.
-    sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt, 1e-6)).min())) * (1.0 - 1e-9)
-    if pump_kw.max() > sure * (ceiling - node.max()):
+    if pump_kw.max() > limits.sure * (ceiling - node.max()):
         over = np.stack([
-            direct_excess_kw(share * pump_kw, node[:, k], share * ua, ceiling, mass, dt)
+            direct_excess_kw(share * pump_kw, node[k], share * ua, ceiling, mass, dt)
             for k, (share, mass) in enumerate(zip(zones.emitter_share.tolist(), zones.c_node.tolist()))
-        ], axis=1)
-        q, refused = q - over, sum_groups(over)
+        ])
+        q, refused = q - over, sum_circuits(over)
     return _Flows(q, stood, wood, refused)
 
 
@@ -280,10 +281,10 @@ def _valved_flows(
     c_buf, c_w = buffer_capacity(p), p.wood_tank_thermal_mass
     modelled = wood if two_tank else None
     exo = step.exo if step.exo >= 0.0 else combi_net_floored_kw(p.dhw_store, buffer, step.exo, dt)
-    charge = pump_kw + (0.0 if two_tank else step.ext) + exo
+    charge = pump_kw + ((0.0 if two_tank else step.ext) + exo)
     got = nzone_valve_delivery(
         p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
-    drawn, loss = sum_groups(got.stores), buffer_loss_kw(p, buffer)
+    drawn, loss = sum_circuits(got.stores), buffer_loss_kw(p, buffer)
     wood_refused: Any = 0.0
     joined = None
     if modelled is None:
@@ -295,7 +296,7 @@ def _valved_flows(
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
     rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, step.flow_set, joined, limits)
-    source: Any = 0.0 if step.source is None else sum_groups(got.source)
+    source: Any = 0.0 if step.source is None else sum_circuits(got.source)
     return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
 
@@ -321,11 +322,42 @@ def _free_heat(
     return free + room, room
 
 
+class _Span(NamedTuple):
+    """Steps ``first`` to ``last`` of a batch, walked once per distinct start of a schedule: ``rows`` are the schedules walked,
+    ``came`` the place of each among the span before's, and ``of`` each schedule's place among ``rows``."""
+
+    first: int
+    last: int
+    rows: np.ndarray
+    came: np.ndarray
+    of: np.ndarray
+
+
+def parted(plans: np.ndarray) -> np.ndarray:
+    """The first step at which each schedule of ``plans``, ``[B, n]``, differs from the one before it, ``n`` where none does; 0 for the first."""
+    differs = plans[1:] != plans[:-1]
+    return np.concatenate([[0], np.where(differs.any(axis=1), differs.argmax(axis=1), differs.shape[1])])
+
+
+def _spans(apart: np.ndarray, n: int) -> list[_Span]:
+    """The horizon in spans. A gradient's schedules each move one step of the same plan, so half of what they do is a walk
+    another row has made. Rows that have not parted are at the same floats, whatever their order in the batch."""
+    ends = np.append(np.arange(_SPAN_STEPS, n, _SPAN_STEPS), n)
+    walked = np.count_nonzero(apart < ends[:, None], axis=1)
+    spans, first, before = [], 0, np.zeros(len(apart), dtype=np.intp)
+    for last in ends[np.append(walked[1:] != walked[:-1], True)].tolist():
+        new = apart < last
+        rows, of = np.flatnonzero(new), np.cumsum(new) - 1
+        spans.append(_Span(first, last, rows, before[rows], of))
+        first, before = last, of
+    return spans
+
+
 def simulate_nzone(
     model: ThermalModel, start: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries,
     shape: tuple[int, int], dt_hours: float, *,
     valve_targets: Sequence[float | None] | np.ndarray | None = None, hours: Sequence[float] | np.ndarray | None = None,
-    limits: StepLimits | None = None, emitter_factor: float = 1.0,
+    limits: StepLimits | None = None, emitter_factor: float = 1.0, apart: np.ndarray | None = None,
 ) -> NZoneRun:
     """``shape``'s ``(B, n)`` trajectories of the zone groups from ``start``.
 
@@ -333,7 +365,8 @@ def simulate_nzone(
     reads as power. ``valve_targets`` replaces the valve's configured target
     where a step names one. ``limits`` is ``valve_store.direct_limits``, ``None``
     for a metered step. ``emitter_factor`` scales the circuits' draw behind a
-    valve (``valve_store.metered_step``)."""
+    valve (``valve_store.metered_step``). ``apart`` is :func:`parted` of what ``pump_heat`` reads, for a batch whose
+    schedules share their starts."""
     p = model.params
     zones = zone_arrays(p.zone_groups)
     rows, n = shape
@@ -346,31 +379,55 @@ def simulate_nzone(
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
     dt = dt_hours / n_sub
     ops = build_step_operators(zones, sky.loss, dt)
+    rise = held_rise(ops, sky.free, sky.outdoor)
 
-    air, slab = (np.tile(temps, (rows, 1)) for temps in zone_temperatures(p, start))
-    buffer = np.full(rows, float(start.buffer_tank_temperature))
-    wood = None if start.wood_tank_temperature is None else np.full(rows, float(start.wood_tank_temperature))
-    airs, slabs, buffers, woods = [air], [slab], [buffer], [wood]
-    booked = np.zeros((6, rows, n))
-    for i in range(n):
-        step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
-        held = limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
-        for _ in range(n_sub):
-            node, pump_kw = zones.node(air, slab), pump_heat(i, buffer)
-            flows = _valved_flows(
-                p, node, buffer, wood, two_tank, pump_kw, step, dt, emitter_factor, held,
-            ) if throttled else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
-            air, slab = step_air_slab(ops, i, air, slab, flows.emitter_kw, sky.free[i], sky.outdoor[i])
-            buffer, wood = flows.buffer, flows.wood
-            for row, kw in enumerate(flows[3:]):
-                booked[row, :, i] += kw
-        airs.append(air)
-        slabs.append(slab)
-        buffers.append(buffer)
-        woods.append(wood)
-    return NZoneRun(
-        np.stack(airs, axis=2), np.stack(slabs, axis=2), np.stack(buffers, axis=1),
-        None if wood is None else np.stack([w for w in woods if w is not None], axis=1), *(booked / n_sub))
+    air, slab = zone_temperatures(p, start)
+    opened = np.concatenate([air, slab[ops.slabs]])
+    n_nodes = len(opened)
+    nodes, buffers = np.empty((n + 1, n_nodes, rows)), np.empty((n + 1, rows))
+    nodes[0], buffers[0] = opened[:, None], start.buffer_tank_temperature
+    woods = None if start.wood_tank_temperature is None else np.full((n + 1, rows), float(start.wood_tank_temperature))
+    booked: dict[int, np.ndarray] = {}  # of ``_Flows``, the ones the plant has
+    now, buffer, wood = nodes[0], buffers[0], None if woods is None else woods[0]
+    for span in _spans(np.zeros(rows, dtype=np.intp) if apart is None else apart, n):
+        now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
+        # What these rows do, handed to every schedule at the span's end.
+        steps, driven = span.last - span.first, np.empty((n_nodes + len(air), len(span.rows)))
+        after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
+        books: dict[int, np.ndarray] = {}
+        for at, i in enumerate(range(span.first, span.last)):
+            step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
+            held = limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
+            for _ in range(n_sub):
+                driven[:n_nodes] = now
+                node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
+                flows = _valved_flows(
+                    p, node, buffer, wood, two_tank, pump_kw, step, dt, emitter_factor, held,
+                ) if throttled else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
+                driven[n_nodes:] = flows.emitter_kw
+                now, buffer, wood = step_nodes(ops.laws[i], driven, rise[i]), flows.buffer, flows.wood
+                for flow, kw in enumerate(flows[3:]):
+                    if not isinstance(kw, float):
+                        if flow not in books:
+                            books[flow] = np.zeros_like(stood)
+                        books[flow][at] += kw
+            after[at], stood[at] = now, buffer
+            if wood is not None:
+                burnt[at] = wood
+        these = slice(span.first, span.last)
+        nodes[1:][these], buffers[1:][these] = after[:, :, span.of], stood[:, span.of]
+        for flow, book in books.items():
+            if flow not in booked:
+                booked[flow] = np.zeros((n, rows))
+            booked[flow][these] = book[:, span.of]
+        if woods is not None:
+            woods[1:][these] = burnt[:, span.of]
+    by_row = nodes.transpose(2, 1, 0)
+    slabs = np.empty((rows, len(slab), n + 1))
+    slabs[:] = slab[:, None]
+    slabs[:, ops.slabs] = by_row[:, len(air):]
+    return NZoneRun(by_row[:, :len(air)].copy(order="C"), slabs, buffers.T.copy(order="C"), None if woods is None else woods.T.copy(order="C"),
+                    *((booked[flow] / n_sub).T if flow in booked else np.zeros((rows, n)) for flow in range(6)))
 
 
 def step_implicit_nzone(
