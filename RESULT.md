@@ -10,7 +10,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=0 (184 s, 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=0 (83 s, logs/002.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (112 s, logs/003.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1 (136 s, logs/004.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 12 min, last line: ok   a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=1 (835 s, logs/005.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/manual_plan.py: NOT RUN
@@ -161,8 +161,54 @@ mypy-3: NOT RUN
     |     _lim_pl._off_for_a_cycle(_lim_off, 2, False), _lim_pl._off_for_a_cycle(np.isin(np.arange(8), (1, 3, 5, 7)), 2, False), _lim_pl._off_for_a_cycle(np.isin(np.arange(8), (1, 3, 5, 7)), 2, True),
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
     | AttributeError: module 'heatpump_optimizer.dhw_planner' has no attribute '_off_for_a_cycle'. Did you mean: 'off_for_a_cycle'?
+    FAIL two floors read the zone table to the bit: comfort, demand, stored heat, slab cap and terminal cost as the older forms had them  [['0x1.0e7fffffffffbp+7', '0x1.01851eb851eb7p-1', '0x1.033897396d092p+5', '0x1.0ed78d4fdf3b6p+8', '0x1.769999999999ap+4', '0x1.4d6625d51f878p+1']]
+    ok   groups stored on a house whose two-floor flag is still set take the groups' arm, their ids in order; no floors, no per-zone setpoints, and the sensor's track is the first group's
+    ok   the published settlement books the groups' own shortfall, each against its own target
+    ok   the breach report and the reasons read the group with the least margin over its own floor, not the first
+    the last lines:
+    |   ok   the published settlement books the groups' own shortfall, each against its own target
+    |   ok   the breach report and the reasons read the group with the least margin over its own floor, not the first
+    |   ok   one zone cut into K equal groups plans as the one: the same cost, on a mild day the same temperatures, and all its groups alike, with hot water and without
+    |   ok   the mold guard holds a store room at its own target, also while away, and a group without figures at the house's floor
+    |   ok   a room short of its target lifts the floor of its own group alone; a colder room in no group lifts nothing
+    |   ok   a group whose rooms do not read lifts nothing and blocks no other; without the groups' temperatures the lift is gated by name
+    |   ok   each group's lift stops at its own target: the room between its own night floor and night target
+    |   ok   a group under its floor ramps from the floor, not from where it stands
+    |   ok   the why-now drop has a row per group; a caller whose configuration names no groups solves the model's
+    |   ok   away with a return inside the plan holds every group at its set-back figures before it and at its own normal ones from it on, widened and on a holiday too; without a return the setback stands to the end (null)
+    |   ok   one group without figures of its own reads the house's band on both sides of the return, step by step (null)
+    |   ok   each group's why-now drop is its own and ends at the return, and a degree tile moves every group's target on both sides of it
+    |   ok   a solve with one group and with three says why its steps run: the weather ahead is judged at the binding group's target, and heat stored before the cold is named
+    |   ok   a house with groups and a valve the plan may write solves a day with a price peak; a hold asks the warmest of the groups' floors
+    |   ok   a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)
+    |   ok   a room source in the third of three groups warms that group in the plan and no other; upper and lower are the first and the second group; both, or a group that is gone, warms every group
+    |   ok   one group's plan takes a room source's heat as the house without groups does, whatever zone the source names
+    |   ok   null: two floors with the source upstairs take its whole heat in the first of two columns, and plan it to the bit
+    |   ok   with hot water on, a room source in the last of one, two, three and six groups warms that group and no other; behind a valve the others gain only what that group then leaves of the tank's heat
+    |   ok   the plan with hot water takes the last group's source at one and at three groups
+    |   ok   the day without weather holds each group's own mean of its room heat, at one, two, three and five columns
+    |   ok   a group whose id is a floor's name is that group wherever it stands; both is always every group by area
+    |   ok   either room source's zone reads as a stored group's id or one of the three names; a group that is not stored, and anything that is no id, is both, and a value that is no text is repaired as before
+    |   ok   the house's residual reads a source in any group in full, the two-floor flag set or not; of two floors, only its part upstairs
+    |   ok   two sources' heat of the last interval adds up per group, and the replay's step gives each group its own; a source not observed yet adds nothing, and one that gave none is no heat at all
+    | 
+    | -- R12 hotfix: a finished plan is published before anything else solves
+    |   ok   the first cycle after a start publishes its plan before the pump is written, and adds no what-if
+    |   ok   a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on
+    |   ok   a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this one, and no what-if before it (#1754)
+    |   ok   a refresh asked for during the what-if ends it, and follows
+    |   ok   a what-if ends when the next cycle is due, which then waits no further interval
+    |   ok   requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other
+    |   ok   a cycle that solved nothing publishes nothing early, and no plan counts as out
+    | Publishing the solved plan ahead of the pump's write skipped: an entity's own fault (first occurrence; repeats log at DEBUG)
+    |   ok   an entity that raises on the published plan does not keep the pump from its write
+    |   ok   no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or a mode without plans says nothing
+    |   ok   the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning
+    | 
+    | 1 of 585 FEATURE CHECKS (PLAN SEAM) FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL class_excess_loc 15539 > 15430 (+109)
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)  [[('thermal_model', 'combi_space_net_kw')]]
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: AttributeError: module 'heatpump_optimizer.dhw_planner' has no attribute '_off_for_a_cycle'. Did you mean: 'off_for_a_cycle'?
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=1: FAIL two floors read the zone table to the bit: comfort, demand, stored heat, slab cap and terminal cost as the older forms had them  [['0x1.0e7fffffffffbp+7', '0x1.01851eb851eb7p-1', '0x1.033897396d092p+5', '0x1.0ed78d4fdf3
 VERDICT: INCOMPLETE
