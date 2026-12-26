@@ -15544,6 +15544,180 @@
     "pr": null,
     "note": "added 2026-12-26; follows the triage"
    }
+  },
+  {
+   "group": "R12-OWNER-BUG-CAUSE",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "files": [
+    "tools/audit/seat/loop_ledger.py",
+    "tools/audit/seat/roster_edit.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner order (tvofi, 26 December): \"I want you to add recording the cause of every bug\". Extend loop_ledger.py and roster_edit.py, no second record: every verified objective bug (by finding id or issue) gets found_by, owned_by, caused_by = the pull request that introduced it, \"original\" or \"external\". A command proposes the cause from the fix's changed lines (blame to the introducing merge); the fix reviewer confirms or corrects it, never the fixer. --require-recorded refuses a round close with a gap. Backfill round 12's judged bugs and escapes and print injected, whole and per dimension; unread stays unread. Null: a planted wrong cause is refused; a deleted row reddens.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26 on the owner's order; may start now"
+   }
+  },
+  {
+   "group": "R12-OWNER-FINDER-PAIRS",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-OWNER-BUG-CAUSE"
+   ],
+   "files": [
+    "tools/audit/seat/finder_overlap.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner order (tvofi, 26 December): \"two independent finders per area\". finder_overlap.py twins three D1 seats only. From round 13 each area (seat of scopes.json) of the product dimensions has two finders who do not see each other's work, on different models or, where one model must do both, on differently ordered briefs; the judge joins findings; the overlap estimate is printed per area and dimension, unseen bugs listed. D5, D6, D11 and D13 keep one finder unless their own estimate asks for two; owner-only dimensions are never paired. State seats and tokens with and without, from round 12's ledger. Touches scopes and audit-find.js, COMMON.md or the playbook in one place, stateless. Policy text reviewed in opus.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26 on the owner's order"
+   }
+  },
+  {
+   "group": "R12-OWNER-SETUP-TESTS",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "L",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-SIMPLIFY-P08"
+   ],
+   "files": [
+    "tests/generality_matrix.py",
+    "tests/setup_outcomes.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
+   }
+  },
+  {
+   "group": "R12-GOV-selftest-refusals",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "files": [
+    "tools/audit/seat/selftest_mutants.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "One shape in #4616, #4621 to #4629 and #4631: a self-test stays green with a refusal neutered. One shared mutant driver over the self-tests, not nine hand-made ones. May start when sonnet is free, behind production and the owner's groups.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26 by the coordinator"
+   }
   }
  ]
 }
