@@ -2323,8 +2323,8 @@ def combi_space_net_kw(
 def _opened(
     p: ThermalParameters, start: ThermalState, shape: tuple[int, ...],
 ) -> tuple[House, ThermalState, list[Any]]:
-    """The house's slabs and circuits, ``start`` with the slabs they have, and the trajectory arrays of the room, slab, upper
-    and lower floors, tank, wood tank and upper slab, of ``shape`` and at ``start`` all along; ``None`` for a store the house has not."""
+    """The house's slabs and circuits, ``start`` with the slabs they have, and the trajectory arrays of ``shape``, at ``start`` all along.
+    These are the room, slab, upper and lower floors, tank, wood tank and upper slab, ``None`` for a store the house has not."""
     house = house_emitters(p)
     floors = house.floors
     start = with_upper_slab(floors, start)
@@ -3667,13 +3667,13 @@ class ThermalModel:
         solar_radiation: float, hour_of_day: float | None,
         room_kw: tuple[float, float] | None = None, beside: Sequence[Any] = (0.0, 0.0),
     ) -> tuple[Any, Any, Any, Any]:
-        """dT/dt of the upper and the lower floor's air, then of what each one's
-        circuit heats, ``nodes``, in K/h: ``heat_kw`` goes into the floor's slab, or into
-        its air, whose rate is then the node's too;
-        ``beside`` is what of it heats the air of a floor that has a slab as well. Floats for the scalar step, arrays for
-        the batch twin: one expression each, so the two paths cannot drift apart (each sum is
-        kept in its original order, since a re-association is a different float). Solar gains
-        split by ``solar_upper_fraction`` and internal gains by floor area -- two different splits."""
+        """dT/dt of the upper and the lower floor's air, then of what each one's circuit heats, ``nodes``, in K/h.
+
+        ``heat_kw`` goes into the floor's slab, or into its air, whose rate is then the node's too.
+        ``beside`` is what of it heats the air of a floor that has a slab as well. Floats for the
+        scalar step, arrays for the batch twin: one expression each, so the two paths cannot drift
+        apart. Each sum keeps its original order, since a re-association is a different float. Solar
+        gains split by ``solar_upper_fraction`` and internal gains by floor area."""
         p = self.params
         u_upper, u_lower = zone_loss
         (T_upper, T_lower), (above, below) = air, floors
