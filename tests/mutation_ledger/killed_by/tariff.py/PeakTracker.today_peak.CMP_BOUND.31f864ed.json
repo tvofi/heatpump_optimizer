@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.today_peak CMP_BOUND 31f864ed",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return (when.toordinal(), float(best)) if best > 0.0 else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return (when.toordinal(), float(best)) if best >= 0.0 else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
