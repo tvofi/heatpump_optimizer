@@ -1,3 +1,4 @@
 1798279369 INIT r12-ciproxy-d2-due-suite
 1798279380 HB waits for done-setup
 1798279526 CKPT setup done: head 8df287bd checked out, three commits present; launching d2_late/form.sh suite snapshot 07f01d51a0be
+1798279538 HB waits for done-run
