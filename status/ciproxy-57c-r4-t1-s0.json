@@ -1,8 +1,10 @@
 {
   "id": "ciproxy-57c-r4-t1-s0",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T17:53:01Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-26T18:27:45Z",
+  "pushed_refs": [
+    "refs/heads/ciproxy/disinfection-57c-form5-r4-t1-s0"
+  ],
+  "note": "done: rc=0, VERDICT: PASS, ref 022a6e88"
 }
