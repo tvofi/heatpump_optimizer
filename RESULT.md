@@ -48,7 +48,7 @@ self-test loop-ledger rc=0 (29 s, logs/039.log)
 self-test field-coverage rc=0 (20 s, logs/040.log)
 self-test day-chart rc=0 (0 s, logs/041.log)
 self-test comment-poster rc=0 (0 s, logs/042.log)
-self-test record-predicate-sweep: NOT RUN
+self-test record-predicate-sweep rc=0 (0 s, logs/043.log)
 self-test push-script-decisions: NOT RUN
 self-test app-push: NOT RUN
 self-test app-approval: NOT RUN
