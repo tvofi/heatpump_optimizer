@@ -17,3 +17,12 @@ OK       2.6s finder-overlap
 OK     142.7s owner-only-launcher
 OK     358.3s corpus-mirror
 OK       2.3s leak-detectors
+OK     194.7s owner-only-channel
+OK      10.3s d14-gh-inputs
+OK       0.9s early-red-replay
+OK      50.2s loop-ledger
+OK      23.2s field-coverage
+OK       0.1s day-chart
+OK       0.4s comment-poster
+OK       0.1s record-predicate-sweep
+OK       3.1s push-script-decisions
