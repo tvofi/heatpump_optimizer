@@ -267,15 +267,6 @@ def _descend(
     return res
 
 
-def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
-    """What the candidate stage commits of a multi-start: its winner, or every end where a start costs.
-
-    The ends are a row each, best first. The descents ran without the start cost, which is worth
-    more than they differ by, so their order, down to the CPU's rounding, is not the plans' order.
-    """
-    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)
-
-
 def _relaxed_plans(
     opt: HeatPumpOptimizer, rescope: Callable[[np.ndarray | None], tuple[np.ndarray, _Scope]],
     scope: _Scope, headroom: np.ndarray, starts: list[np.ndarray], dhw_plan: np.ndarray,
@@ -299,11 +290,11 @@ def _relaxed_plans(
     res, plans = None, []
     if arm != _UNPRICED or not priced:
         res = descend(scope, starts, _RELAXED)
-        plans.append(np.clip(_committed_ends(opt, res), 0.0, headroom))
+        plans.append(np.clip(res.x, 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
         free_res = descend(free, [np.minimum(x, free_room) for x in starts], _UNPRICED)
-        plans.append(np.clip(_committed_ends(opt, free_res), 0.0, free_room))
+        plans.append(np.clip(free_res.x, 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
 
@@ -721,11 +712,10 @@ def _best_runs(
     opt: HeatPumpOptimizer, h: _Horizon, scope: _Scope, space: np.ndarray, dhw: np.ndarray | None,
     maxiter: int, rescope: Callable[[np.ndarray], _Scope] | None,
 ) -> tuple[float, np.ndarray, _Scope]:
-    """The lowest-scoring committed form of one relaxed plan, or of a
-    descent's ends, a row each: its score, the plan and the scope it was
-    scored in.
+    """The lowest-scoring committed form of one relaxed plan: its score, the
+    plan and the scope it was scored in.
 
-    Every end's projection and :func:`_run_plans`' candidates are scored
+    The plan's projection and :func:`_run_plans`' candidates are scored
     together on the true objective, start term included, and the best
     :data:`_RESOLVED_CANDIDATES` have their levels re-solved inside their
     own runs (:func:`_resolved_runs`). ``rescope`` gives each candidate the
@@ -735,8 +725,7 @@ def _best_runs(
     """
     args = () if dhw is None else (dhw,)
     lo, hi, other, cycled = _stage_box(opt, scope[0], dhw)
-    plans = [x for end in np.atleast_2d(space) for x in (
-        _projection(opt, end, dhw, hi, cycled), *_run_plans(opt, h, end, other, lo, hi, cycled))]
+    plans = [_projection(opt, space, dhw, hi, cycled), *_run_plans(opt, h, space, other, lo, hi, cycled)]
     plans = [x for i, x in enumerate(plans) if not any(np.array_equal(x, y) for y in plans[:i])]
     if rescope is None:
         scoped = [(x, scope) for x in plans]
@@ -772,7 +761,7 @@ def _commit_runs(
     if not _engaged(opt):
         return relaxed[0], scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
-    first = _projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
+    first = _projection(opt, relaxed[0], dhw, hi, cycled)
     try:
         return min((_best_runs(opt, h, scope, space, dhw, maxiter, rescope) for space in relaxed),
                    key=lambda c: c[0])[1:]
@@ -5264,10 +5253,10 @@ class HeatPumpOptimizer:
         """
         schedule = np.asarray(result.power_schedule, dtype=float)
         # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
-        dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
+        dhw = _padded_nonneg(result.dhw_power_schedule, schedule.size)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state, power_schedule=schedule, dt_hours=dt, valve_targets=valve_targets,
-            weather=_with_buffer_exo(self, weather, None, dhw if dhw.any() else None),
+            weather=_with_buffer_exo(self, weather, None, dhw),
             # The internal gains the objective was scored under (#53).
             step_hours=step_hours,
         )
@@ -5642,7 +5631,7 @@ class HeatPumpOptimizer:
             )
             optimal_power = _commit_runs(
                 self, h, (bounds, objective, objective_batch, None),
-                [_committed_ends(self, result), _lower_bound_start(bounds)], None, 200,
+                [result.x, _lower_bound_start(bounds)], None, 200,
             )[0]
             status = _solver_status(result, descent, initial_power)
         except Exception as e:
