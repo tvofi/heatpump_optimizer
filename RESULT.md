@@ -9,7 +9,7 @@ doc_claims rc=0 (434 s, logs/000.log)
 config_flow_steps rc=0 (43 s, logs/001.log)
 md_tables rc=0 (0 s, logs/002.log)
 entities rc=0 (1698 s, logs/003.log)
-features: NOT RUN to its end yet: running for 15 min, last line: ok   (r) rows aged out of a pending hold leave by base's rule and seed no probe row
+features: NOT RUN to its end yet: running for 18 min, last line: ok   a balance its band cannot hold is penalised and never refused: the mask is a best effort that says it did not track, and still buys the energy back
 deployment_shape: NOT RUN
 closure.py check: NOT RUN
 
