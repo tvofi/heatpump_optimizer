@@ -7,7 +7,7 @@ state=partial
 written=7
 survivors=0
 
-16 site(s): 7 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
+16 site(s): 7 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 15 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:7879 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-actuation fd1cc23d room at the floor is not below it
 pinned   custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -27,5 +27,5 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP -- table
 OPEN custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 UNCHANGED RUN RED tests/features_dhw.py: small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under the minimum of the same day solved without it an
 
-still running: custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP tests/features_plan.py for 0 min; base tests/features_plan.py for 0 min; null tests/features_plan.py for 0 min; custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP tests/features_plan.py for 5 min; base tests/features_plan.py for 5 min; null tests/features_plan.py for 5 min; null tests/features_model.py for 2 min
 VERDICT: INCOMPLETE
