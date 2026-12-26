@@ -62,3 +62,5 @@
 10:04:25 harmless comment under tests/features_plan.py: LIVES 916s
 10:04:28 harmless comment under tests/features_cycle.py: LIVES 1s
 10:04:28 crash only custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+10:09:50 harmless comment under tests/features_actuation.py: LIVES 67s
+10:09:50 KILLED custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF by tests/features_actuation.py (69s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold

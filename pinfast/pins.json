@@ -9,6 +9,11 @@
     "old": "    return [(u, b, a) for u, a, b in rows] if len(rows) == 1 else rows",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF 857ea87a": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if own is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:schedule_targets RETURN_DEL 29299458": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {name: value for name, value in targets.items() if value is not None}",
