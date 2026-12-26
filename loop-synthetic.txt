@@ -1,0 +1,67 @@
+ref total tottime ms/cycle 46.97 calls/cycle 78122
+main total tottime ms/cycle 61.47 calls/cycle 132483
+head total tottime ms/cycle 50.73 calls/cycle 80298
+
+by |cumulative| change head-ref, ms/cycle: ref main head | calls ref main head
+coordinator.py           _build_data_dict                               12.85   30.85   14.89 |      1.0      3.0      2.0
+published_plan.py        plan_horizon                                    0.00   14.50    3.40 |      0.0      3.0      2.0
+coordinator.py           _actuate_plan                                   1.82   12.52   10.29 |      1.0      1.0      1.0
+solve_gate.py            async_publish_solved                            0.00   10.46    7.78 |      0.0      1.0      1.0
+solve_gate.py            <lambda>                                        0.00   10.44    7.76 |      0.0      1.0      2.0
+coordinator.py           _publish_uncycled                               0.00   10.26    0.01 |      0.0      2.0      1.0
+solve_gate.py            async_what_if                                   0.00   10.26    0.00 |      0.0      1.0      0.0
+coordinator.py           _best_effort_cycle_step                         6.24   15.75   14.16 |     17.0     18.0     18.0
+published_plan.py        solved_payload                                  6.65   15.91    4.39 |      1.0      3.0      2.0
+published_plan.py        <genexpr>                                       2.11    8.07    0.87 |      3.0     24.0     16.0
+published_plan.py        plan_views                                      5.76    1.08    0.71 |      1.0      3.0      2.0
+heat_price.py            _heat_cops                                      3.17    7.47    0.74 |      3.0      9.0      6.0
+published_plan.py        plain_types                                     0.13    4.23    0.24 |     71.7   3707.2    143.5
+published_plan.py        column                                          0.00    4.04    0.67 |      0.0     45.0     30.0
+~                        <built-in method builtins.isinstance>           2.78    5.75    2.18 |   6230.3  24452.3   7960.8
+heat_price.py            space_heat_cops                                 2.12    4.97    0.58 |      2.0      6.0      4.0
+const.py                 finite_float                                    3.49    5.92    2.08 |   1436.0   2973.4    828.2
+coordinator.py           _grid_view                                      1.31    3.27    2.81 |      1.0      3.0      2.0
+dhw_learning.py          setpoint_sweep                                  0.00    0.00    1.85 |      0.0      0.0      2.0
+heat_price.py            heat_prices                                     1.24    3.08    0.40 |      2.0      6.0      4.0
+heat_price.py            raw_heat_prices                                 1.13    2.80    0.21 |      2.0      6.0      4.0
+heat_price.py            derated_cops                                    1.21    2.80    0.14 |      3.0      9.0      6.0
+wood_fuel.py             wood_fuel_from_parts                            1.16    2.74    0.48 |      1.0      3.0      2.0
+heat_price.py            dhw_heat_cops                                   1.06    2.52    0.18 |      1.0      3.0      2.0
+cop_law.py               derated_cop                                     1.08    2.50    0.06 |    288.0    864.0      6.0
+coordinator.py           _dhw_setpoint_sweep                             1.01    2.28    1.87 |      1.0      3.0      2.0
+sensor.py                extra_state_attributes                          5.37    5.66    6.54 |     50.0     50.0     50.0
+thermal_model.py         partload_factor                                 0.86    2.01    0.12 |    288.0    864.0      6.0
+<frozen abc>             __instancecheck__                               1.61    2.75    0.97 |   1450.0   2987.4    842.2
+coordinator.py           _learning_view                                  0.73    1.86    1.46 |      1.0      3.0      2.0
+
+by |own| change head-ref, ms/cycle: ref main head | calls ref main head
+published_plan.py        plain_types                                     0.09    2.81    0.16 |     71.7   3707.2    143.5
+~                        <built-in method builtins.isinstance>           1.17    3.00    1.21 |   6230.3  24452.3   7960.8
+cop_law.py               derated_cop                                     0.98    2.26    0.05 |    288.0    864.0      6.0
+const.py                 finite_float                                    1.05    1.76    0.63 |   1436.0   2973.4    828.2
+entity.py                _finite                                         3.82    3.17    3.66 |   7477.4   7477.4   7477.4
+thermal_model.py         partload_factor                                 0.39    0.93    0.06 |    288.0    864.0      6.0
+~                        <built-in method builtins.round>                0.75    1.24    1.11 |   1682.0   3534.1   2699.3
+published_plan.py        column                                          0.00    0.10    0.43 |      0.0     45.0     30.0
+published_plan.py        plan_horizon                                    0.00    0.39    0.29 |      0.0      3.0      2.0
+heat_price.py            _heat_cops                                      0.27    0.65    0.11 |      3.0      9.0      6.0
+~                        <built-in method _abc._abc_instancecheck>       0.57    0.94    0.36 |   1450.0   2987.4    842.2
+published_plan.py        series                                          0.34    0.00    0.00 |      6.0      0.0      0.0
+fromnumeric.py           ndim                                            0.24    0.56    0.01 |    293.3    869.3     11.3
+~                        <method 'isoformat' of 'datetime.datetime' o    0.95    0.66    0.64 |    604.1    539.0    427.6
+accuracy.py              sigma                                           0.20    0.50    0.38 |     96.0    283.8    187.8
+heat_price.py            raw_heat_prices                                 0.20    0.50    0.07 |      2.0      6.0      4.0
+narrative.py             group_by_reason                                 0.20    0.49    0.40 |      2.0      6.0      4.0
+~                        <built-in method numpy.asarray>                 0.33    0.60    0.24 |    681.4   1905.8    154.6
+published_plan.py        plan_views                                      0.30    0.03    0.03 |      1.0      3.0      2.0
+<frozen abc>             __subclasscheck__                               0.34    0.61    0.18 |   1319.0   2850.4    708.2
+<frozen abc>             __instancecheck__                               0.38    0.64    0.23 |   1450.0   2987.4    842.2
+heat_price.py            _finite                                         0.00    0.00    0.25 |      0.0      0.0     20.0
+drift.py                 stored_instant                                  0.86    1.11    1.08 |    488.3    726.3    607.3
+published_plan.py        solved_payload                                  0.28    0.03    0.03 |      1.0      3.0      2.0
+~                        <built-in method _abc._abc_subclasscheck>       0.33    0.57    0.19 |   1319.0   2850.4    708.2
+published_plan.py        dhw_confidence_band                             0.13    0.31    0.25 |      1.0      3.0      2.0
+~                        <method 'timestamp' of 'datetime.datetime' o    0.08    0.07    0.24 |    201.0    202.0    620.3
+heat_price.py            derated_cops                                    0.13    0.29    0.04 |      3.0      9.0      6.0
+~                        <method 'get' of 'dict' objects>                1.01    1.08    1.16 |   5416.8   6950.5   6252.5
+~                        <built-in method builtins.sum>                  0.13    0.28    0.15 |     78.5    211.4    144.9

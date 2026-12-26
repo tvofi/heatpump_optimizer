@@ -1,0 +1,67 @@
+ref total tottime ms/cycle 63.13 calls/cycle 127956
+main total tottime ms/cycle 98.28 calls/cycle 211229
+head total tottime ms/cycle 83.39 calls/cycle 153303
+
+by |cumulative| change head-ref, ms/cycle: ref main head | calls ref main head
+coordinator.py           _build_data_dict                               13.30   45.39   27.71 |      1.0      3.0      2.9
+coordinator.py           _best_effort_cycle_step                        14.09   32.22   33.04 |     17.0     18.0     18.0
+coordinator.py           _actuate_plan                                   5.90   23.17   19.69 |      1.0      1.0      1.0
+published_plan.py        plan_horizon                                    0.00   16.78    4.14 |      0.0      3.0      2.9
+solve_gate.py            async_publish_solved                            0.00   15.26   10.49 |      0.0      1.0      1.0
+solve_gate.py            <lambda>                                        0.00   15.24   10.48 |      0.0      1.0      2.0
+coordinator.py           _publish_uncycled                               0.00   14.88    8.96 |      0.0      2.0      1.9
+solve_gate.py            async_what_if                                   0.00   14.88    0.00 |      0.0      1.0      0.0
+published_plan.py        solved_payload                                  5.32   18.20    5.32 |      1.0      3.0      2.9
+coordinator.py           _run_what_if                                    0.00    0.00    9.28 |      0.0      0.0      1.0
+solve_gate.py            announce                                        0.00    0.00    8.96 |      0.0      0.0      0.9
+published_plan.py        <genexpr>                                       1.73    9.68    1.20 |      3.0     30.0     28.6
+const.py                 finite_float                                    6.80   14.22    7.12 |   3223.4   6498.6   2934.4
+~                        <built-in method builtins.isinstance>           5.04   11.82    5.94 |  11090.3  35810.9  16179.3
+heat_price.py            _heat_cops                                      2.71    9.46    1.08 |      3.0      9.0      8.6
+coordinator.py           _grid_view                                      2.19    7.56    8.44 |      1.0      3.0      2.9
+wood_fuel.py             wood_fuel_from_parts                            2.31    7.84    2.06 |      1.0      3.0      2.9
+coordinator.py           _known_prices_for                               6.69   10.56   12.12 |      6.7     10.9     10.6
+price_model.py           known_prices_for                                6.66   10.51   12.06 |      6.7     10.9     10.6
+published_plan.py        plain_types                                     0.08    5.39    0.28 |     51.6   4228.7    147.4
+coordinator.py           _current_spot_price                             3.15    7.00    8.46 |      4.0      8.0      7.7
+published_plan.py        column                                          0.00    5.28    1.13 |      0.0     45.0     42.9
+coordinator.py           async_simulate                                  4.03    5.43    9.00 |      0.7      0.9      0.9
+~                        <built-in method builtins.sorted>               6.29   10.45   11.13 |     37.3     72.3     69.6
+heat_price.py            space_heat_cops                                 1.94    6.70    0.87 |      2.0      6.0      5.7
+heat_price.py            raw_heat_prices                                 1.87    6.41    0.55 |      4.0     12.0     11.4
+coordinator.py           <lambda>                                        1.26    1.41    5.66 |    351.0    431.0    429.6
+solve_gate.py            pin                                             0.00    0.00    4.34 |      0.0      0.0      5.1
+price_model.py           <genexpr>                                       5.05    8.56    9.11 |   1043.0   1594.0   1556.0
+coordinator.py           _maybe_refresh_price_tile                       4.10    4.20    7.92 |      1.0      1.0      1.0
+
+by |own| change head-ref, ms/cycle: ref main head | calls ref main head
+published_plan.py        plain_types                                     0.06    3.58    0.19 |     51.6   4228.7    147.4
+~                        <built-in method builtins.isinstance>           1.90    5.32    2.66 |  11090.3  35810.9  16179.3
+const.py                 finite_float                                    2.04    4.32    2.17 |   3223.4   6498.6   2934.4
+cop_law.py               derated_cop                                     0.72    2.66    0.13 |    288.0    864.0      8.6
+~                        <built-in method _abc._abc_instancecheck>       1.08    2.22    1.12 |   3239.9   6516.1   2951.7
+pump_arbiter.py          _reader                                         1.74    2.36    2.68 |     29.0     39.0     38.9
+drift.py                 stored_instant                                  1.31    2.01    2.16 |   1176.9   1826.6   1782.0
+heat_price.py            raw_heat_prices                                 0.32    1.14    0.16 |      4.0     12.0     11.4
+~                        <built-in method builtins.round>                0.69    1.49    1.38 |   1813.9   3628.9   3499.9
+thermal_model.py         partload_factor                                 0.32    1.10    0.08 |    288.0    864.0      8.6
+<frozen abc>             __subclasscheck__                               0.66    1.43    0.69 |   2999.3   6254.9   2691.1
+~                        <built-in method _abc._abc_subclasscheck>       0.63    1.37    0.70 |   2999.3   6254.9   2691.1
+published_plan.py        column                                          0.00    0.13    0.72 |      0.0     45.0     42.9
+price_model.py           <genexpr>                                       0.91    1.56    1.63 |   1043.0   1594.0   1556.0
+<frozen abc>             __instancecheck__                               0.77    1.48    0.77 |   3239.9   6516.1   2951.7
+heat_price.py            _heat_cops                                      0.26    0.90    0.16 |      3.0      9.0      8.6
+~                        <method 'timestamp' of 'datetime.datetime' o    0.10    0.10    0.73 |    271.0    287.6   1877.9
+~                        <method 'get' of 'dict' objects>                1.51    1.90    2.02 |   8064.3  10391.7  10358.4
+price_model.py           known_prices_for                                0.28    0.32    0.77 |      6.7     10.9     10.6
+heat_price.py            _finite                                         0.00    0.00    0.48 |      0.0      0.0     40.0
+fromnumeric.py           ndim                                            0.19    0.64    0.01 |    293.6    869.6     14.1
+~                        <built-in method numpy.asarray>                 0.26    0.71    0.27 |    654.4   1884.0    167.7
+published_plan.py        plan_horizon                                    0.00    0.44    0.43 |      0.0      3.0      2.9
+entry_config.py          __getitem__                                     0.90    1.23    1.33 |   7058.9   9216.9   9155.3
+entity.py                _finite                                         3.71    4.12    3.61 |   8550.0   8547.7   8547.7
+narrative.py             group_by_reason                                 0.16    0.56    0.57 |      2.0      6.0      5.7
+~                        <built-in method math.isfinite>                 0.69    1.08    0.71 |   7049.0  10338.1   6773.4
+published_plan.py        series                                          0.37    0.00    0.00 |      8.0      0.0      0.0
+drift.py                 utc_instant                                     0.62    0.86    0.98 |   2398.3   3376.3   3334.3
+~                        <built-in method builtins.sorted>               0.42    0.68    0.72 |     37.3     72.3     69.6
