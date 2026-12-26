@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:departed RETURN_DEL ab2df1c6",
+  "killed_by": "tests/features_model.py",
+  "old": "    return next((why for why, at in marks if at is not None and (since is None or utc_elapsed_seconds(at, since) >= 0.0)), None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Measured on e27af03c; the site's module is the same at cbd989bd."
+}
