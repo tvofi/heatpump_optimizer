@@ -1,0 +1,10 @@
+sens 9 rc=0
+sens 4 rc=0
+sens 8 rc=0
+sens 7 rc=0
+sens 10 rc=0
+try 9 rc=0
+try 4 rc=0
+try 8 rc=0
+try 7 rc=0
+try 10 rc=0
