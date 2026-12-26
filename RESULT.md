@@ -16,9 +16,9 @@ policy_lint rc=0 (66 s, logs/007.log)
 run.sh rc=0 (168 s, logs/008.log)
 self-test launch rc=0 (0 s, logs/009.log)
 self-test policy-lint-mutants rc=0 (245 s, logs/010.log)
-self-test fragment-check: NOT RUN
-self-test probe-bridge: NOT RUN
-self-test round-metrics: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/011.log)
+self-test probe-bridge rc=0 (0 s, logs/012.log)
+self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test owner-only-launcher: NOT RUN
 self-test owner-only-channel: NOT RUN
 self-test field-coverage: NOT RUN
