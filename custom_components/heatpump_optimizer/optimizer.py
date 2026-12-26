@@ -2107,7 +2107,8 @@ def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, dra
         walk = _joint_walk(opt, h, draw_rates, space, dhw, trail)
         return walk[4], np.maximum(limits.rooms_min_c - _rooms(opt, h, walk, space, dhw, draw_rates), 0.0)
 
-    return LatestCharges(limits, p, np.asarray(opt._dhw_requirement), opt._pin_on_power(p.max_electrical_power), partial(_power_for, opt, h)).plan(
+    return LatestCharges(limits, p, np.asarray(opt._dhw_requirement), opt._pin_on_power(p.max_electrical_power), run_levels(
+        p.max_electrical_power, p.min_electrical_power, opt.config.clamp_planned_levels, h.power_caps_extra, h.off_steps)[0], partial(_power_for, opt, h)).plan(
         walked, np.array([zone.air_mass for zone in zone_table(p)]))
 
 

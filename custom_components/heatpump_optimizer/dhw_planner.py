@@ -21,7 +21,7 @@ attribute after construction: everything it decides is in what it returns
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from functools import partial
 from typing import Any, Callable, Iterator, NamedTuple, Protocol
@@ -1052,7 +1052,7 @@ class DhwPlanner:
         # An external per-step cap (fuse guard, envelope, silent window) bounds
         # the block too, or a DHW slot alone could blow through the very limit
         # the cap encodes; a step it leaves no running level is off for hot water.
-        p_dhw_run, min_run_power, off_steps = run_levels(
+        p_dhw_run, min_run_power, off_steps, p_dhw_top = run_levels(
             p_max, params.min_electrical_power,
             self.config.clamp_planned_levels, run_caps, off_steps,
         )
@@ -1214,15 +1214,15 @@ class DhwPlanner:
         # an evening window (stress: winter_mild). Top up before each breach, then re-apply the rating.
         start_below = dhw_start_temps(params, initial_state, n_steps, legionella_step)
         tank, running = (ctx, initial_state.dhw_temperature, draw_rates), initial_state.dhw_charge_under_way
-        schedule = place_startable(schedule, start_below, partial(self._ctx_temps, *tank), partial(
-            self._repair_dhw_floor,
-            ctx,
-            initial_temp=initial_state.dhw_temperature,
-            draw_rates=draw_rates,
-            requirement=requirement,
-            max_temp=max_temp,
-            forced_off=forced_off,
-        ), running)
+
+        def topped_up(plan: np.ndarray, **start: Any) -> np.ndarray:
+            for at in (ctx, replace(ctx, p_dhw_max=p_dhw_top)):  # over the run power only for what it leaves missing
+                plan = self._repair_dhw_floor(
+                    at, plan=plan, initial_temp=initial_state.dhw_temperature, draw_rates=draw_rates, requirement=requirement,
+                    max_temp=max_temp, forced_off=forced_off, **start)
+            return plan
+
+        schedule = place_startable(schedule, start_below, partial(self._ctx_temps, *tank), topped_up, running)
         schedule = commit_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
         # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
         # step as the clamp does, so a block placed to close a breach is never deleted by the clamp.

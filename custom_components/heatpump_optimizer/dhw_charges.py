@@ -319,12 +319,13 @@ class LatestCharges:
     hot-water side's stops at what lifts the store to the limit with no heat drawn meanwhile."""
 
     def __init__(
-        self, limits: PlanLimits, p: ThermalParameters, need: np.ndarray, pinned_kw: float, power_for: Callable[..., float],
+        self, limits: PlanLimits, p: ThermalParameters, need: np.ndarray, pinned_kw: float, run_kw: float, power_for: Callable[..., float],
     ) -> None:
-        """``need``: the hot-water requirement. ``pinned_kw``: what heating held on draws. ``power_for``: the draw at a step that warms
+        """``need``: the hot-water requirement. ``pinned_kw``: what heating held on draws. ``run_kw``: a hot-water
+        block's run power (``run_levels``). ``power_for``: the draw at a step that warms
         the store by so many kelvin, from its temperature, beside the hot water's draw and the heating's."""
         self._limits, self._store, self._least, self._need, self._power_for = limits, p.dhw_store, p.min_electrical_power, need, power_for
-        self._outlet = p.pump_max_outlet_c is not None
+        self._outlet, self._run = p.pump_max_outlet_c is not None, run_kw
         #: Heating and hot water, kW: the plan, and the most either may still be charged to.
         self._legs = np.stack([np.where(limits.heat_on, np.minimum(limits.heat_kw, pinned_kw), 0.0),
                                np.where(limits.hot_on & ~limits.hot_shut, np.minimum(limits.top_kw, self._least), 0.0)])
@@ -344,18 +345,18 @@ class LatestCharges:
             k = int(short[0])
             head = np.minimum.accumulate((np.maximum(store.charge_max_temp, need[:k + 1]) - tank[1:k + 2])[::-1])[::-1]  # each step's, under every later limit
             lacks = max(float(need[k] - tank[k + 1]), float(masses @ colder[:, k]) / store.capacity_kwh_per_c)
-            lost[k] = not self._charged_before(k, tank, head, lacks, bool(cold[k]))
+            lost[k] = not any(self._charged_before(k, tank, head, lacks, bool(cold[k]), top) for top in ([] if cold[k] else [self._run]) + [np.inf])
         return self._legs[0], self._legs[1]
 
-    def _charged_before(self, k: int, tank: np.ndarray, head: np.ndarray, lacks: float, cold: bool) -> bool:
+    def _charged_before(self, k: int, tank: np.ndarray, head: np.ndarray, lacks: float, cold: bool, top: float) -> bool:
         """Put the ``lacks`` kelvin step ``k`` is short of into the plan, at the latest step that has power left and room
-        ``head`` in the store; False where none has. ``cold``: a room asks, so heating brings it."""
+        ``head`` in the store, up to a draw of ``top``; False where none has. ``cold``: a room asks, so heating brings it."""
         legs, left, need, limit, least = self._legs, self._left, self._need, self._store.charge_max_temp, self._least
         heating = cold or self._outlet and bool(need[k] <= limit)
         for j in np.flatnonzero(head[:k + 1] > _SERVED_K)[::-1]:
             side = 0 if heating and (cold or left[0, j] > 0.0) else 1
             here = float(tank[j]), float(legs[1, j]), float(legs[0, j])
-            free = min(float(left[side, j] - legs[side, j]), float(self._limits.top_kw[j]) - sum(here[1:]))
+            free = min(float(left[side, j] - legs[side, j]), min(float(self._limits.top_kw[j]), top) - sum(here[1:]))
             if free <= 1e-3:
                 continue
             fits, start = min(free, self._power_for(j, float(head[j]), *here)), max(least - sum(here[1:]), 0.0)
@@ -374,10 +375,11 @@ class LatestCharges:
 
 def run_levels(
     p_max: float, p_min: float, clamped: bool, caps: Any, off_steps: Any
-) -> tuple[float, float, Any]:
-    """A hot-water block's run power and lowest planned level, and the Off mask
+) -> tuple[float, float, Any, float]:
+    """A hot-water block's run power and lowest planned level, the Off mask
     ``off_steps`` widened by every step whose cap ``caps`` (kW per step) leaves
-    a block no room.
+    a block no room, and the most a block may draw: a charge goes over the run
+    power only for heat that would otherwise be missing.
 
     The block runs at 0.8 of nameplate, or at the pump's minimum where that is
     higher; a minimum over nameplate raises nothing. It is planned down to 0.6
@@ -396,7 +398,8 @@ def run_levels(
         usable = usable[~np.pad(fitted, (0, usable.size - fitted.size))]
     if usable.size:
         run = max(0.1, min(run, float(np.min(usable))))
-    return run, min(run, lowest), off
+        p_max = min(p_max, float(np.min(usable)))
+    return run, min(run, lowest), off, max(run, p_max)
 
 
 class ChargeRuns(NamedTuple):
