@@ -32,7 +32,7 @@ self-test outside-intake rc=0 (10 s, logs/023.log)
 self-test bottleneck-alert rc=0 (0 s, logs/024.log)
 self-test scorecard rc=0 (3 s, logs/025.log)
 self-test toolchain rc=0 (1 s, logs/026.log)
-self-test replay_draws: NOT RUN
+self-test replay_draws rc=0 (0 s, logs/027.log)
 self-test round-metrics: NOT RUN
 self-test token-ledger: NOT RUN
 self-test session-yield: NOT RUN
