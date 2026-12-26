@@ -2742,12 +2742,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-seam-test-barriers-r4",
     "commit": "7ed69ac4560c43b224eb30004fe4e8be448f05da",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "Merge verdict at 7ed69ac4: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Contained in the tools batch (handoff-wip/r12-batch-tools 55f9bb03). Verdict audit 25 December, batch tools body source: 7ed69ac4 probe/pre-test-barriers-r4-7ed69ac4-local: merge unless said. 2026-12-25 Batch: tools batch."
+    "note": "Merge verdict at 7ed69ac4: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Contained in the tools batch (handoff-wip/r12-batch-tools 55f9bb03). Verdict audit 25 December, batch tools body source: 7ed69ac4 probe/pre-test-barriers-r4-7ed69ac4-local: merge unless said. 2026-12-25 Batch: tools batch.",
+    "pr": 4924
    },
    "gates_finders": false
   },
@@ -3353,12 +3354,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-gov-selftest-policy",
     "commit": "e60a7d78d35299bff178e0c47d185e79e9274137",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Verdict audit 25 December, batch tools body source: e60a7d78 probe/pre-gov-selftest-policy-e60a7d78-local: merge unless said. 2026-12-25 Batch: tools batch."
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Verdict audit 25 December, batch tools body source: e60a7d78 probe/pre-gov-selftest-policy-e60a7d78-local: merge unless said. 2026-12-25 Batch: tools batch.",
+    "pr": 4924
    },
    "gates_finders": false
   },
@@ -5619,7 +5621,7 @@
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) Contained in the tools batch (handoff-wip/r12-batch-tools 55f9bb03). Verdict audit 25 December, batch tools body source: 5c977e21 verdict/4896: merge unless said. 2026-12-25 Batch: tools batch.",
-    "pr": 4896
+    "pr": 4924
    }
   },
   {
@@ -5869,12 +5871,13 @@
     "E12-N-COVERAGE-READ"
    ],
    "resume": {
-    "stage": "handoff",
+    "stage": "done",
     "branch": null,
     "commit": "a6e7e8371fcc3b5970d6455da8b58fd449b2c28d",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), handoff/eval-coverage-read-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch."
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), handoff/eval-coverage-read-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch.",
+    "pr": 4924
    }
   },
   {
@@ -10682,12 +10685,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "review",
+    "stage": "done",
     "branch": "handoff/r12-fix-eval-regret-installs-f",
     "commit": "0eccfb377e2cdc5733d5462735bac680ea743da0",
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
-    "pr": null,
+    "pr": 4924,
     "note": "Merge verdict at 0eccfb37: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Verdict audit 25 December, batch tools body source: 0eccfb37 probe/pre-eval-regret-installs-f-0eccfb37-local: merge unless said."
    },
    "prework": {},
@@ -11179,12 +11182,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/gov-inherited-red",
     "commit": "35456b78f33bf9b38ccff489d4f4340f9d4c042f",
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4887",
-    "pr": null,
+    "pr": 4924,
     "note": "plan source: plan/r12 plan move 2026-12-23, late finding; overlap admitted (R12-TEXT-comments-tooling): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Merge verdict at 35456b78f33bf9b38ccff489d4f4340f9d4c042f (probe/pre-gov-inherited-red-35456b78-local): joins the tools batch, no pull request of its own; body on handoff-wip/gov-inherited-red-body. Verdict audit 25 December, batch tools body source: 35456b78 probe/pre-gov-inherited-red-35456b78-local: merge unless said. 2026-12-25 Batch: tools batch."
    },
    "gates_finders": false,
@@ -11407,12 +11410,12 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "done",
     "branch": "handoff/text-tools-stable-r2",
     "commit": "c49d43d02195ae016f9a3d0675a4a64aa84bce57",
     "last_step": null,
     "next_step": "dispatch fixer.md when the drain leaves room",
-    "pr": null,
+    "pr": 4924,
     "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-comments-tooling, R12-TEXT-dev-docs): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: claimed, job fix-text-tools-stable (claim/q12/fix-text-tools-stable). Reviewed, merge (3e7ab7daa4): joins the tools batch."
    },
    "gates_finders": false,
@@ -11477,12 +11480,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/gov-ledger-tools",
     "commit": "326e712f4ce452a5308a99227724ec0fd764050e",
     "last_step": null,
     "next_step": "dispatch fixer.md after #4887, #4888 and #4870 have merged",
-    "pr": null,
+    "pr": 4924,
     "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-GOV-scan-coverage, R12-GOV-selftest-seat): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Verdict audit 25 December, batch tools body source: 326e712f probe/pre-gov-ledger-tools-326e712f-local: merge unless said. 2026-12-25 Batch: tools batch."
    },
    "gates_finders": false,
@@ -13276,10 +13279,11 @@
    ],
    "brief": "OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. Lane C, exempt from the instrument freeze. Tool tools/audit/seat/batch_build.py with --self-test, instrument page and INSTRUMENTS.md line. plan: reads the roster and the verdict refs; takes every head with a merge verdict that is not in main and not in another batch (by ancestry), orders members by after edges and real containment, tries the merges with merge-tree and this repository's drivers, proposes the largest batch that joins without a conflict, plus what each left-out member collides with (file, other member) or waits for. build: one merge commit per member with its sha and verdict in the message; stops at the first conflict and names it; never resolves one, hands the seat a short packet (both sides' hunks, both verdicts) and resumes after the seat's commit. check: every member an ancestor of the head, every verdict line read, repair commits listed separately as needing review, budgets and ledger rows of the join, the scripts the files reach and their box list, one real start of Home Assistant as an ordered job, the body's member table. Reuse batch_tree_check.py (5ca0af74), the join findings of batches B, C, D, D1 and tools, whole.py's box list; no copy of a rule another tool owns. Proof: replay on the member lists of batches B, C, D1 and tools: the same members and the conflicts that were met, a planted unreviewed member refused; null: one member alone.",
    "resume": {
-    "stage": "review",
+    "stage": "done",
     "branch": "handoff/owner-batch-builder",
     "commit": "a0696d341ccd6dae9575012a23a762b24d7eeb49",
-    "note": "2026-12-25: round 2 handed off at fd9bd9adc4; its fix review is claimed. 2026-12-25: round 2 fix review merge at fd9bd9adc4 (verdict 51560bef); the handoff moved on to 3bd8e73bb3 (main merged, main\u2019s structure budgets taken), which the verdict does not name."
+    "note": "2026-12-25: round 2 handed off at fd9bd9adc4; its fix review is claimed. 2026-12-25: round 2 fix review merge at fd9bd9adc4 (verdict 51560bef); the handoff moved on to 3bd8e73bb3 (main merged, main\u2019s structure budgets taken), which the verdict does not name.",
+    "pr": 4924
    }
   },
   {
