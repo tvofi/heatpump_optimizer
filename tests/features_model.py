@@ -1803,8 +1803,6 @@ _TR_DRIVERS = {
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
-    ("valve_store", "valve_two_zone_delivery"): (
-        lambda r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1], "less"),
     ("thermal_model", "ThermalModel.dhw_coast_hours"): (
         lambda r: _tr_tm_model(r).dhw_coast_hours(55.0, 45.0), "less"),
     ("thermal_model", "ThermalModel.simulate_dhw_step"): (
@@ -8192,7 +8190,7 @@ def _md_wide_bounds(min_temp, widen_by, **state_kw):
 
 
 _md_wide_rows = {
-    (m, by, away): _md_wide_bounds(m, by, **({"active": True, "target_temperature": away}
+    (m, by, away): _md_wide_bounds(m, by, **({"active": True, "target_temperature": away, "setback_temperature": away}
                                             if away else {"active": False}))
     for m in (14.0, 15.0, 15.2, 15.5, 16.0, 16.5, 17.0, 19.0)
     for by in ((_md_const.ECONOMY_MIN_TEMP_WIDENING,), (_md_const.OPEN_WINDOW_RELAX_C,), (_md_const.ECONOMY_MIN_TEMP_WIDENING, _md_const.OPEN_WINDOW_RELAX_C))

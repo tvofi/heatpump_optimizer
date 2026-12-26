@@ -9896,8 +9896,8 @@ from heatpump_optimizer import solve_gate as _wm_gate  # noqa: E402
 
 _WM_STATES = {
     "home": None,
-    "away": _MtAway(active=True, target_temperature=16.0),
-    "back in 6 h": _MtAway(active=True, target_temperature=16.0, return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
+    "away": _MtAway(active=True, target_temperature=16.0, setback_temperature=16.0),
+    "back in 6 h": _MtAway(active=True, target_temperature=16.0, setback_temperature=16.0, return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
 }
 
 
@@ -11262,7 +11262,7 @@ from heatpump_optimizer import away as _nz_away, price_tiles as _nz_tiles, whati
 from heatpump_optimizer.zone_groups import ZoneGroupSpec as _NzSpec, serialize_zone_groups as _nz_stored  # noqa: E402
 
 _NZ_DAY = datetime(2026, 12, 24)  # a Thursday
-_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0)
+_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0)
 _NZ_TANK = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0)
 _NZ_HOLIDAY = {"holiday_dates": frozenset({_NZ_DAY.date()}), "holiday_comfort_day": 17.0, "holiday_comfort_night": 16.0}
 _NZ_GROUPS = {
@@ -11972,7 +11972,7 @@ R.check(
 
 # A return from away inside the plan, at step 4 of 8: each group's figures stand twice.
 _nz_return = _nz_away.AwayState(
-    active=True, target_temperature=16.0, return_time=_nz_noon + timedelta(hours=2), hours_until_return=2.0)
+    active=True, target_temperature=16.0, setback_temperature=16.0, return_time=_nz_noon + timedelta(hours=2), hours_until_return=2.0)
 
 
 def _nz_halves(base=_nz_k4, model=_nz_k4_opt.model, widen=()):

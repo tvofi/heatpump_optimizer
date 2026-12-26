@@ -6260,7 +6260,7 @@ def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
     coord._opt_config.min_temp = 19.0
     coord._opt_config.holiday_comfort_day = coord._opt_config.holiday_comfort_night = 15.0
     if setback == "away":
-        coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0)
+        coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0, setback_temperature=15.0)
     holidays = frozenset({_ACT_T0.date()}) if setback == "holiday" else frozenset()
     coord._mold_floor_series = lambda outdoor_c, target_cap=None: None if mold is None else np.array([mold])
     coord._current_state = replace(

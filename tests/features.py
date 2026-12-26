@@ -46161,7 +46161,7 @@ _g2_saved_extend = _G2Tm.extend_dhw_temps
 
 def _g2_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _g2_saved_extend
     try:
@@ -46171,7 +46171,7 @@ def _g2_extend_via_full_sim(
             outdoor_temps=outdoor,
             draw_rates=draws,
             dt_hours=dt_hours,
-            humidity=humidity,
+            humidity=humidity, beside_kw=beside_kw,
             exo_kw=exo_kw,
         )
     finally:
@@ -46332,7 +46332,7 @@ _mr_saved_extend = _G2Tm.extend_dhw_temps
 
 def _mr_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _mr_saved_extend
     try:
@@ -46342,7 +46342,7 @@ def _mr_extend_via_full_sim(
             outdoor_temps=outdoor,
             draw_rates=draws,
             dt_hours=dt_hours,
-            humidity=humidity,
+            humidity=humidity, beside_kw=beside_kw,
             exo_kw=exo_kw,
         )
     finally:
@@ -59170,9 +59170,9 @@ def _g8_setback(widen_by=(), **state_kw):
 
 
 _g8_sb_c, _g8_sb_d, _g8_sb_opt, _g8_sb_th = _g8_setback(
-    active=True, target_temperature=16.0, dhw_min_temperature=35.0)
+    active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=35.0)
 _g8_sb_off = _g8_setback(active=False)
-_g8_sb_rec = _g8_setback(active=True, recovery_active=True, target_temperature=16.0)
+_g8_sb_rec = _g8_setback(active=True, recovery_active=True, target_temperature=16.0, setback_temperature=16.0)
 _g8_sb_dflt = _g8_setback(active=True)
 R.check(
     "the away set-back lowers all four comfort numbers and both DHW floors",
@@ -59207,7 +59207,7 @@ R.check(
     "right for a temperature nobody sets to zero and worth pinning as the "
     "behaviour rather than the accident",
 )
-_g8_nan = _g8_setback(active=True, target_temperature=float("nan"))
+_g8_nan = _g8_setback(active=True, target_temperature=float("nan"), setback_temperature=float("nan"))
 R.check(
     "a NaN away target leaves the configured comfort numbers as they were",
     (_g8_nan[2].target_temp, _g8_nan[2].min_temp, _g8_nan[2].comfort_temp_day,
@@ -59217,7 +59217,7 @@ R.check(
 )
 _g8_env = {
     "home": _g8_setback((1.5,), active=False)[0]["min_temp"],
-    "away": _g8_setback((1.5,), active=True, target_temperature=16.0)[0]["min_temp"],
+    "away": _g8_setback((1.5,), active=True, target_temperature=16.0, setback_temperature=16.0)[0]["min_temp"],
     "both": _g8_setback((1.5, 1.0), active=False)[0]["min_temp"],
 }
 R.check(
@@ -59262,10 +59262,10 @@ _g8_sat_rows = {
     (arm, kind): _g8_sat_comfort(holiday=arm == "holiday", **kw)
     for arm in ("weekend", "holiday")
     for kind, kw in (
-        ("away", {"active": True, "target_temperature": 16.0}),
+        ("away", {"active": True, "target_temperature": 16.0, "setback_temperature": 16.0}),
         ("home", {"active": False}),
         ("recovering", {"active": True, "recovery_active": True,
-                        "target_temperature": 16.0}),
+                        "target_temperature": 16.0, "setback_temperature": 16.0}),
     )
 }
 R.check(
@@ -76778,16 +76778,16 @@ _ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), _PtCfg())
 R.check("UX-5 home publishes no second floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0),
+    _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0, setback_temperature=16.0),
     _PtCfg())
 R.check("UX-5 recovery does not publish the setback floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=None), _PtCfg())
+    _ux5_fold, _Ux5Away(active=True, target_temperature=None, setback_temperature=None), _PtCfg())
 R.check("UX-5 away with no target publishes the solve's default floor",
         _ok and isinstance(_got, dict) and _got["min_temperature"] == 16.0, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), _PtCfg())
+    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0, setback_temperature=19.0), _PtCfg())
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"
@@ -95172,10 +95172,10 @@ R.check(
 # target, None while away is off or recovering.
 _wn_cfg = _WnCfg(min_temp=19.0)
 _wn_states = [
-    _wn_away.AwayState(active=True, target_temperature=16.0),
-    _wn_away.AwayState(active=True, target_temperature=16.0, recovery_active=True),
-    _wn_away.AwayState(active=False, target_temperature=16.0),
-    _wn_away.AwayState(active=True, target_temperature=20.0),
+    _wn_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0),
+    _wn_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, recovery_active=True),
+    _wn_away.AwayState(active=False, target_temperature=16.0, setback_temperature=16.0),
+    _wn_away.AwayState(active=True, target_temperature=20.0, setback_temperature=20.0),
 ]
 _wn_drops = [_wn_away.floor_drop_c(_wn_cfg, st) for st in _wn_states] + [
     _wn_away.floor_drop_c(_wn_cfg, None)]
@@ -95357,11 +95357,11 @@ def _wn_drop(state):
     return _wn_coord._solve_record(now, _wn_coord._forecast_arrays(now)).inputs.limits.away_floor_drop_c
 
 
-_wn_rec_away = _wn_drop(_wn_away.AwayState(active=True, target_temperature=16.0))
+_wn_rec_away = _wn_drop(_wn_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0))
 _wn_rec_home = _wn_drop(_wn_away.AwayState())
 _wn_want = _wn_away.floor_drop_c(
     getattr(_wn_coord, "_ctx", _wn_coord)._opt_config,
-    _wn_away.AwayState(active=True, target_temperature=16.0))
+    _wn_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0))
 R.check(
     "R10-WHY-NOW-WIDGET: _solve_record hands the solve away.floor_drop_c while away, None at home",
     _wn_want is not None and _wn_want > 0

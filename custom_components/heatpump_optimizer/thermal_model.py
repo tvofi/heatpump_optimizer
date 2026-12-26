@@ -1497,7 +1497,7 @@ class InstallCapability:
         """
         if self.on_off:
             return False
-        return self.frequency or "switch" not in self.writes
+        return self.frequency or "frequency" in self.writes or "switch" not in self.writes
 
     def plan_writes_power(self) -> bool:
         """The plan sets the compressor's draw itself: a frequency write.

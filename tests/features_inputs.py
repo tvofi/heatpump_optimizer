@@ -4951,6 +4951,7 @@ _u4647_m.tank_c = (50.0, 50.61)
 from heatpump_optimizer import coordinator as _us_cm  # noqa: E402
 _u4647_c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
 _u4647_cap = _u4647_c._thermal_model.params.dhw_store.capacity_kwh_per_c
+_u4647_m._store_cap = _u4647_cap  # as its observe_cycle sets it
 R.check(
     "slab_space_split and _interval_measured_heat_kw refuse a 0.61 K rise on a 1500 L combi store (1.06 kWh)",
     _u4647_m.slab_space_split((1.0, 0.0), True, False).served is False
@@ -5775,7 +5776,7 @@ R.check("an overlapping room-history read that lands second replaces no closed r
 
 R.section("R12-SEAM-inputs-freshness-F: secondary inputs in the health record, and evidence that is measured")
 # Every check drives the production symbol. ``_ff_at`` stamps a state ``age`` minutes before the frozen clock.
-from heatpump_optimizer import away as _ff_aw, coordinator as _ff_co  # noqa: E402
+from heatpump_optimizer import away as _ff_aw, const as _ff_const, coordinator as _ff_co  # noqa: E402
 from heatpump_optimizer import early_cutoff as _ff_ec  # noqa: E402
 from heatpump_optimizer import open_meteo as _ff_om  # noqa: E402
 from heatpump_optimizer.drift import not_ahead as _ff_not_ahead  # noqa: E402
@@ -5942,7 +5943,7 @@ def _ff_fold(configured, target, recovering=False):
     return got.get("min_temperature"), got.get("configured_min_temperature")
 
 
-_FF_NO, _FF_DEF = (None, None), (_ff_aw.DEFAULT_AWAY_TEMPERATURE, 20.0)
+_FF_NO, _FF_DEF = (None, None), (_ff_const.DEFAULT_AWAY_TEMPERATURE, 20.0)
 _ff_folds = {
     "bool target": _ff_fold(20.0, True), "nan target": _ff_fold(20.0, float("nan")), "no target": _ff_fold(20.0, None),
     "bool floor": _ff_fold(True, 10.0), "nan floor": _ff_fold(float("nan"), 10.0), "same": _ff_fold(16.0, 16.0),

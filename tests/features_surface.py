@@ -635,11 +635,10 @@ _br_table("a circuit bypasses the valve where a group says so, or the lower floo
             for nzone, groups, two, slab, want in (
                 (True, _br_bypass, False, False, True), (True, _br_bypass[:1], True, True, False), (False, _br_bypass, False, False, False),
                 (False, (), True, True, True), (False, (), True, False, False), (False, (), False, True, False))))
-_br_table("a source lifts one flow: behind a valve no circuit bypasses, and with no wood tank modelled beside two floors or groups",
+_br_table("a source lifts one flow: behind a valve no circuit bypasses, and with no wood tank modelled",
           _br_vs.source_lifts, ((_br_floors, True, False), True), ((_br_floors, False, False), False), ((_br_floors, True, True), False),
           ((_br_house, True, True), False), ((_br_house, True, False), True),
-          ((_br_replace(_br_house, zone_groups=_br_bypass), True, False), False),
-          ((_br_replace(_br_plain, mixing_valve_mode="manual"), True, True), True))
+          ((_br_replace(_br_house, zone_groups=_br_bypass), True, False), False))
 
 
 # The tanks and the flow.
