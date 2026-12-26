@@ -6,7 +6,7 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=bf742a9df5440a30573cd97892c8cc1b6e0380de
 
 structure rc=0 (92 s, logs/000.log)
-arch_score: NOT RUN to its end yet: running for 3 min, last line: === architecture score calibration (R9-EG-A1) ===
+arch_score: NOT RUN to its end yet: running for 6 min, last line: === architecture score calibration (R9-EG-A1) ===
 arch_score_head: NOT RUN
 entities: NOT RUN
 derive_closures: NOT RUN
