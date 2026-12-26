@@ -18,7 +18,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=1 (31
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/plan_view.py rc=0 (2 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=0 (260 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/setup_qa_render.mjs rc=0 (0 s, logs/012.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED": NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=0 (5 s, logs/013.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
 
     FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound  [cpu=274.9s against 240s (50% of its 480s bound)]
