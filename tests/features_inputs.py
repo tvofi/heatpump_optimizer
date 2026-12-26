@@ -22,7 +22,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from harness import FakeHass, FakeState, Results, UTC, minutes_ago
+from harness import LEARNERS_CODE, learners_of, FakeHass, FakeState, Results, UTC, minutes_ago
 from plants import _ct_params, _t2_coord
 from profiles import solve_inputs
 
@@ -533,7 +533,7 @@ _nh_curve = {}
 for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
                                ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
     _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
-    _nh_curve[_nh_k] = _nh_c._curve_learner.open_worst
+    _nh_curve[_nh_k] = learners_of(_nh_c).curve_learner.open_worst
 R.check(
     "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
     "list with no indoor sensor (17.25 less the 19.0 floor), from the indoor reading with one, "
@@ -1340,18 +1340,18 @@ def _in_cop(cfg, pairs=_in_flat, until=None, heat=None):
     c = cfg if isinstance(cfg, _InCoord) else _InCoord(FakeHass(dict(_IN_COP_ST)), _InEntry(data=dict(_IN_COP_CFG, **cfg)))
     for asked, drawn in pairs:
         c._current_action, c._measured_power = {"power": asked, "dhw_power": 0.0}, drawn
-        c._current_state.outdoor_temperature, c._flow_bias.heat_output_kw = 8.0, heat
+        c._current_state.outdoor_temperature, learners_of(c).flow_bias.heat_output_kw = 8.0, heat
         _in_drm.fold(c._accuracy.draw, drawn, c._commanded_split(), c._thermal_params,
                      frozen=False, distorted=False, defrost=False)
-        c._learn_measured_cop(c._accuracy.draw)
-        if c._measured_cop.scale_response == until:
+        learners_of(c)._learn_cop(c._accuracy.draw)
+        if learners_of(c).measured_cop.scale_response == until:
             break
     return c
 
 
 def _in_cop_end(c):
-    m = c._measured_cop
-    return round(c._cop_scale, 4), m.scale_response, m.refusal, m.probe.base, m.probe.restore_due
+    m = learners_of(c).measured_cop
+    return round(learners_of(c).cop_scale, 4), m.scale_response, m.refusal, m.probe.base, m.probe.restore_due
 
 
 _in_n2_th = dict(_in_n2_null, **{_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"})
@@ -1363,7 +1363,7 @@ _in_hz = _InCoord(FakeHass(dict(_IN_COP_ST)), _InEntry(data={
     k: v for k, v in dict(_IN_COP_CFG, **_in_n2, **{_in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}).items()
     if k != _in_const.CONF_POWER_ENTITY}))
 _in_hz._measured_power = None
-_in_hz_fold = (_in_hz._fold_measured_cop(_in_unob), _in_hz._measured_cop.probe.dither.rows, _in_hz._measured_cop.probe.base)
+_in_hz_fold = (learners_of(_in_hz)._fold_cop(_in_unob), learners_of(_in_hz).measured_cop.probe.dither.rows, learners_of(_in_hz).measured_cop.probe.base)
 R.check(
     "the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install "
     "with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the "
@@ -1384,8 +1384,8 @@ def _in_cop_upgrade(cfg, heat=None):
     dither level, the restore due) loaded on ``cfg`` with its window; one cycle."""
     src = _in_cop(_in_n2_null, until=_in_acc.ASK_IGNORED)
     c = _in_cop(cfg, pairs=[])
-    c._measured_cop, c._accuracy.draw = _in_acc.MeasuredCop.from_dict(src._measured_cop.as_dict()), src._accuracy.draw
-    c._apply_cop_scale(src._cop_scale)
+    learners_of(c).measured_cop, c._accuracy.draw = _in_acc.MeasuredCop.from_dict(learners_of(src).measured_cop.as_dict()), src._accuracy.draw
+    learners_of(c)._apply_cop_scale(learners_of(src).cop_scale)
     loaded = _in_cop_end(c)
     return loaded, _in_cop_end(_in_cop(c, pairs=[(1.5, 2.2)], heat=heat))
 
@@ -1404,7 +1404,7 @@ R.check(
     f"{_in_up} {_in_up_heat}",
 )
 
-_in_rec = {k: (c._measured_cop.cop, c._measured_cop.refusal) for k, c in (
+_in_rec = {k: (learners_of(c).measured_cop.cop, learners_of(c).measured_cop.refusal) for k, c in (
     (k, _in_cop(cfg, pairs=[(1.5, 1.5)] * 3, heat=4.5)) for k, cfg in
     (("flow", _in_n2), ("thermal", _in_n2_th), ("one probe", _in_n2_null)))}
 R.check(
@@ -1471,7 +1471,7 @@ from heatpump_optimizer.thermal_model import InstallCapability as _CsCap, probe_
 _CS_COP = _in_const.CONF_COP_ENTITY
 _CS_POWER = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
 _CS_SENSOR = {**_CS_POWER, _CS_COP: "sensor.cop"}
-_CS_BOUNDS = (_cs_cm.HOUSE_LOSS_MIN_SAMPLE_HOURS, _cs_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS)
+_CS_BOUNDS = (LEARNERS_CODE.HOUSE_LOSS_MIN_SAMPLE_HOURS, _cs_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS)
 
 
 class _CsReader:
@@ -1531,13 +1531,13 @@ R.check(
 _cs_bare = _CsCap(frozenset(), True, False)
 _cs_health = _t2_coord(**_CS_SENSOR)
 _cs_health._current_state.outdoor_temperature = 8.0
-_cs_health._observe_cop_health(3.0, sensor=True)
+learners_of(_cs_health)._observe_cop_health(3.0, sensor=True)
 R.check(
     "a capability built without the probe claims no COP sensor, no estimate and no hot-water cover; a "
     "sensor's health sample on the default curve keys the sensor's space baseline",
     (_cs_bare.cop_sensor, _cs_bare.cop_estimated, _cs_bare.cop_sees_dhw) == (False, False, False)
-    and list(_cs_health._cop_baseline) == [(2, "sensor")],
-    f"{_cs_bare} {dict(_cs_health._cop_baseline)}",
+    and list(learners_of(_cs_health).cop_baseline) == [(2, "sensor")],
+    f"{_cs_bare} {dict(learners_of(_cs_health).cop_baseline)}",
 )
 R.check(
     "the options flow refuses a COP sensor with neither a power meter nor a heat counter, judged only "
@@ -1559,10 +1559,10 @@ def _cs_fold(ratio, heat=None, dhw=False, **cfg):
     c = _t2_coord(**cfg)
     c._current_state.outdoor_temperature = 8.0
     model = c._thermal_model.compute_cop_dhw(8.0, 48.0) if dhw else c._thermal_model.compute_cop(8.0)
-    before = c._cop_scale
-    refusal = c._fold_cop_evidence(2.0, 2.0, None if heat is None else heat * model * 2.0, (model, dhw, 48.0 if dhw else None),
+    before = learners_of(c).cop_scale
+    refusal = learners_of(c)._fold_cop_evidence(2.0, 2.0, None if heat is None else heat * model * 2.0, (model, dhw, 48.0 if dhw else None),
                                    observed_cop=None if ratio is None else ratio * model)
-    return refusal, before, c._cop_scale, c._cop_samples, dict(c._cop_baseline), c._measured_cop.cop
+    return refusal, before, learners_of(c).cop_scale, learners_of(c).cop_samples, dict(learners_of(c).cop_baseline), learners_of(c).measured_cop.cop
 
 
 _cs_up, _cs_null = _cs_fold(1.2, **_CS_SENSOR), _cs_fold(1.0, **_CS_SENSOR)
@@ -1598,10 +1598,10 @@ R.check(
 # reading (null) it is the plan's own price.
 _cs_ref = _t2_coord(**_CS_SENSOR)
 _cs_ref._current_state.outdoor_temperature = 8.0
-_cs_ref._flow_bias.last_supply_c = 45.0
-_cs_ref_null = _cs_ref._cop_reference_curve()[0]
-_cs_ref._flow_bias.cop_reading = 3.0
-_cs_ref_read = _cs_ref._cop_reference_curve()[0]
+learners_of(_cs_ref).flow_bias.last_supply_c = 45.0
+_cs_ref_null = learners_of(_cs_ref)._cop_reference()[0]
+learners_of(_cs_ref).flow_bias.cop_reading = 3.0
+_cs_ref_read = learners_of(_cs_ref)._cop_reference()[0]
 R.check(
     "a COP sensor's reading is judged at the supply it ran at, as a heat reading is; with no reading the "
     "reference is the plan's price (null)",
@@ -1664,23 +1664,23 @@ _cs_map_off = _t2_coord(**_CS_SENSOR, **_CS_MAP, cop_learning_enabled=False)
 
 
 def _cs_learn(c):
-    c._learn_measured_cop(None)
-    return c._measured_cop.refusal
+    learners_of(c)._learn_cop(None)
+    return learners_of(c).measured_cop.refusal
 
 
-_cs_on._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
-_cs_onoff._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
+learners_of(_cs_on)._load_scalars({"cop_scale": 1.3, "cop_samples": 40})
+learners_of(_cs_onoff)._load_scalars({"cop_scale": 1.3, "cop_samples": 40})
 R.check(
     "the COP learner turned off refuses every interval, before the power check, and loads no learned "
     "scale: the plan prices the configured one; on, the stored scale loads (null)",
     _cs_learn(_cs_off) == "cop_learning_off" == _in_acc.COP_REFUSED_LEARNING_OFF
     and _cs_learn(_cs_nopower) == "no_measured_power"
-    and (_cs_on._cop_scale, _cs_on._cop_samples) == (1.3, 40)
-    and (_cs_onoff._cop_scale, _cs_onoff._cop_samples) == (_cs_onoff._config.cop_scale, 0)
+    and (learners_of(_cs_on).cop_scale, learners_of(_cs_on).cop_samples) == (1.3, 40)
+    and (learners_of(_cs_onoff).cop_scale, learners_of(_cs_onoff).cop_samples) == (_cs_onoff._config.cop_scale, 0)
     and _cs_onoff._thermal_params.cop_scale == _cs_onoff._config.cop_scale
     and _cs_learn(_cs_map_off) == "cop_learning_off" and _cs_map_off._thermal_params.cop_map is not None
     and _cs_map_off._thermal_params.cop_scale == _cs_map_off._config.cop_scale,
-    f"loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
+    f"loads on {(learners_of(_cs_on).cop_scale, learners_of(_cs_on).cop_samples)} off {(learners_of(_cs_onoff).cop_scale, learners_of(_cs_onoff).cop_samples)}",
 )
 
 # The fold before the tail: on a COP-sensor install no interval is judged on
@@ -1690,26 +1690,26 @@ R.check(
 _CS_N2 = dict(_in_n2_null, **{_CS_COP: "sensor.cop"})
 _cs_dead_run = _in_cop_end(_in_cop(_CS_N2))
 _cs_live_c = _in_cop(_CS_N2, pairs=[])
-_cs_live_c._flow_bias.cop_reading = 3.0
+learners_of(_cs_live_c).flow_bias.cop_reading = 3.0
 _cs_live_run = _in_cop_end(_in_cop(_cs_live_c, pairs=_in_flat[:40]))
 R.check(
     "a COP-sensor install never judges draw tracking or probes the ask: 672 flat cycles off the ask with "
     "a dead sensor refuse no_cop_reading at the configured scale, the probe idle; with a reading each "
     "cycle folds it; without the sensor the same cycles probe and latch draw_off_ask (null)",
     _cs_dead_run == (1.0, _in_acc.ASK_PENDING, "no_cop_reading", None, False)
-    and _cs_live_c._cop_samples == 40 and _cs_live_run[2] is None and _cs_live_run[0] != 1.0
+    and learners_of(_cs_live_c).cop_samples == 40 and _cs_live_run[2] is None and _cs_live_run[0] != 1.0
     and _in_cop_runs["one probe"][1:3] == (_in_acc.ASK_IGNORED, _in_acc.COP_REFUSED_OFF_ASK),
-    f"dead {_cs_dead_run} live {_cs_live_run} samples {_cs_live_c._cop_samples}",
+    f"dead {_cs_dead_run} live {_cs_live_run} samples {learners_of(_cs_live_c).cop_samples}",
 )
 # n6: a held interval released later folds at its own scale and never takes the
 # cycle's sensor reading: the tail reads none itself.
 _cs_held = _t2_coord(**_CS_SENSOR)
-_cs_held._flow_bias.cop_reading = 3.0
+learners_of(_cs_held).flow_bias.cop_reading = 3.0
 _cs_held_model = _cs_held._thermal_model.compute_cop(8.0)
 R.check(
     "a released held interval on a COP-sensor install never folds the cycle's reading: it refuses no_cop_reading",
-    _cs_held._fold_cop_evidence(2.0, 2.0, None, (_cs_held_model, False, None), 1.0) == "no_cop_reading"
-    and _cs_held._cop_samples == 0,
+    learners_of(_cs_held)._fold_cop_evidence(2.0, 2.0, None, (_cs_held_model, False, None), 1.0) == "no_cop_reading"
+    and learners_of(_cs_held).cop_samples == 0,
 )
 
 
@@ -1721,12 +1721,12 @@ def _cs_unusable(state):
     c = _t2_coord(**_CS_SENSOR)
     c._current_state.outdoor_temperature = 8.0
     c._current_action, c._measured_power = {"power": 2.0}, 2.0
-    _in.observe_water(c._flow_bias, reader, c.effective_config, None, None, heat_energy.meter_of(c), 2.0)
-    c._input_health, steps, mc = reader.health, [], c._measured_cop
+    _in.observe_water(learners_of(c).flow_bias, reader, c.effective_config, None, None, heat_energy.meter_of(c), 2.0)
+    c._input_health, steps, mc = reader.health, [], learners_of(c).measured_cop
     release, owed = mc.release, mc.owed_scale
     mc.release = lambda *a, **k: steps.append("release") or release(*a, **k)
     mc.owed_scale = lambda *a, **k: steps.append("probe") or owed(*a, **k)
-    refusal = c._fold_measured_cop(None)
+    refusal = learners_of(c)._fold_cop(None)
     return refusal, mc.frozen_refusals, c._learning_frozen(_CS_COP), steps
 
 
@@ -1811,11 +1811,11 @@ def _cs_counter(cycles, power=True, energy=True, first=None, **cfg):
                            bounds_h=_CS_BOUNDS, max_heat_kw=60.0)
         m.tank_c = (m.tank_c[1], 40.0 + (10.0 if first == "frozen" and i == 2 else 0.0))
         c._measured_power = kw if power else None
-        _in.observe_water(c._flow_bias, _CsReader(cop), c.effective_config, None, None, m, c._measured_power)
-        c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
-        c._learn_measured_cop()
-        asyncio.run(_cs_cm._async_learn_heat_span(c, {"cop": c._measured_cop.refusal == _in_acc.COP_REFUSED_SPAN_OPEN}))
-        out.append((c._measured_cop.refusal, c._measured_cop.cop))
+        _in.observe_water(learners_of(c).flow_bias, _CsReader(cop), c.effective_config, None, None, m, c._measured_power)
+        learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = replace(c._current_state), at
+        learners_of(c)._learn_cop()
+        asyncio.run(learners_of(c)._async_learn_span({"cop": learners_of(c).measured_cop.refusal == _in_acc.COP_REFUSED_SPAN_OPEN}))
+        out.append((learners_of(c).measured_cop.refusal, learners_of(c).measured_cop.cop))
     return c, out
 
 
@@ -1838,7 +1838,7 @@ _cs_next = {k: _cs_counter(_CS_TWO, first=k)[1] for k in ("frozen", "refused", N
 _cs_span_off = _cs_counter(_CS_TWO, cop_learning_enabled=False)
 R.check(
     "with the COP learner off no counter span folds: every cycle and every span close reads cop_learning_off",
-    _cs_span_off[1] == [("cop_learning_off", None)] * 5 and _cs_span_off[0]._cop_samples == 0,
+    _cs_span_off[1] == [("cop_learning_off", None)] * 5 and learners_of(_cs_span_off[0]).cop_samples == 0,
     f"{_cs_span_off[1]}",
 )
 R.check(
@@ -1872,7 +1872,7 @@ def _cs_cycle_read(cycles, power=True, energy=True, sensor=True):
                                    ("sensor.e", elec, "kWh"), ("sensor.cop", cop, None)):
                 c.hass.states.set(ent, FakeState(f"{val}", last_updated=at, unit=unit))
             asyncio.run(c._update_current_state())
-            out.append((c._flow_bias.span_cop, heat_energy.meter_of(c).span_turned))
+            out.append((learners_of(c).flow_bias.span_cop, heat_energy.meter_of(c).span_turned))
     finally:
         _wp_dt.freeze(None)
     return out
@@ -2941,23 +2941,23 @@ def _rs_live(**extra):
     c._current_state.outdoor_temperature = -5.0
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
     c._measured_power = 2.6
-    c._flow_bias.observe_temps(55.0)
+    learners_of(c).flow_bias.observe_temps(55.0)
     return c
 
 
 _rs_f = _rs_live()
-_rs_co._fold_flow_lift(_rs_f, _rs_f._commanded_split())
+learners_of(_rs_f).fold_flow_lift(_rs_f._commanded_split())
 _rs_b = _rs_live()
-_rs_b._last_buffer_temp_sample, _rs_b._last_buffer_sample_time, _rs_b._buffer_heating_since_sample = 50.0, _rs_t0, False
+learners_of(_rs_b)._last_buffer_temp_sample, learners_of(_rs_b)._last_buffer_sample_time, learners_of(_rs_b)._buffer_heating_since_sample = 50.0, _rs_t0, False
 _wp_dt.freeze(_rs_t0 + timedelta(hours=1))
 try:
-    asyncio.run(_rs_b._async_learn_buffer_cooling(48.0))
+    asyncio.run(learners_of(_rs_b).async_learn_buffer(48.0))
 finally:
     _wp_dt.freeze(None)
 R.check(
     "a releasing room source is excluded, not frozen, for the flow-lift fold and the buffer-cooling learner",
-    _rs_f._flow_bias.samples == 1 and _rs_b._learner_freezes.last is None,
-    f"flow samples {_rs_f._flow_bias.samples}, buffer freeze {_rs_b._learner_freezes.last!r}",
+    learners_of(_rs_f).flow_bias.samples == 1 and _rs_b._learner_freezes.last is None,
+    f"flow samples {learners_of(_rs_f).flow_bias.samples}, buffer freeze {_rs_b._learner_freezes.last!r}",
 )
 
 _rs_a = _rs_live(indoor_temp_entity="sensor.in", power_entity="sensor.pwr")
@@ -3742,7 +3742,7 @@ def _lc_run(days, extra, *, seed=None, scale0=None, fired=True):
                   house_heat_loss_coefficient=0.20, slab_thermal_mass=8.0, slab_heat_transfer=1.5,
                   internal_gains=0.3, optimization_interval=15, **_LC_BASE, **extra)
     if scale0 is not None:
-        c._apply_house_heat_loss_scale(scale0)
+        learners_of(c)._apply_house_scale(scale0)
     slots = _lc_rs.states_for(c)
     if seed is not None:
         slots["a"] = _lc_rs.SlotState(**seed)
@@ -3760,12 +3760,12 @@ def _lc_run(days, extra, *, seed=None, scale0=None, fired=True):
             })
             reader = _lc_Reader(hass, c._ctx._config, now=lambda _n=now: _n)
             _lc_rs.observe_cycle(slots, reader, now, states[i].room_temperature, c._ctx._config, dt_h=0.25)
-            interval = _lc_cm.FabricInterval(states[i], now - timedelta(minutes=15), now, 0.25, 0.7)
+            interval = LEARNERS_CODE.FabricInterval(states[i], now - timedelta(minutes=15), now, 0.25, 0.7)
             c._current_state = replace(states[i + 1], outdoor_temperature=-5.0)
-            asyncio.run(c._async_learn_house_heat_loss(interval))
+            asyncio.run(learners_of(c)._async_learn_house(interval))
         finally:
             _lc_dt.freeze(None)
-    return c._house_heat_loss_scale, slots.get("a", _lc_rs.SlotState()), c
+    return learners_of(c).house_heat_loss_scale, slots.get("a", _lc_rs.SlotState()), c
 
 
 # Convergence (D3b's acceptance): from the coefficient at x0.5 and x2, crossed with a misset house
@@ -5030,14 +5030,14 @@ _u4647_c._current_action = {"power": 1.0, "dhw_power": 0.0}
 _u4647_m = heat_energy.meter_of(_u4647_c)
 _u4647_m.tank_c = (50.0, 50.61)
 from heatpump_optimizer import coordinator as _us_cm  # noqa: E402
-_u4647_c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+learners_of(_u4647_c).flow_bias.observe_temps(45.0, heat_output_kw=6.0)
 _u4647_cap = _u4647_c._thermal_model.params.dhw_store.capacity_kwh_per_c
 R.check(
     "slab_space_split and _interval_measured_heat_kw refuse a 0.61 K rise on a 1500 L combi store (1.06 kWh) "
     "and serve a 0.25 K wobble",
     _u4647_m.slab_space_split((1.0, 0.0), True, False, _u4647_cap).served is False
     and _u4647_m.slab_space_split((1.0, 0.0), True, False, 0.232).served is True
-    and _us_cm._interval_measured_heat_kw(_u4647_c) is None,
+    and learners_of(_u4647_c).measured_heat_kw() is None,
     f"cap={_u4647_cap:.3f}",
 )
 
@@ -5247,13 +5247,13 @@ def _us_cop(minutes):
         at = _US_T0 + timedelta(hours=0.5 * i)
         m.observe_mode(at, pump_mode.MODE_HEAT, True, _US_T0 + timedelta(minutes=minute))
         m.observe_counters(at, 100.0 + 3.7 * i, 50.0 + 1.0 * i, configured=True, cadence_h=0.5,
-                           bounds_h=(_us_cm.HOUSE_LOSS_MIN_SAMPLE_HOURS, _us_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS),
+                           bounds_h=(LEARNERS_CODE.HOUSE_LOSS_MIN_SAMPLE_HOURS, _us_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS),
                            max_heat_kw=30.0)
-        c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
-        c._learn_measured_cop()
-        asyncio.run(_us_cm._async_learn_heat_span(c, {"cop": c._measured_cop.refusal == _US_OPEN}))
-        out.append(c._measured_cop.refusal)
-    return c._cop_samples, out
+        learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = replace(c._current_state), at
+        learners_of(c)._learn_cop()
+        asyncio.run(learners_of(c)._async_learn_span({"cop": learners_of(c).measured_cop.refusal == _US_OPEN}))
+        out.append(learners_of(c).measured_cop.refusal)
+    return learners_of(c).cop_samples, out
 
 
 _us_cop_runs = {k: _us_cop(k) for k in ((-180, 40, 40), (-180, -180, -180))}
@@ -6442,8 +6442,8 @@ async def _cd_drive(draw, cycles, config, states, asked, solve, unit, events):
     hass, _entry, c = _cd_make(f"cycle_draw_{next(_CD_IDS)}", {
         _cd_const.CONF_POWER_ENTITY: "sensor.p", **config})
     slabs, intervals, told = [], [], []
-    closing = c._close_fabric_interval
-    c._close_fabric_interval = lambda: intervals.append(closing()) or intervals[-1]
+    closing = learners_of(c)._close_interval
+    learners_of(c)._close_interval = lambda: intervals.append(closing()) or intervals[-1]
     if not solve:
         async def _no_solve():
             return None
@@ -6676,7 +6676,7 @@ _CD_GROUPS = ({_cd_const.CONF_ZONE_GROUPS: [
 
 def _cd_carried(run):
     """The zone groups' own slabs as the last cycle left them, else the house's one."""
-    zones = run.coord._last_house_sample.zone_slab_temperatures
+    zones = learners_of(run.coord)._last_house_sample.zone_slab_temperatures
     return [run.slabs[-1]] if zones is None else list(zones)
 
 

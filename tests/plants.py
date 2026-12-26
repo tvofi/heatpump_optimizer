@@ -6,7 +6,7 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
+from harness import learners_of, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
@@ -461,7 +461,7 @@ _CP_PROBE_CFG = {
 
 def _cp_coord(samples=482, **config):
     c = _cp_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _CpEntry(data={**_CP_COORD_DATA, **config}))
-    c._house_heat_loss_samples = samples
+    learners_of(c).house_heat_loss_samples = samples
     with_config(c, {"system_identification_enabled": True})
 
     c.arm_system_identification()
@@ -812,7 +812,7 @@ async def _r11ar_cycle(c, minute, post=False):
 def _r11ar_coord(hass, entry):
     c = _R11arCoord(hass, entry)
     entry.runtime_data = c
-    c._freq_map.recommend = lambda *_a, **_k: 45.0  # input: a frequency map with evidence
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: 45.0  # input: a frequency map with evidence
     c._freq_last_write = None  # input: no write inside the rate limit (construction stamps the wall clock)
     return c
 
@@ -828,7 +828,7 @@ async def _r11ar_drive(c, null=False, duties="dd--dd--", disinfect=False, idle=T
     c._current_action = {"heat_pump_on": True, "displace_value": 0.0 if null else 2.0,
                          "valve_target": 22.0 if null else 20.0}
     if null:
-        c._freq_map.recommend = lambda *_a, **_k: 70.0
+        learners_of(c).freq_map.recommend = lambda *_a, **_k: 70.0
     written = set()
     await _r11ar_cycle(c, 1)
     if disinfect and not null:

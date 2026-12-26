@@ -26,7 +26,7 @@ import asyncio
 import sys
 from datetime import datetime, timedelta
 
-from harness import Results
+from harness import learners_of, Results
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -239,9 +239,9 @@ def run_rolling(
                     "precipitation": float(rain[step]),
                 }
             ]
-            asyncio.run(learner._async_learn_house_heat_loss(learner._close_fabric_interval()))
-            history["heat_loss_scale"].append(learner._house_heat_loss_scale)
-            history["heat_loss_samples"].append(learner._house_heat_loss_samples)
+            asyncio.run(learners_of(learner)._async_learn_house(learners_of(learner)._close_interval()))
+            history["heat_loss_scale"].append(learners_of(learner).house_heat_loss_scale)
+            history["heat_loss_samples"].append(learners_of(learner).house_heat_loss_samples)
 
         history["room"].append(
             min(float(upper[-1]), float(lower[-1])) if two_zone else float(room[-1])
@@ -578,13 +578,13 @@ R.check(
 )
 R.check(
     "the COP baseline stays within its temperature-bucket count",
-    len(_learner._cop_baseline) <= 40,
-    f"{len(_learner._cop_baseline)} baseline buckets",
+    len(learners_of(_learner).cop_baseline) <= 40,
+    f"{len(learners_of(_learner).cop_baseline)} baseline buckets",
 )
 R.check(
     "the capacity envelope stays within its bucket count",
-    len(_learner._capacity_envelope) <= 40,
-    f"{len(_learner._capacity_envelope)} envelope buckets",
+    len(learners_of(_learner).capacity_envelope) <= 40,
+    f"{len(learners_of(_learner).capacity_envelope)} envelope buckets",
 )
 R.check(
     "a step-response experiment does not accumulate samples across runs",

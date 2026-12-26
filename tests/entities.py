@@ -53592,4 +53592,26 @@ R.check(
     f"supported_features={_r12ds_features!r}",
 )
 
+
+# --- the diagnostics view reads the learners' own values (R12-MOVE-M8-LEARNER-STATE) -----------------------------
+from harness import learners_of as _dv_learners  # noqa: E402
+
+
+def _dv_view():
+    """The five keys read by name off a real coordinator whose learners hold values of their own, beside those values."""
+    from heatpump_optimizer import coordinator as _dv_cm
+    coord = _dv_cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}, entry_id="dv_view"))
+    held = _dv_learners(coord)
+    held._apply_cop_scale(0.87)
+    held._apply_house_scale(1.31)
+    held.cop_samples, held.curve_learner.bias = 41, -1.5
+    view = _dv_cm.CoordinatorDiagnostics.of(coord)
+    got = (view.cop_scale, view.cop_samples, view.house_heat_loss_scale, view.learner_summaries.get("curve_learner"), coord.measured_cop)
+    return got, (held.cop_scale, held.cop_samples, held.house_heat_loss_scale, held.curve_learner.summary(), held.measured_cop)
+
+
+_dv_got, _dv_held = _dv_view()
+R.check("the diagnostics download's cop_scale, cop_samples, house_heat_loss_scale, curve_learner and cop_learner are the learners' own values",
+        _dv_got == _dv_held and _dv_held[:3] == (0.87, 41, 1.31) and None not in _dv_got, f"{_dv_got} {_dv_held}")
+
 sys.exit(R.close("ENTITY CHECKS"))

@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -2350,7 +2350,7 @@ class _SwPress:
     def __init__(self):
         self.armed = []
         self._accuracy_store = SimpleNamespace(async_wait_for_read=self.async_request_refresh)
-        self._thermal_learning_store = self._accuracy_store
+        learners_of(self).store = self._accuracy_store
 
     def arm_system_identification(self, sweep=False):
         self.armed.append(sweep)
@@ -3898,7 +3898,7 @@ def _ov_freeze_arm(arm):
     _asyncio.run(c._update_current_state())
     c._current_action["setpoint"] = 19.0
     if arm == "ventilation":
-        c._vent_cusum.tripped = True
+        learners_of(c).vent_cusum.tripped = True
     elif arm == "external_heat":
         c._external_heat_active = True
     elif arm == "defrost":
@@ -3950,7 +3950,7 @@ async def _rs_reset_case(scope, entry_id, undo=False, flush_first=True):
     async def _boot():
         c = _rs_cm.HeatPumpOptimizerCoordinator(hass, entry)
         for load in (c._dhw_learner.async_load_profile, c._dhw_learner.async_load_draws,
-                     c._async_load_thermal_learning, c._async_load_price_model,
+                     learners_of(c).async_load, c._async_load_price_model,
                      c._async_load_accuracy, c._async_load_snapshots):
             await load()
         await _rs_boost.restore_room_source(c, c.effective_config)
@@ -4063,7 +4063,7 @@ def _oo_coord(declared):
     c._measured_power, c._freq_last_write = 2.0, None
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_oo_fc.FREQ_MIN_SAMPLES + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     return c
 
 
@@ -4748,7 +4748,7 @@ async def _r4409_freq():
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_r4409_samples + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     c._freq_last_write = None
     boost_mod.adopt_plan(c, {"power": 1.5, "dhw_power": 0.5})
     real, state = c.hass.services.async_call, {"fail": True}
@@ -5278,7 +5278,7 @@ async def _as_freq(hz, lo, hi, step, **attrs):
     c.hass.states.set("number.freq", FakeState("50", attributes={"step": step, **attrs}))
     c._mode, c._current_action = _PA_AUTO, {"heat_pump_on": True, "power": 1.0}
     c._optimization_result, c._last_optimization = _r11ar_plan("ssssssss"), _ca_dt.now()
-    c._freq_map.recommend = lambda *_a, **_k: hz
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: hz
     await c._command_frequency()
     return [d["value"] for _dom, _s, d in c.hass.services.calls if d.get("entity_id") == "number.freq"]
 
@@ -6401,7 +6401,7 @@ async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
     d, v = (s[:2] + s[:1] * 2 if returns else s for s in (_WH_D, _WH_V))
     plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=d, valve_target_schedule=v,
                        heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
-    c._freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
+    learners_of(c).freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
     sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _wh_or.async_arm
 
     def _minute():
@@ -6956,12 +6956,12 @@ def _zr_flow(coord):
     held, past = {}, []
     with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
             _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
-            _zr_mock.patch.object(_zr_cm, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(_zr_cm, "_space_evidence", lambda *_a, **_k: None), \
+            _zr_mock.patch.object(LEARNERS_CODE, '_store_admitted', lambda *_a: False), _zr_mock.patch.object(LEARNERS_CODE, 'space_evidence', lambda *_a, **_k: None), \
             _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
             _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
         _asyncio.run(coord._command_valve_target())
-        coord._flow_bias.last_supply_c = 35.0
-        _zr_cm._fold_flow_lift(coord, (2.0, 0.0))
+        learners_of(coord).flow_bias.last_supply_c = 35.0
+        learners_of(coord).fold_flow_lift((2.0, 0.0))
     return held.get("valve_flow_needs_two_zone"), past == [True]
 
 
@@ -7834,7 +7834,7 @@ async def _ts_asked(pump, tripped=False, **extra):
     for minutes in (0, 15):
         await _ts_pass(coord, minutes)
         hass.states.set("switch.circ", FakeState(pump, last_updated=_TS_T0 - timedelta(hours=3)))
-    coord._vent_cusum.tripped = tripped
+    learners_of(coord).vent_cusum.tripped = tripped
     return coord._learning_frozen("indoor_temp_entity")
 
 
@@ -8956,7 +8956,7 @@ def _al_freq(tank):
     coord._plan_is_stale = lambda: False
     coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
     coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, SimpleNamespace(defrosting=None)
-    coord._freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
+    learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
     coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
     _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))

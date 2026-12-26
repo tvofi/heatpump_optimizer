@@ -89,7 +89,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components"
 
 import numpy as np  # noqa: E402
 
-from harness import Results, FakeHass, FakeEntry, FakeState  # noqa: E402
+from harness import record_owner, LEARNERS_CODE, learners_of, Results, FakeHass, FakeEntry, FakeState  # noqa: E402
 from heatpump_optimizer import const  # noqa: E402
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
@@ -431,7 +431,7 @@ def _healthy_payloads() -> dict[str, dict]:
     coord._ledger.observe_meta_mean(_when, "scenario_live_start", float(_when.timestamp()))
     coord._ledger.observe_meta_mean(_when, "scenario_backfill_basis", 123456.0)
     coord._dhw_learner.draw_stats.reservoirs["morning"] = [1.5, 2.5]
-    run(coord._async_save_thermal_learning())
+    run(learners_of(coord).async_save())
     run(coord._async_save_price_model())
     # #1512: the peak tracker persists its dated peaks in the accuracy store.
     # Seed three closed windows on two days so the sweep corrupts real peak
@@ -782,7 +782,7 @@ def _disk_store_key(store: str) -> str:
 # instrument's configuration, not the seam set — the seam set is Arm 1's AST
 # walk, and the equality check below holds this map to it.
 LOADERS = {
-    "thermal_learning": lambda c: c._async_load_thermal_learning(),
+    "thermal_learning": lambda c: learners_of(c).async_load(),
     "price_model": lambda c: c._async_load_price_model(),
     "ledger": lambda c: c._async_load_ledger(),
     "accuracy": lambda c: c._async_load_accuracy(),
@@ -945,7 +945,7 @@ def _kinds_arm() -> None:
 
     # A stored [value, samples] fold: a non-positive value is not one a fold
     # wrote, at either floor of the count; the least positive value is (null).
-    pair = _coord_mod._learned_pair
+    pair = LEARNERS_CODE._learned_pair
     verdicts = {}
     for entry, least in (([0.0, 5], 1), ([0.0, 0], 0), ([-1.0, 5], 1), ([5e-324, 1], 1), ([5e-324, 0], 0)):
         try:
@@ -1541,10 +1541,10 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         coord._peak_tracker.observe(
             _dt.datetime(2026, 1, 1, tzinfo=_A4_NOW.tzinfo) + _dt.timedelta(hours=hour), kw, tariff
         )
-    coord._freq_map.observe(50.0, 2.0, 20.0, 100.0)
-    coord._capacity_envelope[-1] = [6.0, 3]
+    learners_of(coord).freq_map.observe(50.0, 2.0, 20.0, 100.0)
+    learners_of(coord).capacity_envelope[-1] = [6.0, 3]
     coord._defrost.observe_duty(0.0, 85.0, 0.1, 1)
-    coord._curve_learner._last_step_at = t0.isoformat()
+    learners_of(coord).curve_learner._last_step_at = t0.isoformat()
     coord._comfort_learner.last_update = t0
     coord._legionella.last_cycle = t0
     coord._legionella.attempt = t0
@@ -1576,6 +1576,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
                 run(getattr(coord, name)())
             except TypeError:
                 continue  # a saver that needs arguments is not a store flush
+    run(learners_of(coord).async_save())
     run(coord._dhw_learner.async_save_profile())
     run(coord._dhw_learner.async_save_draws())
     run(coord._legionella.async_save())
@@ -1636,9 +1637,9 @@ def _a4_owned(coord) -> list[tuple[str, object]]:
         if not name.startswith("heatpump_optimizer."):
             continue
         for gname, gval in list(vars(module).items()):
-            if hasattr(gval, "get") and hasattr(gval, "keys") and not isinstance(gval, type):
+            for owner in (coord, record_owner(coord)) if hasattr(gval, "get") and hasattr(gval, "keys") and not isinstance(gval, type) else ():
                 try:
-                    held = gval.get(coord)
+                    held = gval.get(owner)
                 except TypeError:
                     continue
                 if held is not None:
@@ -2215,20 +2216,20 @@ def _a6_enrich(coord, t0) -> None:
     coord._price_learner.days_seen = {ld, "2026-01-13"}
     coord._price_learner.quarter_days_seen = {ld}
     for decile, kw in ((2, 3.0), (5, 5.5), (8, 8.0)):
-        coord._freq_map.observe(30.0 + 5 * decile, kw, 20.0, 100.0)
-    coord._capacity_envelope[3] = [7.5, 2]
-    coord._cop_baseline[(4, False)] = [3.1, 5]
-    coord._cop_baseline[(4, True)] = [2.4, 3]
-    coord._internal_gains_profile = [round(0.2 + 0.01 * h, 3) for h in range(24)]
+        learners_of(coord).freq_map.observe(30.0 + 5 * decile, kw, 20.0, 100.0)
+    learners_of(coord).capacity_envelope[3] = [7.5, 2]
+    learners_of(coord).cop_baseline[(4, False)] = [3.1, 5]
+    learners_of(coord).cop_baseline[(4, True)] = [2.4, 3]
+    learners_of(coord).internal_gains_profile = [round(0.2 + 0.01 * h, 3) for h in range(24)]
     coord._snow_accum_last = t0
     coord._last_heavy_snow = t0
-    for cusum in (coord._vent_cusum, coord._cop_health_cusum):
+    for cusum in (learners_of(coord).vent_cusum, learners_of(coord).cop_health_cusum):
         cusum.stat = 0.3
         cusum.evidence = ["a reading"]
         cusum.last_fed = t0
     # The seed's colder bucket as a measured floor at partial load: the fold
     # seeds it with no capping sample, count 0 (#1955 fold e; D15-s1-05).
-    coord._capacity_envelope[-1] = [6.0, 0]
+    learners_of(coord).capacity_envelope[-1] = [6.0, 0]
     # The space tracker's sample for an interval no price covered: the
     # coordinator records it unpriced (#2229; D15-s1-04); the DHW one stays priced.
     import dataclasses
@@ -2253,7 +2254,7 @@ def _a6_enrich(coord, t0) -> None:
         space_slots=[(_A4_NOW + _dt.timedelta(hours=1), _A4_NOW + _dt.timedelta(hours=2))],
         dhw_slots=None, expires_at=_A4_NOW + _dt.timedelta(hours=6), created_at=t0)
     coord._away_state.migrated_helpers = True
-    coord._flow_bias.bias_k, coord._flow_bias.samples = 2.5, 4
+    learners_of(coord).flow_bias.bias_k, learners_of(coord).flow_bias.samples = 2.5, 4
     # The draw window with a learned floor (R11-OUTSIDE-HONEST-METERED-FLOOR,
     # Bankaifan #3529), so every draw/ leaf is driven, the floor's included.
     from heatpump_optimizer.draw_range import DrawRange
@@ -2263,7 +2264,7 @@ def _a6_enrich(coord, t0) -> None:
     draw.idle.extend([0.125, 0.375])
     draw.ceiling.extend([(3.25, t0.timestamp() - 3600.0, "probe")])
     coord._accuracy.draw = draw
-    coord._measured_cop.record(3.17, True, 52.5, t0 - _dt.timedelta(hours=2))
+    learners_of(coord).measured_cop.record(3.17, True, 52.5, t0 - _dt.timedelta(hours=2))
     learner = coord._dhw_learner
     for name, low in (("hourly_profile", 0.5), ("profile_weekday", 0.75), ("profile_weekend", 0.25)):
         # Dyadic, mean exactly 1: the loader's renormalisation is the identity
@@ -2279,7 +2280,7 @@ def _a6_savers():
         return importlib.import_module("heatpump_optimizer." + name)
 
     return {
-        "thermal_learning": lambda c: c._async_save_thermal_learning(),
+        "thermal_learning": lambda c: learners_of(c).async_save(),
         "price_model": lambda c: c._async_save_price_model(),
         "ledger": lambda c: c._async_save_ledger(),
         "accuracy": lambda c: c._async_save_accuracy(),

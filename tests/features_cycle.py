@@ -33,7 +33,7 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import _LC_DATA, FakeEntry, FakeHass, Results
+from harness import with_learners, learners_of, LEARNERS_CODE, _LC_DATA, FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
     _R9F13_NOW,
@@ -83,7 +83,7 @@ from plants import _bb_later
 def _bb_closed(groups=False, floors=False, sensor=None, closed=True, spaced=True, opened=True):
     """What the learners get of an interval, the baseline left behind and how many replays it took."""
     replays = []
-    span = _br_co.FabricInterval("opening", _br_min(-30), _br_min(0), 0.5, 1.0)
+    span = LEARNERS_CODE.FabricInterval("opening", _br_min(-30), _br_min(0), 0.5, 1.0)
 
     async def replay(_coord, _interval, *_args):
         replays.append(1)
@@ -95,16 +95,14 @@ def _bb_closed(groups=False, floors=False, sensor=None, closed=True, spaced=True
                        _config=_bb_ns(lower_floor_temp_entity=sensor)))
 
     def close():
-        coord._last_house_sample = "now"
+        learners_of(coord)._last_house_sample = "now"
         return span if closed else None
 
-    coord._close_fabric_interval = close
-    with _BrSwap(_br_co, _space_interval=lambda *_args, **_kw: span if spaced else None, _replay_fabric=replay, _replay_interval=replay,
-                 _interval_measured_heat_kw=lambda _coord: None, learner_room_unread=lambda _config: None,
-                 opening_lower_interval=lambda interval, *_args: interval, carried_lower_zone=lambda now, _opening, end, _model: (now, end)), \
+    learners_of(coord)._close_interval = close
+    with _BrSwap(LEARNERS_CODE, _space_interval=lambda *_args, **_kw: span if spaced else None, _replay_fabric=replay, _replay_interval=replay, measured_heat_kw=lambda _coord: None, learner_room_unread=lambda _config: None, opening_lower_interval=lambda interval, *_args: interval, carried_lower_zone=lambda now, _opening, end, _model: (now, end)), \
             _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(read=()), carried=lambda _params, now, end, _read: (now, end)):
-        got = _br_at_noon(lambda: _br_co._closed_carrying_lower_zone(coord))
-    return got if got is None else (got.dt_h, got.replayed), coord._last_house_sample, len(replays)
+        got = _br_at_noon(lambda: learners_of(coord)._closed_interval())
+    return got if got is None else (got.dt_h, got.replayed), learners_of(coord)._last_house_sample, len(replays)
 
 
 _br_table("a house of groups carries every interval's replay and hands it to the learners; a floor without a sensor is carried through a closed one",
@@ -122,10 +120,10 @@ def _bb_space_kw(metered, planned):
                    _commanded_split=lambda: (2.0, 0.0), _accuracy=_bb_ns(draw=None), _immersion_active=False,
                    _ctx=_bb_ns(_thermal_params=_bb_ns(dhw_store=_bb_ns(capacity_kwh_per_c=None))))
     meter = _bb_ns(slab_space_split=lambda *_args: _bb_ns(space=2.0, dhw=0.0, served=0.5))
-    with _BrSwap(_br_co, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
+    with _BrSwap(LEARNERS_CODE, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
             _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered), \
             _BrSwap(_br_co.cycle_draw, mean_kw=lambda _coord, reading_kw: reading_kw):
-        got = _br_at_noon(lambda: _br_co._space_interval(coord, "opening", _br_min(-30), planned=planned))
+        got = _br_at_noon(lambda: learners_of(coord)._space_interval("opening", _br_min(-30), planned=planned))
     return None if got is None else got.power
 
 
@@ -135,17 +133,17 @@ _br_table("an interval counts the metered draw where there is one, the plan's sh
 
 def _bb_slab(params, lower=None):
     """The slab after half an hour that warms it to half a degree over the lower zone it opened at."""
-    coord = _br_coord("bb_slab", _last_house_sample=_bb_air)
+    coord = _br_coord("bb_slab")
+    learners_of(coord)._last_house_sample = _bb_air
     coord._ctx = _br_replace(coord._ctx, _thermal_params=params)
     closed = None if lower is None else _bb_ns(state=_bb_ns(lower_floor_temperature=lower))
 
     async def replay(_coord, since, *_args):
         return _bb_ns(slab_temperature=since.state.lower_floor_temperature + since.dt_h)
 
-    with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's",
-                 _space_interval=lambda _coord, opening, at: _br_co.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
-        return _br_at_noon(lambda: _br_co._propagated_slab(
-            coord, _br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
+    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), \
+            _BrSwap(LEARNERS_CODE, _replay_interval=replay, _space_interval=lambda _coord, opening, at: LEARNERS_CODE.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
 
 
 _br_table("the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups",
@@ -153,8 +151,8 @@ _br_table("the slab opens at the lower zone the closed interval did, at its own 
 
 
 def _bb_fabric_replay(held):
-    with _BrSwap(_br_co, _async_earn_heat_basis=_bb_later(None), _replay_interval=_bb_later("replayed")):
-        return _br_at_noon(lambda: _br_co._replay_fabric(None, _bb_ns(replayed=held), None, "x"))
+    with _BrSwap(LEARNERS_CODE, _async_earn_basis=_bb_later(None), _replay_interval=_bb_later("replayed")):
+        return _br_at_noon(lambda: learners_of(None)._replay_fabric(_bb_ns(replayed=held), None, "x"))
 
 
 _br_table("a learner reads the replay the carry already made, and has one made only where there is none",
@@ -170,12 +168,11 @@ def _bb_residual(outdoor=0.0, params=_bb_floors, read=(), air=21.5):
     house = _bb_ns(_ctx=_bb_ns(_current_state=_br_replace(ended(air), room_temperature=99.0 if read else air), _thermal_params=params, _config=None),
                    _learning_frozen=lambda *_args, **_kw: None, _commanded_split=lambda: None,
                    _vent_cusum=_bb_ns(update=lambda _now, residual, _drivers: told.append(_bb_nine(residual))))
-    span = _br_co.FabricInterval(began, _br_min(-30), _br_min(0), 0.5, 1.0)
-    with _BrSwap(_br_co, learner_room_unread=lambda *_args: None, _space_evidence=lambda *_args, **_kw: None,
-                 _replay_gate=lambda *_args: (None, True, None, False), _replay_fabric=_bb_later(ended(21.0))), \
+    span = LEARNERS_CODE.FabricInterval(began, _br_min(-30), _br_min(0), 0.5, 1.0)
+    with _BrSwap(LEARNERS_CODE, learner_room_unread=lambda *_args: None, space_evidence=lambda *_args, **_kw: None, _replay_gate=lambda *_args: (None, True, None, False), _replay_fabric=_bb_later(ended(21.0))), \
             _BrSwap(_br_co.rooms, whole_since=lambda *_args: None), \
             _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(over=lambda *_span: ((), read))):
-        return _br_at_noon(lambda: _bb_co._async_learn_house_heat_loss(house, span)), told
+        return _br_at_noon(lambda: learners_of(house)._async_learn_house(span)), told
 
 
 _br_table("the house's loss is read from six degrees over the outdoor air on, in the groups whose thermometers read, and not at all where none did",
@@ -189,10 +186,10 @@ def _bb_seeded(unsensed, params):
     house = _bb_ns(_last_house_sample_time=None, _last_house_sample=_bb_air, _async_learn_house_heat_loss=_bb_later(True), _cop_samples=0,
                    _learn_measured_cop=lambda _draw: None, _accuracy=_bb_ns(draw=None), _measured_cop=_bb_ns(refusal=None), effective_config=None,
                    _ctx=_bb_ns(_thermal_params=params))
-    with _BrSwap(_br_co, _closed_carrying_lower_zone=_bb_later(None), _observe_hybrid_interval=_bb_later(None), _async_learn_splits=_bb_later(True),
-                 _async_learn_heat_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
+    with _BrSwap(_br_co, _observe_hybrid_interval=_bb_later(None)), \
+            _BrSwap(LEARNERS_CODE, _closed_interval=_bb_later(None), _async_learn_splits=_bb_later(True), _async_learn_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
             _BrSwap(_br_co.boost, persist_room_source=_bb_later(None)):
-        return _br_at_noon(lambda: _bb_co._async_learn_interval(house, None, slab_unsensed=unsensed))
+        return _br_at_noon(lambda: learners_of(house).async_learn(None, slab_unsensed=unsensed))
 
 
 _br_table("an interval gives the state the slab nothing measures, and a house of groups its groups' temperatures",
@@ -207,9 +204,9 @@ def _bb_reanchored(swapped, new):
     house = _bb_ns(_heat_loss_anchors=lambda: {}, _splits={}, _void_heat_loss_learners=lambda *_args: swapped, _house_heat_loss_scale=1.0,
                    _house_heat_loss_samples=0, _apply_house_heat_loss_scale=put.append)
     with _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: _bb_ns(restore_basis=lambda _basis: None)), \
-            _BrSwap(_br_co, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio))), \
+            _BrSwap(LEARNERS_CODE, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio))), \
             _BrSwap(_br_co.zone_learning, swapped=lambda *_args: ([], []), reanchored=lambda *_args: new):
-        return _br_co._reanchor_heat_loss(house, {}), put, house._house_heat_loss_samples
+        return learners_of(house)._reanchor({}), put, learners_of(house).house_heat_loss_samples
 
 
 _br_table("a loss that needs no new anchor stays, changed only where a sensor was swapped; one that does is put in force with its groups'",
@@ -221,8 +218,8 @@ _bb_house_loss, _bb_floor_loss = _br_const.HEAT_LOSS_LEARNERS
 def _bb_voided(learners, groups):
     put = []
     house = _bb_ns(_apply_house_heat_loss_scale=put.append)
-    with _BrSwap(_br_co, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio, split.samples)), reset_joint_gains_moments=lambda _coord: None):
-        return _bb_co._void_heat_loss_learners(house, learners, groups, "a test"), put
+    with _BrSwap(LEARNERS_CODE, _apply_split=lambda _coord, zone, split: put.append((zone, split.ratio, split.samples)), reset_joint_gains_moments=lambda _coord: None):
+        return learners_of(house)._void(learners, groups, "a test"), put
 
 
 _br_table("voiding a loss puts each one named back to 1 and says whether any was named",
@@ -234,7 +231,7 @@ def _bb_reset(learners):
     asked = []
     house = _bb_ns(_thermal_learning_store=_bb_ns(async_wait_for_read=_bb_later(None)), _splits={_br_co.LOWER: None, "r": None},
                    _void_heat_loss_learners=lambda _learners, groups, _why: asked.append(groups), _async_save_thermal_learning=_bb_later(None))
-    _br_at_noon(lambda: _bb_co.async_reset_heat_loss_learners(house, learners))
+    _br_at_noon(lambda: _bb_co.async_reset_heat_loss_learners(with_learners(house), learners))
     return asked
 
 
@@ -254,10 +251,10 @@ def _bb_curve(mode, several):
     coord = _bb_ns(_flow_bias=bias, _accuracy=_bb_ns(draw=None), _COP_CURVE_SHARE=0.5, _learning_frozen=lambda *_args, **_kw: None, _thermal_model=None,
                    target_temperature=21.0, _ctx=_bb_ns(_thermal_params=_bb_ns(mixing_valve_mode=mode, several_zones=several),
                                                         _current_state=_bb_ns(outdoor_temperature=0.0), _config=None))
-    with _BrSwap(_br_co, _cop_fold_blocked=lambda _coord: False, _store_admitted=lambda *_args: False, _space_evidence=lambda *_args, **_kw: None,
-                 curve_supply_temp=lambda *_args: 35.0), _BrSwap(_br_co.draw_range, power_floor_kw=lambda *_args: 0.0), \
+    with _BrSwap(_br_co, _cop_fold_blocked=lambda _coord: False), \
+            _BrSwap(LEARNERS_CODE, _store_admitted=lambda *_args: False, space_evidence=lambda *_args, **_kw: None, curve_supply_temp=lambda *_args: 35.0), _BrSwap(_br_co.draw_range, power_floor_kw=lambda *_args: 0.0), \
             _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: _bb_ns(attribution=lambda _split: _bb_ns(space=1.0, dhw=0.0)), dhw_share=lambda _a: 0.0):
-        _br_co._fold_flow_lift(coord, (1.0, 0.0))
+        learners_of(coord).fold_flow_lift((1.0, 0.0))
     return pairs
 
 

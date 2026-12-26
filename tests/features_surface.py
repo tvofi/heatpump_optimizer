@@ -17,7 +17,7 @@ import json as _fl_json
 import pathlib as _fl_pathlib
 import sys
 
-from harness import FakeEntry, FakeHass, FakeState, Results
+from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_unload_entry
 
 import heatpump_optimizer as _fl_integ
@@ -354,10 +354,10 @@ _br_table("the hot water's cost is restated only with a surplus, a hot-water pla
 def _br_closed(minutes):
     """The interval a coordinator closes ``minutes`` after its last sample, hours; None: refused."""
     coord = _r9f13_make(f"br_closed_{minutes}")[2]
-    coord._last_house_sample, coord._last_house_sample_time = _br_tm.ThermalState(), _br_min(-minutes)
+    learners_of(coord)._last_house_sample, learners_of(coord)._last_house_sample_time = _br_tm.ThermalState(), _br_min(-minutes)
     _fh_dt.freeze(_R9F13_NOW)
     try:
-        got = coord._close_fabric_interval()
+        got = learners_of(coord)._close_interval()
         return None if got is None else _br_round(got.dt_h)
     finally:
         _fh_dt.freeze(None)
@@ -3378,8 +3378,8 @@ R.check(
     "fabric: the coordinator holds the module's own objects, not copies",
     _fab_coord.house_loss_converged is _fab.house_loss_converged
     and _fab_coord._house_loss_terms is _fab.house_loss_terms
-    and _fab_coord._zone_capacity is _fab.zone_capacity
-    and _fab_coord._learned_zone_temperature is _fab.learned_zone_temperature
+    and LEARNERS_CODE._zone_capacity is _fab.zone_capacity
+    and LEARNERS_CODE._learned_zone_temperature is _fab.learned_zone_temperature
     and _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
@@ -7468,12 +7468,12 @@ def _rm_fold_scale(trace, states, extra_cfg):
             _rm_src.observe_cycle(
                 _rm_src.states_for(c), reader, now, states[i].room_temperature, c._ctx._config, dt_h=dt_h,
             )
-            interval = _rm_cm.FabricInterval(states[i], now - timedelta(minutes=15), now, dt_h, 0.7)
+            interval = LEARNERS_CODE.FabricInterval(states[i], now - timedelta(minutes=15), now, dt_h, 0.7)
             c._current_state = _rm_replace(states[i + 1], outdoor_temperature=-5.0)
-            _rm_aio.run(c._async_learn_house_heat_loss(interval))
+            _rm_aio.run(learners_of(c)._async_learn_house(interval))
         finally:
             _rm_dt.freeze(None)
-    return c._house_heat_loss_scale
+    return learners_of(c).house_heat_loss_scale
 
 
 _rm_fired_trace = _rm_trace(days=7, firing_kwh=40.0, tau_h=10.0, fire_hour=7.0, burn_h=1.5, surface_coeff=0.08)
@@ -7616,10 +7616,10 @@ for _rm_carry_c in (_rm_c2_nolo, _rm_c2_nolo_cold):
     _rm_carry_c._current_state = _rm_replace(_RM_STATE, lower_floor_temperature=21.0)
     _rm_dt.freeze(_RM_T1 - timedelta(hours=0.25))
     try:
-        _rm_carry_c._close_fabric_interval()
+        learners_of(_rm_carry_c)._close_interval()
     finally:
         _rm_dt.freeze(None)
-    _rm_at(_rm_carry_c, lambda _c=_rm_carry_c: _rm_aio.run(_rm_cm._closed_carrying_lower_zone(_c)))
+    _rm_at(_rm_carry_c, lambda _c=_rm_carry_c: _rm_aio.run(learners_of(_c)._closed_interval()))
 R.check(
     "payload view exists only when configured; baseline excludes room source (D4); no-indoor stays not_configured; #4252 carry carries room flux",
     "room_sources" not in _rm_d_null and "room_sources" in _rm_d_cfg
@@ -7627,8 +7627,8 @@ R.check(
     and _rm_res_fired.baseline_cost == _rm_mod_res_base.baseline_cost
     and _rm_res_fired.predicted_savings > _rm_mod_res_base.predicted_savings
     and _rm_lr_unread(_rm_no_in._ctx._config).startswith("not_configured")
-    and _rm_c2_nolo._last_house_sample.lower_floor_temperature > _rm_c2_nolo_cold._last_house_sample.lower_floor_temperature,
-    f"lo_warm={_rm_c2_nolo._last_house_sample.lower_floor_temperature:.4f} lo_cold={_rm_c2_nolo_cold._last_house_sample.lower_floor_temperature:.4f}",
+    and learners_of(_rm_c2_nolo)._last_house_sample.lower_floor_temperature > learners_of(_rm_c2_nolo_cold)._last_house_sample.lower_floor_temperature,
+    f"lo_warm={learners_of(_rm_c2_nolo)._last_house_sample.lower_floor_temperature:.4f} lo_cold={learners_of(_rm_c2_nolo_cold)._last_house_sample.lower_floor_temperature:.4f}",
 )
 
 from heatpump_optimizer import boost as _rm_boost  # noqa: E402
@@ -11808,7 +11808,7 @@ def _ms_cop(now: datetime, hours: list[datetime]):
         coord._ledger.add(t, "spot", kwh=1.0, sek=1.0)
         coord._ledger.observe_meta_mean(t, _MS_SETTLED, 1.0)
     coord._prices = [{"total": 1.0}]
-    coord._measured_cop = SimpleNamespace(cop=2.0)
+    learners_of(coord).measured_cop = SimpleNamespace(cop=2.0)
     with _ms_mock.patch.object(_nh_cm.dt_util, "now", lambda *a: now):
         coord._raise_cop_issue(4.0)
     return next(i[2] for i in coord.hass.issues if i[1] == "cop_degradation")
@@ -12781,7 +12781,7 @@ async def _sf_log_counts():
     counts["supply switch"] = await _sf_repeat(lambda: _sf_arb.switch_supply(
         coord.hass, coord.entry, coord.effective_config, "switch.pump", True, "test"), refusing)
     refusing, driven = _sf_failing()
-    driven._freq_map.recommend = lambda *_a: 45.0
+    learners_of(driven).freq_map.recommend = lambda *_a: 45.0
 
     async def frequency():
         driven._freq_last_write = None
@@ -12796,7 +12796,7 @@ async def _sf_stand_down():
     coord = _sf_failing()[1]
     coord._commanded_split = lambda: (2.0, 0.0)
     coord._freq_last_write = None  # the boot stamp blocks the first five minutes
-    coord._freq_map.recommend = lambda *_a: 45.0
+    learners_of(coord).freq_map.recommend = lambda *_a: 45.0
     await coord._command_frequency()
     coord.hass.states.set("number.freq", _SfState("90", attributes={"min": 20.0, "max": 120.0}))
     for _ in range(6):
@@ -13204,12 +13204,12 @@ def _zn_run(coord, true, days=4, seed=1, sets=None, known=lambda day: True, verd
                 now = _zn_replace(plant, zone_loss_ratios=tuple(r * (8.0 if z == window else 1.0) for z, r in enumerate(plant.zone_loss_ratios)))
             state = _ZnModel(_zn_open(now, calls)).simulate_step(
                 state, 0.0, out, 0.0, 0.0, 0.0, 0.5, hour_of_day=hour, measured_heat_kw=heat)
-            if coord._vent_cusum.tripped:
+            if learners_of(coord).vent_cusum.tripped:
                 tripped.add(i // 48)
             if i % 48 == 47 or i == cycles - 1:
-                course.append(tuple(coord._splits[key].ratio for key in keys[1:]))
+                course.append(tuple(learners_of(coord).splits[key].ratio for key in keys[1:]))
     _zn_dt.freeze(None)
-    return np.array(course[-1]) - np.array(true[1:k]), coord._house_heat_loss_scale - 1.0, tripped, course
+    return np.array(course[-1]) - np.array(true[1:k]), learners_of(coord).house_heat_loss_scale - 1.0, tripped, course
 
 
 def _zn_worst(run):
@@ -13238,14 +13238,14 @@ R.check("own thermostats that report no calling: the level stays within 0.04 of 
         "the open-window detector stays shut, and every ratio stays exactly 1.0",
         all(abs(run[1]) < 0.04 and not run[2] and _zn_worst(run) == 0.0 for run in _zn_silent.values()),
         f"{ {n: (round(r[1], 3), r[2], _zn_worst(r)) for n, r in _zn_silent.items()} }")
-_zn_real_mean = _zn_cm._learned_zone_temperature
+_zn_real_mean = LEARNERS_CODE._learned_zone_temperature
 
 
 def _zn_first_alone(state, params, read=None, by_loss=False):
     return _zn_real_mean(state, params, read and (True, False, False, False), by_loss=by_loss)
 
 
-with _zn_mock.patch.object(_zn_cm, "_learned_zone_temperature", _zn_first_alone):
+with _zn_mock.patch.object(LEARNERS_CODE, "_learned_zone_temperature", _zn_first_alone):
     _zn_first = _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=[23.5, 21.0, 21.0, 21.0], known=lambda day: False)
 R.check("... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong",
         abs(_zn_first[1]) > 0.12, f"{_zn_first[1]:.3f}")
@@ -13271,8 +13271,8 @@ def _zn_still(groups=None, days=1, **how):
     """The ratios, their counts and the level's count after a day, why each ratio stood still, and the coordinator."""
     coord = _zn_house(groups or _zn_groups())
     ratios = _zn_run(coord, _ZN_OFF, days=days, **how)[3][-1]
-    counts = [coord._splits[f"g{z}"].samples for z in (1, 2, 3)]
-    return ratios, counts, coord._house_heat_loss_samples, _zn_zl.watch_of(coord, coord._thermal_params).held, coord
+    counts = [learners_of(coord).splits[f"g{z}"].samples for z in (1, 2, 3)]
+    return ratios, counts, learners_of(coord).house_heat_loss_samples, _zn_zl.watch_of(record_owner(coord), coord._thermal_params).held, coord
 
 
 _zn_every = {
@@ -13320,7 +13320,7 @@ def _zn_frozen(groups, more=(), **facts):
     coord = _zn_house(groups, **{**(_ZN_FLOORS if not groups else {}), **dict(more)})
     with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c: _zn_replace(_zn_facts(c), **facts)):
         _zn_run(coord, _ZN_OFF, days=0.5, apart=bool(groups))
-    learned = [split for zone, split in coord._splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
+    learned = [split for zone, split in learners_of(coord).splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
     return {s.ratio for s in learned}, {s.samples for s in learned}, dict(coord._learner_freezes).get("lower")
 
 

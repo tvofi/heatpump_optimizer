@@ -40,7 +40,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
+from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -58,7 +58,7 @@ from heatpump_optimizer import zone_physics as _tr_zp  # noqa: E402
 from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
-from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
+from heatpump_optimizer.coordinator import _publish_params as _cm_publish
 from heatpump_optimizer.drift import Cusum
 from homeassistant.helpers import storage as _cm_storage
 from homeassistant.util import dt as _tr_dt
@@ -317,8 +317,8 @@ def _cm_load(stored, with_map, entry_id):
     coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
                                               "outdoor_temp_entity": "sensor.outdoor"},
                                         options=opts, entry_id=entry_id))
-    asyncio.run(coord._thermal_learning_store.async_save(stored))
-    asyncio.run(coord._async_load_thermal_learning())
+    asyncio.run(learners_of(coord).store.async_save(stored))
+    asyncio.run(learners_of(coord).async_load())
     return coord
 
 
@@ -330,14 +330,14 @@ _cm_cases = {
     "same map's store, map on": (_cm_load({**_cm_learned, "cop_law_anchor": _cm_fp}, True, "cm3"), 1.3, 40),
     "map store, map off": (_cm_load({**_cm_learned, "cop_law_anchor": _cm_fp}, False, "cm4"), 1.0, 0),
 }
-_cm_load_bad = {k: (c._cop_scale, c._cop_samples) for k, (c, scale, n) in _cm_cases.items()
-                if (c._cop_scale, c._cop_samples) != (scale, n)}
+_cm_load_bad = {k: (learners_of(c).cop_scale, learners_of(c).cop_samples) for k, (c, scale, n) in _cm_cases.items()
+                if (learners_of(c).cop_scale, learners_of(c).cop_samples) != (scale, n)}
 R.check("the COP scale restarts only where the stored law differs", not _cm_load_bad, f"{_cm_load_bad}")
-_cm_saved = {k: c._thermal_learning_payload().get("cop_law_anchor") for k, (c, _s, _n) in _cm_cases.items()}
+_cm_saved = {k: learners_of(c).payload().get("cop_law_anchor") for k, (c, _s, _n) in _cm_cases.items()}
 R.check("the anchor is written only while a map is in force",
         _cm_saved == {"nameplate store, map on": _cm_fp, "nameplate store, map off": None,
                       "same map's store, map on": _cm_fp, "map store, map off": None}
-        and "cop_law_anchor" not in _cm_cases["nameplate store, map off"][0]._thermal_learning_payload(),
+        and "cop_law_anchor" not in learners_of(_cm_cases["nameplate store, map off"][0]).payload(),
         f"{_cm_saved}")
 
 
@@ -356,9 +356,9 @@ def _cm_coord(with_map, entry_id, **data):
 def _cm_watch(with_map, entry_id):
     coord = _cm_coord(with_map, entry_id, heat_pump_supply_temp_entity="sensor.supply")
     _cm_publish(coord, flow_curve_cop=True)
-    coord._flow_bias.last_supply_c = 55.0
+    learners_of(coord).flow_bias.last_supply_c = 55.0
     coord._ctx._current_state.outdoor_temperature = -7.0
-    return coord, _cm_watch_lift(coord, False)
+    return coord, learners_of(coord)._watch_lift(False)
 
 
 _cm_wmap, _cm_wjudged = _cm_watch(True, "cm5")
@@ -370,26 +370,26 @@ R.check("... and a nameplate install's by the Carnot lift factor, into the lift 
         and _cm_wnp_judged[0] != 0.75, f"{_cm_wnp_judged!r}")
 
 # The map's baseline survives a restart beside the nameplate one.
-_cm_wmap._cop_baseline[(4, "maplift")] = (3.1, 12)
-_cm_wmap._cop_baseline[(4, "lift")] = (2.9, 7)
-asyncio.run(_cm_wmap._async_save_thermal_learning())
+learners_of(_cm_wmap).cop_baseline[(4, "maplift")] = (3.1, 12)
+learners_of(_cm_wmap).cop_baseline[(4, "lift")] = (2.9, 7)
+asyncio.run(learners_of(_cm_wmap).async_save())
 _cm_back = _cm_coord(True, "cm5", heat_pump_supply_temp_entity="sensor.supply")
-asyncio.run(_cm_back._async_load_thermal_learning())
+asyncio.run(learners_of(_cm_back).async_load())
 R.check("a map's COP baseline survives a store round-trip under its own tag",
-        {k: tuple(v) for k, v in _cm_back._cop_baseline.items()} == {(4, "maplift"): (3.1, 12), (4, "lift"): (2.9, 7)},
-        f"{dict(_cm_back._cop_baseline)}")
+        {k: tuple(v) for k, v in learners_of(_cm_back).cop_baseline.items()} == {(4, "maplift"): (3.1, 12), (4, "lift"): (2.9, 7)},
+        f"{dict(learners_of(_cm_back).cop_baseline)}")
 
 # A law change writes the store at load: a complete payload a nameplate install
 # wrote, loaded under a map, is saved again with the map's anchor; the same
 # payload reloaded under the same map writes nothing (the control).
-asyncio.run(_cm_wnp._async_save_thermal_learning())
-_cm_key = _cm_wnp._thermal_learning_store._key
+asyncio.run(learners_of(_cm_wnp).async_save())
+_cm_key = learners_of(_cm_wnp).store._key
 _cm_moved = _cm_coord(True, "cm6")
 _cm_n0 = _cm_storage.SAVE_COUNTS.get(_cm_key, 0)
-asyncio.run(_cm_moved._async_load_thermal_learning())
+asyncio.run(learners_of(_cm_moved).async_load())
 _cm_n1 = _cm_storage.SAVE_COUNTS.get(_cm_key, 0)
-_cm_anchor = asyncio.run(_cm_moved._thermal_learning_store.async_load()).get("cop_law_anchor")
-asyncio.run(_cm_moved._async_load_thermal_learning())
+_cm_anchor = asyncio.run(learners_of(_cm_moved).store.async_load()).get("cop_law_anchor")
+asyncio.run(learners_of(_cm_moved).async_load())
 _cm_n2 = _cm_storage.SAVE_COUNTS.get(_cm_key, 0)
 R.check("a moved COP law writes the store once at load, under the map's anchor",
         (_cm_n1 - _cm_n0, _cm_anchor, _cm_n2 - _cm_n1) == (1, _cm_fp, 0),
@@ -614,7 +614,7 @@ def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
     _nl_rooms.record(c, opening or ())
     _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
     try:
-        c._close_fabric_interval()  # the baseline, and the list's bit beside it (F1)
+        learners_of(c)._close_interval()  # the baseline, and the list's bit beside it (F1)
     finally:
         _nl_dt.freeze(None)
     _nl_rooms.record(c, now or ())
@@ -639,8 +639,8 @@ def _nl_outputs(c):
     ctx = getattr(c, "_ctx", c)
     out = {"health": c._inputs_unhealthy()}
     # Curve comfort: a day's margin recorded or not (before the close, as the cycle runs it).
-    _nl_at(c, lambda: c._track_curve_comfort(_NL_T1))
-    out["curve"] = c._curve_learner.open_worst is not None
+    _nl_at(c, lambda: learners_of(c).track_comfort(_NL_T1))
+    out["curve"] = learners_of(c).curve_learner.open_worst is not None
     # One-step sample and lead score: a promise 0.6 K warm settles now.
     c._accuracy.note_lead_prediction(_NL_T1, 3.0, ctx._current_state.room_temperature + 0.6)
     c._pending_prediction = {"when": _NL_T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
@@ -649,9 +649,9 @@ def _nl_outputs(c):
     out["sample"] = None if sample is None or sample.actual_temp is None else round(sample.actual_temp, 6)
     out["lead scored"] = not c._accuracy.lead_pending
     # The house learner, last: its interval is the one the rig closed.
-    interval = _nl_at(c, c._close_fabric_interval)
-    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(interval)))
-    out["house"] = (c._house_heat_loss_samples, c._learner_freezes.last, clean)
+    interval = _nl_at(c, learners_of(c)._close_interval)
+    clean = _nl_at(c, lambda: _nl_aio.run(learners_of(c)._async_learn_house(interval)))
+    out["house"] = (learners_of(c).house_heat_loss_samples, c._learner_freezes.last, clean)
     out["sysid"] = _nl_sysid.hold_reason(getattr(c, "_pump_signals", None), None, ctx._config, _NL_T1)
     return out
 
@@ -705,7 +705,7 @@ R.check(
 # with no indoor entity, so it takes the house learner's freeze, a room list or not.
 def _nl_lower(**row):
     c = _nl_coord(**row)
-    interval = _nl_at(c, c._close_fabric_interval)
+    interval = _nl_at(c, learners_of(c)._close_interval)
     clean = _nl_at(c, lambda: _nl_aio.run(learn_lower(c, interval)))
     return lower_split(c).samples, c._learner_freezes.last, clean
 
@@ -743,23 +743,23 @@ R.check(
 # and nowhere else: a refresh that reads the list between two closes moves neither.
 def _nl_f1():
     c = _nl_coord(_NL_20, _NL_20)  # a whole baseline
-    seen = {"baseline whole": (_nl_rooms.whole_since(c, False), c._last_house_sample_time)}
+    seen = {"baseline whole": (_nl_rooms.whole_since(c, False), learners_of(c)._last_house_sample_time)}
     _nl_rooms.record(c, _NL_20_11)  # a refresh reads a room unusable, no close
-    seen["refresh, partial"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    seen["refresh, partial"] = (_nl_rooms.whole_since(c, False), learners_of(c)._last_house_sample_time)
     _nl_rooms.record(c, _NL_20)  # the next refresh, whole again: the baseline was not moved
-    seen["refresh, whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    seen["refresh, whole"] = (_nl_rooms.whole_since(c, False), learners_of(c)._last_house_sample_time)
     _nl_rooms.record(c, _NL_20_11)
-    _nl_at(c, c._close_fabric_interval)  # a close on a partial list
+    _nl_at(c, learners_of(c)._close_interval)  # a close on a partial list
     _nl_rooms.record(c, _NL_20)
-    seen["closed partial, now whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
-    _nl_at(c, c._close_fabric_interval)  # the interval closing now opened partial
-    seen["one more close"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    seen["closed partial, now whole"] = (_nl_rooms.whole_since(c, False), learners_of(c)._last_house_sample_time)
+    _nl_at(c, learners_of(c)._close_interval)  # the interval closing now opened partial
+    seen["one more close"] = (_nl_rooms.whole_since(c, False), learners_of(c)._last_house_sample_time)
     _nl_dt.freeze(_NL_T1 + timedelta(hours=0.5))
     try:
-        c._close_fabric_interval()
+        learners_of(c)._close_interval()
     finally:
         _nl_dt.freeze(None)
-    seen["two closes whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    seen["two closes whole"] = (_nl_rooms.whole_since(c, False), learners_of(c)._last_house_sample_time)
     return seen
 
 
@@ -1755,21 +1755,21 @@ def _tr_battery(room, plant="two zones, valve, wood tank", **fields):
 def _tr_buffer_learn(room):
     coord = _tr_coord(room, f"trb{room}")
     rates = []
-    coord._buffer_cooling_bounds = lambda: (0.0, 1e9)
-    coord._apply_buffer_cooling_rate = rates.append
+    learners_of(coord)._buffer_bounds = lambda: (0.0, 1e9)
+    learners_of(coord)._apply_buffer_rate = rates.append
 
     async def no_save():
         return None
 
-    coord._async_save_thermal_learning = no_save
+    learners_of(coord).async_save = no_save
     coord._learning_frozen = lambda *a, **k: None
     coord._current_action = {"power": 0.0}
     base = _tr_dt.now()
-    coord._last_buffer_temp_sample, coord._last_buffer_sample_time = 50.0, base - timedelta(hours=1)
-    coord._buffer_heating_since_sample = False
+    learners_of(coord)._last_buffer_temp_sample, learners_of(coord)._last_buffer_sample_time = 50.0, base - timedelta(hours=1)
+    learners_of(coord)._buffer_heating_since_sample = False
     _tr_dt.freeze(base)
     try:
-        asyncio.run(coord._async_learn_buffer_cooling(48.0))
+        asyncio.run(learners_of(coord).async_learn_buffer(48.0))
     finally:
         _tr_dt.freeze(None)
     return rates[0] if rates else float("nan")
@@ -1859,7 +1859,7 @@ for _tr_r in _TR_ROOMS:
                                         options={} if _tr_r is None else {_tr_const.CONF_TANK_ROOM_TEMP: _tr_r},
                                         entry_id=f"trn{_tr_r}"))
     _tr_c._prices = [{"total": 1.0}] * 24
-    _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), _tr_c._buffer_cooling_rate,
+    _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), learners_of(_tr_c).buffer_cooling_rate,
                       _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
                                  publish=None, frozen=None, heating_active=None, external_heat_active=None).standby.rate))
 R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
@@ -2248,12 +2248,12 @@ def _cls_cell(surface, learning, rooms, stored):
            "curve_learning_enabled": learning, **_CLS_SURFACES[surface], **extra_cfg}
     c = Coord(FakeHass({"sensor.indoor": _ClsState("22.5"), **extra_states}), FakeEntry(data=cfg))
     c._learning_frozen = lambda *keys, **_kw: None
-    c._load_t4b_learners({"curve_learner": {"bias": stored}})  # the store loader's and the snapshot restore's parser
+    learners_of(c)._load_folds({"curve_learner": {"bias": stored}})  # the store loader's and the snapshot restore's parser
     c._current_state.room_temperature = 22.5
-    c._track_curve_comfort(_tr_dt.now().replace(hour=12))
+    learners_of(c).track_comfort(_tr_dt.now().replace(hour=12))
     offered = any(row.key == "curve_learning_enabled"
                   for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
-    return {"tracked": c._curve_learner.open_day != "", "bias": c._curve_learner.bias, "offered": offered}
+    return {"tracked": learners_of(c).curve_learner.open_day != "", "bias": learners_of(c).curve_learner.bias, "offered": offered}
 
 
 _cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
@@ -2634,7 +2634,6 @@ from heatpump_optimizer import flow_meter as _hm_fm  # noqa: E402
 from heatpump_optimizer import sysid as _hm_sysid  # noqa: E402
 from heatpump_optimizer import const as _hm_c  # noqa: E402
 from heatpump_optimizer.inputs import InputReader as _hm_Reader  # noqa: E402
-from heatpump_optimizer.coordinator import _replay_step as _hm_replay  # noqa: E402
 from harness import FakeState, minutes_ago  # noqa: E402
 
 _HM_DT = 0.25
@@ -2755,8 +2754,8 @@ _direct = _hm_m.simulate_step(_hm_s, 1.0, 0.0, wind_speed=0.0, precipitation=0.0
                               house_heat_kw=2.0)
 R.check(
     "the interval replay hands the house meter's kW to the step as given",
-    _hm_replay(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None, 2.0) == _direct
-    and _hm_replay(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None) != _direct,
+    LEARNERS_CODE.replay_step(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None, 2.0) == _direct
+    and LEARNERS_CODE.replay_step(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None) != _direct,
 )
 
 
@@ -3026,7 +3025,7 @@ def _hm_cycle_house_kw(mode):
         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
         "heat_pump_mode_entity": "select.mode", _HF: "sensor.hflow", _HS: "sensor.hsup", _HR: "sensor.hret"}))
     _hm_aio.run(coord._update_current_state())
-    return coord._flow_bias.house_heat_kw
+    return learners_of(coord).flow_bias.house_heat_kw
 
 
 _hm_cyc = {m: _hm_cycle_house_kw(m) for m in ("heat", "cool")}
@@ -3132,7 +3131,7 @@ from heatpump_optimizer import coordinator as _hw_cm  # noqa: E402
 from plants import _t2_coord as _hw_coord  # noqa: E402
 
 _hw_calls = []
-_hw_real = (_hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw)
+_hw_real = (LEARNERS_CODE.replay_step, LEARNERS_CODE._replay_interval, _hw_cm.draw_range.space_draw_kw)
 
 
 def _hw_step(*args):
@@ -3146,19 +3145,19 @@ async def _hw_interval(coord, *args):
 
 
 _hw_c = _hw_coord()
-_hw_c._flow_bias.house_heat_kw = 2.5
+learners_of(_hw_c).flow_bias.house_heat_kw = 2.5
 _hw_t0 = _hw_cm.dt_util.now()
-_hw_cm._replay_step, _hw_cm._replay_interval = _hw_step, _hw_interval
+LEARNERS_CODE.replay_step, LEARNERS_CODE._replay_interval = _hw_step, _hw_interval
 _hw_cm.draw_range.space_draw_kw = lambda *a, **k: 2.0
 try:
-    asyncio.run(_hw_cm._replay_fabric(_hw_c, _hw_cm.FabricInterval(
+    asyncio.run(learners_of(_hw_c)._replay_fabric(LEARNERS_CODE.FabricInterval(
         _hw_c._current_state, _hw_t0 - timedelta(minutes=15), _hw_t0, 0.25, 1.0), None, "House heat loss"))
     _hw_fabric = list(_hw_calls)
     _hw_calls.clear()
-    asyncio.run(_hw_cm._propagated_slab(_hw_c, _hw_c._current_state, _hw_t0 - timedelta(minutes=15)))
+    asyncio.run(learners_of(_hw_c)._propagated_slab(_hw_c._current_state, _hw_t0 - timedelta(minutes=15)))
     _hw_slab = list(_hw_calls)
 finally:
-    _hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw = _hw_real
+    LEARNERS_CODE.replay_step, LEARNERS_CODE._replay_interval, _hw_cm.draw_range.space_draw_kw = _hw_real
 R.check("the house meter's kW reaches a fabric learner's replay step as given",
         ("House heat loss", "replay") in _hw_fabric and ("step", 2.5) in _hw_fabric, str(_hw_fabric))
 R.check("and the unsensed slab's propagation, which replays the same interval",
@@ -3176,9 +3175,9 @@ _hw_sid.phase, _hw_sid.phase_started = _tr_sysid.PHASE_SETTLING, _hw_t0
 _hw_sid._baseline_temp = _hw_host._current_state.room_temperature
 _hw_sid.samples = [_tr_sysid.SysIdSample(_hw_t0, _hw_host._current_state.room_temperature, 0.0, 1.0,
                                          _tr_sysid.PHASE_SETTLING)]
-_hw_saved = (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
+_hw_saved = (_hw_cm._await_process, LEARNERS_CODE.measured_heat_kw, _tr_sysid.hold_reason,
              _tr_sysid.sweep_hold_reason)
-_hw_cm._await_process, _hw_cm._interval_measured_heat_kw = _hw_no_process, lambda c: 4.2
+_hw_cm._await_process, LEARNERS_CODE.measured_heat_kw = _hw_no_process, lambda c: 4.2
 _tr_sysid.hold_reason = _tr_sysid.sweep_hold_reason = lambda *a, **k: None
 try:
     # The heat-energy meter's cycle is the interval the measured heat is
@@ -3186,7 +3185,7 @@ try:
     _hw_cm.heat_energy.meter_of(_hw_host).cycle = (_hw_t0, _hw_t0 + timedelta(minutes=30))
     asyncio.run(_hw_host._run_system_identification(np.array([1.0])))
 finally:
-    (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
+    (_hw_cm._await_process, LEARNERS_CODE.measured_heat_kw, _tr_sysid.hold_reason,
      _tr_sysid.sweep_hold_reason) = _hw_saved
 _hw_first = _hw_host._sysid.samples[0]
 R.check("the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
@@ -3674,23 +3673,23 @@ def _hb_replayed(tank, flags=None, interval=True, heat=None, house=None, **cfg):
     c = _hy_coord_of(**{**_HB_ON, **cfg})
     if flags is not None:
         _hy._FLAGS[c] = flags
-    c._flow_bias.house_heat_kw = house
+    learners_of(c).flow_bias.house_heat_kw = house
     state = _HbState(room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
                      lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=tank)
     start = datetime(2026, 1, 10, 3, 30, tzinfo=UTC)
-    real, meter = _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw
+    real, meter = _hy_cm._await_off_loop, LEARNERS_CODE.measured_heat_kw
 
     async def _seen(hass, fn, *args):
         _HB_HOURS.add(args[6])  # the replay's hour of day
         _HB_METERS.append(args[7:9])  # the heat and house meters the step received
         return await real(hass, fn, *args)
 
-    _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = _seen, lambda _c: heat
+    _hy_cm._await_off_loop, LEARNERS_CODE.measured_heat_kw = _seen, lambda _c: heat
     try:
         asyncio.run(_hy_cm._observe_hybrid_interval(
-            c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
+            c, LEARNERS_CODE.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
     finally:
-        _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = real, meter
+        _hy_cm._await_off_loop, LEARNERS_CODE.measured_heat_kw = real, meter
     return c
 
 
@@ -3874,7 +3873,7 @@ def _hb_wiring():
     c._solve_record(_tr_dt.now(), _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z))
     after = (_hy.observed(c).reading.flag, _hy_cm._freeze_facts(c).hybrid_source)
     _hy.observe(c, interval=(1.0, 0.0))
-    asyncio.run(c._async_learn_interval(c._ctx._current_state, slab_unsensed=False))
+    asyncio.run(learners_of(c).async_learn(c._ctx._current_state, slab_unsensed=False))
     return before, after, _hy.observed(c).interval
 
 
@@ -3927,8 +3926,8 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True, warmup_
     def setup(learnt=None):
         fresh = _t2_coord(**cfg)
         if learnt is not None:
-            fresh._apply_house_heat_loss_scale(learnt._house_heat_loss_scale)
-            fresh._house_heat_loss_samples = learnt._house_heat_loss_samples
+            learners_of(fresh)._apply_house_scale(learners_of(learnt).house_heat_loss_scale)
+            learners_of(fresh).house_heat_loss_samples = learners_of(learnt).house_heat_loss_samples
         return fresh
 
     c = setup()
@@ -3952,11 +3951,11 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True, warmup_
             if not slab_sensed:
                 c.hass.states.set("sensor.power", _TlState(str(_TL_P), attributes={"unit_of_measurement": "kW"}))
             _nl_dt.freeze(t)
-            if slab_sensed and c._last_house_sample is not None and prev is not None:  # an oracle slab
-                c._last_house_sample = replace(c._last_house_sample, slab_temperature=prev.slab_temperature)
+            if slab_sensed and learners_of(c)._last_house_sample is not None and prev is not None:  # an oracle slab
+                learners_of(c)._last_house_sample = replace(learners_of(c)._last_house_sample, slab_temperature=prev.slab_temperature)
             c._current_action = {"power": _TL_P}
             _nl_aio.run(c._update_current_state())
-            worst = max(worst, c._house_heat_loss_scale, key=lambda v: abs(v - truth_scale))
+            worst = max(worst, learners_of(c).house_heat_loss_scale, key=lambda v: abs(v - truth_scale))
             wind, rain = c._current_weather()
             prev, truth = truth, truth_model.simulate_step(
                 truth, _TL_P, _TL_OUT, wind_speed=wind, precipitation=rain, solar_radiation=0.0,
@@ -3965,7 +3964,7 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True, warmup_
             t += timedelta(hours=_TL_DT)
     finally:
         _nl_dt.freeze(None)
-    return (c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature,
+    return (learners_of(c).house_heat_loss_scale, learners_of(c)._last_house_sample.lower_floor_temperature,
             truth.lower_floor_temperature, worst)
 
 
@@ -4071,8 +4070,8 @@ def _tl_cycle0_seed(*, saved=None, heat_counter=False):
     finally:
         _nl_dt.freeze(None)
     anchor = _nl_cm.heat_energy.meter_of(c)._anchor
-    return (c._ctx._current_state.slab_temperature, c._last_house_sample.slab_temperature,
-            c._last_house_sample.lower_floor_temperature, None if anchor is None else anchor[0].slab_temperature)
+    return (c._ctx._current_state.slab_temperature, learners_of(c)._last_house_sample.slab_temperature,
+            learners_of(c)._last_house_sample.lower_floor_temperature, None if anchor is None else anchor[0].slab_temperature)
 
 
 _tl_c0_cold = _tl_cycle0_seed()
@@ -4124,11 +4123,11 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
     if opened:
         _nl_dt.freeze(_NL_T1 - timedelta(hours=gap_h))
         try:
-            c._close_fabric_interval()
+            learners_of(c)._close_interval()
         finally:
             _nl_dt.freeze(None)
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)  # the room stand-in
-    calls, seen, real = [], {}, (_nl_cm._replay_interval, c._close_fabric_interval)
+    calls, seen, real = [], {}, (LEARNERS_CODE._replay_interval, learners_of(c)._close_interval)
 
     async def spy(coord, interval, label, heat_kw):
         calls.append((label, heat_kw, interval.state.lower_floor_temperature))
@@ -4138,16 +4137,16 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
         seen["interval"] = real[1]()
         return seen["interval"]
 
-    _nl_cm._replay_interval, c._close_fabric_interval = spy, close
+    LEARNERS_CODE._replay_interval, learners_of(c)._close_interval = spy, close
     try:
-        handed = _nl_at(c, lambda: _nl_aio.run(_nl_cm._closed_carrying_lower_zone(c)))
+        handed = _nl_at(c, lambda: _nl_aio.run(learners_of(c)._closed_interval()))
     finally:
-        _nl_cm._replay_interval = real[0]
+        LEARNERS_CODE._replay_interval = real[0]
     closed = seen["interval"]
     replayed_from = calls[0][2] if calls else None
     same = handed is closed or (handed is not None and closed is not None and replayed_from is not None and handed == closed._replace(
         state=replace(closed.state, lower_floor_temperature=replayed_from)))
-    return (c._last_house_sample.lower_floor_temperature, len(calls), same, calls[0][1] if calls else None, replayed_from)
+    return (learners_of(c)._last_house_sample.lower_floor_temperature, len(calls), same, calls[0][1] if calls else None, replayed_from)
 
 
 _TL_CARRY_ROWS = {
@@ -4179,13 +4178,13 @@ _TL_CARRY_ROWS.update({f"two-zone, no lower sensor, {k}": v for k, v in _TL_AXIS
 _TL_CARRY_ROWS["two-zone, no lower sensor, no indoor, room list"] = dict(
     indoor=False, room_temperature_entities=["sensor.r1", "sensor.r2"])
 _tl_carry_rows = {k: _tl_carry(**v) for k, v in _TL_CARRY_ROWS.items()}
-_tl_meter = _nl_cm._interval_measured_heat_kw
-_nl_cm._interval_measured_heat_kw = lambda coord: 3.1
+_tl_meter = LEARNERS_CODE.measured_heat_kw
+LEARNERS_CODE.measured_heat_kw = lambda coord: 3.1
 try:
     _tl_carry_rows["two-zone, no lower sensor, house heat meter"] = _tl_carry()
     _tl_setup_meter = _tl_carry(carried=False)
 finally:
-    _nl_cm._interval_measured_heat_kw = _tl_meter
+    LEARNERS_CODE.measured_heat_kw = _tl_meter
 _TL_KEPT = (21.0, 0, True, None, None)  # the stand-in snapshotted, no replay: the tree before the fix
 R.check(
     "R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity "
@@ -4235,22 +4234,22 @@ def _tl_two_closes(*, first_replay):
                   upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
     c._current_action = {"power": 2.0}
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
-    opened, real = [], _nl_cm._replay_interval
+    opened, real = [], LEARNERS_CODE._replay_interval
 
     async def spy(coord, interval, label, heat_kw):
         opened.append(interval.state.lower_floor_temperature)
         return first_replay if len(opened) == 1 else _TL_END
 
-    _nl_cm._replay_interval = spy
+    LEARNERS_CODE._replay_interval = spy
     try:
         for step in (0, 1, 2):
             _nl_dt.freeze(_NL_T1 + timedelta(hours=0.5 * (step - 1)))
             try:
-                _nl_aio.run(_nl_cm._closed_carrying_lower_zone(c))
+                _nl_aio.run(learners_of(c)._closed_interval())
             finally:
                 _nl_dt.freeze(None)
     finally:
-        _nl_cm._replay_interval = real
+        LEARNERS_CODE._replay_interval = real
     return opened
 
 
@@ -4282,7 +4281,7 @@ _tl_prof_c = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity=
                        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
 _tl_prof_c._thermal_model.params = replace(
     _tl_prof_c._thermal_model.params, internal_gains_profile=tuple(0.5 if i == 12 else 0.0 for i in range(24)))
-_tl_prof_iv = _nl_cm.FabricInterval(
+_tl_prof_iv = LEARNERS_CODE.FabricInterval(
     replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT.replace(hour=12, minute=30), _NL_T1, 0.5, 2.0)
 R.check(
     "opening_lower_interval evaluates lower_zone_at_rest at interval.start's hour",
@@ -4308,22 +4307,22 @@ def _tl_slab_open(*, carried=True, **config):
     c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6 if carried else _NL_STATE.room_temperature)
     _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
     try:
-        c._close_fabric_interval()
+        learners_of(c)._close_interval()
     finally:
         _nl_dt.freeze(None)
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
-    opened, real = [], (_nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw)
+    opened, real = [], (LEARNERS_CODE._replay_interval, _nl_cm.draw_range.space_draw_kw)
 
     async def spy(coord, interval, label, heat_kw):
         if label == "Slab estimate":
             opened.append(interval.state.lower_floor_temperature)
         return None
 
-    _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = spy, lambda *a, **k: 2.0
+    LEARNERS_CODE._replay_interval, _nl_cm.draw_range.space_draw_kw = spy, lambda *a, **k: 2.0
     try:
-        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=True)))
+        _nl_at(c, lambda: _nl_aio.run(learners_of(c).async_learn(c._current_state, slab_unsensed=True)))
     finally:
-        _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = real
+        LEARNERS_CODE._replay_interval, _nl_cm.draw_range.space_draw_kw = real
     return opened
 
 
@@ -4361,24 +4360,24 @@ def _tl_span(*, two_zone=True, lower=False, replay=_TL_END):
     c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)
     _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
     try:
-        c._close_fabric_interval()
+        learners_of(c)._close_interval()
     finally:
         _nl_dt.freeze(None)
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
     meter = _nl_cm.heat_energy.meter_of(c)
     meter.observe_counters(_NL_T1, 100.0, None, configured=True, cadence_h=0.5, bounds_h=(0.25, 6.0), max_heat_kw=10.0)
-    real = _nl_cm._replay_interval
+    real = LEARNERS_CODE._replay_interval
 
     async def spy(coord, interval, label, heat_kw):
         return replay
 
-    _nl_cm._replay_interval = spy
+    LEARNERS_CODE._replay_interval = spy
     try:
-        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=False)))
+        _nl_at(c, lambda: _nl_aio.run(learners_of(c).async_learn(c._current_state, slab_unsensed=False)))
     finally:
-        _nl_cm._replay_interval = real
+        LEARNERS_CODE._replay_interval = real
     anchor = meter._anchor[0] if meter._anchor is not None else None
-    return (None if anchor is None else anchor.lower_floor_temperature, c._last_house_sample.lower_floor_temperature)
+    return (None if anchor is None else anchor.lower_floor_temperature, learners_of(c)._last_house_sample.lower_floor_temperature)
 
 
 _tl_span_rows = {
@@ -4402,7 +4401,7 @@ R.check(
 
 # Every fabric replay steps the interval from its opening state, outdoor included: the carry, a
 # learner's replay and the slab propagation, with the outdoor moved by 4 K over the interval.
-_tl_steps, _tl_step_real = [], _nl_cm._replay_step
+_tl_steps, _tl_step_real = [], LEARNERS_CODE.replay_step
 
 
 def _tl_step(*args):
@@ -4416,19 +4415,18 @@ _tl_oc._current_action = {"power": 2.0}
 _tl_oc._current_state = replace(_NL_STATE, outdoor_temperature=-9.0)
 _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
 try:
-    _tl_oc._close_fabric_interval()
+    learners_of(_tl_oc)._close_interval()
 finally:
     _nl_dt.freeze(None)
 _tl_oc._current_state = replace(_NL_STATE, outdoor_temperature=-5.0)
 _tl_draw = _nl_cm.draw_range.space_draw_kw
-_nl_cm._replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step, lambda *a, **k: 2.0  # the slab's heat, as above
+LEARNERS_CODE.replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step, lambda *a, **k: 2.0  # the slab's heat, as above
 try:
-    _tl_oi = _nl_at(_tl_oc, lambda: _nl_aio.run(_nl_cm._closed_carrying_lower_zone(_tl_oc)))
-    _nl_aio.run(_nl_cm._replay_fabric(_tl_oc, _tl_oi, None, "House heat loss"))
-    _nl_at(_tl_oc, lambda: _nl_aio.run(_nl_cm._propagated_slab(
-        _tl_oc, replace(_NL_STATE, outdoor_temperature=-9.0), _NL_T1 - timedelta(hours=0.5))))
+    _tl_oi = _nl_at(_tl_oc, lambda: _nl_aio.run(learners_of(_tl_oc)._closed_interval()))
+    _nl_aio.run(learners_of(_tl_oc)._replay_fabric(_tl_oi, None, "House heat loss"))
+    _nl_at(_tl_oc, lambda: _nl_aio.run(learners_of(_tl_oc)._propagated_slab(replace(_NL_STATE, outdoor_temperature=-9.0), _NL_T1 - timedelta(hours=0.5))))
 finally:
-    _nl_cm._replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step_real, _tl_draw
+    LEARNERS_CODE.replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step_real, _tl_draw
 R.check(
     "every fabric replay (the carry, a learner, the slab) reads the opening state's outdoor, -9, not the "
     "current -5",
@@ -4446,7 +4444,7 @@ R.check(
     == replace(_tl_base, lower_floor_temperature=20.6)
     and _tl_opening(None, _TL_REST._thermal_model, (0.0, 0.0)) is None
     and _tl_slab_prior(_tl_base, None) == _tl_base
-    and _tl_slab_prior(_tl_base, _nl_cm.FabricInterval(replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT, _NL_T1, 0.5, 2.0))
+    and _tl_slab_prior(_tl_base, LEARNERS_CODE.FabricInterval(replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT, _NL_T1, 0.5, 2.0))
     == replace(_tl_base, lower_floor_temperature=20.6),
     "",
 )
@@ -4485,17 +4483,17 @@ def _nc_unmetered_heat(rise_k, *, dhw_kw=0.0, observed_space=False, observed_mix
     for eid in ("sensor.indoor", "sensor.outdoor", "sensor.lower"):
         _tl_read(c, eid, 20.8 if eid != "sensor.outdoor" else 0.0)
     _nc_tank(c, rise_k, dhw_kw=dhw_kw, observed_space=observed_space, observed_mixed=observed_mixed)
-    c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+    learners_of(c).flow_bias.observe_temps(45.0, heat_output_kw=6.0)
     st_open = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                       lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, replace(st_open, room_temperature=20.8, upper_floor_temperature=20.8,
                                           lower_floor_temperature=20.8))
-    iv = _nl_cm.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
-    imh = _nl_cm._interval_measured_heat_kw(c)
-    freeze = _nl_cm._replay_gate(c, iv, None, _nl_tm.UNMETERED_POWER_FREEZE)[2]
+    iv = LEARNERS_CODE.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
+    imh = learners_of(c).measured_heat_kw()
+    freeze = learners_of(c)._replay_gate(iv, None, _nl_tm.UNMETERED_POWER_FREEZE)[2]
     clean_low = _nl_at(c, lambda: _nl_aio.run(learn_lower(c, iv)))
-    clean_house = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(iv)))
-    return imh, c._house_heat_loss_samples, lower_split(c).samples, freeze, clean_house and clean_low
+    clean_house = _nl_at(c, lambda: _nl_aio.run(learners_of(c)._async_learn_house(iv)))
+    return imh, learners_of(c).house_heat_loss_samples, lower_split(c).samples, freeze, clean_house and clean_low
 
 
 _NC_RISE = _nc_he.UNPLANNED_CHARGE_RISE_K + 0.5
@@ -4533,11 +4531,11 @@ def _nc_slab(rise_k, *, power_kw=2.0, heat_kw=None, observed_space=False):
         c._current_action = {"power": 0.0, "dhw_power": 0.0}
     c._measured_power = power_kw
     if heat_kw is not None:
-        c._flow_bias.observe_temps(45.0, heat_output_kw=heat_kw)
+        learners_of(c).flow_bias.observe_temps(45.0, heat_output_kw=heat_kw)
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, prior)
-    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+    return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))
 
 
 _nc_slabs = {
@@ -4563,9 +4561,9 @@ def _nc_hybrid(rise_k):
     c = _t2_coord(**_HB_ON, dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw",
                   heat_pump_thermal_power_entity="sensor.heat", heat_meter_sees_dhw=True)
     _nc_tank(c, rise_k)
-    c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+    learners_of(c).flow_bias.observe_temps(45.0, heat_output_kw=6.0)
     seen, real = [], _nl_cm._hybrid_replay
-    iv = _nl_cm.FabricInterval(replace(_NL_STATE, buffer_tank_temperature=28.0),
+    iv = LEARNERS_CODE.FabricInterval(replace(_NL_STATE, buffer_tank_temperature=28.0),
                                _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
 
     def spy(model, *args):
@@ -4697,7 +4695,7 @@ def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, floor_fra
     _nc_tank(c, rise_k, observed_space=observed_space)
     _nc_he.meter_of(c).tank_c = (54.0, 54.0 + rise_k)
     c._current_action = {"power": following[0], "dhw_power": following[1]}
-    c._flow_bias.observe_temps(55.0, heat_output_kw=None)
+    learners_of(c).flow_bias.observe_temps(55.0, heat_output_kw=None)
     c._measured_power = 2.0
     if floor_frac is not None:  # the closed space ask at a fraction of the running floor: at it folds, under it not
         closed = (floor_frac * _nl_cm.draw_range.power_floor_kw(c._accuracy.draw, _nl_cm._ctx_of(c)._thermal_params), 0.0)
@@ -4707,7 +4705,7 @@ def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, floor_fra
         "predicted_temp": 21.0, "outdoor": 0.0, "solar": 0.0,
     }
     _nl_at(c, c._record_accuracy)
-    return c._flow_bias.samples
+    return learners_of(c).flow_bias.samples
 
 
 _nc_lifts = {
@@ -4740,7 +4738,7 @@ from heatpump_optimizer import (  # noqa: E402
     thermal_model as _p3c_tm,
     wood_fuel as _p3c_wf,
 )
-from heatpump_optimizer.coordinator import _ctx_of as _p3c_ctx, _fold_flow_lift as _p3c_fold, _watch_lift as _p3c_wl  # noqa: E402
+from heatpump_optimizer.coordinator import _ctx_of as _p3c_ctx  # noqa: E402
 from heatpump_optimizer import heat_price as _hpr  # noqa: E402
 
 _p3c_tp = _p3c_tm.ThermalParameters.from_config(_HB_ON)
@@ -5128,26 +5126,26 @@ _p3c_wl_c = {
     for deliv in (False, True)
 }
 for _deliv, _cc in _p3c_wl_c.items():
-    _cc._flow_bias.last_supply_c = 38.0
+    learners_of(_cc).flow_bias.last_supply_c = 38.0
     _cc._current_action = {"power": 2.5, "dhw_heating": False}
     _cc._commanded_power = lambda: 2.5
     _hy.observe(_cc, interval=(2.0, 0.0) if _deliv else (0.0, 0.0))
-    _p3c_fold(_cc, _cc._commanded_split())
-_p3c_wl0, _p3c_wl1 = _p3c_wl(_p3c_wl_c[False], False), _p3c_wl(_p3c_wl_c[True], False)
+    learners_of(_cc).fold_flow_lift(_cc._commanded_split())
+_p3c_wl0, _p3c_wl1 = learners_of(_p3c_wl_c[False])._watch_lift(False), learners_of(_p3c_wl_c[True])._watch_lift(False)
 R.check(
     "dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering",
-    _p3c_wl0 == _p3c_wl1 and _p3c_wl_c[False]._flow_bias.samples == 1 and _p3c_wl_c[True]._flow_bias.samples == 0,
-    f"wl=({_p3c_wl0}, {_p3c_wl1}) samples=({_p3c_wl_c[False]._flow_bias.samples}, {_p3c_wl_c[True]._flow_bias.samples})",
+    _p3c_wl0 == _p3c_wl1 and learners_of(_p3c_wl_c[False]).flow_bias.samples == 1 and learners_of(_p3c_wl_c[True]).flow_bias.samples == 0,
+    f"wl=({_p3c_wl0}, {_p3c_wl1}) samples=({learners_of(_p3c_wl_c[False]).flow_bias.samples}, {learners_of(_p3c_wl_c[True]).flow_bias.samples})",
 )
 
 # #3764, R11-OWNER-TWO-TANK-COUPLING-COP: the coupling fold's measured heat is the closing
 # interval's, on its split, never the step the last solve cut (here a hot-water step).
 _sx_c = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
-_sx_c._flow_bias.last_supply_c, _sx_c._flow_bias.heat_output_kw = 38.0, 6.0
+learners_of(_sx_c).flow_bias.last_supply_c, learners_of(_sx_c).flow_bias.heat_output_kw = 38.0, 6.0
 _sx_c._current_action = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}
 _sx_seen, _sx_real = [], _hy_cm.pump_heat_now_kw
-with mock.patch.object(_hy_cm, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
-    _p3c_fold(_sx_c, (3.0, 0.0))
+with mock.patch.object(LEARNERS_CODE, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
+    learners_of(_sx_c).fold_flow_lift((3.0, 0.0))
 _sx_meter = _hy_cm.heat_energy.meter_of(_sx_c)
 R.check(
     "_fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's",
@@ -5158,15 +5156,15 @@ R.check(
 
 # The curve sample's hot-water gate is strict: an interval at exactly the reference share folds.
 _sx_at = {}
-for _sx_d in (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, _hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE + 0.01):
+for _sx_d in (LEARNERS_CODE.COP_CURVE_SHARE, LEARNERS_CODE.COP_CURVE_SHARE + 0.01):
     _sx_k = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
-    _sx_k._flow_bias.last_supply_c = 38.0
+    learners_of(_sx_k).flow_bias.last_supply_c = 38.0
     _sx_sp = (3.0 * (1.0 - _sx_d), 3.0 * _sx_d)
-    _p3c_fold(_sx_k, _sx_sp)
-    _sx_at[_sx_d] = (_hy_cm.heat_energy.dhw_share(_hy_cm.heat_energy.meter_of(_sx_k).attribution(_sx_sp)), _sx_k._flow_bias.samples)
+    learners_of(_sx_k).fold_flow_lift(_sx_sp)
+    _sx_at[_sx_d] = (_hy_cm.heat_energy.dhw_share(_hy_cm.heat_energy.meter_of(_sx_k).attribution(_sx_sp)), learners_of(_sx_k).flow_bias.samples)
 R.check(
     "_fold_flow_lift: a curve sample at exactly the reference hot-water share folds, one above it does not",
-    [v for v in _sx_at.values()] == [(_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, 1), (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE + 0.01, 0)],
+    [v for v in _sx_at.values()] == [(LEARNERS_CODE.COP_CURVE_SHARE, 1), (LEARNERS_CODE.COP_CURVE_SHARE + 0.01, 0)],
     f"{_sx_at}",
 )
 
@@ -5295,17 +5293,17 @@ try:
     _rs_c_none = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
     _rs_st = _RsTS(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=-5.0)
     _rs_t = _NlDatetime(2026, 2, 1, 12, 0, tzinfo=_NL_UTC)
-    _rs_iv = _rs_coord_mod.FabricInterval(_rs_st, _rs_t, _rs_t + timedelta(minutes=15), 0.25, 1.5)
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_none, _rs_iv, "House", 4.0))
+    _rs_iv = LEARNERS_CODE.FabricInterval(_rs_st, _rs_t, _rs_t + timedelta(minutes=15), 0.25, 1.5)
+    _nl_aio.run(learners_of(_rs_c_none)._replay_interval(_rs_iv, "House", 4.0))
     _rs_none_args = list(_rs_seen_args[-1][1])
     _rs_c_zero = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"}))
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_iv, "House", 4.0))
+    _nl_aio.run(learners_of(_rs_c_zero)._replay_interval(_rs_iv, "House", 4.0))
     _rs_empty_args = list(_rs_seen_args[-1][1])
     _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=0.0, last_at=_rs_t)}
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_iv, "House", 4.0))
+    _nl_aio.run(learners_of(_rs_c_zero)._replay_interval(_rs_iv, "House", 4.0))
     _rs_zero_args = list(_rs_seen_args[-1][1])
     _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=2.0, last_at=_rs_t)}
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_iv, "House", 4.0))
+    _nl_aio.run(learners_of(_rs_c_zero)._replay_interval(_rs_iv, "House", 4.0))
     _rs_act_args = list(_rs_seen_args[-1][1])
 finally:
     _rs_coord_mod._await_off_loop = _rs_real_off_loop
@@ -5493,7 +5491,7 @@ def _ef_slab(layout, mean_kw):
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, prior)
-    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+    return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))
 
 
 _ef = {(lay, k): _ef_slab(lay, kw) for lay in ("slab_shunt", "valve_upper_direct_slab")
@@ -6204,7 +6202,7 @@ def _ce_fold(coord, outdoor_c, tank_c, scale=1.0):
     coord._current_action = {"power": p_max}
     coord._measured_power = p_max
     heat = _ce_priced_cop(coord, outdoor_c, tank_c) * _ce_hpc(coord._thermal_params, p_max) * scale
-    coord._fold_capacity_envelope(heat / p_max, heat)
+    learners_of(coord)._fold_capacity(heat / p_max, heat)
     return heat
 
 
@@ -6787,17 +6785,17 @@ async def _r12_check_replay_logs():
     )
     await coord._update_current_state()
     st, now = coord._ctx._current_state, _r12_dt.now()
-    iv = _r12_co.FabricInterval(st, now, now, 0.25, 2.0)
+    iv = LEARNERS_CODE.FabricInterval(st, now, now, 0.25, 2.0)
     real_step, real_worker = _R12TM.simulate_step, _r12_co._run_in_process
     try:
         _r12_co._run_in_process = lambda *a, **k: (_ for _ in ()).throw(_r12_co.ProcessWorkerUnavailable("bypass"))
         _R12TM.simulate_step = lambda self, *a, **k: (_ for _ in ()).throw(TypeError("boom"))
         for _ in range(3):
-            await _r12_co._replay_interval(coord, iv, "House scale", None)
+            await learners_of(coord)._replay_interval(iv, "House scale", None)
             await _r12_co._hybrid_replayed(coord, iv, object(), None)
         n_warn = len([m for m in cap.warnings if "learning simulation failed" in m])
         _R12TM.simulate_step = real_step
-        ok_r = await _r12_co._replay_interval(coord, iv, "House scale", None)
+        ok_r = await learners_of(coord)._replay_interval(iv, "House scale", None)
         ok_h = await _r12_co._hybrid_replayed(coord, iv, object(), None)
         n_res = len([m for m in cap.infos if "Resolved: replay failed:" in m])
         return n_warn, n_res, ok_r is not None, ok_h is not None
@@ -6823,12 +6821,12 @@ async def _r12_check_refit_wait():
             _R12_INDOOR: "sensor.indoor", _R12_OUTDOOR: "sensor.outdoor",
         })
     )
-    stored = dict(coord._thermal_learning_payload())
+    stored = dict(learners_of(coord).payload())
     gate = asyncio.Event()
     real_base = _r12_storage.Store.async_load
 
     async def slow_base(self_store):
-        if self_store is coord._thermal_learning_store:
+        if self_store is learners_of(coord).store:
             await gate.wait()
             return dict(stored)
         return await real_base(self_store)
@@ -6836,11 +6834,11 @@ async def _r12_check_refit_wait():
     async def noop_save(data):
         return None
 
-    coord._thermal_learning_store.async_save = noop_save
-    coord._thermal_learning_store.async_save_if_changed = noop_save
+    learners_of(coord).store.async_save = noop_save
+    learners_of(coord).store.async_save_if_changed = noop_save
     with _r12_mock.patch.object(_r12_storage.Store, "async_load", slow_base), \
             _r12_mock.patch.object(_r12_co, "model_restart_advice", lambda _c: {"refit": {"scale": 1.37}}):
-        load_task = asyncio.create_task(coord._async_load_thermal_learning())
+        load_task = asyncio.create_task(learners_of(coord).async_load())
         await asyncio.sleep(0)
         adopt_task = asyncio.create_task(_r12_co.async_adopt_heat_loss_refit(coord))
         await asyncio.sleep(0)
@@ -6848,7 +6846,7 @@ async def _r12_check_refit_wait():
         gate.set()
         applied = await adopt_task
         await load_task
-    return early_done, applied, round(coord._house_heat_loss_scale, 4)
+    return early_done, applied, round(learners_of(coord).house_heat_loss_scale, 4)
 
 
 _r12_refit_res = asyncio.run(_r12_check_refit_wait())
@@ -9543,15 +9541,15 @@ async def _sr_ordered(kind, last):
         _sr_const.CONF_SPACE_SETPOINT_ENTITY: "number.flow", _sr_const.CONF_POWER_ENTITY: "sensor.p"})
     with mock.patch.object(_hd_dt, "now", lambda *a, **k: _sr_now):
         c1 = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
-        c1._apply_house_heat_loss_scale(1.3)
-        c1._house_heat_loss_samples = 10 * c1._sysid.config.converged_samples
+        learners_of(c1)._apply_house_scale(1.3)
+        learners_of(c1).house_heat_loss_samples = 10 * c1._sysid.config.converged_samples
         if kind is not None:
             c1._sysid.phase, c1._sysid.kind, c1._sysid.probe_missed = _sr_sysid.PHASE_ARMED, kind, True
-        await c1._async_save_thermal_learning()
+        await learners_of(c1).async_save()
         await c1._async_save_accuracy()
         c2 = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
         first_done, read = asyncio.Event(), _sr_storage.Store.async_load
-        held = {"thermal": c2._thermal_learning_store, "accuracy": c2._accuracy_store}[last]
+        held = {"thermal": learners_of(c2).store, "accuracy": c2._accuracy_store}[last]
 
         async def _late(store):
             if store is held:
@@ -9561,13 +9559,13 @@ async def _sr_ordered(kind, last):
         async def _release():
             for _tick in range(20):
                 await asyncio.sleep(0)
-            seen.append(c2._house_heat_loss_samples)
+            seen.append(learners_of(c2).house_heat_loss_samples)
             first_done.set()
 
         seen = []
         with mock.patch.object(_sr_storage.Store, "async_load", _late):
-            await asyncio.gather(c2._async_load_thermal_learning(), c2._async_load_accuracy(), _release())
-        return (c2._sysid.active, c2._sysid.kind, c2._sysid._slab_prior), seen[0], c2._house_heat_loss_samples
+            await asyncio.gather(learners_of(c2).async_load(), c2._async_load_accuracy(), _release())
+        return (c2._sysid.active, c2._sysid.kind, c2._sysid._slab_prior), seen[0], learners_of(c2).house_heat_loss_samples
 
 
 _sr_orders = {(k, last): asyncio.run(_sr_ordered(k, last))
@@ -9603,8 +9601,8 @@ async def _sg_seeded(route, learns):
         _sr_const.CONF_SYSID_ENABLED: True, _sr_const.CONF_INTERNAL_GAINS_LEARNING_ENABLED: learns})
     with mock.patch.object(_hd_dt, "now", lambda *a, **k: _sr_now):
         c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
-        c._internal_gains_profile = [0.9] * 24
-        c._apply_house_heat_loss_scale(1.3)
+        learners_of(c).internal_gains_profile = [0.9] * 24
+        learners_of(c)._apply_house_scale(1.3)
         c._refresh_model_corrections()
         if route in ("rollback", "reset", "started"):
             await _sr_cm.async_arm_sysid(c)
@@ -9614,16 +9612,16 @@ async def _sg_seeded(route, learns):
                 await c.async_reset_heat_loss_learners()
             else:
                 c._apply_learner_payloads({"thermal_learning": {
-                    **c._thermal_learning_payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
+                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
             c._refresh_model_corrections()
         else:
-            await c._async_save_thermal_learning()
+            await learners_of(c).async_save()
             if route != "press":
                 await _sr_cm.async_arm_sysid(c)
             c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
-            loads = {"thermal": c._async_load_thermal_learning, "accuracy": c._async_load_accuracy}
+            loads = {"thermal": learners_of(c).async_load, "accuracy": c._async_load_accuracy}
             if route == "press":
-                await asyncio.gather(c._async_load_accuracy(), c._async_load_thermal_learning(), _sr_cm.async_arm_sysid(c))
+                await asyncio.gather(c._async_load_accuracy(), learners_of(c).async_load(), _sr_cm.async_arm_sysid(c))
                 c._refresh_model_corrections()  # the next cycle's, ahead of the experiment's step
             else:
                 await loads.pop(route)()
@@ -9662,10 +9660,10 @@ async def _sg_pressed(samples, during):
         _sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
         _sr_const.CONF_SYSID_ENABLED: True})
     c = _sr_cm.HeatPumpOptimizerCoordinator(FakeHass(), entry)
-    c._house_heat_loss_samples = samples
-    await c._async_save_thermal_learning()
+    learners_of(c).house_heat_loss_samples = samples
+    await learners_of(c).async_save()
     c = _sr_cm.HeatPumpOptimizerCoordinator(FakeHass(), entry)
-    read, held = _sr_storage.Store.async_load, c._thermal_learning_store
+    read, held = _sr_storage.Store.async_load, learners_of(c).store
 
     async def _slow(store):
         for _tick in range(20 if store is held else 0):
@@ -9673,7 +9671,7 @@ async def _sg_pressed(samples, during):
         return await read(store)
 
     with mock.patch.object(_sr_storage.Store, "async_load", _slow):
-        loads = [asyncio.create_task(load()) for load in (c._async_load_thermal_learning, c._async_load_accuracy)]
+        loads = [asyncio.create_task(load()) for load in (learners_of(c).async_load, c._async_load_accuracy)]
         if not during:
             await asyncio.gather(*loads)
         await asyncio.sleep(0)
@@ -9922,13 +9920,13 @@ _LA_SIGNALS = {
 def _la_lift(facts, split, unplanned=False):
     """What one interval books: (space offset, hot-water offset, coupling share) samples."""
     c = _la_coord()
-    c._flow_bias.last_supply_c, c._measured_power = 48.0, 3.0
+    learners_of(c).flow_bias.last_supply_c, c._measured_power = 48.0, 3.0
     st = c._ctx._current_state
     st.buffer_tank_temperature, st.dhw_temperature, st.wood_tank_temperature = 35.0, 40.0, 38.0
-    c._flow_bias.coupling.rate = (0.25, 1.0)
+    learners_of(c).flow_bias.coupling.rate = (0.25, 1.0)
     with _la_facts(**facts), _la_unplanned(unplanned), _la_mock.patch.object(_la_fl, "coupling_sample", lambda *a: 0.5):
-        _la_cm._fold_flow_lift(c, split)
-    b = c._flow_bias
+        learners_of(c).fold_flow_lift(split)
+    b = learners_of(c).flow_bias
     return len(b.charge_space.samples), len(b.charge_dhw.samples), len(b.coupling.samples)
 
 
@@ -9947,7 +9945,7 @@ R.check("... a stale store reading stops the learner of that store alone, and a 
         list(_la_dead.values()) == [((0, 0, 0), (0, 1, 0)), ((1, 0, 1), (0, 0, 0)), ((1, 0, 0), (0, 1, 0))], f"{_la_dead}")
 
 
-_la_limit = _la_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE
+_la_limit = LEARNERS_CODE.COP_CURVE_SHARE
 _la_at = (3.0 * (1.0 - _la_limit), 3.0 * _la_limit)
 R.check("... an interval at exactly the space share limit is judged on the buffer, not on the tank",
         [_la_lift(_la_stale(k), _la_at)[0] for k in (_la_c.CONF_BUFFER_TANK_TEMP_ENTITY, _la_c.CONF_DHW_TEMP_ENTITY)] == [0, 1])
@@ -9964,7 +9962,7 @@ def _la_anchor(gaps):
             c._ctx._current_state.wood_tank_temperature = 50.0 + i
             c._pending_prediction = None if i in gaps else {"when": now - _la_td(minutes=30), "split": (3.0, 0.0), "power": 3.0}
             c._record_accuracy()
-            spans.append(None if c._flow_bias.coupling.rate is None else round(c._flow_bias.coupling.rate[0], 6))
+            spans.append(None if learners_of(c).flow_bias.coupling.rate is None else round(learners_of(c).flow_bias.coupling.rate[0], 6))
     finally:
         _la_dt.freeze(None)
     return spans
@@ -9979,14 +9977,14 @@ R.check("D14-s3-04: every wood-tank rate spans one interval, after one cycle or 
 def _la_buffer(**facts):
     c = _la_coord(entry_id="la_buf")
     c._current_action = {"power": 0.0}
-    c._last_buffer_temp_sample, c._last_buffer_sample_time, c._buffer_heating_since_sample = 45.0, _LA_T0 - _la_td(hours=1), False
+    learners_of(c)._last_buffer_temp_sample, learners_of(c)._last_buffer_sample_time, learners_of(c)._buffer_heating_since_sample = 45.0, _LA_T0 - _la_td(hours=1), False
     _la_dt.freeze(_LA_T0)
     try:
         with _la_facts(**facts):
-            _la_aio.run(c._async_learn_buffer_cooling(44.0))
+            _la_aio.run(learners_of(c).async_learn_buffer(44.0))
     finally:
         _la_dt.freeze(None)
-    return c._buffer_cooling_samples
+    return learners_of(c).buffer_cooling_samples
 
 
 _la_buf = [_la_buffer(**f) for f in ({"hybrid_store_charge": True}, {"hybrid_source": True}, _la_stale(_la_c.CONF_BUFFER_TANK_TEMP_ENTITY),
@@ -10015,7 +10013,7 @@ def _la_settled(split):
     _la_dt.freeze(_LA_T0)
     try:
         with _la_mock.patch.object(_la_cm, "_freq_fold_blocked", lambda _c, s: seen.append(tuple(s)) or True), \
-                _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda _c, s: seen.append(tuple(s))), \
+                _la_mock.patch.object(LEARNERS_CODE, 'fold_flow_lift', lambda _c, s: seen.append(tuple(s))), \
                 _la_mock.patch.object(type(c), "_freq_entity_reading", lambda self: (50.0, 20.0, 90.0, "x")):
             c._record_accuracy()
         return seen, c._commanded_split()
@@ -10032,11 +10030,11 @@ R.check("... both are judged on the closing interval's split, and the frequency 
 def _la_sun(irradiance=500.0, **facts):
     c = _la_coord(entry_id="la_sun", solar_aperture_learning_enabled=True, **{_la_c.CONF_SOLAR_RADIATION_ENTITY: "sensor.sun"})
     with _la_facts(**facts):
-        c._fold_solar_aperture(_la_ns(solar_radiation=irradiance), 0.3, 0.25)
-    return c._solar_aperture["n"]
+        learners_of(c)._fold_aperture(_la_ns(solar_radiation=irradiance), 0.3, 0.25)
+    return learners_of(c).solar_aperture["n"]
 
 
-_la_sunny = [_la_sun(**_la_stale(_la_c.CONF_SOLAR_RADIATION_ENTITY)), _la_sun(), _la_sun(room_source_releasing=True), _la_sun(_la_cm.SOLAR_APERTURE_MIN_IRRADIANCE)]
+_la_sunny = [_la_sun(**_la_stale(_la_c.CONF_SOLAR_RADIATION_ENTITY)), _la_sun(), _la_sun(room_source_releasing=True), _la_sun(LEARNERS_CODE.SOLAR_APERTURE_MIN_IRRADIANCE)]
 R.check("D7-s2-04: an unusable solar sensor teaches no aperture; null control, a fresh one does, room heat accounted",
         _la_sunny == [0.0, 1.0, 1.0, 1.0], f"{_la_sunny}")
 
@@ -10047,8 +10045,8 @@ def _la_envelope(measured, dhw_curve, split):
     c = _la_coord(entry_id="la_env", capacity_curve_enabled=True, **cfg)
     c._measured_power, c._current_action = 3.0, {"power": split[0], "dhw_power": split[1], "dhw_heating": split[1] > 0.0}
     with _la_mock.patch.object(type(c), "_commanded_power", lambda self: 1e3):
-        refused = c._fold_cop_evidence(3.0, 3.0, 9.0 if measured else None, (3.0, dhw_curve, 48.0 if dhw_curve else None))
-    return refused, sum(n for _kw, n in c._capacity_envelope.values())
+        refused = learners_of(c)._fold_cop_evidence(3.0, 3.0, 9.0 if measured else None, (3.0, dhw_curve, 48.0 if dhw_curve else None))
+    return refused, sum(n for _kw, n in learners_of(c).capacity_envelope.values())
 
 
 _la_env = [_la_envelope(False, False, (3.0, 0.0)), _la_envelope(True, True, (0.0, 3.0)), _la_envelope(True, False, (0.0, 3.0)),
@@ -10062,11 +10060,11 @@ def _la_shortfall(outdoor, load, **cfg):
     c = _la_coord(entry_id="la_cap", capacity_curve_enabled=True, **cfg)
     p, st = c._ctx._thermal_params, c._ctx._current_state
     st.outdoor_temperature, st.buffer_tank_temperature, p_max = outdoor, 50.0, float(p.max_electrical_power)
-    outlet = _la_cm.charging_outlet_c(50.0, p.charge_offset_space_k, p.pump_max_outlet_c) if hasattr(_la_cm, "charging_outlet_c") else 55.0
+    outlet = LEARNERS_CODE.charging_outlet_c(50.0, p.charge_offset_space_k, p.pump_max_outlet_c) if hasattr(_la_cm, "charging_outlet_c") else 55.0
     c._measured_power = p_max * load
     with _la_mock.patch.object(type(c), "_commanded_power", lambda self: p_max):
         for _ in range(_la_c.CAPACITY_MIN_SAMPLES + 5):
-            c._fold_capacity_envelope(c._thermal_model.compute_cop(outdoor, flow_temp=outlet))
+            learners_of(c)._fold_capacity(c._thermal_model.compute_cop(outdoor, flow_temp=outlet))
     caps = c._capacity_caps(np.array([outdoor]))
     return 0.0 if caps is None else 100.0 * (1.0 - float(caps[0]) / p_max)
 
@@ -10085,14 +10083,14 @@ _LA_ON = {"curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"
 
 
 def _la_teach(c):
-    c._apply_house_heat_loss_scale(1.3), c._apply_cop_scale(1.2), c._apply_buffer_cooling_rate(c._buffer_cooling_rate * 1.5)
-    c._house_heat_loss_samples = c._cop_samples = c._buffer_cooling_samples = 60
-    c._solar_aperture["scale"], c._curve_learner.bias = 1.4, -1.0
-    c._internal_gains_profile, c._capacity_envelope = [0.4] * 24, {1: [6.0, 40], 2: [5.0, 0]}
-    c._cop_baseline[(2, False)] = [3.0, 30]
-    c._flow_bias.bias_k, c._flow_bias.samples = 4.0, 60
-    c._flow_bias.charge_space.samples, c._flow_bias.charge_dhw.samples = [6.0] * 40, [9.0] * 40
-    c._flow_bias.coupling.samples = [0.4] * 40
+    learners_of(c)._apply_house_scale(1.3), learners_of(c)._apply_cop_scale(1.2), learners_of(c)._apply_buffer_rate(learners_of(c).buffer_cooling_rate * 1.5)
+    learners_of(c).house_heat_loss_samples = learners_of(c).cop_samples = learners_of(c).buffer_cooling_samples = 60
+    learners_of(c).solar_aperture["scale"], learners_of(c).curve_learner.bias = 1.4, -1.0
+    learners_of(c).internal_gains_profile, learners_of(c).capacity_envelope = [0.4] * 24, {1: [6.0, 40], 2: [5.0, 0]}
+    learners_of(c).cop_baseline[(2, False)] = [3.0, 30]
+    learners_of(c).flow_bias.bias_k, learners_of(c).flow_bias.samples = 4.0, 60
+    learners_of(c).flow_bias.charge_space.samples, learners_of(c).flow_bias.charge_dhw.samples = [6.0] * 40, [9.0] * 40
+    learners_of(c).flow_bias.coupling.samples = [0.4] * 40
     c._defrost.factors[0][0] = 0.8
     d = c._dhw_learner
     d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
@@ -10100,18 +10098,18 @@ def _la_teach(c):
 
 
 def _la_known(c):
-    d, b = c._dhw_learner, c._flow_bias
-    return {"house loss": c._house_heat_loss_scale, "aperture": c._solar_aperture["scale"], "gains": c._internal_gains_profile,
-            "curve": c._curve_learner.bias, "cop": c._cop_scale, "envelope": c._capacity_envelope, "baseline": c._cop_baseline,
+    d, b = c._dhw_learner, learners_of(c).flow_bias
+    return {"house loss": learners_of(c).house_heat_loss_scale, "aperture": learners_of(c).solar_aperture["scale"], "gains": learners_of(c).internal_gains_profile,
+            "curve": learners_of(c).curve_learner.bias, "cop": learners_of(c).cop_scale, "envelope": learners_of(c).capacity_envelope, "baseline": learners_of(c).cop_baseline,
             "defrost": c._defrost.factors[0][0], "flow bias": b.bias_k, "space offset": b.charge_space.samples,
-            "tank offset": b.charge_dhw.samples, "coupling": b.coupling.samples, "buffer": round(c._buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
+            "tank offset": b.charge_dhw.samples, "coupling": b.coupling.samples, "buffer": round(learners_of(c).buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
             "standby": round(d.standby.rate, 9), "draws": d.draw_stats.reservoirs}
 
 
 async def _la_store(c, verb):
     if verb == "load":
         d = c._dhw_learner
-        for load in (d.async_load_profile, d.async_load_draws, c._async_load_thermal_learning, c._async_load_accuracy):
+        for load in (d.async_load_profile, d.async_load_draws, learners_of(c).async_load, c._async_load_accuracy):
             await load()
     else:
         await _la_cm._async_save_restored(c)
@@ -10157,17 +10155,17 @@ R.check("D2-s3-04, D2-s3-83: a changed indoor, outdoor, supply, buffer, hot-wate
 def _la_adopts(drop):
     """Whether a load writes the store back at once, its record lacking the sensors ``drop``."""
     old = _la_coord(entry_id="la_adopt")
-    _la_aio.run(old._async_save_thermal_learning())
-    doc = _la_aio.run(old._thermal_learning_store.async_load())
+    _la_aio.run(learners_of(old).async_save())
+    doc = _la_aio.run(learners_of(old).store.async_load())
     doc["heat_loss_zone_entities"] = {k: v for k, v in doc["heat_loss_zone_entities"].items() if k not in drop}
-    _la_aio.run(old._thermal_learning_store.async_save(doc))
+    _la_aio.run(learners_of(old).store.async_save(doc))
     new, saves = _la_coord(entry_id="la_adopt"), []
 
     async def save():
         saves.append(1)
 
-    new._async_save_thermal_learning = save
-    _la_aio.run(new._async_load_thermal_learning())
+    learners_of(new).async_save = save
+    _la_aio.run(learners_of(new).async_load())
     return len(saves)
 
 
@@ -10207,10 +10205,10 @@ def _la_house(drawn, latched=False, asked=2.0, **flags):
         with _la_facts():
             for i in range(6):
                 _la_dt.freeze(_LA_T0 + _la_td(minutes=30 * i))
-                _la_aio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+                _la_aio.run(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
     finally:
         _la_dt.freeze(None)
-    return c._house_heat_loss_samples, power
+    return learners_of(c).house_heat_loss_samples, power
 
 
 _la_cop = _la_coord()._thermal_model.compute_cop(-5.0)
@@ -10243,15 +10241,15 @@ def _la_dusk(sun, irradiance_learning=True, **facts):
         _la_c.CONF_SOLAR_RADIATION_ENTITY: "sensor.sun", _la_c.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
     st = c._ctx._current_state
     st.outdoor_temperature, st.room_temperature, st.solar_radiation = -5.0, 21.0, sun
-    c._current_action, c._measured_power, c._flow_bias.heat_output_kw = {"power": 2.0, "heat_pump_on": True}, 2.0, 6.0
+    c._current_action, c._measured_power, learners_of(c).flow_bias.heat_output_kw = {"power": 2.0, "heat_pump_on": True}, 2.0, 6.0
     try:
         with _la_facts(**facts):
             for i in range(2):
                 _la_dt.freeze(_LA_T0 + _la_td(minutes=30 * i))
-                _la_aio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+                _la_aio.run(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
     finally:
         _la_dt.freeze(None)
-    return c._solar_aperture["n"]
+    return learners_of(c).solar_aperture["n"]
 
 
 _la_dusks = [_la_dusk(400.0), _la_dusk(400.0, tail=_la_cm.UNMETERED_POWER_FREEZE if hasattr(_la_cm, "UNMETERED_POWER_FREEZE") else _la_tm.UNMETERED_POWER_FREEZE),
@@ -10264,7 +10262,7 @@ R.check("D7-s2-04: the house learner's sunlit interval teaches the aperture, a m
 def _la_notice(hours, kwh=30.0):
     c = _la_coord(entry_id="la_cop")
     now = _la_datetime(2026, 1, 1, 0, 30, tzinfo=_la_tz.utc) + _la_td(hours=hours)
-    c._prices, c._measured_cop.cop = [{"total": 2.0}], 2.4
+    c._prices, learners_of(c).measured_cop.cop = [{"total": 2.0}], 2.4
     c._ledger._month(_la_led.month_key(now)).update(
         lines={"spot": {"kwh": kwh, "sek": 0.0}}, meta={_la_led.SETTLED_HOURS_META: {"sum": hours, "count": 4}})
     _la_dt.freeze(now)
@@ -10294,20 +10292,20 @@ def _la_day(margin, restart_h):
     """(streak, bias, resets) after one day read at 06, 12 and 18 h and closed at midnight, a restart before ``restart_h``."""
     lr = _la_cl.CurveLearner(comfortable_days=_la_cl.DAYS_PER_STEP - 1, _last_day="2026-01-14")
     c = _la_coord(entry_id="la_day", **_LA_ON)
-    c._curve_learner = lr
+    learners_of(c).curve_learner = lr
     floor = lambda t: float(c._ctx._opt_config.get_temp_bounds(t.hour, when=t)[0])  # noqa: E731
-    saved = _la_json.dumps(c._thermal_learning_payload())
+    saved = _la_json.dumps(learners_of(c).payload())
     for day, hour, m in ((15, 6, margin), (15, 12, 1.0), (15, 18, 1.0), (16, 0, 1.0)):
         when = _la_datetime(2026, 1, day, hour, tzinfo=_la_tz.utc)
         if restart_h == (day, hour):
             c = _la_coord(entry_id="la_day", **_LA_ON)
-            c._load_t4b_learners(_la_json.loads(saved))
+            learners_of(c)._load_folds(_la_json.loads(saved))
         st = c._ctx._current_state
         st.room_temperature = st.upper_floor_temperature = st.lower_floor_temperature = floor(when) + m
         with _la_facts():
-            if c._track_curve_comfort(when):  # the cycle saves exactly when told to
-                saved = _la_json.dumps(c._thermal_learning_payload())
-    return c._curve_learner.comfortable_days, round(c._curve_learner.bias, 6), c._curve_learner.resets
+            if learners_of(c).track_comfort(when):  # the cycle saves exactly when told to
+                saved = _la_json.dumps(learners_of(c).payload())
+    return learners_of(c).curve_learner.comfortable_days, round(learners_of(c).curve_learner.bias, 6), learners_of(c).curve_learner.resets
 
 
 _LA_MORNINGS, _LA_CUTS = (-0.5, -0.1, 0.1, 0.25, 0.31), ((15, 12), (15, 18), (16, 0), None)
@@ -10317,13 +10315,13 @@ R.check("D14-s2-82: a day cut by a restart closes as an uncut one over 20 cells 
         "a comfortable morning steps the bias down and a near miss does not",
         not _la_cut and _la_days[(0.31, None)][1] == -_la_cl.STEP_K and _la_days[(0.1, None)][1] == 0.0, f"{len(_la_cut)} differ: {_la_cut}")
 _la_live = _la_coord(entry_id="la_live", **_LA_ON)
-_la_live._curve_learner.observe(_LA_T0, 0.4)
-_la_week_old = {"thermal_learning": {**_la_live._thermal_learning_payload(), "curve_learner": {
+learners_of(_la_live).curve_learner.observe(_LA_T0, 0.4)
+_la_week_old = {"thermal_learning": {**learners_of(_la_live).payload(), "curve_learner": {
     "bias": -0.4, "open_day": "2026-01-08", "open_worst": -2.0}}}
 _la_live._apply_learner_payloads(_la_week_old)
 R.check("... and a snapshot restores the bias, never the open day it was taken on",
-        (_la_live._curve_learner.bias, _la_live._curve_learner.open_day, _la_live._curve_learner.open_worst) == (-0.4, "2026-01-15", 0.4),
-        f"{_la_live._curve_learner}")
+        (learners_of(_la_live).curve_learner.bias, learners_of(_la_live).curve_learner.open_day, learners_of(_la_live).curve_learner.open_worst) == (-0.4, "2026-01-15", 0.4),
+        f"{learners_of(_la_live).curve_learner}")
 _la_l = _la_cl.CurveLearner()
 _la_saves = [_la_l.observe(_LA_T0 + _la_td(hours=h), m) for h, m in ((0, 1.0), (1, 0.9), (2, 0.3), (3, 0.29), (4, 0.2), (5, 0.0), (6, -1.0), (24, 1.0))]
 R.check("... a save is owed when the day opens or its verdict moves, not on every lower reading",
@@ -10344,7 +10342,7 @@ def _la_books(**how):
     if how.get("no_floor"):
         c._ctx._opt_config.get_temp_bounds = None
     with _la_facts(**how.get("facts", {})):
-        return c._track_curve_comfort(_LA_T0), c._curve_learner.open_day
+        return learners_of(c).track_comfort(_LA_T0), learners_of(c).curve_learner.open_day
 
 
 _la_booked_days = [_la_books(), _la_books(cfg={"curve_learning_enabled": False}), _la_books(facts={"away": True}), _la_books(no_floor=True), _la_books(room=float("nan"))]
@@ -10359,8 +10357,8 @@ def _la_cycle_saves(moved):
     async def save():
         saves.append(1)
 
-    c._async_save_thermal_learning = save
-    with _la_mock.patch.object(type(c), "_track_curve_comfort", lambda self, now: moved):
+    learners_of(c).async_save = save
+    with _la_mock.patch.object(LEARNERS_CODE, 'track_comfort', lambda self, now: moved):
         _la_aio.run(c._update_current_state())
     return len(saves)
 
@@ -10378,13 +10376,13 @@ def _la_put(c, v):
         slots["b"] = _la_rs.SlotState(coeff_kw_per_k=0.9, coeff_samples=9, coeff_moments=(1.0,) * 5, tau_h=9.0, tau_samples=9)
         rec.learner.episode, rec.approach_ep = _la_ds.Episode(_LA_T0, "dhw_space"), object()
     slots["a"] = _la_rs.SlotState(coeff_kw_per_k=0.1 * v, coeff_samples=10 * v, tau_h=2.0 * v, tau_samples=5 * v, stored_kwh=1.0 * v)
-    c._cop_baseline = {(5, False): [3.0 + v / 10, 7 * v]} | ({(6, False): [3.0, 9]} if v == 2 else {})
+    learners_of(c).cop_baseline = {(5, False): [3.0 + v / 10, 7 * v]} | ({(6, False): [3.0, 9]} if v == 2 else {})
 
 
 def _la_got(c):
     st = _la_rs.states_for(c)["a"]
     return (_la_ds.record_for(c).learner.directions["dhw_space"].k, st.coeff_kw_per_k, st.coeff_samples, st.tau_h, st.tau_samples,
-            dict(c._cop_baseline))
+            dict(learners_of(c).cop_baseline))
 
 
 def _la_roll(strip=()):
@@ -10529,11 +10527,11 @@ def _zl_learned(start, **extra):
                 room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=low,
                 slab_temperature=rng.uniform(22.0, 30.0), outdoor_temperature=rng.uniform(-15.0, 18.0),
                 solar_radiation=rng.choice((0.0, 0.0, 0.0, 200.0)))
-            c._last_house_sample, c._last_house_sample_time = opened, _zl_dt.now() - timedelta(hours=0.5)
+            learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = opened, _zl_dt.now() - timedelta(hours=0.5)
             c._current_state = replace(opened, lower_floor_temperature=rng.choice(
                 (low + rng.gauss(0.0, 0.3), low + 3.0, float("nan"))))
             c._current_action = {"power": rng.uniform(0.0, 3.0)}
-            asyncio.run(learn_lower(c, c._close_fabric_interval()))
+            asyncio.run(learn_lower(c, learners_of(c)._close_interval()))
     finally:
         _zl_dt.freeze(None)
     return lower_split(c)
@@ -10609,9 +10607,9 @@ R.check("a fold never leaves the ratio's bounds, from either one",
 
 _zl_set = _zl_coord(**_ZL_FLOORS, **_ZL_SENSOR)
 set_lower_split(_zl_set, 1.4, 9)
-_zl_cm._apply_split(_zl_set, _zl.LOWER, _zl.Split(float("nan"), 50))
+learners_of(_zl_set)._apply_split(_zl.LOWER, _zl.Split(float("nan"), 50))
 _zl_kept = (tuple(lower_split(_zl_set)), _zl_set._thermal_params.lower_floor_loss_ratio)
-_zl_cm._apply_split(_zl_set, _zl.LOWER, _zl.Split(99.0, 10))
+learners_of(_zl_set)._apply_split(_zl.LOWER, _zl.Split(99.0, 10))
 R.check("a ratio that is not a number leaves the split and the model as they were; one past the bounds is held at the bound in both",
         _zl_kept == ((1.4, 9), 1.4) and lower_split(_zl_set).ratio == _zl_set._thermal_params.lower_floor_loss_ratio == _zl.clipped(99.0),
         f"{_zl_kept} {lower_split(_zl_set)}")
@@ -10624,14 +10622,14 @@ def _zl_run(times=1, unread=None, sun=0.0, blown=False, **cfg):
     async def saved():
         saves.append(lower_split(c).samples)
 
-    c._async_save_thermal_learning = saved
+    learners_of(c).async_save = saved
     if unread:
         c._input_health = SimpleNamespace(readings={unread: SimpleNamespace(problem="stale", key=unread, entity_id="sensor.x", value=1.0, ok=False)})
     if blown:
         c._thermal_model.simulate_step = mock.Mock(side_effect=RuntimeError("planted"))
     opened = replace(_zl_state(20.0, -5.0, sun), upper_floor_temperature=21.0, slab_temperature=27.0)
     c._current_state = replace(opened, lower_floor_temperature=19.9)
-    interval = _zl_cm.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
+    interval = LEARNERS_CODE.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
     answers = {asyncio.run(learn_lower(c, interval)) for _ in range(times)}
     return answers, lower_split(c).samples, dict(c._learner_freezes).get("lower") is not None, saves
 
@@ -10651,11 +10649,11 @@ R.check("the learner folds and saves on the tenth sample; no thermometer in the 
 def _zl_house_run(fell):
     """(samples, scale moved) of one dark half hour of the house learner that ends ``fell`` K under the model's own room."""
     c, opened = _zl_coord(), replace(_zl_state(21.0, -5.0), slab_temperature=27.0)
-    interval = _zl_cm.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
-    told = asyncio.run(_zl_cm._replay_fabric(c, interval, None, "House heat loss")).room_temperature
+    interval = LEARNERS_CODE.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
+    told = asyncio.run(learners_of(c)._replay_fabric(interval, None, "House heat loss")).room_temperature
     c._current_state = replace(opened, room_temperature=told - fell, upper_floor_temperature=told - fell)
-    asyncio.run(c._async_learn_house_heat_loss(interval))
-    return c._house_heat_loss_samples, c._house_heat_loss_scale != 1.0
+    asyncio.run(learners_of(c)._async_learn_house(interval))
+    return learners_of(c).house_heat_loss_samples, learners_of(c).house_heat_loss_scale != 1.0
 
 
 _zl_gate = {fell: _zl_house_run(fell) for fell in (0.9, 1.1, -1.1)}
@@ -10933,18 +10931,18 @@ def _zk_home(groups, **more):
 def _zk_reload(payload, groups, **more):
     """The splits, the level and whether anything moved, of a house with ``groups`` that loads ``payload``."""
     coord = _zk_home(groups, **more)
-    coord._load_scalar_learners(payload)
-    moved = _zk_cm._reanchor_heat_loss(coord, payload)
-    return {name: (round(s.ratio, 4), s.samples) for name, s in coord._splits.items()}, round(coord._house_heat_loss_scale, 4), moved, coord
+    learners_of(coord)._load_scalars(payload)
+    moved = learners_of(coord)._reanchor(payload)
+    return {name: (round(s.ratio, 4), s.samples) for name, s in learners_of(coord).splits.items()}, round(learners_of(coord).house_heat_loss_scale, 4), moved, coord
 
 
 _zk_learned = _zk_home(_zk_groups(3))
 for _zk_name, _zk_ratio in (("g1", 0.7), ("g2", 1.4)):
-    _zk_cm._apply_split(_zk_learned, _zk_name, _zk_zl.Split(_zk_ratio, 400))
-_zk_cm._apply_split(_zk_learned, "g2", _zk_zl.Split(float("nan"), 900))
-_zk_learned._house_heat_loss_samples = 400
-_zk_learned._apply_house_heat_loss_scale(1.2)
-_zk_saved = _json.loads(_json.dumps(_zk_learned._thermal_learning_payload()))
+    learners_of(_zk_learned)._apply_split(_zk_name, _zk_zl.Split(_zk_ratio, 400))
+learners_of(_zk_learned)._apply_split("g2", _zk_zl.Split(float("nan"), 900))
+learners_of(_zk_learned).house_heat_loss_samples = 400
+learners_of(_zk_learned)._apply_house_scale(1.2)
+_zk_saved = _json.loads(_json.dumps(learners_of(_zk_learned).payload()))
 _ZK_KEPT = {_zk_cm.LOWER: (1.0, 0), "g1": (0.7, 400), "g2": (1.4, 400)}
 _zk_same_house = _zk_reload(_zk_saved, _zk_groups(3))
 _zk_relabelled = _zk_reload(_zk_saved, tuple(replace(g, label="Attic") for g in _zk_groups(3)))
@@ -10960,7 +10958,7 @@ R.check("another thermometer in one group empties that group's ratio alone, at i
         and _zk_swapped[2] is True, f"{_zk_swapped[:3]}")
 R.check("a group added starts at 1.0 and the others keep theirs; a group removed is gone from the next save",
         _zk_grown[0] == {**_ZK_KEPT, "g9": (1.0, 0)} and set(_zk_shrunk[0]) == {_zk_cm.LOWER, "g2"}
-        and all(set(v) == {"g2"} for k, v in _zk_shrunk[3]._thermal_learning_payload().items() if k.startswith("zone_loss_")),
+        and all(set(v) == {"g2"} for k, v in learners_of(_zk_shrunk[3]).payload().items() if k.startswith("zone_loss_")),
         f"{_zk_grown[:3]} {_zk_shrunk[:3]}")
 def _zk_restored(path, ratio, count):
     """(g1's split, g2's learned loss factor and count, the COP scale, which loads after them) of a house that takes a payload whose g1 is ``ratio`` on ``count``."""
@@ -10971,10 +10969,10 @@ def _zk_restored(path, ratio, count):
     else:
         async def load():
             return stored
-        coord._thermal_learning_store.async_load = load
-        asyncio.run(coord._async_load_thermal_learning())
-    loss, n = coord._splits["g2"]
-    return tuple(coord._splits["g1"]), (round(coord._house_heat_loss_scale * loss, 2), n), round(coord._cop_scale, 3)
+        learners_of(coord).store.async_load = load
+        asyncio.run(learners_of(coord).async_load())
+    loss, n = learners_of(coord).splits["g2"]
+    return tuple(learners_of(coord).splits["g1"]), (round(learners_of(coord).house_heat_loss_scale * loss, 2), n), round(learners_of(coord).cop_scale, 3)
 
 
 _zk_unreadable = [(None, 400), ("warm", 400), (float("nan"), 400), ([0.7], 400), (0.7, None), (0.7, float("nan")), (0.7, "many"), (0.7, -1), (0.7, 2**31 + 1)]
@@ -10992,9 +10990,9 @@ R.check("one group's configured loss doubled: at full evidence every group keeps
 _ZK_TWO = {"two_zone_mode": "on", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "lower_floor_temp_entity": "sensor.low"}
 _zk_floors = _zk_home((), **_ZK_TWO)
 set_lower_split(_zk_floors, 1.3, 77)
-_zk_before = _zk_floors._thermal_learning_payload()
+_zk_before = learners_of(_zk_floors).payload()
 _zk_into = _zk_reload(_zk_before, _zk_groups(3), **_ZK_TWO)
-_zk_back = _zk_reload(_zk_into[3]._thermal_learning_payload(), (), **_ZK_TWO)
+_zk_back = _zk_reload(learners_of(_zk_into[3]).payload(), (), **_ZK_TWO)
 R.check("a house of two floors that turns to groups starts them at 1.0 and keeps the lower floor's ratio, which comes back with the floors; "
         "null control, no groups save no group keys",
         _zk_into[0][_zk_cm.LOWER] == _zk_back[0][_zk_cm.LOWER] == (1.3, 77) and _zk_into[0]["g1"] == (1.0, 0)
@@ -11003,14 +11001,14 @@ _zk_outdoor = _zk_reload({**_zk_saved, "heat_loss_zone_entities": {**_zk_saved["
 asyncio.run(_zk_same_house[3].async_reset_heat_loss_learners(["lower_floor_loss_ratio"]))
 R.check("another outdoor sensor, and the reset of the learned split, empty every group's ratio",
         all(_zk_outdoor[0][g] == (1.0, 0) for g in ("g1", "g2")) and _zk_outdoor[1] == 1.0
-        and all(tuple(_zk_same_house[3]._splits[g]) == (1.0, 0) for g in ("g1", "g2")) and _zk_same_house[3]._house_heat_loss_scale == 1.2,
-        f"{_zk_outdoor[:3]} {_zk_same_house[3]._splits}")
+        and all(tuple(learners_of(_zk_same_house[3]).splits[g]) == (1.0, 0) for g in ("g1", "g2")) and learners_of(_zk_same_house[3]).house_heat_loss_scale == 1.2,
+        f"{_zk_outdoor[:3]} {learners_of(_zk_same_house[3]).splits}")
 
 _zk_house_only = _zk_reload(_zk_saved, _zk_groups(3))[3]
 asyncio.run(_zk_house_only.async_reset_heat_loss_learners(["house_heat_loss_scale"]))
 R.check("the reset of the level alone keeps every group's ratio and count",
-        _zk_house_only._house_heat_loss_scale == 1.0 and [tuple(_zk_house_only._splits[g]) for g in ("g1", "g2")] == [(0.7, 400), (1.4, 400)],
-        f"{_zk_house_only._splits}")
+        learners_of(_zk_house_only).house_heat_loss_scale == 1.0 and [tuple(learners_of(_zk_house_only).splits[g]) for g in ("g1", "g2")] == [(0.7, 400), (1.4, 400)],
+        f"{learners_of(_zk_house_only).splits}")
 
 # The carry: one replay per interval, handed to its readers, and through the intervals no learner takes.
 from unittest import mock as _zk_mock  # noqa: E402
@@ -11026,29 +11024,29 @@ def _zk_cycle(minutes=30.0, power=1.5, metered=None, opened=True, slabs=(26.0, 2
     now = replace(coord._ctx._current_state, outdoor_temperature=-5.0, zone_temperatures=(21.0, 20.0, 19.0), zone_slab_temperatures=None)
     coord._ctx.publish(coord, now)
     if opened:
-        coord._last_house_sample, coord._last_house_sample_time = replace(now, zone_slab_temperatures=slabs), _zk_t0
+        learners_of(coord)._last_house_sample, learners_of(coord)._last_house_sample_time = replace(now, zone_slab_temperatures=slabs), _zk_t0
     coord._current_action = {"power": 2.0}
     coord._optimization_result = SimpleNamespace(slab_temp_trajectory=[31.0], timestamps=[_zk_t0 + timedelta(minutes=minutes)])
-    _zk_zl.watch_of(coord, coord._thermal_params).read = (True, True, False)
+    _zk_zl.watch_of(record_owner(coord), coord._thermal_params).read = (True, True, False)
 
     async def replay(_coord, interval, label, heat_kw):
         asked.append((label, round(interval.dt_h * 60.0, 3), interval.power, interval.state.zone_slab_temperatures))
         return None if fails else replace(interval.state, zone_temperatures=(21.4, 20.4, 19.4), zone_slab_temperatures=(26.5, 27.5, 28.5))
 
     async def run():
-        interval = await _zk_cm._closed_carrying_lower_zone(coord)
-        told = interval and await _zk_cm._replay_fabric(coord, interval, None, "House heat loss")
-        slab = await _zk_cm._propagated_slab(coord, now, _zk_t0 if opened else None, interval)
+        interval = await learners_of(coord)._closed_interval()
+        told = interval and await learners_of(coord)._replay_fabric(interval, None, "House heat loss")
+        slab = await learners_of(coord)._propagated_slab(now, _zk_t0 if opened else None, interval)
         return interval, told, slab
 
     _zk_dt.freeze(_zk_t0 + timedelta(minutes=minutes))
     try:
-        with _zk_mock.patch.object(_zk_cm, "_replay_interval", replay), _zk_mock.patch.object(type(coord), "_interval_space_power", lambda self: power), \
+        with _zk_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), _zk_mock.patch.object(type(coord), "_interval_space_power", lambda self: power), \
                 _zk_mock.patch.object(_zk_cm.draw_range, "space_draw_kw", lambda *a, **k: metered):
             interval, told, slab = asyncio.run(run())
     finally:
         _zk_dt.freeze(None)
-    base = coord._last_house_sample
+    base = learners_of(coord)._last_house_sample
     return {"interval": interval is not None and (interval.power, interval.end - interval.start), "told": told and told.zone_slab_temperatures,
             "asked": asked, "air": base.zone_temperatures, "slabs": base.zone_slab_temperatures, "house slab": slab,
             "fields": _zk_zl.carry(coord._thermal_params, base, slab)}
@@ -11173,12 +11171,12 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
         s = _sf_replace(s, outdoor_temperature=out[i], solar_radiation=0.0 if dark else 200.0)
         need = (base * true_scale * (21.0 - out[i]) - 0.3) / float(plant.compute_cop(out[i])) + 1.2 * (21.0 - s.room_temperature)
         power = float(np.clip(need, 0.0, 5.0))
-        nxt = _la_cm._replay_step(plant, s, power, out[i], (0.0, 0.0), 0.25, hour, None)
+        nxt = LEARNERS_CODE.replay_step(plant, s, power, out[i], (0.0, 0.0), 0.25, hour, None)
         after = read(nxt.room_temperature)
         seen = out[i] + outdoor * out_rng.normal()
         if dark and before - seen >= _la_cm.HOUSE_LOSS_MIN_DELTA:
             learner = _la_tm.ThermalModel(_sf_replace(p, internal_gains_profile=profile, house_heat_loss_scale=scale))
-            told = _la_cm._replay_step(learner, _sf_replace(s, room_temperature=before, outdoor_temperature=seen),
+            told = LEARNERS_CODE.replay_step(learner, _sf_replace(s, room_temperature=before, outdoor_temperature=seen),
                                        power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
             residual, folded = after - told.room_temperature, [profile]
             step = _sf_fl.fold_house_heat_loss_step(
@@ -11308,7 +11306,7 @@ def _sf_gone(key):
     was = {k: f"sensor.{k}" for k in _sf_fl.SENSOR_LEARNERS}
     old = _la_coord(entry_id="sf_gone", **was)
     _la_teach(old)
-    doc = _sf_fl.without_swapped(old._thermal_learning_payload(), _sf_fl.learner_entities(was), _sf_fl.learner_entities({**was, key: None}))
+    doc = _sf_fl.without_swapped(learners_of(old).payload(), _sf_fl.learner_entities(was), _sf_fl.learner_entities({**was, key: None}))
     b = _la_fl.FlowCurveBias.from_dict(doc.get("flow_bias"))
     return [name for name, held in (("bias", b.samples), ("space", b.charge_space.samples), ("dhw", b.charge_dhw.samples), ("wood", b.coupling.samples)) if held]
 
@@ -11325,12 +11323,12 @@ def _sf_outdoor(entity="sensor.out", unavailable=False):
     """(heat-loss scale, its samples) a restart reads after the outdoor sensor was ``sensor.out``."""
     old = _la_coord(entry_id="sf_out", **{_la_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"})
     _la_teach(old)
-    _la_aio.run(old._async_save_thermal_learning())
+    _la_aio.run(learners_of(old).async_save())
     new = _la_coord(entry_id="sf_out", **{_la_c.CONF_OUTDOOR_TEMP_ENTITY: entity})
     if unavailable:
         new.hass.states.set("sensor.out", _sf_state("unavailable"))
-    _la_aio.run(new._async_load_thermal_learning())
-    return new._house_heat_loss_scale, new._house_heat_loss_samples
+    _la_aio.run(learners_of(new).async_load())
+    return learners_of(new).house_heat_loss_scale, learners_of(new).house_heat_loss_samples
 
 
 _sf_moved = [_sf_outdoor("sensor.new"), _sf_outdoor(), _sf_outdoor(unavailable=True)]
@@ -11348,8 +11346,8 @@ def _sf_cycle(minutes, gap_min):
     c = _la_coord(entry_id="sf_cycle", optimization_interval=float(minutes))
     prior_at, now, seen = _LA_T0, _LA_T0 + _la_td(minutes=gap_min), []
     st = c._ctx._current_state
-    c._last_house_sample, c._last_house_sample_time = _sf_replace(st), prior_at
-    st.wood_tank_temperature, c._flow_bias.coupling._anchor = 52.0, (prior_at.timestamp(), 50.0)
+    learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = _sf_replace(st), prior_at
+    st.wood_tank_temperature, learners_of(c).flow_bias.coupling._anchor = 52.0, (prior_at.timestamp(), 50.0)
     c._pending_prediction = None
 
     async def replay(*args):
@@ -11357,18 +11355,18 @@ def _sf_cycle(minutes, gap_min):
 
     _la_dt.freeze(now)
     try:
-        with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(_la_cm, "_replay_interval", replay), \
+        with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                 _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
                 _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a: seen.append(a)):
-            _la_aio.run(_la_cm._propagated_slab(c, st, prior_at))
+            _la_aio.run(learners_of(c)._propagated_slab(st, prior_at))
             slab = len(seen) == 1
             _la_cm._observe_heat_energy(c, _la_ns(read=lambda key: _la_ns(ok=False, value=None)), now)
-            house = c._close_fabric_interval() is not None
+            house = learners_of(c)._close_interval() is not None
             c._record_accuracy()
         span = _la_cm._settlement_span({"when": prior_at, "power": 1.0}, st, prior_at, _sf_fl.longest_sample_hours(minutes, _la_acc.PAIR_MAX_H)) is not None
     finally:
         _la_dt.freeze(None)
-    return house, slab, c._flow_bias.coupling.rate is not None, span, seen[-1][5][1] >= gap_min / 60.0
+    return house, slab, learners_of(c).flow_bias.coupling.rate is not None, span, seen[-1][5][1] >= gap_min / 60.0
 
 
 _sf_taken = {(m, g): _sf_cycle(m, g) for m, g in ((30, 30.1), (60, 60.1), (90, 90.1), (95, 95.1), (120, 120.1), (120, 149.9),
@@ -11386,17 +11384,17 @@ R.check("... the accuracy pairing takes up to the longer of 2 h and 1.25 interva
 def _sf_bounds(gap_h):
     """(house interval closed, slab replayed) for a gap of exactly ``gap_h`` hours at a 30 min interval."""
     c, seen = _la_coord(entry_id="sf_bounds", optimization_interval=30.0), []
-    c._last_house_sample, c._last_house_sample_time = _sf_replace(c._ctx._current_state), _LA_T0
+    learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = _sf_replace(c._ctx._current_state), _LA_T0
 
     async def replay(*args):
         seen.append(args)
 
     _la_dt.freeze(_LA_T0 + _la_td(hours=gap_h))
     try:
-        with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(_la_cm, "_replay_interval", replay), \
+        with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                 _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0):
-            _la_aio.run(_la_cm._propagated_slab(c, c._ctx._current_state, _LA_T0))
-            return c._close_fabric_interval() is not None, bool(seen)
+            _la_aio.run(learners_of(c)._propagated_slab(c._ctx._current_state, _LA_T0))
+            return learners_of(c)._close_interval() is not None, bool(seen)
     finally:
         _la_dt.freeze(None)
 
@@ -11425,7 +11423,7 @@ def _sf_trial(minutes, phase, cycles=12):
     c._mode, c._sysid.phase = _la_c.MODE_AUTO, phase
     c._optimization_result = _la_ns(room_temp_trajectory=ramp, sensor_trajectory=lambda two_zone: ramp, timestamps=[])
     try:
-        with _la_mock.patch.object(_la_cm, "learner_room_unread", lambda *a: False), _la_mock.patch.object(_la_cm, "_accuracy_freeze_allows_sample", lambda *a: True):
+        with _la_mock.patch.object(LEARNERS_CODE, "learner_room_unread", lambda *a: False), _la_mock.patch.object(_la_cm, "_accuracy_freeze_allows_sample", lambda *a: True):
             for _ in range(cycles):
                 _la_dt.freeze(at)
                 c._record_accuracy()
@@ -11496,7 +11494,7 @@ def _sf_lifted(minutes, gap_min):
     c._pending_prediction = {"when": _LA_T0, "power": 1.0, "split": (1.0, 0.0)}
     _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
     try:
-        with _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda *a: seen.append(a)):
+        with _la_mock.patch.object(LEARNERS_CODE, 'fold_flow_lift', lambda *a: seen.append(a)):
             c._record_accuracy()
     finally:
         _la_dt.freeze(None)
@@ -12082,6 +12080,88 @@ for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 2
             f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
     R.check("... and the learned mean of the sampled hours is that solved mean",
             abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
+
+
+R.section("R12-MOVE-M8-LEARNER-STATE: the learners fold on plain ports, with no coordinator")
+
+import importlib as _m8_importlib  # noqa: E402
+
+_M8_T0 = datetime(2026, 1, 12, 1, 0, tzinfo=UTC)
+
+
+def _m8_config():
+    return {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+
+
+def _m8_dark(learned, see):
+    """Half an hour in the dark that ends 0.2 K colder than the model says: the learned scale, its samples and whether a span stays clean."""
+    opening = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, slab_temperature=24.0, outdoor_temperature=-5.0)
+    see(opening)
+    asyncio.run(_m8_at(0, learned._closed_interval))
+    end = ThermalModel(ThermalParameters()).simulate_step(opening, 1.5, -5.0, dt_hours=0.5)
+    see(replace(opening, room_temperature=end.room_temperature - 0.2, upper_floor_temperature=end.room_temperature - 0.2))
+    interval = asyncio.run(_m8_at(30, learned._closed_interval))
+    clean = asyncio.run(_m8_at(30, lambda: learned._async_learn_house(interval)))
+    return learned.house_heat_loss_scale, learned.house_heat_loss_samples, clean, interval.dt_h
+
+
+async def _m8_at(minutes, call):
+    _zk_dt.freeze(_M8_T0 + timedelta(minutes=minutes))
+    try:
+        return await call()
+    finally:
+        _zk_dt.freeze(None)
+
+
+def _m8_alone():
+    """The learners built on callables that hold plain values."""
+    from heatpump_optimizer import heat_energy
+    from heatpump_optimizer.draw_range import DrawRange
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.learner_progress import FreezeRecord
+    from heatpump_optimizer.pump_signals import PumpSignals
+    code = _m8_importlib.import_module("heatpump_optimizer.thermal_learning")
+    held = {"params": ThermalParameters.from_config(_m8_config()), "state": ThermalState()}
+    freezes, signals, draw, config = FreezeRecord(), PumpSignals(), DrawRange(), EntryConfig.from_mapping(_m8_config())
+
+    async def nothing(*_args):
+        return None
+
+    async def inline(step, *args):
+        return step(*args)
+
+    async def called(_key, _msg, call):
+        return await call()
+
+    given = dict(
+        params=lambda: held["params"], config=lambda: config, state=lambda: held["state"], model=lambda: ThermalModel(held["params"]),
+        publish=lambda **fields: held.update(params=replace(held["params"], **fields)), freezes=lambda: freezes, signals=lambda: signals,
+        space_power=lambda: 1.5, commanded_split=lambda: (1.5, 0.0), commanded_power=lambda: 1.5, draw=lambda: draw, weather=lambda: (0.0, 0.0),
+        immersion_active=lambda: False, rooms_whole_since=lambda _two: None, room_sources=dict, memory=dict,
+        off_loop=inline, held=called, interval_closed=nothing, interval_learned=nothing)
+    ports = code.LearningPorts(**{name: given.get(name, lambda *_args, **_kw: None) for name in code.LearningPorts.__dataclass_fields__})
+    learned = code.ThermalLearning(FakeHass(), "alone", heat_energy.HeatEnergyMeter(), ports)
+    return _m8_dark(learned, lambda state: held.update(state=state))
+
+
+def _m8_hub():
+    """The same two readings on a real coordinator."""
+    coord = _zk_cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=_m8_config(), entry_id="m8_hub"))
+    coord._interval_space_power, coord._learning_frozen = lambda: 1.5, lambda *_keys, **_asked: None
+    coord._current_weather = lambda: (0.0, 0.0)
+    return _m8_dark(learners_of(coord), lambda state: coord._ctx.publish(coord, state))
+
+
+def _m8_said(fold):
+    try:
+        return fold()
+    except Exception as err:  # noqa: BLE001 - the check shows it
+        return repr(err)
+
+
+_m8_got, _m8_today = _m8_said(_m8_alone), _m8_said(_m8_hub)
+R.check("one dark interval on plain ports, no coordinator, folds the scale a coordinator's learners fold, to the last bit",
+        _m8_got == _m8_today and _m8_got[1:] == (1, True, 0.5) and _m8_got[0] > 1.0, f"{_m8_got} {_m8_today}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

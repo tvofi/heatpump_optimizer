@@ -32,7 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
+from harness import with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -781,7 +781,7 @@ def _r10_arch_shapes_pins() -> dict[str, bool]:
         DHW_MIN_TEMP_SETPOINT_MARGIN,
         buffer_tank_surface_area,
     )
-    from heatpump_optimizer.coordinator import _at_least
+    #IMPORTGONE#
     from heatpump_optimizer.dhw_schedule import format_day_selector, format_clock
     from heatpump_optimizer.thermal_model import CHANNEL_ACTIVE_KW, channel_heating_steps
     from heatpump_optimizer.quiet_windows import _within_nameplate
@@ -814,7 +814,7 @@ def _r10_arch_shapes_pins() -> dict[str, bool]:
         "an unreadable tank volume has no surface, not a raise":
             tank_area("x") == 0.0 and (tank_area(200.0) or 0.0) > 0.0,
         "a stored aperture sum at its floor is kept, below it defaulted":
-            _at_least(0.0, 0.0, 7.0) == 0.0 and _at_least(-1.0, 0.0, 7.0) == 7.0,
+            LEARNERS_CODE._at_least(0.0, 0.0, 7.0) == 0.0 and LEARNERS_CODE._at_least(-1.0, 0.0, 7.0) == 7.0,
         "three contiguous days render as a range, two as a list":
             format_day_selector([0, 1, 2]) == "Mo-We"
             and format_day_selector([0, 1]) == "Mo,Tu",
@@ -1952,8 +1952,8 @@ def _mts_pin_envelope_flag():
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = power
-        c._fold_capacity_envelope(2.0, None)
-        return len(c._capacity_envelope)
+        learners_of(c)._fold_capacity(2.0, None)
+        return len(learners_of(c).capacity_envelope)
     return (env(True, 4.0), env(False, 4.0), env(True, None)) == (1, 0, 0)
 
 
@@ -2353,7 +2353,7 @@ def _crp_caps(p_max, heat_kw, outdoor=-3.0):
         _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
         _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
     out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
-        me, np.array([outdoor, outdoor]))
+        with_learners(me), np.array([outdoor, outdoor]))
     return None if out is None else [float(v) for v in out]
 
 
@@ -3581,12 +3581,12 @@ def _lrn_pin_restore(field, value):
 # COP_LEARNING_MAX_STEP, read by _fold_cop_evidence: one outlier moves the scale 5 %.
 def _lrn_cop_scale(electrical_kw):
     c = _lrn_coord()
-    c._apply_cop_scale(1.0)
+    learners_of(c)._apply_cop_scale(1.0)
     # An inferred sample (the default config has no heat meter, which would refuse it first).
-    with mock.patch.object(coordinator_mod, "probe_install",
+    with mock.patch.object(LEARNERS_CODE, "probe_install",
                            lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False, cop_sensor=False)):
-        c._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
-    return round(float(c._cop_scale), 6)
+        learners_of(c)._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
+    return round(float(learners_of(c).cop_scale), 6)
 
 
 def _lrn_pin_1165914e():
@@ -3602,20 +3602,20 @@ def _lrn_house(room0, outdoor, room1, vent=None):
     async def counted():
         saves.append(1)
 
-    c._async_save_thermal_learning = counted
+    learners_of(c).async_save = counted
     if vent is not None:
-        c._vent_cusum = SimpleNamespace(update=lambda now, r, ex: vent, tripped=True, stat=4.2,
+        learners_of(c).vent_cusum = SimpleNamespace(update=lambda now, r, ex: vent, tripped=True, stat=4.2,
                                         release_if_starved=lambda *a: False)
     base = ThermalState(room_temperature=room0, upper_floor_temperature=room0,
                         lower_floor_temperature=room0, slab_temperature=27.0,
                         outdoor_temperature=outdoor, solar_radiation=0.0)
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, room_temperature=room1, upper_floor_temperature=room1)
     c._current_action = {"power": 2.0}
-    interval = c._close_fabric_interval()
-    asyncio.run(c._async_learn_house_heat_loss(interval))
-    return c._house_heat_loss_samples, round(float(c._house_heat_loss_scale), 6), len(saves)
+    interval = learners_of(c)._close_interval()
+    asyncio.run(learners_of(c)._async_learn_house(interval))
+    return learners_of(c).house_heat_loss_samples, round(float(learners_of(c).house_heat_loss_scale), 6), len(saves)
 
 
 def _lrn_pin_355c3d7d():
@@ -3728,8 +3728,8 @@ def _lrn_pin_dff127b3():
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = 4.0
-        c._fold_capacity_envelope(observed, None)
-        return dict(c._capacity_envelope), c._thermal_model
+        learners_of(c)._fold_capacity(observed, None)
+        return dict(learners_of(c).capacity_envelope), c._thermal_model
     got, model = env(2.0)
     held = 8.0 * (model.compute_cop(-12.0) / model.compute_cop(-10.0))
     return env(0.0)[0] == {} and list(got) == [-4] and abs(got[-4][0] - held) < 1e-9 and got[-4][1] == 1
@@ -3741,13 +3741,13 @@ def _lrn_solar(irr=400.0, residual=0.4, dt_h=0.5, capacity=None, x=None, preset=
                    internal_gains_learning_enabled=True, capacity_curve_enabled=True)
     st = replace(c._current_state, solar_radiation=irr)
     if preset:
-        c._solar_aperture.update(preset)
-    with mock.patch.object(coordinator_mod, "_zone_capacity",
-                           (lambda p: capacity) if capacity is not None else coordinator_mod._zone_capacity), \
+        learners_of(c).solar_aperture.update(preset)
+    with mock.patch.object(LEARNERS_CODE, "_zone_capacity",
+                           (lambda p: capacity) if capacity is not None else LEARNERS_CODE._zone_capacity), \
          mock.patch.object(c._thermal_model, "compute_solar_gain",
                            (lambda i: x) if x is not None else c._thermal_model.compute_solar_gain):
-        c._fold_solar_aperture(st, residual, dt_h)
-    m = c._solar_aperture
+        learners_of(c)._fold_aperture(st, residual, dt_h)
+    m = learners_of(c).solar_aperture
     return (m["n"], round(m["scale"], 6), round(m["mx"], 9), m["my"] if not math.isfinite(m["my"]) else round(m["my"], 6))
 
 
@@ -3782,12 +3782,12 @@ def _lrn_pin_d3cad40f():
         c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home", "target_temperature": 21.0,
                              "min_temperature": 17.0, "max_temperature": 23.0},
                        solar_aperture_learning_enabled=True)
-        cap = coordinator_mod._zone_capacity(c._thermal_params)
+        cap = LEARNERS_CODE._zone_capacity(c._thermal_params)
         for i in range(folds):
             irr = 200.0 + 20.0 * i
             y = 1.5 * c._thermal_model.compute_solar_gain(irr)
-            c._fold_solar_aperture(replace(c._current_state, solar_radiation=irr), y * 0.25 / cap, 0.25)
-        return round(float(c._solar_aperture["scale"]), 6)
+            learners_of(c)._fold_aperture(replace(c._current_state, solar_radiation=irr), y * 0.25 / cap, 0.25)
+        return round(float(learners_of(c).solar_aperture["scale"]), 6)
     return scale_after(coordinator_mod.SOLAR_APERTURE_MIN_SAMPLES) == 2.0 and scale_after(29) == 1.0
 
 
@@ -3810,16 +3810,16 @@ def _lrn_pin_b6ac2d53():
 # _observe_cop_health: the CUSUM judges from the 20th sample of a baseline above 0.5.
 def _lrn_cop_health(seq):
     c = _lrn_coord()
-    c._cop_baseline = {}
+    learners_of(c).cop_baseline = {}
     c._current_state.outdoor_temperature = 0.0
     raised = []
     c._raise_cop_issue = lambda b: raised.append(b)
     with mock.patch.object(coordinator_mod.dt_util, "now", lambda: _LRN_T0), \
          mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a: None):
         for cop in seq:
-            c._observe_cop_health(float(cop))
-    entry = next(iter(c._cop_baseline.values()))
-    return round(c._cop_health_cusum.stat, 9), round(entry[0], 9), int(entry[1])
+            learners_of(c)._observe_cop_health(float(cop))
+    entry = next(iter(learners_of(c).cop_baseline.values()))
+    return round(learners_of(c).cop_health_cusum.stat, 9), round(entry[0], 9), int(entry[1])
 
 
 def _lrn_pin_21a2563e():
@@ -3945,13 +3945,13 @@ def _lrn_pin_df697cc0():
 
 def _lrn_curve(margin, bias):
     c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
-    lr = c._curve_learner
+    lr = learners_of(c).curve_learner
     lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
-    with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
+    with mock.patch.object(LEARNERS_CODE, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
-         mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
-        c._curve_learner.open_day = _LRN_T0.date().isoformat()
-        c._track_curve_comfort(_LRN_T0)
+         mock.patch.object(LEARNERS_CODE, "learner_room_unread", lambda cfg, whole=None: None):
+        learners_of(c).curve_learner.open_day = _LRN_T0.date().isoformat()
+        learners_of(c).track_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
 
 
@@ -3984,7 +3984,7 @@ def _lrn_pin_738102c9():
     """D3-wave-738102c9ed0f89af: a supply reading with no usable curve (outdoor NaN) folds nothing and does not raise; -5 C folds (null)."""
     def fold(outdoor):
         c = _lrn_coord(_LRN_ROOMS)
-        c._flow_bias.observe_temps(45.0, 38.0)
+        learners_of(c).flow_bias.observe_temps(45.0, 38.0)
         c._current_state.outdoor_temperature = outdoor
         c._current_action = {"power": 3.0, "dhw_power": 0.0}
         # The gates before the curve held open: a commanded space draw above the floor, no freeze.
@@ -3992,8 +3992,8 @@ def _lrn_pin_738102c9():
              mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
              mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
              mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
-            coordinator_mod._fold_flow_lift(c, c._commanded_split())
-        return c._flow_bias.samples
+            learners_of(c).fold_flow_lift(c._commanded_split())
+        return learners_of(c).flow_bias.samples
     return fold(float("nan")) == 0 and fold(-5.0) == 1
 
 
@@ -7211,12 +7211,12 @@ def _pin_mpc_e55af298():
 
 
 def _mpc_cop_fold(modelled_cop):
-    return _mpc_coord()._fold_cop_evidence(3.0, 1.0, None, (modelled_cop, False, None))
+    return learners_of(_mpc_coord())._fold_cop_evidence(3.0, 1.0, None, (modelled_cop, False, None))
 
 
 def _pin_mpc_6deb0603():
     """_fold_cop_evidence: a modelled COP of exactly 0.1, or 0.05, is refused as modelled; 0.11 is judged on (6deb0603)."""
-    refused = coordinator_mod.COP_REFUSED_MODELLED
+    refused = LEARNERS_CODE.COP_REFUSED_MODELLED
     return _mpc_cop_fold(0.1) == refused and _mpc_cop_fold(0.05) == refused and _mpc_cop_fold(0.11) != refused
 
 
@@ -7224,15 +7224,15 @@ def _mpc_house_fed(room1):
     """_async_learn_house_heat_loss over a 30-minute interval ending at ``room1``; the residuals the
     open-window detector was fed."""
     c, fed = _mpc_coord(), []
-    c._vent_cusum = SimpleNamespace(update=lambda now, r, ex: fed.append(r) and False, tripped=False, stat=0.0,
+    learners_of(c).vent_cusum = SimpleNamespace(update=lambda now, r, ex: fed.append(r) and False, tripped=False, stat=0.0,
                                     release_if_starved=lambda *a: False)
     base = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                         slab_temperature=27.0, outdoor_temperature=-5.0, solar_radiation=0.0)
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, room_temperature=room1, upper_floor_temperature=room1)
     c._current_action = {"power": 2.0}
-    asyncio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+    asyncio.run(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
     return fed
 
 
@@ -7249,11 +7249,11 @@ def _mpc_lower_logged(lower1):
                    lower_floor_thermal_mass=8.0, lower_floor_temp_entity="sensor.lower")
     base = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                         slab_temperature=27.0, outdoor_temperature=-5.0, solar_radiation=0.0)
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, lower_floor_temperature=lower1)
     c._current_action = {"power": 2.0}
-    interval = c._close_fabric_interval()
+    interval = learners_of(c)._close_interval()
     return _lrn_logged("too large to be a heat loss error",
                        lambda: asyncio.run(learn_lower(c, interval)))
 
@@ -7415,13 +7415,13 @@ def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
     host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
                            _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
-    patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
+    patches = [mock.patch.object(LEARNERS_CODE, "_zone_capacity", lambda params: capacity)]
     if alpha is not None:
-        patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))
+        patches.append(mock.patch.object(LEARNERS_CODE, "SOLAR_APERTURE_ALPHA", alpha))
     with contextlib.ExitStack() as stack:
         for p in patches:
             stack.enter_context(p)
-        _MPC._fold_solar_aperture(host, SimpleNamespace(solar_radiation=500.0), 0.3, dt_h)
+        learners_of(host)._fold_aperture(SimpleNamespace(solar_radiation=500.0), 0.3, dt_h)
     return m
 
 
@@ -9027,12 +9027,12 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
             const.CONF_POWER_ENTITY: "sensor.power",
         })
         health: list[float] = []
-        c._observe_cop_health = lambda obs, *_a: health.append(obs)
+        learners_of(c)._observe_cop_health = lambda obs, *_a: health.append(obs)
         refusals = [
-            c._fold_cop_evidence(2.0, 2.0, heat_kw, (3.0, False, None))
+            learners_of(c)._fold_cop_evidence(2.0, 2.0, heat_kw, (3.0, False, None))
             for _ in range(count)
         ]
-        return refusals, c._cop_scale, len(health)
+        return refusals, learners_of(c).cop_scale, len(health)
 
     r_zero, s_zero, h_zero = run_intervals(0.0, 10)
     r_nan, s_nan, h_nan = run_intervals(float("nan"), 1)
@@ -9040,7 +9040,7 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
     r_edge, s_edge, h_edge = run_intervals(0.2, 1)
     r_above, s_above, _h_above = run_intervals(0.22, 1)
     r_ok, s_ok, h_ok = run_intervals(6.0, 1)
-    refused = coordinator_mod.COP_REFUSED_OBSERVED
+    refused = LEARNERS_CODE.COP_REFUSED_OBSERVED
     return {
         "zero heat over 10 intervals returns COP_REFUSED_OBSERVED with scale and health untouched": (
             all(r == refused for r in r_zero) and s_zero == 1.0 and h_zero == 0

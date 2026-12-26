@@ -37,7 +37,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
+from harness import with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -92,9 +92,8 @@ def _br_slab_now(hours):
     async def replay(_coord, since, _label, _heat):
         return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
 
-    with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's"):
-        return _br_at_noon(lambda: _br_co._propagated_slab(
-            coord, _br_start, None if hours is None else _br_min(-60.0 * hours)))
+    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), _BrSwap(LEARNERS_CODE, _replay_interval=replay):
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_start, None if hours is None else _br_min(-60.0 * hours)))
 
 
 _br_table("the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one",
@@ -108,19 +107,17 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
     coord = _br_coord("taught")
     coord._ctx._thermal_params.two_zone_enabled = probe
     coord._ctx = _br_replace(coord._ctx, _current_state=_br_replace(_br_start, lower_floor_temperature=20.0 + off))
-    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
+    learners_of(coord).splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
     coord._learner_freezes = SimpleNamespace(note_freeze=lambda *args: notes.append(args))
-    coord._async_save_thermal_learning = lambda: _br_answer(saves.append(1))
+    learners_of(coord).async_save = lambda: _br_answer(saves.append(1))
     began = _br_replace(_br_start, lower_floor_temperature=21.0, outdoor_temperature=out)
     span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30), end=_R9F13_NOW)
     zones = _br_zl.split_zones(_br_two, _br_probe) if probe else ()
-    with _BrSwap(_br_co, _replay_gate=lambda *_args: (None, clean, frozen, fold),
-                 _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None),
-                 _space_evidence=lambda *_args, **_kw: None, learner_room_unread=lambda *_args: None), \
+    with _BrSwap(LEARNERS_CODE, _replay_gate=lambda *_args: (None, clean, frozen, fold), _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None), space_evidence=lambda *_args, **_kw: None, learner_room_unread=lambda *_args: None), \
             _BrSwap(_br_co.zone_learning, split_zones=lambda *_args: zones), \
             _BrSwap(coord, _learning_frozen=lambda *_args, **_kw: None):
-        answer = _br_at_noon(lambda: _br_co._async_learn_splits(coord, span))
-    held = coord._splits[_br_zl.LOWER]
+        answer = _br_at_noon(lambda: learners_of(coord)._async_learn_splits(span))
+    held = learners_of(coord).splits[_br_zl.LOWER]
     way = "warmer than expected: less loss" if held.ratio < 1.0 else "cooler than expected: more loss" if held.ratio > 1.0 else "as it was"
     return answer, held.samples, way, len(saves), notes
 
@@ -141,8 +138,8 @@ _br_table("the lower floor's loss follows its own temperature, and only an inter
 
 def _br_applied(ratio):
     coord = _br_coord("applied")
-    _br_co._apply_split(coord, _br_zl.LOWER, _br_zl.Split(ratio, 3))
-    held = coord._splits[_br_zl.LOWER]
+    learners_of(coord)._apply_split(_br_zl.LOWER, _br_zl.Split(ratio, 3))
+    held = learners_of(coord).splits[_br_zl.LOWER]
     return held.ratio, held.samples, _br_co._ctx_of(coord)._thermal_params.lower_floor_loss_ratio
 
 
@@ -153,7 +150,7 @@ _br_table("a learned ratio is held and planned with inside its bounds, and one t
 
 def _br_learned(samples):
     coord = _br_coord("learned")
-    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
+    learners_of(coord).splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
     view = _br_at_noon(lambda: coord._learning_view())
     return view["lower_floor_loss_ratio"], view["lower_floor_loss_samples"], view["lower_floor_loss_learned"]
 
@@ -2464,7 +2461,7 @@ def _rb_freq(attrs=True, **extra):
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(FREQ_MIN_SAMPLES + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     c._freq_last_write = None
     return c
 
@@ -2508,7 +2505,7 @@ R.check(
 _rb_cl = {}
 for _rb_ans in (130.0, 60.0):
     _rb_c = _rb_freq(attrs=False, compressor_freq_min_hz=20.0, compressor_freq_max_hz=100.0)
-    _rb_c._freq_map.recommend = lambda *_a, _v=_rb_ans: _v
+    learners_of(_rb_c).freq_map.recommend = lambda *_a, _v=_rb_ans: _v
     _rb_asyncio.run(_rb_c._command_frequency())
     _rb_cl[_rb_ans] = _rb_sent(_rb_c)
 R.check(
@@ -4423,7 +4420,7 @@ R.check(
 # it as off its ask; the same fold with no learned approach does not.
 def _sa_cop(c):
     c._measured_power = 1.2
-    return c._fold_measured_cop(c._accuracy.draw)
+    return learners_of(c)._fold_cop(c._accuracy.draw)
 
 
 _sa_cop1, _sa_cop0 = _sa_cop(_sa_c1), _sa_cop(_sa_c0)
@@ -5494,7 +5491,7 @@ _cc_env_host = SimpleNamespace(
     _capacity_envelope={b: (0.5, 10_000) for b in range(-20, 20)},
 )
 _cc_env_row = _cc_golden.make(param_overrides={"min_electrical_power": _CC_PMIN, "max_electrical_power": _CC_PMAX})
-_cc_env_caps = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
+_cc_env_caps = Coord._capacity_caps(with_learners(_cc_env_host), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
 _cc_holds(_cc_solve(_cc_env_caps), "envelope-sourced (_capacity_caps on its floor)")
 
 # The modulation and floor axes: a pump that can duty-cycle, or whose floor is
@@ -5635,8 +5632,8 @@ R.check(
 from heatpump_optimizer import dhw_charges as _cf_dch  # noqa: E402
 from heatpump_optimizer.plan_step import plan_step_start as _cf_pss  # noqa: E402
 
-_cf_env_floor = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, _CC_PMIN)
-_cf_env_high = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, 5.0)
+_cf_env_floor = Coord._capacity_caps(with_learners(_cc_env_host), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, _CC_PMIN)
+_cf_env_high = Coord._capacity_caps(with_learners(_cc_env_host), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, 5.0)
 R.check(
     "clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate "
     "(2.1) with no floor handed in, and a floor over nameplate caps nothing",
@@ -5646,10 +5643,10 @@ R.check(
     f"none={None if _cc_env_caps is None else float(_cc_env_caps.min())} high={_cf_env_high}",
 )
 # A small nameplate (1.5 kW) with no floor handed in: the envelope keeps 0.6 of it, 0.9 kW.
-_cf_env_small = Coord._capacity_caps(SimpleNamespace(
+_cf_env_small = Coord._capacity_caps(with_learners(SimpleNamespace(
     _config=SimpleNamespace(capacity_curve_enabled=True), _current_state=_cc_env_host._current_state,
     _thermal_params=SimpleNamespace(max_electrical_power=1.5, charge_offset_space_k=0.0, pump_max_outlet_c=None),
-    _capacity_envelope=_cc_env_host._capacity_envelope), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
+    _capacity_envelope=learners_of(_cc_env_host).capacity_envelope)), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
 R.check(
     "clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)",
     _cf_env_small is not None and abs(float(_cf_env_small.min()) - 0.9) < 1e-9,
@@ -5677,7 +5674,7 @@ def _cf_coord(modulation):
     coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
                                 "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
     coord._solar_radiation_forecast = [0.0] * 48
-    coord._capacity_envelope = {b: [0.1, 10] for b in range(-20, 20)}
+    learners_of(coord).capacity_envelope = {b: [0.1, 10] for b in range(-20, 20)}
     now = _sa_dt.now()
     return coord._solve_record(_cf_pss(now), coord._forecast_arrays(now)).inputs.limits.power_caps_extra
 
@@ -10576,8 +10573,8 @@ async def _r12sc_offloop_copies():
     try:
         st = _r12sc_TS(room_temperature=21.0, slab_temperature=26.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
         now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
-        iv = _r12sc_cm.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
-        await _r12sc_cm._replay_interval(coord, iv, "test", None)
+        iv = LEARNERS_CODE.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
+        await learners_of(coord)._replay_interval(iv, "test", None)
         await _r12sc_cm._hybrid_replayed(coord, iv, object(), None)
         est = _r12sc_cm._recovery_off_loop(hass, coord._thermal_model, st)
         await est(21.0)
@@ -11538,7 +11535,7 @@ def _rs_warnings(stopping):
     coord, records = Coord(FakeHass(), _rs_Entry(data={})), []
     coord.hass.data[_rs_sg.WORKER_STOPPING] = stopping
     start = _rs_dt(2026, 1, 5, 6, tzinfo=_rs_tz.utc)
-    interval = _rs_cm.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
+    interval = LEARNERS_CODE.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
 
     async def _dead(*_a):  # the worker, and without the mark the executor it degrades to
         raise _rs_Unavailable("process worker exited rc=None: write to closed file")
@@ -11549,7 +11546,7 @@ def _rs_warnings(stopping):
     _rs_logging.getLogger("heatpump_optimizer").addHandler(handler)
     try:
         with _rs_mock.patch.object(_rs_cm, "_await_process", _dead):
-            got = [_rs_asyncio.run(_rs_cm._replay_interval(coord, interval, "House", None)) for _ in range(2)]
+            got = [_rs_asyncio.run(learners_of(coord)._replay_interval(interval, "House", None)) for _ in range(2)]
     finally:
         _rs_logging.getLogger("heatpump_optimizer").removeHandler(handler)
     return got, records
