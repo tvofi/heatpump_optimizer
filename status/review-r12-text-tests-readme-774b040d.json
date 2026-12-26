@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-text-tests-readme-774b040d",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:01:24Z",
-  "updated_at": "2026-12-26T17:01:24Z"
+  "verdict": "MERGE",
+  "commit": "c14f412c05ef3d063c3811364e8140018f200092",
+  "pushed_refs": {
+    "refs/heads/probe/pre-text-tests-readme-774b040d-local": "c14f412c05ef3d063c3811364e8140018f200092"
+  },
+  "note": "Fix review: merge 774b040d771f1d5b9d899f9531fbd7d50408d48b",
+  "updated_at": "2026-12-26T17:14:09Z"
 }
