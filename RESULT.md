@@ -99,7 +99,7 @@ self-test moved-path-reader rc=0 (0 s, logs/090.log)
 self-test plan-table rc=0 (0 s, logs/091.log)
 self-test gantt-drift rc=0 (0 s, logs/092.log)
 self-test plan-page rc=0 (1 s, logs/093.log)
-self-test dispatch-cap: NOT RUN
+self-test dispatch-cap rc=0 (0 s, logs/094.log)
 self-test ci-priority: NOT RUN
 self-test open-driver: NOT RUN
 self-test seat-gen: NOT RUN
