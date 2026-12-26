@@ -55,7 +55,16 @@ function escCell(text) {
   return String(text ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim()
 }
 
-function renderPolicyRulesSkill(parsedRules) {
+const PLATFORM_REL = 'tools/policy/platform_antigravity.md'
+
+function platformSection(root, name) {
+  const text = fs.readFileSync(path.join(root, PLATFORM_REL), 'utf8')
+  const m = text.match(new RegExp(`^<!-- section: ${name} -->\\n([\\s\\S]*?)^<!-- end -->$`, 'm'))
+  if (!m) throw new Error(`${PLATFORM_REL} has no section ${name}`)
+  return m[1]
+}
+
+function renderPolicyRulesSkill(parsedRules, intro) {
   const lines = [
     '---',
     'name: policy-rules',
@@ -64,9 +73,7 @@ function renderPolicyRulesSkill(parsedRules) {
     '',
     '# Canonical Policy Rules (`dev/governance/rules/`)',
     '',
-    'Antigravity loads this index lazily on demand (never always-on) so prompt prefixes stay cache-stable.',
-    'Read the linked canonical rule file before acting on paths matching its `paths:` globs.',
-    '',
+    intro,
     '| Rule | Description | Paths |',
     '|---|---|---|',
   ]
@@ -216,7 +223,7 @@ function syncRoot(root, { check = false, log = console.log } = {}) {
       root,
       '.agents/skills/policy-rules/SKILL.md',
       'dev/governance/rules/*.md',
-      renderPolicyRulesSkill(parsedRules),
+      renderPolicyRulesSkill(parsedRules, platformSection(root, 'index')),
       { check, log },
     ),
   )
@@ -304,6 +311,9 @@ function selfTest() {
       }),
     )
 
+    fs.mkdirSync(path.join(tmp, 'tools/policy'), { recursive: true })
+    fs.writeFileSync(path.join(tmp, PLATFORM_REL), '<!-- section: index -->\nPLATFORM_LINE\n<!-- end -->\n')
+
     const logs = []
     const r1 = syncRoot(tmp, { check: false, log: (m) => logs.push(m) })
     ok(r1.wrote > 0 && r1.drift === 0, 'initial sync generates artifacts without drift')
@@ -367,9 +377,19 @@ function selfTest() {
       escCell('a\\b|c\nd') === 'a\\\\b\\|c d' && escCell('x\\|y') === 'x\\\\\\|y',
       'escCell escapes backslashes before pipes and folds newlines',
     )
-    const escSkill = renderPolicyRulesSkill([
-      { stem: 'esc', description: 'desc \\| pipe', paths: ['a\\b|c/**'] },
-    ])
+    ok(pr !== null && pr.includes('\nPLATFORM_LINE\n'), 'policy-rules index carries the platform file section')
+    fs.writeFileSync(path.join(tmp, PLATFORM_REL), '<!-- section: index -->\nPLATFORM_LINE_2\n<!-- end -->\n')
+    ok(syncRoot(tmp, { check: true, log: () => {} }).drift === 1, 'a changed platform file makes the generated copy stale')
+    fs.writeFileSync(path.join(tmp, PLATFORM_REL), '<!-- section: index -->\nPLATFORM_LINE\n<!-- end -->\n')
+    for (const rel of ['.claude/rules/sample-rule.md', '.cursor/rules/sample-rule.mdc']) {
+      fs.rmSync(path.join(tmp, rel))
+      ok(syncRoot(tmp, { check: true, log: () => {} }).drift === 1, `general rule missing detected: ${rel}`)
+      syncRoot(tmp, { log: () => {} })
+    }
+    const escSkill = renderPolicyRulesSkill(
+      [{ stem: 'esc', description: 'desc \\| pipe', paths: ['a\\b|c/**'] }],
+      '',
+    )
     ok(
       escSkill.includes('| desc \\\\\\| pipe | `a\\\\b\\|c/**` |'),
       'policy-rules skill escapes backslash+pipe in table cells',
