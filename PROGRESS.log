@@ -8,3 +8,4 @@
 1798283943 CKPT batch-h-pre: ratchet rc= snapshot 770d3c8aec14
 1798283950 CKPT batch-h-pre: ratchet-selftest rc=0 snapshot e9ac13728ed1
 1798283978 DONE finished: result is final
+1798283992 DONE ciproxy-batch-h-pre VERDICT: FAIL (mutation rc=1, ratchet rc=2) record ref refs/heads/ciproxy/batch-h-pre d58b33d3
