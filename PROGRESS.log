@@ -11,3 +11,4 @@
 1798265054 HB waits for done-ciproxy-d2
 1798265327 HB waits for done-ciproxy-d2
 1798265501 CKPT form.sh rows-1 finished rc 0; publishing result snapshot 292544f1516c
+1798265526 CKPT result published to ciproxy/d2-form-rows-1: VERDICT PASS snapshot 7fcf3b44b697
