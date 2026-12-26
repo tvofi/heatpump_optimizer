@@ -22,3 +22,6 @@
 1798267489 HB waits for done-form-twice
 1798267774 HB waits for done-form-twice
 1798267828 INBOX acked through 1
+1798267835 HALT ended the run 29916
+1798267835 HALT ciproxy/d2-form-twice stays as the box published it, 5be5b3deb670
+1798267835 DONE STOPPED: The repair replaced what you measure: stop now and end.
