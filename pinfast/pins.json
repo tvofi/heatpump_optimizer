@@ -18,5 +18,15 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {name: value for name, value in targets.items() if value is not None}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh GUARD_OFF d0eadd82": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if zone.slab is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_caps CLAMP_DROP aa3e70c7": {
+    "killed_by": "tests/features_model.py",
+    "old": "            need -= max(0.0, room[k])",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`need -= (0.0)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   }
 }
