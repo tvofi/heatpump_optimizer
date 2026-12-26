@@ -1,0 +1,400 @@
+-- T2 — peak & power (#7 #5 #3 #22)
+  ok   mid-window projection is the bill formula, by hand
+  ok   an empty window projects the current draw itself
+  ok   at the window's end the projection is the realised mean
+  ok   elapsed time is clamped into the window
+  ok   two crossing projections engage suppression
+  ok   a single crossing does nothing — one noisy sample is not a peak
+  ok   sub-margin projections never engage
+  ok   the margin engages early — the guard acts before the money is spent
+  ok   two clear projections release
+  ok   a single clear sample does not release
+  ok   a floor hold refuses engagement outright
+  ok   a floor hold releases an active suppression immediately
+  ok   the window closing releases unconditionally
+  ok   the event throttle holds for the spacing window and then opens
+  ok   uniform spacing: weighted and unweighted folds close the same peak
+  ok   the running window mean is time-weighted, by hand
+  ok   the snapshot reports the true elapsed minutes
+  ok   a snapshot of a window that has no samples reports no mean
+  ok   the closed window's peak is the weighted average
+  ok   space + hot water never exceed the external cap, any step
+  ok   a DHW block genuinely runs under the cap (the check is not vacuous)
+  ok   a feasible cap reports no comfort breach
+  ok   an infeasible cap says so in degrees, not silently
+  ok   without a cap the breach report does not exist at all
+  ok   peak_guard_active suppresses discretionary DHW exactly as external heat
+  ok   and the gate actually bites on this day (the pair is not vacuous)
+  ok   the guard listens on the whole-house meter when there is one
+  ok   without a house meter it falls back to the heat pump's own
+  ok   switched off, no listener is registered at all
+Peak guard enabled but no power meter configured; the guard stays dormant
+  ok   enabled but meterless, the guard stays dormant instead of crashing
+  ok   two real meter events over the fuse engage the guard
+  ok   the state flag the solver reads follows the guard
+  ok   the evidence trail says what happened and when
+  ok   engaging nudges the ECL displace down by the configured step
+  ok   releasing re-publishes the plan's own action
+  ok   with neither tariff nor fuse configured the event path is a no-op
+  ok   20 A × 3 phases × 230 V is 13.8 kW
+  ok   no fuse configured means no fuse, not a zero-kW one
+  ok   headroom is the fuse minus the live house draw
+  ok   the answer names its baseline source honestly
+  ok   a heat-pump-only meter admits the baseline load is invisible
+  ok   and with no meter at all the answer says it is plan-derived
+  ok   with no limit configured the sensor says unavailable, not zero
+Update gap of 180 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   a three-hour silence reads as an outage and opens recovery
+  ok   hot water is queued behind space heating, then released by the clock
+  ok   a genuinely cold tank overrides the hot-water delay
+  ok   an ordinary restart gap does nothing
+  ok   switched off, even a real gap changes nothing
+  ok   garbage in the stored tick is ignored, never fatal
+  ok   a fresh restart right after a save is not an outage
+Update gap of 180 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   a three-hour-old persisted heartbeat opens recovery on load
+  ok   in billed hours an 8 kW projection over a 5 kW threshold engages
+  ok   the same draw at half-rate night bills 4 kW and does not engage
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the advisor publishes a verdict for the next-smaller fuse
+  ok   the advisor asked for the candidate's headroom, not the full fuse
+  ok   the card's simulate cache survives an advisor run untouched
+  ok   a second run inside the week is skipped
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   a shortfall the baseline plan shares is not blamed on the fuse
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   a shortfall the cap itself forces still fails the candidate
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   an errored what-if keeps last month's real verdict
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the ledger store carries the advisor timestamp and its month key
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   a restored advisor timestamp still skips a second run inside the week
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   an older ledger store without advisor keys still runs the what-if
+
+-- T3 — hot water (#32 #18 #20 #24 #47 #9 #28 #6)
+  ok   the default inlet reproduces the hard-coded 10.0 draw power bit for bit
+  ok   amplitude zero keeps the inlet constant across the year
+  ok   the seasonal swing bottoms in late February and peaks in late summer
+  ok   a resolved live inlet wins over the configured mean
+  ok   greywater recovery scales the draw chain down by its effectiveness
+  ok   greywater recovery is clipped to [0, 0.9] in the DHW draw (D3-wave-1b476993921016f9)
+  ok   a DHW setpoint below the mains inlet draws no power, not negative (D3-wave-ea888783bb621669)
+  ok   a negative seasonal inlet amplitude leaves the inlet at its mean (D3-wave-b098598faf0d87dc)
+  ok   a cleared DHW sensor written back as None does not enable hot water
+  ok   a real DHW key still enables it, and empty windows still count
+  ok   no T3 hot-water key joins the presence trio
+  ok   hours resolve to their window label, outside hours to nothing
+  ok   a midnight-wrapping window resolves on both sides of midnight
+  ok   ticks inside one window merge into a single occurrence
+  ok   a quiet morning records its zero — calm days are evidence too
+  ok   energy outside every window belongs to no statistic
+  ok   a full week of windows is all evidence and every quantile is finite
+  ok   the statistics survive a store round trip
+  ok   redrawn windows forget their old statistics
+  ok   reservoirs keep the newest forty occurrences and drop the rest
+  ok   a learned heavy morning raises what the tank holds before the window
+  ok   one early outlier moves the target a step, not the whole way
+  ok   an empty table is byte-identical to no table at all
+  ok   58 °C for an hour credits nothing — warm is not disinfected
+  ok   61 °C held past the hold time writes the completion timestamp
+  ok   a blip at temperature between cold readings starts the hold over
+  ok   with the flag off the historical instant credit is untouched
+  ok   a fresh prior has NO opinion on the daily minimum
+  ok   a partially trained prior still defers
+  ok   one untrained day type in the span withholds the whole answer
+  ok   a trained prior expects the minimum at the cheap hours' factor
+  ok   elastic with no ceiling (a young prior) is byte-identical to off
+  ok   a generous ceiling runs the cycle early on a known cheap hour
+  ok   a ceiling no known price beats keeps waiting for a better day
+  ok   inside the minimum interval even a free day does not re-run the cycle
+  ok   with no day-type evidence the blend IS the pooled profile
+  ok   weekend evidence moves the weekend pattern toward late mornings
+  ok   and the blend still budgets the same daily volume
+  ok   weekday evidence does not leak into the weekend answer
+  ok   300 L at 55 °C over a 10 °C inlet is 450 L of 40 °C shower water
+  ok   and 56 minutes of shower at the default 8 L/min
+  ok   with no draw evidence the sweep falls back to the profile mean
+  ok   the recommendation actually covers the heaviest window
+  ok   hotter tanks cost more per day — the trade the sweep exists to show
+  ok   a heavy learned window pushes the recommendation up
+  ok   a tank too small for its heavy days says 'as hot as allowed', honestly
+  ok   a negative-price day still ranks a hotter tank as the dearer one
+  ok   and recommends what the mirrored positive day recommends
+  ok   a free-energy day, and one at the floor's bound, still rank a hotter tank as the dearer one
+  ok   #2257: the published setpoint sweep prices at the recent kWh price, whatever the day's window
+  ok   #2257: with no settled interval the sweep prices at the feed's window (control)
+  ok   #2257: the sensor-gap row prices at the recent kWh price, the price now only without one
+  ok   #2257: the recent kWh price is this month's and last month's spot mean plus their fee per kWh
+  ok   the VVC pump runs inside a demand window and rests outside
+  ok   the lead time pre-heats the loop just before a window opens
+  ok   a window shorter than the lead has no hole in its final approach
+  ok   with no schedule the loop is simply left on
+  ok   a schedule with no window today keeps the loop off (D17-s3-51)
+  ok   the hot-water window in force is the day's at every reader: flag, boost, draw learner (D17-s3-51)
+  ok   boost and the draw learner read the clock to the minute: Monday 08:45 is past the 08:30 close (D17-s3-51)
+  ok   windows_in_force takes the holiday tier on a holiday date and the day's own windows otherwise
+  ok   the draw learner takes the holiday tier from the coordinator's calendar (D17-s3-51)
+  ok   the in-window flag, boost and the VVC pump take the holiday tier from the holiday calendar (D17-s3-51)
+  ok   the VVC lead and the next-window hours read tomorrow's windows across midnight (D17-s3-51)
+  ok   a provably idle warm slot is the only one that switches the space pump off
+  ok   rail: heat planned now forces the space pump on
+  ok   rail: heat planned next step forces the space pump on
+  ok   rail: heat curve driven forces the space pump on
+  ok   rail: a zone near its floor forces the space pump on
+  ok   rail: freezing outside forces the space pump on
+  ok   rail: outdoor unknown forces the space pump on
+  ok   no plan at all reads as heat-wanted, never as off
+  ok   the plan lookup reads this step and the next
+  ok   the pump is commanded on the first tick and not again without a change
+  ok   the command names the configured entity and a real on/off service
+  ok   no configured pump entities means no service call, ever
+  ok   hot water disabled leaves the loop pump ON, never stuck off
+  ok   a failed pump command is retried next tick, not remembered as done
+  ok   the space pump is not driven from a plan _plan_is_stale refused (#1449)
+  ok   the VVC is not gated with it: its window schedule cannot go stale (#1449)
+  ok   and a fresh plan drives the space pump, so the check above is not vacuous
+  ok   the space pump reads the plan's space-heating steps, not its raw draw (D8-s1-01)
+  ok   every actuation seam the cycle reaches is gated on plan staleness, the frequency stage included since the stale plan lets it go (ADR-004; #1449)
+  ok   elastic opted in with a fresh prior sets NO ceiling
+  ok   a fully trained prior sets a real ceiling at or below the level
+
+-- T3b — shared-step honesty
+  ok   a slot names the other channel's energy in its shared steps, by hand
+  ok   no overlap, no key — captures without sharing are unchanged
+  ok   callers that pass no other channel get the pre-T3b slot, byte for byte
+  ok   the recorded winter day shares steps and every one respects capacity
+
+-- T4a — insurance and detectors (#42 #26 #11 #12)
+  ok   centred noise accumulates nothing
+  ok   a -0.4 °C step trips at exactly the hand-computed fourth sample
+  ok   recovery releases through hysteresis, not at the trip line
+  ok   the wrong-side residual never accumulates
+  ok   the detector's state survives a store round trip
+  ok   a corrupt payload loads as a QUIET detector, not a latched one
+  ok   the statistic is capped, so release lag cannot grow with trip length
+  ok   a tripped detector nothing feeds for hours force-releases as stale
+  ok   an unknown feed history starts the clock instead of releasing blind
+  ok   three cold intervals after a clean day are not yet a window
+  ok   the fourth trips the detector through the real learner
+  ok   a tripped detector freezes every learner with reason ventilation
+  ok   while frozen, cold residuals feed the detector but never the model
+  ok   closing the window releases the freeze through the same path
+  ok   ten warm intervals never look like a window
+  ok   the per-sample clip is half the trip threshold
+  ok   one glitched -10 °C reading cannot trip the detector alone
+  ok   but a third consecutive one is a window, not a glitch
+  ok   a steady cold residual from the first sample on is a bias, not a window
+  ok   and a window opening on top of that bias still trips
+  ok   a detector latched on a bias releases once the bias is its level
+  ok   a glitch on the very first sample seeds the reference clipped, not raw
+  ok   a warm glitch moves the reference no further than the clip allows
+  ok   a bias scaling with the sun never trips the detector: the feed passes the interval's sun in kWh/m², and the fit learns its slope
+  ok   an unknown irradiance feeds the detector as no sun
+  ok   the reference survives a store round trip
+  ok   the seeding sample folds nothing, and a fit at its seed round-trips
+  ok   a non-finite residual or regressor feeds nothing, not even the fit
+  ok   days at one heat input cannot wind any coefficient's variance past its prior
+  ok   the prior weighs as one sample: a second sample moves the level halfway
+  ok   a corrupt reference loads as none, to be re-seeded, never as a number
+  ok   the extracted Newton step leaves the learned scale unchanged
+
+-- One bounded Newton step behind both heat-loss learners (#193 S7)
+  ok   a degenerate coefficient or capacity yields no step at all
+  ok   the trust region saturates symmetrically about the current estimate
+  ok   the EWMA is what a saturated sample actually moves the estimate by
+  ok   the trust region saturates at a fraction of the current estimate
+  ok   and a saturated step in UA does not depend on the prior/multiplier split
+  ok   a saturated sample moves the estimate by alpha * trust_region of it, at either clamp
+  ok   the Newton step takes no rate-limit argument beyond its trust region
+  ok   a stale sensor outranks the ventilation freeze for the feed path
+  ok   an unavailable sensor outranks the ventilation freeze the same way
+  ok   an unconfigured slot never freezes learning
+  ok   the relax lowers the solve's band, never the configured floor
+  ok   the relax is one degree and can never pierce the absolute floor
+  ok   the relax sits behind its flag, inside the solve's bands
+  ok   one over-nameplate sample is a spike, not a latch
+  ok   two agreeing samples latch, with evidence and an event on record
+  ok   one clean sample does not release either
+  ok   two clean samples release, and the event history stays
+  ok   a draw just under nameplate x factor never latches
+  ok   no meter, no detection
+  ok   alternating samples never latch: the count demands consecutive evidence
+  ok   an immersion interval never joins the COP learner
+  ok   the identical interval folds once the element is off — the guard is the only difference
+  ok   three rescues in a fortnight ask the plan for two extra degrees
+  ok   two rescues do not
+  ok   old rescues age out of the window
+  ok   with the flag off the margin is always zero — the detector is
+  ok   the margin's inert value IS the default, and an explicit zero solves byte-identically to it
+  ok   two degrees of margin heat the tank higher before the window
+  ok   R10-IMMERSION-LATCH: an install with no resistive element configured books no resistive line, however far the draw is over its ask
+  ok   R10-IMMERSION-LATCH: a booster flag on books only the draw over the latch threshold, under the booster's own line
+  ok   R10-IMMERSION-LATCH: a backup-heater flag on books under its own line
+  ok   R10-IMMERSION-LATCH: a declared immersion element books the same threshold excess when no pump heater flag is on
+  ok   R10-IMMERSION-LATCH: configured flags reading off book nothing -- the draw over the threshold is then the compressor's, not an element's
+  ok   R10-IMMERSION-LATCH: both heater flags on refuses the line -- the kilowatts cannot be apportioned between them
+  ok   R10-IMMERSION-LATCH null: a flat draw at or below nameplate books zero, flag on and latched
+  ok   R10-IMMERSION-LATCH: the latch is the gate -- an unlatched interval with the booster flag on books no line
+  ok   R10-IMMERSION-LATCH: the carve refuses at its bounds -- a draw at the threshold, zero hours and a zero threshold book no line; one step past each books under the flag's line
+  ok   R10-IMMERSION-LATCH: a carve smaller than any epsilon is booked, so spot plus the resistive line still equals the metered kWh
+  ok   R10-IMMERSION-LATCH: every resistive line is metered energy -- the contract settlement and the receipt both fold it back in
+  ok   R10-IMMERSION-LATCH null: the carve-out only relabels -- with the booster flag on, savings_actual, the thermostat baseline and the energy totals are identical to the same interval with no element, while the spot line is not
+  R10-IMMERSION-LATCH controls: no element {'spot': 3.0, 'grid_fee': 3.0, 'immersion': 0.0, 'dhw_booster': 0.0, 'backup_heater': 0.0} booster {'spot': 2.875, 'grid_fee': 3.45, 'immersion': 0.0, 'dhw_booster': 0.5750000000000002, 'backup_heater': 0.0} flat at nameplate {'spot': 2.5, 'grid_fee': 2.5, 'immersion': 0.0, 'dhw_booster': 0.0, 'backup_heater': 0.0} savings off (3.45, 8.625, 1.5, 3.45, 3.45) on (3.45, 8.625, 1.5, 3.45, 2.875)
+  ok   the contract settlement folds the carved-out kWh back in
+  ok   the baseline forms in its outdoor bucket and trips nothing on itself
+Compressor efficiency has drifted 19% below its own baseline (~169 SEK/month at current usage)
+  ok   a 20% shortfall trips within a handful of samples and raises the issue
+  ok   the issue prices the shortfall for the user and survives a restart
+Compressor efficiency has drifted 20% below its own baseline (~180 EUR/month at current usage)
+  ok   the notice carries the instance currency as a placeholder
+Compressor efficiency has drifted 1% below its own baseline (~11 SEK/month at current usage)
+Compressor efficiency has drifted 20% below its own baseline (~216 SEK/month at current usage)
+  ok   a modest 1% shortfall claims roughly monthly_kwh*price*shortfall, not the full bill
+  ok   the claimed cost scales with the shortfall, not a fixed full-bill number
+  ok   staying degraded keeps exactly one issue, not a pile
+  ok   the baseline stops absorbing samples while tripped
+  ok   recovery releases the watch and deletes the issue
+  ok   spread inside the drift allowance never trips the watch
+  ok   one outlier first sample cannot anchor the young baseline
+  ok   a frost-band interval reaches neither the COP learner nor the baseline
+  ok   snapshots are weekly and the ring keeps eight
+  ok   five consecutive out-of-band days raise the alarm exactly once
+  ok   healthy inputs throughout justify the automatic rollback
+  ok   one unhealthy day keeps the alarm but blocks auto-rollback
+  ok   the alarm counts days, not ticks
+  ok   restore picks the newest healthy, in-band snapshot
+  ok   the ring round-trips its alarm latch and history
+Skipping snapshot taken at 2026-06-01T00:00:00+00:00 with a malformed accuracy field; it cannot be evaluated for restore
+  ok   a malformed 'accuracy' field (str) is skipped by best_restore(), not raised
+Skipping snapshot taken at 2026-06-01T00:00:00+00:00 with a malformed accuracy field; it cannot be evaluated for restore
+  ok   a malformed 'accuracy' field (list) is skipped by best_restore(), not raised
+Skipping snapshot taken at 2026-06-01T00:00:00+00:00 with a malformed accuracy field; it cannot be evaluated for restore
+  ok   a malformed 'accuracy' field (int) is skipped by best_restore(), not raised
+Skipping snapshot taken at 2026-06-01T00:00:00+00:00 with a malformed accuracy field; it cannot be evaluated for restore
+  ok   a corrupted newest snapshot is skipped, falling through to the valid older one
+Quarantined 3 malformed snapshot(s) on load; the rest of the ring was kept
+  ok   malformed snapshot entries are quarantined on load, valid ones kept
+  ok   the ledger loader warns once per malformed load, counting the drop, and never on a clean load
+  ok   the snapshot ring loader warns once per malformed load, counting the drop, and never on a clean load
+  ok   a snapshot is a copy, never a window into live learner state
+  ok   a snapshot taken during an active alarm never enters the restore pool
+  ok   during an alarm, restore skips snapshots taken inside the drift streak
+  ok   the streak marker rides the store round trip
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-03-01T03:00:00+00:00
+  ok   five out-of-band days on healthy inputs roll the learners back
+  ok   and the issue says so, in the rolled-back voice
+  ok   the rollback leaves the accuracy tracker alone — it is evidence
+  ok   one alarm rolls back once — staying alarmed must not re-restore daily
+  ok   the alarm stays latched while the bias stays out of band
+  ok   one unhealthy drift day raises the alarm but leaves the learners alone
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   restore with an empty ring refuses instead of pretending
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   the service applies the newest qualifying snapshot
+  ok   the day-type profiles restore with the pool, samples included
+  ok   the restored defrost derate is rebound where the model reads it
+  ok   the snapshot serialises the DHW profile through the store's own producer
+  ok   no snapshot is taken before the persisted ring has loaded
+  ok   the loader arms the heartbeat even when the store is empty
+  ok   each counted drift day persists the streak, once
+  ok   #1936: a batch of identical settled pairs lands on the learner's own Newton target for one of them
+  ok   #1936: the refit states its own band and the evidence behind it
+  ok   #1936: two kinds of pair pool to a value strictly between their targets
+  ok   #1936: under three settled days there is no refit, only the progress
+  ok   #1936: a zero interval still answers a dict -- the pair floor stays finite
+  ok   #1936: a pair sitting on the indoor/outdoor floor is admitted
+  ok   #1936: a pair sitting on the residual ceiling is admitted
+  ok   #1936: a boost-tagged pair is refused before it can move the step
+  ok   #2223: the refit's dark gauge is the tree's, inclusive at the threshold
+  ok   #2223: a sunlit window offers the refit no pair at all
+  ok   #2223: a dark window folds exactly the pairs it always did
+  ok   #2223: a half-sunny window folds only its dark half
+  ok   #2223: the sample carries the interval's sun through its stored form
+  ok   a stored sample's numbers go through const.finite_float: a bool or a non-finite value loads as unknown (D7-s2-58 class)
+  ok   #1936: exactly three settled days is enough evidence
+  ok   #1936: a day's worth of pairs, exactly, is enough evidence
+  ok   #1936: a zero indoor/outdoor sum is not a step
+  ok   #1936: a base loss at the floor is not a step
+  ok   #1936: a non-finite step is not a recommendation
+  ok   #1936: evidence starts after the last boost-tagged row plus the settling tail -- the window and its diverged tail answer nothing
+  ok   #1936: and the three days are counted from there, not from the oldest row
+  ok   #1936: a restore boundary excludes every pair before it
+  ok   #1936: the learner's own admission guards hold -- a pair under the minimum indoor/outdoor difference, or past the residual cap, is refused
+  ok   #1936: three settled days with under a day of admitted pairs is not evidence
+  ok   #1936: the restore boundary survives the store round trip
+  ok   #1936: with no drift alarm the advisor offers nothing
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-03-01T03:00:00+00:00
+  ok   #1936: at the alarm the advisor offers the last known-good snapshot
+  ok   #1936: and a refit from the pairs after the auto-rollback only -- the rollback restarted the evidence
+  ok   #1936: two-zone refits about the upper zone, as the learner does
+  ok   #1936: the advisor sensor reads the recommended scale and both options
+  ok   #1936: with no alarm the sensor reads the scale in use (nothing to change)
+  ok   #2258: before a cycle publishes the advice the sensor reads the scale in use, no refit
+  ok   #1936: recommend-only -- a heartbeat with a refit on offer applies nothing
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-12-26T05:13:41.607479+00:00 is ahead of the clock; bounded to 2026-03-09T17:00:00+00:00
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   #1936: accepting applies the refit through the restore path
+  ok   #2258: an adopt asks for a cycle, and that cycle's advice offers no refit and grades the house on the adopted scale
+  ok   #1936: and moves nothing else the thermal store carries
+  ok   #1936: an accepted refit restarts the evidence -- the pairs it was fitted from cannot be applied a second time
+No heat-loss refit is on offer: it needs an active drift alarm and 3 settled days of evidence
+  ok   #1936: with no refit on offer, accepting refuses and changes nothing
+No heat-loss refit is on offer: it needs an active drift alarm and 3 settled days of evidence
+  ok   #1936: and with no alarm there is nothing to accept
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-03-01T03:00:00+00:00
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   #2258: a restore asks for a cycle, and that cycle's advice offers no refit and grades the house on the restored scale
+Prediction bias out of band for 5 days on healthy inputs; learned state rolled back to the snapshot from 2026-03-01T03:00:00+00:00
+  ok   #2258: one cycle view offers the refit and grades the house against it
+  ok   #2816 null control: every preset house at its own type and era's typical loss grades 50, and its drivers say nothing moved it
+  ok   #2816: a pre-1960 house at 1.5x the typical pre-1960 loss, grades low but clearly nonzero -- 30 to 40
+  ok   #2816: the grade falls strictly with the loss ratio until the floor, and a measured house never grades 0
+  ok   #2816: one envelope is graded against its own era: the same house reads better configured as pre-1960 than as post-2005
+  ok   #2816: the drivers account for the grade: their points sum to its distance from 50, the mass correction among them
+  ok   #2816: a house with no configured era grades exactly as one configured with the form's default era, driver for driver -- an absent answer is the default house, not a different one
+  ok   the house grade reads the mass the dynamics store: a floor-heated slab moves it, and a two-zone house's unused room mass does not
+  ok   a tripped window detector survives a restart tripped
+  ok   the COP baseline and the immersion history ride along
+  ok   a pre-T4 payload loads clean and every detector starts quiet
+  ok   cop_residual survives the sample's store round trip
+  ok   an old sample without the key still loads, as None
+
+-- T4b — weather inputs and learners (#21 #30 #17 #36 #53 #2)
+  ok   the forecast humidity selects the derate bucket per step
+  ok   NaN humidity falls back exactly like an absent argument
+  ok   the step simulation carries the humidity into the physics
+  ok   with zero defrost samples the humidity series changes nothing
+  ok   with real defrost evidence a humid forecast reshapes the plan
+  ok   with the flag off the snow memory never engages and never mutates
+  ok   three hours of heavy snowfall cross the trip line and damp the sun
+  ok   the roof is assumed clear again after the holding period
+  ok   the envelope remembers the most heat the bucket has delivered, held at its floor temperature
+  ok   a sampled bucket caps to its envelope at that step's own COP
+  ok   the cap can never starve the house below the nameplate floor
+  ok   an under-sampled bucket caps nothing at all
+  ok   with the flag off the envelope neither learns nor caps
+  ok   partial-load intervals are censored, never envelope evidence
+  ok   a non-finite COP never enters the learned envelope
+  ok   a non-positive thermal figure never enters the learned envelope
+  ok   the envelope composes through caps_extra, never a second channel
+  ok   the aperture regression converges on the true scale
+  ok   an absurd slope pins at the clamp instead of running away
+  ok   dim steps carry no aperture information and never move the scale
+  ok   with the flag off the aperture learner is inert
+  ok   the aperture scale multiplies the solar gain, and 1.0 is byte-inert
+  ok   the per-hour profile answers its hour, and None answers the constant
+  ok   the evening bump reaches the simulated physics
+  ok   a warm evening hour learns extra gains, tethered under the cap
+  ok   with the evidence gone the hour holds what it learned: no ridge pulls it back toward the prior, whose fixed point was alpha/(alpha+ridge) of the true gain (D2-s3-11); the clip above and the convergence gate tether it
+  ok   sunny intervals are the aperture learner's business, never this one's
+  ok   with the flag off no profile ever forms
+  ok   #2223: the dark gauge is inclusive at its own threshold, and unknown is dark
+  ok   #2223: a fold's zone is the upper floor in two-zone mode, else the room
+  ok   #2223: and the fold's capacity is that same zone's thermal mass
+  ok   #2223: a night interval still folds the house heat loss
+  ok   #2223: a sunlit interval takes no house heat-loss sample
+  ok   #2223: the house fold's interval window is inclusive at both bounds
+  ok   #2223: the sunlit interval is still the aperture learner's
+  ok   #2223: the detector is fed the interval even when the heat-loss fold refuses it
