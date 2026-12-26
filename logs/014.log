@@ -13,3 +13,7 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [06:11:50] record tests/features_plan.py 
   [06:11:50] record tests/entities.py 
   [06:11:50] record tests/stress.py 
+  [06:30:45] done   tests/features_plan.py (exit 0)
+  [06:30:45] record tests/doc_claims.py 
+  [06:33:11] done   tests/stress.py (exit 0)
+  [06:33:11] record tests/harness_headers.py 
