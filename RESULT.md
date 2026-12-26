@@ -10,7 +10,7 @@ wave-script: Restore the check source from the base commit rc=0 (0 s, logs/001.l
 wave-script: Drive the wave script's branching rc=1 (3 s, logs/002.log)
 wave-script: Refuse two readers of one concept that disagree rc=0 (22 s, logs/003.log)
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (0 s, logs/004.log)
-wave-script: Check the bug-class register against the rounds in the tree: NOT RUN
+wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 node tools/policy/policy_lint.mjs: NOT RUN
 node tools/policy/brief_lint.mjs: NOT RUN
 python3 tests/closure.py no-copies: NOT RUN
@@ -170,6 +170,7 @@ self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 python3 tests/finite_boundary.py: NOT RUN
+wave-script rc=1 (5 of 5 steps)
 
     FAIL the stamp, triage and decomposition drives threw: ENOENT: no such file or directory, open '$TMP/wave/.claude/workflows/web-decomp-stage.js'
     -- Every workflow script is driven
