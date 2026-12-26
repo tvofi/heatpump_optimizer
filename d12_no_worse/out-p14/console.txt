@@ -1,0 +1,575 @@
+=== p14 9ecadb1852c25da6b06ab7c5cf6a746e781c3259
+cores 4 x86_64 head 9ecadb1852c25da6b06ab7c5cf6a746e781c3259 main ab7f45c2ad693af71ac60614e56cfc76a5e91581 part 0 of 1
+model name	: Intel(R) Xeon(R) Processor @ 2.30GHz
+main solved: 480 lines, 1983 s
+head solved: 480 lines, 3984 s
+main solved: 482 lines, 4027 s
+head solved: 482 lines, 4047 s
+RULE 2026-12-26.1 | HOT WATER, the same bar for both trees: short when it misses more than the other by over main's null and more than 0.5 K*h in the day; whatever the size,
+a miss inside a use window beyond main's null, or over 2 K under what a window asks for as it opens. Per price, paired: worse when the mean is or two prices alone are; one alone is played twice more.
+A dearer row where MAIN is short is not worse on the first day unless the rooms' extra warmth is over a tenth of the hot water gained; the day after has its say in tally.py.
+ROWS 120 | not worse on the first day: {'equal': 65, 'better': 1}
+NOISE on main, spread over the variants (median, 95th percentile, most): {'number': [0.129, 6.023, 293.578], 'cold': [0.0, 0.0, 0.1], 'hot': [0.0, 0.033, 4.397], 'water': [0.017, 9.108, 36.222], 'over': [0.0, 0.0, 0.0], 'starts': [1.0, 4.0, 6.0]}
+PLANNED OVER THE PUMP'S MAXIMUM, not delivered and not paid for: rows over 0.05 kWh on main and on the head: [14, 17] | most, kWh: [18.24, 125.52]
+STORE OVER THE USER'S LIMIT ALONE, more on the head than on main (the head's own stop for emitters and tap allows it above that): 0 []
+ROOMS COLDER THAN MAIN'S, any K*h more under the minimum or 0.1 K lower at the coldest:
+5
+   extra two tank + wood coil, learned leaky, pump worse: under the minimum 0.05 -> 0.07 K*h, coldest 16.93 -> 16.93 C, minimum 17.0
+   extra two tank + wood coil, pins: under the minimum 0.04 -> 0.06 K*h, coldest 16.92 -> 16.93 C, minimum 17.0
+   extra two tank + wood coil, start price: under the minimum 0.06 -> 0.05 K*h, coldest 16.91 -> 16.67 C, minimum 17.0
+   extra two tank, grid fee: under the minimum 0.00 -> 0.00 K*h, coldest 16.93 -> 16.78 C, minimum 17.0
+   extra two tank, learned tight, pump better: under the minimum 0.00 -> 0.00 K*h, coldest 17.16 -> 17.01 C, minimum 17.0
+STORE KEPT HOT FOR NOTHING, over half of the head's extra store heat above what taps (windows and run-up) or emitters ask in the step:
+18
+   extra minimal + pump outlet 55 C, combi, away: K*h above what anything asks, main 91.3, head 508.4; the head's store holds 630.3 K*h more in all
+   extra minimal + pump outlet 55 C, combi, grid fee: K*h above what anything asks, main 160.4, head 499.9; the head's store holds 553.4 K*h more in all
+   extra minimal + pump outlet 55 C, combi, learned tight, pump better: K*h above what anything asks, main 128.9, head 497.5; the head's store holds 566.4 K*h more in all
+   extra minimal + pump outlet 55 C, combi, own solar: K*h above what anything asks, main 150.3, head 374.7; the head's store holds 369.0 K*h more in all
+   extra minimal + pump outlet 55 C, combi, pins: K*h above what anything asks, main 136.1, head 308.9; the head's store holds 309.6 K*h more in all
+   extra minimal + pump outlet 55 C, combi, power tariff: K*h above what anything asks, main 173.3, head 512.3; the head's store holds 536.3 K*h more in all
+   extra minimal + pump outlet 55 C, combi, start price: K*h above what anything asks, main 120.7, head 334.7; the head's store holds 391.4 K*h more in all
+   extra minimal + pump outlet 55 C, combi, two days: K*h above what anything asks, main 631.5, head 1063.5; the head's store holds 483.9 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 72.2, head 231.1; the head's store holds 280.7 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 102.7, head 226.6; the head's store holds 231.1 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 108.0, head 368.8; the head's store holds 405.5 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 117.3, head 289.4; the head's store holds 289.6 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 118.7, head 317.1; the head's store holds 371.7 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 115.0, head 321.3; the head's store holds 373.1 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 113.3, head 229.7; the head's store holds 207.4 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 43.1, head 219.8; the head's store holds 307.4 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 131.8, head 351.0; the head's store holds 383.9 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 398.6, head 634.7; the head's store holds 328.3 K*h more in all
+COMBI PLANS WITHOUT A STOP TEMPERATURE PER STEP (judged by the user's limit alone): 144
+HOT WATER WITH NO PUBLISHED REQUIREMENT (reads as never short): 0 []
+SECONDS {'main': 5446, 'head': 5117}
+PLANTS APART by more than 0.02 K for main's own plan: 0 []
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01), any variant: 0 []
+
+INCOMPLETE: 0
+
+REFUSED: THE PLAN'S WALK IS NOT THE PUBLISHED ONE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+
+HARD POINT WORSE: 1
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar: store charged over its limit: WORSE: number +34259.947 (2514.13 -> 36774.08; noise 154.501), bill 17.40 -> 91.93, hot 25.26 -> 95.93, water 193.16 -> 19.42, window 180.80 -> 16.52, opening 27.35 -> 7.73, starts 10.00 -> 2.00, beyond 0.00 -> 9.63
+        by the head's own yardstick: WORSE: number +72651.195
+
+A HARD POINT IN ONE PRICE ALONE: 0
+
+WORSE: 32
+   extra minimal + emitters radiators/floor, start price: WORSE: number +0.045 (36.93 -> 36.98; noise 0.012), bill 31.78 -> 31.92, water 0.11 -> 0.11, opening 0.44 -> 0.44, starts 3.00 -> 3.00
+        by the head's own yardstick: WORSE: number +0.045
+   extra two tank + tanks 3000/3000/1500 L, away: WORSE: number +0.675 (158.83 -> 159.51; noise 0.077), bill 12.80 -> 11.30, water 0.01 -> 0.01, opening 0.02 -> 0.02, starts 6.50 -> 6.50
+        by the head's own yardstick: better: number -0.114
+   extra two tank + tanks 3000/3000/1500 L, grid fee: WORSE: number +2.190 (182.86 -> 185.05; noise 0.117), bill 36.66 -> 28.19, water 0.01 -> 0.01, opening 0.02 -> 0.02, starts 6.50 -> 6.50
+        by the head's own yardstick: better: number -1.005
+   extra two tank + tanks 3000/3000/1500 L, learned leaky, pump worse: WORSE: number +3.472 (840.51 -> 843.98; noise 0.037), bill 30.43 -> 11.23, hot 11.90 -> 11.90, water 0.01 -> 0.01, opening 0.02 -> 0.02, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -2.693
+   extra two tank + tanks 3000/3000/1500 L, learned tight, pump better: WORSE: number +2.775 (65.03 -> 67.80; noise 0.000), bill 30.07 -> 18.90, opening 0.00 -> 0.01, starts 3.00 -> 5.50
+        by the head's own yardstick: better: number -1.616
+   extra two tank + tanks 3000/3000/1500 L, power tariff: WORSE: number +1.975 (167.39 -> 169.37; noise 0.888), bill 30.20 -> 22.52, opening 0.01 -> 0.01, starts 2.00 -> 2.00
+        by the head's own yardstick: better: number -0.920
+   extra two tank + tanks 3000/3000/1500 L, quiet hours: WORSE: number +5.717 (64.80 -> 70.52; noise 0.000), bill 28.41 -> 8.04, starts 2.00 -> 2.00
+        by the head's own yardstick: better: number -5.902
+   extra two tank + tanks 3000/3000/1500 L, start price: WORSE: number +8.887 (62.61 -> 71.49; noise 0.126), bill 34.67 -> 8.12, starts 3.00 -> 1.00
+        by the head's own yardstick: better: number -6.741
+   extra two tank + valve smart_write, away: WORSE: number +0.931 (29.77 -> 30.70; noise 0.084), bill 8.47 -> 6.57, water 0.25 -> 0.25, opening 0.58 -> 0.58, starts 6.50 -> 6.50
+        by the head's own yardstick: better: number -0.228
+   extra two tank + valve smart_write, grid fee: WORSE: number +1.557 (9.82 -> 11.38; noise 0.148), bill 10.99 -> 7.95, water 0.21 -> 0.21, opening 0.57 -> 0.57, starts 6.50 -> 6.50
+        by the head's own yardstick: equal: number -0.076
+   extra two tank + valve smart_write, learned tight, pump better: WORSE: number +0.482 (19.51 -> 19.99; noise 0.036), bill 14.78 -> 12.64, water 0.24 -> 0.24, opening 0.56 -> 0.56, starts 5.50 -> 5.50
+        by the head's own yardstick: better: number -0.246
+   extra two tank + valve smart_write, power tariff: WORSE: number +1.646 (7.60 -> 9.24; noise 0.058), bill 7.43 -> 4.36, water 0.21 -> 0.21, opening 0.57 -> 0.57, starts 6.50 -> 6.00
+        by the head's own yardstick: equal: number -0.056
+   extra two tank + valve smart_write, start price: WORSE: number +1.707 (101.54 -> 103.24; noise 0.440), bill 64.20 -> 63.00, water 0.11 -> 0.11, opening 0.44 -> 0.44, starts 2.00 -> 2.00
+        by the head's own yardstick: LEANS: number +0.919
+   extra two tank + wood coil, grid fee: WORSE: number +0.538 (35.38 -> 35.92; noise 0.022), bill 23.09 -> 20.88, water 0.13 -> 0.13, opening 0.54 -> 0.54, starts 3.00 -> 3.00
+        by the head's own yardstick: better: number -0.279
+   extra two tank + wood coil, learned tight, pump better: WORSE: number +0.126 (5.23 -> 5.36; noise 0.018), bill 4.63 -> 3.40, water 0.07 -> 0.07, opening 0.28 -> 0.28, starts 6.00 -> 5.00
+        by the head's own yardstick: better: number -0.535
+   extra two tank + wood coil, own solar: WORSE: number +0.637 (80.48 -> 81.11; noise 0.183), bill 66.70 -> 64.83, cold 0.04 -> 0.04, water 0.09 -> 0.09, opening 0.37 -> 0.37, starts 7.00 -> 7.00
+        by the head's own yardstick: equal: number -0.076
+   extra two tank + wood coil, pins: WORSE: number +0.322 (97.06 -> 97.38; noise 0.241), bill 63.08 -> 59.69, cold 0.04 -> 0.06, water 0.14 -> 0.15, opening 0.58 -> 0.58, starts 6.00 -> 10.00
+        by the head's own yardstick: equal: number -0.339
+   extra two tank + wood coil, power tariff: WORSE: number +0.601 (30.45 -> 31.05; noise 0.009), bill 19.12 -> 17.17, water 0.11 -> 0.11, opening 0.42 -> 0.42, starts 3.50 -> 3.00
+        by the head's own yardstick: better: number -0.255
+   extra two tank, learned leaky, pump worse: WORSE: number +0.681 (52.80 -> 53.48; noise 0.245), bill 30.83 -> 29.97, water 0.23 -> 0.23, opening 0.52 -> 0.52, starts 8.00 -> 5.50
+        by the head's own yardstick: equal: number -0.251
+   extra two tank, learned tight, pump better: WORSE: number +0.554 (60.95 -> 61.51; noise 0.119), bill 39.83 -> 36.21, water 0.20 -> 0.20, opening 0.58 -> 0.58, starts 8.50 -> 8.50
+        by the head's own yardstick: better: number -0.346
+   extra two tank, own solar: WORSE: number +0.606 (20.09 -> 20.69; noise 0.102), bill 34.04 -> 31.56, water 0.11 -> 0.11, opening 0.42 -> 0.42, starts 5.50 -> 5.50
+        by the head's own yardstick: better: number -0.227
+   extra two tank, pins: WORSE: number +0.451 (31.48 -> 31.93; noise 0.078), bill 21.70 -> 19.47, water 0.25 -> 0.25, opening 0.58 -> 0.58, starts 6.50 -> 7.00
+        by the head's own yardstick: better: number -0.268
+   extra two tank, start price: WORSE: number +0.998 (12.25 -> 13.25; noise 0.000), bill 7.93 -> 4.33, water 0.01 -> 0.01, opening 0.02 -> 0.02, starts 4.00 -> 3.00
+        by the head's own yardstick: better: number -1.034
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away: WORSE: number +2849.703 (107.07 -> 2956.77; noise 1.144), bill 60.17 -> 192.37, hot 0.00 -> 22.31, water 225.56 -> 103.77, window 201.88 -> 95.38, opening 27.43 -> 20.19, starts 6.00 -> 2.00, beyond 0.59 -> 45.91
+        by the head's own yardstick: WORSE: number +6493.751
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee: WORSE: number +2813.111 (150.41 -> 2963.52; noise 8.352), bill 127.18 -> 285.94, hot 0.00 -> 22.28, water 211.60 -> 104.23, window 192.52 -> 95.83, opening 27.93 -> 20.19, starts 2.00 -> 2.00, beyond 16.38 -> 45.97
+        by the head's own yardstick: WORSE: number +6447.139
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse: WORSE: number +35559.526 (1396.12 -> 36955.65; noise 293.578), bill 29.51 -> 121.80, hot 19.85 -> 93.69, water 177.41 -> 31.25, window 167.50 -> 27.16, opening 22.71 -> 12.18, starts 5.50 -> 1.00, beyond 2.82 -> 23.74
+        by the head's own yardstick: WORSE: number +75378.432
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better: WORSE: number +11519.943 (199.59 -> 11719.53; noise 8.971), bill 65.87 -> 190.53, hot 4.68 -> 51.90, water 184.63 -> 66.94, window 172.50 -> 60.62, opening 25.38 -> 16.91, starts 6.00 -> 2.00, beyond 12.04 -> 36.90
+        by the head's own yardstick: WORSE: number +25277.105
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins: WORSE: number +36136.723 (2537.22 -> 38673.94; noise 120.701), bill 17.21 -> 90.78, hot 25.36 -> 97.55, water 187.99 -> 21.39, window 176.00 -> 18.50, opening 25.04 -> 7.73, starts 8.00 -> 2.00, beyond 0.00 -> 10.21
+        by the head's own yardstick: WORSE: number +76484.698
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff: WORSE: number +2752.258 (136.43 -> 2888.68; noise 3.930), bill 118.80 -> 215.03, hot 0.00 -> 22.29, water 194.10 -> 104.14, window 178.13 -> 95.74, opening 26.85 -> 20.19, starts 4.00 -> 2.00, beyond 10.94 -> 45.88
+        by the head's own yardstick: WORSE: number +6388.641
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours: WORSE: number +6827.251 (56.37 -> 6883.62; noise 0.103), bill 43.41 -> 141.68, hot 0.00 -> 32.60, water 201.54 -> 70.86, window 178.22 -> 53.72, opening 35.72 -> 35.72, starts 3.00 -> 1.00, beyond 0.00 -> 14.47
+        by the head's own yardstick: WORSE: number +15061.668
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price: WORSE: number +21852.144 (165.16 -> 22017.30; noise 143.953), bill 52.06 -> 158.27, hot 3.79 -> 76.34, water 192.01 -> 27.02, window 179.40 -> 23.55, opening 22.90 -> 10.21, starts 5.50 -> 1.50, beyond 0.16 -> 18.26
+        by the head's own yardstick: WORSE: number +47194.425
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, two days: WORSE: number +93.642 (130.86 -> 224.50; noise 0.013), bill 296.14 -> 420.11, hot 73.44 -> 168.90, water 230.35 -> 138.14, window 212.05 -> 125.35, opening 22.39 -> 20.19, starts 6.00 -> 1.00, beyond 18.24 -> 125.31
+        by the head's own yardstick: WORSE: number +93.642
+
+ROOMS WARMER BY MORE THAN A TENTH OF THE HOT WATER GAINED: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 9
+   extra minimal + pump outlet 55 C, combi, away: WORSE: number +1260.574 (68.88 -> 1329.45; noise 1.531), bill 12.82 -> 40.26, hot 0.00 -> 11.10, water 212.77 -> 0.01, window 199.06 -> 0.00, opening 30.89 -> 0.04, starts 6.00 -> 1.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 18.54 more money for 6.1 kWh more at the tap, which the pump makes for 2.65: 7.0 times; all main's heat and that made at the head's store temperatures costs 10.81 more: 1.7 times
+        by the head's own yardstick: WORSE: number +2901.237
+   extra minimal + pump outlet 55 C, combi, grid fee: WORSE: number +78.161 (56.67 -> 134.83; noise 2.089), bill 51.38 -> 131.34, water 213.25 -> 0.02, window 202.75 -> 0.01, opening 31.25 -> 0.03, starts 6.00 -> 1.00, beyond 0.24 -> 0.25 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 63.22 more money for 6.1 kWh more at the tap, which the pump makes for 5.79: 10.9 times; all main's heat and that made at the head's store temperatures costs 31.38 more: 2.0 times
+        by the head's own yardstick: WORSE: number +77.900
+   extra minimal + pump outlet 55 C, combi, learned leaky, pump worse: WORSE: number +29.854 (194.06 -> 223.92; noise 1.384), bill 148.61 -> 217.49, water 183.55 -> 131.19, window 171.50 -> 120.65, opening 23.90 -> 22.72, starts 2.50 -> 1.00, beyond 9.77 -> 31.77 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 51.71 more money for 2.0 kWh more at the tap, which the pump makes for 2.93: 17.6 times; all main's heat and that made at the head's store temperatures costs 3.95 more: 13.1 times
+        by the head's own yardstick: WORSE: number +29.967
+   extra minimal + pump outlet 55 C, combi, learned tight, pump better: WORSE: number +1254.374 (15.60 -> 1269.98; noise 0.247), bill 11.14 -> 25.70, hot 0.00 -> 11.36, water 197.96 -> 0.00, window 185.05 -> 0.00, opening 30.66 -> 0.00, starts 5.00 -> 1.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 9.70 more money for 5.7 kWh more at the tap, which the pump makes for 2.15: 4.5 times; all main's heat and that made at the head's store temperatures costs 8.65 more: 1.1 times
+        by the head's own yardstick: WORSE: number +2946.600
+   extra minimal + pump outlet 55 C, combi, own solar: WORSE: number +77.429 (104.81 -> 182.24; noise 0.969), bill 111.41 -> 200.12, water 187.70 -> 43.20, window 174.25 -> 39.61, opening 28.99 -> 14.19, starts 3.50 -> 1.00, beyond 8.06 -> 22.09 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 72.26 more money for 4.3 kWh more at the tap, which the pump makes for 5.14: 14.1 times; all main's heat and that made at the head's store temperatures costs 21.84 more: 3.3 times
+        by the head's own yardstick: WORSE: number +77.436
+   extra minimal + pump outlet 55 C, combi, pins: WORSE: number +65.892 (120.37 -> 186.26; noise 0.427), bill 103.62 -> 184.72, water 187.32 -> 50.35, window 174.32 -> 46.80, opening 28.06 -> 14.19, starts 4.00 -> 2.00, beyond 8.92 -> 15.60 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 62.69 more money for 4.0 kWh more at the tap, which the pump makes for 4.76: 13.2 times; all main's heat and that made at the head's store temperatures costs 15.73 more: 4.0 times
+        by the head's own yardstick: WORSE: number +65.908
+   extra minimal + pump outlet 55 C, combi, power tariff: WORSE: number +56.275 (47.43 -> 103.70; noise 5.108), bill 43.34 -> 101.43, water 197.33 -> 0.02, window 186.85 -> 0.01, opening 31.21 -> 0.02, starts 7.50 -> 1.00, beyond 0.34 -> 0.16 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 44.78 more money for 5.5 kWh more at the tap, which the pump makes for 3.67: 12.2 times; all main's heat and that made at the head's store temperatures costs 22.66 more: 2.0 times
+        by the head's own yardstick: WORSE: number +56.277
+   extra minimal + pump outlet 55 C, combi, quiet hours: WORSE: number +52.336 (106.47 -> 158.81; noise 2.395), bill 75.21 -> 151.79, water 200.50 -> 73.70, window 184.98 -> 64.52, opening 33.93 -> 33.93, starts 3.00 -> 1.00, beyond 0.09 -> 8.27 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 60.52 more money for 3.7 kWh more at the tap, which the pump makes for 3.95: 15.3 times; all main's heat and that made at the head's store temperatures costs 8.64 more: 7.0 times
+        by the head's own yardstick: WORSE: number +52.440
+   extra minimal + pump outlet 55 C, combi, start price: WORSE: number +82.477 (81.79 -> 164.27; noise 5.900), bill 49.57 -> 161.51, water 219.64 -> 42.25, window 201.90 -> 38.70, opening 31.58 -> 14.19, starts 6.00 -> 1.00, beyond 5.72 -> 21.88 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 86.47 more money for 5.0 kWh more at the tap, which the pump makes for 5.31: 16.3 times; all main's heat and that made at the head's store temperatures costs 14.68 more: 5.9 times
+        by the head's own yardstick: WORSE: number +82.817
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 12
+   extra minimal + emitters radiators/floor, pins: LEANS: number +0.021 (5.85 -> 5.87; noise 0.075), bill 9.09 -> 9.14, water 0.21 -> 0.21, opening 0.57 -> 0.57, starts 5.50 -> 6.00
+        by the head's own yardstick: LEANS: number +0.021
+   extra minimal, power tariff: LEANS: number +0.023 (5.28 -> 5.31; noise 0.073), bill 8.50 -> 8.55, water 0.21 -> 0.21, opening 0.57 -> 0.57, starts 5.00 -> 4.50
+        by the head's own yardstick: LEANS: number +0.023
+   extra no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False, own solar: LEANS: number +0.109 (80.87 -> 80.98; noise 0.300), bill 90.96 -> 91.29, water 0.02 -> 0.02, window 0.01 -> 0.01, opening 0.03 -> 0.03, starts 6.00 -> 6.50
+        by the head's own yardstick: LEANS: number +0.109
+   extra two tank + tanks 3000/3000/1500 L, own solar: LEANS: number +0.078 (844.58 -> 844.66; noise 0.095), bill 22.38 -> 22.20, hot 12.02 -> 12.02, opening 0.01 -> 0.01, starts 2.00 -> 2.00
+        by the head's own yardstick: LEANS: number +0.072
+   extra two tank + tanks 3000/3000/1500 L, two days: LEANS: number +3.246 (-149.54 -> -146.30; noise 0.106), bill 36.49 -> 43.33, starts 9.00 -> 9.50
+        by the head's own yardstick: LEANS: number +3.246
+   extra two tank + valve smart_write, pins: LEANS: number +0.075 (63.43 -> 63.51; noise 0.253), bill 28.65 -> 28.42, water 0.15 -> 0.15, opening 0.57 -> 0.57, starts 8.50 -> 8.50
+        by the head's own yardstick: LEANS: number +0.073
+   extra two tank + valve smart_write, quiet hours: LEANS: number +0.613 (104.33 -> 104.95; noise 0.601), bill 42.60 -> 41.82, water 1.88 -> 1.88, opening 7.09 -> 7.09, starts 2.00 -> 2.50
+        by the head's own yardstick: LEANS: number +0.563
+   extra two tank + wood coil, learned leaky, pump worse: LEANS: number +0.294 (160.22 -> 160.52; noise 0.869), bill 98.74 -> 97.02, cold 0.05 -> 0.07, water 0.12 -> 0.12, opening 0.47 -> 0.48, starts 3.00 -> 3.00
+        by the head's own yardstick: LEANS: number +0.257
+   extra two tank + wood coil, quiet hours: LEANS: number +0.361 (70.92 -> 71.28; noise 0.247), bill 28.17 -> 27.97, cold 0.04 -> 0.03, water 1.82 -> 1.82, opening 6.74 -> 6.74, starts 3.00 -> 3.00
+        by the head's own yardstick: LEANS: number +0.381
+   extra two tank + wood coil, start price: LEANS: number +0.550 (66.33 -> 66.88; noise 0.563), bill 30.76 -> 28.82, cold 0.06 -> 0.05, water 0.12 -> 0.12, window 0.01 -> 0.01, opening 0.44 -> 0.44, starts 3.00 -> 4.00
+        by the head's own yardstick: LEANS: number +0.507
+   extra two tank, away: LEANS: number +0.177 (52.47 -> 52.64; noise 0.142), bill 29.05 -> 28.10, water 0.12 -> 0.12, window 0.01 -> 0.01, opening 0.43 -> 0.43, starts 9.50 -> 10.00
+        by the head's own yardstick: equal: number -0.054
+   extra two tank, two days: LEANS: number +0.620 (-7.36 -> -6.74; noise 2.729), bill 152.80 -> 153.37, water 0.23 -> 0.23, opening 0.42 -> 0.42, starts 7.00 -> 7.50
+        by the head's own yardstick: LEANS: number +0.620
+THE DAY AFTER, planned and priced by main:
+  extra minimal + emitters radiators/floor, pins: by main: equal: +0.016 over the plan and the day after (noise 0.104, 4 pairs)
+      first main -> head: number 9.96 -> 10.02, money 9.06 -> 9.14, comfort 0.90 -> 0.88, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.43 -> 20.41, served 10.44 -> 10.44
+      after main -> head: number 5.39 -> 5.35, money 8.07 -> 8.04, comfort 1.03 -> 1.05, end -3.67 -> -3.74, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.51 -> 20.53, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, away: by main: WORSE: +4255.596 over the plan and the day after (noise 19.836, 4 pairs)
+      first main -> head: number 67.78 -> 1329.05, money 12.88 -> 40.26, comfort 54.89 -> 1288.79, end 0.00 -> 0.00, hot 0.00 -> 11.10, water 212.86 -> 0.01, window 199.06 -> 0.00, opening 30.88 -> 0.03, low 20.94 -> 20.95, served 4.36 -> 10.44
+      after main -> head: number 90.27 -> 3087.12, money 13.90 -> 18.32, comfort 75.14 -> 3067.41, end 1.20 -> 1.14, hot 0.00 -> 24.97, water 207.09 -> 133.31, window 192.99 -> 125.72, opening 29.77 -> 24.57, low 21.82 -> 23.46, served 4.57 -> 7.09
+  extra minimal + pump outlet 55 C, combi, learned leaky, pump worse: by main: WORSE, HARD IN THE DAY AFTER: store over 2 K under what a window asks for as it opens: +30.079 over the plan and the day after (noise 5.072, 6 pairs); in one price alone: water, window
+      first main -> head: number 154.65 -> 218.75, money 151.18 -> 217.59, comfort 3.46 -> 1.16, end 0.00 -> 0.00, water 182.26 -> 128.38, window 170.47 -> 117.83, opening 23.64 -> 22.72, beyond 9.79 -> 31.71, low 18.07 -> 19.34, served 5.44 -> 7.45
+      after main -> head: number 198.54 -> 163.81, money 148.63 -> 117.57, comfort 4.13 -> 2.69, end 45.64 -> 43.51, water 187.75 -> 189.94, window 175.96 -> 177.62, opening 23.80 -> 24.97, beyond 11.40 -> 10.34, low 17.93 -> 18.31, served 5.22 -> 5.14
+  extra minimal + pump outlet 55 C, combi, own solar: by main: WORSE: +74.367 over the plan and the day after (noise 8.193, 4 pairs)
+      first main -> head: number 93.87 -> 187.83, money 111.25 -> 205.92, comfort -17.38 -> -18.09, end 0.00 -> 0.00, water 188.68 -> 42.41, window 175.39 -> 38.86, opening 28.99 -> 14.19, beyond 8.06 -> 22.11, low 19.40 -> 20.55, served 5.10 -> 9.44
+      after main -> head: number 100.28 -> 82.05, money 109.98 -> 96.35, comfort -18.07 -> -15.64, end 8.38 -> 1.30, water 182.83 -> 180.04, window 169.98 -> 166.83, opening 27.81 -> 27.70, beyond 3.10 -> 0.00, low 19.72 -> 20.70, served 5.31 -> 5.51
+  extra minimal + pump outlet 55 C, combi, power tariff: by main: WORSE: +52.699 over the plan and the day after (noise 12.435, 4 pairs)
+      first main -> head: number 42.29 -> 99.02, money 41.46 -> 96.82, comfort 0.83 -> 2.19, end 0.00 -> 0.00, water 211.38 -> 0.02, window 200.89 -> 0.01, opening 31.24 -> 0.03, beyond 0.41 -> 0.15, low 19.95 -> 20.79, served 4.47 -> 10.44
+      after main -> head: number 43.77 -> 39.96, money 39.41 -> 26.66, comfort 0.49 -> 3.86, end 4.09 -> 8.60, water 216.40 -> 205.23, window 206.12 -> 191.48, opening 31.09 -> 28.24, beyond 0.46 -> 0.00, low 19.89 -> 20.16, served 4.34 -> 4.69
+  extra minimal + pump outlet 55 C, combi, start price: by main: WORSE: +78.122 over the plan and the day after (noise 17.277, 6 pairs); in one price alone: opening
+      first main -> head: number 57.12 -> 161.29, money 48.70 -> 158.65, comfort 8.41 -> 2.64, end 0.00 -> 0.00, water 221.44 -> 42.45, window 203.38 -> 38.90, opening 31.61 -> 14.18, beyond 5.68 -> 21.91, low 18.56 -> 20.55, served 4.37 -> 9.41
+      after main -> head: number 95.87 -> 71.98, money 59.26 -> 48.52, comfort 8.26 -> 8.88, end 28.05 -> 14.51, water 213.91 -> 196.53, window 197.50 -> 182.24, opening 29.81 -> 29.84, beyond 12.06 -> 0.90, low 18.05 -> 20.06, served 4.62 -> 5.25
+  extra no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False, own solar: by main: equal: -0.016 over the plan and the day after (noise 0.236, 4 pairs)
+      first main -> head: number 74.97 -> 74.96, money 90.98 -> 90.96, comfort -16.01 -> -16.00, end 0.00 -> 0.00, water 0.02 -> 0.02, window 0.01 -> 0.01, opening 0.03 -> 0.03, low 17.00 -> 17.00, served 10.44 -> 10.44
+      after main -> head: number 87.55 -> 87.50, money 97.77 -> 97.78, comfort -16.32 -> -16.33, end 6.05 -> 6.05, water 0.11 -> 0.11, opening 0.42 -> 0.42, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, grid fee: by main: better: -0.613 over the plan and the day after (noise 0.102, 4 pairs)
+      first main -> head: number 39.40 -> 30.89, money 36.70 -> 28.23, comfort 2.70 -> 2.66, end 0.00 -> 0.00, opening 0.01 -> 0.01, low 20.88 -> 20.88, served 10.44 -> 10.44
+      after main -> head: number 256.27 -> 264.17, money 47.39 -> 47.39, comfort 3.40 -> 3.89, end 205.49 -> 212.88, low 17.54 -> 17.15, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, learned tight, pump better: by main: better: -7.058 over the plan and the day after (noise 0.110, 4 pairs)
+      first main -> head: number 33.75 -> 22.71, money 30.07 -> 19.03, comfort 3.68 -> 3.68, end 0.00 -> 0.00, opening 0.00 -> 0.01, low 20.96 -> 20.96, served 10.44 -> 10.44
+      after main -> head: number 87.71 -> 91.70, money 14.92 -> 15.28, comfort 6.22 -> 4.98, end 66.57 -> 71.44, hot 0.12 -> 0.00, opening 0.02 -> 0.02, low 21.07 -> 20.36, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, power tariff: by main: better: -0.598 over the plan and the day after (noise 0.001, 4 pairs)
+      first main -> head: number 32.89 -> 25.18, money 30.19 -> 22.52, comfort 2.70 -> 2.66, end 0.00 -> 0.00, opening 0.01 -> 0.01, low 20.88 -> 20.88, served 10.44 -> 10.44
+      after main -> head: number 228.81 -> 235.91, money 58.11 -> 58.11, comfort 3.17 -> 3.60, end 167.53 -> 174.21, water 0.01 -> 0.01, opening 0.03 -> 0.03, low 17.84 -> 17.45, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, start price: by main: better: -20.128 over the plan and the day after (noise 0.098, 4 pairs)
+      first main -> head: number 41.39 -> 12.84, money 34.67 -> 8.12, comfort 6.72 -> 4.72, end 0.00 -> 0.00, low 20.98 -> 20.98, served 10.44 -> 10.44
+      after main -> head: number 79.79 -> 88.19, money 37.60 -> 39.55, comfort 9.89 -> 6.50, end 32.29 -> 42.13, hot 0.02 -> 0.00, low 22.00 -> 19.59, served 10.44 -> 10.44
+  extra two tank + valve smart_write, grid fee: by main: better: -1.905 over the plan and the day after (noise 0.270, 4 pairs)
+      first main -> head: number 12.72 -> 9.70, money 10.96 -> 7.95, comfort 1.76 -> 1.75, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.56 -> 20.52, served 10.44 -> 10.44
+      after main -> head: number 10.63 -> 11.77, money 12.42 -> 13.66, comfort 1.45 -> 0.98, end -3.22 -> -2.93, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.09 -> 19.85, served 10.44 -> 10.44
+  extra two tank + valve smart_write, pins: by main: equal: +0.057 over the plan and the day after (noise 0.355, 4 pairs)
+      first main -> head: number 33.05 -> 32.69, money 28.74 -> 28.37, comfort 4.31 -> 4.32, end 0.00 -> 0.00, water 0.15 -> 0.15, opening 0.57 -> 0.57, low 16.76 -> 16.73, served 10.44 -> 10.44
+      after main -> head: number 93.12 -> 93.61, money 56.42 -> 57.27, comfort 4.61 -> 4.62, end 31.81 -> 31.70, water 0.25 -> 0.25, opening 0.58 -> 0.58, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + valve smart_write, quiet hours: by main: LEANS, HARD IN THE DAY AFTER: rooms colder than their minimum: +516.766 over the plan and the day after (noise 1434.274, 4 pairs)
+      first main -> head: number 48.91 -> 46.66, money 44.08 -> 41.82, comfort 4.82 -> 4.84, end 0.00 -> 0.00, water 1.88 -> 1.88, opening 7.09 -> 7.09, low 17.00 -> 17.00, served 10.44 -> 10.44
+      after main -> head: number 1270.09 -> 1789.11, money 106.75 -> 110.31, comfort 1105.05 -> 1620.72, end 58.55 -> 58.16, cold 6.95 -> 9.09, water 3.12 -> 3.12, opening 12.05 -> 12.05, low 15.00 -> 14.81, served 10.44 -> 10.44
+  extra two tank + wood coil, grid fee: by main: equal: -0.337 over the plan and the day after (noise 0.439, 4 pairs)
+      first main -> head: number 26.26 -> 24.04, money 23.05 -> 20.76, comfort 3.21 -> 3.28, end 0.00 -> 0.00, water 0.14 -> 0.14, opening 0.54 -> 0.54, low 17.16 -> 17.12, served 10.44 -> 10.44
+      after main -> head: number 50.42 -> 52.28, money 35.45 -> 36.42, comfort 3.39 -> 3.44, end 11.68 -> 12.55, cold 0.02 -> 0.01, water 0.28 -> 0.28, opening 0.58 -> 0.58, low 16.96 -> 16.98, served 10.44 -> 10.44
+  extra two tank + wood coil, learned tight, pump better: by main: better: -2.103 over the plan and the day after (noise 0.014, 4 pairs)
+      first main -> head: number 7.33 -> 6.10, money 4.63 -> 3.40, comfort 2.70 -> 2.70, end 0.00 -> 0.00, water 0.07 -> 0.07, opening 0.28 -> 0.28, low 21.01 -> 21.01, served 10.44 -> 10.44
+      after main -> head: number 5.41 -> 4.54, money 4.61 -> 4.62, comfort 2.86 -> 1.94, end -2.06 -> -2.03, water 0.20 -> 0.20, opening 0.49 -> 0.49, low 20.80 -> 20.34, served 10.44 -> 10.44
+  extra two tank + wood coil, pins: by main: equal: -0.359 over the plan and the day after (noise 0.536, 4 pairs)
+      first main -> head: number 67.69 -> 64.40, money 63.56 -> 59.77, comfort 4.13 -> 4.63, end 0.00 -> 0.00, cold 0.05 -> 0.06, water 0.14 -> 0.14, opening 0.57 -> 0.58, low 16.92 -> 16.93, served 10.44 -> 10.44
+      after main -> head: number 126.99 -> 129.90, money 90.46 -> 96.09, comfort 4.36 -> 4.02, end 31.87 -> 29.98, water 0.21 -> 0.21, opening 0.42 -> 0.42, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + wood coil, quiet hours: by main: LEANS, HARD IN THE DAY AFTER: rooms colder than their minimum: +99.103 over the plan and the day after (noise 407.115, 4 pairs)
+      first main -> head: number 32.58 -> 32.13, money 28.17 -> 27.46, comfort 4.41 -> 4.67, end 0.00 -> 0.00, cold 0.04 -> 0.03, water 1.82 -> 1.82, opening 6.74 -> 6.74, low 16.39 -> 16.50, served 10.44 -> 10.44
+      after main -> head: number 3361.95 -> 3461.50, money 100.36 -> 101.58, comfort 3223.32 -> 3322.02, end 38.38 -> 37.90, cold 15.49 -> 15.69, water 3.15 -> 3.16, opening 12.06 -> 12.07, low 14.30 -> 14.29, served 10.44 -> 10.44
+  extra two tank, away: by main: equal: +0.050 over the plan and the day after (noise 0.454, 4 pairs)
+      first main -> head: number 40.61 -> 39.87, money 28.88 -> 28.10, comfort 11.73 -> 11.78, end 0.00 -> 0.00, water 0.12 -> 0.12, window 0.01 -> 0.01, opening 0.43 -> 0.43, low 15.12 -> 15.07, served 10.44 -> 10.44
+      after main -> head: number 102.55 -> 103.31, money 81.41 -> 81.88, comfort 2.70 -> 2.69, end 18.34 -> 18.49, water 0.21 -> 0.21, opening 0.42 -> 0.42, low 15.00 -> 15.00, served 10.44 -> 10.44
+  extra two tank, learned tight, pump better: by main: better: -0.884 over the plan and the day after (noise 0.245, 4 pairs)
+      first main -> head: number 43.47 -> 40.16, money 39.80 -> 36.41, comfort 3.67 -> 3.74, end 0.00 -> 0.00, water 0.20 -> 0.20, opening 0.58 -> 0.58, low 17.15 -> 17.06, served 10.44 -> 10.44
+      after main -> head: number 82.94 -> 85.37, money 58.41 -> 61.12, comfort 4.04 -> 3.98, end 20.33 -> 20.30, water 0.18 -> 0.18, opening 0.58 -> 0.58, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank, pins: by main: better: -0.644 over the plan and the day after (noise 0.187, 4 pairs)
+      first main -> head: number 24.00 -> 22.25, money 21.34 -> 19.59, comfort 2.66 -> 2.66, end 0.00 -> 0.00, water 0.25 -> 0.25, opening 0.57 -> 0.57, low 17.68 -> 17.67, served 10.44 -> 10.44
+      after main -> head: number 42.20 -> 43.31, money 30.54 -> 31.60, comfort 2.58 -> 2.59, end 9.15 -> 9.11, water 0.29 -> 0.29, opening 0.59 -> 0.59, low 17.35 -> 17.34, served 10.44 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away: by main: WORSE: +15831.382 over the plan and the day after (noise 194.537, 4 pairs)
+      first main -> head: number 95.46 -> 2948.37, money 59.74 -> 192.37, comfort 35.72 -> 2756.00, end 0.00 -> 0.00, hot 0.00 -> 22.31, water 225.27 -> 103.59, window 202.19 -> 95.19, opening 26.95 -> 20.18, beyond 0.57 -> 45.84, low 18.60 -> 20.96, served 4.37 -> 8.33
+      after main -> head: number 109.69 -> 13088.17, money 71.43 -> 50.71, comfort 26.84 -> 13023.70, end 11.45 -> 13.75, hot 0.00 -> 73.85, water 224.09 -> 170.19, window 200.47 -> 160.21, opening 27.82 -> 24.23, beyond 4.12 -> 0.00, low 18.42 -> 22.20, served 4.39 -> 6.04
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse: by main: WORSE: +166905.699 over the plan and the day after (noise 2392.732, 4 pairs)
+      first main -> head: number 1425.29 -> 36782.80, money 28.93 -> 121.80, comfort 1396.35 -> 36661.00, end 0.00 -> 0.00, hot 20.39 -> 93.47, water 180.24 -> 31.73, window 169.93 -> 27.63, opening 22.68 -> 12.18, beyond 2.69 -> 23.74, low 21.00 -> 21.00, served 5.59 -> 10.08
+      after main -> head: number 13479.84 -> 145028.03, money 23.74 -> 18.67, comfort 13447.02 -> 145001.80, end 9.12 -> 7.57, hot 72.25 -> 229.24, water 162.61 -> 104.44, window 151.91 -> 98.04, opening 22.11 -> 12.62, low 23.32 -> 27.26, served 6.27 -> 8.41
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar: by main: WORSE: +210936.524 over the plan and the day after (noise 18306.570, 4 pairs)
+      first main -> head: number 2580.02 -> 37673.73, money 18.69 -> 94.40, comfort 2561.33 -> 37579.33, end 0.00 -> 0.00, hot 25.52 -> 96.89, water 193.07 -> 17.93, window 180.80 -> 15.10, opening 26.34 -> 7.75, over 0.00 -> 1.11, over_user 0.00 -> 1.11, beyond 0.00 -> 9.31, low 21.00 -> 21.00, served 5.10 -> 10.41
+      after main -> head: number 21214.03 -> 197056.84, money 16.44 -> 14.18, comfort 21190.94 -> 197037.24, end 6.62 -> 5.52, hot 85.33 -> 256.15, water 161.75 -> 104.65, window 150.15 -> 97.65, opening 26.09 -> 15.93, low 23.59 -> 27.70, served 6.29 -> 8.38
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff: by main: WORSE: +15172.616 over the plan and the day after (noise 714.250, 4 pairs)
+      first main -> head: number 121.00 -> 2881.31, money 118.80 -> 215.30, comfort 2.20 -> 2666.01, end 0.00 -> 0.00, hot 0.00 -> 22.31, water 193.75 -> 103.64, window 177.64 -> 95.25, opening 26.88 -> 20.18, beyond 10.96 -> 45.70, low 19.47 -> 20.96, served 5.07 -> 8.33
+      after main -> head: number 158.25 -> 12570.55, money 111.93 -> 71.93, comfort 31.30 -> 12476.53, end 15.11 -> 22.04, hot 1.70 -> 72.59, water 181.97 -> 170.75, window 168.32 -> 160.72, opening 26.04 -> 24.31, beyond 0.64 -> 0.00, low 20.06 -> 22.16, served 5.47 -> 6.02
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price: by main: WORSE: +99452.069 over the plan and the day after (noise 9377.493, 4 pairs)
+      first main -> head: number 135.28 -> 22011.81, money 51.50 -> 163.33, comfort 83.78 -> 21848.49, end 0.00 -> 0.00, hot 3.16 -> 76.25, water 194.20 -> 26.55, window 181.41 -> 23.07, opening 22.90 -> 10.21, beyond 1.19 -> 18.19, low 20.54 -> 20.99, served 5.19 -> 10.31
+      after main -> head: number 1902.92 -> 79478.45, money 44.11 -> 30.87, comfort 1852.29 -> 79438.62, end 6.60 -> 9.08, hot 26.65 -> 181.54, water 185.78 -> 111.27, window 174.52 -> 105.06, opening 23.46 -> 13.54, low 21.58 -> 25.33, served 5.40 -> 8.18
+  extra minimal + emitters radiators/floor, start price: by main: equal: +0.041 over the plan and the day after (noise 0.020, 4 pairs)
+      first main -> head: number 35.90 -> 35.98, money 31.82 -> 31.92, comfort 4.08 -> 4.06, end 0.00 -> 0.00, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 18.89 -> 18.91, served 10.44 -> 10.44
+      after main -> head: number 38.93 -> 38.90, money 34.09 -> 34.36, comfort 3.77 -> 3.71, end 1.07 -> 0.83, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 18.88 -> 18.95, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, grid fee: by main: WORSE: +78.599 over the plan and the day after (noise 15.657, 4 pairs)
+      first main -> head: number 51.25 -> 135.11, money 50.42 -> 132.91, comfort 0.83 -> 2.19, end 0.00 -> 0.00, water 221.04 -> 0.03, window 210.53 -> 0.01, opening 31.26 -> 0.05, beyond 0.23 -> 0.25, low 19.87 -> 20.79, served 4.08 -> 10.44
+      after main -> head: number 54.73 -> 48.96, money 49.11 -> 34.22, comfort 0.45 -> 3.85, end 5.32 -> 9.94, water 223.06 -> 205.48, window 209.48 -> 191.69, opening 31.22 -> 28.22, beyond 0.40 -> 0.00, low 19.72 -> 20.15, served 4.10 -> 4.68
+  extra minimal + pump outlet 55 C, combi, learned tight, pump better: by main: WORSE: +4421.197 over the plan and the day after (noise 39.815, 4 pairs)
+      first main -> head: number 14.42 -> 1269.33, money 11.13 -> 25.50, comfort 3.28 -> 1243.83, end 0.00 -> 0.00, hot 0.00 -> 11.36, water 198.10 -> 0.00, window 185.21 -> 0.00, opening 30.66 -> 0.00, low 20.99 -> 20.99, served 4.78 -> 10.44
+      after main -> head: number 1709.77 -> 4876.05, money 16.48 -> 20.35, comfort 1692.50 -> 4855.36, end 0.80 -> 0.34, hot 14.85 -> 31.36, water 109.12 -> 54.31, window 101.55 -> 46.76, opening 25.23 -> 26.08, low 22.69 -> 23.53, served 7.94 -> 9.65
+  extra minimal + pump outlet 55 C, combi, pins: by main: WORSE, HARD IN THE DAY AFTER: store over 2 K under what a window asks for as it opens: +53.232 over the plan and the day after (noise 2.698, 4 pairs)
+      first main -> head: number 105.05 -> 186.20, money 103.27 -> 184.66, comfort 1.78 -> 1.54, end 0.00 -> 0.00, water 188.08 -> 50.25, window 175.08 -> 46.70, opening 28.17 -> 14.19, beyond 8.81 -> 15.61, low 18.92 -> 20.55, served 5.11 -> 9.11
+      after main -> head: number 122.41 -> 94.50, money 105.95 -> 82.33, comfort 1.43 -> 3.29, end 15.09 -> 8.88, water 186.11 -> 183.03, window 173.31 -> 170.06, opening 27.39 -> 27.81, beyond 3.34 -> 0.00, low 18.93 -> 19.70, served 5.19 -> 5.30
+  extra minimal + pump outlet 55 C, combi, quiet hours: by main: better: -131.253 over the plan and the day after (noise 92.134, 4 pairs)
+      first main -> head: number 79.26 -> 153.12, money 75.20 -> 150.92, comfort 4.05 -> 2.20, end 0.00 -> 0.00, water 200.50 -> 71.35, window 184.98 -> 62.18, opening 33.93 -> 33.93, beyond 0.09 -> 6.84, low 17.89 -> 18.33, served 4.83 -> 8.54
+      after main -> head: number 299.69 -> 94.55, money 100.62 -> 62.96, comfort 167.83 -> 2.89, end 31.15 -> 28.59, cold 1.52 -> 0.00, water 212.11 -> 198.69, window 191.65 -> 184.50, opening 35.41 -> 32.27, beyond 3.72 -> 0.00, low 16.61 -> 18.35, served 4.63 -> 4.91
+  extra minimal, power tariff: by main: equal: -0.004 over the plan and the day after (noise 0.085, 4 pairs)
+      first main -> head: number 9.45 -> 9.47, money 8.51 -> 8.57, comfort 0.94 -> 0.91, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.64 -> 20.60, served 10.44 -> 10.44
+      after main -> head: number 4.76 -> 4.74, money 7.78 -> 7.87, comfort 1.09 -> 1.08, end -4.11 -> -4.19, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.74 -> 20.73, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, away: by main: better: -2.011 over the plan and the day after (noise 0.082, 4 pairs)
+      first main -> head: number 76.61 -> 75.11, money 12.83 -> 11.34, comfort 63.78 -> 63.77, end 0.00 -> 0.00, opening 0.01 -> 0.01, low 20.88 -> 20.88, served 10.44 -> 10.44
+      after main -> head: number 126.84 -> 126.34, money 16.58 -> 18.53, comfort 15.46 -> 14.06, end 94.80 -> 93.75, low 17.00 -> 16.90, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, learned leaky, pump worse: by main: better: -6.593 over the plan and the day after (noise 0.057, 4 pairs)
+      first main -> head: number 839.52 -> 820.32, money 30.46 -> 11.26, comfort 809.07 -> 809.07, end 0.00 -> 0.00, hot 11.89 -> 11.89, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 20.99 -> 20.99, served 10.44 -> 10.44
+      after main -> head: number 2645.86 -> 2658.47, money 30.39 -> 32.01, comfort 2615.53 -> 2615.53, end -0.04 -> 10.95, hot 24.47 -> 24.47, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 23.23 -> 23.23, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, own solar: by main: equal: +0.029 over the plan and the day after (noise 0.408, 4 pairs)
+      first main -> head: number 852.81 -> 852.74, money 22.43 -> 22.20, comfort 830.38 -> 830.54, end 0.00 -> 0.00, hot 12.03 -> 12.03, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 21.00 -> 21.00, served 10.44 -> 10.44
+      after main -> head: number 2775.77 -> 2775.85, money 21.22 -> 21.36, comfort 2763.40 -> 2763.41, end -8.96 -> -8.89, hot 25.15 -> 25.15, low 23.26 -> 23.26, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, quiet hours: by main: better: -11.760 over the plan and the day after (noise 0.000, 4 pairs)
+      first main -> head: number 32.13 -> 11.76, money 28.41 -> 8.04, comfort 3.72 -> 3.72, end 0.00 -> 0.00, low 20.98 -> 20.98, served 10.44 -> 10.44
+      after main -> head: number 86.33 -> 94.94, money 14.79 -> 22.79, comfort 5.62 -> 3.43, end 65.92 -> 68.72, water 1.45 -> 1.45, window 0.19 -> 0.19, opening 5.05 -> 5.05, low 20.76 -> 19.51, served 10.44 -> 10.44
+  extra two tank + valve smart_write, away: by main: better: -0.201 over the plan and the day after (noise 0.309, 4 pairs)
+      first main -> head: number 26.55 -> 24.65, money 8.47 -> 6.57, comfort 18.08 -> 18.08, end 0.00 -> 0.00, water 0.25 -> 0.25, opening 0.57 -> 0.57, low 16.73 -> 16.68, served 10.44 -> 10.44
+      after main -> head: number 25.76 -> 27.44, money 20.45 -> 22.11, comfort 1.83 -> 1.80, end 3.57 -> 3.51, water 0.29 -> 0.29, opening 0.59 -> 0.59, low 15.14 -> 15.14, served 10.44 -> 10.44
+  extra two tank + valve smart_write, learned tight, pump better: by main: better: -0.922 over the plan and the day after (noise 0.225, 4 pairs)
+      first main -> head: number 17.16 -> 14.01, money 14.87 -> 11.69, comfort 2.29 -> 2.32, end 0.00 -> 0.00, water 0.24 -> 0.24, opening 0.56 -> 0.56, low 18.29 -> 18.25, served 10.44 -> 10.44
+      after main -> head: number 26.65 -> 28.88, money 20.67 -> 22.60, comfort 1.94 -> 1.93, end 4.07 -> 4.21, water 0.25 -> 0.25, opening 0.58 -> 0.58, low 17.96 -> 17.92, served 10.44 -> 10.44
+  extra two tank + valve smart_write, power tariff: by main: better: -2.196 over the plan and the day after (noise 0.573, 4 pairs)
+      first main -> head: number 9.19 -> 6.11, money 7.43 -> 4.36, comfort 1.76 -> 1.75, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.56 -> 20.50, served 10.44 -> 10.44
+      after main -> head: number 8.19 -> 9.04, money 8.26 -> 9.96, comfort 1.45 -> 0.93, end -1.51 -> -1.96, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.16 -> 19.85, served 10.44 -> 10.44
+  extra two tank + valve smart_write, start price: by main: LEANS: +0.212 over the plan and the day after (noise 0.905, 4 pairs)
+      first main -> head: number 71.41 -> 69.83, money 64.94 -> 63.00, comfort 6.46 -> 6.83, end 0.00 -> 0.00, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 17.19 -> 17.19, served 10.44 -> 10.44
+      after main -> head: number 132.09 -> 133.75, money 89.82 -> 91.86, comfort 7.26 -> 7.12, end 34.77 -> 34.72, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + wood coil, learned leaky, pump worse: by main: LEANS, HARD IN THE DAY AFTER: hot water short inside a use window: +1.589 over the plan and the day after (noise 4.023, 4 pairs)
+      first main -> head: number 103.35 -> 100.49, money 98.01 -> 95.10, comfort 5.33 -> 5.38, end 0.00 -> 0.00, cold 0.03 -> 0.07, water 0.12 -> 0.13, opening 0.45 -> 0.49, low 16.95 -> 16.93, served 10.44 -> 10.44
+      after main -> head: number 221.86 -> 226.31, money 153.04 -> 158.15, comfort 6.93 -> 7.19, end 61.92 -> 61.00, water 0.12 -> 0.12, window 0.02 -> 0.02, opening 0.42 -> 0.42, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + wood coil, own solar: by main: equal: -0.392 over the plan and the day after (noise 0.286, 4 pairs)
+      first main -> head: number 51.26 -> 48.86, money 67.26 -> 64.83, comfort -16.00 -> -15.97, end 0.00 -> 0.00, cold 0.03 -> 0.04, water 0.05 -> 0.09, opening 0.21 -> 0.37, low 16.95 -> 16.91, served 10.44 -> 10.44
+      after main -> head: number 109.67 -> 111.79, money 95.13 -> 97.02, comfort -15.71 -> -15.65, end 30.25 -> 30.30, cold 0.01 -> 0.01, water 0.20 -> 0.21, opening 0.43 -> 0.43, low 16.98 -> 16.99, served 10.44 -> 10.44
+  extra two tank + wood coil, power tariff: by main: better: -0.626 over the plan and the day after (noise 0.073, 4 pairs)
+      first main -> head: number 22.15 -> 20.30, money 19.03 -> 17.17, comfort 3.12 -> 3.13, end 0.00 -> 0.00, water 0.11 -> 0.11, opening 0.42 -> 0.42, low 17.23 -> 17.22, served 10.44 -> 10.44
+      after main -> head: number 42.55 -> 43.78, money 28.82 -> 30.39, comfort 3.10 -> 2.96, end 10.62 -> 10.39, water 0.27 -> 0.27, opening 0.58 -> 0.58, low 16.98 -> 17.07, served 10.44 -> 10.44
+  extra two tank + wood coil, start price: by main: WORSE: +1.646 over the plan and the day after (noise 0.899, 4 pairs)
+      first main -> head: number 37.83 -> 36.95, money 30.76 -> 28.69, comfort 7.07 -> 8.26, end 0.00 -> 0.00, cold 0.06 -> 0.03, water 0.12 -> 0.12, window 0.01 -> 0.00, opening 0.44 -> 0.44, low 16.91 -> 16.61, served 10.44 -> 10.44
+      after main -> head: number 93.95 -> 96.47, money 55.43 -> 56.73, comfort 7.56 -> 8.17, end 30.85 -> 31.57, water 0.21 -> 0.21, opening 0.44 -> 0.44, low 16.86 -> 16.89, served 10.44 -> 10.44
+  extra two tank, learned leaky, pump worse: by main: equal: -0.580 over the plan and the day after (noise 0.872, 4 pairs)
+      first main -> head: number 34.77 -> 33.79, money 30.84 -> 29.97, comfort 3.94 -> 3.83, end 0.00 -> 0.00, water 0.23 -> 0.23, opening 0.52 -> 0.52, low 17.00 -> 17.00, served 10.44 -> 10.44
+      after main -> head: number 71.86 -> 72.25, money 49.02 -> 49.36, comfort 3.64 -> 3.73, end 19.05 -> 19.33, water 0.25 -> 0.25, opening 0.58 -> 0.58, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank, own solar: by main: better: -0.810 over the plan and the day after (noise 0.280, 4 pairs)
+      first main -> head: number 19.38 -> 17.11, money 34.06 -> 31.86, comfort -14.69 -> -14.74, end 0.00 -> 0.00, water 0.11 -> 0.11, opening 0.42 -> 0.42, low 19.15 -> 19.16, served 10.44 -> 10.44
+      after main -> head: number 24.37 -> 25.83, money 35.48 -> 36.21, comfort -14.81 -> -14.84, end 3.65 -> 4.20, water 0.25 -> 0.25, opening 0.57 -> 0.57, low 18.45 -> 18.44, served 10.44 -> 10.44
+  extra two tank, start price: by main: better: -3.857 over the plan and the day after (noise 0.318, 4 pairs)
+      first main -> head: number 13.69 -> 9.07, money 7.93 -> 4.33, comfort 5.76 -> 4.75, end 0.00 -> 0.00, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 20.56 -> 20.46, served 10.44 -> 10.44
+      after main -> head: number 13.03 -> 13.78, money 9.13 -> 11.66, comfort 5.45 -> 3.90, end -1.55 -> -1.78, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 20.16 -> 19.92, served 10.44 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee: by main: WORSE: +14526.557 over the plan and the day after (noise 642.103, 4 pairs)
+      first main -> head: number 129.33 -> 2945.19, money 127.18 -> 287.36, comfort 2.15 -> 2657.83, end 0.00 -> 0.00, hot 0.00 -> 22.28, water 211.60 -> 104.23, window 192.51 -> 95.83, opening 28.15 -> 20.18, beyond 16.22 -> 46.01, low 19.12 -> 20.96, served 4.71 -> 8.32
+      after main -> head: number 151.78 -> 11861.52, money 131.02 -> 92.17, comfort 2.31 -> 11744.97, end 18.11 -> 24.34, hot 0.00 -> 70.40, water 204.93 -> 170.07, window 188.24 -> 159.95, opening 27.33 -> 24.39, beyond 13.68 -> 0.00, low 19.44 -> 22.19, served 4.88 -> 6.05
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better: by main: WORSE: +60891.847 over the plan and the day after (noise 90.488, 4 pairs)
+      first main -> head: number 191.16 -> 11712.98, money 66.08 -> 190.53, comfort 125.08 -> 11522.45, end 0.00 -> 0.00, hot 4.68 -> 51.90, water 184.46 -> 66.94, window 172.38 -> 60.62, opening 25.22 -> 16.91, beyond 12.05 -> 36.90, low 20.95 -> 20.98, served 5.50 -> 9.56
+      after main -> head: number 1891.68 -> 51261.70, money 62.72 -> 39.01, comfort 1820.63 -> 51212.40, end 7.84 -> 10.30, hot 26.02 -> 145.06, water 173.61 -> 134.12, window 163.19 -> 125.44, opening 24.02 -> 18.16, beyond 1.62 -> 0.00, low 21.87 -> 24.93, served 5.88 -> 7.29
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins: by main: WORSE: +208797.793 over the plan and the day after (noise 12898.000, 4 pairs)
+      first main -> head: number 2538.72 -> 38920.34, money 17.05 -> 93.32, comfort 2521.67 -> 38827.02, end 0.00 -> 0.00, hot 25.43 -> 97.83, water 188.86 -> 21.42, window 176.75 -> 18.52, opening 25.10 -> 7.75, beyond 0.00 -> 10.12, low 21.00 -> 21.00, served 5.26 -> 10.28
+      after main -> head: number 23831.63 -> 196247.80, money 19.69 -> 16.80, comfort 23805.54 -> 196227.23, end 6.52 -> 3.23, hot 90.22 -> 255.41, water 153.28 -> 98.19, window 142.75 -> 92.11, opening 21.43 -> 12.37, low 23.61 -> 27.87, served 6.59 -> 8.62
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours: by main: WORSE: +39199.295 over the plan and the day after (noise 1.596, 4 pairs)
+      first main -> head: number 44.49 -> 6875.14, money 43.41 -> 141.68, comfort 1.08 -> 6733.46, end 0.00 -> 0.00, hot 0.00 -> 32.60, water 201.54 -> 70.86, window 178.22 -> 53.72, opening 35.72 -> 35.72, beyond 0.00 -> 14.47, low 18.95 -> 18.95, served 5.15 -> 9.33
+      after main -> head: number 60.94 -> 32429.53, money 48.01 -> 40.38, comfort 1.36 -> 32379.13, end 11.57 -> 10.02, hot 0.00 -> 117.88, water 204.32 -> 123.80, window 178.34 -> 111.82, opening 35.99 -> 30.15, low 18.73 -> 24.52, served 5.17 -> 7.74
+THE DAY AFTER, planned and priced by head:
+  extra minimal + emitters radiators/floor, pins: by head: LEANS: +0.053 over the plan and the day after (noise 0.093, 4 pairs)
+      first main -> head: number 9.96 -> 10.02, money 9.06 -> 9.14, comfort 0.90 -> 0.88, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.43 -> 20.41, served 10.44 -> 10.44
+      after main -> head: number 5.38 -> 5.37, money 8.60 -> 7.99, comfort 0.99 -> 1.02, end -4.20 -> -3.64, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.43 -> 20.48, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, away: by head: WORSE: +11140.512 over the plan and the day after (noise 114.218, 4 pairs)
+      first main -> head: number 67.78 -> 2969.47, money 12.88 -> 40.26, comfort 54.89 -> 2929.20, end 0.00 -> 0.00, hot 0.00 -> 11.10, water 212.86 -> 0.01, window 199.06 -> 0.00, opening 30.88 -> 0.03, low 20.94 -> 20.95, served 4.36 -> 10.44
+      after main -> head: number 4863.42 -> 13102.25, money 37.63 -> 28.78, comfort 4825.62 -> 13073.04, end 0.30 -> 0.42, hot 15.28 -> 33.35, water 0.01 -> 0.03, opening 0.01 -> 0.11, beyond 0.00 -> 0.40, low 21.82 -> 23.46, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, learned leaky, pump worse: by head: WORSE: +58.823 over the plan and the day after (noise 1.295, 4 pairs)
+      first main -> head: number 153.72 -> 218.64, money 150.23 -> 217.49, comfort 3.49 -> 1.16, end 0.00 -> 0.00, water 183.13 -> 129.66, window 171.34 -> 119.12, opening 23.66 -> 22.72, beyond 9.76 -> 31.77, low 18.07 -> 19.34, served 5.40 -> 7.41
+      after main -> head: number 228.25 -> 221.87, money 220.03 -> 216.88, comfort 1.68 -> 1.59, end 6.45 -> 3.40, water 128.31 -> 79.37, window 117.84 -> 72.11, opening 22.10 -> 20.07, beyond 33.70 -> 36.09, low 18.40 -> 20.87, served 7.46 -> 9.17
+  extra minimal + pump outlet 55 C, combi, own solar: by head: WORSE: +110.538 over the plan and the day after (noise 33.964, 4 pairs)
+      first main -> head: number 93.87 -> 187.83, money 111.25 -> 205.92, comfort -17.38 -> -18.09, end 0.00 -> 0.00, water 188.68 -> 42.41, window 175.39 -> 38.86, opening 28.99 -> 14.19, beyond 8.06 -> 22.11, low 19.40 -> 20.55, served 5.10 -> 9.44
+      after main -> head: number 187.42 -> 204.05, money 205.77 -> 210.13, comfort -18.42 -> -6.08, end 0.08 -> 0.00, hot 0.00 -> 0.16, water 32.78 -> 18.38, window 31.20 -> 18.38, opening 6.26 -> 0.00, beyond 7.80 -> 4.85, low 19.77 -> 22.43, served 9.76 -> 10.19
+  extra minimal + pump outlet 55 C, combi, power tariff: by head: WORSE: +50.972 over the plan and the day after (noise 13.197, 4 pairs)
+      first main -> head: number 42.29 -> 99.02, money 41.46 -> 96.82, comfort 0.83 -> 2.19, end 0.00 -> 0.00, water 211.38 -> 0.02, window 200.89 -> 0.01, opening 31.24 -> 0.03, beyond 0.41 -> 0.15, low 19.95 -> 20.79, served 4.47 -> 10.44
+      after main -> head: number 91.84 -> 86.32, money 88.47 -> 76.36, comfort 1.64 -> 8.24, end 1.73 -> 1.71, hot 0.00 -> 0.04, water 0.01 -> 0.00, opening 0.03 -> 0.00, low 20.02 -> 22.52, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, start price: by head: WORSE: +118.606 over the plan and the day after (noise 37.385, 4 pairs)
+      first main -> head: number 60.27 -> 168.40, money 51.93 -> 165.69, comfort 8.34 -> 2.71, end 0.00 -> 0.00, water 214.90 -> 42.29, window 199.45 -> 38.74, opening 31.37 -> 14.19, beyond 5.68 -> 21.91, low 18.74 -> 20.55, served 4.50 -> 9.42
+      after main -> head: number 173.77 -> 194.36, money 171.73 -> 184.26, comfort 1.99 -> 11.77, end 0.04 -> 0.00, hot 0.00 -> 0.10, water 49.22 -> 18.65, window 44.06 -> 18.55, opening 20.63 -> 0.00, beyond 25.93 -> 4.93, low 18.68 -> 22.39, served 9.19 -> 10.18
+  extra no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False, own solar: by head: equal: -0.136 over the plan and the day after (noise 0.444, 4 pairs)
+      first main -> head: number 74.97 -> 74.96, money 90.98 -> 90.96, comfort -16.01 -> -16.00, end 0.00 -> 0.00, water 0.02 -> 0.02, window 0.01 -> 0.01, opening 0.03 -> 0.03, low 17.00 -> 17.00, served 10.44 -> 10.44
+      after main -> head: number 87.60 -> 87.53, money 98.15 -> 97.80, comfort -16.38 -> -16.30, end 5.90 -> 5.95, water 0.11 -> 0.11, opening 0.42 -> 0.42, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, grid fee: by head: better: -1.274 over the plan and the day after (noise 0.103, 4 pairs)
+      first main -> head: number 39.40 -> 30.89, money 36.70 -> 28.23, comfort 2.70 -> 2.66, end 0.00 -> 0.00, opening 0.01 -> 0.01, low 20.88 -> 20.88, served 10.44 -> 10.44
+      after main -> head: number 211.33 -> 218.56, money 47.39 -> 47.39, comfort 3.40 -> 3.89, end 160.55 -> 167.28, low 17.54 -> 17.15, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, learned tight, pump better: by head: better: -12.940 over the plan and the day after (noise 0.114, 4 pairs)
+      first main -> head: number 33.75 -> 22.71, money 30.07 -> 19.03, comfort 3.68 -> 3.68, end 0.00 -> 0.00, opening 0.00 -> 0.01, low 20.96 -> 20.96, served 10.44 -> 10.44
+      after main -> head: number 72.69 -> 70.80, money 14.92 -> 15.26, comfort 11.29 -> 4.98, end 46.48 -> 50.55, hot 0.12 -> 0.00, opening 0.02 -> 0.02, low 21.07 -> 20.36, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, power tariff: by head: better: -0.979 over the plan and the day after (noise 0.002, 4 pairs)
+      first main -> head: number 32.89 -> 25.18, money 30.19 -> 22.52, comfort 2.70 -> 2.66, end 0.00 -> 0.00, opening 0.01 -> 0.01, low 20.88 -> 20.88, served 10.44 -> 10.44
+      after main -> head: number 192.54 -> 199.27, money 58.11 -> 51.13, comfort 3.17 -> 3.73, end 131.27 -> 144.41, water 0.01 -> 0.01, opening 0.03 -> 0.03, low 17.84 -> 17.34, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, start price: by head: better: -21.448 over the plan and the day after (noise 0.099, 4 pairs)
+      first main -> head: number 41.39 -> 12.84, money 34.67 -> 8.12, comfort 6.72 -> 4.72, end 0.00 -> 0.00, low 20.98 -> 20.98, served 10.44 -> 10.44
+      after main -> head: number 59.94 -> 67.02, money 11.36 -> 11.36, comfort 9.51 -> 5.40, end 39.08 -> 50.27, hot 0.02 -> 0.00, low 21.38 -> 19.20, served 10.44 -> 10.44
+  extra two tank + valve smart_write, grid fee: by head: better: -1.780 over the plan and the day after (noise 0.297, 4 pairs)
+      first main -> head: number 12.72 -> 9.70, money 10.96 -> 7.95, comfort 1.76 -> 1.75, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.56 -> 20.52, served 10.44 -> 10.44
+      after main -> head: number 10.27 -> 11.51, money 9.88 -> 10.23, comfort 1.43 -> 1.07, end -1.04 -> 0.29, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.08 -> 20.25, served 10.44 -> 10.44
+  extra two tank + valve smart_write, pins: by head: WORSE: +0.525 over the plan and the day after (noise 0.434, 4 pairs)
+      first main -> head: number 33.05 -> 32.69, money 28.74 -> 28.37, comfort 4.31 -> 4.32, end 0.00 -> 0.00, water 0.15 -> 0.15, opening 0.57 -> 0.57, low 16.76 -> 16.73, served 10.44 -> 10.44
+      after main -> head: number 90.98 -> 91.97, money 56.23 -> 57.97, comfort 4.64 -> 4.28, end 30.10 -> 29.63, water 0.25 -> 0.25, opening 0.58 -> 0.58, low 16.89 -> 16.94, served 10.44 -> 10.44
+  extra two tank + valve smart_write, quiet hours: by head: LEANS, HARD IN THE DAY AFTER: rooms colder than their minimum: +516.597 over the plan and the day after (noise 1434.286, 4 pairs)
+      first main -> head: number 48.91 -> 46.66, money 44.08 -> 41.82, comfort 4.82 -> 4.84, end 0.00 -> 0.00, water 1.88 -> 1.88, opening 7.09 -> 7.09, low 17.00 -> 17.00, served 10.44 -> 10.44
+      after main -> head: number 1264.99 -> 1783.83, money 105.33 -> 109.54, comfort 1105.07 -> 1620.76, end 54.52 -> 53.52, cold 6.96 -> 9.09, water 3.12 -> 3.12, opening 12.05 -> 12.05, low 15.00 -> 14.81, served 10.44 -> 10.44
+  extra two tank + wood coil, grid fee: by head: better: -0.573 over the plan and the day after (noise 0.679, 4 pairs)
+      first main -> head: number 26.26 -> 24.04, money 23.05 -> 20.76, comfort 3.21 -> 3.28, end 0.00 -> 0.00, water 0.14 -> 0.14, opening 0.54 -> 0.54, low 17.16 -> 17.12, served 10.44 -> 10.44
+      after main -> head: number 49.46 -> 51.18, money 32.86 -> 35.98, comfort 3.37 -> 3.12, end 13.32 -> 12.04, cold 0.01 -> 0.02, water 0.28 -> 0.28, opening 0.58 -> 0.58, low 16.97 -> 16.95, served 10.44 -> 10.44
+  extra two tank + wood coil, learned tight, pump better: by head: better: -2.094 over the plan and the day after (noise 0.014, 4 pairs)
+      first main -> head: number 7.33 -> 6.10, money 4.63 -> 3.40, comfort 2.70 -> 2.70, end 0.00 -> 0.00, water 0.07 -> 0.07, opening 0.28 -> 0.28, low 21.01 -> 21.01, served 10.44 -> 10.44
+      after main -> head: number 4.36 -> 3.49, money 3.37 -> 3.37, comfort 2.86 -> 1.94, end -1.87 -> -1.82, water 0.20 -> 0.20, opening 0.49 -> 0.49, low 20.80 -> 20.34, served 10.44 -> 10.44
+  extra two tank + wood coil, pins: by head: equal: -0.411 over the plan and the day after (noise 0.885, 4 pairs)
+      first main -> head: number 67.69 -> 64.40, money 63.56 -> 59.77, comfort 4.13 -> 4.63, end 0.00 -> 0.00, cold 0.05 -> 0.06, water 0.14 -> 0.14, opening 0.57 -> 0.58, low 16.92 -> 16.93, served 10.44 -> 10.44
+      after main -> head: number 125.12 -> 128.04, money 88.83 -> 91.23, comfort 4.53 -> 4.60, end 31.71 -> 32.02, water 0.21 -> 0.21, opening 0.42 -> 0.42, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + wood coil, quiet hours: by head: LEANS, HARD IN THE DAY AFTER: rooms colder than their minimum: +99.012 over the plan and the day after (noise 407.160, 4 pairs)
+      first main -> head: number 32.58 -> 32.13, money 28.17 -> 27.46, comfort 4.41 -> 4.67, end 0.00 -> 0.00, cold 0.04 -> 0.03, water 1.82 -> 1.82, opening 6.74 -> 6.74, low 16.39 -> 16.50, served 10.44 -> 10.44
+      after main -> head: number 3358.73 -> 3458.19, money 100.45 -> 100.95, comfort 3223.12 -> 3322.17, end 35.02 -> 35.45, cold 15.49 -> 15.69, water 3.15 -> 3.16, opening 12.06 -> 12.07, low 14.30 -> 14.29, served 10.44 -> 10.44
+  extra two tank, away: by head: equal: -0.271 over the plan and the day after (noise 0.249, 4 pairs)
+      first main -> head: number 40.61 -> 39.87, money 28.88 -> 28.10, comfort 11.73 -> 11.78, end 0.00 -> 0.00, water 0.12 -> 0.12, window 0.01 -> 0.01, opening 0.43 -> 0.43, low 15.12 -> 15.07, served 10.44 -> 10.44
+      after main -> head: number 98.84 -> 99.28, money 81.15 -> 81.87, comfort 2.71 -> 2.65, end 15.01 -> 14.68, water 0.21 -> 0.21, opening 0.42 -> 0.42, low 15.00 -> 15.00, served 10.44 -> 10.44
+  extra two tank, learned tight, pump better: by head: better: -0.986 over the plan and the day after (noise 0.272, 4 pairs)
+      first main -> head: number 43.47 -> 40.16, money 39.80 -> 36.41, comfort 3.67 -> 3.74, end 0.00 -> 0.00, water 0.20 -> 0.20, opening 0.58 -> 0.58, low 17.15 -> 17.06, served 10.44 -> 10.44
+      after main -> head: number 81.84 -> 84.17, money 54.95 -> 58.27, comfort 4.05 -> 4.04, end 22.67 -> 21.98, water 0.18 -> 0.18, opening 0.58 -> 0.58, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank, pins: by head: better: -0.646 over the plan and the day after (noise 0.200, 4 pairs)
+      first main -> head: number 24.00 -> 22.25, money 21.34 -> 19.59, comfort 2.66 -> 2.66, end 0.00 -> 0.00, water 0.25 -> 0.25, opening 0.57 -> 0.57, low 17.68 -> 17.67, served 10.44 -> 10.44
+      after main -> head: number 41.29 -> 42.39, money 28.52 -> 29.96, comfort 2.63 -> 2.60, end 10.02 -> 9.88, water 0.29 -> 0.29, opening 0.59 -> 0.59, low 17.31 -> 17.33, served 10.44 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away: by head: WORSE: +82818.609 over the plan and the day after (noise 648.169, 4 pairs)
+      first main -> head: number 95.46 -> 6591.44, money 59.74 -> 192.37, comfort 35.72 -> 6399.06, end 0.00 -> 0.00, hot 0.00 -> 22.31, water 225.27 -> 103.59, window 202.19 -> 95.19, opening 26.95 -> 20.18, beyond 0.57 -> 45.84, low 18.60 -> 20.96, served 4.37 -> 8.33
+      after main -> head: number 3420.84 -> 79743.47, money 192.72 -> 189.15, comfort 3219.44 -> 79547.51, end 8.75 -> 6.82, hot 13.42 -> 123.60, water 111.13 -> 58.67, window 102.08 -> 53.46, opening 21.83 -> 12.87, beyond 46.10 -> 33.86, low 19.77 -> 23.76, served 8.04 -> 9.92
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned leaky, pump worse: by head: WORSE: +325368.129 over the plan and the day after (noise 7981.950, 4 pairs)
+      first main -> head: number 3741.59 -> 78679.72, money 28.93 -> 121.80, comfort 3712.65 -> 78557.91, end 0.00 -> 0.00, hot 20.39 -> 93.47, water 180.24 -> 31.73, window 169.93 -> 27.63, opening 22.68 -> 12.18, beyond 2.69 -> 23.74, low 21.00 -> 21.00, served 5.59 -> 10.08
+      after main -> head: number 111914.79 -> 362608.88, money 106.53 -> 76.11, comfort 111807.74 -> 362528.65, end 3.15 -> 4.16, hot 129.84 -> 251.24, water 25.44 -> 1.98, window 22.08 -> 0.34, opening 9.00 -> 3.53, beyond 18.48 -> 0.00, low 23.32 -> 27.26, served 10.34 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, own solar: by head: WORSE: +364609.323 over the plan and the day after (noise 26192.415, 4 pairs)
+      first main -> head: number 6573.16 -> 80914.58, money 18.69 -> 94.40, comfort 6554.47 -> 80820.18, end 0.00 -> 0.00, hot 25.52 -> 96.89, water 193.07 -> 17.93, window 180.80 -> 15.10, opening 26.34 -> 7.75, over 0.00 -> 1.11, over_user 0.00 -> 1.11, beyond 0.00 -> 9.31, low 21.00 -> 21.00, served 5.10 -> 10.41
+      after main -> head: number 158753.03 -> 449020.93, money 82.92 -> 57.78, comfort 158666.02 -> 448959.49, end 3.83 -> 3.67, hot 153.19 -> 268.79, water 4.28 -> 1.42, window 2.46 -> 0.00, opening 4.25 -> 3.14, low 23.62 -> 27.70, served 10.43 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff: by head: WORSE: +69864.847 over the plan and the day after (noise 2726.026, 4 pairs)
+      first main -> head: number 121.00 -> 6524.44, money 118.80 -> 215.30, comfort 2.20 -> 6309.14, end 0.00 -> 0.00, hot 0.00 -> 22.31, water 193.75 -> 103.64, window 177.64 -> 95.25, opening 26.88 -> 20.18, beyond 10.96 -> 45.70, low 19.47 -> 20.96, served 5.07 -> 8.33
+      after main -> head: number 14432.07 -> 77893.47, money 214.31 -> 211.49, comfort 14205.22 -> 77671.17, end 12.71 -> 10.81, hot 40.43 -> 122.23, water 91.09 -> 59.35, window 83.56 -> 54.09, opening 18.20 -> 12.98, beyond 41.24 -> 34.06, low 21.52 -> 23.76, served 8.79 -> 9.90
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price: by head: WORSE: +186978.092 over the plan and the day after (noise 20238.433, 4 pairs)
+      first main -> head: number 332.22 -> 47598.31, money 51.50 -> 163.33, comfort 280.72 -> 47434.98, end 0.00 -> 0.00, hot 3.16 -> 76.25, water 194.20 -> 26.55, window 181.41 -> 23.07, opening 22.90 -> 10.21, beyond 1.19 -> 18.19, low 20.54 -> 20.99, served 5.19 -> 10.31
+      after main -> head: number 62956.20 -> 202668.20, money 144.20 -> 94.04, comfort 62806.54 -> 202567.89, end 5.09 -> 5.86, hot 98.62 -> 200.44, water 21.06 -> 2.40, window 18.08 -> 0.62, opening 8.09 -> 3.85, beyond 13.20 -> 1.46, low 22.25 -> 25.59, served 10.41 -> 10.44
+  extra minimal + emitters radiators/floor, start price: by head: LEANS: +0.089 over the plan and the day after (noise 0.082, 4 pairs)
+      first main -> head: number 35.90 -> 35.98, money 31.82 -> 31.92, comfort 4.08 -> 4.06, end 0.00 -> 0.00, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 18.89 -> 18.91, served 10.44 -> 10.44
+      after main -> head: number 38.92 -> 38.94, money 34.23 -> 34.08, comfort 3.74 -> 3.77, end 0.97 -> 1.09, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 18.92 -> 18.89, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, grid fee: by head: WORSE: +73.633 over the plan and the day after (noise 34.320, 4 pairs)
+      first main -> head: number 51.25 -> 135.11, money 50.42 -> 132.91, comfort 0.83 -> 2.19, end 0.00 -> 0.00, water 221.04 -> 0.03, window 210.53 -> 0.01, opening 31.26 -> 0.05, beyond 0.23 -> 0.25, low 19.87 -> 20.79, served 4.08 -> 10.44
+      after main -> head: number 127.05 -> 119.25, money 123.51 -> 110.97, comfort 1.55 -> 8.23, end 1.98 -> 1.96, hot 0.00 -> 0.04, opening 0.01 -> 0.00, low 19.93 -> 22.52, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, learned tight, pump better: by head: WORSE: +8976.966 over the plan and the day after (noise 48.909, 4 pairs)
+      first main -> head: number 14.42 -> 2961.31, money 11.13 -> 25.50, comfort 3.28 -> 2935.81, end 0.00 -> 0.00, hot 0.00 -> 11.36, water 198.10 -> 0.00, window 185.21 -> 0.00, opening 30.66 -> 0.00, low 20.99 -> 20.99, served 4.78 -> 10.44
+      after main -> head: number 7945.85 -> 13975.83, money 28.77 -> 17.27, comfort 7908.15 -> 13958.44, end 0.25 -> 0.12, hot 21.34 -> 34.96, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 22.69 -> 23.53, served 10.44 -> 10.44
+  extra minimal + pump outlet 55 C, combi, pins: by head: WORSE: +61.693 over the plan and the day after (noise 10.651, 4 pairs)
+      first main -> head: number 105.05 -> 186.20, money 103.27 -> 184.66, comfort 1.78 -> 1.54, end 0.00 -> 0.00, water 188.08 -> 50.25, window 175.08 -> 46.70, opening 28.17 -> 14.19, beyond 8.81 -> 15.61, low 18.92 -> 20.55, served 5.11 -> 9.11
+      after main -> head: number 189.36 -> 169.66, money 188.37 -> 162.14, comfort 0.98 -> 5.71, end 0.00 -> 1.81, water 47.59 -> 38.67, window 45.38 -> 38.67, opening 8.83 -> 0.00, beyond 2.67 -> 0.00, low 19.30 -> 22.27, served 9.19 -> 9.43
+  extra minimal + pump outlet 55 C, combi, quiet hours: by head: better: -107.322 over the plan and the day after (noise 89.567, 4 pairs)
+      first main -> head: number 79.26 -> 153.12, money 75.20 -> 150.92, comfort 4.05 -> 2.20, end 0.00 -> 0.00, water 200.50 -> 71.35, window 184.98 -> 62.18, opening 33.93 -> 33.93, beyond 0.09 -> 6.84, low 17.89 -> 18.33, served 4.83 -> 8.54
+      after main -> head: number 333.08 -> 151.89, money 161.96 -> 148.04, comfort 161.75 -> 1.28, end 10.42 -> 2.56, cold 1.49 -> 0.00, water 80.63 -> 64.66, window 66.38 -> 56.47, opening 35.41 -> 32.27, beyond 13.49 -> 9.47, low 16.62 -> 19.17, served 8.37 -> 8.70
+  extra minimal, power tariff: by head: LEANS: +0.040 over the plan and the day after (noise 0.127, 4 pairs)
+      first main -> head: number 9.45 -> 9.47, money 8.51 -> 8.57, comfort 0.94 -> 0.91, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.64 -> 20.60, served 10.44 -> 10.44
+      after main -> head: number 4.76 -> 4.78, money 7.82 -> 7.69, comfort 1.10 -> 1.09, end -4.20 -> -4.03, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.75 -> 20.74, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, away: by head: better: -2.142 over the plan and the day after (noise 0.082, 4 pairs)
+      first main -> head: number 76.61 -> 75.11, money 12.83 -> 11.34, comfort 63.78 -> 63.77, end 0.00 -> 0.00, opening 0.01 -> 0.01, low 20.88 -> 20.88, served 10.44 -> 10.44
+      after main -> head: number 99.20 -> 98.57, money 16.58 -> 16.58, comfort 15.46 -> 14.06, end 67.16 -> 67.93, low 17.00 -> 16.86, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, learned leaky, pump worse: by head: better: -12.104 over the plan and the day after (noise 0.861, 4 pairs)
+      first main -> head: number 2398.14 -> 2378.94, money 30.46 -> 11.26, comfort 2367.68 -> 2367.68, end 0.00 -> 0.00, hot 11.89 -> 11.89, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 20.99 -> 20.99, served 10.44 -> 10.44
+      after main -> head: number 6991.66 -> 6998.76, money 11.21 -> 6.00, comfort 6965.60 -> 6961.88, end 14.86 -> 30.88, hot 24.47 -> 24.47, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 23.23 -> 23.23, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, own solar: by head: LEANS: +0.041 over the plan and the day after (noise 0.070, 4 pairs)
+      first main -> head: number 2456.39 -> 2456.32, money 22.43 -> 22.20, comfort 2433.95 -> 2434.12, end 0.00 -> 0.00, hot 12.03 -> 12.03, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 21.00 -> 21.00, served 10.44 -> 10.44
+      after main -> head: number 7341.16 -> 7341.24, money 16.34 -> 16.27, comfort 7329.94 -> 7329.93, end -5.21 -> -4.99, hot 25.15 -> 25.15, low 23.26 -> 23.26, served 10.44 -> 10.44
+  extra two tank + tanks 3000/3000/1500 L, quiet hours: by head: better: -13.070 over the plan and the day after (noise 0.000, 4 pairs)
+      first main -> head: number 32.13 -> 11.76, money 28.41 -> 8.04, comfort 3.72 -> 3.72, end 0.00 -> 0.00, low 20.98 -> 20.98, served 10.44 -> 10.44
+      after main -> head: number 59.37 -> 66.67, money 13.04 -> 13.04, comfort 5.61 -> 3.40, end 40.72 -> 50.23, water 1.45 -> 1.45, window 0.19 -> 0.19, opening 5.05 -> 5.05, low 20.66 -> 19.20, served 10.44 -> 10.44
+  extra two tank + valve smart_write, away: by head: equal: -0.205 over the plan and the day after (noise 0.228, 4 pairs)
+      first main -> head: number 26.55 -> 24.65, money 8.47 -> 6.57, comfort 18.08 -> 18.08, end 0.00 -> 0.00, water 0.25 -> 0.25, opening 0.57 -> 0.57, low 16.73 -> 16.68, served 10.44 -> 10.44
+      after main -> head: number 24.78 -> 26.46, money 19.47 -> 21.16, comfort 1.64 -> 1.57, end 3.68 -> 3.73, water 0.29 -> 0.29, opening 0.59 -> 0.59, low 15.25 -> 15.25, served 10.44 -> 10.44
+  extra two tank + valve smart_write, learned tight, pump better: by head: better: -0.910 over the plan and the day after (noise 0.236, 4 pairs)
+      first main -> head: number 17.16 -> 14.01, money 14.87 -> 11.69, comfort 2.29 -> 2.32, end 0.00 -> 0.00, water 0.24 -> 0.24, opening 0.56 -> 0.56, low 18.29 -> 18.25, served 10.44 -> 10.44
+      after main -> head: number 26.08 -> 28.33, money 17.07 -> 19.36, comfort 1.97 -> 1.97, end 7.06 -> 6.96, water 0.25 -> 0.25, opening 0.58 -> 0.58, low 17.92 -> 17.89, served 10.44 -> 10.44
+  extra two tank + valve smart_write, power tariff: by head: better: -2.069 over the plan and the day after (noise 0.730, 4 pairs)
+      first main -> head: number 9.19 -> 6.11, money 7.43 -> 4.36, comfort 1.76 -> 1.75, end 0.00 -> 0.00, water 0.13 -> 0.13, opening 0.36 -> 0.36, low 20.56 -> 20.50, served 10.44 -> 10.44
+      after main -> head: number 7.91 -> 8.89, money 5.74 -> 6.27, comfort 1.46 -> 0.99, end 0.71 -> 1.58, water 0.12 -> 0.12, opening 0.36 -> 0.36, low 20.16 -> 20.21, served 10.44 -> 10.44
+  extra two tank + valve smart_write, start price: by head: LEANS: +0.597 over the plan and the day after (noise 0.795, 4 pairs)
+      first main -> head: number 71.41 -> 69.83, money 64.94 -> 63.00, comfort 6.46 -> 6.83, end 0.00 -> 0.00, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 17.19 -> 17.19, served 10.44 -> 10.44
+      after main -> head: number 129.94 -> 132.05, money 89.45 -> 92.25, comfort 6.95 -> 7.12, end 33.53 -> 32.67, water 0.12 -> 0.12, opening 0.44 -> 0.44, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + wood coil, learned leaky, pump worse: by head: LEANS, HARD IN THE DAY AFTER: hot water short inside a use window: +0.949 over the plan and the day after (noise 3.084, 4 pairs)
+      first main -> head: number 103.35 -> 100.49, money 98.01 -> 95.10, comfort 5.33 -> 5.38, end 0.00 -> 0.00, cold 0.03 -> 0.07, water 0.12 -> 0.13, opening 0.45 -> 0.49, low 16.95 -> 16.93, served 10.44 -> 10.44
+      after main -> head: number 218.98 -> 222.79, money 154.23 -> 157.31, comfort 6.70 -> 7.06, end 57.66 -> 58.44, water 0.12 -> 0.12, window 0.02 -> 0.02, opening 0.42 -> 0.42, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank + wood coil, own solar: by head: equal: -0.340 over the plan and the day after (noise 0.378, 4 pairs)
+      first main -> head: number 51.26 -> 48.86, money 67.26 -> 64.83, comfort -16.00 -> -15.97, end 0.00 -> 0.00, cold 0.03 -> 0.04, water 0.05 -> 0.09, opening 0.21 -> 0.37, low 16.95 -> 16.91, served 10.44 -> 10.44
+      after main -> head: number 107.75 -> 109.78, money 93.44 -> 94.80, comfort -15.67 -> -15.44, end 30.30 -> 30.43, cold 0.01 -> 0.00, water 0.20 -> 0.21, opening 0.43 -> 0.43, low 16.98 -> 16.99, served 10.44 -> 10.44
+  extra two tank + wood coil, power tariff: by head: better: -0.618 over the plan and the day after (noise 0.056, 4 pairs)
+      first main -> head: number 22.15 -> 20.30, money 19.03 -> 17.17, comfort 3.12 -> 3.13, end 0.00 -> 0.00, water 0.11 -> 0.11, opening 0.42 -> 0.42, low 17.23 -> 17.22, served 10.44 -> 10.44
+      after main -> head: number 41.63 -> 42.87, money 26.58 -> 27.46, comfort 3.08 -> 3.13, end 11.99 -> 12.30, cold 0.01 -> 0.01, water 0.27 -> 0.27, opening 0.58 -> 0.58, low 16.97 -> 16.96, served 10.44 -> 10.44
+  extra two tank + wood coil, start price: by head: LEANS: +1.429 over the plan and the day after (noise 3.624, 4 pairs)
+      first main -> head: number 37.83 -> 36.95, money 30.76 -> 28.69, comfort 7.07 -> 8.26, end 0.00 -> 0.00, cold 0.06 -> 0.03, water 0.12 -> 0.12, window 0.01 -> 0.00, opening 0.44 -> 0.44, low 16.91 -> 16.61, served 10.44 -> 10.44
+      after main -> head: number 93.51 -> 96.06, money 55.71 -> 56.72, comfort 8.61 -> 8.65, end 28.97 -> 30.61, water 0.21 -> 0.21, opening 0.44 -> 0.44, low 16.80 -> 16.76, served 10.44 -> 10.44
+  extra two tank, learned leaky, pump worse: by head: equal: -0.367 over the plan and the day after (noise 0.940, 4 pairs)
+      first main -> head: number 34.77 -> 33.79, money 30.84 -> 29.97, comfort 3.94 -> 3.83, end 0.00 -> 0.00, water 0.23 -> 0.23, opening 0.52 -> 0.52, low 17.00 -> 17.00, served 10.44 -> 10.44
+      after main -> head: number 70.41 -> 70.80, money 44.53 -> 43.45, comfort 3.78 -> 3.84, end 21.81 -> 23.30, water 0.25 -> 0.25, opening 0.58 -> 0.58, low 17.00 -> 17.00, served 10.44 -> 10.44
+  extra two tank, own solar: by head: better: -0.816 over the plan and the day after (noise 0.302, 4 pairs)
+      first main -> head: number 19.38 -> 17.11, money 34.06 -> 31.86, comfort -14.69 -> -14.74, end 0.00 -> 0.00, water 0.11 -> 0.11, opening 0.42 -> 0.42, low 19.15 -> 19.16, served 10.44 -> 10.44
+      after main -> head: number 23.58 -> 25.05, money 33.09 -> 34.05, comfort -14.78 -> -14.81, end 5.28 -> 5.84, water 0.25 -> 0.25, opening 0.57 -> 0.57, low 18.37 -> 18.38, served 10.44 -> 10.44
+  extra two tank, start price: by head: better: -3.382 over the plan and the day after (noise 0.118, 4 pairs)
+      first main -> head: number 13.69 -> 9.07, money 7.93 -> 4.33, comfort 5.76 -> 4.75, end 0.00 -> 0.00, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 20.56 -> 20.46, served 10.44 -> 10.44
+      after main -> head: number 11.77 -> 13.00, money 4.97 -> 6.68, comfort 4.44 -> 3.97, end 2.36 -> 2.35, water 0.01 -> 0.01, opening 0.02 -> 0.02, low 20.23 -> 20.13, served 10.44 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, grid fee: by head: WORSE: +73189.064 over the plan and the day after (noise 3605.516, 4 pairs)
+      first main -> head: number 129.33 -> 6579.04, money 127.18 -> 287.36, comfort 2.15 -> 6291.69, end 0.00 -> 0.00, hot 0.00 -> 22.28, water 211.60 -> 104.23, window 192.51 -> 95.83, opening 28.15 -> 20.18, beyond 16.22 -> 46.01, low 19.12 -> 20.96, served 4.71 -> 8.32
+      after main -> head: number 7860.01 -> 74599.36, money 287.83 -> 285.77, comfort 7555.70 -> 74301.52, end 16.48 -> 12.17, hot 25.26 -> 119.41, water 100.88 -> 60.48, window 92.65 -> 55.13, opening 19.76 -> 13.23, beyond 43.68 -> 34.11, low 20.79 -> 23.76, served 8.43 -> 9.87
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, learned tight, pump better: by head: WORSE: +170683.183 over the plan and the day after (noise 2408.185, 4 pairs)
+      first main -> head: number 499.07 -> 25777.86, money 66.08 -> 190.53, comfort 432.99 -> 25587.33, end 0.00 -> 0.00, hot 4.68 -> 51.90, water 184.46 -> 66.94, window 172.38 -> 60.62, opening 25.22 -> 16.91, beyond 12.05 -> 36.90, low 20.95 -> 20.98, served 5.50 -> 9.56
+      after main -> head: number 45048.45 -> 190452.85, money 190.90 -> 146.06, comfort 44852.62 -> 190300.78, end 5.21 -> 5.74, hot 77.70 -> 191.26, water 53.70 -> 19.68, window 48.28 -> 17.13, opening 14.89 -> 6.39, beyond 32.60 -> 15.30, low 22.03 -> 25.02, served 9.79 -> 10.42
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, pins: by head: WORSE: +410306.456 over the plan and the day after (noise 15760.172, 4 pairs)
+      first main -> head: number 6464.99 -> 83446.44, money 17.05 -> 93.32, comfort 6447.95 -> 83353.12, end 0.00 -> 0.00, hot 25.43 -> 97.83, water 188.86 -> 21.42, window 176.75 -> 18.52, opening 25.10 -> 7.75, beyond 0.00 -> 10.12, low 21.00 -> 21.00, served 5.26 -> 10.28
+      after main -> head: number 147506.45 -> 481464.91, money 80.91 -> 61.43, comfort 147421.39 -> 481400.11, end 3.85 -> 3.56, hot 147.23 -> 277.94, water 13.45 -> 1.11, window 11.38 -> 0.86, opening 4.70 -> 0.69, over 0.00 -> 0.85, over_user 0.00 -> 0.85, beyond 6.40 -> 0.00, low 23.64 -> 27.87, served 10.42 -> 10.44
+  extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours: by head: WORSE: +103733.962 over the plan and the day after (noise 7994.698, 4 pairs)
+      first main -> head: number 44.49 -> 15108.12, money 43.41 -> 141.68, comfort 1.08 -> 14966.44, end 0.00 -> 0.00, hot 0.00 -> 32.60, water 201.54 -> 70.86, window 178.22 -> 53.72, opening 35.72 -> 35.72, beyond 0.00 -> 14.47, low 18.95 -> 18.95, served 5.15 -> 9.33
+      after main -> head: number 14701.34 -> 103371.67, money 141.44 -> 104.73, comfort 14553.30 -> 103260.92, end 6.60 -> 6.03, hot 32.00 -> 142.21, water 75.80 -> 30.69, window 54.88 -> 22.32, opening 35.99 -> 30.15, beyond 13.52 -> 7.82, low 18.73 -> 24.57, served 9.31 -> 10.13
+EVERY ROW, ONE WORD:
+    65  equal
+    23  equal or better: the day after pays for the end heat
+     7  WORSE: over both days: extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi, extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi, extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi, extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi, extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi, extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi, extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi
+     6  equal: over both days
+     6  OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody: extra minimal, extra minimal, extra minimal, extra minimal, extra minimal, extra minimal
+     2  WORSE: hard point in the day after: opening: extra minimal, extra minimal
+     2  equal: days in a row, within the noise
+     2  WORSE: hard point in the day after: cold: extra two, extra two
+     1  OPEN: main short of hot water; over both days D pays more than twice what main's heat and that water cost at D's store temperatures: extra minimal
+     1  better
+     1  WORSE: hard point in the day after: window: extra two
+     1  WORSE: the day after is dearer (first day LEANS): extra two
+     1  WORSE: hard point in the day after: over: extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi
+     1  WORSE: hard point: over: extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi
+     1  WORSE: on the number, days in a row: extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi
+  A HARD POINT IN ONE PRICE OF SIX, no more: extra minimal (day after: water, window), extra minimal (day after: opening)
+  NO PASS IS A CLEAN ROW: what each costs over BOTH days (plan and day after, end heat of the second in it) and the hot water it gains, K*h
+  THE PRICE OF THE HOT WATER MAIN LEAVES SHORT, over both days, end heat counted once: more money for kWh more at the tap; judged by one store kept at the head's
+  temperatures (over twice is held back); beside it what the tap heat alone would cost, which judges nothing
+    extra minimal: 53.97 for 4.1 kWh; the store 14.81: 3.6 times  <-- OVER TWICE; the tap alone 4.90: 11.0 times
+    extra minimal: 25.78 for 8.6 kWh; the store 13.06: 2.0 times; the tap alone 3.75: 6.9 times
+    extra minimal: 36.21 for 4.0 kWh; the store 8.76: 4.1 times  <-- OVER TWICE; the tap alone 4.24: 8.5 times
+    extra minimal: 72.63 for 6.9 kWh; the store 29.09: 2.5 times  <-- OVER TWICE; the tap alone 6.57: 11.1 times
+    extra minimal: 34.36 for 1.9 kWh; the store 4.22: 8.2 times  <-- OVER TWICE; the tap alone 3.00: 11.4 times
+    extra minimal: 16.09 for 7.4 kWh; the store 10.53: 1.5 times; the tap alone 2.80: 5.8 times
+    extra minimal: 89.45 for 5.7 kWh; the store 17.74: 5.0 times  <-- OVER TWICE; the tap alone 6.04: 14.8 times
+    extra minimal: 47.12 for 6.3 kWh; the store 20.77: 2.3 times  <-- OVER TWICE; the tap alone 4.25: 11.1 times
+    extra minimal: 75.99 for 4.5 kWh; the store 23.59: 3.2 times  <-- OVER TWICE; the tap alone 5.40: 14.1 times
+  THE DAY AFTER by main's yardstick, rows not plainly equal or better:
+    extra minimal,: equal -0.004 (spread 0.085); the day after: hot water missing 0.12 -> 0.12 K*h, money 7.78 -> 7.87, comfort 1.09 -> 1.08
+    extra minimal: WORSE +53.232 (spread 2.698); the day after: hot water missing 186.11 -> 183.03 K*h, money 105.95 -> 82.33, comfort 1.43 -> 3.29
+    extra minimal: WORSE +4255.596 (spread 19.836); the day after: hot water missing 207.09 -> 133.31 K*h, money 13.90 -> 18.32, comfort 75.14 -> 3067.41
+    extra minimal: better -131.253 (spread 92.134); the day after: hot water missing 212.11 -> 198.69 K*h, money 100.62 -> 62.96, comfort 167.83 -> 2.89
+    extra minimal: WORSE +78.599 (spread 15.657); the day after: hot water missing 223.06 -> 205.48 K*h, money 49.11 -> 34.22, comfort 0.45 -> 3.85
+    extra minimal: WORSE +30.079 (spread 5.072); the day after: hot water missing 187.75 -> 189.94 K*h, money 148.63 -> 117.57, comfort 4.13 -> 2.69
+    extra minimal: WORSE +4421.197 (spread 39.815); the day after: hot water missing 109.12 -> 54.31 K*h, money 16.48 -> 20.35, comfort 1692.50 -> 4855.36
+    extra minimal: WORSE +78.122 (spread 17.277); the day after: hot water missing 213.91 -> 196.53 K*h, money 59.26 -> 48.52, comfort 8.26 -> 8.88
+    extra minimal: WORSE +52.699 (spread 12.435); the day after: hot water missing 216.40 -> 205.23 K*h, money 39.41 -> 26.66, comfort 0.49 -> 3.86
+    extra minimal: WORSE +74.367 (spread 8.193); the day after: hot water missing 182.83 -> 180.04 K*h, money 109.98 -> 96.35, comfort -18.07 -> -15.64
+    extra minimal: equal +0.016 (spread 0.104); the day after: hot water missing 0.12 -> 0.12 K*h, money 8.07 -> 8.04, comfort 1.03 -> 1.05
+    extra minimal: equal +0.041 (spread 0.020); the day after: hot water missing 0.12 -> 0.12 K*h, money 34.09 -> 34.36, comfort 3.77 -> 3.71
+    extra two: better -0.644 (spread 0.187); the day after: hot water missing 0.29 -> 0.29 K*h, money 30.54 -> 31.60, comfort 2.58 -> 2.59
+    extra two: equal +0.050 (spread 0.454); the day after: hot water missing 0.21 -> 0.21 K*h, money 81.41 -> 81.88, comfort 2.70 -> 2.69
+    extra two: equal -0.580 (spread 0.872); the day after: hot water missing 0.25 -> 0.25 K*h, money 49.02 -> 49.36, comfort 3.64 -> 3.73
+    extra two: better -0.884 (spread 0.245); the day after: hot water missing 0.18 -> 0.18 K*h, money 58.41 -> 61.12, comfort 4.04 -> 3.98
+    extra two: ROOMS COLDER in the day after: coldest 20.16 -> 19.92 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: better -0.810 (spread 0.280); the day after: hot water missing 0.25 -> 0.25 K*h, money 35.48 -> 36.21, comfort -14.81 -> -14.84
+    extra two: equal -0.359 (spread 0.536); the day after: hot water missing 0.21 -> 0.21 K*h, money 90.46 -> 96.09, comfort 4.36 -> 4.02
+    extra two: LEANS +99.103 (spread 407.115); the day after: hot water missing 3.15 -> 3.16 K*h, money 100.36 -> 101.58, comfort 3223.32 -> 3322.02
+    extra two: equal -0.337 (spread 0.439); the day after: hot water missing 0.28 -> 0.28 K*h, money 35.45 -> 36.42, comfort 3.39 -> 3.44
+    extra two: LEANS +1.589 (spread 4.023); the day after: hot water missing 0.12 -> 0.12 K*h, money 153.04 -> 158.15, comfort 6.93 -> 7.19
+    extra two: ROOMS COLDER in the day after: coldest 20.80 -> 20.34 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: better -2.103 (spread 0.014); the day after: hot water missing 0.20 -> 0.20 K*h, money 4.61 -> 4.62, comfort 2.86 -> 1.94
+    extra two: WORSE +1.646 (spread 0.899); the day after: hot water missing 0.21 -> 0.21 K*h, money 55.43 -> 56.73, comfort 7.56 -> 8.17
+    extra two: better -0.626 (spread 0.073); the day after: hot water missing 0.27 -> 0.27 K*h, money 28.82 -> 30.39, comfort 3.10 -> 2.96
+    extra two: equal -0.392 (spread 0.286); the day after: hot water missing 0.20 -> 0.21 K*h, money 95.13 -> 97.02, comfort -15.71 -> -15.65
+    extra two: ROOMS COLDER in the day after: coldest 20.76 -> 19.51 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: better -11.760 (spread 0.000); the day after: hot water missing 1.45 -> 1.45 K*h, money 14.79 -> 22.79, comfort 5.62 -> 3.43
+    extra two: ROOMS COLDER in the day after: coldest 17.54 -> 17.15 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: ROOMS COLDER in the day after: coldest 21.07 -> 20.36 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: ROOMS COLDER in the day after: coldest 22.00 -> 19.59 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: ROOMS COLDER in the day after: coldest 17.84 -> 17.45 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: equal +0.057 (spread 0.355); the day after: hot water missing 0.25 -> 0.25 K*h, money 56.42 -> 57.27, comfort 4.61 -> 4.62
+    extra two: better -0.201 (spread 0.309); the day after: hot water missing 0.29 -> 0.29 K*h, money 20.45 -> 22.11, comfort 1.83 -> 1.80
+    extra two: ROOMS COLDER in the day after: coldest 15.00 -> 14.81 C, under the minimum 6.95 -> 9.09 K*h
+    extra two: LEANS +516.766 (spread 1434.274); the day after: hot water missing 3.12 -> 3.12 K*h, money 106.75 -> 110.31, comfort 1105.05 -> 1620.72
+    extra two: ROOMS COLDER in the day after: coldest 20.09 -> 19.85 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: better -1.905 (spread 0.270); the day after: hot water missing 0.12 -> 0.12 K*h, money 12.42 -> 13.66, comfort 1.45 -> 0.98
+    extra two: better -0.922 (spread 0.225); the day after: hot water missing 0.25 -> 0.25 K*h, money 20.67 -> 22.60, comfort 1.94 -> 1.93
+    extra two: LEANS +0.212 (spread 0.905); the day after: hot water missing 0.12 -> 0.12 K*h, money 89.82 -> 91.86, comfort 7.26 -> 7.12
+    extra two: ROOMS COLDER in the day after: coldest 20.16 -> 19.85 C, under the minimum 0.00 -> 0.00 K*h
+    extra two: better -2.196 (spread 0.573); the day after: hot water missing 0.12 -> 0.12 K*h, money 8.26 -> 9.96, comfort 1.45 -> 0.93
+    extra no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False,: equal -0.016 (spread 0.236); the day after: hot water missing 0.11 -> 0.11 K*h, money 97.77 -> 97.78, comfort -16.32 -> -16.33
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +208797.793 (spread 12898.000); the day after: hot water missing 153.28 -> 98.19 K*h, money 19.69 -> 16.80, comfort 23805.54 -> 196227.23
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +15831.382 (spread 194.537); the day after: hot water missing 224.09 -> 170.19 K*h, money 71.43 -> 50.71, comfort 26.84 -> 13023.70
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +39199.295 (spread 1.596); the day after: hot water missing 204.32 -> 123.80 K*h, money 48.01 -> 40.38, comfort 1.36 -> 32379.13
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +14526.557 (spread 642.103); the day after: hot water missing 204.93 -> 170.07 K*h, money 131.02 -> 92.17, comfort 2.31 -> 11744.97
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +166905.699 (spread 2392.732); the day after: hot water missing 162.61 -> 104.44 K*h, money 23.74 -> 18.67, comfort 13447.02 -> 145001.80
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +60891.847 (spread 90.488); the day after: hot water missing 173.61 -> 134.12 K*h, money 62.72 -> 39.01, comfort 1820.63 -> 51212.40
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +99452.069 (spread 9377.493); the day after: hot water missing 185.78 -> 111.27 K*h, money 44.11 -> 30.87, comfort 1852.29 -> 79438.62
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +15172.616 (spread 714.250); the day after: hot water missing 181.97 -> 170.75 K*h, money 111.93 -> 71.93, comfort 31.30 -> 12476.53
+    extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi: WORSE +210936.524 (spread 18306.570); the day after: hot water missing 161.75 -> 104.65 K*h, money 16.44 -> 14.18, comfort 21190.94 -> 197037.24
+  SUM 120 of 120 rows given
+EXIT 2
+=== p14 rc 0
+rc=0
