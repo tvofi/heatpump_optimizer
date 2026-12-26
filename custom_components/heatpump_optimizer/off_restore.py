@@ -78,8 +78,10 @@ afresh. Every other key, and one whose restore failed, stays armed on disk: the
 first off, unload, stop or removal after the next start restores it, and that
 start's setup says that the switch was left off. A consumer registered with
 ``before_stop`` (``circulation.SPACE``) runs inside :func:`async_let_go` on
-``stop`` before arming closes, so a heating circulation pump that only the tank
-stop holds is told to run and stays armed like any other write.
+``stop`` after arming closes, bounded inside :data:`STOP_WAIT_S` (at most half,
+reserving the rest for ``stop=True`` restores) with a single stop-time write
+exemption, so a heating circulation pump that only the tank stop holds is told
+to run and stays armed like any other write.
 """
 from __future__ import annotations
 
@@ -161,7 +163,7 @@ Restored = Callable[[Any, str, float], None]
 #: ``release(hass, entry, config, reason)``: hand a consumer's entities back;
 #: True once nothing is owed, False keeps the key armed for the next cycle.
 Release = Callable[[HomeAssistant, Any, Any, str], Awaitable[bool]]
-#: ``before_stop(hass, entry, config)``: run on Home Assistant's stop before arming closes.
+#: ``before_stop(hass, entry, config)``: run on Home Assistant's stop after arming closes, bounded inside STOP_WAIT_S.
 BeforeStop = Callable[[HomeAssistant, Any, Any], Awaitable[None]]
 
 #: The restores that run once the entry's writers are closed.
@@ -181,7 +183,7 @@ _STALE: dict[str, bool] = {}
 _COOLING_RESTORES: dict[str, bool] = {}
 #: The keys Home Assistant's stop and a removal restore too (:func:`async_let_go`).
 _STOP_RESTORES: dict[str, bool] = {}
-#: Consumer key -> hook awaited on Home Assistant's stop before arming closes (:func:`async_let_go`).
+#: Consumer key -> hook awaited on Home Assistant's stop after arming closes (:func:`async_let_go`).
 _BEFORE_STOP: dict[str, BeforeStop] = {}
 #: Release key -> its ``keeps(entry)``, for a release an unload defers (:func:`async_unload`).
 _KEEPS: dict[str, Callable[[Any], bool]] = {}
@@ -210,7 +212,7 @@ def register_consumer(
     ``stale``: restored on a stale plan too, for an entity whose command is cut from the plan.
     ``cooling``: restored while the pump's mode reads cooling, for an entity of the space circuit.
     ``stop``: restored as Home Assistant stops, for an entity that would leave the house without heat.
-    ``before_stop``: awaited on Home Assistant's stop before arming closes (:func:`async_let_go`).
+    ``before_stop``: awaited on Home Assistant's stop after arming closes, bounded inside :data:`STOP_WAIT_S`.
     """
     _CONSUMERS[key] = factory
     _STALE[key] = stale
@@ -261,6 +263,8 @@ class _Held:
     grace: tuple[Callable[[], None], Any, Any] | None = None
     #: The loop time by which :func:`async_let_go`'s tries have ended, set by the first.
     let_go_by: float | None = None
+    #: Consumer keys allowed one stop-time write while their ``before_stop`` hook runs.
+    stopping: set[str] = field(default_factory=set)
 
 
 _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
@@ -368,6 +372,20 @@ async def in_flight(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, ke
 async def may_write(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> bool:
     """Inside a block: whether the entry still commands; asked by a write that arms no restore."""
     return not ((await _armed_record(hass, entry)).closing or entry_tasks.abandoned())
+
+
+def may_stop(entry: HeatPumpOptimizerConfigEntry, key: str) -> bool:
+    """Whether ``key`` currently holds a stop-time write exemption inside ``before_stop``."""
+    held = _RECORDS.get(entry)
+    return held is not None and key in held.stopping and key not in held.busy and not entry_tasks.abandoned()
+
+
+def take_stop(entry: HeatPumpOptimizerConfigEntry, key: str) -> bool:
+    """Consume ``key``'s single stop-time write exemption inside ``before_stop``."""
+    if not may_stop(entry, key):
+        return False
+    _RECORDS[entry].stopping.discard(key)
+    return True
 
 
 async def guarded(
@@ -745,6 +763,29 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         await async_restore(hass, entry, config, "unload", only=back)
 
 
+async def _run_before_stop(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, held: _Held, before_by: float,
+) -> None:
+    """Run ``before_stop`` hooks bounded by ``before_by``, each with one stop-time write exemption."""
+    try:
+        async with asyncio.timeout_at(before_by):
+            for key, cb in _BEFORE_STOP.items():
+                held.stopping.add(key)
+                try:
+                    await cb(hass, entry, config)
+                except TimeoutError:
+                    raise
+                except Exception as err:  # noqa: BLE001 - a stop hook never blocks stop restores
+                    log_held(entry, f"off_restore_before_stop_{key}", True,
+                             "Before-stop hook for %s failed: %s", _PLAIN_NAMES.get(key, key), err)
+                finally:
+                    held.stopping.discard(key)
+    except TimeoutError:
+        log_held(entry, "off_restore_before_stop_timeout", True,
+                 "Gave up running before-stop hooks for %s; continuing shutdown",
+                 " and ".join(sorted(_PLAIN_NAMES.get(k, k) for k in _BEFORE_STOP)))
+
+
 async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> None:
     """Restore the ``stop=True`` keys as Home Assistant stops, or as the entry is removed; never raises.
 
@@ -752,19 +793,19 @@ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
     restore that has not landed by then is given up, still armed.
     """
     held = await _armed_record(hass, entry)
-    if reason == "stop" and not held.closing:
-        for cb in _BEFORE_STOP.values():
-            await cb(hass, entry, config)
+    first_stop = reason == "stop" and not held.closing
     held.closing = True
-    if reason == "remove":  # no listener since the unload, or in this process at all
-        await _disarm_unwatched(hass, entry, config)
-    if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
-        return
     now = asyncio.get_running_loop().time()
     if held.let_go_by is None:
         held.let_go_by = now + STOP_WAIT_S
     elif now >= held.let_go_by:
         return  # the first try used the whole wait, and said so
+    if first_stop:
+        await _run_before_stop(hass, entry, config, held, min(held.let_go_by, now + STOP_WAIT_S / 2))
+    if reason == "remove":  # no listener since the unload, or in this process at all
+        await _disarm_unwatched(hass, entry, config)
+    if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
+        return
     try:
         async with asyncio.timeout_at(held.let_go_by):
             await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)

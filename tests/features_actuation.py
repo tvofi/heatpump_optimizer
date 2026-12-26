@@ -7879,12 +7879,12 @@ _ts_lg = {k: _ca_run(_ts_let_go_stop(*k)) for k in (
     (False, False, "stop", True),
     (True, False, "remove", False),
 )}
-R.check("when Home Assistant stops via off_restore.async_let_go before EVENT_HOMEASSISTANT_STOP, a pump only the tank stop holds is told to run before closing, after an in-flight write, stays armed, and no later pass commands it",
-        _ts_lg[True, False, "stop", False] == ([("turn_off", False), ("turn_on", False)], [], 0, True, ["circulation_space"])
-        and _ts_lg[True, True, "stop", False] == ([("turn_off", False), ("turn_on", False)], [], 0, True, ["circulation_space"]),
+R.check("when Home Assistant stops via off_restore.async_let_go before EVENT_HOMEASSISTANT_STOP, a pump only the tank stop holds is told to run after closing, after an in-flight write, stays armed, and no later pass commands it",
+        _ts_lg[True, False, "stop", False] == ([("turn_off", False), ("turn_on", True)], [], 0, True, ["circulation_space"])
+        and _ts_lg[True, True, "stop", False] == ([("turn_off", True), ("turn_on", True)], [], 0, True, ["circulation_space"]),
         f"{_ts_lg}")
 R.check("when Home Assistant stops with both a tank-held space pump and an armed power switch, both are switched on and arming closes",
-        _ts_lg[True, False, "stop", True] == ([("turn_off", False), ("turn_on", False)], ["turn_off", "turn_on"], 0, True, ["circulation_space"]),
+        _ts_lg[True, False, "stop", True] == ([("turn_off", False), ("turn_on", True)], ["turn_off", "turn_on"], 0, True, ["circulation_space"]),
         f"{_ts_lg[True, False, 'stop', True]}")
 R.check("null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and restoring the power switch; removal does not run the stop hook",
         _ts_lg[False, False, "stop", True] == ([("turn_off", False)], ["turn_off", "turn_on"], 0, True, ["circulation_space"])
@@ -7901,6 +7901,7 @@ async def _ts_already_closed():
     rec.writing[_ts_circ.SPACE] = {_asyncio.Event()}
     try:
         await _asyncio.wait_for(_ts_circ.async_stop(hass, coord.entry, coord._ctx._config), timeout=0.2)
+        await _asyncio.wait_for(_ts_circ.async_stop(hass, coord.entry, coord._ctx._config, close=False), timeout=0.2)
     finally:
         rec.writing.pop(_ts_circ.SPACE, None)
     return _rf_sent(hass)[-1][0]
@@ -7908,6 +7909,156 @@ async def _ts_already_closed():
 
 R.check("once off_restore has closed, a late circulation.async_stop returns without waiting or sending",
         _ca_run(_ts_already_closed()) == "turn_off")
+
+
+async def _ts_stop_hang(case):
+    """Shut down (stage 1 async_let_go) with a hung/failing circulation path and an armed power switch."""
+    hass, coord = _ts_coord(f"stop_hang_{case}", plan=1.0, heat_pump_switch_entity="switch.hp")
+    hass.states.set("switch.hp", FakeState("on"))
+    await _ts_or.async_setup(hass, coord.entry, coord._ctx._config)
+    await _ts_pass(coord)
+    await _ts_or.async_arm(hass, coord.entry, coord._ctx._config, "pump_arbiter_supply")
+    hass.states.set("switch.hp", FakeState("off"))
+    rec = await _ts_or._armed_record(hass, coord.entry)
+    real, stuck = hass.services.async_call, _asyncio.Event()
+    orig_hook = _ts_or._BEFORE_STOP.get(_ts_circ.SPACE)
+
+    async def call(domain, service, data=None, **kw):
+        entity = (data or {}).get("entity_id")
+        if case == "circ_on_hangs" and entity == "switch.circ" and service == "turn_on":
+            await stuck.wait()
+        if entity == "switch.hp" and service == "turn_on":
+            await _asyncio.sleep(0)
+        out = await real(domain, service, data, **kw)
+        if entity == "switch.hp":
+            hass.states.set("switch.hp", FakeState("on" if service == "turn_on" else "off"))
+        return out
+
+    async def boom_hook(_hass, _entry, _config):
+        raise RuntimeError("hook failed")
+
+    hass.services.async_call = call
+    if case == "inflight_alone_false":
+        _ts_circ._standing(coord.entry).alone = False
+        rec.writing[_ts_circ.SPACE] = {_asyncio.Event()}
+    elif case == "inflight_alone_true":
+        rec.writing[_ts_circ.SPACE] = {_asyncio.Event()}
+    elif case == "hook_raises" and orig_hook is not None:
+        _ts_or._BEFORE_STOP[_ts_circ.SPACE] = boom_hook
+    wait = _ts_or.STOP_WAIT_S
+    _ts_or.STOP_WAIT_S = 0.2
+    t0 = _asyncio.get_running_loop().time()
+    try:
+        async with _asyncio.timeout(0.6):
+            await _ts_or.async_let_go(hass, coord.entry, coord._ctx._config, "stop")
+    except TimeoutError:
+        return ("TIMED_OUT", hass.states.get("switch.hp").state, rec.closing, sorted(rec.armed))
+    finally:
+        elapsed = _asyncio.get_running_loop().time() - t0
+        _ts_or.STOP_WAIT_S = wait
+        rec.writing.pop(_ts_circ.SPACE, None)
+        if orig_hook is not None:
+            _ts_or._BEFORE_STOP[_ts_circ.SPACE] = orig_hook
+    fast = elapsed < 0.05 if case == "inflight_alone_false" else elapsed < 0.6
+    return ("COMPLETED", hass.states.get("switch.hp").state, rec.closing, sorted(rec.armed), fast)
+
+
+_ts_hangs = {k: _ca_run(_ts_stop_hang(k)) for k in (
+    "inflight_alone_false", "inflight_alone_true", "circ_on_hangs", "hook_raises")}
+R.check("a hung circulation write or hanging/raising before_stop never starves pump_arbiter_supply restore on stop",
+        all(v == ("COMPLETED", "on", True, ["circulation_space"], True) for v in _ts_hangs.values()),
+        f"{_ts_hangs}")
+
+
+async def _ts_stop_cancel_retry():
+    """Cancelling the first async_let_go inside before_stop must not re-run it on retry."""
+    hass, coord = _ts_coord("stop_cancel_retry", plan=1.0, heat_pump_switch_entity="switch.hp")
+    hass.states.set("switch.hp", FakeState("on"))
+    await _ts_or.async_setup(hass, coord.entry, coord._ctx._config)
+    await _ts_pass(coord)
+    await _ts_or.async_arm(hass, coord.entry, coord._ctx._config, "pump_arbiter_supply")
+    hass.states.set("switch.hp", FakeState("off"))
+    rec = await _ts_or._armed_record(hass, coord.entry)
+    orig_hook = _ts_or._BEFORE_STOP[_ts_circ.SPACE]
+    entered, release, calls = _asyncio.Event(), _asyncio.Event(), 0
+    real = hass.services.async_call
+
+    async def call(domain, service, data=None, **kw):
+        out = await real(domain, service, data, **kw)
+        if (data or {}).get("entity_id") == "switch.hp":
+            hass.states.set("switch.hp", FakeState("on" if service == "turn_on" else "off"))
+        return out
+
+    async def slow_hook(_hass, _entry, _config):
+        nonlocal calls
+        calls += 1
+        entered.set()
+        await release.wait()
+
+    hass.services.async_call = call
+    _ts_or._BEFORE_STOP[_ts_circ.SPACE] = slow_hook
+    try:
+        first = _asyncio.ensure_future(_ts_or.async_let_go(hass, coord.entry, coord._ctx._config, "stop"))
+        await _asyncio.wait_for(entered.wait(), timeout=0.5)
+        first.cancel()
+        try:
+            await first
+        except _asyncio.CancelledError:
+            pass
+        after_first = (rec.closing, hass.states.get("switch.hp").state, calls)
+        release.set()
+        await _ts_or.async_let_go(hass, coord.entry, coord._ctx._config, "stop")
+        return after_first, (rec.closing, hass.states.get("switch.hp").state, calls, sorted(rec.armed))
+    finally:
+        _ts_or._BEFORE_STOP[_ts_circ.SPACE] = orig_hook
+
+
+_ts_retry = _ca_run(_ts_stop_cancel_retry())
+R.check("cancelling the first async_let_go inside before_stop leaves closing=True and retry runs before_stop once and restores pump_arbiter_supply",
+        _ts_retry == ((True, "off", 1), (True, "on", 1, ["circulation_space"])), f"{_ts_retry}")
+
+
+async def _ts_stop_concurrent_off():
+    """A concurrent command(SPACE, False) after async_landed returns cannot leave switch.circ off."""
+    hass, coord = _ts_coord("stop_concurrent_off", plan=1.0)
+    await _ts_or.async_setup(hass, coord.entry, coord._ctx._config)
+    _ts_circ.async_setup(hass, coord.entry, coord._ctx._config)
+    await _ts_pass(coord)
+    rec = await _ts_or._armed_record(hass, coord.entry)
+    _ts_circ.commanded(coord.entry).pop("switch.circ", None)
+    real, calls, late, turned_on = hass.services.async_call, [], [], _asyncio.Event()
+    second_take = []
+
+    async def call(domain, service, data=None, **kw):
+        entity = (data or {}).get("entity_id")
+        if entity == "switch.circ" and service == "turn_on":
+            second_take.append(_ts_or.take_stop(coord.entry, _ts_circ.SPACE) if hasattr(_ts_or, "take_stop") else "missing")
+            late.append(_asyncio.ensure_future(
+                _ts_circ.command(hass, coord.entry, coord._ctx._config, _ts_circ.SPACE, False, "concurrent")))
+            await _asyncio.sleep(0)
+        elif entity == "switch.circ" and service == "turn_off":
+            await turned_on.wait()
+        if entity == "switch.circ":
+            calls.append((entity, service, rec.closing))
+        out = await real(domain, service, data, **kw)
+        if entity == "switch.circ":
+            hass.states.set("switch.circ", FakeState("on" if service == "turn_on" else "off"))
+            if service == "turn_on":
+                turned_on.set()
+        return out
+
+    hass.services.async_call = call
+    await ha_stop_event(hass, jobs=True)
+    turned_on.set()
+    await _asyncio.gather(*late)
+    _ts_circ.commanded(coord.entry).pop("switch.circ", None)
+    await _ts_circ.command(hass, coord.entry, coord._ctx._config, _ts_circ.SPACE, False, "after_stop")
+    return calls, hass.states.get("switch.circ").state, rec.closing, second_take
+
+
+_ts_race = _ca_run(_ts_stop_concurrent_off())
+R.check("a concurrent turn_off during or after before_stop cannot run or leave switch.circ off, and the stop exemption is single-use",
+        _ts_race == ([("switch.circ", "turn_on", True)], "on", True, [False]), f"{_ts_race}")
 
 
 R.section("R12-OWNER-POWER-SWITCH-ON-STOP: a Home Assistant stop turns the power switch back on")

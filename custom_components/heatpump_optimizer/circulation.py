@@ -97,7 +97,10 @@ async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
     )
 
 
-async def command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, pump: str, on: bool, reason: str) -> None:
+async def command(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, pump: str, on: bool, reason: str,
+    *, _for_stop: bool = False,
+) -> None:
     """Switch ``pump`` (:data:`SPACE` or :data:`DHW`) where ``on`` is a change; never raises.
 
     Recorded only after the call succeeded: a command that failed (entity
@@ -110,7 +113,10 @@ async def command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, conf
         return
     try:
         async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
-            if not await off_restore.async_arm(hass, entry, config, pump):
+            if _for_stop:
+                if not off_restore.take_stop(entry, pump):
+                    return
+            elif not await off_restore.async_arm(hass, entry, config, pump):
                 return
             await _send(hass, entity_id, on)
     except Exception as err:  # noqa: BLE001 - a pump must never kill the cycle
@@ -220,22 +226,22 @@ async def async_stop(hass: HomeAssistant, entry: Any, config: Any, *, close: boo
 
     A command in flight lands first, so the last one it hears is this one: a pass
     that runs beside it finds the pump already told to stop and sends nothing.
-    :func:`off_restore.async_let_go` runs this through ``before_stop`` before
-    setting ``closing`` (passing ``close=False`` and closing right after it
-    returns); the stop-event listener returns at once if ``off_restore`` has
-    already closed."""
-    if not await off_restore.may_write(hass, entry):
-        return
-    await off_restore.async_landed(hass, entry, SPACE)
+    :func:`off_restore.async_let_go` runs this through ``before_stop`` after
+    setting ``closing`` (passing ``close=False`` under a single stop-time
+    exemption for :data:`SPACE`); the stop-event listener returns at once if
+    ``off_restore`` has already closed."""
     if not _standing(entry).alone:
         return
-    await command(hass, entry, config, SPACE, True, "Home Assistant is stopping")
+    if not (await off_restore.may_write(hass, entry) if close else off_restore.may_stop(entry, SPACE)):
+        return
+    await off_restore.async_landed(hass, entry, SPACE)
+    await command(hass, entry, config, SPACE, True, "Home Assistant is stopping", _for_stop=not close)
     if close:
         await off_restore.async_close(hass, entry)
 
 
 async def _before_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
-    """Run :func:`async_stop` inside :func:`off_restore.async_let_go` before arming closes."""
+    """Run :func:`async_stop` inside :func:`off_restore.async_let_go` after arming closes."""
     await async_stop(hass, entry, config, close=False)
 
 

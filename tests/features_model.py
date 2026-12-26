@@ -11956,9 +11956,6 @@ def _nf_observe(measured, curve):
     bias.observe(measured, curve)
     return bias.bias_k, bias.samples
 
-R.section("R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from the learners")
-
-from heatpump_optimizer import learning_freeze as _sp_lf  # noqa: E402
 def _nf_newton(residual):
     return _nf_step(1.0, 0.2, 10.0, residual, 20.0, 0.5, trust_region=0.2, alpha=0.1)
 
@@ -12254,6 +12251,10 @@ with _ShClock() as _lb_clock:
     finally:
         _lb_ec._exempt = _lb_real
     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
+
+R.section("R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from the learners")
+
+from heatpump_optimizer import learning_freeze as _sp_lf  # noqa: E402
 
 _SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
             _sp_lf.Sample.COMFORT, _sp_lf.Sample.OCCUPANCY}
