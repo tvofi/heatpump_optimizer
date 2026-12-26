@@ -2074,7 +2074,7 @@ class DhwPlanner:
         temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
             self._dhw_extend_temps(
-                temps, walk_from, plan, outdoor_temps, draw_rates, dt, humidity, ctx.tank_exo_kw)
+                temps, walk_from, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
             short = np.flatnonzero(requirement - temps[1:] > SHORTFALL_K)
             k = next((int(i) for i in short if int(i) not in unreachable), None)
             if k is None:

@@ -72316,7 +72316,7 @@ finally:
 R.check(
     "R9-F2.1 P3: the continuation refines every start, the extra ones too, "
     "within the multi-start's own iteration budget, and hands on two",
-    len(_f21_given_two) >= 4 and _f21_budgets_two == [7] * len(_f21_given_two)
+    len(_f21_given_two) >= 4 and _f21_budgets_two == [7] * 2 * len(_f21_given_two)
     and all(np.all(c == -1.0) for c in _f21_moved[:2]) and len(_f21_moved) == 2 + len(_f21_given) - len(_f21_given_two),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",

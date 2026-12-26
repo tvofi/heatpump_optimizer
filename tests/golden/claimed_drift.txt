@@ -72,19 +72,33 @@
 #
 #
 valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
+valve_storage_flat_prices  # predicted_savings up (18.421 -> 18.452), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
+valve_storage_low_target  # predicted_savings up (59.426 -> 59.466), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit
+everything_on  # predicted_savings up (62.050 -> 63.237), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
+shoulder_two_zone  # predicted_savings up (10.523 -> 10.570), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
+tariff_plus_two_zone  # predicted_savings up (61.436 -> 63.756), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 valve_storage  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+valve_storage  # predicted_savings up (60.051 -> 60.098), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit
+valve_storage_small_tank  # predicted_savings up (58.381 -> 58.392), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+valve_storage_smart_write  # predicted_savings up (60.242 -> 60.276), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit
+valve_upper_direct_slab  # predicted_savings up (59.337 -> 59.397), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
+winter_two_zone_dhw  # predicted_savings up (67.731 -> 68.478), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners
+winter_two_zone_no_dhw  # predicted_savings up (63.813 -> 63.889), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit
+wood_coil  # predicted_savings up (76.580 -> 77.138), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+wood_two_tank  # predicted_savings up (70.572 -> 70.628), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+wood_two_tank_smart_write  # predicted_savings down (70.926 -> 70.918), baseline_cost unmoved: R12-SIMPLIFY-P08, one continuation moves every zone's starts
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
