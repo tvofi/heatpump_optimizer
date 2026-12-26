@@ -217,11 +217,10 @@ def plan_figures(data: dict, dhw_windows: str) -> dict | None:
     """One cycle's plan as the five figures, over its whole horizon; None without a plan."""
     from homeassistant.util import dt as dt_util
 
-    horizon = data.get("horizon") or {}
-    times = horizon.get("t") or []
-    count = horizon.get("schedule_steps") or 0
-    if count < 2:
+    horizon = data.get("horizon")
+    if not horizon or horizon["schedule_steps"] < 2:
         return None
+    times, count = horizon["t"], horizon["schedule_steps"]
     stamps = [datetime.fromisoformat(str(t)) for t in times[:count]]
     step_h = (stamps[1] - stamps[0]).total_seconds() / 3600.0
     low, high = data.get("min_temperature"), data.get("max_temperature")
@@ -459,7 +458,10 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
         import debug_ingest
 
         bundle = debug_ingest.load_bundle(bundles[label])
-        doc = {**(bundle.get("replay") or {}), "measure": True}
+        if not bundle.get("replay"):
+            print(f"{label:12} {'recorded':18} NOT RUN: the bundle holds no replay half")
+            continue
+        doc = {**bundle["replay"], "measure": True}
         pair = [run_row(tree, doc, work / label / "recorded" / tree.name, bundle.get("stores"))
                 for tree in (current, baseline)]
         print(row_text(label, "recorded", *pair))
