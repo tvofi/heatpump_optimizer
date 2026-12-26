@@ -4105,7 +4105,7 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
         "learner": (
             "P10: the space-heating learners replay the elapsed interval in the "
             "process worker, never on the loop",
-            reached("learner", "coordinator.py:_replay_interval")
+            reached("learner", "thermal_learning.py:_replay_interval")
             and got("learner", "loop") == 0 and got("learner", "executor") == 0,
             detail("learner")),
         "whatif": (

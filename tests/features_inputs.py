@@ -6953,4 +6953,94 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
         [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
          for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
 
+
+R.section("R12-MOVE-M8-LEARNER-STATE: the learners fold on plain ports, with no coordinator")
+
+import asyncio as _m8_aio  # noqa: E402
+import importlib as _m8_importlib  # noqa: E402
+from dataclasses import replace as _m8_replace  # noqa: E402
+from datetime import UTC as _M8_UTC, datetime as _m8_datetime, timedelta as _m8_delta  # noqa: E402
+
+from harness import FakeEntry as _M8Entry, FakeHass as _M8Hass, learners_of as _m8_learners  # noqa: E402
+from heatpump_optimizer import coordinator as _m8_cm  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _M8Model, ThermalParameters as _M8Params, ThermalState as _M8State  # noqa: E402
+from homeassistant.util import dt as _m8_dt  # noqa: E402
+
+_M8_T0 = _m8_datetime(2026, 1, 12, 1, 0, tzinfo=_M8_UTC)
+
+
+def _m8_config():
+    return {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+
+
+def _m8_dark(learned, see):
+    """Half an hour in the dark that ends 0.2 K colder than the model says: the learned scale, its samples and whether a span stays clean."""
+    opening = _M8State(room_temperature=21.0, upper_floor_temperature=21.0, slab_temperature=24.0, outdoor_temperature=-5.0)
+    see(opening)
+    _m8_aio.run(_m8_at(0, learned._closed_interval))
+    end = _M8Model(_M8Params()).simulate_step(opening, 1.5, -5.0, dt_hours=0.5)
+    see(_m8_replace(opening, room_temperature=end.room_temperature - 0.2, upper_floor_temperature=end.room_temperature - 0.2))
+    interval = _m8_aio.run(_m8_at(30, learned._closed_interval))
+    clean = _m8_aio.run(_m8_at(30, lambda: learned._async_learn_house(interval)))
+    return learned.house_heat_loss_scale, learned.house_heat_loss_samples, clean, interval.dt_h
+
+
+async def _m8_at(minutes, call):
+    _m8_dt.freeze(_M8_T0 + _m8_delta(minutes=minutes))
+    try:
+        return await call()
+    finally:
+        _m8_dt.freeze(None)
+
+
+def _m8_alone():
+    """The learners built on callables that hold plain values."""
+    from heatpump_optimizer import heat_energy
+    from heatpump_optimizer.draw_range import DrawRange
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.learner_progress import FreezeRecord
+    from heatpump_optimizer.pump_signals import PumpSignals
+    code = _m8_importlib.import_module("heatpump_optimizer.thermal_learning")
+    held = {"params": _M8Params.from_config(_m8_config()), "state": _M8State()}
+    freezes, signals, draw, config = FreezeRecord(), PumpSignals(), DrawRange(), EntryConfig.from_mapping(_m8_config())
+
+    async def nothing(*_args):
+        return None
+
+    async def inline(step, *args):
+        return step(*args)
+
+    async def called(_key, _msg, call):
+        return await call()
+
+    given = dict(
+        params=lambda: held["params"], config=lambda: config, state=lambda: held["state"], model=lambda: _M8Model(held["params"]),
+        publish=lambda **fields: held.update(params=_m8_replace(held["params"], **fields)), freezes=lambda: freezes, signals=lambda: signals,
+        space_power=lambda: 1.5, commanded_split=lambda: (1.5, 0.0), commanded_power=lambda: 1.5, draw=lambda: draw, weather=lambda: (0.0, 0.0),
+        immersion_active=lambda: False, rooms_whole_since=lambda _two: None, room_sources=dict, memory=dict,
+        off_loop=inline, held=called, interval_closed=nothing, interval_learned=nothing)
+    ports = code.LearningPorts(**{name: given.get(name, lambda *_args, **_kw: None) for name in code.LearningPorts.__dataclass_fields__})
+    learned = code.ThermalLearning(_M8Hass(), "alone", heat_energy.HeatEnergyMeter(), ports)
+    return _m8_dark(learned, lambda state: held.update(state=state))
+
+
+def _m8_hub():
+    """The same two readings on a real coordinator."""
+    coord = _m8_cm.HeatPumpOptimizerCoordinator(_M8Hass(), _M8Entry(data=_m8_config(), entry_id="m8_hub"))
+    coord._interval_space_power, coord._learning_frozen = lambda: 1.5, lambda *_keys, **_asked: None
+    coord._current_weather = lambda: (0.0, 0.0)
+    return _m8_dark(_m8_learners(coord), lambda state: coord._ctx.publish(coord, state))
+
+
+def _m8_said(fold):
+    try:
+        return fold()
+    except Exception as err:  # noqa: BLE001 - the check shows it
+        return repr(err)
+
+
+_m8_got, _m8_today = _m8_said(_m8_alone), _m8_said(_m8_hub)
+R.check("one dark interval on plain ports, no coordinator, folds the scale a coordinator's learners fold, to the last bit",
+        _m8_got == _m8_today and _m8_got[1:] == (1, True, 0.5) and _m8_got[0] > 1.0, f"{_m8_got} {_m8_today}")
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

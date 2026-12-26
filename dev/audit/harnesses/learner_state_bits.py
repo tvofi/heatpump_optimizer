@@ -90,7 +90,7 @@ def one(root: str, name: str, N: int, fault: bool) -> None:
      "duty": {**FLAGS, "pump_duty_mode": "control", "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": "select.hp", "buffer_tank_temp_entity": "sensor.buffer"},
      "standing": {**FLAGS, **CIRC, "buffer_tank_temp_entity": "sensor.buffer"},
      "standingtwo": {**FLAGS, **TWO, **CIRC, "lower_floor_temp_entity": "sensor.lower"},
-     "all": {**FLAGS, **TWO, **HYB, **CIRC, **ALL, "mixing_valve_mode": "smart_read"},
+     "all": {**FLAGS, **TWO, **HYB, **ALL},
      "allwood": {**FLAGS, **TWO, **CIRC, **ALL, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.buffer", "wood_tank_volume": 750},
      "flags": FLAGS,
      "heat": {**FLAGS, "heat_pump_thermal_power_entity": "sensor.heat", "heat_pump_supply_temp_entity": "sensor.supply", "buffer_tank_temp_entity": "sensor.buffer"},
