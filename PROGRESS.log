@@ -2,3 +2,4 @@
 1798274908 HB alive
 1798274912 CKPT whole run started detached with the pair driver snapshot 3e00960e6fe8
 1798274917 HB waits for done-whole
+1798275140 DONE stress pair outside 1ef62960: BATCH, result published
