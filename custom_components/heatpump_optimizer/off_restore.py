@@ -620,6 +620,17 @@ def _stop_switches(config: Any) -> dict[str, Restorer]:
     return {key: restorer for key, restorer in made.items() if restorer is not None and restorer.switch}
 
 
+async def _disarm_unwatched(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
+    """End the holds a person's off ended while no :func:`_watch_hold` ran, as far as the state still tells.
+
+    That is between a restart and the setup: the state's context is its off's while no later write followed the change.
+    """
+    for key, restorer in _stop_switches(config).items():
+        state: Any = hass.states.get(restorer.entity_id)
+        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:
+            await async_disarm(hass, entry, key)
+
+
 def _holds(keys: Iterable[str]) -> bool:
     """Whether one of ``keys`` is restored as Home Assistant stops."""
     return any(_STOP_RESTORES.get(key) for key in keys)
@@ -713,6 +724,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     keys, _grace = await _end_grace(hass, entry)
     held = await _armed_record(hass, entry)
     held.closing = False
+    await _disarm_unwatched(hass, entry, config)
     for key in (k for k in held.armed if _STOP_RESTORES.get(k)):
         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now",
                         _PLAIN_NAMES.get(key, key))
@@ -738,6 +750,8 @@ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
     """
     held = await _armed_record(hass, entry)
     held.closing = True
+    if reason == "remove":  # an entry not loaded since a restart was never watched
+        await _disarm_unwatched(hass, entry, config)
     try:
         async with asyncio.timeout(STOP_WAIT_S):
             for _try in range(2):

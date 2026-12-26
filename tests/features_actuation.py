@@ -7773,6 +7773,33 @@ for _ps_what, (_ps_steps, _ps_back) in _PS_UNLOADED.items():
                   _ps_unloaded(_ps_steps, _ps_way), (_ps_back, int(_ps_back)))
 
 
+async def _ps_before_setup(steps, leave):
+    """A stop the switch did not answer, ``steps`` in the next process before the entry is set up or removed."""
+    hass, entry, calls = await _ps_held()
+    put = _ps_live(hass)
+    put("unavailable")
+    await ha_stop_event(hass)
+    for value, who, *power in steps:
+        put(value, who, **({"power": power[0]} if power else {}))
+    entry = FakeEntry(data=entry.data, entry_id=entry.entry_id)  # a new entry: nothing of the last process is known
+    calls.clear()
+    if leave == "removal":
+        await _rb_integ.async_remove_entry(hass, entry)
+        return list(calls), hass.states.get("switch.hp").state
+    await _rb_setup(_rb_integ, hass, entry)
+    return _PS_KEY in _rb_or.diagnostics(entry)["armed"]
+
+
+for _ps_what, _ps_steps, _ps_back in (
+        ("nobody touched the switch", [("off", None)], True),
+        ("a person turned it on and off", [("on", _ps_user()), ("off", _ps_user())], False),
+        ("a person changed only an attribute", [("off", None), ("off", _ps_user(), 1.0)], True)):
+    _ps_check(f"after a restart, before the setup, {_ps_what}: {'still owed' if _ps_back else 'nothing owed'}",
+              _ps_before_setup(_ps_steps, "setup"), _ps_back)
+    _ps_check(f"after a restart, never set up, {_ps_what}: a removal {'turns it on' if _ps_back else 'leaves it off'}",
+              _ps_before_setup(_ps_steps, "removal"), (["turn_on"], "on") if _ps_back else ([], "off"))
+
+
 async def _ps_after_restart(steps):
     """A stop the switch did not answer, the next start with the switch off, ``steps``, then a stop."""
     hass, entry, calls = await _ps_held()
