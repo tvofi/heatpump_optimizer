@@ -1,0 +1,5 @@
+{
+	"message": "API rate limit exceeded for user ID 70032254. If you reach out to GitHub Support for help, please include the request ID EE94:1600C6:13511:20136:6B2B9438 and timestamp 2026-12-23 09:28:24 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https:\/\/docs.github.com\/en\/site-policy\/github-terms\/github-terms-of-service)",
+	"documentation_url": "https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api#rate-limiting",
+	"status": "403"
+}
