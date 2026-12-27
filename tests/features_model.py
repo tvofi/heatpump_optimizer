@@ -12406,5 +12406,55 @@ with _ShClock() as _lb_clock:
     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
 
 
+
+R.section("thermal_model: boundary guards for holiday windows, psychrometrics, coil, coast and learner step")
+import math as _tm2_math  # noqa: E402
+from heatpump_optimizer import thermal_model as _tm2_mod  # noqa: E402
+
+R.check(
+    "thermal model: missing holiday DHW window spec yields None rather than an empty schedule",
+    _tm2_mod._holiday_dhw_windows({}) is None,
+    repr(_tm2_mod._holiday_dhw_windows({})),
+)
+_tm2_dp0 = _tm2_mod.dew_point_for_pressure(0.0)
+R.check(
+    "thermal model: dew point at zero vapour pressure is finite (clamped floor)",
+    _tm2_math.isfinite(_tm2_dp0),
+    repr(_tm2_dp0),
+)
+_tm2_es = _tm2_mod.saturation_vapor_pressure(20.0)
+_tm2_rh_edge = 1e-9 / _tm2_es * 100.0
+_tm2_ms_zero = _tm2_mod.mold_safe_room_floor(20.0, 0.0, 0.0, 0.7)
+_tm2_ms_edge = _tm2_mod.mold_safe_room_floor(20.0, _tm2_rh_edge, 0.0, 0.7)
+_tm2_ms_srh = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.0)
+_tm2_ms_srh_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.05)
+_tm2_ms_frsi = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.0)
+_tm2_ms_frsi_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.3)
+R.check(
+    "thermal model: mold-safe floor handles bone-dry air (including e==1e-9) and clamps surface RH and fRsi",
+    _tm2_ms_zero == -100.0 and _tm2_ms_edge == -100.0
+    and _tm2_ms_srh == _tm2_ms_srh_ref and _tm2_ms_frsi == _tm2_ms_frsi_ref,
+    f"zero={_tm2_ms_zero} edge={_tm2_ms_edge} srh={_tm2_ms_srh}/{_tm2_ms_srh_ref} frsi={_tm2_ms_frsi}/{_tm2_ms_frsi_ref}",
+)
+_tm2_coil_neg = _tm2_mod.dhw_coil_draw_reduction(-1.0, 60.0, 55.0, 10.0)
+_tm2_coil_zero_span = _tm2_mod.dhw_coil_draw_reduction(1.0, 60.0, 10.0, 10.0)
+R.check(
+    "thermal model: DHW coil passes negative draw untouched and tolerates zero setpoint-inlet span",
+    _tm2_coil_neg == (-1.0, 0.0) and _tm2_coil_zero_span == (0.0, 1.0),
+    f"neg={_tm2_coil_neg} zero_span={_tm2_coil_zero_span}",
+)
+_tm2_zero_tank = _tm2_mod.ThermalModel(_tm2_mod.ThermalParameters(dhw_tank_volume=0.0, dhw_cooling_rate=0.5))
+R.check(
+    "thermal model: DHW coast is 0 h when target is at or above tank temperature even with zero UA",
+    _tm2_zero_tank.dhw_coast_hours(55.0, 55.0) == 0.0 and _tm2_zero_tank.dhw_coast_hours(50.0, 55.0) == 0.0,
+    f"{_tm2_zero_tank.dhw_coast_hours(55.0, 55.0)} {_tm2_zero_tank.dhw_coast_hours(50.0, 55.0)}",
+)
+_tm2_step_cap = _tm2_mod.learner_newton_step(1.0, 0.2, 1e-6, 0.1, 20.0, 0.5, trust_region=0.5, alpha=0.1)
+R.check(
+    "thermal model: learner_newton_step refuses capacity at the 1e-6 floor",
+    _tm2_step_cap is None,
+    repr(_tm2_step_cap),
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dew_point_for_pressure CLAMP_DROP 1aaf97b9",
+  "killed_by": "tests/features_model.py",
+  "old": "    ln = math.log(max(vapor_pressure_hpa, 1e-9) / 6.112)",
+  "reason": "CLAMP_DROP (`ln = math.log((vapor_pressure_hpa) / 6.112)`) fails tests/features_model.py (EXC:ValueError:expected a positive input, got 0.0)."
+}

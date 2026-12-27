@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat GUARD_OFF cd6b280e",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if rate <= 0.0 or n_steps <= 0 or dt_hours <= 0.0:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/features_inputs.py (EXC:ZeroDivisionError:division by zero)."
+}

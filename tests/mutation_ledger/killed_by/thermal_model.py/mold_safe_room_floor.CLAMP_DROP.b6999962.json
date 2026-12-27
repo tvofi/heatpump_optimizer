@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP b6999962",
+  "killed_by": "tests/features_model.py",
+  "old": "    frsi = min(max(frsi, 0.3), 0.98)",
+  "reason": "CLAMP_DROP (`frsi = min((frsi), 0.98)`) fails tests/features_model.py (EXC:ZeroDivisionError:division by zero)."
+}
