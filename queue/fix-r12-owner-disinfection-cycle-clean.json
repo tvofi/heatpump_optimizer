@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-owner-disinfection-cycle-clean",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-owner-disinfection-cycle-clean",
+  "pr": null,
+  "head": "d95d8286f6de10c7050606381564dd3a0d345ea0",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-owner-disinfection-cycle-clean.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-disinfection-cycle-clean",
+    "refs/heads/handoff-body/r12-owner-disinfection-cycle-clean"
+  ],
+  "created_at": "2026-12-27T14:32:41Z"
+}
