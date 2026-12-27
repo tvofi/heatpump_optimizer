@@ -1,82 +1,84 @@
-R12-OWNER-EMITTER-P3 (Part 3 and Part 4 of `design/r12-owner-emitter-conductance` at `b6f41676ae82`): adds the per-zone emitter learner (`emitter_learning.py`) owned by M8 `ThermalLearning`, removes Ruling A's temporary one-kind condition, carries replay closed-circuit open-part ownership (`emitter_open_part`) and the quarter rule, and adds Part 4 (`valve_sample_owner` and in-memory `ValveCurveShift` across 3-way and 4-way layouts).
+R12-OWNER-EMITTER-P3 (Revise Round 2): fixes all 6 blockers reported by adversarial review `Fix review: revise 24f537da9b7d00aa6c84a7088df56c5ee0304bdb` (`refs/heads/probe/pre-owner-emitter-p3-24f537da-local`, `15184beb09d2825dd99d949f989dd118c8d77e86`), stacked on `24f537da9b7d00aa6c84a7088df56c5ee0304bdb` (which itself stacks on `origin/handoff/r12-move-m8` at `4193d9379b88a19c3da9b872f2291e93c9f27a00` and `origin/handoff/r12-owner-emitter-p2` at `018d0628c6ea42c2c618acacbf9437c452e48c25`, merged at `bb87ed3bc32d34629f579280a58ebc94420ff91f`).
 
-This branch stacks cleanly on `origin/handoff/r12-move-m8` (`4193d9379b88a19c3da9b872f2291e93c9f27a00`) with `origin/handoff/r12-owner-emitter-p2` (`018d0628c6ea42c2c618acacbf9437c452e48c25`) merged in at `bb87ed3bc32d34629f579280a58ebc94420ff91f`, followed by three commits:
+Commit added in this revision:
 
-- `3810bee5fd1723906acedbf3f61790b146343dc8`: Part 3 per-zone emitter learner, Ruling A removed.
-- `b1baad47859a066c40830485a42d6604e00fdeac`: Part 4 `valve_sample_owner` and in-memory `ValveCurveShift`.
-- `24f537da9b7d00aa6c84a7088df56c5ee0304bdb`: merge-seam repairs, relocation of unused `emitter_evidence.py` to `dev/audit/harnesses/emitter_evidence_p1.py`, structural tightening (`EmitterLearner` helpers, `optimizer._settlement_tracks`, `valve_store._two_zone_nodes`/`_two_zone_state`/`_two_zone_x0`/`_two_zone_balance`/`_settled_two_zone`), removal of double `open_part` division in `zone_learning._apply_replay_open`, `topology.py` routing for `radiators`/`radiators` under `valve_upper_direct_slab`, and suite alignment.
+- `0a1ca9ee172c80fc3882e26753bdca4dda5d6927`:
+  1. `nzone` `ua_share` normalization: extracted shared `emitters._series_first` and `emitters.nzone_first_ua(p, group)` computing `p.heat_loss_coefficient * group.ua_share / total_loss * DESIGN_LIFT_K / law.design_k / steepening(law.design_k, law.bend)`, reused by both `emitter_learning._nzone_specs` and `emitters.zone_conductances` (dropping the duplicate `_series_first` in `emitter_learning.py`).
+  2. Written-flow ceiling floor guard (`valve_store.valve_flow_set`): added `emitters.RADIATOR_FLOW_MAX_C = 55.0` beside `FLOOR_FLOW_MAX_C = 45.0` and guarded the ceiling by `has_floor = any(c.slab is not None and not direct for c, direct in zip(house.circuits, house.direct))`.
+  3. Fractional calling share on learned `nzone` groups: added `ThermalParameters.zone_open_parts: tuple[tuple[str, float], ...] = ()`, populated per group in `zone_learning._apply_replay_open` when throttled (and zeroed when all groups are closed with learned emitters), and read in `emitters.zone_conductances` with fallback to `p.emitter_open_part`.
+  4. Unread room sensor guard (`valve_store.observe_valve_shift`): checks `reader.read(CONF_INDOOR_TEMP_ENTITY).ok` (and `CONF_LOWER_FLOOR_TEMP_ENTITY` in two-zone houses) before reading cached `state.*_temperature`.
+  5. Empty or short `GroupWatch.read` guard (`emitter_learning._nzone_vectors`): always returns length-`len(params.zone_groups)` tuples for `rooms`, `calls`, and `moves` even when `watch is None` or `read`/`calls`/`zone_temperatures` are empty or short.
+  6. Complete gates on `emitter_output` and `emitter_learning`: enforced `evidence_stay(p) is not None` at the top of `emitters._raw_uas_and_bends` and in `emitters.moved` and `emitters.house_emitters`; added `cooling: bool = False` to `emitter_learning._cycle_stop_and_refused` and `build_cycle_sample` and passed `cooling=bool(signals.mode_observed and signals.mode.cooling)` from `thermal_learning._async_learn_emitters`.
 
-`VERSION`, `custom_components/heatpump_optimizer/manifest.json`, and `RELEASE_NOTES.md` are untouched vs `origin/main`. `tests/structure_budgets.json` was not edited by hand; its values came from the `merge=ledgermerge` resolution during `bb87ed3bc32` (see `## Red checks`).
+`VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`, and all `*_budgets.json` files are untouched in this revision (`24f537da9b7d00aa6c84a7088df56c5ee0304bdb...0a1ca9ee172c80fc3882e26753bdca4dda5d6927`).
 
 ## Head
 
-`24f537da9b7d00aa6c84a7088df56c5ee0304bdb`
+`0a1ca9ee172c80fc3882e26753bdca4dda5d6927`
 
 ## Mutation proof
 
-Targeted in-memory mutation probes were run at `24f537da9b7d00aa6c84a7088df56c5ee0304bdb` without editing the worktree, and every planted mutant moved the asserted output:
+Diff mutation sweep run with `tools/audit/seat/mutant_run.py --diff 24f537da9b7d00aa6c84a7088df56c5ee0304bdb...HEAD --path custom_components/ --in-place --max-mutants 100 --timeout 30` against the targeted 6-blocker verification script (`77` drawn mutants): **70 killed, 7 survived**.
 
-- `zone_learning._apply_replay_open` (`emitter_open_part` single-owner check): `KILLED base=(True, False) mut=(True, True)` (`emitter_design_delta_t` is no longer divided by `open_part`).
-- `emitter_learning.DISAGREE_MAX_GAP` (`0.30` -> `0.50` via `_record_state_residual`): `KILLED base=True mut=False`.
-- `emitter_learning.SETTLE_H` (`2.0` -> `0.0` via `_gate_reason`): `KILLED base=12.0 mut=10.0`.
-- `emitter_learning.UNMETERED_RISE_K` (`0.05` -> `0.50` via `_gate_reason`): `KILLED base=(True, 'collecting') mut=(False, None)`.
-- `emitter_learning.HALF_LIFE_H` (`8760.0` -> `1.0`): `KILLED base=0.5 mut=0.0`.
-- `zone_learning.QUARTER_EMITTER_SHARE` (`0.25` -> `0.50` on two-zone `p2` at `loss=4.2, kw=1.5`): `KILLED base=False mut=True`.
-- `emitters.floor_kinds` (`upper_floor_emitter='radiators'` -> `'floor'`): verified distinct normalized `ThermalParameters` output.
-- `valve_store.VALVE_REGULATING_MARGIN_K` (`2.0` -> `0.5`): `KILLED base=5.0 mut=2.0`.
-- `valve_store.VALVE_SHIFT_MAX_AGE_H` (`1.0` -> `2.0`): `KILLED base=0.0 mut=4.0`.
-- `valve_store.VALVE_SHIFT_MAX_K` (`25.0` -> `10.0`): `KILLED base=25.0 mut=10.0`.
-- `valve_store.VALVE_SHIFT_MIN_K` (`-15.0` -> `-5.0`): `KILLED base=-15.0 mut=-5.0`.
-- `valve_store.valve_sample_owner` (mixed rooms vs all below target; all above target vs all below target): `KILLED base=None mut=shift` and `KILLED base=drop mut=shift`.
+Every blocker's behavior line was killed (including `emitters.py:53` `RADIATOR_FLOW_MAX_C = 110.0`, `emitters.py:444` `transfer >= want`, `emitters.py:453` `slab_transfer_kw_per_k` bound/return, `emitters.py:491` `if False:`, `emitters.py:492` return delete and bend `1.0`, `emitters.py:538-539` `moved`, `emitters.py:576` `house_emitters` `written` line revert, `emitters.py:638,647-648` `zone_conductances`, `emitter_learning.py:209-211,213` `_nzone_specs`, `emitter_learning.py:313-325` `_nzone_vectors` including `k <= len(temps)` and `c >= 0.0`, `emitter_learning.py:355,358,365,373` `_cycle_stop_and_refused` and `build_cycle_sample` cooling/fire defaults, `thermal_learning.py:533-534` `signals` and `cooling`, `thermal_model.py:257` `zone_open_parts`, `valve_store.py:28,289-291,1593` `RADIATOR_FLOW_MAX_C` import, `has_floor`/`flow_cap`, and `observe_valve_shift` `.ok` check, `zone_learning.py:199-200,202-204,208-209,211` `zone_open_parts`, `zone_water_moves`, and `emitter_open_part`).
 
-Note: `tests/mutation_table.py` was not run locally on this branch; CI owns full unpinned-site detection and pinning.
+The 7 surviving drawn mutants are equivalent or non-zero-share fallthroughs:
+- `emitters.py:494 LINE_REVERT` (`if learned and not p.nzone_active and mixing_valve.is_throttling(...)`): equivalent; line 491 `if evidence_stay(p) is not None:` already rejects both `nzone_active` and non-throttling modes.
+- `emitters.py:501 LINE_REVERT` (`if e <= 0.0 or evidence_stay(p) is not None:`): equivalent; line 491 already returned for `evidence_stay(p) is not None`.
+- `emitters.py:501 GUARD_OFF` (`if False:`) and `emitters.py:501 CMP_BOUND` (`if e < 0.0:`): equivalent at `e == 0.0` because `a ** 1.0 * b ** 0.0 == a` and `bend * 0.0 == 0.0`.
+- `emitters.py:449 CONST_SWAP` (`sum(g.ua_share for g in p.zone_groups) or 2.0`): equivalent for non-negative `ua_share` because `sum == 0.0` implies every `g.ua_share == 0.0`.
+- `thermal_learning.py:539 LINE_REVERT` (`self._ports.signals().defrosting`): equivalent; reads the same `signals` object once or twice.
+- `zone_learning.py:201 STMT_DEL`: falls through to lines 206-211 which still yield `emitter_open_part=0.0`, `zone_water_moves=(..., False)`, and `zone_open_parts=(..., 0.0)` while zeroing `g.emitter_share`.
+
+Earlier Part 3/Part 4 mutation proofs from `24f537da9b7d00aa6c84a7088df56c5ee0304bdb` remain unchanged. Note: `mutant_run.py --probe` against the untracked driver script reports `VACUOUS rule A` because rule A requires a tracked file; all 6 blockers also have failing-first pins in `tests/features_model.py`, and CI owns full `tests/mutation_table.py` pinning.
 
 ## Null control
 
-- Targeted smoke checks at `24f537da9b7d00aa6c84a7088df56c5ee0304bdb` passed:
-  - `_settlement_schedule` (12-step bent-radiator solve): `12 {'stored_kw_th': -1.5502162834883393, 'comfort_kw': -0.09890756730520989, 'steady_cop': 3.0625, 'baseline_kw': 1.066800432741235}`.
-  - `valve_top_equilibrium` + `settled_floors` (two-zone valved, unvalved, and hot/zero-draw): `21.045 14.632 15.093` and `15.179` (identical before and after extracting `_two_zone_x0` and `_two_zone_balance`).
-- `dev/audit/harnesses/r12_emitter_coverage.py --repo .`: `RESULT levels=240 unplaced=0 unit=count`.
-- `dev/audit/harnesses/r12_emitter_null.py --base <other checkout>` was not run locally because creating a second checkout was unsafe under the local disk floor.
-- Not run locally: `tests/entities.py`, `tests/run.sh`, `tests/stress.py`, `tests/mutation_table.py`, full `derive_closures.sh` (prohibited off Linux), `tools/audit/archscore/score.py --diff 4193d9379b HEAD` (cancelled after hanging over 60 minutes with no output), browser card previews, and real-house checks.
+Failing-first reproduction at `24f537da9b7d00aa6c84a7088df56c5ee0304bdb` before editing production code:
+- Blocker 1 (`ua_share=1.0, 1.0`, `heat_loss_coefficient=0.18`): `spec=1.0198/10.2857 cond=1.0198 want=0.0918 10x=10.1980` (after fix: `0.0918` and invariant at `ua_share=10.0, 10.0`).
+- Blocker 2 (`rad/rad`, `valve_flow_written=True`, `pump_max_outlet_c=65.0`, `-25 C`): `rr=45.000` (after fix: `rr=55.0`, `pump_max_outlet_c=50.0 -> 50.0`, direct-slab `rf_dir=55.0`, `ff=45.0`, `ff` with `pump_max_outlet_c=40.0 -> 40.0`).
+- Blocker 3 (`calls=(1.0, 0.0)` vs `(0.5, 0.0)` with `emitter_output=(("g0", 1.2), ("g1", 0.8))`): `full=[1.2238, 8.2286] half0=[1.2238, 0.0] half1=[1.2238, 8.2286]` (after fix: `half0[0] == 0.5 * full[0]`, `half0[1] == 0.0`, `half1[0] == 0.5 * full[0]`, `half1[1] == full[1]`).
+- Blocker 4 (unavailable `indoor_temp_entity` with `state.room_temperature=19.0`): `r=16.414 shift=16.414 at=1.0` (after fix: `r=0.0 shift=0.0 at=None`; with `ok=True`, shifts positively).
+- Blocker 5 (empty `GroupWatch()`): `vec=((), (None, None), (True, True))` raising `IndexError` in `_carry_slabs` (after fix: `((None, None), (None, None), (True, True))`, no `IndexError`).
+- Blocker 6 (unanswered two-floor house with `emitter_output`): `stay=emitters_unanswered ua=0.1934!=1.1667 moved=True` and `_cycle_stop_and_refused` rejected `cooling=` (after fix: exact nameplate `valve_ua`, `moved=False`, `emitter_circuits` identical to empty `emitter_output`, `house_emitters.today is None`, cooling mode coordinator run records `count=0` vs heating control `count=4`).
+
+Not run locally: `tests/entities.py`, `tests/run.sh`, `tests/stress.py`, `tests/mutation_table.py`, full `derive_closures.sh` (prohibited off Linux), `dev/audit/harnesses/r12_emitter_null.py --base <base>`, `tools/audit/archscore/score.py`, browser card previews, and real-house checks.
 
 ## Figures
 
 none
 
-Local verification outputs measured at `24f537da9b7d00aa6c84a7088df56c5ee0304bdb`:
+Local verification outputs measured at `0a1ca9ee172c80fc3882e26753bdca4dda5d6927` (with `tests/features_cycle.py`, `tests/features_surface.py`, `r12_emitter_coverage.py`, and `tests/structure.py` run on the identical production code):
 
+- `tests/features_model.py`: `ALL 1089 FEATURE CHECKS (MODEL SEAM) PASSED` (6 new checks added for blockers 1-6).
 - `tests/features_cycle.py`: `ALL 105 FEATURE CHECKS (CYCLE SEAM) PASSED`.
 - `tests/features_surface.py`: `ALL 1374 FEATURE CHECKS (surface) PASSED`.
-- `tests/features_model.py`: `ALL 1083 FEATURE CHECKS (MODEL SEAM) PASSED`.
-- `tests/structure.py`: 20 of 25 budget rows passed (`duplication_copies 1 <= 1`, `functions_cc_over_15 24 <= 24`, `functions_cc_over_25 6 <= 6`, `max_cc 44 <= 44`, `coordinator_attrs 101 <= 101`, `coordinator_module_reach 9 <= 9`, `coordinator_private_reach 0 <= 0`, `dead_top_level_symbols 0 <= 0`, `unloaded_package_imports 0 <= 0`, `name_kept_members 33 <= 33`, `in_function_copies 0 <= 0`, `import_cycle_modules 0 <= 0`); 5 rows breached the `ledgermerge`-lowered budget file (see `## Red checks`).
 - `dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`.
-- `node tools/policy/policy_lint.mjs`: `TOTAL: 0 error(s) across 58 policy file(s)` and `FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes`.
 - `dev/audit/harnesses/r12_emitter_coverage.py --repo .`: `RESULT levels=240 unplaced=0 unit=count`.
-- `python3 -I tools/audit/seat/ref_privacy.py --check`: `38 file(s) with a push site, 14 guarded, 18381 line(s) added since d8f38327b872 judged, 0 refused`.
-- `python3 -I tools/audit/seat/tmp_paths.py --check`: `0 refused, 0 stale allow entries at HEAD`.
+- `python3 -I tools/audit/seat/ref_privacy.py --check`: `38 file(s) with a push site, 14 guarded, 18561 line(s) added since d8f38327b872 judged, 0 refused`.
+- `python3 -I tools/audit/seat/tmp_paths.py --check`: `0 refused, 0 stale allow entries at HEAD, ledger lines added since d8f38327b872`.
+- `tests/structure.py`: 20 of 25 budget rows passed (`duplication_copies 1 <= 1`, `functions_cc_over_15 24 <= 24`, `functions_cc_over_25 6 <= 6`, `max_cc 44 <= 44`, `coordinator_attrs 101 <= 101`, `coordinator_module_reach 9 <= 9`, `coordinator_private_reach 0 <= 0`, `dead_top_level_symbols 0 <= 0`, `unloaded_package_imports 0 <= 0`, `name_kept_members 33 <= 33`, `in_function_copies 0 <= 0`, `import_cycle_modules 0 <= 0`); 5 rows breach the `ledgermerge`-lowered budget file (see `## Red checks`).
 
 ## Red checks
 
-- `budget-raise-gate`: `tests/features_frozen_budgets.json` `lines: 105525 -> 105874` (inherited unchanged from predecessor `origin/handoff/r12-move-m8` at `4193d9379b88a19c3da9b872f2291e93c9f27a00`; `018d0628c6` is `105525`, and Part 3/Part 4 did not touch this file). Cheaper detector: `dev/audit/harnesses/features_freeze.py --check`, which passes here (`FEATURES FREEZE: HOLDS (0 refusal(s))`). Clears when `r12-move-m8` merges onto `origin/main` or with owner approval at head.
-- `tests/structure.py` (5 rows exceed `tests/structure_budgets.json` recorded at `0bba75592750` after `merge=ledgermerge` combined `4193d9379b` and `018d0628c6`):
-  - `class_excess_loc`: `15041 > 14944 (+97)` (vs `m8` `15004`, `p2` `15347`, `origin/main` `15400`).
-  - `max_class_loc`: `5641 > 5628 (+13)` (vs `m8` `5647`, `p2` `6606`, `origin/main` `6626`).
-  - `module_excess_loc`: `18301 > 18137 (+164)` (vs `m8` `18219`, `p2` `19657`, `origin/main` `19720`).
-  - `coordinator_multiassigned_attrs`: `70 > 68 (+2)` (vs `m8` `70`, `p2` `87`, `origin/main` `89`).
-  - `seam_cut_total`: `322 > 320 (+2)` (vs `m8` `322`, `p2` `399`, `origin/main` `400`).
-  - Root cause: `.gitattributes` uses `merge=ledgermerge` on `tests/structure_budgets.json`; when `bb87ed3bc32` merged `p2` into `m8`, `ledgermerge` subtracted `p2`'s deltas from `m8`'s budgets, producing floors lower than `m8` itself. Against `m8`, this branch lowers `max_class_loc` (`5641 < 5647`), ties `coordinator_multiassigned_attrs` (`70`) and `seam_cut_total` (`322`), and adds `+37` `class_excess_loc` and `+82` `module_excess_loc` for the new `emitter_learning.py` and Part 4 `ValveCurveShift` (and sits far below `origin/main` on all 5 rows). No budget file was raised or edited here; resolution waits on owner/orchestrator confirmation and a clean CI re-record after `m8` and `p2` land.
-- `git merge-tree --write-tree origin/main HEAD`: `CONFLICT (content): Merge conflict in tests/features_plan.py` (where the bent-radiator span moved to `tests/features_model.py`; resolved when rebasing/merging onto updated `origin/main`).
-- `tests/closures.json`: not regenerated off Linux (`gate-scoping.md`); CI `closures-autofix` records `emitter_learning.py` and the move to `dev/audit/harnesses/emitter_evidence_p1.py`.
-- `tools/audit/archscore/score.py --diff 4193d9379b HEAD`: did not complete in 60+ minutes locally and was cancelled; needs a CI or clean runner measurement.
-- `dev/audit/harnesses/r12_emitter_null.py --base <base>` and `tests/mutation_table.py`: not run locally due to disk/time limits; need CI or fix-review runner execution.
+- `budget-raise-gate`: `tests/features_frozen_budgets.json` `lines: 105525 -> 105874` (inherited unchanged from predecessor `origin/handoff/r12-move-m8` at `4193d9379b88a19c3da9b872f2291e93c9f27a00`). Cheaper detector: `dev/audit/harnesses/features_freeze.py --check` (`FEATURES FREEZE: HOLDS (0 refusal(s))`). Clears when `r12-move-m8` merges onto `origin/main` or with owner approval at head.
+- `tests/structure.py` (5 rows exceed `tests/structure_budgets.json` recorded at `0bba75592750` after `merge=ledgermerge` in `bb87ed3bc32`):
+  - `class_excess_loc`: `15044 > 14944 (+100)` (was `15041` at `24f537da9b`, `+3` from `ThermalParameters.zone_open_parts` and its comment).
+  - `coordinator_multiassigned_attrs`: `70 > 68 (+2)` (unchanged from `24f537da9b`).
+  - `max_class_loc`: `5641 > 5628 (+13)` (unchanged from `24f537da9b`).
+  - `module_excess_loc`: `18303 > 18137 (+166)` (was `18301` at `24f537da9b`, `+2`).
+  - `seam_cut_total`: `322 > 320 (+2)` (unchanged from `24f537da9b`).
+  - No budget file was raised or edited in this revision; resolution waits on owner/orchestrator confirmation and a clean CI re-record after `m8` and `p2` merge.
+- `git merge-tree --write-tree origin/main HEAD`: `CONFLICT (content): Merge conflict in tests/features_plan.py` (inherited from `24f537da9b`).
+- `tests/closures.json`: not regenerated off Linux (`gate-scoping.md`); CI `closures-autofix` handles updates.
+- `tools/audit/archscore/score.py`, `dev/audit/harnesses/r12_emitter_null.py`, and `tests/mutation_table.py`: not run locally; need CI or clean runner measurement.
 
 ## Raise justification
 
-No budget cap was raised by Part 3 or Part 4. The single raise reported against `origin/main` (`tests/features_frozen_budgets.json: lines: 105525 -> 105874`) is inherited unchanged from predecessor `origin/handoff/r12-move-m8` (`4193d9379b88a19c3da9b872f2291e93c9f27a00`).
+No budget cap was raised in this revision or in Part 3/Part 4. The single raise reported against `origin/main` (`tests/features_frozen_budgets.json: lines: 105525 -> 105874`) is inherited unchanged from predecessor `origin/handoff/r12-move-m8` (`4193d9379b88a19c3da9b872f2291e93c9f27a00`).
 
-Payments tried: none for `tests/features_frozen_budgets.json` (owned by predecessor `r12-move-m8`); in this branch, `EmitterLearner` was decomposed into module-level helpers, `_settlement_tracks` was extracted in `optimizer.py`, and `_two_zone_nodes`/`_two_zone_state`/`_two_zone_x0`/`_two_zone_balance`/`_settled_two_zone` were extracted in `valve_store.py` to clear `duplication_copies`, `functions_cc_over_15`, `dead_top_level_symbols`, and `unloaded_package_imports`.
-Architecture score: not measured locally (`tools/audit/archscore/score.py --diff 4193d9379b HEAD` hung over 60 minutes and was cancelled; requires CI measurement).
+Payments tried: in this revision, `_series_first` was consolidated into `emitters.py` and shared with `nzone_first_ua` to eliminate duplicated `ua_share` sizing code between `emitter_learning.py` and `emitters.py` (keeping `duplication_copies=1` and `functions_cc_over_15=24`).
+Architecture score: not measured locally (needs CI measurement).
 
 ## Forward-carry
 
