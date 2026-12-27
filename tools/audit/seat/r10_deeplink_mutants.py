@@ -7,9 +7,11 @@ in the card (or, for the X lines, in tests/card.mjs); the driver applies one
 plant, runs `node tests/card.mjs`, restores the file byte for byte, and refuses
 to start on a dirty tree or an unplanted run that is not green. Expected: every
 plant rc=1 with fails>=1 -- a FAIL line, not a crash -- except the GREEN ones
-below (`GREEN`: rc=0 fails=0). X plants, alone and paired, are reported and not
-graded. The run exits 1 and names each plant that reads ERR (stale anchor),
-gets the wrong verdict or crashes without a FAIL line.
+below (`GREEN`: rc=0 fails=0) and paired X plants whose name names a line as
+what closes a plant (expected green unless listed in `X_CLOSES_RED`; standalone
+`X<n>_...` plants are reported and not graded). The run exits 1 and names each
+plant that reads ERR (stale anchor), gets the wrong verdict or crashes without a
+FAIL line.
 
 Plants:
   M1,M2,   the fixer's round-1 mutants (haLink routes, reach, focus). M3 and
@@ -74,9 +76,9 @@ Plants:
            root, stay red.
   RD7      a detached anchor, never appended, built href, click()ed: RED, the
            read covers every element the document made.
-  RD8      the residual's stub-fidelity witness, expected GREEN: markup with a
-           built name inserted through insertAdjacentHTML, which the stub does
-           not implement.
+  RD8      markup with a built name inserted through insertAdjacentHTML in an
+           unlisted function: expected RED since #4935 added 'every place
+           that builds markup is listed' (still misses the stub's read).
   AL1,KD1, navigation reached only with every modifier held (AL1), under one
   FT1,ON1  key literal (KD1), in a handler a drive registers (FT1, the slot
            menu's Escape), and a handler wired as an `on<event>` property
@@ -124,6 +126,7 @@ node's default old space (`run()` records the measurement).
 """
 import contextlib
 import io
+import re
 import subprocess
 import sys
 import tempfile
@@ -484,9 +487,9 @@ PLANTS = {
     # R10-DEEPLINK-HANDLERS (#2317). RD7: a detached anchor, never appended,
     # with a run-time-built href, click()ed in a driven press -- a browser
     # navigates by it, and the read covers every element the document made.
-    # RD8, expected GREEN: markup inserted through a DOM member the stub does
-    # not implement (insertAdjacentHTML) with a built name -- the residual's
-    # stub-fidelity witness, beside Y1. AL1, KD1, FT1: navigation reached only
+    # RD8, expected RED: markup inserted through insertAdjacentHTML in an
+    # unlisted function is caught by 'every place that builds markup is listed'
+    # since #4935 (still misses the stub's read). AL1, KD1, FT1: navigation reached only
     # at the far end of the event's fields (ctrlKey), under one key literal,
     # and in a handler a drive registers (the slot menu's Escape). ON1: a
     # handler wired as an `on<event>` property, which no registration records.
@@ -666,21 +669,33 @@ GREEN = {
     "F3_action_as_an_object_key_control",
     "F4_submit_as_an_identifier_prefix_control",
     "Y1_runtime_name_on_unresolved_selector_residual",
-    "RD8_insert_adjacent_html_built_href_driven_residual",
     "LRc_location_read_control",
     "MRc_meta_not_a_pragma_control",
     "TMc_timer_does_nothing_control",
 }
 
+# Paired X plants whose name names a line as what closes a plant, except those
+# documented in PLANTS as staying red (e.g., X31LT1: card mentions `top`).
+X_CLOSES_PAT = re.compile(r"_(?:is_what_closes|also_closes|are_what_close|names_the_primitive)_")
+X_CLOSES_RED = {
+    "X31LT1_aliases_are_what_close_LT1",
+}
+
 
 def bad_plants(results):
     """The names in (name, rc, fails) results with a wrong verdict. rc "ERR" is
-    a stale anchor. A GREEN plant must be rc 0 with no FAIL; an X plant is only
-    reported, unless it crashes without a FAIL; any other needs rc and a FAIL."""
+    a stale anchor. A GREEN plant must be rc 0 with no FAIL; a paired X plant
+    naming what closes a plant must be green unless in X_CLOSES_RED; a standalone
+    X plant is only reported unless it crashes without a FAIL; any other needs
+    rc and a FAIL."""
     def bad(name, rc, fails):
         if name in GREEN:
             return rc != 0 or bool(fails)
         if name.startswith("X"):
+            if name in X_CLOSES_RED:
+                return rc == 0 or not fails
+            if X_CLOSES_PAT.search(name):
+                return rc != 0 or bool(fails)
             return rc != 0 and not fails
         return rc == 0 or not fails
     return [r[0] for r in results if bad(*r)]
@@ -781,7 +796,13 @@ def self_test():
             ck(f"{name}: the plant changes the text", new != old)
             texts[f] = text.replace(old, new)
     ck("every GREEN name is a plant", GREEN <= set(PLANTS))
+    ck("every X_CLOSES_RED name is a plant", X_CLOSES_RED <= set(PLANTS))
+    ck("RD8 is no longer in GREEN", "RD8_insert_adjacent_html_built_href_driven_residual" not in GREEN)
+    unmatched_x = [n for n in PLANTS if n.startswith("X") and not re.match(r"^X\d+_", n) and not X_CLOSES_PAT.search(n)]
+    ck(f"every paired X plant matches X_CLOSES_PAT ({unmatched_x})", not unmatched_x)
     green = sorted(GREEN)[0]
+    x_green = "X1K5b_fixture_line_is_what_closes_K5b"
+    x_red = "X31LT1_aliases_are_what_close_LT1"
     for label, result, want in (("a stale anchor", ("p", "ERR", 0), ["p"]),
                                 ("a survivor", ("p", 0, 0), ["p"]),
                                 ("a crash without FAIL", ("p", 1, 0), ["p"]),
@@ -789,8 +810,16 @@ def self_test():
                                 ("a green control staying green", (green, 0, 0), []),
                                 ("a green control turning red", (green, 1, 1), [green]),
                                 ("a stale green control", (green, "ERR", 0), [green]),
-                                ("an X plant left green", ("X0", 0, 0), []),
-                                ("an X plant crashing", ("X0", 1, 0), ["X0"])):
+                                ("RD8 turning red", ("RD8_insert_adjacent_html_built_href_driven_residual", 1, 1), []),
+                                ("RD8 staying green", ("RD8_insert_adjacent_html_built_href_driven_residual", 0, 0), ["RD8_insert_adjacent_html_built_href_driven_residual"]),
+                                ("a standalone X plant left green", ("X0_alone", 0, 0), []),
+                                ("a standalone X plant turning red", ("X0_alone", 1, 1), []),
+                                ("a standalone X plant crashing", ("X0_alone", 1, 0), ["X0_alone"]),
+                                ("a paired closing X plant going green", (x_green, 0, 0), []),
+                                ("a paired closing X plant staying red", (x_green, 1, 1), [x_green]),
+                                ("a paired closing X plant ERR", (x_green, "ERR", 0), [x_green]),
+                                ("X31LT1 staying red as documented", (x_red, 1, 1), []),
+                                ("X31LT1 unexpectedly green", (x_red, 0, 0), [x_red])):
         ck(f"exit rows: {label}", bad_plants([result]) == want)
     _drive_checks(ck)
     print(f"r10_deeplink_mutants self-test: {passed + failed} checks, {failed} failed")

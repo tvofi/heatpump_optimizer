@@ -593,10 +593,13 @@ def self_test():
         arm("a dropped row is refused by its unit id",
             run_check(root, files6, "D6", dropped, False, sink.append) == 1 and f"   unrowed {miss}" in sink)
         for name, sub in (("an unknown verdict", ("\ttrue\t", "\tmaybe\t")), ("a claim without a command", ("\tgrep -n x const.py\t", "\t\t")),
-                          ("a false verdict without the truth", ("\ttrue\t", "\tfalse\t"))):
+                          ("a false verdict without the truth", ("\ttrue\t", "\tfalse\t")),
+                          ("a short row", (good.splitlines()[1], good.splitlines()[1].rsplit("\t", 1)[0])),
+                          ("a no-claim row with a verdict", ("\tno-claim\t\t\t-\t", "\tno-claim\t\t\ttrue\t")),
+                          ("an unknown kind", ("\tno-claim\t", "\tbogus\t"))):
             bad = good.replace(*sub, 1)
             sink = []
-            arm(f"{name} is refused", run_check(root, files6, "D6", bad, False, sink.append) == 1 and any("malformed" in s for s in sink))
+            arm(f"{name} is refused", run_check(root, files6, "D6", bad, False, sink.append) == 1 and any(s.startswith("   malformed ") for s in sink))
         sink = []
         arm("an orphan row is refused", run_check(root, files6, "D6", good + "\nnone#0\t0\tno-claim\t\t\t-\t", False, sink.append) == 1)
         sink = []

@@ -1536,6 +1536,50 @@ def self_test() -> int:
     t("a blob reads off the checkout, and an absent path reads None",
       bool(_blob("HEAD", "tools/audit/seat/plan_audit.py")) and _blob("HEAD", "no/such/path") is None)
 
+    from unittest import mock
+    saved_ablate = os.environ.get("ARCHSCORE_ABLATE")
+    real_run = subprocess.run
+    try:
+        os.environ["ARCHSCORE_ABLATE"] = "1"
+        try:
+            def _guard_score(cmd, *a, **kw):
+                if any(str(SCORE) in str(x) for x in cmd):
+                    raise AssertionError("score called under ARCHSCORE_ABLATE")
+                return real_run(cmd, *a, **kw)
+            with mock.patch.object(subprocess, "run", side_effect=_guard_score):
+                run_end_to_end("HEAD", "HEAD")
+            ablate_msg = ""
+        except (SystemExit, AssertionError) as exc:
+            ablate_msg = str(exc.code) if isinstance(exc, SystemExit) else ""
+        t("run_end_to_end refuses ARCHSCORE_ABLATE", "ARCHSCORE_ABLATE=1" in ablate_msg)
+    finally:
+        if saved_ablate is None:
+            os.environ.pop("ARCHSCORE_ABLATE", None)
+        else:
+            os.environ["ARCHSCORE_ABLATE"] = saved_ablate
+
+    with tempfile.TemporaryDirectory() as t_main:
+        p_plan = Path(t_main) / "plan.json"
+        p_plan.write_text(json.dumps({"fork": "0" * 40}))
+        try:
+            with mock.patch.object(sys.modules[__name__], "run_end_to_end", side_effect=AssertionError("score called on stale fork")):
+                main(["ledger", "--plan", str(p_plan), "--fork", "HEAD", "--head", "HEAD"])
+            stale_msg = ""
+        except (SystemExit, AssertionError) as exc:
+            stale_msg = str(exc.code) if isinstance(exc, SystemExit) else ""
+        t("main ledger refuses when plan fork mismatches --fork", "the plan names fork" in stale_msg)
+
+        p_fork = Path(t_main) / "fork.json"
+        p_stamp = Path(t_main) / "stamp.json"
+        p_fork.write_text(json.dumps({"instrument": "aaaa1111aaaa"}))
+        p_stamp.write_text(json.dumps({"instrument": "bbbb2222bbbb"}))
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc_inst = main(["compare", "--fork", str(p_fork), "--stamp", str(p_stamp)])
+        t("main compare refuses mismatched instrument", rc_inst == 1 and "HOLDOUT FAIL instrument:" in buf.getvalue())
+
     print(f"plan_audit self-test: {checks} checks, {failures} failed")
     return 1 if failures else 0
 

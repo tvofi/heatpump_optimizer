@@ -1869,6 +1869,8 @@ jobs:
           grep -Eq '^r10_roster_sync_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/roster-sync-mutants-self-test.txt"
           python3 -I tools/audit/seat/r10_deeplink_mutants.py --self-test | tee "$RUNNER_TEMP/deeplink-mutants-self-test.txt"
           grep -Eq '^r10_deeplink_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/deeplink-mutants-self-test.txt"
+          python3 -I tools/audit/seat/selftest_mutants.py --self-test | tee "$RUNNER_TEMP/selftest-mutants-self-test.txt"
+          grep -Eq '^selftest_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/selftest-mutants-self-test.txt"
 
       # The scope's own refusals, and on a pull request its static check: the
       # job's gating agrees with itself and the table is not stale against

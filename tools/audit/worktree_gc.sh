@@ -407,6 +407,21 @@ PY
   st "$(grep -c "^gh pr list" "$D/log")" 7 "one PR read per branch worktree (the unpushed one included) plus the two orphan branches"
   st "$(grep -c "$D/orch/seat-nopr/wt update-ref --no-deref" "$D/log")" 0 "a no-PR branch is never removed"
 
+  # Class-C orphan with an unpushed commit on a merged branch: kept naming unpushed.
+  mkcase orph_unpushed; mkdir -p "$W/orph_unpushed/pr" "$W/orph_unpushed/branch-of" "$W/orph_unpushed/head-of" "$W/orph_unpushed/unpushed" "$W/orph_unpushed/orch/seat-orph-unpushed/wt"
+  printf '1111111111111111111111111111111111111111\n' > "$W/orph_unpushed/origin-main"
+  printf 'worktree %s/orph_unpushed/root\nHEAD 1111111111111111111111111111111111111111\nbranch refs/heads/main\n\n' "$W" > "$W/orph_unpushed/porcelain"
+  printf '[{"state":"MERGED"}]\n' > "$W/orph_unpushed/pr/fix_orphan-merged.json"
+  printf 'fix/orphan-merged\n' > "$W/orph_unpushed/branch-of/$(encpath "$W/orph_unpushed/orch/seat-orph-unpushed/wt")"
+  printf '2222222222222222222222222222222222222222\n' > "$W/orph_unpushed/head-of/$(encpath "$W/orph_unpushed/orch/seat-orph-unpushed/wt")"
+  printf '1\n' > "$W/orph_unpushed/unpushed/$(encpath "$W/orph_unpushed/orch/seat-orph-unpushed/wt")"
+  age_old "$H3" "$W/orph_unpushed/orch/seat-orph-unpushed"
+  run orph_unpushed --keep-dir "$W/orph_unpushed/ev" o/r; RC=$?
+  st "$RC" 0 "class-C orphan unpushed: rc 0"
+  [ -d "$W/orph_unpushed/orch/seat-orph-unpushed/wt" ]; st $? 0 "class-C orphan with unpushed commit is kept"
+  st "$(gots orph_unpushed "keep  $W/orph_unpushed/orch/seat-orph-unpushed  unpushed")" 1 "class-C orphan unpushed kept naming unpushed"
+  st "$(grep -c "seat-orph-unpushed.*update-ref" "$W/orph_unpushed/log")" 0 "class-C orphan unpushed has no remove call"
+
   # on-remote (V137): a clean, old, detached head only a remote ref holds goes.
   gone "$D/orch/seat-onremote/wt"; st $? 0 "on-remote: a clean detached worktree at a head a remote ref holds is removed"
   st "$(gots sweep "remove  $D/orch/seat-onremote/wt  on-remote")" 1 "naming on-remote"
