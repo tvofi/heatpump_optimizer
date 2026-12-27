@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-prop-p869-untranslated-splice-barrier",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T14:05:03Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-prop-p869-untranslated-splice-barrier",
+    "refs/heads/handoff-body/r12-prop-p869-untranslated-splice-barrier"
+  ],
+  "updated_at": "2026-12-27T14:39:18Z",
+  "note": "done: static JS splice barrier in tests/card.mjs + bugclasses.json updated; card.mjs/fold_ledger/structure/class_ratchet/ci_predict/ref_privacy/body_push passed"
 }
