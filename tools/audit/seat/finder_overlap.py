@@ -492,7 +492,8 @@ def load_reports_inputs(
         elif isinstance(doc.get("findings"), list):
             # Try deriving seat from path (<dim>/<key>/REPORT.json or <dim>/<key>-twin/REPORT.json)
             dim, key = rf.parent.parent.name, rf.parent.name
-            if re.fullmatch(r"D(?:[0-9]+|X0)", dim) and re.fullmatch(r"s[0-9]+(?:-twin)?", key):
+            base_key = key[:-5] if key.endswith("-twin") else key
+            if SEAT_RE.fullmatch(f"{dim}-{base_key}"):
                 out[f"{dim}-{key}"] = doc
     pairs = _pairs_of(pair_doc)
     if len(pairs) == 1:
@@ -882,6 +883,24 @@ def cases(m) -> dict[str, bool]:
         r["cli round: seat --all -> join -> estimate writes joined findings and dimension estimate"] = \
             rc_all == 0 and rc_j == 0 and rc_e == 0 and len(json.loads((d / "joined.json").read_text())) == 8 and \
             "overlap dimension D0:" in e_txt and json.loads((d / "est.json").read_text())["dimensions"]["D0"]["n1"] == 3
+        for bad_rel in ("D0/s1-twin-twin/REPORT.json", "BAD/s1/REPORT.json", "D0/s1-other/REPORT.json", "D0-s1/s2/REPORT.json"):
+            bp = d / "reps" / bad_rel
+            bp.parent.mkdir(parents=True)
+            bp.write_text(json.dumps(mini_reps["D0-s1"]))
+        rf_loaded = m.load_reports_inputs(
+            None, None, None,
+            [
+                d / "reps" / "D0" / "s1" / "REPORT.json",
+                d / "reps" / "D0" / "s1-twin" / "REPORT.json",
+                d / "reps" / "D0" / "s1-twin-twin" / "REPORT.json",
+                d / "reps" / "BAD" / "s1" / "REPORT.json",
+                d / "reps" / "D0" / "s1-other" / "REPORT.json",
+                d / "reps" / "D0-s1" / "s2" / "REPORT.json",
+            ],
+            None,
+        )
+        r["load_reports_inputs: derives seat and twin keys via SEAT_RE and rejects malformed paths"] = \
+            sorted(rf_loaded) == ["D0-s1", "D0-s1-twin"]
         (d / "real.json").write_text(json.dumps(real_scopes))
         rc_comma, txt_comma = run_main(m, ["seat", "--scopes", str(d / "real.json"), "--all", "--model-a", "opus", "--model-b", "sonnet",
                                           "--round", "13", "--ask-pair", "D5,D6", "--out", str(d / "p_comma.json")])
