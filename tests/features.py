@@ -42561,7 +42561,7 @@ _ET_KEYS = {
     # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
     **{f"quiet_windows_overlap_{k}": {"window", "other", "day"} for k in ("hot_water", "silent")},
     **{f"comfort_band_{v}": {*ph, "count"} for v, ph in (  # #3798: the first contradiction's variant, digits, count
-        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
+        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("night_below_limit", ("night", "limit")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
     # #3798: ManualPlanError's reasons, filled from the caller's own values.
@@ -43044,7 +43044,7 @@ _ET_NOT_DRIVEN_HERE = set((
     "tibber_auth_failed tibber_fetch_failed tibber_fetch_failed_http_status update_failed "
     # no test asserts the raise
     "comfort_band_min_above_target comfort_band_night_above_day comfort_band_day_outside_band "
-    "comfort_band_night_outside_band manual_plan_slots_not_a_list tibber_fetch_failed_entity_empty "
+    "comfort_band_night_outside_band comfort_band_night_below_limit manual_plan_slots_not_a_list tibber_fetch_failed_entity_empty "
     "tibber_fetch_failed_entity_no_series tibber_fetch_failed_no_prices tibber_fetch_failed_no_token "
     "system_identification_not_armed_cannot_arm system_identification_not_armed_converged_no_flow "
     "system_identification_not_armed_converged_probe_recent system_identification_not_armed_fit_recent_probe_recent "
