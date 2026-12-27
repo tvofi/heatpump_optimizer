@@ -35,6 +35,10 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
+
 def one(root: str, name: str, N: int, fault: bool) -> None:
     """One install's cycles on ``root``: the lines on stdout, the sample counts last on stderr."""
     sys.path[:0] = [root + "/tests/hastub", root + "/tests", root + "/custom_components"]
@@ -90,7 +94,8 @@ def one(root: str, name: str, N: int, fault: bool) -> None:
      "duty": {**FLAGS, "pump_duty_mode": "control", "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": "select.hp", "buffer_tank_temp_entity": "sensor.buffer"},
      "standing": {**FLAGS, **CIRC, "buffer_tank_temp_entity": "sensor.buffer"},
      "standingtwo": {**FLAGS, **TWO, **CIRC, "lower_floor_temp_entity": "sensor.lower"},
-     "all": {**FLAGS, **TWO, **HYB, **CIRC, **ALL, "mixing_valve_mode": "smart_read"},
+     "all": {**FLAGS, **TWO, **HYB, **{k: v for k, v in ALL.items() if "external" not in k}},  # outside heat beside a hybrid source holds every learner
+     "allmeters": {**FLAGS, **TWO, **HYB, **{k: v for k, v in ALL.items() if "external" not in k and "energy" not in k}},
      "allwood": {**FLAGS, **TWO, **CIRC, **ALL, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.buffer", "wood_tank_volume": 750},
      "flags": FLAGS,
      "heat": {**FLAGS, "heat_pump_thermal_power_entity": "sensor.heat", "heat_pump_supply_temp_entity": "sensor.supply", "buffer_tank_temp_entity": "sensor.buffer"},
@@ -194,13 +199,12 @@ def one(root: str, name: str, N: int, fault: bool) -> None:
 
 INSTALLS = """plain flags heat two twoblind counter nopower dhw groups cop ownsplit hybrid hybridflag valve twovalve write
 wood combi curve freq extheat roomsource nocool noindoor badreplay cooling coolingtwo oldhouse switch setpoint duty standing
-standingtwo all allwood""".split()
+standingtwo all allmeters allwood""".split()
 
 
 def lines_of(root: str, name: str, *more: str) -> tuple[str, str]:
     """``(the lines, the last line of stderr)``; no lines where the run failed."""
-    run = subprocess.run([sys.executable, __file__, "--one", root, name, "384", *more], capture_output=True, text=True,
-                         env={**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
+    run = subprocess.run([sys.executable, __file__, "--one", root, name, "384", *more], capture_output=True, text=True)
     return run.stdout if run.returncode == 0 else "", (run.stderr.strip().splitlines() or [""])[-1]
 
 
