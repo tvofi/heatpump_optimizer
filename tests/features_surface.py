@@ -1885,7 +1885,9 @@ from heatpump_optimizer import const as _FL_C  # noqa: E402
 from heatpump_optimizer import fault_log as _fl  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _FlConfig  # noqa: E402
 from heatpump_optimizer import replay_doc as _fl_rd  # noqa: E402
-from heatpump_optimizer.store import admitted as _fl_storage_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import (
+    admitted as _fl_storage_admitted,
+)
 
 
 def _fl_feed(readings, log=None):
@@ -10522,7 +10524,7 @@ R.check("each cause has its notice, with both figures, in strings.json and all s
 # ---------------------------------------------------------------------------
 R.section("A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)")
 from datetime import date as _ak_date  # noqa: E402
-from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
+from heatpump_optimizer import price_tiles as _ak_tiles, store_schema as _ak_store  # noqa: E402
 from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
 
 # Three tile days, each one fold: the first loses one key per copy.
@@ -12074,7 +12076,7 @@ R.check(
 # to 100. The drivers are +200 and -100 in whatever order the hours came.
 import json as _dgs_json  # noqa: E402
 from heatpump_optimizer import driving_grade as _dgs  # noqa: E402
-from heatpump_optimizer.store import admitted as _dgs_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _dgs_admitted  # noqa: E402
 
 _DGS_HOURS = ((1.0, 3.0), (2.0, 0.0), (3.0, 0.0), (6.0, 1.0))
 

@@ -28,7 +28,12 @@ from harness import FakeCoordinator, FakeEntry, FakeHass, Results
 from heatpump_optimizer import button as button_mod
 from heatpump_optimizer import debugger
 from heatpump_optimizer.const import CONF_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS
-from heatpump_optimizer.store import Domain, _scalar_domain, admitted, stored_fields
+from heatpump_optimizer.store_schema import (
+    Domain,
+    _scalar_domain,
+    admitted,
+    stored_fields,
+)
 
 R = Results("debug collection guards (#1939)")
 T0 = datetime(2026, 1, 12, tzinfo=timezone.utc)
