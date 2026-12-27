@@ -463,7 +463,7 @@ def step_legacy_two_zone(
     refused = 0.0
     if throttled:
         flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, house)
-        flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower), p.mixing_valve_target or p.comfort_ceiling)
+        flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower))
         *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
             emitter_factor=model._emitter_factor, setup=(house, heated),

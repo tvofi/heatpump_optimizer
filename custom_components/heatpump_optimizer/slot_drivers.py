@@ -36,6 +36,17 @@ if TYPE_CHECKING:
 SPACE, HOT_WATER = "space", "hot_water"
 #: The term a temperature minimum is priced in, one row per zone.
 FLOOR = "floor"
+#: The codes the why-now drivers publish.
+DRIVER_CODES = ("price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast")
+#: The forecast window: the eight hours ``_anticipatory_weights`` looks ahead.
+FORECAST_LOOKAHEAD_H = 8.0
+#: One outdoor degree's share of a full forecast push: a 10 °C swing between
+#: now and the coming window's mean saturates it.
+FORECAST_OUTDOOR_SCALE_C = 10.0
+#: The narrowest half-band a comfort push is scaled by, °C, so a band
+#: squeezed to its 0.5 °C minimum cannot turn a hundredth of a degree into
+#: a full push.
+MIN_HALF_BAND_C = 0.5
 #: How far ahead harsher weather counts as pre-heated for: about as long as a
 #: building holds the heat.
 WEATHER_PREHEAT_LOOKAHEAD_H = 12.0
@@ -168,6 +179,25 @@ def score_groups(
     return zone_scores(
         _comfort, {group.group_id: zone_air[k] for k, group in enumerate(groups)},
         True, floors, ceilings, shared, total)
+
+
+def nzone_scores(
+    comfort: Callable[..., tuple[Any, Any]], zone_air: np.ndarray, ids: Sequence[str],
+    floors: np.ndarray, ceilings: np.ndarray, shared: Mapping[str, float], total: float,
+) -> PlanScore:
+    """``zone_scores`` for zone groups: each row of ``zone_air`` ``[1, K, n+1]`` isolated on its floor."""
+    penalty, pull = (float(x[0]) for x in comfort(zone_air, floors, ceilings))
+    resting = np.concatenate([floors[:, :1], floors], axis=1)
+    no_ceil = np.full_like(ceilings, np.inf)
+    below: dict[tuple[str, str], float] = {}
+    for k, zid in enumerate(ids):
+        alone = resting.copy()
+        alone[k] = zone_air[0, k]
+        below[(FLOOR, zid)] = float(comfort(alone[None], floors, no_ceil)[0][0])
+    return PlanScore(
+        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
+                **below, ("ceiling", ""): penalty - sum(below.values())},
+        {zid: (zone_air[0, k, 1:], floors[k]) for k, zid in enumerate(ids)})
 
 
 class RunWhy(NamedTuple):

@@ -174,12 +174,6 @@ def zone_entries(p: ThermalParameters) -> Told:
     return floor_kinds(told_entries(p))
 
 
-def runs_as_told(p: ThermalParameters) -> bool:
-    """Whether the model runs the emitters the house says it has."""
-    told = told_entries(p)
-    return floor_kinds(told) == told
-
-
 def _form_places(two_zone: bool) -> dict[str, str]:
     """The floor the form names each zone by: one zone is the lower floor's answer, as for its one kind."""
     return dict(zip(zone_ids(two_zone), ("upper", "lower") if two_zone else ("lower",)))
@@ -490,6 +484,27 @@ def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float, 
             (*none, *(_first_value(one, share * load, slab) for _, one, share, slab in entries)))
 
 
+def _raw_uas_and_bends(
+    p: ThermalParameters, entries: tuple[tuple[int, Emitter, float, Slab | None], ...], ids: tuple[str, ...],
+) -> tuple[list[float], list[float], bool]:
+    power, design_dt, e = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored, p.emitter_evidence
+    learned = dict(p.emitter_output)
+    if learned and not p.nzone_active and mixing_valve.is_throttling(p.mixing_valve_mode):
+        firsts = emitter_ends(p)[1][-len(entries):]
+        return (
+            [float(first_ua) * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first_ua in zip(entries, firsts)],
+            [LAWS[one.kind].bend for _, one, _, _ in entries],
+            True,
+        )
+    if e <= 0.0 or evidence_stay(p) is not None:
+        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
+    return (
+        [a ** (1.0 - e) * b ** e * p.emitter_open_part for a, b in zip(*emitter_ends(p))][-len(entries):],
+        [LAWS[one.kind].bend * e for _, one, _, _ in entries],
+        True,
+    )
+
+
 def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
     """The one owner of what the emitters take: every circuit, using learned
     per-zone multipliers (``p.emitter_output``) when present, else the nameplate
@@ -500,32 +515,20 @@ def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
     A circuit whose water stands gives nothing. The others keep their conductance
     behind a valve, scaled by ``p.emitter_open_part``; without one the pump's
     heat goes to them."""
-    floors, power, design_dt = floor_slabs(p), p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored
-    entries, ids, e = _entry_circuits(p, floors), zone_ids(p.two_zone_enabled), p.emitter_evidence
-    learned = dict(p.emitter_output)
+    entries, ids = _entry_circuits(p, floor_slabs(p)), zone_ids(p.two_zone_enabled)
+    uas, bends, used = _raw_uas_and_bends(p, entries, ids)
     water_map = dict(p.zone_water_moves)
-    use_learned = bool(learned) and not p.nzone_active and mixing_valve.is_throttling(p.mixing_valve_mode)
-    if use_learned:
-        firsts = emitter_ends(p)[1][-len(entries):]
-        uas = [float(first_ua) * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first_ua in zip(entries, firsts)]
-        bends = [LAWS[one.kind].bend for _, one, _, _ in entries]
-    elif e <= 0.0 or evidence_stay(p) is not None:
-        e, uas = 0.0, [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries]
-        bends = [0.0] * len(entries)
-    else:
-        uas = [a ** (1.0 - e) * b ** e * p.emitter_open_part for a, b in zip(*emitter_ends(p))][-len(entries):]
-        bends = [LAWS[one.kind].bend * e for _, one, _, _ in entries]
     moves = [
         water_map.get(ids[zone], True) and (one.kind != EMITTER_FAN_CONVECTORS or ids[zone] not in p.still_fans)
         for zone, one, _, _ in entries
     ]
     if p.still_fans or p.zone_water_moves:
         uas = [ua * moving for ua, moving in zip(uas, moves)]
-    reweighted = bool(use_learned or e or p.still_fans or p.zone_water_moves or p.emitter_open_part != 1.0)
+    reweighted = bool(used or p.still_fans or p.zone_water_moves or p.emitter_open_part != 1.0)
     total = sum(uas)
-    return tuple([
+    return tuple(
         Circuit(zone, one.kind, ua / total if reweighted and total else share, ua, bend, slab, moving)
-        for (zone, one, share, slab), ua, bend, moving in zip(entries, uas, bends, moves)])
+        for (zone, one, share, slab), ua, bend, moving in zip(entries, uas, bends, moves))
 
 
 def moved(p: ThermalParameters) -> bool:
@@ -616,11 +619,6 @@ def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
 def split_heat(house: House, heats: list[Any]) -> tuple[list[Any], list[Any] | None]:
     """:func:`zone_heat` for a step: None where no circuit heats the air beside a slab."""
     return (heats, None) if house.alone else zone_heat(house, heats)
-
-
-def slab_parts(house: House) -> list[float]:
-    """The part of each zone's heat that goes into its slab: all of it but for what other kinds beside the slab give."""
-    return [1.0 - air / kw if kw else 1.0 for kw, air in zip(*zone_heat(house, [c.share for c in house.circuits]))]
 
 
 def zone_conductances(p: ThermalParameters) -> list[float]:

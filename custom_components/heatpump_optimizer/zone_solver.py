@@ -28,6 +28,7 @@ import numpy as np
 from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
+from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 
 if TYPE_CHECKING:
@@ -307,7 +308,8 @@ def zone_state(p: ThermalParameters, state: ThermalState) -> tuple[list[float], 
         air, slab = zone_temperatures(p, state)
         return air.tolist(), slab.tolist()
     air_c = [state.upper_floor_temperature, state.lower_floor_temperature] if p.two_zone_enabled else [state.room_temperature]
-    return air_c, [state.slab_temperature] * len(air_c)
+    slabs = floor_slabs(p)
+    return air_c, list(circuit_nodes(slabs, state))
 
 
 def zone_room_heat(zones: Sequence[Zone], columns: Sequence[float]) -> tuple[float, ...]:
@@ -499,10 +501,13 @@ def held_zones(
     zones = zone_table(p)
     out, *sky = weather
     air = per_zone(target, zones)
+    parts: tuple[float, ...] = (1.0,) * len(zones)
+    if not p.nzone_active and not (house := house_emitters(p)).alone:
+        parts = tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))
     slab = [
-        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) / zone.slab_transfer
+        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) * part / zone.slab_transfer
         if zone.slab is not None else own
-        for zone, own, (u, a, b) in zip(zones, air, demand_terms(model, zones, *sky))]
+        for zone, own, part, (u, a, b) in zip(zones, air, parts, demand_terms(model, zones, *sky))]
     if p.nzone_active:
         return with_zone_temperatures(p, state, np.array(air), np.array(slab))
     return replace(

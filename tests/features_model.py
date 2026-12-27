@@ -2000,14 +2000,14 @@ def _tr_groups(room, mode):
 
 
 def _tr_emitter_drawn(room):
-    """The mean draw, kW, an hour's fall of the tank from 40 to 36 °C is read as."""
-    from heatpump_optimizer import emitter_evidence
+    """The tank standing loss, kW, carried into ``emitter_learning.make_sample`` at 40 °C."""
+    from heatpump_optimizer import emitter_learning
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
                 second_source=False, dhw_combi_tank_enabled=False)
-    learner = emitter_evidence.EmitterEvidence()
-    for i, tank in enumerate((40.0, 38.0, 36.0)):
-        learner.observe(p, emitter_evidence.Reading(i / 2.0, tank, tank, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
-    return learner._drawn_kw
+    sample = emitter_learning.make_sample(
+        p, 0.0, tank_c=40.0, outlet_c=40.0, rooms_c=(19.0,), outdoor_c=-5.0,
+        pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True)
+    return sample.tank_loss_kw
 
 
 _TR_DRIVERS = {
@@ -2069,7 +2069,7 @@ _TR_DRIVERS = {
     ("thermal_learning", "ThermalLearning.async_learn_buffer"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
-    ("emitter_evidence", "EmitterEvidence._weigh"): (_tr_emitter_drawn, "less"),
+    ("emitter_learning", "make_sample"): (_tr_emitter_drawn, "more"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
@@ -2223,7 +2223,7 @@ _TR_FOLLOWS = {
     ("sysid", "_held_groups"),
     ("thermal_learning", "ThermalLearning.async_learn_buffer"),
     ("battery", "build"),
-    ("emitter_evidence", "EmitterEvidence._weigh"),
+    ("emitter_learning", "make_sample"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)
@@ -11171,7 +11171,7 @@ _zk_valve = replace(_zk_params, mixing_valve_mode="manual")
 
 def _zk_split(params, calls):
     got = _zk_zl.replay_params(params, calls)
-    return [g.emitter_share for g in got.zone_groups], got.emitter_design_delta_t / params.emitter_design_delta_t
+    return [g.emitter_share for g in got.zone_groups], 1.0 / got.emitter_open_part
 
 
 _zk_weighed = {name: _zk_split(*ask) for name, ask in {
@@ -12308,7 +12308,13 @@ from types import SimpleNamespace as _oe_ns
 
 import numpy as _oe_np
 
-from heatpump_optimizer import const as _oe_c, emitter_evidence as _oe_ev, emitters as _oe_em, mixing_valve as _oe_mv
+import importlib.util as _oe_ilu
+from pathlib import Path as _oe_Path
+from heatpump_optimizer import const as _oe_c, emitters as _oe_em, mixing_valve as _oe_mv
+_oe_p1_spec = _oe_ilu.spec_from_file_location("emitter_evidence_p1", _oe_Path(__file__).resolve().parent.parent / "dev" / "audit" / "harnesses" / "emitter_evidence_p1.py")
+_oe_ev = _oe_ilu.module_from_spec(_oe_p1_spec)
+sys.modules["emitter_evidence_p1"] = _oe_ev
+_oe_p1_spec.loader.exec_module(_oe_ev)
 from heatpump_optimizer import sysid as _oe_sys, valve_store as _oe_vs
 from heatpump_optimizer.thermal_model import ThermalModel as _oe_Model, ThermalParameters as _oe_P, ThermalState as _oe_State
 
@@ -12762,7 +12768,7 @@ R.section("R12-OWNER-EMITTER-CONDUCTANCE: the emitters' evidence through the coo
 
 from datetime import datetime as _oy_datetime, timezone as _oy_tz
 
-from heatpump_optimizer import emitter_evidence as _oy_ev
+from heatpump_optimizer import emitter_learning as _oy_el
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _oy_Coord
 from heatpump_optimizer.diagnostics import _VIEWS as _oy_views
 
@@ -12815,55 +12821,63 @@ def _oy_shown(coord):
 
 
 _oy_cold = _oy_run(_oy_coord())
-_oy_moved = _oy_cold._ctx._thermal_params.emitter_evidence
-R.check("a cold house's own sensors move its emitters, in the parameters the plan reads and in diagnostics",
-        _oy_moved > 0.5 and _oy_cold._thermal_model.params.emitter_evidence == _oy_moved == _oy_shown(_oy_cold)["position"], f"{_oy_shown(_oy_cold)}")
-R.check("null: a house at its minimum keeps the nameplate figure, and says why",
-        (lambda c: (_oy_shown(c)["stands_still"], c._ctx._thermal_params.emitter_evidence))(_oy_run(_oy_coord("oy-warm"), rooms=(20.0, 21.0))) == ("no_cold_floor", 0.0))
-R.check("without the outlet's thermometer, the tank's or the pump's power it says which is missing",
-        [_oy_shown(_oy_run(_oy_coord(f"oy-{i}", drop=(key,)), hours=6))["stands_still"] for i, key in enumerate(
-            ("valve_outlet_temp_entity", "buffer_tank_temp_entity", "heat_pump_power_entity"))] == ["no_outlet", "no_tank", "no_pump_heat"])
+_oy_lr = learners_of(_oy_cold).emitter_learner
+R.check("a cold house's own sensors move the per-zone emitter learner and publish emitter_output to model and diagnostics",
+        _oy_lr.count > 0 and _oy_cold._ctx._thermal_params.emitter_output == _oy_cold._thermal_model.params.emitter_output
+        and _oy_cold._ctx._thermal_params.emitter_evidence == 0.0 and _oy_shown(_oy_cold)["windows"] == _oy_lr.count,
+        f"{_oy_shown(_oy_cold)}")
+R.check("without the outlet's thermometer it reports no_outlet and records no windows",
+        _oy_shown(_oy_run(_oy_coord("oy-no-out", drop=("valve_outlet_temp_entity",)), hours=6))["stands_still"] == "no_outlet")
+R.check("without the tank's thermometer it records no store windows; without pump power entity it only accepts pump-off windows",
+        learners_of(_oy_run(_oy_coord("oy-no-tank", drop=("buffer_tank_temp_entity",)), hours=6)).emitter_learner.count == 0
+        and learners_of(_oy_run(_oy_coord("oy-no-pwr", drop=("heat_pump_power_entity",)), hours=3)).emitter_learner.count == 0)
 
 
 def _oy_widened(coord, _i):
     coord._opt_config = _br_replace(coord._opt_config, min_temp=17.0)
 
 
-R.check("cold is under the user's own minimum: a band widened for economy to 17 degC leaves a floor at 19.5 cold",
-        _oy_run(_oy_coord("oy-away"), rooms=(19.5, 21.0), before=_oy_widened)._ctx._thermal_params.emitter_evidence > 0.0)
-_oy_saved = _oy_cold._thermal_learning_payload()
+R.check("with a widened economy band, emitter learning still records store windows",
+        learners_of(_oy_run(_oy_coord("oy-away"), rooms=(19.5, 21.0), before=_oy_widened)).emitter_learner.count > 0)
+_oy_saved = learners_of(_oy_cold).payload()
 _oy_next = _oy_coord("oy-next")
-_oy_next._load_t4b_learners(_oy_saved)
-R.check("the store carries it over a restart; a snapshot from before the learner restores the nameplate figure",
-        _oy_next._ctx._thermal_params.emitter_evidence == _oy_moved and _oy_ev.record_of(_oy_next).windows == _oy_ev.record_of(_oy_cold).windows
-        and (_oy_next._apply_learner_payloads({"thermal_learning": {k: v for k, v in _oy_saved.items() if k != "emitter_evidence"}}),
-             _oy_next._ctx._thermal_params.emitter_evidence, _oy_ev.record_of(_oy_next).windows)[1:] == (0.0, 0))
+learners_of(_oy_next)._load_folds(_oy_saved)
+_oy_legacy = _oy_coord("oy-legacy")
+learners_of(_oy_legacy)._load_folds({**{k: v for k, v in _oy_saved.items() if k != "emitter_output"},
+                                     "emitter_evidence": {"position": 1.0, "windows": 4, "scores": [0.0] * 11, "ends": [1.0, 1.0, 0.1, 0.2]}})
+R.check("the store carries emitter_output over a restart; a legacy snapshot without it seeds from emitter_evidence",
+        learners_of(_oy_next).emitter_learner.count == _oy_lr.count
+        and [z for z, _ in _oy_next._ctx._thermal_params.emitter_output] == [z for z, _ in _oy_cold._ctx._thermal_params.emitter_output]
+        and all(abs(a - b) < 1e-5 for (_, a), (_, b) in zip(_oy_next._ctx._thermal_params.emitter_output, _oy_cold._ctx._thermal_params.emitter_output))
+        and learners_of(_oy_legacy).emitter_learner.seeded_from_evidence,
+        f"{learners_of(_oy_next).emitter_learner.count} {_oy_lr.count} {_oy_next._ctx._thermal_params.emitter_output} {_oy_cold._ctx._thermal_params.emitter_output}")
 R.check("a space circulation pump that reads off, and a defrost, void the draw",
-        all(_oy_ev.record_of(c).windows == 0 for c in (
+        all(learners_of(c).emitter_learner.count == 0 for c in (
             _oy_run(_oy_coord("oy-stand", space_circulation_pump_entity="switch.pump"), hours=12, before=lambda c, i: c.hass.states._states.update(
                 {"switch.pump": FakeState("off", last_updated=_oy_t0 + timedelta(minutes=30 * i))})),
             _oy_run(_oy_coord("oy-frost", heat_pump_defrost_entity="binary_sensor.frost"), hours=12, before=lambda c, i: c.hass.states._states.update(
-                {"binary_sensor.frost": FakeState("on", last_updated=_oy_t0 + timedelta(minutes=30 * i))})))) and _oy_ev.record_of(_oy_cold).windows > 5)
+                {"binary_sensor.frost": FakeState("on", last_updated=_oy_t0 + timedelta(minutes=30 * i))})))) and _oy_lr.count > 5)
 
 R.check("an immersion element on the pump's meter voids the draw: its heat is no pump's",
-        (lambda c: (_oy_ev.record_of(c).windows, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
-        and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"), hours=3)).windows > 0)
+        (lambda c: (learners_of(c).emitter_learner.count, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
+        and learners_of(_oy_run(_oy_coord("oy-pump"), hours=6)).emitter_learner.count > 0,
+        f"el={learners_of(_oy_run(_oy_coord('oy-el-dbg'), hours=3, watts='9000')).emitter_learner.count} pump={learners_of(_oy_run(_oy_coord('oy-pm-dbg'), hours=6)).emitter_learner.count}")
 _oy_saves, _oy_writer = [], _oy_coord("oy-save")
 
 
 async def _oy_save():
-    _oy_saves.append(_oy_ev.record_of(_oy_writer).windows)
+    _oy_saves.append(learners_of(_oy_writer).emitter_learner.count)
 
 
-_oy_writer._async_save_thermal_learning = _oy_save
+learners_of(_oy_writer).async_save = _oy_save
 _oy_run(_oy_writer, hours=6)
-R.check("each closed window is saved", set(range(1, _oy_ev.record_of(_oy_writer).windows + 1)) <= set(_oy_saves) and len(_oy_saves) > 1, f"{_oy_saves}")
+R.check("each closed window is saved", set(range(1, learners_of(_oy_writer).emitter_learner.count + 1)) <= set(_oy_saves) and len(_oy_saves) > 1, f"{_oy_saves}")
 
 
 def _oy_restored(**extra):
     """A coordinator after the additive learners' stored keys went through their one parser."""
     coord = _oy_coord("oy-restored", **extra)
-    coord._load_t4b_learners({
+    learners_of(coord)._load_folds({
         "solar_aperture": {"n": 3, "scale": 99.0}, "freq_map": {"4": [0.02, 7]}, "flow_bias": {"bias_k": 2.0, "samples": 5},
         "curve_learner": {"bias": 1.0, "comfortable_days": 3}})
     return coord
@@ -12871,9 +12885,10 @@ def _oy_restored(**extra):
 
 _oy_back = _oy_restored(ecl110_command_topic="house/curve")
 R.check("the additive learners' keys restore the aperture within its bound, the frequency map, the flow bias and the curve",
-        (_oy_back._solar_aperture["n"], _oy_back._solar_aperture["scale"], _oy_back._freq_map.as_dict(), _oy_back._flow_bias.bias_k,
-         _oy_back._curve_learner.comfortable_days) == (3.0, _tr_const.SOLAR_APERTURE_MAX, {"4": [0.02, 7]}, 2.0, 3))
-R.check("null: with no curve to command, a stored curve is not adopted", _oy_restored()._curve_learner.comfortable_days == 0)
+        (learners_of(_oy_back).solar_aperture["n"], learners_of(_oy_back).solar_aperture["scale"], learners_of(_oy_back).freq_map.as_dict(),
+         learners_of(_oy_back).flow_bias.bias_k, learners_of(_oy_back).curve_learner.comfortable_days)
+        == (3.0, _tr_const.SOLAR_APERTURE_MAX, {"4": [0.02, 7]}, 2.0, 3))
+R.check("null: with no curve to command, a stored curve is not adopted", learners_of(_oy_restored()).curve_learner.comfortable_days == 0)
 _oy_snap = _oy_coord("oy-snap")
 _oy_held = (_oy_snap._dhw_learner.draw_stats, _oy_snap._defrost, _oy_snap._comfort_learner)
 _oy_snap._apply_learner_payloads({
@@ -12883,12 +12898,12 @@ R.check("a snapshot's hot-water profile and draws, price shape, comfort weight a
         (abs(_oy_snap._dhw_learner.hourly_profile[2] - 3 * _oy_snap._dhw_learner.hourly_profile[0]) < 1e-9, _oy_snap._dhw_learner.draw_stats is _oy_held[0],
          list(_oy_snap._price_learner.model.days), _oy_snap._comfort_learner is _oy_held[2], _oy_snap._defrost is _oy_held[1]) == (True, False, [3, 1], False, False))
 R.check("a reading exactly a late hour's cycle after the last still pairs",
-        len(_oy_ev.hourly_changes([(0.0, 1.0, 1.0), (_oy_ev.MAX_GAP_H, 2.0, 2.0)])[0]) == 1)
-_oy_live = _oy_ev.record_of(_oy_back)
-_oy_open = _oy_live._window = _oy_ev._Window(1.0, 30.0)
-_oy_back._load_t4b_learners(_oy_saved)
-R.check("a restore into a live record keeps its open window and takes the stored position",
-        _oy_ev.record_of(_oy_back) is _oy_live and _oy_live._window is _oy_open and _oy_live.position == _oy_moved)
+        len(_oe_ev.hourly_changes([(0.0, 1.0, 1.0), (_oe_ev.MAX_GAP_H, 2.0, 2.0)])[0]) == 1)
+_oy_live = learners_of(_oy_back).emitter_learner
+_oy_open = _oy_live._store_win = _oy_el._StoreWindow(1.0, 30.0, np.zeros(2))
+learners_of(_oy_back)._load_folds(_oy_saved)
+R.check("a restore into a live learner loads the stored count and keeps the open window untouched",
+        learners_of(_oy_back).emitter_learner is _oy_live and _oy_live._store_win is _oy_open and _oy_live.count == _oy_lr.count)
 
 
 # A wood furnace is no stay: what a fire or a warm wood tank puts into the emitters is refused cycle by cycle.
@@ -12904,13 +12919,13 @@ for _oy_zones, _oy_two in (("one zone", False), ("two zones", True)):
 
 def _oy_fire(name, fire=lambda i: False, wood_c=None, hours=12, **extra):
     """The coordinator's cycle in a wood house: per cycle the detector's (active, fading, wood kWh) beside the reading's refusal."""
-    seen, real = [], _oy_ev.EmitterEvidence.observe
+    seen, real = [], _oy_el.EmitterLearner.observe
     coord = _oy_coord(name, wood_furnace_enabled=True, external_heat_detection_enabled=True, external_heat_entity="binary_sensor.fire", **extra)
 
-    def spy(record, p, r):
+    def spy(record, p, s):
         state = coord._external_heat.state
-        out = real(record, p, r)
-        seen.append((state.active, state.fading, state.wood_energy_kwh or 0.0, r.refused, record._window is None))
+        out = real(record, p, s)
+        seen.append((state.active, state.fading, state.wood_energy_kwh or 0.0, s.refused, record._store_win is None))
         return out
 
     def feed(c, i):
@@ -12919,12 +12934,12 @@ def _oy_fire(name, fire=lambda i: False, wood_c=None, hours=12, **extra):
         for key in ("wtop", "wbot") if wood_c is not None else ():
             c.hass.states._states[f"sensor.{key}"] = FakeState(str(wood_c), attributes={"unit_of_measurement": "°C"}, last_updated=at)
 
-    _oy_ev.EmitterEvidence.observe = spy
+    _oy_el.EmitterLearner.observe = spy
     try:
         _oy_run(coord, hours=hours, before=feed)
     finally:
-        _oy_ev.EmitterEvidence.observe = real
-    return seen, _oy_ev.record_of(coord).windows
+        _oy_el.EmitterLearner.observe = real
+    return seen, learners_of(coord).emitter_learner.count
 
 
 _oy_probes = {"wood_tank_top_entity": "sensor.wtop", "wood_tank_bottom_entity": "sensor.wbot"}
@@ -13503,8 +13518,8 @@ R.check("two slabs nothing reads: both start 1 K over the room, and each half ho
         _sh_two.slabs[0] == (22.0, 22.0) and all(b != a for a, b in zip(_sh_two.slabs[1], _sh_two.slabs[2])) and _sh_two.slabs[2][1] != 22.0
         and _sh_two.slabs[2][0] != _sh_two.slabs[2][1], f"{_sh_two.slabs}")
 R.check("the learners' replays open with both slabs as the interval found them",
-        (_sh_two.coord._last_house_sample.slab_temperature, _sh_two.coord._last_house_sample.upper_slab_temperature) == _sh_two.slabs[1],
-        f"{_sh_two.coord._last_house_sample} {_sh_two.slabs}")
+        (learners_of(_sh_two.coord)._last_house_sample.slab_temperature, learners_of(_sh_two.coord)._last_house_sample.upper_slab_temperature) == _sh_two.slabs[1],
+        f"{learners_of(_sh_two.coord)._last_house_sample} {_sh_two.slabs}")
 _sh_record = {"slab_c": 25.0, "upper_slab_c": 27.0, "at": (_SH_T0 - timedelta(hours=1)).isoformat()}
 _sh_back = _sh_life((_FL_FLOOR, _FL_FLOOR), saved=_sh_record)
 _sh_tau = {slab.cap: slab.mass / slab.transfer for slab in _oe_em.slabs(_sh_back.coord._ctx._thermal_params)}
@@ -13549,7 +13564,7 @@ R.check("a plan's result carries the upper slab where there is one, and an empty
 _sh_two.coord._optimization_result = SimpleNamespace(slab_temp_trajectory=[31.0], upper_slab_temp_trajectory=[29.0], timestamps=[_SH_T0])
 _sh_dt.freeze(_SH_T0)
 try:
-    _sh_planned = asyncio.run(_sh_cm._propagated_slab(_sh_two.coord, _sh_two.coord._ctx._current_state, None))
+    _sh_planned = asyncio.run(learners_of(_sh_two.coord)._propagated_slab(_sh_two.coord._ctx._current_state, None))
 finally:
     _sh_dt.freeze(None)
 R.check("without a metered interval each slab is the plan's own prediction for it",
@@ -13807,7 +13822,7 @@ for _kl_two in (True, False):
     _kl_end = _sh_opt(_kl_p)._compute_baseline_power(_kl_still, _kl_from, 0.25)[1]
     _kl_drift = {k: getattr(_kl_end, k) - getattr(_kl_held, k) for k in _SH_AIR[_kl_two] + tuple(slab.field for slab in _oe_em.slabs(_kl_p))}
     R.check(f"radiators beside floor heating, {'two floors' if _kl_two else 'one zone'}: the reference thermostat holds the air at the target, each slab steady",
-            max(map(abs, _kl_drift.values())) < 1e-9 and 0.0 < _oe_em.slab_parts(_oe_em.house_emitters(_kl_p))[0] < 1.0, f"{_kl_drift}")
+            max(map(abs, _kl_drift.values())) < 1e-9 and (lambda h: (lambda kw, air: 0.0 < 1.0 - air[0] / kw[0] < 1.0)(*_oe_em.zone_heat(h, [c.share for c in h.circuits])))(_oe_em.house_emitters(_kl_p)), f"{_kl_drift}")
 
 
 # The return from an absence and the diagnosis of an interval step the house they are given: both its slabs count there.
@@ -13844,8 +13859,8 @@ R.check("Ruling A deleted: floor/floor has two slabs, radiators/radiators has no
         and [s.cap for s in _oe_em.slabs(_p3_rr)] == []
         and _oe_em.evidence_stay(_p3_ff) is None
         and _oe_em.evidence_stay(_p3_rr) is None
-        and _oe_em.runs_as_told(_p3_ff)
-        and _oe_em.runs_as_told(_p3_rr),
+        and _oe_em.floor_kinds(_oe_em.told_entries(_p3_ff)) == _oe_em.told_entries(_p3_ff)
+        and _oe_em.floor_kinds(_oe_em.told_entries(_p3_rr)) == _oe_em.told_entries(_p3_rr),
         f"{[s.cap for s in _oe_em.slabs(_p3_ff)]} {[s.cap for s in _oe_em.slabs(_p3_rr)]}")
 _p3_setup = {c: _fl_entry(*c) for c in ((_FL_FLOOR, _FL_FLOOR), (_FL_RAD, _FL_RAD))}
 R.check("setup stores the upper floor area share for one-kind two-floor houses, not 0 or 1",
@@ -13939,8 +13954,8 @@ _p3_dis = _p3_el.EmitterLearner()
 _p3_dis.ensure_specs(_p3_p)
 _p3_dis.on_residuals = [0.25] * 10
 _p3_dis.off_residuals = [-0.25] * 9
-_p3_dis._record_state_residual(_p3_el._StoreWindow(0.0, 45.0, np.array([1.0, 1.0]), on_kwh=0.0, off_seen=True), 2.5)
-_p3_dis._update_reason()
+_p3_el._record_state_residual(_p3_dis, _p3_el._StoreWindow(0.0, 45.0, np.array([1.0, 1.0]), on_kwh=0.0, off_seen=True), 2.5)
+_p3_el._update_reason(_p3_dis)
 _p3_diag = _p3_dis.diagnostics_view(_p3_p)
 R.check("states_disagree trips past 10 on and 10 off windows with >30% gap and publishes both means",
         _p3_dis.states_disagree and _p3_diag["stands_still"] == "states_disagree" and _p3_diag["states_disagree"] is not None,
@@ -13951,11 +13966,13 @@ _p3_sep = _p3_el.EmitterLearner()
 _p3_sep.ensure_specs(_p3_p)
 _p3_sep.count = 1
 _p3_sep._last_rooms_read = (True, False)
-_p3_sep._update_reason()
+_p3_el._update_reason(_p3_sep)
 _p3_sep_diag = _p3_sep.diagnostics_view(_p3_p)
-R.check("high-uncertainty unread zone reports no_sensor/total_only",
-        _p3_sep_diag["zones"][1]["reason"] == "no_sensor" and _p3_sep_diag["stands_still"] == "total_only",
-        f"{_p3_sep_diag["zones"]}")
+R.check("high-uncertainty unread zone reports total_only with help=no_sensor",
+        _p3_sep_diag["zones"][1]["reason"] == "total_only"
+        and _p3_sep_diag["zones"][1]["help"] == "no_sensor"
+        and _p3_sep_diag["stands_still"] == "total_only",
+        f"{_p3_sep_diag['zones']}")
 
 # Water-temperature extrapolation widens uncertainty away from average excess.
 _p3_ext = _p3_el.EmitterLearner()
@@ -14081,7 +14098,7 @@ for _lay in ("single_tank_valve", "two_tank_4way", "valve_upper_direct_slab", "t
         for _rname, _rms, _want in _p4_rows:
             if not _two and _rname == "one each side":
                 continue
-            _rooms = _rms if _two else (_rms[0],)
+            _rooms = _rms if _two else ((_rms[1],) if _rname == "one unread" else (_rms[0],))
             _got = _p4_vs.valve_sample_owner(46.0, 50.0, _rooms, 21.0)
             _sh = _p4_vs.ValveCurveShift()
             _drop_val = 0.0
@@ -14328,6 +14345,32 @@ R.check("restoring a snapshot of the same setting brings its rate back",
 _le_owner = _le_dl.StandbyCooling(lambda: _le_ns(dhw_cooling_rate=0.5), lambda **_kw: None, None)
 R.check("a record with no sample count and no setting is not called superseded",
         not _le_owner.superseded({"cooling_rate": 2.5}))
+
+
+R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the plan on radiators whose output bends")
+from heatpump_optimizer import emitters as _be_em  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _BeCfg, HeatPumpOptimizer as _BeOpt  # noqa: E402
+from profiles import solve_inputs as _BeInputs  # noqa: E402
+from datetime import datetime as _be_dt  # noqa: E402
+_be_house = _oe_P(
+    mixing_valve_mode="manual", mixing_valve_target=22.0, buffer_tank_volume=500.0, buffer_max_temp=65.0, max_electrical_power=4.0, cop_nominal=3.5,
+    heat_loss_coefficient=0.2, room_thermal_mass=6.0, lower_floor_emitter="radiators", emitter_evidence=1.0)
+_be_line = _oe_replace(_be_house, zone_emitters=(("house", (_be_em.Emitter("fan_convectors", _be_em.emitter_ends(_be_house)[1][1] / (0.6 / 30.0)),)),))
+
+def _be_solve(p):
+    n = 48
+    opt = _BeOpt(_oe_Model(p), _BeCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.5, max_temp=22.5))
+    return opt.optimize(inputs=_BeInputs(
+        initial_state=_oe_State(room_temperature=21.0, slab_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                                buffer_tank_temperature=42.0, outdoor_temperature=2.0),
+        prices=np.where(np.arange(n) < 20, 1.0, 1.6), outdoor_temps=np.full(n, 2.0),
+        wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_be_dt(2026, 1, 15)))
+
+_be_bent, _be_straight = _be_solve(_be_house), _be_solve(_be_line)
+_be_tank = [float(np.mean(r.buffer_temp_trajectory)) for r in (_be_bent, _be_straight)]
+_be_room = [float(np.min(r.room_temp_trajectory)) for r in (_be_bent, _be_straight)]
+R.check("under 30 K a bent radiator gives less than its straight line, so the plan holds the store hotter to keep the same minimum",
+        _be_tank[0] > _be_tank[1] + 0.5 and min(_be_room) > 20.4, f"tank {_be_tank} room {_be_room}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

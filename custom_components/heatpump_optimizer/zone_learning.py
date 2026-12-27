@@ -194,6 +194,16 @@ def group_calls(groups: Sequence[ZoneGroupSpec], readings: Sequence[RoomReading]
     return tuple(share(group) for group in groups)
 
 
+def _apply_replay_open(params: ThermalParameters, shares: list[float], known: list[float], throttled: bool, learned: bool) -> ThermalParameters:
+    if not sum(shares) > 0.0:
+        return replace(params, emitter_open_part=0.0, zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups)) if learned and throttled else params
+    open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
+    moves = tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)) if throttled else ()
+    return replace(
+        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
+        emitter_open_part=open_part if throttled else 1.0, zone_water_moves=moves)
+
+
 def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> ThermalParameters:
     """``params`` with each group's heat weighed by its calling, for a replay; as they are where one is unknown.
 
@@ -206,23 +216,8 @@ def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> T
     if len(known) != len(params.zone_groups):
         return params
     shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
-    throttled = mixing_valve.is_throttling(params.mixing_valve_mode)
-    learned = bool(params.emitter_output) or params.emitter_evidence > 0.0
-    if not sum(shares) > 0.0:
-        if learned and throttled:
-            return replace(
-                params, emitter_open_part=0.0,
-                zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups))
-        return params
-    total_share = sum(g.emitter_share for g in params.zone_groups)
-    open_part = sum(shares) / total_share
-    moves = tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known))
-    return replace(
-        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
-        emitter_open_part=open_part if throttled else 1.0,
-        zone_water_moves=moves if throttled else (),
-        emitter_design_delta_t=params.emitter_design_delta_t / (
-            open_part if throttled and not learned else 1.0))
+    return _apply_replay_open(params, shares, known, mixing_valve.is_throttling(params.mixing_valve_mode),
+                              bool(params.emitter_output) or params.emitter_evidence > 0.0)
 
 
 def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:
@@ -428,32 +423,44 @@ def emitter_under_quarter(
     return emitter_kw < QUARTER_EMITTER_SHARE * loss_kw
 
 
+def _group_node_temp(g: Any, i: int, state: ThermalState) -> float:
+    temps, slabs = state.zone_temperatures or (), state.zone_slab_temperatures or ()
+    if g.emitter_kind == "slab" and i < len(slabs):
+        return slabs[i]
+    return temps[i] if i < len(temps) else state.room_temperature
+
+
+def _circuit_heat_kw(params: ThermalParameters, state: ThermalState, water_c: float, nodes: Sequence[float], c: Any, steepening: Any, floor_kind: str) -> float:
+    air = (state.upper_floor_temperature, state.lower_floor_temperature)[c.zone] if params.two_zone_enabled else state.room_temperature
+    node = nodes[c.zone] if c.kind == floor_kind and c.slab is not None else air
+    excess = max(0.0, (state.buffer_tank_temperature if params.slab_fed_direct and c.slab is not None else water_c) - node)
+    return float(c.ua * excess * float(steepening(excess, c.bend)))
+
+
 def zone_emitter_heat_kw(params: ThermalParameters, state: ThermalState, water_c: float | None) -> dict[str, float]:
     """Estimated emitter heat per zone at ``water_c`` using the owner's conductances."""
     if water_c is None or not mixing_valve.is_throttling(params.mixing_valve_mode):
         return {}
-    from .emitters import EMITTER_FLOOR, emitter_circuits, floor_slabs, steepening, zone_conductances, zone_ids
+    from .emitters import EMITTER_FLOOR, circuit_nodes, emitter_circuits, floor_slabs, steepening, zone_conductances, zone_ids
     if params.nzone_active:
-        uas = zone_conductances(params)
-        temps = state.zone_temperatures or ()
-        slabs = state.zone_slab_temperatures or ()
         return {
-            g.group_id: max(0.0, ua * max(0.0, water_c - (slabs[i] if g.emitter_kind == "slab" and i < len(slabs) else (temps[i] if i < len(temps) else state.room_temperature))))
-            for i, (g, ua) in enumerate(zip(params.zone_groups, uas))
+            g.group_id: max(0.0, ua * max(0.0, water_c - _group_node_temp(g, i, state)))
+            for i, (g, ua) in enumerate(zip(params.zone_groups, zone_conductances(params)))
         }
-    ids = zone_ids(params.two_zone_enabled)
+    ids, nodes = zone_ids(params.two_zone_enabled), circuit_nodes(floor_slabs(params), state)
     out: dict[str, float] = {zid: 0.0 for zid in ids}
-    floors = floor_slabs(params)
     for c in emitter_circuits(params):
-        air = (state.upper_floor_temperature, state.lower_floor_temperature)[c.zone] if params.two_zone_enabled else state.room_temperature
-        slab = floors[c.zone]
-        node = (
-            (state.upper_slab_temperature if slab.field == "upper_slab_temperature" and state.upper_slab_temperature is not None else state.slab_temperature)
-            if c.kind == EMITTER_FLOOR and slab is not None else air
-        )
-        excess = max(0.0, (state.buffer_tank_temperature if params.slab_fed_direct and c.slab is not None else water_c) - node)
-        out[ids[c.zone]] += c.ua * excess * float(steepening(excess, c.bend))
+        out[ids[c.zone]] += _circuit_heat_kw(params, state, water_c, nodes, c, steepening, EMITTER_FLOOR)
     return out
+
+
+def quarter_zones(open_: tuple[SplitZone, ...], params: ThermalParameters, state: ThermalState) -> tuple[SplitZone, ...]:
+    """Filter ``open_`` through the quarter rule when learned emitter outputs are active behind a valve."""
+    if not params.emitter_output:
+        return open_
+    water_c = state.buffer_tank_temperature if mixing_valve.is_throttling(params.mixing_valve_mode) else None
+    zone_kw = zone_emitter_heat_kw(params, state, water_c)
+    return tuple(z for z in open_ if emitter_under_quarter(params, z, state, zone_kw.get("lower" if z.zone_id == LOWER else z.zone_id)))
 
 
 def separable_zones(owner: Any, params: ThermalParameters) -> tuple[bool, ...]:

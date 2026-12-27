@@ -2067,8 +2067,9 @@ def _ek_cycle(state):
     coord = _br_co.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
         **_LC_DATA, _br_const.CONF_TWO_ZONE_MODE: "on", _br_const.CONF_UPPER_EMITTER: "radiators", _br_const.CONF_LOWER_EMITTER: "floor",
         _br_const.CONF_ZONE_EMITTERS: {"upper": [{"kind": "fan_convectors"}]}, "mixing_valve_mode": "manual", **fan}, entry_id=f"ek-{state}"))
-    seen, observe = [], _br_co.emitter_evidence.EmitterEvidence.observe
-    with _ek_mock.patch.object(_br_co.emitter_evidence.EmitterEvidence, "observe", lambda self, p, r: seen.append(r.refused) or observe(self, p, r)):
+    _ek_el = _br_co.thermal_learning.emitter_learning
+    seen, observe = [], _ek_el.EmitterLearner.observe
+    with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
         _asyncio.run(coord._update_current_state())
     return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
 
