@@ -1,7 +1,11 @@
 {
   "job_id": "prep-r12-one-engine-final",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T13:17:16Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-one-engine-final",
+    "refs/heads/handoff-wip/r12-one-engine-final-body"
+  ],
+  "updated_at": "2026-12-27T14:56:40Z",
+  "note": "done: +566/-2631, structure 0 breaches/5 improvements, archscore dS +5.6374 PASS, mutation_table 861 vs 865, ref_privacy 0 refused; body at handoff-wip due to base 17e93acc37d4 conflict with origin/main"
 }

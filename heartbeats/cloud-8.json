@@ -1,13 +1,11 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T14:39:18Z",
-  "state": "busy",
+  "updated_at": "2026-12-27T14:56:40Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "prep-r12-one-engine-final"
-  ],
-  "load_avg": 3.43,
-  "mem_free_mb": 15011,
-  "note": "fix-r12-prop-p869-untranslated-splice-barrier done; 1 active"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 0.89,
+  "mem_free_mb": 15320,
+  "note": "all cloud-8 jobs done; polling"
 }
