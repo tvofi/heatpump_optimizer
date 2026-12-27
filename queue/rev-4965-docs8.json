@@ -1,0 +1,14 @@
+{
+  "id": "rev-4965-docs8",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-4965-docs8",
+  "pr": 4965,
+  "head": "40e45671a7a3",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4965-docs8.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4965-*"
+  ],
+  "created_at": "2026-12-27T16:57:01Z"
+}
