@@ -1,6 +1,11 @@
 {
   "job_id": "rev-4962-circ",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T16:58:13Z"
+  "updated_at": "2026-12-27T17:17:49Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4962-ade5a3ae",
+    "refs/heads/review/4962"
+  ],
+  "note": "verdict merge 0922c56a7cee at 2e32f8450b; structure/closure/guard_pins/actuation/33of33 mutants passed"
 }
