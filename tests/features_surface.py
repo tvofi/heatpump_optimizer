@@ -10171,6 +10171,34 @@ R.check(
     and "rooms" not in _pv_rooms_scalar["tags"] and "rooms" in _pv_rooms_list["tags"],
     f"stale={_pv_null_stale} combi={_pv_null_combi} rs_bad={_pv_rs_bad} empty={_pv_empty_layout} rooms_scalar={_pv_rooms_scalar['tags']}",
 )
+# Mutation kills (PR #4959 review): synthetic cells the census population never reaches.
+import contextlib as _pv_ctx, io as _pv_io, json as _pv_json  # noqa: E402
+from unittest import mock as _pv_mock  # noqa: E402
+import plant_cells as _pv_pcm  # noqa: E402
+
+_pv_two_refusals = _pv_classify({
+    _pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_B_KIND: "masonry",
+    _pv_c.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "sensor.w", _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w",
+})
+_pv_unknown_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: "no_such_layout"})
+_pv_combi_jacket = _pv_classify({
+    **_pv_pcm.TWO_TANK, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
+_pv_no_cool = _pv_classify({_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: True})
+_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+with _pv_mock.patch.object(_pv_pcm, "cells", lambda: iter([("minimal", {})])), _pv_ctx.redirect_stdout(_pv_io.StringIO()) as _pv_out:
+    _pv_pcm.main()
+_pv_main_cls = _pv_json.loads(_pv_out.getvalue())[0]["classification"]
+R.check(
+    "R12-PLANT-CELLS-TAGGING mutation kills: unknown layout is stale, refusals sorted and complete, jacket/cooling/combi tags and main() classification",
+    _pv_unknown_layout["valid"] is False and "stale_stored_layout" in _pv_unknown_layout["tags"]
+    and _pv_unknown_layout["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and _pv_two_refusals["options_invalid_reasons"] == ["room_source_entity_shared", "room_source_needs_input"]
+    and "combi_active" in _pv_combi_jacket["tags"] and "dhw_jacket" not in _pv_combi_jacket["tags"]
+    and "cooling" not in _pv_no_cool["tags"]
+    and "combi_requested" in _pv_combi_no_dhw["tags"] and "dhw" not in _pv_combi_no_dhw["tags"]
+    and _pv_main_cls.get("regime") == "no_valve" and _pv_main_cls.get("valid") is True and bool(_pv_main_cls.get("tags")),
+    f"unknown={_pv_unknown_layout} refusals={_pv_two_refusals['options_invalid_reasons']} combi_jacket={_pv_combi_jacket['tags']} main={_pv_main_cls}",
+)
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
     for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", ["sensor.r1"]), ("no list", "sensor.r1"), ("none", None))
