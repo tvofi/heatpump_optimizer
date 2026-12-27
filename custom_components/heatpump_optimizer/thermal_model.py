@@ -3449,10 +3449,8 @@ class ThermalModel:
             h, exo = None if humidity is None else humidity[i], 0.0 if exo_kw is None else float(exo_kw[i])
             temp = self.simulate_dhw_step(
                 dhw_temp=temp,
-                dhw_power_thermal=dhw_heat_kw(
-                    p, self.marginal_cop(outdoor[i], "dhw", temp, h),
-                    charge_reads(store, temp, draws[i], exo, dt_hours), power[i],
-                    None if beside_kw is None else power[i] + beside_kw[i]),
+                dhw_power_thermal=dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), charge_reads(store, temp, draws[i], exo, dt_hours), power[i],
+                                              None if beside_kw is None else power[i] + beside_kw[i]),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
