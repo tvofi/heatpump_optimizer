@@ -90,14 +90,6 @@ def dhw_confidence_band(
     return lo, hi
 
 
-def _column(values: Any, n: int, offset: int = 0, fill: Any = None) -> list[Any]:
-    if values is None or not len(values):
-        return [fill] * n
-    sliced = values[offset:offset + n]
-    have = plain_types(sliced.tolist()) if isinstance(sliced, np.ndarray) else plain_types(list(sliced))
-    return have + [fill] * (n - len(have))
-
-
 def plan_horizon(
     result: OptimizationResult, *, params: ThermalParameters, dt_hours: float, dhw_accuracy: AccuracyTracker,
     source_field: SpaceForecastStep, cooling: bool,
@@ -106,7 +98,11 @@ def plan_horizon(
     n = len(result.timestamps)
     if not n:
         return {}
-    column = lambda values, offset=0, fill=None: _column(values, n, offset, fill)
+
+    def column(values: Any, offset: int = 0, fill: Any = None) -> list[Any]:
+        flat = values[offset:offset + n] if values is not None and len(values) else []  # one flat run: no recursion a value
+        have = [v.item() if isinstance(v, np.generic) else v for v in flat]
+        return have + [fill] * (n - len(have))
 
     zones = result.zone_trajectories(params.two_zone_enabled)
     dhw_temp = column(result.dhw_temp_trajectory, 1)

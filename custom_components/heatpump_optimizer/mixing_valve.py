@@ -260,3 +260,12 @@ class ValveTarget:
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
         self.commanded_c = None
+
+
+def can_schedule_store(params: Any) -> bool:
+    """Whether a hold schedule can be written to a real buffer store (#4586)."""
+    return bool(
+        params.mixing_valve_mode == MODE_SMART_WRITE
+        and params.valve_write_configured
+        and params.buffer_is_store
+    )
