@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-5",
-  "updated_at": "2026-12-27T11:00:25Z",
-  "note": "claimed by cloud-5"
+  "job_id": "fix-r12-owner-setup-tests-p2",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T12:15:13Z",
+  "note": "delivered handoff/r12-owner-setup-tests-p2 (1500eb78e9), now in review"
 }

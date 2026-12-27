@@ -1,12 +1,7 @@
 {
   "job_id": "fix-r12-one-engine-p3-r2",
-  "state": "failed",
-  "requeue": true,
-  "worker": "cloud-7",
-  "pushed_refs": [
-    "refs/heads/handoff/r12-one-engine-p3",
-    "refs/heads/handoff-wip/r12-one-engine-p3-body"
-  ],
-  "updated_at": "2026-12-27T11:59:45Z",
-  "note": "partial: pushed 029f288512 + wip-body e9048124e7; all P3 checks/privacy/body-check passed; body_push.sh REFUSED PREDICTOR due to stacked p2/P08 conflicts vs origin/main"
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T12:15:13Z",
+  "note": "delivered 029f288512 and folded into Batch I-1a (8493923983)"
 }

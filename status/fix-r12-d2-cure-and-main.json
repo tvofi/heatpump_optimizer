@@ -1,7 +1,7 @@
 {
   "job_id": "fix-r12-d2-cure-and-main",
-  "state": "claimed",
-  "worker": "cloud-6",
-  "updated_at": "2026-12-27T10:50:24Z",
-  "note": "claimed"
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T12:15:13Z",
+  "note": "superseded by 41d8c4ab79 on CT121 + fix-r12-pr4952-solver-r3"
 }

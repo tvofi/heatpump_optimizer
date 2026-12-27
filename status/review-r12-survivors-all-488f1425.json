@@ -1,0 +1,7 @@
+{
+  "job_id": "review-r12-survivors-all-488f1425",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T12:15:13Z",
+  "note": "superseded by d5d5b02fe4 reviewed on CT121"
+}
