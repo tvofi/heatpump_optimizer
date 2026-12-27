@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T11:25:49Z",
+  "updated_at": "2026-12-27T11:29:24Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "fix-r12-one-engine-p2-r3",
     "ciproxy-combi-layered-null-and-eof"
   ],
-  "load_avg": "7.36",
-  "mem_free_mb": 13939,
-  "note": "2 active subagent(s); last review-r12-owner-combi-layered-c86794fc -> done"
+  "load_avg": "7.05",
+  "mem_free_mb": 13703,
+  "note": "polling queue; 2 active, 0 unclaimed"
 }
