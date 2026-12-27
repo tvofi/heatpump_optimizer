@@ -9,12 +9,12 @@ must leave what the entity publishes unchanged on both and silence that log on
 the newer. ``tests/finite_boundary.py`` drives stub bases; this reads the real
 ``ClimateEntity`` of whichever core the interpreter has installed.
 
-It prints one JSON line: the core version, the temperature attributes the
-entity publishes (``capability_attributes`` and ``state_attributes``) under
-the metric and the US-customary unit system for a measured indoor reading and
-a NaN one, and every log line naming a deprecated member. Compare the line
-for two trees under one core; byte-identical attributes and the deprecation
-lines are the measurement.
+It prints one JSON line with the core version, published temperature
+attributes (``capability_attributes`` and ``state_attributes``), and every
+deprecation log line. Attributes cover metric and US-customary units for a
+measured indoor reading and a NaN one. Compare the line for two trees under
+one core; byte-identical attributes and the deprecation lines are the
+measurement.
 
     uv venv -p 3.13 v2502 && VIRTUAL_ENV=v2502 uv pip install homeassistant==2025.2.0 numpy scipy
     uv venv -p 3.14 v2611 && VIRTUAL_ENV=v2611 uv pip install homeassistant==2026.11.1 numpy scipy paho-mqtt

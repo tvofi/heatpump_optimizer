@@ -146,6 +146,10 @@ def cases(sc, gate_py: Path) -> dict[str, bool]:
     r["C planted: the longest consecutive cancelled streak"] = "C 3;" in cp
     r["K planted: only recycle lines of the dispatch and triage seats"] = "K 2" in cp
     r["C, K unread input is named, never 0"] = "C unread; K unread" in sc.line_ck(None, None)
+    r["C window: only the last 50 runs count"] = "C 0;" in sc.line_ck(
+        runs([("cancelled", 1)] + [("success", i) for i in range(2, 52)]), "ok\n")
+    r["C window lower: the 50th run still counts"] = "C 1;" in sc.line_ck(
+        runs([("cancelled", 1)] + [("success", i) for i in range(2, 51)]), "ok\n")
     # S
     def fake(argv, cwd):
         if "machinery_ratchet.py" in argv[2]:
@@ -225,6 +229,8 @@ MUTANTS = {
     "E product files": ('f.startswith("custom_components/")', 'f.startswith("custom_componentsX/")', "E planted"),
     "E open": ('.get("stage") != "done"', '.get("stage") == "done"', "E planted"),
     "C streak": ('cur = cur + 1 if r["c"] == "cancelled" else 0', 'cur = cur + 1 if r["c"] == "cancelled" else cur', "C planted"),
+    "C window": ("WINDOW_CANCEL = 50", "WINDOW_CANCEL = 51", "C window:"),
+    "C window lower": ("WINDOW_CANCEL = 50", "WINDOW_CANCEL = 49", "C window lower:"),
     "K seats": ("RECYCLE.search(ln) and SEATS.search(ln)", "RECYCLE.search(ln) or SEATS.search(ln)", "K planted"),
     "S ratio inverted": ("mach / prod:.2f", "prod / mach:.2f", "S: the ratchet"),
     "S unreadable count": ("if rc not in (0, 1):\n        return None", "if False:\n        return None", "S: an unreadable line count"),

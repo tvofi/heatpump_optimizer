@@ -4,9 +4,12 @@ Pass the pre-fix copy (git show origin/main~:tools/audit/seat/roster_queue.py) t
 Drive roster_queue._run_op (file given as argv[1]) against real git: origin, edit checkout EC, lint clone LC
 (alternates to EC's store). Stub editor refuses as roster_edit.lint_gate does when LC HEAD != EC origin/main,
 and leaves a local commit in the worktree when it refuses. Three scenarios, each one RESULT line:
+
   stale    LC's origin URL broken after cloning (a fetch that fails): op1 and op2 must both push.
+
   cascade  LC healthy; the stub refuses op1 once for an unrelated reason: op2 must still push, which needs
            the refused op's worktree removed (the "is on no origin ref" cascade).
+
   follow   another clone pushes main; refresh_lint alone must detach a clone with its OWN store (no
            alternates) at origin's new main, which needs both the edit checkout's fetch and the clone's."""
 import argparse, importlib.util, os, subprocess, sys, tempfile, pathlib

@@ -990,13 +990,12 @@ def _off_step_notice_pins() -> dict[str, bool]:
     """R10-DISINFECTION-STEP-NOTICE: a cycle write the entity's step leaves short of credit is named before it runs.
 
     The arbiter writes a cycle on the step at or below ``dhw_hard_max_temp``
-    (``pump_arbiter.cycle_write``); where that write is under the credit
-    threshold in force (target less 1.0, or less 0.5 under free
-    disinfection) the guard raises ``dhw_legionella_off_step`` with the
-    configured, written and on-step temperatures, in place of the
-    after-the-fact ``dhw_legionella_unreachable``. Counts are over the
-    slider grid of ``_slider_rows``: the product ruling's 201 (instant, all
-    at step 5) and 436 (hold) of 1750; the 1314 on-step rows raise none.
+    (``pump_arbiter.cycle_write``). Where that write is under the credit
+    threshold in force (target less 1.0, or less 0.5 under free disinfection),
+    the guard raises ``dhw_legionella_off_step`` with the configured, written
+    and on-step temperatures, replacing ``dhw_legionella_unreachable``. Counts are
+    over the slider grid of ``_slider_rows``: the product ruling's 201 (instant,
+    all at step 5) and 436 (hold) of 1750; the 1314 on-step rows raise none.
     """
     out: dict[str, bool] = {}
     case = _step_notice(55.0, 62.0, 5)
@@ -1097,12 +1096,11 @@ def _shortfall_standing(attrs, disinfection) -> set:
 def _range_census():
     """Every entity range against every disinfection target: (rows, raised, bad rows).
 
-    The notice is owed exactly where the step below the target is short of
-    credit and the step above it is writable (inside min and max, and at or
-    under the 70 C hard maximum a cycle never exceeds): a range cap or the
-    hard cap is the unreachable notice's. A raised notice must name a writable
-    step above the target and one below it (below < target <= above <= max,
-    above - below == step).
+    The notice is owed where the step below the target is short of credit and
+    the step above it is writable (within min/max, and at or under the 70 C
+    hard cap). Either a range cap or the hard cap produces the unreachable
+    notice. A raised notice must name a writable step above the target and one
+    below it (below < target <= above <= max, above - below == step).
     """
     rows = raised = 0
     bad = []
@@ -2229,7 +2227,8 @@ def _crp_sweep(dmin=None, flat_kw=None):
     if flat_kw is None:
         out = coord._dhw_setpoint_sweep(None)
     else:
-        with mock.patch.object(_crp_mod(), "power_for_heat_kw",
+        from heatpump_optimizer import dhw_learning
+        with mock.patch.object(dhw_learning, "power_for_heat_kw",
                                lambda *a, **k: flat_kw):
             out = coord._dhw_setpoint_sweep(1.0)
     return (out["recommended_setpoint"],
@@ -2415,13 +2414,13 @@ def _crp_fuse_answer(breach, base=None, sim=None):
 
 def _crp_pin_ceee2440():
     """A failed what-if on a fresh advisor records the error; on an advisor
-    that holds a verdict it keeps the verdict."""
+    that holds a verdict it keeps the verdict beside it."""
     fresh, n = _crp_fuse({"error": "solver_failed"})
     verdict = {"month": "2026-06", "candidate_kw": 13.8, "feasible": True}
     kept, _ = _crp_fuse({"error": "x"}, prior=verdict)
     return (n == 1 and fresh.get("error") == "solver_failed"
             and fresh.get("month") == "2026-07" and "candidate_fuse_a" in fresh
-            and kept == verdict)
+            and kept == {**verdict, "error": "x"})
 
 
 def _crp_pin_341d807c():

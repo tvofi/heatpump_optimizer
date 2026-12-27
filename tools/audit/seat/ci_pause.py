@@ -288,6 +288,7 @@ def _self_test() -> int:
         def __init__(self, state):
             self.state, self.repo, self.posts, self.logs = Path(state), "o/r", [], []
             self.now, self.verdicted, self.prot, self.moved = NOW, set(), set(), set()
+            self.forks, self.unread_comments = set(), set()
             self.active = {"c" * 40: [1], "d" * 40: [2], "e" * 40: [3, 4], "f" * 40: [5]}
             self.queued: "list | None" = []
 
@@ -306,9 +307,11 @@ def _self_test() -> int:
                 self.posts.append(c.split("repos/o/r/")[1])
                 return 0, ""
             if "/pulls?state=open" in c:
-                return 0, "\n".join(json.dumps({"n": int(a), "sha": s, "ref": r, "fork": False}) for a, r, s in PRS)
+                return 0, "\n".join(json.dumps({"n": int(a), "sha": s, "ref": r, "fork": int(a) in self.forks}) for a, r, s in PRS)
             if "/comments" in c:
                 num = int(c.split("issues/")[1].split("/")[0])
+                if num in self.unread_comments:
+                    return 1, ""
                 body = "Fix review: merge x" if num in self.verdicted else "hello"
                 return 0, json.dumps([[{"body": body}]])
             if "/actions/runs?status=queued" in c:
@@ -366,6 +369,16 @@ def _self_test() -> int:
         p.poll(queued(6), HEAD)
         check("carry 6: a verdicted PR (#13) and a train-held one (#12) are never victims; the next is",
               f.posts == ["actions/runs/2/cancel"])
+        f, p = mk()
+        f.forks = {13}
+        p.poll(queued(6), HEAD)
+        check("a fork PR (#13) is never a victim; the next (#12) is",
+              f.posts == ["actions/runs/3/cancel", "actions/runs/4/cancel"])
+        f, p = mk()
+        f.unread_comments = {13}
+        p.poll(queued(6), HEAD)
+        check("a PR with unreadable comments (#13) is never a victim; the next (#12) is",
+              f.posts == ["actions/runs/3/cancel", "actions/runs/4/cancel"])
         f, p = mk()
         f.prot = {10, 11, 12, 13}
         p.poll(queued(6), HEAD)

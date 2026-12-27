@@ -5,36 +5,40 @@ Root-cause seat harness (dev/audit/rca/r10-gate-busy-defer-2.md). The two harnes
 was proven with (r10_gate_defer_race.py, r10_ci_gate_core.py) build their run listings by
 hand and import ONE copy of tools/ci per scene. This one feeds the gate the listings GitHub
 actually served, reconstructed from recorded job timestamps, and names the program copy each
-live gate ran (its `programs restored from <sha>` line), so it can answer the question those
+live gate ran (its `programs restored from <sha>` line). It can therefore answer the question those
 harnesses could not ask: which program judged the red.
 
 Arms:
+
   record OUT.json [--scene NAME]
                          read the scenes below from the GitHub API (gh api), write the fixture;
                          with --scene, re-read that one scene into the existing fixture only
+
   replay --ci DIR        judge every scene's gates with DIR's gate.py; print one line per scene
-                         and exit 1 on a defect class: a pair scene's gate defers to its partner
+                         and exit 1 on a defect class. A pair scene's gate defers to its partner
                          (DEADLOCK: every one does; HALF-DEFERRED: some do; the live #3241/#3246/#3244
                          defect), or a scene in WANT reads another verdict (MISREAD: 3252-nosource's
                          gate took a stale red as its source). A single edit gate that publishes its deferral to a code run at once,
                          naps 0, is C3-AT-ONCE: #3263's defect under #3276, the design since #3287
                          (5c1fa41f: a deferral holds no runner, gate-sweep.yml re-judges it), so no
-                         defect; nor is a gate that waited and then deferred (DEFERRED). The single-gate
+                         defect. Nor is a gate that waited and then deferred (DEFERRED). The single-gate
                          scenes judge one gate beside a code run listed as recorded, so they see the
                          at-once bound and not the wait cycle judging() once made (#3276's fixture
-                         self-test in gate.py pins that)
+                         self-test in gate.py pins that).
+
   census --since ISO [--until ISO]
                          live: every `gate` job started in the window on a ci.yml run, by
                          whether its pinned programs carry the fix (--fix SHA; no pin line:
                          unpinned), its verdict class, and whether it was a re-run attempt
+
   pins                   per scene: the pinned sha each live gate ran, and whether that sha
                          carries the #3246 fix (355d9965); needs the repository's history
 
 The fixture is dev/audit/harnesses/r10_rca_gate_busy_defer_2.json (default --fixture).
 A scene's snapshot at time T: a run is listed if created by T, under the attempt started
-latest by T; a job is listed if created by T, `completed` if it completed by T, `in_progress`
+latest by T. A job is listed if created by T, `completed` if it completed by T, `in_progress`
 if it started by T, else `queued`. The judging gates themselves are simulated, concurrently as
-they ran live (the harness refuses a pair whose gates did not overlap): each first reads beside
+they ran live (the harness refuses a pair whose gates did not overlap). Each first reads beside
 its partner's gate `in_progress`; a gate that waited is re-judged with every partner that decided
 at once `completed` from that verdict's time.
 """
@@ -58,8 +62,9 @@ SCENES = [
     ("3261-pair", "3261", "e17fadc1795ebbaaf0f01ed067fbb59aeba90dee", [(42307493684, 8), (42307798573, 8)]),
     ("3265-pair", "3265", "c7c5cef52a49bed59ee4c8a42e495ef2dae30db5", [(42332777827, 4), (42333388705, 4)]),
     ("3255-pair", "3255", "2ad28ecb50906877b34a378cacd8085e6afca029", [(42321825054, 5), (42322943199, 4)]),
-    # three edit gates, attempt 2, started within 2 s after the code run's gate went green (r10-hotfix-gate-busy-defer-p5)
-    # the code run's re-run gate (attempt 2, 17:14:38Z) beside two edit runs whose pr-contract failed
+    # three edit gates, attempt 2, started within 2 s after the code run's gate went green (r10-hotfix-gate-busy-defer-p5);
+    #
+    # The code run's re-run gate (attempt 2, 17:14:38Z) beside two edit runs whose pr-contract failed
     # closed on codescan_wait's no-source refusal before its own pr-contract ran green (carry 10)
     ("3252-nosource", "3252", "3134798017b1d26994c410206349b06d187559a0", [(42385416529, 2)]),
     ("3244-triple", "3244", "a258212553e123d735c7eff139a8e347a1a52ea3", [(42286558101, 2), (42286624031, 2), (42293328283, 2)]),
