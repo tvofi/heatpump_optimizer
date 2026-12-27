@@ -1230,39 +1230,46 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         return bool(np.allclose(np.asarray(got, dtype=float), want, rtol=0, atol=tol))
 
     def valve(two, loss, dt, T_buf=25.0):
-        p = ThermalParameters()
-        p.wood_tank_configured = True
+        import heatpump_optimizer.zone_groups as zgmod
+        p = ThermalParameters(wood_tank_configured=True, two_zone_enabled=True, mixing_valve_mode="manual")
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
+        zones = zgmod.zone_arrays(p.zones)
+        circuits = vsmod.zone_circuits(p)
+        flow = vsmod.nzone_flow_set(p, np.array([[0.2, 0.2]]), [5.0], None)[0]
+        node = zones.node(*zgmod.zone_temperatures(p, s))[:, None]
         try:
-            return vsmod.valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+            got = vsmod.nzone_valve_delivery(
+                p, circuits, node, (np.array([T_buf]), np.array([30.0]) if two else None),
+                flow, (np.array([0.0]), np.array([loss]), 0.0), dt, None)
+            return (*got.stores[:, 0].tolist(), 0.0 if not two else float(got.wood_draw[0]),
+                    0.0 if not two else float(got.wood_loss[0]), p.wood_tank_thermal_mass if two else 0.0)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
     out: dict[str, bool] = {}
-    # valve_two_zone_delivery
+    # nzone_valve_delivery
     r = valve(False, 0.0, 0.25)
     out["a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)"] = (
         near(r[:2], [0.5167272727272727, 1.1072727272727272]))
     r = valve(True, 0.0, 0.0)
     out["a zero-length two-tank step delivers finite heat, the wood-tank bound keeps its dt floor (D3-wave-beeb068352333132)"] = (
-        near(r[:3], [5.578333333333334, 10.4675, 16.045833333333334]))
+        near(r[:3], [5.6000000000000005, 10.500000000000002, 16.1]))
     out["a zero-length two-tank step delivers finite heat, the heat-pump-tank bound keeps its dt floor (D3-wave-ea9c4705de428b28)"] = (
-        near(r[:3], [5.578333333333334, 10.4675, 16.045833333333334]))
+        near(r[:3], [5.6000000000000005, 10.500000000000002, 16.1]))
     r = valve(True, 3.0, 0.25)
     out["a heat-pump tank losing more than it holds supplies zero, not negative heat (D3-wave-98853a541b6b5d6a)"] = (
-        near(r[:3], [5.578333333333334, 10.4675, 16.045833333333334]))
+        near(r[:3], [5.6000000000000005, 10.500000000000002, 16.1]))
     r = valve(True, 0.0, 1.0)
     out["a partly starved two-tank step scales both emitters down in proportion (D3-wave-39041ccf21eedba6)"] = (
-        near(r[:3], [3.1525414441895445, 5.915606973478468, 8.662148417668012]))
-    # _simulate_step_two_zone: a throttled single tank charging at a zero-length step
+        near(r[:3], [3.154138580058439, 5.914009837609574, 8.662148417668012]))
+    # simulate_step: a throttled single tank charging at a zero-length step
     def charge(dt):
         q = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual")
         st = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                           slab_temperature=22.0, buffer_tank_temperature=69.9999999)
         try:
-            return ThermalModel(q)._simulate_step_two_zone(st, 5.0, 0.0, dt_hours=dt).buffer_tank_temperature
+            return ThermalModel(q).simulate_step(st, 5.0, 0.0, dt_hours=dt).buffer_tank_temperature
         except ZeroDivisionError:
             return float("nan")
 
@@ -2646,11 +2653,11 @@ def _sidA1_slab_gains_clipped():
 
 
 def _sidA1_sizer_bisects():
-    # 0d5a6ef5: the D2-s4-02 cell (UA 0.20, C 8, G 0.3; 6 kW, COP 3, 21 -> 2 C) sizes 4.353515625 kW
-    # by bisection; with the branch off the grid restart gives 4.3125 (move 0.041); tolerance 1e-6 kW.
+    # 0d5a6ef5: the D2-s4-02 cell (UA 0.20, C 8, G 0.3; 6 kW, COP 3, 21 -> 2 C) sizes 4.3857421875 kW
+    # by bisection on the exact zone step (was 4.353515625 on explicit Euler); tolerance 1e-6 kW.
     s = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
     q = s._size_step_power(6.0, 3.0, 21.0, 2.0, sysid_mod.HousePlant(ua=0.20, capacity=8.0, gains=0.3))
-    return q is not None and abs(float(q) - 4.353515625) <= 1e-6
+    return q is not None and abs(float(q) - 4.3857421875) <= 1e-6
 
 
 def _sidA1_fast_mode_admitted():
@@ -6767,19 +6774,25 @@ def _pin_msv_4fdd8846():
 
 
 def _msv_valve_delivery(q_buf_loss, ext):
-    """valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    """nzone_valve_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    import numpy as np
     import heatpump_optimizer.thermal_model as tm
     import heatpump_optimizer.valve_store as vs
+    import heatpump_optimizer.zone_groups as zg
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
-    p = tm.ThermalParameters()
-    out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
-                                      0.25, True)
-    return out[0], out[1]
+    p = tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", wood_tank_configured=True)
+    zones = zg.zone_arrays(p.zones)
+    flow = vs.nzone_flow_set(p, np.array([[1.0, 1.0]]), [0.0], None)[0]
+    node = zones.node(*zg.zone_temperatures(p, state))[:, None]
+    out = vs.nzone_valve_delivery(
+        p, vs.zone_circuits(p), node, (np.array([30.0]), np.array([20.0])),
+        flow, (np.array([0.0]), np.array([q_buf_loss]), ext), 0.25, None)
+    return float(out.stores[0, 0]), float(out.stores[1, 0])
 
 
 def _pin_msv_4f3bbbac():
-    """valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
+    """nzone_valve_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
     starved, backed = _msv_valve_delivery(1e6, -1e6), _msv_valve_delivery(0.0, 0.0)
     return starved == (0.0, 0.0) and backed[0] > 0.0 and backed[1] > 0.0
 

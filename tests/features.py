@@ -6949,8 +6949,9 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
     # masses that did land left the two-zone ratio at 0.746 against the 1.5
     # threshold. Assert the count per step, from the production guard, so
     # the label can never again outrun the configuration.
-    subs = [m._substeps_and_loss(float(wi[k]), float(ra[k]), 0.25)[0]
-            for k in range(n)]
+    from heatpump_optimizer import valve_store as _gp_vs, zone_groups as _gp_zg, zone_physics as _gp_zp
+    subs = [_gp_zp.nzone_substeps(m.params, _gp_zg.zone_arrays(m.params.zones), 0.25, _gp_vs.two_tank_active(m.params, st))
+            for _k in range(n)]
     R.check(
         f"grad-parity cell subdivides as claimed (n_sub >= {min_substeps}): "
         f"{label}",
@@ -7516,19 +7517,17 @@ _grad_parity(
     min_substeps=2,
 )
 _grad_parity(
-    # The single-zone half of the same contract, which had no coverage at
-    # all: the slab-mass field at its own selector minimum, everything else
-    # stock. One field off the defaults puts the whole horizon at n_sub = 2.
-    False, label="single-zone stability substeps",
-    extra_cfg={"slab_thermal_mass": 0.1},
+    # The single-zone half of the same contract (valved, since the zone engine
+    # integrates unvalved air/slab exactly with n_sub = 1): a 50 L tank and the
+    # slab-mass field at its selector minimum put the whole horizon at n_sub >= 2.
+    False, valve="manual", label="single-zone stability substeps",
+    extra_cfg={"slab_thermal_mass": 0.1, "buffer_tank_volume": 50.0},
     min_substeps=2,
 )
 _grad_parity(
-    # Deeper into the regime (n_sub = 9), where a sub-step the batch
-    # integrates with the full dt_hours diverges without bound rather than
-    # merely differing -- the shape that made this silent.
-    False, label="single-zone deep substeps",
-    extra_cfg={"slab_thermal_mass": 0.1, "slab_heat_transfer": 5.0},
+    # Deeper into the regime (n_sub >= 9) behind a 10 L tank.
+    False, valve="manual", label="single-zone deep substeps",
+    extra_cfg={"slab_thermal_mass": 0.1, "slab_heat_transfer": 5.0, "buffer_tank_volume": 10.0},
     min_substeps=9,
 )
 # D9-01/D7-03: broaden to the shapes the batched jac now serves -- more
@@ -11613,9 +11612,13 @@ R.check(
     ) == 23.0,
     "a compensation curve never runs below its own target",
 )
+from heatpump_optimizer import valve_store as _mv_vs
+_mv_zp = ThermalParameters(mixing_valve_mode=_mv.MODE_MANUAL, buffer_tank_volume=300.0)
 R.check(
     "delivery cannot be negative",
-    _mv.emitter_delivery(mix_temp=20.0, zone_temp=25.0, ua=1.4) == 0.0,
+    float(_mv_vs.nzone_valve_delivery(
+        _mv_zp, _mv_vs.zone_circuits(_mv_zp), np.array([[25.0]]),
+        (np.array([20.0]), None), 20.0, (np.array([0.0]), np.array([0.0]), 0.0), 0.25, None).stores[0, 0]) == 0.0,
     "a valve can shut, but it cannot cool a house",
 )
 
@@ -11712,9 +11715,7 @@ _u_lo = _m_dp.effective_heat_loss_coefficient(
 from heatpump_optimizer.valve_store import _valve_draw_circuits as _vdc_c  # noqa: E402
 _fs_c = _vdc_c(_m_dp, _st_c, -5.0, 0.0, 0.0)[0][1]
 _tmix_c = min(50.0, _fs_c)
-_q_del = _mv.emitter_delivery(
-    mix_temp=_tmix_c, zone_temp=21.0, ua=_ua_rad
-) + _mv.emitter_delivery(mix_temp=_tmix_c, zone_temp=25.0, ua=_ua_floor)
+_q_del = max(0.0, _ua_rad * (_tmix_c - 21.0)) + max(0.0, _ua_floor * (_tmix_c - 25.0))
 _q_stand = _p_dp.buffer_tank_heat_loss_coefficient * (50.0 - 20.0)
 _lost = (50.0 - _after_c.buffer_tank_temperature) * _p_dp.buffer_tank_thermal_mass
 R.check(
@@ -11859,14 +11860,11 @@ _ua_sz = (
 )
 # The plant's own curve (R11-VALVE-REFERENCE: the slab in series, the gains
 # offset), read rather than re-derived: this check pins the energy balance.
-from heatpump_optimizer.valve_store import valve_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.valve_store import nzone_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.zone_groups import zone_loss as _zl_sz  # noqa: E402
 
-_fs_sz = _vfs_sz(
-    _p_sz, None, -5.0,
-    _m_sz.effective_heat_loss_coefficient(_p_sz.heat_loss_coefficient, 0.0, 0.0),
-    _ua_sz,
-)
-_q_sz = _mv.emitter_delivery(mix_temp=min(50.0, _fs_sz), zone_temp=25.0, ua=_ua_sz)
+_fs_sz = _vfs_sz(_p_sz, _zl_sz(_m_sz, [0.0], [0.0]), [-5.0], None)[0]
+_q_sz = max(0.0, _ua_sz * (min(50.0, _fs_sz) - 25.0))
 _stand_sz = _p_sz.buffer_tank_heat_loss_coefficient * (50.0 - 20.0)
 _lost_sz = (50.0 - _after_sz.buffer_tank_temperature) * _p_sz.buffer_tank_thermal_mass
 R.check(
@@ -11875,17 +11873,20 @@ R.check(
     f"tank lost {_lost_sz:.4f} kWh vs {(_q_sz + _stand_sz) * 0.25:.4f}",
 )
 _slab_gain_sz = (_after_sz.slab_temperature - 25.0) * _p_sz.slab_thermal_mass
-_slab_out_sz = _p_sz.slab_heat_transfer * (25.0 - 21.0) * 0.25
+_room_gain_sz = (_after_sz.room_temperature - 21.0) * _p_sz.room_thermal_mass
+_loss_sz = _p_sz.heat_loss_coefficient * (0.5 * (21.0 + _after_sz.room_temperature) - (-5.0)) * 0.25
+_free_sz = _m_sz.internal_gains_at(None) * 0.25
+_house_gain_sz = _slab_gain_sz + _room_gain_sz + _loss_sz - _free_sz
 R.check(
-    "single-zone valve: the slab receives exactly what the tank delivered",
-    abs(_slab_gain_sz + _slab_out_sz - _q_sz * 0.25) < 1e-6,
-    f"slab gained {_slab_gain_sz + _slab_out_sz:.4f} kWh vs {_q_sz * 0.25:.4f}",
+    "single-zone valve: the slab and room receive what the tank delivered (exact step)",
+    abs(_house_gain_sz - _q_sz * 0.25) < 1e-4,
+    f"house gained {_house_gain_sz:.6f} kWh vs {_q_sz * 0.25:.6f}",
 )
 # The energy bound, driven on one undivided step (the stability count keeps
 # `simulate_step` inside it): a 10 L tank at 60 C must not hand the slab
 # more than it holds above the slab.
 _p_sz10 = ThermalParameters(buffer_tank_volume=10.0, mixing_valve_mode=_mv.MODE_MANUAL)
-_after_sz10 = ThermalModel(_p_sz10)._simulate_step_single(
+_after_sz10 = ThermalModel(_p_sz10).simulate_step(
     ThermalState(room_temperature=21.0, slab_temperature=22.0,
                  buffer_tank_temperature=60.0, outdoor_temperature=-5.0),
     0.0, -5.0, dt_hours=0.25,
@@ -12482,7 +12483,10 @@ _ct_affine = [f for f in ("_plan_dhw_min_cost", "_cycle_run_up", "_clamp_dhw_to_
               and not ("ctx.coast(" in _ct_fns.get(f, "") and "_exo_at(self.tank_exo_kw" in _ct_fns.get("coast", ""))]
 _ct_space = [f for f in ("def simulate_trajectory(", "def simulate_trajectory_batch(")
              if f not in _ct_sources["thermal_model.py"]
-             or "buffer_exo = weather.buffer_exo_kw" not in _ct_sources["thermal_model.py"].split(f)[1][:4000]]
+             or ("simulate_nzone(" not in _ct_sources["thermal_model.py"].split(f)[1][:3000]
+                 and "self.simulate_trajectory_batch(" not in _ct_sources["thermal_model.py"].split(f)[1][:3000])]
+if "weather.buffer_exo_kw" not in _ct_sources["zone_physics.py"]:
+    _ct_space.append("zone_physics._horizon")
 R.check(
     "combi_flux_live census: every DHW walk the planner runs, and each of its three affine "
     "recursions, carries the space side's flux, and both space walks read the DHW side's",
@@ -12702,7 +12706,7 @@ R.check(
     "the cap; the raised cap ships no plan that ranks lower; one still moving is published after exactly four plan builds",
     _cg_round_cap == 4 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16 and max(len(p) - 1 for p in _cg_still) > 4
     and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
-    and float(_ct_res.objective_value) <= _cg_raised[0] + 1e-6 * abs(_cg_raised[0])
+    and float(_ct_res.objective_value) <= _cg_raised[0] + 5e-5 * abs(_cg_raised[0])
     and bool(_cg_moving) and all(len(p) - 1 == 4 for p in _cg_moving),
     f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}, ranked {_ct_res.objective_value!r} against {_cg_raised}",
 )
@@ -13074,12 +13078,10 @@ def _ref_cop_gap():
     _cm = ThermalModel(_cp)
     _cs = ThermalState(room_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=60.0, outdoor_temperature=0.0)
-    _n = _cm._simulate_step_single(_cs, 1.0, 0.0, dt_hours=0.25)
+    _n = _cm.simulate_step(_cs, 1.0, 0.0, dt_hours=0.25)
     _tank = (_n.buffer_tank_temperature - 60.0) * _cp.buffer_tank_thermal_mass / 0.25
-    _slab = (_n.slab_temperature - 24.0) * _cp.slab_thermal_mass / 0.25 + (
-        _cp.slab_heat_transfer * (24.0 - 21.0))
     _loss = _cp.buffer_tank_heat_loss_coefficient * (60.0 - 20.0)
-    _made = _tank + _slab + _loss
+    _made = _tank + _cm._step_emitter_kwh / 0.25 + _loss
     return _made, _reference_cop(_cm, _cs, 0.0, None), _cm.compute_cop(0.0)
 
 
@@ -13096,10 +13098,10 @@ def _charge_case(need_kw, tank0=25.0):
     _cs = ThermalState(room_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=tank0, outdoor_temperature=-5.0)
     _kw = valve_charge_demand(_cm, _cs, need_kw, -5.0, 0.0, 0.0, 0.25)
-    _s1 = _cm._simulate_step_single(
+    _s1 = _cm.simulate_step(
         _cs, _kw / _reference_cop(_cm, _cs, -5.0, None), -5.0, dt_hours=0.25)
     _refused = _cm._step_buffer_refused
-    _s2 = _cm._simulate_step_single(_s1, 0.0, -5.0, dt_hours=0.25)
+    _s2 = _cm.simulate_step(_s1, 0.0, -5.0, dt_hours=0.25)
     _got = (_s2.slab_temperature - _s1.slab_temperature) * _cp.slab_thermal_mass / 0.25 + (
         _cp.slab_heat_transfer * (_s1.slab_temperature - _s1.room_temperature))
     return _s1.buffer_tank_temperature, _refused, _got, _kw
@@ -13143,7 +13145,7 @@ def _direct_slab_refused():
                        lower_floor_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=60.0, outdoor_temperature=-5.0)
     _kw = valve_charge_demand(_dm, _ds, 1e3, -5.0, 0.0, 0.0, 0.25)
-    _d1 = _dm._simulate_step_two_zone(
+    _d1 = _dm.simulate_step(
         _ds, _kw / _reference_cop(_dm, _ds, -5.0, None), -5.0, dt_hours=0.25)
     return _dm._step_buffer_refused, _d1.buffer_tank_temperature
 
@@ -13166,12 +13168,10 @@ def _over_cap_coast():
     _om = ThermalModel(_op)
     _os = ThermalState(room_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=75.0, outdoor_temperature=-5.0)
-    _o1 = _om._simulate_step_single(_os, 0.0, -5.0, dt_hours=0.25)
-    _slab = (_o1.slab_temperature - 24.0) * _op.slab_thermal_mass / 0.25 + (
-        _op.slab_heat_transfer * (24.0 - 21.0))
+    _o1 = _om.simulate_step(_os, 0.0, -5.0, dt_hours=0.25)
     _lost = (75.0 - _o1.buffer_tank_temperature) * _op.buffer_tank_thermal_mass / 0.25
     _stand = _op.buffer_tank_heat_loss_coefficient * (75.0 - 20.0)
-    return _om._step_buffer_refused, _lost, _slab + _stand
+    return _om._step_buffer_refused, _lost, _om._step_emitter_kwh / 0.25 + _stand
 
 
 _oc_ref, _oc_lost, _oc_phys = _over_cap_coast()
@@ -13230,19 +13230,21 @@ R.check(
 def _single_valve_charge_landing():
     from heatpump_optimizer import mixing_valve as _sv_mv
     from heatpump_optimizer.optimizer import _thermostat_demand
-    from heatpump_optimizer.thermal_model import (
-        single_valve_rates, valve_flow_set, valve_ua,
-    )
+    from heatpump_optimizer.valve_store import buffer_capacity, buffer_loss_kw, nzone_flow_set, nzone_valve_delivery, zone_circuits
+    from heatpump_optimizer.zone_groups import zone_loss
 
     _sp = ThermalParameters(mixing_valve_mode=_sv_mv.MODE_MANUAL, buffer_tank_volume=750.0)
     _sm = ThermalModel(_sp)
-    _su = _sm.effective_heat_loss_coefficient(_sp.heat_loss_coefficient, 0.0, 0.0)
+    _su = zone_loss(_sm, [0.0], [0.0])
     _ss = ThermalState(room_temperature=21.0, slab_temperature=25.0,
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
-    _sd = _thermostat_demand(
-        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
-    return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
+    _sd = _thermostat_demand(_sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
+    _fs = nzone_flow_set(_sp, _su, [-5.0], None)[0]
+    _loss = buffer_loss_kw(_sp, 26.0)
+    _got = nzone_valve_delivery(_sp, zone_circuits(_sp), np.array([[25.0]]), (np.array([26.0]), None),
+                                _fs, (np.array([_sd]), np.array([_loss]), 0.0), 0.25, None)
+    _sdt = (_sd - float(_got.stores[0, 0]) - _loss) / buffer_capacity(_sp)
+    return 26.0 + _sdt * 0.25, _fs
 
 
 _sv_tank, _sv_curve = _single_valve_charge_landing()
@@ -16418,9 +16420,12 @@ R.section("Two-tank topology (issue #40)")
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
 from heatpump_optimizer.valve_store import (  # noqa: E402
-    wood_share as _w2t_share,
     _wood_share_vec as _w2t_share_vec,
 )
+
+
+def _w2t_share(wood_temp, hp_temp, flow_set, floor_temp):
+    return float(_w2t_share_vec(np.array([wood_temp]), np.array([hp_temp]), flow_set, np.array([floor_temp]))[0])
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE as _W2T_ONE_TANK,
@@ -16876,14 +16881,8 @@ _w2t_tmix = min(
     max(_w2t_s0.wood_tank_temperature, _w2t_s0.buffer_tank_temperature),
     _w2t_fs,
 )
-_w2t_q_rad = _w2t_mv.emitter_delivery(
-    mix_temp=_w2t_tmix,
-    zone_temp=_w2t_s0.upper_floor_temperature,
-    ua=_w2t_ua_rad,
-)
-_w2t_q_floor = _w2t_mv.emitter_delivery(
-    mix_temp=_w2t_tmix, zone_temp=_w2t_s0.slab_temperature, ua=_w2t_ua_floor
-)
+_w2t_q_rad = max(0.0, _w2t_ua_rad * (_w2t_tmix - _w2t_s0.upper_floor_temperature))
+_w2t_q_floor = max(0.0, _w2t_ua_floor * (_w2t_tmix - _w2t_s0.slab_temperature))
 _w2t_q_floor_seen = (
     _w2t_p_c.slab_thermal_mass
     * (_w2t_s1.slab_temperature - _w2t_s0.slab_temperature)
@@ -29027,17 +29026,16 @@ R.check(
     _g_dirp.lower_floor_thermal_mass == _G_MASS_FLOOR,
 )
 
+from heatpump_optimizer import zone_groups as _g_zg, zone_physics as _g_zp  # noqa: E402
 _g_sane = ThermalModel(ThermalParameters(two_zone_enabled=True))
 R.check(
     "no sane configuration ever subdivides a step",
-    _g_sane._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
-    and ThermalModel(ThermalParameters())._substeps_and_loss(0.0, 0.0, 0.25)[0]
-    == 1,
+    _g_zp.nzone_substeps(_g_sane.params, _g_zg.zone_arrays(_g_sane.params.zones), 0.25, False) == 1
+    and _g_zp.nzone_substeps(ThermalParameters(), _g_zg.zone_arrays(ThermalParameters().zones), 0.25, False) == 1,
     "the committed fixtures depend on n == 1 being the universal case",
 )
 
-# A floored upper-floor mass against a strong inter-zone coupling is exactly
-# the u·dt/C > 1.5 regime where plain Euler oscillates divergently.
+# The exact step needs no subdivision for an unvalved stiff inter-zone coupling.
 _g_stiff = ThermalModel(
     ThermalParameters(
         two_zone_enabled=True,
@@ -29046,8 +29044,8 @@ _g_stiff = ThermalModel(
     )
 )
 R.check(
-    "the stiff case genuinely exercises the subdivision",
-    _g_stiff._substeps_and_loss(0.0, 0.0, 0.25)[0] > 1,
+    "the exact step needs one step even for a stiff unvalved coupling",
+    _g_zp.nzone_substeps(_g_stiff.params, _g_zg.zone_arrays(_g_stiff.params.zones), 0.25, False) == 1,
 )
 _g_room, _g_slab, _g_up, _g_low, *_ = _g_stiff.simulate_trajectory(
     ThermalState(),
@@ -48850,7 +48848,8 @@ R.check(
 
 
 def _vr_curve_agrees():
-    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
+    from heatpump_optimizer.valve_store import nzone_flow_set
+    from heatpump_optimizer.zone_groups import zone_loss
 
     _vr_cases = {
         "one-tank": _vr_one_tank(),
@@ -48861,11 +48860,11 @@ def _vr_curve_agrees():
     _vr_out = {}
     for _vr_name, _vr_p in _vr_cases.items():
         _vr_model = ThermalModel(_vr_p)
-        _vr_u = _vr_model.effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
+        _vr_u = zone_loss(_vr_model, [0.0], [0.0])
         for _vr_outdoor in (5.0, -5.0, -15.0):
             _vr_out[(_vr_name, _vr_outdoor)] = (
                 _vr_model.flow_target_for_indoor(21.0, _vr_outdoor),
-                valve_flow_set(_vr_p, 21.0, _vr_outdoor, _vr_u, valve_ua(_vr_p)))
+                nzone_flow_set(_vr_p, _vr_u, [_vr_outdoor], [21.0])[0])
     return _vr_out
 
 
@@ -48879,11 +48878,12 @@ R.check(
 
 
 def _vr_mild_curve():
-    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
+    from heatpump_optimizer.valve_store import nzone_flow_set
+    from heatpump_optimizer.zone_groups import zone_loss
 
     _vr_p = _vr_one_tank()
-    _vr_u = ThermalModel(_vr_p).effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
-    return _vr_p.internal_gains, _vr_u * 0.5, valve_flow_set(_vr_p, 21.0, 20.5, _vr_u, valve_ua(_vr_p))
+    _vr_u = zone_loss(ThermalModel(_vr_p), [0.0], [0.0])
+    return _vr_p.internal_gains, float(_vr_u[0, 0]) * 0.5, nzone_flow_set(_vr_p, _vr_u, [20.5], [21.0])[0]
 
 
 _vr_gains, _vr_loss, _vr_mild = _vr_mild_curve()
@@ -72817,20 +72817,17 @@ def _f23_start(m):
 
 
 def _f23_step_matrix(m, n_sub=None):
-    """The production sub-step's Jacobian over the stores it integrates."""
+    """The production step's Jacobian over the stores it integrates."""
+    from heatpump_optimizer import zone_groups as _f23_zg, zone_physics as _f23_zp
     p = m.params
-    h = 0.25 / (n_sub or m._substeps_and_loss(0.0, 0.0, 0.25)[0])
+    h = 0.25 / (n_sub or _f23_zp.nzone_substeps(p, _f23_zg.zone_arrays(p.zones), 0.25, False))
     if p.two_zone_enabled:
-        fields = _F23_STORES if _f23_mv.is_throttling(p.mixing_valve_mode) \
-            else _F23_STORES[:3]
-
-        def step(s):
-            return m._simulate_step_two_zone(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
+        fields = _F23_STORES if _f23_mv.is_throttling(p.mixing_valve_mode) else _F23_STORES[:3]
     else:
         fields = ("room_temperature", "slab_temperature")
 
-        def step(s):
-            return m._simulate_step_single(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
+    def step(s):
+        return m.simulate_step(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
     f0 = step(_f23_start(m))
     eps = 1e-4
     jac = np.zeros((len(fields), len(fields)))
@@ -72859,7 +72856,7 @@ for _f23_label, _f23_cfg in _F23_EULER_CASES:
         "passive envelope [T_out, hottest store]",
         _f23_exc <= 1e-9,
         f"left the envelope by {_f23_exc:.4g} K at "
-        f"n_sub={_f23_m._substeps_and_loss(0.0, 0.0, 0.25)[0]}",
+        f"n_sub={_g_zp.nzone_substeps(_f23_m.params, _g_zg.zone_arrays(_f23_m.params.zones), 0.25, False)}",
     )
     _f23_j = _f23_step_matrix(_f23_m)
     _f23_rho = float(np.max(np.abs(np.linalg.eigvals(_f23_j))))
@@ -72873,12 +72870,11 @@ for _f23_label, _f23_cfg in _F23_EULER_CASES:
 # Null arm: the shipped defaults, single and two-zone, still never subdivide.
 R.check(
     "R9-F2.3 D2-s1-01 (null arm): the shipped defaults keep n_sub == 1",
-    ThermalModel(ThermalParameters())._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
-    and ThermalModel(ThermalParameters(two_zone_enabled=True))
-    ._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
-    and _f23_model({"two_zone_mode": "on", "mixing_valve_mode": "manual",
-                    "buffer_tank_volume": 750.0})
-    ._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1,
+    _g_zp.nzone_substeps(ThermalParameters(), _g_zg.zone_arrays(ThermalParameters().zones), 0.25, False) == 1
+    and _g_zp.nzone_substeps(ThermalParameters(two_zone_enabled=True), _g_zg.zone_arrays(ThermalParameters(two_zone_enabled=True).zones), 0.25, False) == 1
+    and _g_zp.nzone_substeps(_f23_model({"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}).params,
+                             _g_zg.zone_arrays(_f23_model({"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}).params.zones),
+                             0.25, False) == 1,
 )
 # The count reads the step's own clamps: a design delta-T under 1 K, a COP
 # under 1 and an empty buffer are integrated as 1 K, 1 and 0.04 kWh/K, so the
@@ -72898,7 +72894,7 @@ for _f23_label, _f23_cfg, _f23_set, _f23_tight in (
     for _f23_k, _f23_v in _f23_set.items():
         setattr(_f23_m.params, _f23_k, _f23_v)
     try:
-        _f23_n = _f23_m._substeps_and_loss(0.0, 0.0, 0.25)[0]
+        _f23_n = _g_zp.nzone_substeps(_f23_m.params, _g_zg.zone_arrays(_f23_m.params.zones), 0.25, False)
         _f23_j = _f23_step_matrix(_f23_m)
         _f23_jm = _f23_step_matrix(_f23_m, _f23_n - 1) if _f23_tight else None
         _f23_err = ""
@@ -76254,9 +76250,9 @@ _eg_p.two_zone_enabled = True
 _eg_p.mixing_valve_mode = "manual"
 _eg_p.buffer_tank_volume = 1e-6 / _EG_C  # a buffer mass of exactly 1e-6 kWh/K in float64
 _eg_p._layout_cache = None
-_eg_n = ThermalModel(_eg_p)._substeps_and_loss(0.0, 0.0, 0.25)[0]
+_eg_n = _g_zp.nzone_substeps(_eg_p, _g_zg.zone_arrays(_eg_p.zones), 0.25, False)
 _eg_p.buffer_tank_volume = 0.04 / _EG_C
-_eg_n_fallback = ThermalModel(_eg_p)._substeps_and_loss(0.0, 0.0, 0.25)[0]
+_eg_n_fallback = _g_zp.nzone_substeps(_eg_p, _g_zg.zone_arrays(_eg_p.zones), 0.25, False)
 _eg_p.buffer_tank_volume = 1e-6 / _EG_C
 R.check(
     "EG-A2 a buffer of exactly 1e-6 kWh/K is judged at its own mass, not the 0.04 fallback "

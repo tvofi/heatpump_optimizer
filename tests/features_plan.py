@@ -6868,7 +6868,9 @@ R.check(
 # figure is the first sub-step's, and the residual against the step mean is
 # measured here, not asserted away.
 _hp_sm, _hp_sr, _hp_sw = _hp_solve(mixing_valve_mode="manual", cop_flow_carnot=True, buffer_tank_volume=20.0)
-_hp_nsub = _hp_sm._substeps_and_loss(float(_hp_sw[1][0]), float(_hp_sw[2][0]), 0.25)[0]
+from heatpump_optimizer.zone_groups import zone_arrays as _hp_za
+from heatpump_optimizer.zone_physics import nzone_substeps as _hp_ns
+_hp_nsub = _hp_ns(_hp_sm.params, _hp_za(_hp_sm.params.zones), 0.25, False)
 _hp_res = []
 for _hp_i in _HP_STEPS:
     _hp_flow, _hp_seen = _hp_sim_cops(_hp_sm, _hp_sr, _hp_sw, _hp_i)

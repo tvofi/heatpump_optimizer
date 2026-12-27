@@ -72,22 +72,13 @@ PARAMS_OVER_10_LEFT = {
     "optimizer.HeatPumpOptimizer._build_result":
         "keyword-only already, and every optional is one published result "
         "field; the OptimizationResult it assembles IS the record",
-    "thermal_model.ThermalModel._simulate_step_single":
-        "the per-step hot path takes scalars; a frozen per-step record "
-        "allocated one object per simulated step, and the sysid rollout was "
-        "already priced out of its harness budget once by per-sub-step work",
-    "thermal_model.ThermalModel._simulate_step_two_zone":
-        "the two-zone step twin; same per-step path, same disposition",
     "thermal_model.ThermalModel.simulate_step":
         "the public per-step entry, 12 production and 27 test call sites; "
-        "its step conditions travel as scalars into the two models above",
+        "its step conditions travel as scalars into step_implicit_nzone",
     "topology.rank_sensor_gaps":
         "a keyword-only scenario probe for the diagnostics estimate, every "
         "parameter an independent knob with a published default; a record "
         "would move those defaults into a second home",
-    "valve_store.single_valve_rates":
-        "the single-zone mixing-valve step law; existing positional callers "
-        "fix its ten leading arguments while room_heat_kw extends free heat",
 }
 
 #: The seven planted parameters the control appends to hold_demand_kw's

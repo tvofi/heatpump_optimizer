@@ -1078,7 +1078,7 @@ def _level_held_state(
             held_at, unreachable, min(outdoor, coldest), warmest)
     if p.two_tank_modelled:
         # The reference has no wood: below every zone the valve takes nothing
-        # from this side (``wood_share`` 0), so the step is the plain valve's.
+        # from this side (``_wood_share_vec`` 0), so the step is the plain valve's.
         held.wood_tank_temperature = _NO_WOOD_TANK_C
     return held
 
@@ -1988,7 +1988,7 @@ def _refused_heat(
     """``(space, dhw, refused)`` of ``result`` replayed under the tank clamp."""
     sched = np.asarray(result.power_schedule, dtype=float)
     raw = getattr(result, "dhw_power_schedule", None)
-    dhw = np.zeros_like(sched) if raw is None else np.asarray(raw, dtype=float)
+    dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
     ref = opt.model.simulate_trajectory(
         initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
         weather=_with_buffer_exo(opt, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),
@@ -3766,27 +3766,12 @@ class HeatPumpOptimizer:
         """
         weight = self.config.comfort_weight
         params = self.model.params
-        if zone_air is None and params.several_zones:
-            zone_air = np.stack([upper_temps, lower_temps], axis=1)
-        if zone_air is not None:
-            return comfort_terms(
-                zone_air[:, :, 1:], (comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band),
-                zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._breach_price_share, _COMFORT_PULL),
-                self._breach_width_k)
-
-        room_t = room_temps[:, 1:]
-        undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maximum(0, room_t - temp_max_bounds)
-        penalty = weight * (
-            row_sums(undershoot ** 2) * 10.0
-            + row_sums(overshoot ** 2) * 5.0
-            + row_sums(undershoot) * _COMFORT_FLOOR_L1
-        )
-        comfort_cost = (
-            _COMFORT_PULL
-            * weight
-            * row_sums(((room_t - comfort_targets) / comfort_band) ** 2)
-        )
-        return penalty, comfort_cost
+        if zone_air is None:
+            zone_air = np.stack([upper_temps, lower_temps], axis=1) if params.several_zones else room_temps[:, None, :]
+        return comfort_terms(
+            zone_air[:, :, 1:], (comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band),
+            zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._breach_price_share, _COMFORT_PULL),
+            self._breach_width_k)
 
     def _cost_terms_batch(
         self,

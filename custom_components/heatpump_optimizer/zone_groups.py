@@ -15,7 +15,8 @@ import math
 import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, reduce
+from operator import add
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -306,7 +307,7 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
         slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer,
         bypasses_valve=p.slab_fed_direct, solar_share=1.0 - p.solar_upper_fraction,
         area_share=1.0 - p.upper_floor_area_ratio,
-        exposure_factor=0.5,  # partly underground: half the wind and rain, as ``_zone_loss`` takes it
+        exposure_factor=0.5,  # partly underground: half the wind and rain
     )
     return upper, lower
 
@@ -353,7 +354,8 @@ def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
         return array
 
     def share(weights: list[float]) -> np.ndarray:
-        return column([weight / sum(weights) for weight in weights])
+        total = sum(weights)
+        return column([weight / total for weight in weights] if total > 0.0 else [0.0 for _ in weights])
 
     slabs = np.array([group.emitter_kind == "slab" for group in groups])
     exposures = tuple(sorted({group.exposure_factor for group in groups}))
@@ -396,7 +398,7 @@ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: 
     once per step for each exposure the groups have.
     """
     p = model.params
-    zones = zone_arrays(p.zone_groups)
+    zones = zone_arrays(p.zones)
     if len(wind_speeds) == 0:
         return np.empty((0, len(zones.c_air)))
     factor = np.array([
@@ -555,10 +557,11 @@ def with_zone_temperatures(
     p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray, **changes: Any,
 ) -> ThermalState:
     """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
-    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zone_groups), air, slab)
+    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zones), air, slab)
     return replace(
         state,
-        zone_temperatures=tuple(air.tolist()), zone_slab_temperatures=tuple(slab.tolist()),
+        zone_temperatures=tuple(air.tolist()) if p.nzone_active else None,
+        zone_slab_temperatures=tuple(slab.tolist()) if p.nzone_active else None,
         room_temperature=float(room), upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
         slab_temperature=state.slab_temperature if house_slab is None else float(house_slab),
         **changes,
