@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T12:55:18Z",
+  "updated_at": "2026-12-27T12:55:33Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "ciproxy-combi-layered-null-and-eof",
     "prep-r12-owner-combi-layered"
   ],
-  "load_avg": "5.03",
-  "mem_free_mb": 14617,
-  "note": "3 active subagent(s); claimed prep-r12-owner-combi-layered"
+  "load_avg": "4.72",
+  "mem_free_mb": 14652,
+  "note": "3 active subagent(s); last prep-r12-owner-combi-layered -> claimed"
 }
