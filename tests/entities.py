@@ -41784,7 +41784,10 @@ try:
         _ng_runs(_NG_REC, changed=[".github/actions/nightly-ha/new.sh"])
         == (["nightly-ha (floor)", "nightly-ha (stable)"], False),
         # slow too: its class-ratchet controls read the scripts under tests/.
-        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly", "slow"], False),
+        # setup-outcomes too: generality_matrix loads tools/audit/enumerate.py,
+        # which imports tests/mutation_table.py (followed statically by job_reads).
+        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (
+            ["mutation-ledger", "mutation-nightly", "setup-outcomes", "slow"], False),
         _ng_runs(_NG_REC, changed=[".github/workflows/nightly.yml"]) == (_NG_ALL, False),
         _ng_runs(None) == (_NG_ALL, False) and _ng_runs({"bad": 1}) == (_NG_ALL, False),
         _ng_runs(_NG_REC, changed=None) == (_NG_ALL, False),
@@ -41812,7 +41815,7 @@ R.check(
     "the nightly gate runs a lane only when its inputs moved, and fails open to running",
     _NG_GOT == [True] * 11,
     "(unchanged, HA-only, docs-only, a replay case -> slow, the action -> HA arms, mutation_table -> "
-    "mutation lanes and slow, workflow -> all, no record, off ancestry, forced, record carries "
+    "mutation lanes, setup-outcomes and slow, workflow -> all, no record, off ancestry, forced, record carries "
     f"skipped lanes) -> {_NG_GOT}",
 )
 # The gate's own inputs and outputs. The first is a lane's measured closure (a
@@ -41872,14 +41875,16 @@ try:
         _ng_io[3] == {"sha": "s", "ha": "v", "lanes": {"slow": {"sha": "s", "run": "5"},
                                                          "nightly-ha (stable)": {"sha": "s", "run": "5"}}},
         {_k: _v for _k, _v in _ng_io[4].items() if _k != "summary"}
-        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "true", "ha": "true",
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "true",
+            "setup_outcomes": "true", "ha": "true",
             "ha_images": '["floor", "stable"]', "unchanged": "false", "satisfied": "{}"},
         _ng.outputs(_ng_half, _NG_REC, False, "b", "v")
-        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "false", "ha": "true",
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "false",
+            "setup_outcomes": "true", "ha": "true",
             "ha_images": '["floor", "stable"]', "unchanged": "false",
             "summary": "NIGHTLY GATE mutation-nightly=run mutation-ledger=run slow=skip "
-                       "nightly-ha (stable)=run nightly-ha (floor)=run mutation-ledger-plan=run "
-                       "mutation-ledger-push=run",
+                       "setup-outcomes=run nightly-ha (stable)=run nightly-ha (floor)=run "
+                       "mutation-ledger-plan=run mutation-ledger-push=run",
             "satisfied": json.dumps({"slow": {"job": "slow", "run": "7", "sha": "a" * 40}},
                                     sort_keys=True)},
         _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
