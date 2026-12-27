@@ -499,11 +499,11 @@ class LegionellaGuard:
     ) -> None:
         """Follow the disinfection boost the PLAN commanded, to its end.
 
-        A boost opens on a commanded step. Where the plan shows the tank reaching
-        the temperature and holding it, and a probe can tell, it then holds until
-        the observer credits it, an interrupt or a stall ends it or the bound
-        passes (``DHW_LEGIONELLA_BOOST_MAX_HOURS``), whether or not the plan still
-        commands it. Any other closes when the plan moves on, as an attempt.
+        A boost opens on a commanded step. When the plan shows the tank reaching
+        and holding the temperature with a readable probe, the boost holds. It
+        ends when the observer credits it, an interrupt or stall stops it, or
+        ``DHW_LEGIONELLA_BOOST_MAX_HOURS`` passes, even if the plan moves on.
+        Any other boost closes as an attempt when the plan moves on.
         """
         params = self._params()
         if not params.legionella_cycle_active:
@@ -649,7 +649,8 @@ class LegionellaGuard:
                 entry_id=self.entry_id,
             )
         # After the repairs, so a record saved as lost has its repair up.
-        if (changed := (switch.dump(), self.switch_latched) != self._switch_saved):
+        changed = (switch.dump(), self.switch_latched) != self._switch_saved
+        if changed:
             await self.async_save()
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
