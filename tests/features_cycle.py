@@ -1358,7 +1358,6 @@ for _sp_module in ("solve_pipeline", "fuse_advisor"):
 R.section("R12-MOVE-M2-SOLVE-PIPELINE: the fuse advisor")
 
 from heatpump_optimizer.fuse_advisor import FuseQuestion, FuseWatch  # noqa: E402
-from heatpump_optimizer.solve_gate import Turn  # noqa: E402
 
 _FA_OK = {"power_cap_breach_c": 0.0, "projected_peak_kw": 3.0, "min_room_temperature": 20.0,
           "baseline_min_room_temperature": 20.0}
@@ -1390,7 +1389,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
         with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
-                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: Turn() if admit else None):
+                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
@@ -1445,7 +1444,7 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
         return {"overrides": {"power_cap_kw": cap}, **answer}
 
     _asyncio.run(watch.review(FuseQuestion(
-        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, admit=lambda: Turn(),
+        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
         baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
     return watch, asked
 

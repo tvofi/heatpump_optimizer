@@ -7739,7 +7739,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._fuse.review(FuseQuestion(
             now=dt_util.now(), amps=amps, smaller=smaller, candidate_kw=self.effective_config.fuse_kw_at(smaller),
             stored=lambda: _stored_fuse_advisor(self._ledger_store),
-            admit=lambda: solve_gate.admit_background(solve_gate.gate_for(self), "fuse"),
+            take_turn=lambda: solve_gate.admit_background(solve_gate.gate_for(self), "fuse"),
             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),

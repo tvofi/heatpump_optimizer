@@ -54,7 +54,7 @@ class FuseQuestion:
     smaller: float
     candidate_kw: float
     stored: Callable[[], Awaitable[tuple[FuseAdvisor, datetime | None] | None]]
-    admit: Callable[[], Turn | None]
+    take_turn: Callable[[], Turn | None]
     baseline_kw: Callable[[], float]
     simulate: Callable[[float, Turn], Awaitable[Mapping[str, Any]]]
     steady_key: str
@@ -74,7 +74,7 @@ class FuseWatch:
             _LOGGER.debug("Skipping the fuse advisor: the heat pump's mode (%s) is suppressing a channel, so this "
                           "horizon is not evidence about the house's demand", blocked)
             return
-        if advice_stands(self.verdict, self.at, ask.now) or (turn := ask.admit()) is None:  # D9-s1-02
+        if advice_stands(self.verdict, self.at, ask.now) or (turn := ask.take_turn()) is None:  # D9-s1-02
             return
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, ask.candidate_kw - ask.baseline_kw()))
         answer = await ask.simulate(cap_kw, turn)
