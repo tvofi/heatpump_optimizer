@@ -42,7 +42,7 @@ from .const import (
     finite_float,
 )
 from .emitters import (
-    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2, runs_as_told,
+    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2,
     setup_heat_share, upper_heat_share,
 )
 from .entry_config import EntryConfig, two_zone_from_config
@@ -323,10 +323,9 @@ def setup_floors(params: ThermalParameters, config: Mapping[str, Any]) -> dict[s
 
     The share is the upper floor's part of the heat (:func:`emitters.upper_heat_share`). An upper slab's
     mass, which :func:`derive` puts in that floor's air, leaves it only where the stored figure is
-    :func:`derive`'s own: a mass the user typed is kept. A house the model does not run as told
-    (:func:`emitters.floor_kinds`) keeps them all as stored."""
+    :func:`derive`'s own: a mass the user typed is kept."""
     answers = (params.upper_floor_emitter, params.lower_floor_emitter)
-    if not params.two_zone_enabled or params.nzone_active or None in answers or not runs_as_told(params):
+    if not params.two_zone_enabled or params.nzone_active or None in answers:
         return {}
     preset, air = preset_from_config(config, config), params.upper_floor_thermal_mass
     if preset.upper_emitter == EMITTER_FLOOR and air == derive(preset)["upper_floor_thermal_mass"]:

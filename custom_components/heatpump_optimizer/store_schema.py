@@ -384,6 +384,23 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
         "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
             "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
+        # Per-zone emitter learner (EmitterLearner.load): additive payload.
+        "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
+        "emitter_output/prior_scales/#": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+        "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/states_disagree": Domain("choice", choices=(True, False), whole=_EMITTERS),
+        "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/off_residuals/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/seeded_from_evidence": Domain("choice", choices=(True, False), whole=_EMITTERS),
+        "emitter_output/zones/*/value": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+        "emitter_output/zones/*/first_value": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/zones/*/count": _COUNT._replace(whole=_EMITTERS),
+        "emitter_output/zones/*/excess_max": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/zones/*/fingerprint/#": Domain("real", 0.0, whole=_EMITTERS),
         "updated_at": _AT,
     },
     "price_model": {

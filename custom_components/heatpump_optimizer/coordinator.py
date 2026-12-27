@@ -1067,7 +1067,7 @@ _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
         "buffer_cooling_rate", "buffer_cooling_samples", thermal_learning.COP_STORE_KEY, "cop_samples",
         "vent_cusum", thermal_learning.COP_BASELINE_KEY, thermal_learning.COP_HEALTH_CUSUM_KEY, "immersion_events",
         "capacity_envelope", "solar_aperture", "internal_gains_profile",
-        "curve_learner", "freq_map", "flow_bias", "emitter_evidence",
+        "curve_learner", "freq_map", "flow_bias", "emitter_evidence", "emitter_output",
     )),
     ("dhw_profile", None),
     ("dhw_draws", None),

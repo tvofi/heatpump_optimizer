@@ -246,6 +246,12 @@ class ThermalParameters:
     #: How far the house's tank moved its emitters from that nameplate figure (0) to the one sized
     #: on its loss (1): ``emitter_evidence`` learns it, ``emitters.emitter_circuits`` spends it.
     emitter_evidence: float = 0.0
+    #: Open fraction of valve-side emitters during replay (``zone_learning.replay_params``, section 9).
+    emitter_open_part: float = 1.0
+    #: Learned per-zone emitter strength multipliers from ``emitter_learning`` (empty: inert).
+    emitter_output: tuple[tuple[str, float], ...] = ()
+    #: Per-zone ``water_moves`` overrides during replay or live circulation stop (empty: all move).
+    zone_water_moves: tuple[tuple[str, bool], ...] = ()
     #: The emitter answers as given; None: never answered, and no default stands in.
     upper_floor_emitter: str | None = None
     lower_floor_emitter: str | None = None
@@ -3162,7 +3168,7 @@ class ThermalModel:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
         own behind a valve, at zero wind; else `flow_setpoint` on the house's loss.
         ``nameplate``: whatever the emitters' evidence says."""
-        p = replace(self.params, emitter_evidence=0.0) if nameplate and self.params.emitter_evidence else self.params
+        p = replace(self.params, emitter_evidence=0.0, emitter_output=()) if nameplate and (self.params.emitter_evidence or self.params.emitter_output) else self.params
         if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.nzone_active:
