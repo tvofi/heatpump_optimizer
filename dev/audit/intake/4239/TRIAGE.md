@@ -1,5 +1,7 @@
 # Intake triage: #4239, floor-slab heat estimate lost on restart
 
+**Status: closed** (`#4239` closed on 2026-12-12; `R11-OUTSIDE-SLAB-STATE-KEPT` is done). Retained as intake evidence.
+
 Measured at `c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf` (origin/main, 2026-12-11; `git diff --stat d1adf2a4 c2661b83 -- custom_components` prints nothing, so the dispatch base reads the same). The issue text is quoted as data.
 
 ## Verdict
