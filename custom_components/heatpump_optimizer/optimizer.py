@@ -101,7 +101,7 @@ from .payload import (
 from .wood_fuel import WOOD_SOURCE
 from .zone_physics import WalkTrail
 from .zone_solver import (
-    Target, ZoneComfort, binding_room, binding_view, comfort_terms, demand_terms, held_zones, named_tracks,
+    Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
     zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
 )
@@ -147,7 +147,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import evaluations_in_order, ranked_starts, run_in_order
+from .lockstep import ranked_starts, run_together
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -261,9 +261,7 @@ def _descend(
     pair = _descent_pair(opt, objective, objective_batch, descent)
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
-        free_batch=partial(pair[1], held=False),
-        **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
-           if opt.model.params.nzone_active else {}))
+        move_starts=partial(_with_continuation, opt, pair, bounds, args=(dhw_plan,)))
     return res
 
 
@@ -892,23 +890,6 @@ def _baseline_targets(
     return targets.tolist()
 
 
-def _floor_demand_at_target(
-    model: ThermalModel,
-    target: float,
-    outdoor_temp: float,
-    wind_speed: float,
-    precipitation: float,
-    solar_radiation: float,
-) -> float:
-    """Thermal kW the slab-fed zone needs to sit at ``target``, zones equal.
-
-    Single-zone that is the room; two-zone the lower floor, whose inter-zone
-    exchange is zero with both floors at ``target``.
-    """
-    u, a, b = demand_terms(model, zone_table(model.params), wind_speed, precipitation, solar_radiation)[-1]
-    return u * (target - outdoor_temp) - a - b
-
-
 def _float_list(values: Any, keep: bool = True) -> list[float]:
     """``values`` as plain floats, pickle-safe for the process route; ``[]`` when absent or not ``keep``."""
     return [float(v) for v in values] if values is not None and keep else []
@@ -1077,7 +1058,7 @@ def _level_held_state(
 
     def need(h: ThermalState) -> float:
         # The zones' own temperatures as their targets: no pull-back, the steady need.
-        return _emitter_need(model, h, own_temperatures(p, h), *weather0, 0.25, p.slab_heat_transfer_floored)
+        return thermostat_demand_kw(model, h, own_temperatures(p, h), weather0, 0.25)
 
     def held_at(temp: float) -> ThermalState:
         h = held_zones(model, state, weather0, tuple(
@@ -1114,14 +1095,13 @@ def _thermostat_held_state(
     held = _level_held_state(model, state, weather, target)
     if not (model.params.several_zones and len(weather.outdoor_temps)):
         return held
-    weather0, k_slab = _first_step_weather(weather), model.params.slab_heat_transfer_floored
+    weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
-    if _emitter_need(
-            model, held_zones(model, held, weather0, target), target, *weather0, dt, k_slab) <= 0.0:
+    if thermostat_demand_kw(model, held_zones(model, held, weather0, target), target, weather0, dt) <= 0.0:
         return held
     rated_kw = model.params.max_electrical_power * _reference_cop(model, held, weather0[0], humidity)
     return settled_floors(model, held, weather0, rated_kw, lambda h, made: (
-        _thermostat_demand(model, h, target, *weather0, dt, k_slab) >= made
+        _thermostat_demand(model, h, target, *weather0, dt) >= made
         and not _pump_unreachable(model, h, made, weather0[0], humidity)))
 
 
@@ -1211,42 +1191,8 @@ def _held_unreachable(
             model, held, outdoor, wind, rain):
         return True
     made = _thermostat_demand(
-        model, held, own_temperatures(p, held), *weather0, 0.25, p.slab_heat_transfer_floored)
+        model, held, own_temperatures(p, held), *weather0, 0.25)
     return _pump_unreachable(model, held, made, outdoor, humidity)
-
-
-def _thermostat_demand_single(
-    model: ThermalModel,
-    state: ThermalState,
-    target: float,
-    outdoor_temp: float,
-    wind_speed: float,
-    precipitation: float,
-    solar_radiation: float,
-    dt: float,
-    k_slab: float,
-) -> float:
-    """Thermal power a thermostat needs this step in the single-zone model.
-
-    ``k_slab`` is ``slab_heat_transfer_floored``, read once per horizon.
-    """
-    p = model.params
-
-    q_demand = _floor_demand_at_target(
-        model, target, outdoor_temp, wind_speed, precipitation, solar_radiation
-    )
-    # Slab temperature that delivers exactly that, plus a pull-back term
-    # if the room has drifted away from the setpoint.
-    slab_target = (
-        target
-        + max(0.0, q_demand) / k_slab
-        + 2.0 * (target - state.room_temperature)
-    )
-
-    q_slab_to_room = k_slab * (state.slab_temperature - state.room_temperature)
-    return q_slab_to_room + p.slab_thermal_mass * (
-        slab_target - state.slab_temperature
-    ) / dt
 
 
 def _reference_cop(
@@ -1259,28 +1205,6 @@ def _reference_cop(
     return model.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if valved else None, humidity)
 
 
-def _emitter_need(
-    model: ThermalModel,
-    state: ThermalState,
-    target: Target,
-    outdoor_temp: float,
-    wind_speed: float,
-    precipitation: float,
-    solar_radiation: float,
-    dt: float,
-    k_slab: float,
-) -> float:
-    """Thermal power the emitters need this step to hold ``target``, the tank aside.
-
-    One zone without groups keeps its own form: it does not clamp at zero, and
-    its caller does.
-    """
-    weather = (outdoor_temp, wind_speed, precipitation, solar_radiation)
-    if isinstance(target, tuple) or model.params.several_zones:
-        return thermostat_demand_kw(model, state, target, weather, dt)
-    return _thermostat_demand_single(model, state, target, *weather, dt, k_slab)
-
-
 def _thermostat_demand(
     model: ThermalModel,
     state: ThermalState,
@@ -1290,7 +1214,6 @@ def _thermostat_demand(
     precipitation: float,
     solar_radiation: float,
     dt: float,
-    k_slab: float,
 ) -> float:
     """Thermal power the reference thermostat's pump makes this step.
 
@@ -1301,10 +1224,8 @@ def _thermostat_demand(
     not sag over the day.
     """
     p = model.params
-    need = _emitter_need(
-        model, state, target, outdoor_temp, wind_speed, precipitation,
-        solar_radiation, dt, k_slab,
-    )
+    need = thermostat_demand_kw(
+        model, state, target, (outdoor_temp, wind_speed, precipitation, solar_radiation), dt)
     if mixing_valve.is_throttling(p.mixing_valve_mode):
         return valve_charge_demand(
             model, state, need, outdoor_temp, wind_speed, precipitation, dt
@@ -1318,9 +1239,9 @@ def _thermostat_demand(
 # bound instead of settling just below it.
 _COMFORT_FLOOR_L1 = 2.0
 
-#: The rounding of the bounds' corners in the run that moves a start, K.
-_CONTINUATION_WIDTH_K = 0.1
-#: How many moved starts descend on the true objective, the lowest first.
+#: The rounding of the bounds' corners a start is moved over, K a zone: each zone pays the linear price whole.
+_CONTINUATION_WIDTH_K = 0.05
+#: How many moved starts descend beside the originals, the lowest first.
 _CONTINUATION_KEPT = 2
 
 # Pull towards the comfort target (distinct from bound penalties); halved in
@@ -1442,7 +1363,7 @@ def _lbfgsb_run(
 
     The one place a solve's runs are spelled -- the multi-start's starts and
     polishes, and the two runs that move a start (the relaxed duty-cycle
-    candidate and the two-zone continuation) -- so every one takes its value
+    candidate and the continuation of several zones) -- so every one takes its value
     and gradient from the same batch, with the same stop and the same
     finite-difference step. ``memo`` (``_memoized_value_and_gradient``) is one
     ``_multi_start_minimize`` call's, or one re-solve's shared with its polish;
@@ -1513,9 +1434,9 @@ def _memoized_value_and_gradient(
     (L-BFGS-B's Fortran core copies both into its own work arrays); none
     writes them, which is the contract that lets the cached pair be
     handed back without a copy. The memo dies with the call: no answer
-    crosses a solve, and the half-priced continuation evaluations run
+    crosses a solve, and the continuation's evaluations run
     before this wrapper exists, so they can never be served to the
-    full-priced loop.
+    loop on the true corners.
 
     Bounded to ``_EVAL_MEMO_MAX_ENTRIES`` most-recent points, because the
     key it retains is the whole of the per-solve memory the memo costs
@@ -1627,91 +1548,36 @@ def _lbfgsb_restart(
     return best
 
 
-class _Descents:
-    """One multi-start's runs, on ``free``, the batch with the supply ceiling lifted, until one ends on refused heat.
-
-    Refused heat warms nothing, so under the law a start over the ceiling
-    crosses a flat stretch. ``objective`` keeps the law: where it reads
-    ``free``'s own value at the point a run ended on, refusing the plan's heat
-    changes no cost there and the run stands. Else that start runs again under
-    the law, and so does every later one: the solve is then the law's own
-    (#4859). With no ``law`` batch there is nothing to lift, and scipy
-    differences ``objective`` itself."""
-
-    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
-        self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
-        self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
-        self.memo: dict[bytes, Any] = {}
-        self.lifted, self.lawful = 0, 0  # evaluations of the runs without the ceiling and under it, their restarts aside
-
-    def run(self, x0: np.ndarray) -> Any:
-        bounds, args, maxiter = self.scope
-        while True:
-            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
-            evaluations = int(getattr(res, "nfev", 0))
-            self.lifted, self.lawful = (
-                (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
-            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
-            if self.batch is self.law:
-                return res
-            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
-            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
-            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
-            if free == self.objective(res.x, *args):
-                return res
-            self.batch, self.memo = self.law, {}
-
-
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
-    cands: list[np.ndarray], maxiter: int,
-) -> list[np.ndarray]:
-    """Continuation for a two-zone solve's starts (R9-F2.1).
-
-    A comfort bound's price has a corner at the bound, and a cheap plan
-    rides the floor for hours, so a descent stops where some step's
-    corner refuses the joint move that would pay, a different stop from
-    each start. Every start is therefore first refined with the corners
-    rounded over ``_CONTINUATION_WIDTH_K`` (one L-BFGS-B run each in the
-    multi-start's budget). The true objective descends from the lowest
-    ``_CONTINUATION_KEPT`` and alone judges what ships: a moved start ends
-    near its own score, so the rest cost a descent and win nothing.
-    """
-    params = opt.model.params
-    if not params.several_zones:
-        return cands
-    opt._breach_width_k = _CONTINUATION_WIDTH_K
-    try:
-        moved = [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
-    finally:
-        opt._breach_width_k = 0.0
-    return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
-
-
-def _with_group_continuation(
-    opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, args: tuple[Any, ...] = (),
 ) -> list[np.ndarray]:
-    """Continuation for the starts of a solve with zone groups (R12-NZONE-SOLVER).
+    """Continuation for the starts of a solve with several zones, two floors or groups (R9-F2.1).
 
-    Each zone pays the full linear floor price, so K groups raise it K times over
-    one zone's, and a descent that crosses the floor bends away from the basin a
-    lower price reaches. So every start descends at the K-th part, where the house
-    is priced as one zone is. The best of those joins the starts BESIDE the plain
-    guess, never in its place: from a low tank that basin is the worse (#3881).
+    A comfort bound's price has a corner at the bound, and a cheap plan rides the floor for hours, so a
+    descent stops where some step's corner refuses the joint move that would pay, a different stop from
+    each start. So every start is first moved where breaches are eased (one L-BFGS-B run each in the
+    multi-start's budget, side by side; one that raises is left out): the corners rounded over
+    ``_CONTINUATION_WIDTH_K`` a zone where the space plan is the whole plan; beside hot water, which
+    this objective does not place, K zones at the K-th part of their linear price, as one zone is priced.
+    The lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place.
     """
     params = opt.model.params
     if not params.several_zones:
         return cands
-    law = partial(pair[1])
-    # Its own function, or ``run_once`` answers the full price with these descents.
-    batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
-    opt._floor_l1_scale = 1.0 / len(zone_table(params))
+    zones = len(zone_table(params))
+    batch = partial(pair[1], held=False)
+
+    def move(start: np.ndarray, shared: Any) -> np.ndarray:
+        return np.asarray(_lbfgsb_run(pair[0], shared(batch), start, bounds, args, maxiter).x, dtype=float)
     try:
-        best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
+        opt._breach_width_k, opt._breach_price_share = (
+            (0.0, 1.0 / zones) if params.dhw_enabled else (_CONTINUATION_WIDTH_K * zones, 1.0))
+        with _one_blas_thread():
+            moved = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
     finally:
-        opt._floor_l1_scale = 1.0
-    return [np.asarray(best.x, dtype=float), cands[first]]
+        opt._breach_width_k, opt._breach_price_share = 0.0, 1.0
+    return [*cands, *sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]]
 
 
 def _gil_yield() -> None:
@@ -1741,7 +1607,6 @@ def _multi_start_minimize(
     move_starts: Callable[[list[np.ndarray], int], list[np.ndarray]] = (
         lambda candidates, maxiter: candidates
     ),
-    free_batch: Callable[..., Any] | None = None,
 ) -> Any:
     """Run L-BFGS-B from several starting points and keep the best result.
 
@@ -1769,23 +1634,24 @@ def _multi_start_minimize(
 
     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
 
-    kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
-
-    def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
-        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
-        batch = own.batch
-        return own.run(starts[index]), law or own.batch is not batch
+    def descend(start: np.ndarray, shared: Any) -> tuple[int, Any]:
+        """The run's evaluations, its restart's aside, and where it ended."""
+        batch, memo = shared(batch_objective), dict[bytes, Any]()
+        res = _lbfgsb_run(memoized, batch, start, bounds, args, maxiter, memo)
+        return int(getattr(res, "nfev", 0)), _lbfgsb_restart(res, memoized, bounds, args, maxiter, batch, memo)
 
     ended: list[tuple[float, Any]] = []
+    evaluations = 0
     last_error: Exception | None = None
     with _one_blas_thread():  # runs that overlap would give back each other's count
-        outcomes = run_in_order(descend, len(starts))
+        outcomes = run_together([partial(descend, start) for start in starts])
     for outcome in outcomes:
         if isinstance(outcome, Exception):
             last_error = outcome
             continue
-        res, _ = outcome
-        # Every solved candidate is polished (``_Descents.run``), not only the
+        spent, res = outcome
+        evaluations += spent
+        # Every solved candidate is polished (``_lbfgsb_restart``), not only the
         # raw best: that shipped up to 1.40% above the best the same starts
         # reach (#1208). The polish is about a third of the solve; every
         # cheaper form measured moved the shipped plan (#1463).
@@ -1797,7 +1663,7 @@ def _multi_start_minimize(
     ended.sort(key=lambda end: end[0])
     best = ended[0][1]
     best.fun = ended[0][0]  # a failed line search leaves another point's value
-    best.evaluations = evaluations_in_order([kept[index] for index in sorted(kept)])
+    best.evaluations = evaluations
     best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
@@ -3768,12 +3634,8 @@ def _comfort_bounds(
 class HeatPumpOptimizer:
     """MPC-based heat pump cost optimizer with predictive weather anticipation and DHW."""
 
-    #: The width a comfort breach's kink is rounded over, K: none, but for the
-    #: run that moves a start (``_with_continuation``).
-    _breach_width_k = 0.0
-    #: A zone group's linear floor price, as a fraction of its own: 1.0, but for
-    #: the run that moves the starts (``_with_group_continuation``).
-    _floor_l1_scale = 1.0
+    #: How ``_with_continuation`` eases a breach: the width its corner is rounded over, K, and its linear price's share.
+    _breach_width_k, _breach_price_share = 0.0, 1.0
 
     def __init__(
         self,
@@ -3909,7 +3771,7 @@ class HeatPumpOptimizer:
         if zone_air is not None:
             return comfort_terms(
                 zone_air[:, :, 1:], (comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band),
-                zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._floor_l1_scale, _COMFORT_PULL),
+                zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._breach_price_share, _COMFORT_PULL),
                 self._breach_width_k)
 
         room_t = room_temps[:, 1:]
@@ -5703,18 +5565,15 @@ class HeatPumpOptimizer:
         )
         starts = _space_only_starts(
             self.model, initial_state, ua_mean(self.model.params, self.target), initial_power,
-            self._start_anchor(baseline_power, weather, initial_state, dt, comfort_targets), prices, bounds, p_max, dt,
+            baseline_power, prices, bounds, p_max, dt,
         )
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
-        free_batch = partial(descent_batch, held=False)
-        move_starts = (
-            partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
-            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds))
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200,
-                batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch,
+                batch_objective=descent_batch,
+                move_starts=partial(_with_continuation, self, (descent, descent_batch), bounds),
             )
             optimal_power = _commit_runs(
                 self, h, (bounds, objective, objective_batch, None),
@@ -5882,7 +5741,7 @@ class HeatPumpOptimizer:
         # solve's seeds and the baseline cost below both read it.
         baseline_power, baseline_end = self._compute_baseline_power(
             weather, initial_state, dt, comfort_targets)
-        anchor_power = self._start_anchor(baseline_power, weather, initial_state, dt, comfort_targets)
+        anchor_power = baseline_power
 
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
 
@@ -6218,11 +6077,7 @@ class HeatPumpOptimizer:
             ends = _capped_value(ref_end, caps, store), _capped_value(plan_end, caps, store)
             gap = mass * (ends[0] - ends[1])
             cop_at = _tank_cop(self.model, store, out_mean, hum_mean)
-            if store == "buffer" and not p.buffer_is_store:
-                # Too small to plan around: the COP of its cap, as it always was.
-                if (cop_store := cop_at(caps.get(store))) != cop:
-                    electrical += gap / cop_store - gap / cop
-            elif cop_at(max(ends)) != cop:
+            if cop_at(max(ends)) != cop:
                 electrical += mass * heat_price.tank_span_per_cop(cop_at, ends[1], ends[0]) - gap / cop
         cost = float(_bought_back(p, electrical, stored_gap, len(prices), self.config.dt_hours) * refill_price)
         if include_dhw and source_price is not None:
@@ -6321,7 +6176,6 @@ class HeatPumpOptimizer:
         baseline_power = np.zeros(n_steps)
         targets = _baseline_targets(comfort_targets, n_steps, self.target)
         hums = [None] * n_steps if humidity is None else np.asarray(humidity, float).tolist()
-        k_slab = p.slab_heat_transfer_floored
         state = start if start is not None else _thermostat_held_state(
             self.model, initial_state, weather, targets[0], dt)
 
@@ -6329,7 +6183,7 @@ class HeatPumpOptimizer:
             target = targets[i]
             required_thermal = max(0.0, _thermostat_demand(
                 self.model, state, target, outdoor_temps[i], wind_speeds[i],
-                precipitation[i], solar_radiation[i], dt, k_slab,
+                precipitation[i], solar_radiation[i], dt,
             ))
 
             hum_i = hums[i]
@@ -6347,18 +6201,6 @@ class HeatPumpOptimizer:
             )
 
         return baseline_power, state
-
-    def _start_anchor(
-        self, baseline_power: np.ndarray, weather: WeatherSeries, initial_state: ThermalState,
-        dt: float, comfort_targets: np.ndarray | None,
-    ) -> np.ndarray:
-        """The reference schedule the solver's starts anchor on. On a two-zone
-        house it opens with the floors level (``_level_held_state``), so where
-        the booked reference opens moves the saving and no plan (ADR-R12-052)."""
-        if not self.model.params.several_zones:
-            return baseline_power
-        return self._compute_baseline_power(weather, initial_state, dt, comfort_targets, start=_level_held_state(
-            self.model, initial_state, weather, _baseline_target(comfort_targets, 0, self.target)))[0]
 
     def _settle_horizon(
         self,

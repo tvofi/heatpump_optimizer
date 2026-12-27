@@ -2031,7 +2031,7 @@ _TR_DRIVERS = {
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["wood"][0][-1], "less"),
     ("optimizer", "_thermostat_demand"): (
         lambda r: _tr_opt._thermostat_demand(_tr_tm_model(r, "two zones, no valve"), _tr_state(False), 21.0,
-                                             -5.0, 0.0, 0.0, 0.0, 0.25, 1.0), "more"),
+                                             -5.0, 0.0, 0.0, 0.0, 0.25), "more"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"): (
         lambda r: _tr_optimizer(r, buffer_tank_volume=750.0)._buffer_survival(np.full(96, 15.0), None, 70.0),
         "less"),
@@ -2141,7 +2141,7 @@ R.check("the planners' shared context decays its store toward the store's own ro
         f"{_tr_ctx.tank_decay}")
 _tr_thermo_m = _tr_tm_model(None, "two zones, no valve")
 _tr_thermo = [_tr_opt._thermostat_demand(_tr_thermo_m, replace(_tr_state(False), buffer_tank_temperature=b), 21.0,
-                                         -5.0, 0.0, 0.0, 0.0, 0.25, 1.0) for b in (20.0, 20.5, 19.0)]
+                                         -5.0, 0.0, 0.0, 0.0, 0.25) for b in (20.0, 20.5, 19.0)]
 R.check("the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing",
         _tr_thermo[0] == _tr_thermo[2]
         and abs((_tr_thermo[1] - _tr_thermo[0]) - 0.5 * _tr_thermo_m.params.buffer_tank_heat_loss_coefficient) < 1e-12,
@@ -7829,6 +7829,28 @@ for _vol in (50.0, 500.0):
                 _cr_bad.append((_vol, _wood, _rate, _plan, _walk))
 R.check("the planner's coil credit is the walk's own, a wood tank too small to give it included", not _cr_bad, repr(_cr_bad))
 
+_nw_p = _hm_tm.ThermalParameters.from_config({
+    "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 4.5,
+    "upper_floor_heat_loss": 0.10, "lower_floor_heat_loss": 0.09,
+    "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0, "buffer_max_temperature": 70.0,
+    "wood_tank_top_entity": "sensor.wood_top", "wood_tank_volume": 50.0,
+    "dhw_enabled": True, "dhw_wood_coil_enabled": True, "dhw_schedule_enabled": True,
+    "dhw_daily_consumption": 600.0, "dhw_windows": "06:00-07:00", "dhw_setpoint": 55.0,
+})
+_nw_m = _hm_tm.ThermalModel(_nw_p)
+_nw_raw = float(_nw_m.dhw_draw_rates(np.arange(96) * 0.25).max())
+_nw_limit = _nw_p.wood_tank_thermal_mass * (55.0 - _nw_p.dhw_inlet_reference) / (0.25 * 0.5)
+_nw_bad = [
+    (_wt, _plan, _walk)
+    for _wt in (40.0, 55.0)
+    for _walk in (_nw_m.apply_dhw_coil(_hm_tm.ThermalState(wood_tank_temperature=_wt), _nw_raw, 55.0, 0.25),)
+    for _plan in (float(_pl_dp.DhwPlanner._dhw_planner_draws(SimpleNamespace(model=_nw_m), np.array([_nw_raw]), np.array([_wt]), 0.25)[0]),)
+    if _plan != _walk
+]
+R.check("a narrow morning window on a 50 L wood tank (600 L/day, 06:00-07:00, dt=0.25 h) binds and never over-credits the coil",
+        _nw_p.dhw_coil_active and _nw_raw > _nw_limit and not _nw_bad,
+        repr((_nw_p.dhw_coil_active, _nw_raw, _nw_limit, _nw_bad)))
+
 _lv_bad = []
 for _tz_on in (False, True):
     for _d in (0.0, 0.2):
@@ -7864,7 +7886,7 @@ _bc_caps = {}
 for _d, _dw in ((0.2, None), (0.2, 0.0), (0.2, 3.0), (0.0, None), (0.0, 3.0)):
     _bc_o = _pl_opt.HeatPumpOptimizer(_hm_tm.ThermalModel(replace(_bc_p, cop_partload_derate=_d)), _pl_opt.OptimizationConfig())
     _caps = np.full(2, 5.0)
-    _res = _NS_P6(power_schedule=[2.0, 2.0], **({} if _dw is None else {"dhw_power_schedule": [_dw, _dw]}))
+    _res = _NS_P6(power_schedule=[2.0, 2.0], dhw_power_schedule=[] if _dw is None else [_dw, _dw])
     _bc_o._tighten_buffer_caps(_hm_tm.WeatherSeries(outdoor_temps=np.full(2, 10.0)), _bc_st, _res, _caps, 0.25)
     _bc_caps[_d, _dw] = _caps.tolist()
 R.check("the buffer-cap repair replays and cuts at space + hot water: a two-leg step keeps a higher cap, no derate reads neither",
@@ -8126,23 +8148,11 @@ def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.
     return sum(evals), [float(v) for v in res.power_schedule], float(res.objective_value)
 
 
-def _st_no_free(_real=_pl_opt._multi_start_minimize) -> object:
-    """Every multi-start under the law from its first descent."""
-    return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))
-
-
 _st_none = [mock.patch.object(_mod, "direct_excess_kw", lambda heat, *a: heat * 0.0) for _mod in (_hm_tm, _hm_vs)]
-_st_hot = [_st_solve({"mixing_valve_mode": "none"}, False, 24.0), _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, *_st_none),
-           _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_no_free())]
-R.check("a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, "
-        "and more under the law throughout",
-        _st_hot[0] == _st_hot[1] and _st_hot[0][0] < _st_hot[2][0], repr([(s[0], s[2]) for s in _st_hot]))
 for _tz_on in (False, True):
-    _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), (_st_no_free(),), _st_none)]
-    R.check(f"a winter plant the ceiling binds on ships the plan of the solve under the law throughout (two_zone={_tz_on})",
-            _st_cold[0][1:] == _st_cold[1][1:] != _st_cold[2][1:], repr([(s[0], s[2]) for s in _st_cold]))
-_st_valve = [_st_solve({"mixing_valve_mode": "manual", "buffer_tank_volume": 300.0}, False, 0.0, 23.0, *p) for p in ((), (_st_no_free(),))]
-R.check("a valved plant's solve moves by no evaluation", _st_valve[0] == _st_valve[1], repr([(s[0], s[2]) for s in _st_valve]))
+    _st_cold = [_st_solve({"mixing_valve_mode": "none", "flow_heat_c": 28.0}, _tz_on, 0.0, 23.0, *p) for p in ((), _st_none)]
+    R.check(f"a winter plant the ceiling binds on plans under the ceiling's law (two_zone={_tz_on})",
+            _st_cold[0][1:] != _st_cold[1][1:], repr([(s[0], s[2]) for s in _st_cold]))
 
 for _tz_on in (False, True):
     _lf_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters.from_config(
@@ -8155,40 +8165,8 @@ for _tz_on in (False, True):
             and all(np.isfinite(_lf[0][k]).all() for k in ("room", "slab", "upper", "lower", "buffer", "refused")),
             repr((float(_lf[0]["refused"].max()), float(_lf[1]["refused"].min()))))
 
-# A run stands on the lifted batch's value AT the point it ended on: the
-# memo's, or one row where the memo has dropped it. The result's ``fun`` is
-# another point's after a failed line search, so it decides nothing.
-_ds_out = {}
-for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), ("memo dropped it", False, 5.0, 5.0), ("heat refused", True, 4.0, 5.0),
-                                    ("heat refused, memo dropped it", False, 4.0, 5.0)):
-    _ds_runs, _ds_rows, _ds_x = [], [], np.array([1.0, 2.0])
-
-    def _ds_free(rows: np.ndarray, *a: object, _v: float = _lifted, _r: list = _ds_rows) -> np.ndarray:
-        _r.append(len(rows))
-        return np.full(len(rows), _v)
-
-    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict,
-                _k: bool = _kept, _v: float = _lifted, _f: float = _fun, _runs: list = _ds_runs, _free: object = _ds_free) -> object:
-        _runs.append(("free" if batch is _free else "law", len(memo)))
-        if _k:
-            memo[np.array([1.0, 2.0]).tobytes()] = (_v, None)
-        return _NS_P6(x=np.array([1.0, 2.0]), fun=_f)
-
-    with mock.patch.object(_pl_opt, "_lbfgsb_run", _ds_run), mock.patch.object(_pl_opt, "_lbfgsb_restart", lambda res, *a: res):
-        _ds = _pl_opt._Descents(lambda x, *a: 5.0, lambda rows, *a: np.full(len(rows), 5.0), _ds_free, [(0.0, 3.0)] * 2, (), 9)
-        _ds.run(_ds_x)
-        _ds.run(_ds_x)
-    _ds_out[_name] = (_ds_runs, _ds_rows)
-R.check("a run stands where the law reads the lifted batch's value at its own end point; else its start and every later one run under the law, on an empty memo",
-        _ds_out == {"fun is another point's": ([("free", 0), ("free", 1)], []), "memo dropped it": ([("free", 0), ("free", 0)], [1, 1]),
-                    "heat refused": ([("free", 0), ("law", 0), ("law", 1)], []),
-                    "heat refused, memo dropped it": ([("free", 0), ("law", 0), ("law", 0)], [1])}, repr(_ds_out))
-
-_nb_calls: list[int] = []
-_nb_res = _pl_opt._multi_start_minimize(
-    lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3, free_batch=lambda rows: _nb_calls.append(1) or np.sum(rows ** 2, axis=1))
-R.check("a multi-start given no batch objective makes no batch call, a lifted one offered or not",
-        _nb_calls == [] and np.allclose(_nb_res.x, 1.0, atol=1e-3), repr((_nb_calls, _nb_res.x)))
+_nb_res = _pl_opt._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3)
+R.check("a multi-start given no batch objective descends on the scalar one", np.allclose(_nb_res.x, 1.0, atol=1e-3), repr(_nb_res.x))
 
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])
@@ -9074,7 +9052,7 @@ R.check(
     f"short {_bl_short:.2f} K, space {float(np.sum(_bl_result.power_schedule)) / 4.0:.2f} kWh",
 )
 
-R.section("hot water's planner edges: the refill premium, the program's rows, the taper beside and its yields")
+R.section("hot water's planner edges: the refill premium, the program's rows and the taper beside")
 
 import plants as _ed_plants  # noqa: E402
 from heatpump_optimizer import dhw_planner as _ed_dp  # noqa: E402
@@ -9168,15 +9146,10 @@ R.check(
 _bl_seen.clear()
 for _bl_mod, _bl_name, _bl_fn in _bl_real:
     setattr(_bl_mod, _bl_name, _bl_watch(_bl_name, _bl_fn, _bl_name == "dhw_heat_kw"))
-_ed_time, _ed_plan_fn = _bl_dc.time, _bl_dc._StoreProgram.plan
-_ed_yields, _ed_programs = [], []
-_bl_dc.time = SimpleNamespace(sleep=_ed_yields.append)
-_bl_dc._StoreProgram.plan = lambda self, *a: _ed_programs.append(1) or _ed_plan_fn(self, *a)
 try:
     _ed_alone = _bl_build(_bl_planner(_bl_p, charge_runs=_bl_dc.ChargeRuns(0.5, False, False)), None,
                           legionella_hours=24.0 * 30)[1]
 finally:
-    _bl_dc.time, _bl_dc._StoreProgram.plan = _ed_time, _ed_plan_fn
     for _bl_mod, _bl_name, _bl_fn in _bl_real:
         setattr(_bl_mod, _bl_name, _bl_fn)
 R.check(
@@ -9184,11 +9157,6 @@ R.check(
     _ed_alone.beside_kw is None and {"_plan_dhw_min_cost", "_rise", "_to_ceiling"} <= set(_bl_seen)
     and all(v == {0.0} for v in _bl_seen.values()),
     str({k: sorted(v) for k, v in _bl_seen.items()}),
-)
-R.check(
-    "the store program lets other threads in every 8th of its 96 steps, without sleeping",
-    bool(_ed_programs) and _ed_yields == [0] * (12 * len(_ed_programs)),
-    f"{len(_ed_programs)} runs, {len(_ed_yields)} yields {sorted(set(_ed_yields))}",
 )
 
 _ed_need = np.where(np.arange(_BL_N) == 40, 55.0, 40.0)

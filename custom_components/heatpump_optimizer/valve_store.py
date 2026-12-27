@@ -252,7 +252,7 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> S
     1e-9 keeps the certificate on the safe side of the law's own rounding.
 
     Not ``held``, there is no ceiling: the slope a descent takes over heat the
-    law refuses (``optimizer._Descents``)."""
+    law refuses (``optimizer._with_continuation``)."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
     ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0

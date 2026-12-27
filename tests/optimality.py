@@ -763,19 +763,12 @@ _CERT_CLAIMS = {
     "dhw|one|winter_narrow|shoulder":
         "the same missing anchors, 0.24 % on a hot-water day; the ladder is "
         "refused on cost (#1294).",
-    "dhw|two|winter_extreme|winter_cold":
-        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
-        "refused on cost (#1294, #4713).",
     "one|shoulder|winter_cold":
         "a start of the anchor ladder reaches a cheaper plan than production's "
         "set; the ladder, refused on cost (#1294).",
     "dhw|one|summer_negative|shoulder":
         "production stops short of its own fixed point on a plan worth about "
         "one krona; a tighter stop rule, refused on money (#1293, #4570).",
-    "dhw|two|winter_moderate|winter_cold":
-        "a start at three quarters of the headroom reaches a cheaper basin; "
-        "in closed loop that start earned no money its flat twin did not, so "
-        "it is refused as a production seed (#4713).",
 }
 
 
@@ -1089,8 +1082,7 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
 
     def rec_base(*a, **kw):
         out = real_base(*a, **kw)
-        # The last before the solve: a two-zone path books one reference and
-        # anchors its starts on another, floors level (``_start_anchor``).
+        # The last before the solve is the one it books.
         if "objective" not in first:
             first["reference"] = np.asarray(out[0], float)
         return out
