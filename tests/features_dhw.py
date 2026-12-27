@@ -272,7 +272,9 @@ R.check(
 R.check(
     "R11: _legionella_block of a run that starts at step 0 is exactly that run",
     _dh_block([True, True, True], 0) == range(0, 3) and _dh_block([True, True, True], 1) == range(0, 3)
-    and _dh_block([True, False, True], 0) == range(0, 1),
+    and _dh_block([True, False, True], 0) == range(0, 1)
+    and len(_dh_block([True, True], 2)) == 0
+    and len(_dh_block([True, True], -1)) == 0,
 )
 _dh_thr = _dh_classify(
     np.array([2.0, 1.0, 2.0, 2.0, 2.0, 2.0]), np.zeros(6, dtype=bool), np.zeros(6), 0, 6, threshold=1.0,
@@ -1076,5 +1078,21 @@ _al_sw._readings = {"switch.a": (False, None), "switch.b": (True, None), "switch
 _al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
 R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
+
+
+import asyncio as _r12d_aio  # noqa: E402
+from heatpump_optimizer import const as _r12d_c  # noqa: E402
+_r12d_sw = _dh_dis.DisinfectionSwitch({_r12d_c.CONF_DHW_DISINFECTION_SWITCH_ENTITY: "switch.new"}, lambda *a, **k: None, lambda e: None)
+_r12d_sw.owned = ["switch.old"]
+_r12d_sw._readings = {"switch.old": (None, "unavailable")}
+_r12d_t0 = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_r12d_aio.run(_r12d_sw.release(_r12d_t0))
+_r12d_waiting = (_r12d_sw.owned == ["switch.old"] and _r12d_sw.lost == [])
+_r12d_aio.run(_r12d_sw.release(_r12d_t0 + timedelta(minutes=_r12d_c.DHW_DISINFECTION_LOST_MINUTES)))
+R.check(
+    "a non-configured owned switch that stays unavailable ages out and is recorded as lost",
+    _r12d_waiting and _r12d_sw.owned == [] and _r12d_sw.lost == ["switch.old"],
+    f"waiting={_r12d_waiting} owned={_r12d_sw.owned} lost={_r12d_sw.lost}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

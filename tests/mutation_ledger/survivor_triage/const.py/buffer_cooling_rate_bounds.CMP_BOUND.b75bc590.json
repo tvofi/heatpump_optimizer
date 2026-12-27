@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds CMP_BOUND b75bc590",
+  "old": "    if area <= 0.0 or capacity <= 0.0:",
+  "reason": "Mixed anchor \u2014 live operand killed, remaining operand unreachable/equivalent: `area < 0.0` is killed by the NaN tank-volume check in tests/features_cycle.py (rc=0 -> rc=1). `capacity < 0.0` is equivalent (verified rc=0): line 1646 computes `capacity = max(float(volume_litres), 1e-6) * WATER_SPECIFIC_HEAT`, strictly positive for all finite inputs; for NaN, `area == 0.0` short-circuits first and `nan <= 0.0` / `nan < 0.0` are both False.",
+  "verdict": "equivalent"
+}

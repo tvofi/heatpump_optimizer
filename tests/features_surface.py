@@ -8035,7 +8035,7 @@ def _r11_scen_surface_lifecycle() -> None:
     _rflow.hass = _hass_lc
     _rflow.issue_id = _so.ISSUE_EXTERNAL_OFFER
     _rflow.data = {"entry_id": "e_lc"}
-    _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
+    _rflow_res = _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
     _stored_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
     _stored_offer_d = _stored_offer.get("data", _stored_offer)
     _issues_after = [i[:2] for i in getattr(_hass_lc, "issues", [])]
@@ -8045,8 +8045,9 @@ def _r11_scen_surface_lifecycle() -> None:
         and _stored_offer_d.get("install_declined") is True
         and _stored_offer_d.get("connect_offered") is True
         and _stored_offer_d.get("connect_declined") is True
+        and _rflow_res.get("type") == "create_entry"
         and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after,
-        f"has_offer={_has_offer} offer={_stored_offer!r}",
+        f"has_offer={_has_offer} res={_rflow_res!r} offer={_stored_offer!r}",
     )
 
     _ha_storage._DISK.clear()
@@ -13544,5 +13545,31 @@ R.check("the penalty is split into each zone's own minimum and what is over the 
         _why_zs[0].terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "upper"): 1.0, ("floor", "lower"): 2.0, ("ceiling", ""): 1.0}
         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
         == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
+
+
+R.section("R12 survivor checks: surface seam (ledger, valve_store)")
+from heatpump_optimizer import ledger as _r12s_ledger  # noqa: E402
+from heatpump_optimizer import valve_store as _r12s_vs  # noqa: E402
+
+_r12s_ml = _r12s_ledger.MonthlyLedger()
+_r12s_when = datetime(2026, 3, 1, tzinfo=UTC)
+_r12s_ml.add(_r12s_when, "spot", kwh=10.0, sek=10.0)
+_r12s_ml.add(_r12s_when, "reason:floor", kwh=2.0, sek=2.0)
+_r12s_ml.add(_r12s_when, _r12s_ledger.SCENARIO_LINE_PREFIX + "alt", kwh=1.0, sek=1.0)
+_r12s_rep = _r12s_ledger.freeze_month_report(_r12s_ml, "2026-03", compressor_starts=0, contract_comparison={})
+R.check(
+    "freeze_month_report excludes both reason and scenario lines from billed lines",
+    sorted(_r12s_rep["lines"]) == ["spot"],
+    f"lines={sorted(_r12s_rep['lines'])}",
+)
+_r12s_vec_span0 = _r12s_vs._wood_share_vec(np.array([20.0]), np.array([30.0]), 25.0, np.array([25.0]))
+_r12s_vec_m0 = _r12s_vs._wood_share_vec(np.array([20.0]), np.array([20.0]), 25.0, np.array([19.0]), margin=0.0)
+R.check(
+    "wood_share and _wood_share_vec stay finite when flow_set == floor_temp or margin == 0",
+    _r12s_vs.wood_share(20.0, 30.0, 25.0, 25.0) == 0.0
+    and bool(np.isfinite(_r12s_vec_span0[0])) and float(_r12s_vec_span0[0]) == 0.0
+    and bool(np.isfinite(_r12s_vec_m0[0])) and float(_r12s_vec_m0[0]) == 0.0,
+    f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_legionella_block CMP_BOUND 02e9b648",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    if step is None or not 0 <= step < len(powered) or not powered[step]:",
+  "reason": "Both CMP_BOUND sites took tests/features_dhw.py from rc=0 to rc=1: `0 < step < len(powered)` failed the step-0 run check (2 of 105 failed) and `0 <= step <= len(powered)` raised IndexError at step == len(powered)."
+}
