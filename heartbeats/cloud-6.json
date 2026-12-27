@@ -1,15 +1,11 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T20:25:30Z",
-  "state": "busy",
+  "updated_at": "2026-12-27T10:49:55Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "prepr-r12-gov-policy-dedup-v2",
-    "fix-r12-batch-h-pins-and-main",
-    "ciproxy-combi-layered-gate-194"
-  ],
-  "load_avg": 1.57,
-  "mem_free_mb": 14834,
-  "note": "3 active jobs"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 4.8,
+  "mem_free_mb": 14527,
+  "note": "recovered 3 orphaned claims after sandbox shutdown"
 }

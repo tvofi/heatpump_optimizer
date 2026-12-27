@@ -1,7 +1,8 @@
 {
   "job_id": "ciproxy-combi-layered-gate-194",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T20:25:30Z",
-  "note": "claimed"
+  "updated_at": "2026-12-27T10:49:55Z",
+  "note": "sandbox time allowance exhausted; requeued"
 }
