@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-plant-cells-tagging-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T12:27:54Z",
-  "updated_at": "2026-12-27T12:27:54Z"
+  "commit": "cacaaa4b088f361dd3c06b7ff52a67cb67d130c8",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-plant-cells-tagging-r2": "cacaaa4b088f361dd3c06b7ff52a67cb67d130c8",
+    "refs/heads/handoff-body/r12-plant-cells-tagging-r2": "0bed657bb963fce84ef8474b93bbf9e0a3985eb6"
+  },
+  "note": "Merged origin/main (5058e9d1086f); fixed all 3 blockers and 1 note; 32/32 + 6/6 mutants killed; plant_cells, structure, archscore, ci_predict all pass.",
+  "updated_at": "2026-12-27T12:41:22Z"
 }
