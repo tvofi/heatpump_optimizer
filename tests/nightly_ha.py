@@ -13,9 +13,10 @@ failing, on every install, permanently -- ship green in v6.3.15.
 This lane closes it by running the integration inside the official
 ``homeassistant/home-assistant`` image: real Home Assistant, real interpreter,
 real ``/config/custom_components/heatpump_optimizer`` path, real
-``custom_components.*`` qualified name, real config-entry setup. It is nightly
-only, because it costs minutes, needs Docker, and is the first lane here that
-can go red for a reason outside this repository.
+``custom_components.*`` qualified name, real config-entry setup. It runs
+nightly and on pull requests when ``closure-scope`` sets ``nightly_ha``
+(tests.yml). It costs minutes, needs Docker, and can go red for reasons
+outside this repository.
 
 THE ASSERTION THAT MATTERS IS THAT A PLAN CAME OUT. Setup succeeded throughout
 #511; it was the solve that failed. A lane asserting only "the integration
@@ -164,7 +165,8 @@ CONFIG_DIR_NAME = "custom_components"
 PACKAGE_NAME = "heatpump_optimizer"
 PACKAGE_REL = f"{CONFIG_DIR_NAME}/{PACKAGE_NAME}"
 
-# Inside the container. ``/opt/hpo`` holds exactly this file and the seed, so
+# Inside the container, ``IN_DRIVER_DIR`` holds this file, the seed, the A3 roster,
+# ha_contract.py, hastub/, and py-spy when staged, so
 # nothing on the driver's own ``sys.path`` can make the package under test
 # resolvable by accident -- the trap `deployment_shape.py` calls out.
 IN_CONFIG = "/config"
@@ -1326,13 +1328,14 @@ def option_resubmit(step: str, current: dict) -> dict:
     The form schema is sectioned (``group`` → ``section()``); stored options
     are flat. Home Assistant validates the shown schema before the handler
     runs, so a flat resubmit is ``InvalidData`` on every grouped page.
-    Four pages save nothing and show no after-save choice, so each posts
-    ``{}``. ``setup_overview`` and ``all_settings`` return their menu
-    (``menu_overview_setup``), ``find_setting`` an empty submit the first
-    menu (#4244). ``factory_reset`` is unconfirmed by it and returns
-    ``menu_learning_system``; the after-save key alone is ``InvalidData`` there (#3047).
-    ``tests/config_flow_steps.py`` applies every page's shown schema to this
-    payload, so a fifth such page fails there, not only here.
+    Five pages save nothing and show no after-save choice, so each posts
+    ``{}``: ``setup_overview``, ``factory_reset``, ``find_setting``,
+    ``all_settings``, and ``assistant``. ``setup_overview`` and
+    ``all_settings`` return their menu (``menu_overview_setup``).
+    ``find_setting`` returns the first menu (#4244). ``factory_reset`` is
+    unconfirmed and returns ``menu_learning_system`` (#3047).
+    ``tests/config_flow_steps.py`` validates every page's shown schema against
+    this payload, so an unlisted empty-submit page fails there too.
     """
     if step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
         return {}
@@ -3511,7 +3514,7 @@ def _seed_payload(*, thermometers: bool = True, two_zone_dhw: bool = False) -> d
         "heat_pump_power_entity": "sensor.ci_heat_pump_power",
         # No broker here. The shipped topic default is empty, so a
         # defaults-only entry never publishes; the explicit "" below pins the
-        # install-without-MQTT case `_publish_ecl110` returns early on.
+        # install-without-MQTT case where `heat_curve.publish` skips publishing.
         "ecl110_command_topic": "",
         "ecl110_displace_set_topic": "",
     }

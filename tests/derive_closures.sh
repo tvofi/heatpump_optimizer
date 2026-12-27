@@ -46,16 +46,16 @@
 # lane records a script is still only WHEN, never WHAT (R9-F10.15, and the
 # pre-study's measured byte-identical read sets under concurrency).
 #
-# Two scripts are recorded with cheap arguments on purpose:
+# Three scripts are recorded with cheap arguments on purpose:
 #
-#   golden.py    --only __no_such_scenario__
-#   env_drift.py --cache-key <ref> --all
+#   golden.py      --only __no_such_scenario__
+#   env_drift.py   --cache-key <ref> --all
+#   arch_score.py  --smoke
 #
-# Both import their whole module graph either way, and both have their closure
-# widened by rule to the ENTIRE integration plus every file in tests/golden/ --
-# they compare behaviour between two checkouts, so no file-name argument can
-# ever justify skipping them. Running their full comparison here would take an
-# hour and teach the closure nothing it is not already given.
+# golden.py and env_drift.py import their whole module graph either way. Both
+# have their closure widened by rule to the integration and tests/golden/.
+# arch_score.py --smoke builds every planted tree without measuring them.
+# Running their full comparison here would take far longer and add no reads.
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD/tests/hastub:${PYTHONPATH:-}"
@@ -87,8 +87,8 @@ while [ $# -gt 0 ]; do
     # (tests/case_select.py) instead of the script-level table. With --single
     # it REPLACES that one script's entry, without it every case script's; an
     # entry is one recording of one text, stamped `at` HEAD, and every arm runs
-    # on Linux only (design 708c6fc7; gate-scoping.md). No seat runs it: the
-    # nightly re-records the table.
+    # on Linux only (design 708c6fc7; gate-scoping.md). No workflow runs
+    # --cases; run it manually when re-recording the table.
     --cases) CASES=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -213,12 +213,10 @@ fi
 if [ -n "$SINGLE" ]; then
   rec_special "$SINGLE"
   echo
-  # --record-only applies here too. The scoped path of the `closures` job
-  # records one script at a time into a shared out-dir and then CHECKS the
-  # committed file against those records; merging first would overwrite the
-  # committed closure with what this run just measured, and the check would
-  # compare the file against itself -- the same trap the full path documents
-  # above. Before this, --single ignored --record-only and always merged.
+  # --record-only applies here too. Merging first would overwrite the
+  # committed closure with what this run measured, comparing the file against
+  # itself. In CI, the scoped `closures` job runs one --scripts-from lane
+  # run instead of --single per script (tests.yml).
   if [ "$MERGE" -eq 1 ]; then
     $PYTHON tests/closure.py merge --in-dir "$OUTDIR" --partial
     exit $?
