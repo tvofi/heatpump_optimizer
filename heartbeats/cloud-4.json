@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-27T12:14:51Z",
+  "updated_at": "2026-12-27T12:15:09Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "fix-r12-plant-cells-tagging",
     "fix-r12-text-comments-production",
     "fix-r12-pr4952-solver-r3"
   ],
-  "load_avg": "7.38",
-  "mem_free_mb": 13945,
-  "note": "claimed fix-r12-pr4952-solver-r3"
+  "load_avg": "7.03",
+  "mem_free_mb": 13991,
+  "note": "completed fix-r12-plant-cells-tagging"
 }

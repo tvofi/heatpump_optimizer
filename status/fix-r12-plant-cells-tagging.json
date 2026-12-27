@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-plant-cells-tagging",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T11:24:32Z",
-  "updated_at": "2026-12-27T11:24:32Z"
+  "commit": "23c0e5d806812b2b3b3c8511c2fee276bf193818",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-plant-cells-tagging": "23c0e5d806812b2b3b3c8511c2fee276bf193818",
+    "refs/heads/handoff-body/r12-plant-cells-tagging": "4b0d02232b4a38a72f64050a370f7cb124d5aa12"
+  },
+  "note": "Added mechanical two-axis tags to tests/plant_cells.py (992 cells), classified stale_stored_layout cell, updated card.mjs, 4/4 mutants killed, body_push.sh passed.",
+  "updated_at": "2026-12-27T12:15:09Z"
 }
