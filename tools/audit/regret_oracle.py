@@ -369,7 +369,8 @@ def read_bundle(path):
             raise Refuse(f"{path}: unsupported bundle schema {b['schema']!r}")
         rp, stores = b["replay"], b["stores"]
         w0, w1 = (datetime.fromisoformat(rp["window"][k]) for k in ("start", "end"))
-        entry = rp["entry"]["data"]
+        raw_entry = rp["entry"]
+        entry = {**(raw_entry.get("data") or {}), **{k: v for k, v in (raw_entry.get("options") or {}).items() if v is not None}}
     except Refuse:
         raise
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -399,7 +400,25 @@ def read_bundle(path):
     if missing:
         c_model, mnote = None, f"NO-READ: no day-ahead promise for {', '.join(missing)}"
     else:
-        c_model, mnote = sum(float(promises[x]["cost"][-1]) for x in days), f"promises {','.join(days)}"
+        c_model = 0.0
+        for x in days:
+            prom = promises[x]
+            costs = prom["cost"]
+            p_start, step_m = prom.get("start"), prom.get("step_minutes")
+            if p_start is not None and step_m:
+                t0 = datetime.fromisoformat(p_start)
+                step_s = float(step_m) * 60.0
+                if step_s <= 0:
+                    raise Refuse(f"{path}: promise {x} has non-positive step_minutes {step_m!r}")
+                for i in range(len(costs) - 1):
+                    sa = t0 + timedelta(seconds=step_s * i)
+                    sz = sa + timedelta(seconds=step_s)
+                    ov = (min(sz, w1) - max(sa, w0)).total_seconds()
+                    if ov > 0:
+                        c_model += (float(costs[i + 1]) - float(costs[i])) * (ov / step_s)
+            else:
+                c_model += float(costs[-1])
+        mnote = f"promises {','.join(days)}"
     return c_real, note, metered, c_model, mnote
 
 
@@ -413,7 +432,12 @@ def read_issued_forecasts(path, repo):
     rows = b.get("issued_forecasts")
     if not isinstance(rows, list):
         raise Refuse(f"{path}: issued_forecasts is not a list")
-    decoded = [issued_forecasts.decode_row(row, price_sources=const.PRICE_SOURCES) for row in rows]
+    decoded = []
+    for idx, row in enumerate(rows):
+        try:
+            decoded.append(issued_forecasts.decode_row(row, price_sources=const.PRICE_SOURCES))
+        except (KeyError, TypeError, ValueError, IndexError) as e:
+            raise Refuse(f"{path}: malformed issued_forecasts[{idx}] ({type(e).__name__}: {e})") from e
     return {
         "decisions": len(rows),
         "published_steps": sum(1 for d in decoded for pk in d["cols"]["price_known"] if pk == 1),
@@ -550,6 +574,17 @@ SYNTH = (
     ("two days, both promised", lambda b: (b["replay"]["window"].update(end="2026-01-17T00:00:00+01:00"),
                                            b["stores"]["x_accuracy"]["accuracy"]["promises"].update({"2026-01-16": {"cost": [2.0, 5.0]}})),
      (23.5, "energy store since 2026-01-14", 48.0, 25.0, "promises 2026-01-15,2026-01-16")),
+    ("M9-1: sensors configured in options only",
+     lambda b: b["replay"]["entry"].update(options=b["replay"]["entry"].pop("data"), data={}),
+     (23.5, "energy store since 2026-01-14", 24.0, 20.0, "promises 2026-01-15")),
+    ("M9-2: 24 h window crossing midnight slices dated promises",
+     lambda b: (b["replay"]["window"].update(start="2026-01-15T01:00:00+01:00", end="2026-01-16T01:00:00+01:00"),
+                b["stores"]["x_energy"].update(since="2026-01-15"),
+                b["stores"]["x_accuracy"]["accuracy"].update(promises={
+                    "2026-01-15": {"start": "2026-01-15T00:00:00+01:00", "step_minutes": 60, "cost": [float(i) for i in range(25)]},
+                    "2026-01-16": {"start": "2026-01-16T00:00:00+01:00", "step_minutes": 60, "cost": [float(i) for i in range(25)]},
+                })),
+     (23.5, "energy store since 2026-01-15", 24.0, 24.0, "promises 2026-01-15,2026-01-16")),
 )
 
 
@@ -698,6 +733,9 @@ def self_test():
         sl_path = Path(tmp, "legacy.json")
         sl_path.write_text(json.dumps(synth_bundle()))
         sl_row = read_installs(repo, {label: str(sl_path)})[0]
+        bad_v3 = Path(tmp, "v3-malformed.json")
+        bad_v3.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/3", "issued_forecasts": [{"bad": 1}]}))
+        arm("decode_row: malformed issued_forecasts row raises Refuse", _raises(lambda: read_issued_forecasts(bad_v3, repo)), True)
         arm("installs (a): v2 and schema-less bundles print NO-READ for issued forecasts",
             ("issued_forecasts=NO-READ" in v2_row, "issued_forecasts=NO-READ" in sl_row), (True, True))
         _paths(repo)

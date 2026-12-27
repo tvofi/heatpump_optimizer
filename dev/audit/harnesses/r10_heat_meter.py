@@ -126,10 +126,11 @@ class Gate:
         self._measured_cop = MeasuredCop()
         self._immersion_active = False
         self._flow_bias = flow_lift.FlowCurveBias()
+        self._config = {}
         self._last_house_sample = None
         self._last_house_sample_time = None
 
-    def _learning_frozen(self, *keys, room_air=True):
+    def _learning_frozen(self, *keys, room_air=True, **_kwargs):
         return None
 
     def _observe_cop_health(self, observed_cop, dhw_curve=False):
