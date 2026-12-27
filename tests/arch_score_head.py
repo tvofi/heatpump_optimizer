@@ -40,18 +40,18 @@ R = Results("architecture score on today's tree (R9-EG-A1)")
 #: it. The thermal parameters' producers -- a reading, a learner's adoption,
 #: the cycle's carried corrections -- publish a new snapshot instead
 #: (``_publish_params``, D7-s1-82), which is no site, so none is a row. Keyed
-#: writer -> (the hub fields it writes, why). A writer or a field outside this
-#: table is a solve-scoped value written into shared state: #1736's class,
-#: wherever in the cycle it sits -- #1887's round-1 review moved one into the
-#: pre-solve step, which the solve-only roots did not reach.
+#: writer -> (the hub fields it writes, why). A writer or field outside this
+#: table writes a solve-scoped value into shared state (#1736's class),
+#: wherever in the cycle it sits. For example, #1887's round-1 review moved
+#: one into the pre-solve step, which the solve-only roots did not reach.
 _C = "coordinator:HeatPumpOptimizerCoordinator."
 #: Empty since R11-SEAM-cycle-reporting (ADR-003, D7-s2-03): the comfort weight,
 #: the one row this held, is published in a new context, which is no site.
 CYCLE_HUB_WRITERS: dict[str, tuple[set[str], str]] = {}
 LISTED = {(w, f) for w, (fields, _why) in CYCLE_HUB_WRITERS.items() for f in fields}
-#: The planted writes the controls add: one as async_run_optimization's first
-#: statement, one as the pre-solve step's last (#1887's round-1 probe).
-_PLANT_AT = '        ctx = getattr(self, "_ctx", self)\n        _LOGGER.info("Running heat pump optimization'
+#: The planted writes the controls add: one in ``_solve_record``, which
+#: the solve reaches through ``_pipeline``'s callables, one as the pre-solve step's last (#1887's round-1 probe).
+_PLANT_AT = '        ctx = getattr(self, "_ctx", self)\n        n = len(horizon.prices)\n'
 _PLANT = '        ctx._opt_config.peak_count = 3\n'
 _PRESOLVE_AT = '        _publish_params(self, **self._model_corrections(dt_util.now()))\n'
 _PRESOLVE = '        getattr(self, "_ctx", self)._opt_config.peak_count = 3\n'
@@ -174,8 +174,8 @@ def main() -> int:
             f"unlisted: {sorted(writers - LISTED)}: put the value in the solve's record, or "
             "list the producer with the event that moves it")
     for name, (at, cut_after, plant, writer) in {
-        "at the top of the solve": (_PLANT_AT, '        ctx = getattr(self, "_ctx", self)\n', _PLANT,
-                                    _C + "async_run_optimization"),
+        "where the solve builds its record": (_PLANT_AT, '        ctx = getattr(self, "_ctx", self)\n', _PLANT,
+                                    _C + "_solve_record"),
         "in the pre-solve step": (_PRESOLVE_AT, _PRESOLVE_AT, _PRESOLVE, _C + "_refresh_model_corrections"),
     }.items():
         planted, seen = planted_writers(at, cut_after, plant)

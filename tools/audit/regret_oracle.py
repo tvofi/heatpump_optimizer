@@ -10,33 +10,37 @@ Usage: python3 -I tools/audit/regret_oracle.py grid [--plane price-weather|all] 
             `run_rolling`'s shape: the optimizer on its configured model, re-planned every REPLAN_H, each step
             applied to the plant), costed as the energy it commanded times the price. `C_model` is each executed
             step's booked cost, read off the plan that executed it. `C_same` is the least cost among the
-            candidates given the same information, each costed on the same prices and held to the executed
-            plan's own bound violation on the plant (comfort floor and ceiling, the hot-water minimum in its
-            windows and the tank rating) and to the pump's 0..max_electrical_power: the executed plan; the same
-            loop with the optimizer given the plant's parameters; and `tests/optimality.py`'s two challengers on
-            the executed space-heating series (the same energy moved greedily to the cheapest steps, and
-            energy-preserving perturbations), which are open-loop and so also may not end the window with less
-            heat stored than the executed plan left (room, slab, zones, tank). The row names the winner. The
-            loop's forecast is the realised series, so `C_fore` equals `C_same` and the floor prints 0 with that
-            reason. `regret = C_real - C_same` is a lower bound and never negative: the executed plan is a
-            candidate. `--plant-error` scales the plant's heat loss against the model (1.0: the plant is the
-            model; learning is off in every loop). A cell whose plant level no loop models prints NO-READ.
+            candidates given the same information. Each is costed on the same prices and held to the
+            executed plan's own bound violation on the plant (comfort floor on the colder zone and
+            ceiling on the warmer, the hot-water minimum in its windows and the tank rating). Each
+            is also held to the pump's 0..max_electrical_power. The candidates are the executed
+            plan; the same loop with the optimizer given the plant's parameters; and
+            `tests/optimality.py`'s two challengers on the executed space-heating series (the same
+            energy moved greedily to the cheapest steps, and energy-preserving perturbations). Those
+            two are open-loop and so also may not end the window with less heat stored than the
+            executed plan left (room, slab, zones, tank). The row names the winner. The loop's
+            forecast is the realised series, so `C_fore` equals `C_same` and the floor prints 0 with
+            that reason. `regret = C_real - C_same` is a lower bound and never negative: the
+            executed plan is a candidate. `--plant-error` scales the plant's heat loss against the
+            model (1.0: the plant is the model; learning is off in every loop). A cell whose plant
+            level no loop models prints NO-READ.
   installs  universe `enumerate.py d15-installs`. Per install given a bundle (`hpo-debug/1`, `hpo-debug/2`,
             `hpo-debug/3`, or schema-less legacy), `C_real` is the energy store's `total_cost` (NO-READ when
-            the store counts from before the bundle's window), beside the metered power times the price over
-            the window as the cross-check; `C_model` is the accuracy store's day-ahead promise cost summed
-            over the window's local dates; the model gap is beside both; on `hpo-debug/3`, issued-forecast
-            counts, published-price coverage, weather counts and flat-price spread are reported (`NO-READ`
-            on v1/v2/legacy). `C_same` prints NO-READ, never a number, with the reason the tree gives
-            (NO_SAME_INFORMATION).
+            the store counts from before the bundle's window). It is beside the metered power times
+            the price over the window as the cross-check. `C_model` is the accuracy store's
+            day-ahead promise cost summed over the window's local dates; the model gap is beside
+            both. On `hpo-debug/3`, issued-forecast counts, published-price coverage, weather counts
+            and flat-price spread are reported (`NO-READ` on v1/v2/legacy). `C_same` prints NO-READ,
+            never a number, with the reason the tree gives (NO_SAME_INFORMATION).
 Each model gap is judged against `thresholds.band_model_gap` times that cell's `C_real`; `undecided` while the
 owner's value is null. Stdout: every universe item with its read, a MEAN line (each mean with two standard
 errors of its cells), then `RESULT read=regret universe=N examined=n ...`; exit 0. A missing or empty
 universe source, an unreadable bundle or an unknown --cells item exits 2 with no RESULT line.
-Null control: --self-test runs the design's controls (design/R11-PRE-PRODUCT-READS section 6): a plant leakier
-in the model than in fact on non-flat prices reads regret above two standard errors; the plant equal to the
-model, and a flat price, read 0; a bundle with its metered power scaled moves `C_real` and the gap while the
-unscaled bundle reads the same gap twice; `C_same` per install-day is NO-READ in both; an emptied universe
+Null control: --self-test runs the design's controls (design/R11-PRE-PRODUCT-READS section 6). A
+plant leakier in the model than in fact on non-flat prices reads regret above two standard errors.
+The plant equal to the model, and a flat price, read 0. A bundle with its metered power scaled moves
+`C_real` and the gap while the unscaled bundle reads the same gap twice; `C_same` per install-day is
+NO-READ in both; an emptied universe
 source exits 2 with no RESULT. It prints `SELF-TEST passed (N arms)` or names the failing arm and exits 1.
 """
 import argparse, ast, concurrent.futures, contextlib, io, json, math, os, shutil, subprocess, sys, tempfile
@@ -208,11 +212,13 @@ class Loop:
         return float(self.np.sum((space + dhw) * self.price[:self.T] * self.DT))
 
     def score(self, space, dhw):
-        """(bound violation in degree-hours on the plant, the state the window ends in)."""
+        """(bound violation in degree-hours on the plant, the state the window ends in). Two zones read the floor
+        on the colder and the ceiling on the warmer."""
         np, DT = self.np, self.DT
         room, slab, up, low, tank = self.simulate(self.s0, space, dhw, 0, self.T)
-        r = np.minimum(up[1:], low[1:]) if self.lv["two_zone"] else np.asarray(room[1:])
-        v = float(np.sum(np.maximum(0.0, self.lo - r)) * DT + np.sum(np.maximum(0.0, r - self.hi)) * DT)
+        zones = np.array([up[1:], low[1:]] if self.lv["two_zone"] else [room[1:]])
+        cold, warm = zones.min(axis=0), zones.max(axis=0)
+        v = float(np.sum(np.maximum(0.0, self.lo - cold)) * DT + np.sum(np.maximum(0.0, warm - self.hi)) * DT)
         if self.lv["dhw"]:
             t = np.asarray(tank[1:])
             v += float(np.sum(np.maximum(0.0, self.plant.params.dhw_min_temp - t)[self.inside]) * DT
@@ -639,7 +645,20 @@ def self_test():
         Z = Loop(repo, cell_levels(TWO_ZONE_CELL), 1.0, 1)
         zsp, zdh, _ = Z.closed(1.0)
         zref = Z.score(zsp, zdh)
-        arm("score: two zones read the colder zone, executed inside, all off outside", (zref[0] < 0.01, Z.score(zsp * 0, zdh)[0] > 1.0), (True, True))
+        arm("score: two zones read the colder zone for the floor, executed inside, all off outside",
+            (zref[0] < 0.01, Z.score(zsp * 0, zdh)[0] > 1.0), (True, True))
+        # a plant whose zones are set, not simulated: 2 K outside a bound in one zone for one step is 2 * DT
+        lo0, hi0, mid = float(Z.lo[0]), float(Z.hi[0]), float(Z.lo.max() + Z.hi.min()) / 2
+        for name, up0, low0, want in (("both zones inside read 0", mid, mid, 0.0),
+                                      ("the upper zone alone above the ceiling", hi0 + 2, mid, 2.0),
+                                      ("the lower zone alone above the ceiling", mid, hi0 + 2, 2.0),
+                                      ("the upper zone alone below the floor", lo0 - 2, mid, 2.0),
+                                      ("the lower zone alone below the floor", mid, lo0 - 2, 2.0),
+                                      ("one zone above and one below count both", hi0 + 2, lo0 - 2, 4.0)):
+            up, low = (np.full(Z.T + 1, mid) for _ in range(2))
+            up[1], low[1] = up0, low0
+            Z.simulate = lambda *_, up=up, low=low: (np.full(Z.T + 1, mid), up, up, low, up)
+            arm(f"score: two zones, {name}", round(Z.score(zsp, zdh)[0], 9), round(want * Z.DT, 9))
         D = Loop(repo, cell_levels(DHW_CELL), 1.0, 1)
         dsp, ddh, _ = D.closed(1.0)
         dref = D.score(dsp, ddh)

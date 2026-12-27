@@ -16,11 +16,13 @@ The two rules
 -------------
 
 **A value acts. Its absence never does.** Every one of the four slots is
-optional and most installs will have none of them. So an unconfigured slot,
-an unavailable entity, a word the mode table does not recognise and a reading
-past its horizon all resolve to *no evidence*, and no evidence is exactly the
-pre-v5.3.0 behaviour: full capability, no freeze, no defrost. Only a reading
-that is present, fresh and legible changes anything.
+optional and most installs will have none of them. An unconfigured slot, a
+word the mode table does not recognise, or a reading past its horizon resolves
+to *no evidence* — full capability, no freeze, no defrost. One exception: an
+unreadable mode entity (unavailable, missing, stale, or not configured) keeps
+its last good capability with ``mode_observed=True`` while its age is unknown
+or within :data:`const.MODE_LAST_GOOD_MAX_AGE_MINUTES` (180 min). Otherwise,
+only a present, fresh and legible reading changes anything.
 
 **Staleness demotes a signal to silence — it never promotes it to bad news.**
 This is the rule that is easy to get wrong, and getting it wrong would break
@@ -53,15 +55,15 @@ immersion latch's contract rather than a freeze's.
 What closes the cloud gap
 -------------------------
 
-The hazard this release exists for is specific. In cloud mode, when Tuya
-answers 200/success but the device's property timestamps are stale, that
-coordinator sets ``is_online = False`` and **returns the stale data anyway** —
-it does not raise ``UpdateFailed`` on that branch, unlike the HTTP-error
-branches either side of it. Its online binary sensor hardcodes ``available``
-to ``True``. So every pump entity stays available, Home Assistant bumps
-``last_reported`` on each write, and a pump that has physically dropped off the
-network looks perfectly fresh to :class:`~.inputs.InputReader` — which prefers
-``last_reported``, deliberately. Neither ``unavailable`` nor ``stale`` fires.
+The hazard this release exists for is specific. In cloud mode, Tuya may
+answer 200/success with stale property timestamps. That coordinator sets
+``is_online = False`` and **returns the stale data anyway**. Unlike the
+HTTP-error branches either side of it, it does not raise ``UpdateFailed``.
+Its online binary sensor hardcodes ``available`` to ``True``. So every pump
+entity stays available, Home Assistant bumps ``last_reported`` on each write,
+and a pump that has physically dropped off the network looks perfectly fresh
+to :class:`~.inputs.InputReader` — which prefers ``last_reported``,
+deliberately. Neither ``unavailable`` nor ``stale`` fires.
 
 Nothing about *freshness* can see that. What closes it is the online signal's
 **value**: the same poll that returns stale data writes ``off``. In LAN mode
@@ -74,7 +76,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from . import pump_mode
@@ -99,6 +101,9 @@ from .payload import (
     HeatPumpSignals,
 )
 from .pump_mode import FULL_CAPABILITY, ModeCapability
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -133,13 +138,13 @@ MODE_SOURCE_EXPIRED = "expired"
 #: went quiet, so continuing to believe the last reading is right.
 #:
 #: ``unknown_value`` is deliberately NOT here, and that is the whole point.
-#: An unrecognised word is a *live* reading, and ``pump_mode``'s contract for
-#: it is explicit — "Unknown means full capability, never suppress
-#: everything" — because wrongly believing the pump is incapable suppresses a
-#: channel on the strength of a word nobody recognised. Routing it to
-#: ``last_good`` instead latched that suppression permanently and offered no
-#: recovery path: a generic status sensor that says ``Heating`` once and then
-#: ``idle`` forever would hold hot water blocked for the life of the install.
+#: An unrecognised word is a *live* reading. ``pump_mode``'s contract is
+#: explicit: "Unknown means full capability, never suppress everything".
+#: Wrongly believing the pump is incapable suppresses a channel on the strength
+#: of a word nobody recognised. Routing it to ``last_good`` instead latched
+#: that suppression permanently with no recovery path: a status sensor that says
+#: ``Heating`` once and then ``idle`` forever would hold hot water blocked for
+#: the life of the install.
 _UNREADABLE_PROBLEMS = frozenset(
     {"unavailable", "missing_entity", "stale", "not_configured"}
 )
@@ -149,11 +154,10 @@ _UNREADABLE_PROBLEMS = frozenset(
 class PumpElectricHeat:
     """What the pump's own electric heat and its night mode say this cycle.
 
-    Three optional flags, read under exactly the two rules the rest of this
-    module keeps: a value acts and its absence never does, so ``None`` means
-    "no evidence" and is what an unconfigured install gets for all three;
-    and staleness demotes a reading to ``None`` rather than promoting it to
-    "the heater is on".
+    Three optional flags, read under the same two rules as the rest of this
+    module: a value acts and its absence never does. ``None`` means "no
+    evidence" (what an unconfigured install gets for all three). Staleness
+    demotes a reading to ``None`` rather than assuming "the heater is on".
 
     Why these are NOT a :attr:`PumpSignals.freeze_reason`. A freeze reason is
     plant-wide -- ``_learning_frozen`` gates every learner, the house
@@ -191,10 +195,9 @@ class PumpElectricHeat:
     def compressor_draw_distorted(self) -> bool:
         """Whether this interval's draw misdescribes the compressor.
 
-        True on resistive heat -- a different appliance's kilowatts on the
-        same meter -- and on night mode, where the compressor is held below
-        the speed it would otherwise run at, so the efficiency and the
-        capacity on show are the cap's rather than the machine's. Both
+        True on resistive heat (another appliance's kilowatts on the meter)
+        and on night mode. There the compressor is held below its normal speed,
+        so efficiency and capacity reflect the cap rather than the machine. Both
         learners that read the meter AS a compressor measurement (the COP
         scale with everything hanging off its tail, and the kW-per-Hz map)
         consult this one property, so the two can never drift apart.
@@ -247,10 +250,10 @@ def resistive_carve_out(
     * the immersion LATCH holds -- the meter's evidence that something beyond
       the compressor's nameplate is running;
     * the draw is over the threshold that tripped that latch
-      (``nameplate x IMMERSION_FACTOR``), never over the plan's ask: the plan
+      (``nameplate x IMMERSION_FACTOR``), never over the plan's ask. The plan
       reads a pump's own compressor low (1.28x on the install this was found
-      on), so the excess over the ask is mostly ordinary compressor draw, and
-      carving it out booked running heat as resistive for every interval of
+      on), so the excess over the ask is mostly ordinary compressor draw.
+      Carving it out booked running heat as resistive for every interval of
       the latch (#2729);
     * the SOURCE is known -- the pump heater flag that is on, else an install
       that has declared an immersion element. Neither, or both heater flags
@@ -298,15 +301,16 @@ class PumpSignals:
     #: gated on this rather than on the capability flags, so an install
     #: without a mode entity is bit-identical to v5.1.5.
     mode_observed: bool = False
-    #: :data:`MODE_SOURCE_LIVE`, :data:`MODE_SOURCE_LAST_GOOD` or
-    #: :data:`MODE_SOURCE_ABSENT`, for the diagnostics.
+    #: :data:`MODE_SOURCE_LIVE`, :data:`MODE_SOURCE_LAST_GOOD`,
+    #: :data:`MODE_SOURCE_ABSENT`, :data:`MODE_SOURCE_UNKNOWN` or
+    #: :data:`MODE_SOURCE_EXPIRED`. Used in diagnostics and by the coordinator
+    #: to cache last-good mode (live) and manage the unreadable issue (expired).
     mode_source: str = MODE_SOURCE_ABSENT
     #: Whether :attr:`mode` is one the pump-duty arbiter wrote itself
-    #: (``pump_arbiter.own``). An owned mode is a step decision, not a limit
-    #: of the pump, so it blocks nothing: read as a block, a hot-water-only
-    #: step would zero space heat for the whole next horizon, and nothing
-    #: would ever write the combined mode back. Capability and learners still
-    #: read the observed mode.
+    #: (``pump_arbiter.own``). An owned mode is a step decision, not a pump
+    #: limit, so it blocks nothing. Read as a block, a hot-water-only step
+    #: would zero space heat for the whole next horizon, and nothing would
+    #: write the combined mode back. Capability and learners still read it.
     mode_owned: bool = False
     #: The raw state string the mode came from, for the diagnostics. The
     #: reference integration publishes the select's *label* ("Heating + DHW"),
@@ -342,7 +346,7 @@ class PumpSignals:
 
     @property
     def space_heat(self) -> bool:
-        """Whether space heating may be planned."""
+        """Whether :attr:`mode` has space-heating capability (for planning, read :attr:`space_blocked`)."""
         return self.mode.space_heat
 
     @property
@@ -419,8 +423,9 @@ def observed_duty(duty: str | None, since: datetime | None, dhw_enabled: bool) -
     """The actual-duty role's duty and start (:func:`read_duty`) as the minimum legs and the charge flag take them.
 
     ``None`` with no reading, and where the install plans no hot water
-    (``dhw_enabled`` False): the integration never writes a hot-water mode
-    there, so a charge the pump runs itself changes nothing it writes.
+    (``dhw_enabled`` False). Note that ``pump_arbiter`` still switches a
+    space-only step to ``both`` while :func:`own_charge` sees a pump-run
+    hot-water charge.
     """
     return (duty, since) if dhw_enabled and duty is not None else None
 
@@ -453,11 +458,9 @@ def read_electric_heat(
 ) -> PumpElectricHeat:
     """Read the three electric-heat slots and resolve the rising edge.
 
-    A module-level helper rather than part of :func:`read` on purpose:
-    ``read`` already carries the mode resolution's whole decision tree, and
-    ``functions_cc_over_25`` sits at zero headroom, so the branching that
-    resolves these three belongs in its own function where it can grow
-    without pricing the mode ladder.
+    Kept out of :func:`read` because ``read`` carries the mode decision tree
+    and ``functions_cc_over_25`` has zero headroom. Putting this branching in
+    its own helper lets it grow without pricing the mode ladder.
 
     Each flag is read with :meth:`~.inputs.InputReader.read_bool`, exactly as
     the four v5.3.0 signals are, so an unconfigured, unavailable or stale
@@ -466,11 +469,10 @@ def read_electric_heat(
 
     ``previous`` is last cycle's :class:`PumpSignals`, which is all the
     rising edge needs: the edge fires when the booster reads True now and
-    read a legible False last cycle. ``None`` last cycle -- unconfigured, a
-    restart, an unreadable or stale slot -- is not a falling edge and so
-    cannot manufacture a rising one; a booster that was already on before
-    Home Assistant started books nothing, which is the same silence the
-    meter-driven detector keeps until it has two agreeing samples.
+    read a legible False last cycle. ``None`` last cycle (unconfigured, restart,
+    unreadable or stale) is not a falling edge and cannot manufacture a rising
+    one. A booster already on before Home Assistant started books nothing,
+    matching the meter-driven detector until two samples agree.
     """
     backup_reading = reader.read_bool(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY)
     booster_reading = reader.read_bool(CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY)
@@ -504,29 +506,29 @@ def read(
 ) -> PumpSignals:
     """Read every pump slot through ``reader`` and resolve them.
 
-    ``reader`` is the cycle's :class:`~.inputs.InputReader`, so every one of
-    them lands in that cycle's :class:`~.inputs.InputHealth` and shows up
-    in the diagnostics with its entity id and problem — a mode entity nobody
-    can read is *visible*, it just does not act. The three electric-heat
-    slots go through :func:`read_electric_heat`; the rest resolve below.
+    ``reader`` is the cycle's :class:`~.inputs.InputReader`, so every slot
+    lands in :class:`~.inputs.InputHealth` and diagnostics with its entity id
+    and problem. An unreadable mode entity stays *visible*; it just does not
+    act. The three electric-heat slots go through :func:`read_electric_heat`;
+    the rest resolve below.
 
-    ``last_good`` is the last recognised mode, if one has ever been seen. A
-    configured mode entity that goes unreadable falls back to it rather than
-    to full capability: the pump did not change mode because its sensor
-    stopped reporting, and quietly re-enabling a channel the pump cannot
-    serve is precisely the promise this feature exists to stop making. Only
-    when nothing was ever seen does it fall back to full capability.
+    ``last_good`` is the last recognised mode, if one has ever been seen. An
+    unreadable configured mode entity falls back to it rather than full
+    capability, because a quiet sensor does not mean the pump changed mode.
+    Quietly re-enabling a channel the pump cannot serve would break this
+    feature's promise. Only when nothing was ever seen does it fall back to
+    full capability.
 
     **That fallback is bounded, and the bound is what makes the horizon
     real.** ``last_good_age_minutes`` is how long ago that mode was actually
     read. Past :data:`~.const.MODE_LAST_GOOD_MAX_AGE_MINUTES` it stops being
-    evidence and the mode resolves to full capability. Without the bound the
-    fallback silently undid the freshness guard it sits behind — an
-    unreadable reading restored identical capability with ``mode_observed``
-    still true, forever, so a mode entity that died while the pump was last
-    seen cooling left space heating suppressed and the learners frozen with
-    no recovery path a user could find. ``None`` means "not known", which is
-    treated as unbounded for callers that do not track it.
+    evidence and the mode resolves to full capability. Without the bound, the
+    fallback silently undid the freshness guard: an unreadable reading kept
+    ``mode_observed`` true forever. A mode entity that died while cooling then
+    left space heating suppressed and learners frozen with no user recovery
+    path. ``None`` means "not known", which is treated as unbounded for callers
+    that do not track it. A negative age (the read is stamped ahead of the
+    clock) is unknowable, so expired.
 
     ``previous`` is last cycle's result, and only the electric-heat rising
     edge uses it -- see :func:`read_electric_heat`. Keyword-only and
@@ -565,7 +567,7 @@ def read(
         and mode_reading.problem in _UNREADABLE_PROBLEMS
         and (
             last_good_age_minutes is None
-            or last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES
+            or 0.0 <= last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES
         )
     ):
         capability = last_good
@@ -611,10 +613,10 @@ def read(
         freeze = FREEZE_FAULT
     elif observed and capability.cooling:
         # The whole thermal model assumes heating. An interval that drew power
-        # while the house got *colder* is not a noisy heating sample, it is a
-        # sign-inverted one: the house heat-loss learner reads the fall as an
-        # enormous heat loss, and the COP learner reads electricity spent for
-        # negative modelled output. Both persist what they conclude.
+        # while the house got *colder* is sign-inverted, not a noisy heating
+        # sample. Heat-loss learning would read the fall as huge heat loss, and
+        # COP learning would pair electricity with negative output. Both
+        # persist what they conclude.
         freeze = FREEZE_COOLING
 
     duty, duty_since = read_duty(reader)
@@ -660,7 +662,7 @@ def booster_rising_edge(old_raw: Any, new_raw: Any) -> bool:
 
 
 def watch_booster(
-    entry: Any, hass: Any, entity_id: str | None, track: Any, now: Any, record: Any,
+    entry: HeatPumpOptimizerConfigEntry, hass: Any, entity_id: str | None, track: Any, now: Any, record: Any,
 ) -> None:
     """Subscribe to booster state changes via ``track`` so short runs book rescues (#4434)."""
     if not entity_id or entry in _BOOSTER_UNSUBS:
@@ -681,14 +683,14 @@ def watch_booster(
     _BOOSTER_UNSUBS[entry] = slot
 
 
-def detach_booster(entry: Any) -> None:
+def detach_booster(entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop the booster state-change listener for ``entry``; idempotent (#4434)."""
     slot = _BOOSTER_UNSUBS.pop(entry, None)
     if slot is not None and slot[0] is not None:
         slot[0]()
 
 
-def claim_cycle_booster_edge(entry: Any, dhw_booster: bool | None, started: bool) -> bool:
+def claim_cycle_booster_edge(entry: HeatPumpOptimizerConfigEntry, dhw_booster: bool | None, started: bool) -> bool:
     """Whether the cycle's rising edge still needs booking (not already booked by listener) (#4434)."""
     slot = _BOOSTER_UNSUBS.get(entry)
     if slot is None:

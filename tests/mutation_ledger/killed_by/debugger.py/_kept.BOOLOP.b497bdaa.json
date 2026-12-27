@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_kept BOOLOP b497bdaa",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        if isinstance(item, dict) and (fixed := repair(item)) is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(item, dict) or (fixed := repair(item)) is not None`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

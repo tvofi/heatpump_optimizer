@@ -57,6 +57,12 @@ starts at a coordinator's first cap turn, which solves nothing either: one
 refresh in a timed cycle of that recorded day is by itself over the budget,
 and a start is when a host has least CPU to spare.
 
+A SLOW MACHINE (``solve_gate``) leaves the rotation: ``due`` refreshes a tile
+when the prices of a new day arrive, when the comfort asked for changes, and
+otherwise every ``STEADY_REFRESH_HOURS``. Its figure is published with a
+``status``, and dropped once its last sample is older than the day of prices
+it was solved over.
+
 The tiles live in a per-coordinator side table (``boost.py``'s discipline),
 so the coordinator class does not hold state it never computes with.
 """
@@ -64,14 +70,16 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
+from functools import partial
 from typing import Any, TypedDict, cast
 from weakref import WeakKeyDictionary
 
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .payload import PriceTile
+from .solve_gate import SolveGate, Turn, admit_background, too_slow, under_way
 from .zone_solver import schedule_targets
 
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
@@ -89,6 +97,9 @@ SHIFTED_KEY = "monthly_steady_cost_delta_shifted"
 #: figure: four samples of the sliding price horizon in a tile's day, where
 #: the rotation took one every third solve.
 STEADY_REFRESH_HOURS = 6.0
+
+#: The hours of prices one solve is scaled from: a slow machine's figure stands no longer than those after its last sample.
+PRICE_PERIOD_HOURS = 24.0
 
 TILE_NAMES = ("target_minus_1", "target_plus_1", "power_cap_75")
 
@@ -120,6 +131,8 @@ class Rotation:
     cursor: int = 0
     #: When the steady tile last took its turn, or first came up for one.
     steady_taken: datetime | None = None
+    #: When each tile's last what-if ended, whatever it answered, and what it was asked under.
+    ended: dict[str, tuple[datetime, Any]] = field(default_factory=dict)
 
 
 _ROTATIONS: WeakKeyDictionary[Any, Rotation] = WeakKeyDictionary()
@@ -149,6 +162,50 @@ def take(
             return None
         turn.steady_taken = now
     return name, overrides
+
+
+def due(
+    turn: Rotation, tiles: Mapping[str, Mapping[str, Any]], specs: list[tuple[str, dict[str, float]]],
+    key: Any, now: datetime, going: str | None, held: Callable[[str], bool],
+) -> tuple[str, dict[str, float]] | None:
+    """A slow machine's next spec: the one ``going``, else the one that has waited longest of those due, or None.
+
+    Due, where nothing has it ``held`` back: never computed, last asked under another ``key``, or older than
+    ``STEADY_REFRESH_HOURS``. A tile restored from the store ages from its
+    last sample; a stamp ahead of ``now`` has no age (#775) and is due.
+    """
+    def age(name: str) -> float:
+        ended, under = turn.ended.get(name, (stored_instant(tiles.get(name, {}).get("computed_at"), None), key))
+        waited = -1.0 if ended is None or under != key else utc_elapsed_seconds(now, ended)
+        return waited if waited >= 0.0 else math.inf
+
+    ages = {name: age(name) for name, _overrides in specs if not held(name)}
+    name = going if going in ages else max(ages, key=lambda n: ages[n], default=None)
+    if name is None or (name != going and ages[name] < STEADY_REFRESH_HOURS * 3600.0):
+        return None
+    return name, dict(specs)[name]
+
+
+def finish(
+    turns: Rotation, tiles: dict[str, dict[str, Any]], turn: Turn, answer: Mapping[str, Any], now: datetime,
+) -> None:
+    """End a tile's ``turn`` with its last solve's ``answer``; one without the tile's figure records none, and waits its time all the same."""
+    name, overrides = turn.pinned("spec")
+    turns.ended[name] = now, turn.key
+    record(tiles, name, overrides, answer, now)
+
+
+def begin(
+    gate: SolveGate, turns: Rotation, tiles: Mapping[str, Mapping[str, Any]], specs: list[tuple[str, dict[str, float]]], now: datetime,
+) -> Turn | None:
+    """The turn of the next tile, its spec pinned as ``spec``; None where none is due or the cycle's what-if is taken."""
+    if gate.background_taken:
+        return None
+    spec = due(turns, tiles, specs, gate.asked, now, under_way(gate), partial(too_slow, gate)) if gate.slow else take(turns, specs, now)
+    if spec is None or (turn := admit_background(gate, spec[0])) is None:
+        return None
+    turn.pin("spec", lambda: spec)
+    return turn
 
 
 def per_month(delta: float, horizon_hours: float) -> float:
@@ -221,6 +278,25 @@ def schedule_figure(
     return {"monthly_steady_cost_delta": month(mean_price), SHIFTED_KEY: month(shifted_price) if priced else None}
 
 
+def levels(config: Any) -> dict[str, float | None]:
+    """Every comfort level the schedule has set: the target, day and night,
+    and the weekend and holiday overrides that replace them on their days."""
+    return {
+        "target_temp": config.target_temp, "comfort_temp_day": config.comfort_temp_day,
+        "comfort_temp_night": config.comfort_temp_night,
+        "comfort_temp_day_weekend": config.comfort_temp_day_weekend,
+        "comfort_temp_night_weekend": config.comfort_temp_night_weekend,
+        "holiday_comfort_day": config.holiday_comfort_day,
+        "holiday_comfort_night": config.holiday_comfort_night,
+    }
+
+
+def asked_under(mode: str, prices: list[dict[str, Any]], config: Any) -> tuple[Any, ...]:
+    """What a background what-if is asked under: the mode, the last day with a published price, the comfort asked for."""
+    last = max((str(row.get("starts_at") or "")[:10] for row in prices), default="")
+    return mode, last, *levels(config).values()
+
+
 def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
     """#39's fixed perturbation set, from the configuration ONE solve planned with.
 
@@ -232,11 +308,11 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
     sign. ``zone_shift_c`` moves the figures a zone group stores of its own by
     the same degree; a house without groups has no such key.
     """
-    levels = schedule_targets(config)
+    targets = schedule_targets(config)
 
     def degree(step: float) -> dict[str, float]:
         shift = {"zone_shift_c": step} if getattr(config, "zones", ()) else {}
-        return {key: round(float(v) + step, 1) for key, v in levels.items()} | shift
+        return {key: round(float(v) + step, 1) for key, v in targets.items()} | shift
 
     return list(zip(TILE_NAMES, (
         degree(-1.0), degree(1.0), {"power_cap_kw": round(0.75 * max_kw, 2)})))
@@ -310,6 +386,22 @@ def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, 
     return out
 
 
+def view(
+    tiles: Mapping[str, Mapping[str, Any]], now: datetime, status_of: Callable[[str], str | None],
+) -> dict[str, PriceTile]:
+    """The published tiles, each with a slow machine's status; as ``published`` gives them where ``status_of`` gives None."""
+    out = published(tiles, now.date())
+    for name in TILE_NAMES:
+        if (status := status_of(name)) is None:
+            continue
+        at = stored_instant(out[name].get("computed_at"), None) if name in out else None
+        if at is not None and 0.0 <= utc_elapsed_seconds(now, at) < PRICE_PERIOD_HOURS * 3600.0:
+            out[name]["status"] = status
+        else:
+            out[name] = {"status": "calculating" if status == "paced" else status}
+    return out
+
+
 def _aware(stamp: Any) -> bool:
     return isinstance(stamp, str) and (when := stored_instant(stamp, naive_zone=None)) is not None and when.tzinfo is not None
 
@@ -331,7 +423,8 @@ def restore(out: dict[str, dict[str, Any]], raw: Any, admit: Callable[[str, Any]
     for name, tile in raw.items():
         if not isinstance(tile, Mapping) or not isinstance(tile.get("days"), list):
             continue
-        days = [d for d in tile["days"] if isinstance(d, dict) and admit(name, {"days": [d]})]
+        days = [d for d in tile["days"]
+                if isinstance(d, dict) and d.keys() >= {"day", "sum", "count"} and admit(name, {"days": [d]})]
         kept = {k: v for k, v in tile.items() if k not in ("days", "overrides") and admit(name, {k: v})}
         kept.update(_overrides(name, tile.get("overrides"), admit))
         if not _aware(kept.get("computed_at")):

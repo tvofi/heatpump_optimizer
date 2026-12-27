@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/payload.py:mark_cap_reasons CMP_BOUND 26bc7bbe",
+  "killed_by": "tests/features_plan.py",
+  "old": "        str(cap_reasons[i]) if r == REASON_IDLE_FUSE and i < len(cap_reasons) and cap_reasons[i] else r",
+  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`str(cap_reasons[i]) if r == REASON_IDLE_FUSE and i <= len(cap_reasons) and cap_reasons[i] else r`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

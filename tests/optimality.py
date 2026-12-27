@@ -539,7 +539,7 @@ def _kb_capture(o, pr, ot, wi, ra, so, st):
 
 # --- #1295: the caller's previous plan as a candidate ---------------------
 # The coordinator rebuilds the optimizer every cycle, so it is the seat that
-# carries the last shipped plan across one (``coordinator._warm_seeded``), and
+# carries the last shipped plan across one (``SolvePipeline._optimizer``), and
 # the next solve offers it as one extra multi-start candidate. The cell is
 # solved cold first; its own plan is then what a later cycle would hand in,
 # so the warm arm is the same solve with one candidate added and nothing else
@@ -745,6 +745,11 @@ _CERT_BAR = 0.001                           # 0.1 % of the shipped objective
 #: runner's basin choice cancels between the two halves.
 _CERT_BARS = {
     "two|winter_typical|winter_cold": 0.004,
+    # Same BLAS basin split as above, identical on 5058e9d108 and HEAD:
+    # SkylakeX ships 87.931217 while the 1.25x ladder seed reaches 87.437566
+    # (+0.5614%); Haswell ships 87.776365. Kept in _CERT_BARS, not _CERT_CLAIMS,
+    # so Haswell does not read stale.
+    "dhw|two|winter_typical|winter_cold": 0.006,
 }
 
 

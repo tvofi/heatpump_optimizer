@@ -14,15 +14,17 @@ and tools/replay (the debug-bundle instruments D15 judged):
                              that hands a coordinator action to off_the_action (not awaited)
                              or awaits one and discards a result the coordinator method can
                              return non-None (a reason / a bool) (D10-s1-02).
-  C1 sentinel zero           a dict entry whose key names a measurement (_ms, _kwh, _s,
-                             count, n_) published as the literal 0 next to a not-run/failed
-                             status, which a consumer folds as a real measurement (D15-s3-01).
+  C1 sentinel zero           a dict entry whose key names a measurement (ending in _ms,
+                             _kwh, _s, _n or count, or exactly `n_`) published as the literal 0 next to a
+                             not-run/failed status. A consumer folds it as a real
+                             measurement (D15-s3-01). Starting with `n_` is not enough.
   C2 no evidence passes      `if <v> is not None:` whose body rejects (continue / return
                              None|False) with no else: a missing value skips the check and
                              passes the filter as clean (D17-s3-03).
   D1 fixed denominator       a RESULT/verdict f-string `{N - len(x)}/N` with N a literal (D15-s1-03).
-  D2 vacuous check           a check over `<doc>.get(k) or {}|[]` whose emptiness is not
-                             itself checked (D15-s1-03's replay-clean).
+  D2 vacuous check           a check over `<doc>.get(k) or {}|[]` (D15-s1-03's replay-clean).
+                             Every two-operand `<x>.get(...) or {}|[]` in tools/replay is
+                             flagged, even one whose emptiness is checked on the next line.
   D3 unloaded replay         a tools/replay entry that constructs the coordinator through the
                              harness without enable_store_loads, so a load-gated path
                              (`if not self._<x>_loaded: return`) is silently never run (D15-s2-03);
@@ -31,6 +33,7 @@ and tools/replay (the debug-bundle instruments D15 judged):
 Run:  python3 n_silent_zero.py [--json]   (--controls: the class ratchet's controls)
       --null    a clean fixture (distinct failure value, awaited+checked action, filtered
                 sentinel, derived denominator)                      -> seams=0
+      --broken  the clean fixture beside an unparsable file                -> exit non-zero, named
       --plant F the clean fixture plus ONE line of family F (A|B|C1|C2|D1|D2) -> that family = 1
 """
 from __future__ import annotations
@@ -103,7 +106,7 @@ def scan(trees, refusers):
             if guard_none and parse_ret and PARSERS.search(fn.name):
                 add("A", path, fn, sym, f"returns None on its guard and {ast.unparse(parse_ret[0].value)[:60]}")
             # B: entity action handlers
-            if ACTIONS.match(fn.name) and "custom_components" in str(path) and path.stem not in ("coordinator",):
+            if ACTIONS.match(fn.name) and "custom_components" in _rel(path) and path.stem not in ("coordinator",):
                 for c in ast.walk(fn):
                     if not isinstance(c, ast.Call):
                         continue
@@ -153,11 +156,11 @@ def scan(trees, refusers):
                     and isinstance(n.values[0], ast.Call) and isinstance(n.values[0].func, ast.Attribute)
                     and n.values[0].func.attr == "get" and isinstance(n.values[1], (ast.Dict, ast.List))
                     and not (n.values[1].keys if isinstance(n.values[1], ast.Dict) else n.values[1].elts)
-                    and "tools" in str(path)):
+                    and "tools" in _rel(path)):
                 add("D2", path, n, owner(n), f"{ast.unparse(n)} -- an absent section reads as an empty clean one")
     # D3 entry side: tools/replay coordinator builders without enable_store_loads
     for path, tree in trees:
-        if "tools" not in str(path):
+        if "tools" not in _rel(path):
             continue
         src = ast.unparse(tree)
         if "HeatPumpOptimizerCoordinator(" in src and "enable_store_loads" not in src:
@@ -207,10 +210,7 @@ def load(roots):
     out = []
     for root in roots:
         for p in sorted(root.rglob("*.py")):
-            try:
-                out.append((p, ast.parse(p.read_text(), str(p))))
-            except SyntaxError:
-                pass
+            out.append((p, ast.parse(p.read_text(), str(p))))
     return out
 
 
@@ -218,12 +218,14 @@ def main() -> int:
     a = sys.argv[1:]
     global REPO
     with tempfile.TemporaryDirectory() as tmp:
-        if "--null" in a or "--plant" in a:
+        if "--null" in a or "--plant" in a or "--broken" in a:
             REPO = pathlib.Path(tmp)
             root = REPO / "tools" / "fixture"
             root.mkdir(parents=True)
             src = CLEAN + ("\n" + PLANTS[a[a.index("--plant") + 1]] if "--plant" in a else "")
             (root / "fix.py").write_text(src)
+            if "--broken" in a:
+                (root / "broken.py").write_text("def (:\n")
             # the fixture's entity class sits under custom_components for family B
             cc = REPO / "custom_components" / "fixture"
             cc.mkdir(parents=True)

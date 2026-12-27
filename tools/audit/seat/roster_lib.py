@@ -5,12 +5,11 @@
     python3 tools/audit/seat/roster_lib.py --self-test
 
 This module is the one place the roster schema is read, and the one owner of
-which roster a tool reads (`roster_path`). The wave computation is
-`gen_table_rev3.py`'s (the round-9 alt archive tag `archive/handoff/audit-r9-alt`), the
-critical path is `dev/audit/rounds/round9/fixplan/gen.py`'s `longest_chain()`, and
-the open-group rule is its own: a group is OPEN while
-`resume.stage not in DONE_STAGES`, so a done group's after-edges count as
-satisfied and stop constraining the groups behind them. `roster_path`,
+which roster a tool reads (`roster_path`). The wave recurrence and the
+critical path follow `dev/audit/rounds/round9/fixplan/gen.py` (its depth map and
+`longest_chain()`). The open-group rule is this module's own: a group is OPEN
+while `resume.stage not in CLOSED_STAGES`. An after-edge stops constraining once
+its group's stage is in RELEASING_STAGES (`gates`). `roster_path`,
 `show_roster` and `critical_path_groups` shell out (to git); nothing touches
 the network, and the roster reaches a tool as a parsed dict.
 
@@ -47,7 +46,12 @@ import topic_grammar  # noqa: E402  the one composition of a ref name from a gro
 #               it (a merge makes it `done`) but never rewrite it while the
 #               pull request is open;
 #   done        closed: a settled record, read and not rewritten;
-#   disposition a human disposition; no read derives, clears or overwrites it.
+#   disposition a human disposition; no read overwrites it. `carries-open` is
+#               also written by the tools: `closing_stage` for `done` while a
+#               carry is pending, `roster_edit.hold_done` and
+#               `roster_sync.hold_open` for a group that would orphan an open
+#               issue; `roster_edit.close_discharged` clears it once no carry is
+#               pending.
 STAGE_KIND = (
     ("not-started", "derivable"),
     ("planned", "derivable"),
@@ -79,43 +83,46 @@ STAGES = tuple(w for w, _ in STAGE_KIND)
 DERIVABLE = tuple(w for w, k in STAGE_KIND if k != "disposition")
 #: The live claims: a measurement may close one, never rewrite it.
 LIVE_CLAIM = tuple(w for w, k in STAGE_KIND if k == "live-claim")
-#: Closed stages -- gen_table_rev3.py's exact open set. A stage the orchestrator
-#: records that is not here keeps the group open (and its after-edges
-#: constraining).
+#: The done stages: the work merged. A group is closed by any of CLOSED_STAGES
+#: below, not these alone; a stage outside CLOSED_STAGES keeps the group open.
 DONE_STAGES = tuple(w for w, k in STAGE_KIND if k == "done")
 #: The stages that end a group's work: the done ones, `absorbed`, whose work
 #: lives in its fold destination, and the two dispositions that decide the work
-#: will not be done, `refused` and `deferred`. `is_open`, the after-edge closure
-#: and the carry destination check read this one set; each stays a disposition
-#: (roster_sync never rewrites it), so DONE_STAGES keeps meaning "merged".
-#: `refuted` stays open: it names a finding, not a group's work.
+#: will not be done, `refused` and `deferred`. `is_open` and the carry
+#: destination check read this set. The after-edge closure (`gates`) reads
+#: RELEASING_STAGES instead: there `deferred` still gates and `refuted` does not.
+#: Each stays a disposition (roster_sync never rewrites it), so DONE_STAGES keeps
+#: meaning "merged". `refuted` stays open: it names a finding, not a group's work.
 FINISHED_STAGES = DONE_STAGES + ("absorbed",)
 CLOSED_STAGES = FINISHED_STAGES + ("refused", "deferred")
 #: A group's `kind` vocabulary, beside the stage registry by the same
 #: vocabulary-drift rule: every value the r10 and r11 rosters carry at
-#: handoff/audit-r11-roster 36859d8ea8 (21 words; 3 r10 groups carry
-#: none), which includes each one code
+#: handoff/audit-r11-roster 36859d8ea8 (21 words; 3 r10 groups carry none).
+#: The 21 include each one code
 #: reads (`owner-step` here, `bug` and `hotfix` in scorecard.py, `doc` in
 #: tools/plan/replan.py). `set-field kind` writes no other word.
 KINDS = ("arch", "bug", "chore", "defect", "doc", "docs", "feature", "fix",
          "hotfix", "improvement", "instrument", "owner", "owner-step", "policy",
          "product", "production", "rca", "record", "refactor", "study",
          "tooling")
-#: Human dispositions: nothing derives, clears or overwrites one.
+#: Human dispositions: no read overwrites one. The tools also write and clear
+#: `carries-open` (see the `disposition` kind above).
 DISPOSITION = tuple(w for w, k in STAGE_KIND if k == "disposition")
 #: The stages in which a group's work is under way, for the planner's live
-#: fraction: each live claim, plus the two repository-owned working states the
-#: reconciler records. These four are exactly the tuple `tools/plan/replan.py`
-#: carries as `LIVE_STAGES`, so that module converging on this view changes no
-#: figure; `handoff` and `in-flight` stay out because the planner never priced
+#: fraction: each live claim, plus the working states `in-progress` (which the
+#: reconciler records) and `fixing`. These four are exactly the tuple
+#: `tools/plan/replan.py` carries as `LIVE_STAGES`, so that module converging on
+#: this view changes no figure; `handoff` and `in-flight` stay out because the
+#: planner never priced
 #: them live, and widening the fraction is its owner's measurement.
 LIVE = ("in-progress", "fixing") + LIVE_CLAIM
 
 # --------------------------------------------------------------- the size model
 #
 # The size vocabulary is the duration model's own keys; there is no second list
-# to drift. A size the planner has no hours for breaks it at `size_hours[...]`
-# with a KeyError no gate reads (`tools/plan/` is INERT at tests/closure.py).
+# to drift. A size with no measured hours makes `tools/plan/replan.py` raise a
+# PlanError naming it. `tools/plan/` is INERT in tests/closure.py, except
+# replan.py and durations.json: state_docs.py's self-test reads both.
 DURATIONS = "tools/plan/durations.json"
 
 
@@ -212,7 +219,7 @@ def roster_round(path: str) -> int:
 
 
 #: The shape of a group id where prose names one (a `Carry:` destination, an
-#: "absorbed into <G>" note), unanchored for its readers to anchor: a first segment
+#: "absorbed into <G>" note), unanchored for its readers to anchor. It is a first segment
 #: of letters then a digit, then dash segments of letters and digits, each maybe
 #: dotted (`R9-F1.10`). Every dashed group id of every roster under
 #: dev/programme/rosters/ and dev/archive/rosters/ has it (R11-CARRY-PREDICT
@@ -371,11 +378,13 @@ def default_roster_ref(git) -> tuple[str, str]:
 
     `origin/handoff/audit-r<N>-roster`, N the newest round at `MAIN_REF`,
     when this clone has that remote-tracking ref; else `MAIN_REF`. The note
-    is empty when the answer is current and otherwise says why it may not be:
-    the branch is absent here (so main, which lags the round's edits, is
+    is empty when the answer is current and otherwise says why it may not be.
+    Either the branch is absent here (so main, which lags the round's edits, is
     read), or main carries roster changes the branch has not merged (a fix
-    pull request that edited the roster directly). The caller prints it; a
-    reader never silently reads a stale roster.
+    pull request that edited the roster directly). Printing it is the caller's
+    job: ci_priority.py, ci_pause.py, outside_intake.py and
+    cancel_superseded.py take the ref alone, so they can read a stale roster
+    silently.
     """
     ref = round_ref(git)
     if ref is None:
@@ -405,13 +414,13 @@ def reader_ref(repo: str, ref: str | None) -> str:
 # roster ref kept the round-11 plan page on a stale roster. Which roster is
 # `roster_path`'s, which ref `default_roster_ref`'s. `round_literal_defaults`
 # refuses, in tools/**/*.py, a round literal (`audit-r<N>`, `wave-r<N>`,
-# `round<N>`) in a DEFAULT SHAPE: an argparse `default=`/`help=`, a parameter
+# `round<N>`) in a DEFAULT SHAPE. Those shapes are: an argparse `default=`/`help=`, a parameter
 # default, a parameter reassigned (`if not ref: ref = ...`), an `or` / `.get`
 # / conditional fallback, a module-level UPPER constant, or a docstring line
 # saying "default". Fixtures and dated records stay legal: a function whose
 # name says self-test, a file under a `round<N>/` directory (that round's own
 # instruments), and ROUND_RECORDS, keyed on (file, constant), each a fixed
-# record of the round it names -- the key does not reach another constant.
+# record of the round it names. The key does not reach another constant.
 _ROUND_LITERAL = re.compile(r"(?<![A-Za-z0-9])(?:audit-r|wave-r|round)\d+(?![0-9])")
 _FIXTURE_FN = re.compile(r"self_?test", re.I)
 _ROUND_DIR = re.compile(r"\Around\d+\Z")
@@ -423,6 +432,7 @@ ROUND_RECORDS = frozenset({
     ("tools/pr/gh_comment.py", "REAL_NEGATIVES"),          # bodies really posted, verbatim
     ("tools/audit/classes/n_step_grid.py", "STEP_GRID"),   # the class's round-11 D14 harness
     ("tools/audit/classes/n_swallowed_failure.py", "D1"),  # the class's round-11 D1 sweep
+    ("tools/ci/shards.py", "READERS"),                    # a reader's path in round 4's directory
 })
 
 
@@ -514,11 +524,11 @@ def round_literal_defaults(ref: str = "HEAD", repo=None) -> list:
 def roster_shape(roster) -> str:
     """Why `roster` is not a roster ("" when it is one).
 
-    JSON that parses is not yet a source this module can read: every reader
-    below indexes `groups` and each entry's `group`, so a list, a `groups`
+    JSON that parses is not yet a source this module can read. Every reader
+    below indexes `groups` and each entry's `group`. So a list, a `groups`
     that is not one, or an entry without a string `group` is an unreadable
-    source -- UNAVAILABLE to a caller that must tell it from a measurement
-    (#2883) -- and not an empty roster. A missing `groups` key is still an
+    source. It is UNAVAILABLE to a caller that must tell it from a measurement
+    (#2883), and not an empty roster. A missing `groups` key is still an
     empty roster: `groups_of` has always read that as no groups, and a
     roster of none is a measurement.
     """
@@ -669,18 +679,18 @@ def missing_ref_probe(script: str) -> tuple[int, int, bool]:
     return r.returncode, out.count("REFUSED"), "Traceback" in out
 
 
-#: Owner-gate classes. A gate is `covered` when it names a mandate id or begins
-#: with a prefix the mandate in force covers (0013); `owner` when it states a
-#: decision still to be taken. The gate's meaning is the roster schema's, so the
-#: tick calls this and holds no pattern of its own.
+#: Owner-gate classes. A gate is `owner` when it says "owner decision" and has
+#: neither a mandate word nor a covered prefix (0013); every other non-blank gate
+#: is `covered`. The gate's meaning is the roster schema's, so the tick calls
+#: this and holds no pattern of its own.
 _GATE_COVERED = re.compile(r"\bmandate[ds]?\b|\A\s*(?:code-owned|policy|budget):", re.I)
 #: A gate stating a decision still to be taken (today only "owner decision after the probe").
 _GATE_OWNER = re.compile(r"\bowner decision\b", re.I)
 
 
 def gate_kind(text) -> str | None:
-    """None for no gate, `covered` for one the mandate in force covers, `owner`
-    for one stating a decision not yet taken (a mandate or covered prefix wins)."""
+    """None for no gate. `owner` for one saying "owner decision" with no mandate
+    word or covered prefix; `covered` for every other non-blank text."""
     if not isinstance(text, str) or not text.strip():
         return None
     if _GATE_OWNER.search(text) and not _GATE_COVERED.search(text):
@@ -693,7 +703,7 @@ def gate_kind(text) -> str | None:
 # #2733's first invariant: a carry not yet implemented routes to a group that
 # is not done. ONE predicate (`pending_carries`) says which carries a group
 # still owes; `roster_edit.py set-stage`, `roster_sync.py`'s merge transition
-# and `carry_audit.py roster` all read it, so the writer that closes a group,
+# and `carry_audit.py roster` all read it. So the writer that closes a group,
 # the reconciler that closes it on a merge and the audit that reports a
 # stranded carry cannot disagree.
 #
@@ -717,7 +727,7 @@ def carry_receivable(group: dict) -> bool:
     Its stage is outside CARRY_DEST_CLOSED, and it is no receiver-only sink:
     a group with no pull request, issue or fix and a recorded `files` list
     that is empty owns no seam to build the carry in. A brief does not count:
-    every group has one (append-group requires it), a sink's included; a group
+    every group has one (append-group requires it), a sink's included. A group
     with no `files` key has an unrecorded seam, not an empty one.
     carry_audit.py's destination check and roster_edit.py's append-carry,
     mark-carry moved and absorb --into all read it."""
@@ -726,7 +736,7 @@ def carry_receivable(group: dict) -> bool:
             and not group.get("issues") and not group.get("fixes"))
     return res.get("stage") not in CARRY_DEST_CLOSED and not sink
 #: THE CUT-OVER, per roster path: a carry that sat on a closed group at this
-#: roster-branch commit is LEGACY and is never reported, so the invariant
+#: roster-branch commit is LEGACY and is never reported. So the invariant
 #: starts at the cut-over with no blanket migration and nothing marked
 #: implemented by default (#2733's design, carry 10(a)). A roster with no entry
 #: has no legacy carries. Changing the cut-over is a change to this line.
@@ -786,7 +796,7 @@ def discharged(group: dict, legacy: dict) -> bool:
 
     Its own deliverable merged -- `closing_stage` writes `carries-open` only
     where `done` was asked, and `resume.commit` is that merge -- and the carries
-    it held are on main or live in their destinations, so no fixer work is
+    it held are on main or live in their destinations. So no fixer work is
     left: the planner counts it closed (tvofi 2026-11-07, proposal 1). The
     roster stage is NOT rewritten by this predicate: a group the merge held
     because it owns an open issue nothing else owns (`roster_sync.hold_open`)
@@ -812,12 +822,12 @@ def stranded(roster: dict, legacy: dict) -> list:
 
 
 def depth_of(roster: dict) -> dict:
-    """Wave (dependency depth) per group, over the open groups only.
+    """Wave (dependency depth) per group, for every group, closed ones included.
 
-    gen_table_rev3.py's recurrence: depth = 1 + max(depth of the open
-    after-edges), 1 for none. Edges to done groups are satisfied and drop out.
-    A cycle is refused (gen.py refuses it at generation time; a hand-edited
-    roster must not hang here).
+    gen.py's recurrence: depth = 1 + max(depth of the after-edges that still
+    gate), 1 for none. An edge to a group that no longer gates drops out
+    (`gates`). A cycle is refused (gen.py refuses it at generation time; a
+    hand-edited roster must not hang here).
     """
     G = groups_of(roster)
     memo: dict = {}
@@ -870,7 +880,7 @@ def one_line_brief(group: dict, limit: int = 160) -> str:
     longer than `limit` is cut with an ellipsis.
     """
     text = (group.get("brief") or "").strip()
-    # A brief written as a markdown document opens with a heading marker; the
+    # A brief written as a markdown document opens with a heading marker. The
     # row is plain text, so the marker goes, and the heading line is the
     # description: its next lines are the body, which joined on would run the
     # title into the first loose line.
@@ -916,9 +926,9 @@ def needs_design(group: dict) -> bool:
 
 
 def consumers_of(roster: dict, group_id: str) -> list[str]:
-    """The live groups a `Carry:` from `group_id` may name (finding-propagation.md): the
-    reverse after-edges, then the groups sharing a file in `files`, in roster order, never
-    the group itself and never a group `CARRY_CLOSED` (done or absorbed)."""
+    """The live groups a `Carry:` from `group_id` may name (finding-propagation.md):
+    the groups after it and the groups sharing a file in `files`, in one roster order.
+    It never names the group itself or a group whose stage is in `CARRY_CLOSED`."""
     groups = groups_of(roster)
     me = groups.get(group_id) or {}
     mine = set(me.get("files") or [])
@@ -945,10 +955,10 @@ def brief_lines(roster: dict, group_id: str) -> list[str]:
 
 def group_model(group: dict | None, role: str) -> tuple[str | None, str]:
     """The model the roster rules for `role` (`fixer`, `reviewer`) of `group`, and the field
-    it was read from, or (None, ""): the `model` table's `<role>` key, else a string `model`
-    as the fixer's (R10-REPLAY-OPEN-LOG holds `"model": "sonnet"`), else the legacy
-    `<role>Model` field. The one reader of a group's model field (cloud_dispatch.py,
-    review_strength.py)."""
+    it was read from, or (None, ""). The order: the `model` table's `<role>` key, else a string
+    `model` as the fixer's (R10-REPLAY-OPEN-LOG holds `"model": "sonnet"`), else the legacy
+    `<role>Model` field. cloud_dispatch.py, review_strength.py and plan_table.py read through it;
+    tools/plan/group_costs.py reads `model` itself."""
     group = group or {}
     model = group.get("model")
     for field, val in ((f"model.{role}", model.get(role) if isinstance(model, dict) else None),
@@ -998,10 +1008,11 @@ def group_for_branch(roster: dict, branch: str) -> str | None:
     return None
 
 
-#: A group's `source`: where its work came from. One value is read: OUTSIDE,
+#: A group's `source`: where its work came from. Two values are read. OUTSIDE is
 #: an accepted submission by a user outside the project (`outside_intake.py`
-#: lists them). `roster_edit.py set-source` writes a word of SOURCES; absent
-#: means the programme's own audit or owner work.
+#: lists them). `user` is what roster_edit.py's `user-production-bug` hotfix rule
+#: requires. `set-source` writes a word of SOURCES; absent means the programme's
+#: own audit or owner work.
 OUTSIDE = "outside"
 #: `source` values (intake, P268): "outside" is a contribution from outside the
 #: project; "user" an item the owner or an end user submitted (a report or a
@@ -1041,7 +1052,7 @@ def touches_production(group: dict) -> bool:
 
 
 #: The convergence record (decision 0018 sections 2 and 4; process cards P7 and
-#: L1): what found an escape, which dimension owns it, what caused it, its
+#: L1). It holds what found an escape, which dimension owns it, what caused it, its
 #: symptom family, the countermeasure's kind, the group it descends from and
 #: the fix a re-report follows. `roster_edit.py set-field` writes each through
 #: `convergence_why`; `loop_ledger.py` reads them back.
@@ -1072,10 +1083,11 @@ def _bug_families(root) -> set:
 
 def rca_lists(rca, group: dict, root=None) -> bool:
     """Whether dev/audit/rca/<rca>.md is a root-cause record of `group`: the file
-    exists, and its id is one of the group's own `rca` records (the group is its
-    countermeasure; round 9's rosters hold a bool there, which lists no id) or the
-    group is one of `rca_subjects` of its text (the group is the defect it analyses;
-    a name in the record's body, a status table or a countermeasure line, is not).
+    exists, and one of two things holds. Its id is one of the group's own `rca`
+    records (the group is its countermeasure; round 9's rosters hold a bool there,
+    which lists no id). Or the group is one of `rca_subjects` of its text (the group
+    is the defect it analyses; a name in the record's body, a status table or a
+    countermeasure line, is not).
     `root` defaults to the repository at call time."""
     if not isinstance(rca, str) or not _RCA_ID.match(rca):
         return False
@@ -1089,11 +1101,12 @@ def rca_lists(rca, group: dict, root=None) -> bool:
 
 def rca_subjects(text: str) -> set:
     r"""The names a root-cause record declares as its subject: the whole tokens
-    (`[\w.-]+` runs, trailing dots and dashes stripped) of its opening block, which
-    is its first paragraph, and the one after it when the first is a one-line `# `
-    title, less any table row. A record states there what it analyses ("This is the root-cause seat for <group>", "beside <group>", a title's
-    "(<group>)"); a group it mentions later is a sibling, a countermeasure or a
-    dispatch-status row, which the record does not analyse (verdict/3657)."""
+    (`[\w.-]+` runs, leading and trailing dots and dashes stripped) of its opening
+    block. That is its first paragraph, and the one after it when the first is a
+    one-line `# ` title, less any table row. A record states there what it analyses ("This is the
+    root-cause seat for <group>", "beside <group>", a title's "(<group>)"); a group it mentions
+    later is a sibling, a countermeasure or a dispatch-status row, which the record does not analyse
+    (verdict/3657)."""
     paras = [p for p in re.split(r"\n[ \t]*\n", text.strip()) if p.strip()]
     title = bool(paras) and paras[0].startswith("# ") and "\n" not in paras[0]
     block = [ln for p in paras[:2 if title else 1] for ln in p.splitlines() if not ln.lstrip().startswith("|")]
@@ -1108,12 +1121,62 @@ def is_cause(cause, names, me=None) -> bool:
     return cause in CAUSES or (isinstance(cause, str) and bool(_PR.match(cause))) or (cause in names and cause != me)
 
 
+#: The per-bug cause record, `group["bugs"][<key>]`, key a finding id or `#<issue>`
+#: (owner order: record the cause of every bug). `proposed` is loop_ledger.py
+#: `--propose-cause`'s blame reading; `caused_by` is the confirmation of the fix
+#: reviewer or the root-cause seat, never the fixer's.
+BUG_KEY = re.compile(r"\A(?:D(?:\d{1,2}|X0)-[\w.-]+|#[1-9]\d*)\Z")
+BUG_ROW_FIELDS = ("found_by", "owned_by", "proposed", "caused_by")
+#: a verdict's ref: the branches the fix reviewers push (never handoff/ or fix/, which the fixer pushes)
+_CONFIRM = re.compile(r"\A(?!.*\.\.)(?:reviewer:(?:refs/heads/)?(?:verdict|probe|review)/[\w./-]+@[0-9a-f]{7,40}"
+                      r"|rca:[A-Za-z0-9][\w.-]*)\Z")
+
+
+def bug_why(key: str, row, names, me=None, root=None) -> "str | None":
+    """Why `row` is no admissible bug record under `key`, else None. A confirmed
+    cause other than `proposed.cause`, a minority candidate included, needs a `note`
+    saying why; `rca:` must name a file under dev/audit/rca/. `proposed` is taken as
+    written, not read again from the fix."""
+    root = root or _ROOT
+    if not BUG_KEY.match(key or ""):
+        return f"bug key {key!r} is neither a finding id D<n>-... nor an issue #<n>"
+    if not isinstance(row, dict) or set(row) - set(BUG_ROW_FIELDS):
+        return f"{key}: a bug row holds only {', '.join(BUG_ROW_FIELDS)}"
+    for f in ("found_by", "owned_by"):
+        if f in row and (why := convergence_why(f, row[f], {}, (), root)):
+            return f"{key}: {why}"
+    prop = row.get("proposed")
+    if prop is not None and not (isinstance(prop, dict) and is_cause(prop.get("cause"), names, me)
+                                 and isinstance(prop.get("candidates"), list)
+                                 and prop["cause"] in prop["candidates"]):
+        return f"{key}: proposed must be {{cause, candidates}} with the cause among the candidates"
+    cb = row.get("caused_by")
+    if cb is None:
+        return None
+    if not isinstance(cb, dict) or not is_cause(cb.get("cause"), names, me):
+        return f"{key}: caused_by.cause is a pull request #<n>, a roster group, external or original"
+    who = cb.get("confirmed_by")
+    if not (isinstance(who, str) and _CONFIRM.match(who)):
+        return f"{key}: caused_by.confirmed_by is reviewer:<verdict/, probe/ or review/ ref>@<sha> or rca:<id>, never the fixer"
+    if who.startswith("rca:") and not (root / "dev/audit/rca" / f"{who[4:]}.md").is_file():
+        return f"{key}: confirmed_by {who} names no file under dev/audit/rca/"
+    if cb["cause"] != (prop or {}).get("cause") and not str(cb.get("note") or "").strip():
+        return f"{key}: cause {cb['cause']} is not the one blame proposed; a correction needs a note"
+    return None
+
+
+def bug_recorded(key: str, row, names, me=None, root=None) -> bool:
+    """Whether the row is whole: found_by, owned_by and a confirmed, admissible caused_by."""
+    return (isinstance(row, dict) and all(f in row for f in ("found_by", "owned_by", "caused_by"))
+            and bug_why(key, row, names, me, root) is None)
+
+
 def convergence_why(field: str, value, group: dict, names, root=None) -> "str | None":
     """Why `value` is no admissible `field` of `group`, else None. `names` is every
     group name the reader can see (the cause, parent and follows targets).
     `caused_by` is {cause, rca}: `rca_lists(rca, group)`, so the cause is the
     root-cause seat's record and never the fixer's (decision 0018 section 2,
-    `injected`), and a defect group with no `rca` of its own takes one once a
+    `injected`). A defect group with no `rca` of its own takes one once a
     record under dev/audit/rca/ declares it as its subject (`rca_subjects`). `root` defaults to the repository."""
     root = root or _ROOT
     me = group.get("group")
@@ -1185,11 +1248,12 @@ RANK_HOTFIX, RANK_TOP, RANK_OTHER = 0, 1, 2
 def dispatch_rank(roster: dict, gid: str | None, critical) -> int:
     """RANK_HOTFIX, then RANK_TOP (an outside group or one on the critical
     path, unordered between them), then RANK_OTHER (any other group, or
-    none): the one order every queue reader applies, replan.py's tiers
-    without the production split (owner rulings tvofi 2026-11-07, triage
-    P420, and 2026-11-08: "landing the outside requests, and landing the
-    critical path ... in no particular order"). `critical` is a set of
-    `norm_group` ids; a group the roster does not hold is RANK_OTHER."""
+    none). This is the one order every queue reader applies: replan.py's tiers
+    without its main tier or production split. Owner rulings tvofi 2026-11-07,
+    triage P420, and 2026-11-08: "landing the outside requests, and landing the
+    critical path ... in no particular order". `critical` is a set of
+    `norm_group` ids; an id the roster does not hold ranks RANK_TOP when it is
+    in `critical`, else RANK_OTHER."""
     if not gid:
         return RANK_OTHER
     g = next((x for x in roster.get("groups", []) if x.get("group") == gid), None)
@@ -1233,7 +1297,7 @@ def group_for_pr(roster: dict, pr) -> str | None:
 #
 # `at` records when the set was published and is not read; `critical` is the
 # list of roster group ids. A ref that publishes no file means no group is
-# critical -- a measurement, `set()`; a file that is there and cannot be read
+# critical: a measurement, `set()`. A file that is there and cannot be read
 # (git's own failure, invalid JSON, a non-object, a `critical` that is not a
 # list of strings) is UNAVAILABLE with its reason, never a zero and never "all
 # are" (#2883). `critical_path_groups` keeps the lossy None for callers whose
@@ -1280,9 +1344,9 @@ def critical_path_groups(repo: str, ref: str) -> set[str] | None:
     """The normalized group ids `CRITICAL_PATH_NAME` lists at `ref`, or None.
 
     The lossy convenience form of `critical_path_read`: None covers every
-    outcome a caller must treat as "nothing is critical" -- the file absent at
-    this ref, git unreadable, invalid JSON, a non-object, or a `critical` that
-    is not a list of strings. `gate_priority.py`'s pre-pr helper is that
+    outcome a caller must treat as "nothing is critical". Those are: the file
+    absent at this ref, git unreadable, invalid JSON, a non-object, or a
+    `critical` that is not a list of strings. `gate_priority.py`'s pre-pr helper is that
     caller: it must never crash a run. A reader that has to *print* the
     difference reads `critical_path_read`.
     """
@@ -1294,12 +1358,12 @@ def critical_path_groups(repo: str, ref: str) -> set[str] | None:
 #
 # ROSTER-PUSH-LEASE (triage s6-batch233 P706): the beat's roster drain and an
 # out-of-queue writer (carry_fold.py) both push the round's roster branch through
-# `roster_edit.py --push`, each re-applying across a lint window, and with no
+# `roster_edit.py --push`, each re-applying across a lint window. With no
 # shared lock each lost the other's races (a fold lost 3 of 3 tries against a
 # 21-op drain). One flock in the beat's state directory makes one writer of
-# record: the drain takes it once per pass without waiting and runs nothing
-# that pass while it is held; carry_fold waits out a whole pass for it. flock is released when the
-# holder's process ends, so a killed holder leaves no stale lease.
+# record. The drain takes it once per pass without waiting and runs nothing
+# that pass while it is held; carry_fold waits out a whole pass for it. The
+# flock is released when the holder's process ends, so a killed holder leaves no stale lease.
 WRITER_LEASE = "roster-writer.lease"
 
 
@@ -1433,7 +1497,7 @@ def _self_test() -> int:
     check("newest is numeric, not textual",
           newest_roster(["wave-r9-groups.json", "wave-r10-groups.json"])
           == f"{ROSTERS_DIR}/wave-r10-groups.json")
-    # THE REGISTRY (R10-ORCH-ROSTER-SCHEMA). The three views are drawn from
+    # THE REGISTRY (R10-ORCH-ROSTER-SCHEMA). The views are drawn from
     # the one tuple, so a word cannot be classified for the writer's check and
     # unknown to the reader's.
     check("the views partition the registry (derivable + disposition)",
@@ -1699,6 +1763,30 @@ def _self_test() -> int:
                   ("owned_by", "D12", "D1x"), ("family", "N-log-flood", "N-no-such-class"),
                   ("cm_kind", "new-refusal", "refusal"), ("parent", "R10-P", "R10-C"),
                   ("follows", "R10-P", "R10-ZZ"))))
+        def bug(cause="#5", who="reviewer:verdict/9@abcdef1", proposed=("#5", ["#5", "#6"]), key="D3-a", **kw):
+            row = {"found_by": "D3", "owned_by": "D3", "caused_by": {"cause": cause, "confirmed_by": who, **kw}}
+            if proposed:
+                row["proposed"] = dict(zip(("cause", "candidates"), proposed))
+            return bug_why(key, row, cn, "R10-C", froot) or ""
+        check("bug: the proposed cause is confirmed with no note", bug() == "", bug())
+        check("bug: any other cause needs a note: a minority candidate, a planted one, one with no proposal",
+              all("needs a note" in bug(**kw) and bug(**kw, note="reverts #5") == "" for kw in (
+                  {"cause": "#6"}, {"cause": "#99999"}, {"proposed": None})))
+        check("bug: a proposed cause outside its own candidates is refused",
+              "among the candidates" in bug("#9", proposed=("#9", ["#5"])))
+        check("bug: a verdict, probe or review ref confirms; a ref the fixer pushes, or no sha, does not",
+              all(bug(who=f"reviewer:{r}@abcdef1") == "" for r in (
+                  "verdict/9", "probe/pre-x-local", "review/x", "refs/heads/verdict/9", "probe/v1.0"))
+              and all("never the fixer" in bug(who=w) for w in (
+                  "reviewer:handoff/x@abcdef1", "reviewer:refs/heads/handoff/x@abcdef1", "reviewer:handoff-wip/x@abcdef1",
+                  "reviewer:handoff-body/x@abcdef1", "reviewer:fix/x@abcdef1", "reviewer:main@abcdef1",
+                  "reviewer:handoff/verdict/x@abcdef1", "reviewer:verdict/../handoff/x@abcdef1",
+                  "reviewer:verdict/9", "fixer:verdict/9@abcdef1")))
+        check("bug: rca: names a record under dev/audit/rca/",
+              bug(who="rca:R10-N-log-flood") == "" and "names no file" in bug(who="rca:R10-NONE"))
+        check("bug: the key is a finding id or an issue, and a row holds the four fields alone",
+              bug(key="#7") == "" and "bug key" in bug(key="R10-C")
+              and "holds only" in (bug_why("D3-a", {"cause": "#5"}, cn) or ""))
         check("convergence: caused_by needs a root-cause record of the group, so the fixer cannot name it",
               cw("caused_by", {"cause": "#3520", "rca": "R10-N-log-flood"}) is None
               and cw("caused_by", {"cause": "R10-P", "rca": "R10-N-log-flood"}) is None

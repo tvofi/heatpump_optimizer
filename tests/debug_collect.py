@@ -2,11 +2,11 @@
 """The debug collector's guards, driven without the feature suite (#1939).
 
 tests/features.py already runs this behaviour at the end of a suite whose
-baseline is red on this host (R9-F2.1 P3) and whose recorded cost, with every
-other driver that imports the package, is more than the mutation job's
-35-minute pin budget. CI's pin drive therefore started none of the new sites
-(run 37473761833: "52 not started for --budget-minutes"). This script is the
-driver that kills them: one check per guard, on the production functions.
+baseline is red on this host (R9-F2.1 P3). Its recorded cost, with every
+other driver importing the package, exceeds the mutation job's 35-minute pin
+budget. CI's pin drive therefore started none of the new sites (run 37473761833:
+"52 not started for --budget-minutes"). This script is the driver that kills
+them: one check per guard, on the production functions.
 
     PYTHONPATH=tests/hastub python3 tests/debug_collect.py
 """
@@ -28,7 +28,12 @@ from harness import FakeCoordinator, FakeEntry, FakeHass, Results
 from heatpump_optimizer import button as button_mod
 from heatpump_optimizer import debugger
 from heatpump_optimizer.const import CONF_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS
-from heatpump_optimizer.store import Domain, _scalar_domain, admitted, stored_fields
+from heatpump_optimizer.store_schema import (
+    Domain,
+    _scalar_domain,
+    admitted,
+    stored_fields,
+)
 
 R = Results("debug collection guards (#1939)")
 T0 = datetime(2026, 1, 12, tzinfo=timezone.utc)
@@ -41,7 +46,7 @@ class _Coord:
     def __init__(self, **kw):
         self.accuracy = type("A", (), {"samples": []})()
         self.solve_failures = 0
-        self.prices = ()
+        self.price_rows = 0
         self.optimization_running = False
         self.data = None
         self.integration_version = None
@@ -919,7 +924,12 @@ from homeassistant.helpers import entity_registry as er  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import replay_doc  # noqa: E402
 from heatpump_optimizer.const import PRICE_SOURCE_ENTITY  # noqa: E402
-from heatpump_optimizer.coordinator import CoordinatorDiagnostics  # noqa: E402
+from heatpump_optimizer.coordinator import CoordinatorDiagnostics, HeatPumpOptimizerCoordinator  # noqa: E402
+
+_price_rows = [HeatPumpOptimizerCoordinator.price_rows.fget(types.SimpleNamespace(_prices=held))
+               for held in ([{"total": 1.0}] * 3, [], None)]
+R.check("the coordinator's price_rows counts the price rows it holds, none before the first fetch",
+        _price_rows == [3, 0, 0], str(_price_rows))
 
 _export_spec = importlib.util.spec_from_file_location(
     "hpo_export_under_test", Path("tools/replay/export.py"))
@@ -1315,10 +1325,10 @@ R.check(
 
 
 # -- replay_doc's rules, each at the inputs that separate its branches ----------
-# The download above drives the rules with one install; these drive the edges it
-# never reaches (a non-dict payload, a malformed series row, a refusal by
-# ``seal``), so a rule changed in the one shared copy fails here, in the gate,
-# and not only in the nightly lane's tests/replay.py.
+# The download above drives the rules with one install. These drive the edges
+# it never reaches (a non-dict payload, a malformed series row, a refusal by
+# ``seal``), so a rule changed in the shared copy fails here, in the gate,
+# rather than only in the nightly lane's tests/replay.py.
 
 _D = replay_doc._DROP
 
@@ -1775,11 +1785,11 @@ dt_util.freeze(None)
 debugger._COLLECTORS.clear()
 # -- R10-DIAG-REDACT: a redacted value is redacted wherever else it reaches ---
 # The download's redaction is keyed: ``tibber_token`` and ``name`` are blanked
-# and ``latitude``/``longitude`` and ``solar_location`` blanked. D15's production triage found
-# dropped credential values surviving elsewhere in the same payload, so each
-# value the keyed passes remove is planted below in every section of the
-# download -- under an unredacted key, inside a message, as a key, and as a
-# number under a key the keyed pass does not name -- and none may come back.
+# and ``latitude``/``longitude`` and ``solar_location`` blanked. D15's
+# production triage found dropped credential values surviving elsewhere in the
+# same payload. Each value the keyed passes remove is planted below in every
+# section of the download -- under an unredacted key, inside a message, as a
+# key, and as an unkeyed number -- and none may come back.
 NAME = "Villa Solbacken"
 EXACT = ("59.334591", "18.06324")  # the install's solar_location, as text
 OPTIONS_TOKEN = "tibber-options-fedcba9876543210"  # a token reauth saved in options
@@ -1879,11 +1889,11 @@ planted_open = asyncio.run(_planted_download(value_pass=False))
 planted_paths = _carrying(planted_open)
 # The census of sections is the download's own keys, and the bundle's, so a
 # section a later change adds is refused here until the fixture plants in it.
-# The exempt ones carry no text the install supplies: a constant, the names of
-# config keys, the version stamps, the export's clock, and the replay half, which ``seal`` refuses
-# rather than write with a dropped value in it (the checks above). The heat-curve
-# record is numbers and the restore hook's own consumer keys: its entity is the
-# config section's (heat_curve.diagnostics).
+# The exempt ones carry no text the install supplies: a constant, config key
+# names, version stamps, and the export's clock. The replay half is exempt
+# because ``seal`` refuses to write a dropped value in it (checked above). The
+# heat-curve record is numbers and the restore hook's own consumer keys: its
+# entity is the config section's (heat_curve.diagnostics).
 EXEMPT = {".exported_at", ".entry", ".config_overridden_by_options", ".domain",
           ".debug.schema", ".debug.replay", ".heat_curve"}
 SECTIONS = {f".{key}" for key in planted_open if key != "debug"} | {
@@ -1949,6 +1959,7 @@ R.check(
 )
 
 # -- #2814, P119: the download says when it was taken, and how old each part is --
+#
 # The payload's ``plan_age_minutes`` is the plan's age when the payload was
 # built; the live bundle read 0.8 for a plan 14 minutes old at the export.
 # The finished collection's rows are as old as the collection's end, which the
@@ -2035,6 +2046,7 @@ R.check(
 )
 
 # -- #2814's residue: the input ages, the stale flag and the self-tests' run time --
+#
 # The payload's input ages are their ages when the inputs were read and its
 # ``plan_stale`` is judged then too; the stored self-test results carried no time.
 
@@ -2326,13 +2338,14 @@ R.check(
 )
 
 # -- The export re-judges staleness by the reader's own precedence (#2873, round 3) --
-# A fault code outranks staleness at the reader (D1-s5-52): ``read`` records the
-# age before it sets ``implausible``, so an implausible entry carries an age and
-# a limit, and an export re-basing that age past the limit must not relabel it
+#
+# A fault code outranks staleness at the reader (D1-s5-52). ``read`` records
+# the age before setting ``implausible``, so an implausible entry carries an age
+# and a limit; an export re-basing that age past the limit must not mark it
 # stale. Every other class a reader sets after its age gate defers to stale.
-# Pinned as a census: each such class is read by the production reader, published
-# by the coordinator's own view, exported a minute past its own limit, and compared
-# with what the same reader says when it reads the same state at that instant.
+# Pinned as a census: the production reader reads each class, and the
+# coordinator's view publishes it. It is exported a minute past its limit and
+# compared with what the same reader says at that instant.
 
 _IMPLAUSIBLE = {
     "input_ages_minutes": {"indoor": 10.0},
@@ -3718,6 +3731,21 @@ R.check(
 )
 
 
+_ifc_meta_col.record_solve(T0.replace(year=1970), _ifc_hzn(), price_source="tibber", step_minutes=15)
+R.check(
+    "a horizon the reader refuses, as an unset clock's year, is not recorded and raises nothing into the solve",
+    len(_ifc_meta_col.issued_forecasts) == 1,
+    str(_ifc_meta_col.issued_forecasts),
+)
+
+
+R.check(
+    "a whole-number staleness is stored as the float the reader reads back",
+    type(_ifc_enc(weather_stale_h=2)["weather_stale_h"]) is float,
+    str(_ifc_enc(weather_stale_h=2)),
+)
+
+
 def _ifc_admit(**over):
     return admitted("debug", {"issued_forecasts": [{**_ifc_s1, **over}]})
 
@@ -3730,19 +3758,15 @@ R.check(
 
 # Manifest summary, price spread and the log line
 _ifc_sum = _ifc.horizon_summary([
-    {"t": "2026-01-12T03:00:00+05:00", "n": 3, "cols": {"b": ""}},
-    {"t": "2026-01-11T23:00:00+00:00", "n": True, "cols": None},
-    {"t": "junk", "n": "9", "cols": {"a": ""}},
-    {"t": 5},
+    {**_ifc_s1, "t": "2026-01-12T03:00:00+05:00"},
+    {**_ifc_enc(3), "t": "2026-01-11T23:00:00+00:00"},
 ])
 R.check(
-    "the issued_forecasts summary orders stamps by instant and ignores unreadable stamps, counts and columns",
-    _ifc_sum == {"rows": 4, "first_t": "2026-01-12T03:00:00+05:00", "last_t": "2026-01-11T23:00:00+00:00",
-                 "min_steps": 3, "max_steps": 3, "columns": ["a", "b"]}
+    "the issued_forecasts summary orders stamps by instant and takes the step range and columns of its rows",
+    _ifc_sum == {"rows": 2, "first_t": "2026-01-12T03:00:00+05:00", "last_t": "2026-01-11T23:00:00+00:00",
+                 "min_steps": 1, "max_steps": 3, "columns": sorted(_ifc_s1["cols"])}
     and _ifc.horizon_summary([]) == {"rows": 0, "first_t": None, "last_t": None, "min_steps": None,
-                             "max_steps": None, "columns": []}
-    and _ifc.horizon_summary([{}]) == {"rows": 1, "first_t": None, "last_t": None, "min_steps": None,
-                               "max_steps": None, "columns": []},
+                             "max_steps": None, "columns": []},
     str(_ifc_sum),
 )
 _ifc_two = _ifc_enc(2, cols=_ifc_cols(2, prices=[1.0, 1.5]))

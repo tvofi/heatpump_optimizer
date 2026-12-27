@@ -265,10 +265,18 @@ decide() { # $1 the raw payload; stdout: a refusal message, or nothing
 
 if [ "$SELF_TEST" = 1 ]; then
   pass=0; fail=0
+  hung() { printf '  FAIL %s (no answer within the deadline)\n' "$1"; exit 2; }
+  # macOS has no timeout(1); 124 is its status, and the whole group dies so no parser loops on.
+  limit() { python3 -IS -c '
+import os, subprocess, sys
+p = subprocess.Popen(sys.argv[1:], start_new_session=True)
+try: sys.exit(p.wait(10))
+except subprocess.TimeoutExpired: os.killpg(p.pid, 9); sys.exit(124)' "$@"; }
+  timed() { limit bash -c "$(declare -f extract arm decide); decide \"\$1\"" "$0" "$1"; }
   st() { # want(refuse|allow), command, label
     local payload out got
     payload=$(python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","tool_input":{"command":sys.argv[1]}}))' "$2")
-    out=$(decide "$payload")
+    out=$(timed "$payload"); [ $? -eq 124 ] && hung "$3"
     got=allow; [ -n "$out" ] && got=refuse
     if [ "$got" = "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$3"
     else fail=$((fail+1)); printf '  FAIL %s (got %s, wanted %s)\n' "$3" "$got" "$1"; fi
@@ -309,7 +317,7 @@ EOF'                                               "a heredoc body holding pkill
   gst() { # want(refuse|allow), command, cwd, label, [state dir]
     local payload out got
     payload=$(python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}))' "$2" "$3")
-    out=$(HPO_STATE_DIR="${5-$gtmp/state}" decide "$payload")
+    out=$(HPO_STATE_DIR="${5-$gtmp/state}" timed "$payload"); [ $? -eq 124 ] && hung "$4"
     got=allow; [ -n "$out" ] && got=refuse
     if [ "$got" = "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$4"
     else fail=$((fail+1)); printf '  FAIL %s (got %s, wanted %s)\n' "$4" "$got" "$1"; fi
@@ -333,6 +341,99 @@ EOF'                                               "a heredoc body holding pkill
   gst allow  "git -C $gtmp/orch show origin/main:README.md" "$gtmp/other" "guard: show of main is allowed (null control)"
   gst allow  'git pull'                         "$gtmp/other" "guard: pull in another repository is allowed (null control)"
   gst allow  'git pull'                         "$gtmp/orch"  "guard: inert without HPO_STATE_DIR (null control)" ""
+  # ONE ROW PER MEMBER AND PER PARSER ARM, end to end: exit status and the refusal's own words.
+  self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+  throwaway_git_init "$gtmp/sub" -q; mkdir "$gtmp/orch/sub"; ln -s orch "$gtmp/link"
+  drive() { # command, words of the refusal ('' = allowed), label, [cwd; - sends none and runs in the checkout]
+    local payload err rc from="$gtmp/other" cwd="${4-$gtmp/other}"
+    [ "$cwd" = - ] && { from="$gtmp/orch"; cwd=; }
+    payload=$(python3 -c 'import json,sys; d={"tool_name":"Bash","tool_input":{"command":sys.argv[1]}}; sys.argv[2] and d.update(cwd=sys.argv[2]); print(json.dumps(d))' "$1" "$cwd")
+    err=$(cd "$from" && HOME="$gtmp" GUARD_AT="$gtmp/orch" HPO_STATE_DIR="$gtmp/state" limit bash "$self" 2>&1 >/dev/null <<<"$payload"); rc=$?
+    [ "$rc" -eq 124 ] && hung "$3"
+    if { [ -n "$2" ] && [ "$rc" -eq 2 ] && [[ $err == *"$2"* ]]; } || { [ -z "$2" ] && [ "$rc" -eq 0 ] && [ -z "$err" ]; }; then
+      pass=$((pass+1)); printf '  ok   %s\n' "$3"
+    else fail=$((fail+1)); printf '  FAIL %s (rc %s: %s)\n' "$3" "$rc" "$err"; fi
+  }
+  K='`pkill` kills processes by name'
+  F='`kill fed by pgrep` kills processes by name'
+  moves() { printf '`git %s` would move HEAD' "$1"; }
+  same() { # the production list's name, then this test's own members
+    if { extract HPO_PRE_BASH_PARSE_PY; extract HPO_PRE_BASH_GUARD_PY; } | python3 -c '
+import ast, sys
+name, mine = sys.argv[1], sys.argv[2:]
+nodes = list(ast.walk(ast.parse(sys.stdin.read())))
+left = {"git value options": "w[i]", "redirects": "w[-1:]"}.get(name)
+if left:
+    found = [n.comparators[0] for n in nodes if isinstance(n, ast.Compare) and isinstance(n.ops[0], ast.In) and ast.unparse(n.left) == left]
+else:
+    found = [n.value for n in nodes if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == name]
+sys.exit(not (len(found) == 1 and sorted(ast.literal_eval(found[0])) == sorted(mine)))' "$@"; then
+      pass=$((pass+1)); printf '  ok   the %s list is the one driven here\n' "$1"
+    else fail=$((fail+1)); printf '  FAIL the %s list is the one driven here\n' "$1"; fi
+  }
+  movers=(checkout switch reset pull merge rebase stash clean restore)
+  wraps=(sudo doas xargs env nohup exec time command nice stdbuf setsid timeout builtin '!')
+  reserved=(if then else elif do while until '{')
+  shells=(bash sh zsh dash ksh)
+  valopts=(-c --git-dir --work-tree --namespace)
+  seps=(' ' $'\t' $'\n' ';' '&' '|' '(' ')')
+  sepcmds=('pkill x' $'pkill\tx' $'pkill\ntrue' 'pkill;true' 'pkill&' 'pkill|cat' 'diff <(pkill x) y' '(pkill)')
+  redirects=('<' '>')
+  same MOVERS "${movers[@]}"
+  for m in "${movers[@]}"; do drive "git $m" "$(moves "$m")" "member: MOVERS $m" "$gtmp/orch"; done
+  same WRAP "${wraps[@]}"
+  for m in "${wraps[@]}"; do drive "$m pkill x" "$K" "member: WRAP $m"; done
+  same RESERVED "${reserved[@]}"
+  for m in "${reserved[@]}"; do drive "$m pkill x" "$K" "member: RESERVED $m"; done
+  same SHELLS "${shells[@]}"
+  for m in "${shells[@]}"; do drive "$m -c 'pkill x'" "$K" "member: SHELLS $m"; done
+  same 'git value options' "${valopts[@]}"
+  for m in "${valopts[@]}"; do drive "git $m x=y reset" "$(moves reset)" "member: git value option $m" "$gtmp/orch"; done
+  same SEP "${seps[@]}"
+  for i in "${!seps[@]}"; do drive "${sepcmds[i]}" "$K" "member: SEP $(printf %q "${seps[i]}") ends a word"; done
+  same redirects "${redirects[@]}"
+  for m in "${redirects[@]}"; do drive "pgrep -f x 2$m&1 | xargs kill" "$F" "member: $m before & does not end the statement"; done
+  # command position
+  for c in $'\tpkill x' 'true; pkill x' $'true\npkill x' 'true & pkill x' 'true | pkill x' 'true || pkill x' '(pkill x)' \
+      'case a in a) pkill x ;; esac' '/usr/bin/pkill x' 'A=1 pkill x' '/usr/bin/sudo -E pkill x' '\pkill x' "'pkill' x" '"pkill" x' \
+      $'# c\npkill x' 'echo "a"; pkill x' 'echo $(pkill x)' 'echo "$(pkill x)"' 'echo `pkill x`' 'echo "`pkill x`"' \
+      'eval pkill x' 'bash "$(true)" -c "pkill x"' $'cat <<EOF\nx\nEOF\npkill x' $'cat <<<word\npkill x' \
+      $'cat <<-EOF\n\tx\n\tEOF\npkill x' $'echo $((1<<2))\npkill x'; do
+    drive "$c" "$K" "run: $(printf %q "$c")"
+  done
+  for c in 'eval pkill x; eval true' 'eval pkill x& eval true' 'eval pkill x| eval true' 'eval pkill x <(eval true)' \
+      'diff <(eval pkill x) eval' 'echo $(eval pkill x)' 'echo `eval pkill x`'; do
+    drive "$c" "$K" "eval body is read: $c"
+  done
+  drive 'pgrep x | cat | xargs kill' "$F" "a pipeline is one statement"
+  for c in 'pgrep x; kill 1' 'pgrep x && kill 1' 'pgrep x & kill 1' 'pgrep x || kill 1' $'pgrep x\nkill 1' \
+      'true # x; pkill y' 'echo "x; pkill y"' "echo 'x; pkill y'" 'echo "\"; pkill y"' 'echo \; pkill y' 'grep -c pkill f' \
+      "grep -c 'pkill x' f" 'bash -c true pkill' '--foo pkill x' "eval 'true;'; echo pkill x" \
+      $'cat <<-EOF\npkill x\n\tEOF' $'cat << "EOF"\npkill x\nEOF' $'cat <<\'EOF\'\npkill x\nEOF' \
+      $'cat <<A <<B\nx\nA\npkill y\nB' $'cat <<EOF\nEOF x\npkill y\nEOF' \
+      'echo `echo a` pkill x' 'echo $(true) pkill x' "echo 'kill" "bash f.sh 'pkill x'"; do
+    drive "$c" '' "not run: $(printf %q "$c") (null control)"
+  done
+  # the guard's directory
+  P=$(moves pull)
+  drive 'git $(true) pull' "$P" "guard: an empty substitution is not the subcommand" "$gtmp/orch"
+  drive 'echo pull git' '' "guard: only git's words are read as git's (null control)" "$gtmp/orch"
+  err=$(unset HPO_STATE_DIR; limit bash "$self" 2>&1 <<<'{"tool_input":{"command":"git status"}}'); rc=$?
+  if [ "$rc" -eq 0 ] && [ -z "$err" ]; then pass=$((pass+1)); printf '  ok   %s\n' "guard: an unset HPO_STATE_DIR says nothing"
+  else fail=$((fail+1)); printf '  FAIL %s (rc %s: %s)\n' "guard: an unset HPO_STATE_DIR says nothing" "$rc" "$err"; fi
+  drive "git -C ../orch pull" "$P" "guard: a relative -C is resolved against cwd"
+  drive "git --no-pager pull" "$P" "guard: an option without a value is read past" "$gtmp/orch"
+  drive "git -C $gtmp/link pull" "$P" "guard: a symlink into the checkout is followed"
+  drive "git -C $gtmp/orch/sub pull" "$P" "guard: a subdirectory is the checkout"
+  drive 'git -C ~/orch pull' "$P" "guard: ~ is expanded"
+  drive 'cd "$GUARD_AT" && git pull' "$P" "guard: a variable in cd is expanded"
+  drive "cd -P $gtmp/orch && git pull" "$P" "guard: a cd option is not the directory"
+  drive "cd && git pull" "$P" "guard: a bare cd keeps the directory" "$gtmp/orch"
+  drive 'git pull' "$P" "guard: without a cwd the process directory stands" -
+  drive "cd $gtmp/other && git pull" '' "guard: cd out of the checkout is followed (null control)" "$gtmp/orch"
+  drive "git -C $gtmp/sub pull" '' "guard: pull in a second repository is allowed (null control)"
+  printf '%s\n' "$gtmp/link" > "$gtmp/state/orch-checkout"
+  drive 'git pull' "$P" "guard: a marker that is a symlink names the checkout" "$gtmp/orch"
   rm -f "$gtmp/state/orch-checkout"
   gst allow  'git pull'                         "$gtmp/orch"  "guard: inert without the marker file (null control)"
   rm -rf "$gtmp"
@@ -340,8 +441,8 @@ EOF'                                               "a heredoc body holding pkill
   # drives `decide`, none of them the wrapper that reads the payload and turns a
   # message into an exit status -- where pre-edit.sh was inert once.
   e2e() { # want-rc, payload, label
-    bash "$0" >/dev/null 2>&1 <<<"$2"
-    local got=$?
+    limit bash "$0" >/dev/null 2>&1 <<<"$2"
+    local got=$?; [ "$got" -eq 124 ] && hung "$3"
     if [ "$got" -eq "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$3"
     else fail=$((fail+1)); printf '  FAIL %s (rc %s, wanted %s)\n' "$3" "$got" "$1"; fi
   }

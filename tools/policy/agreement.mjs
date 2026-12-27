@@ -20,8 +20,9 @@
 //  2. DISCOVERY (the bounded direction, decision 0003). A regex source that
 //     appears in two or more governance code files is a grammar written twice.
 //     Each such grammar must be named in SHARED_GRAMMARS with a disposition --
-//     a PAIR above that drives it, the one module that now holds it, or why it
-//     is not a concept -- and an entry whose grammar no longer spans two files
+//     a PAIR above that drives it, the one module that now holds it, why its
+//     copies are identical on purpose, or why it is not a concept. An entry
+//     whose grammar no longer spans two files
 //     is DEAD -- unless it names the second reader it awaits (AN ENTRY BEFORE
 //     ITS SECOND READER, below discovery). A second reader written tomorrow with a copied grammar is found
 //     without anyone listing it; one with a DIFFERENT grammar is not, which is
@@ -451,14 +452,7 @@ const PAIRS = [
         'stamp.py pr_from_subject': (s) => m[s].stamp,
         'delivery_status.py subject_number': (s) => m[s].delivery_status,
         'policy_lint.mjs resolvePrFromCommit (gap recovery)': (s) => (pl.resolvePrFromCommit(s, []) || {}).pr || null,
-        'policy_lint.mjs enumerateMerges (offline subject mode)': Object.assign(
-          (s) => (pl.enumerateMerges([{ sha: 'x', subject: s }], null).prs[0] || {}).pr || null,
-          // ACCEPTED ASYMMETRY (F11.1 forward-carry): the
-          // offline mode reads the squash `(#N)` shape only. Its zero is the
-          // could-not-enumerate signal (`enumSkipLine`); widening it would change
-          // what that zero means. The merge-commit shape must therefore answer
-          // null HERE: an answer means the asymmetry is stale and is refused.
-          { narrow: MERGE_SHAPE, why: 'offline subject mode reads the squash shape only (enumSkipLine)' }),
+        'policy_lint.mjs enumerateMerges (offline subject mode)': (s) => (pl.enumerateMerges([{ sha: 'x', subject: s }], null).prs[0] || {}).pr || null,
       }
     },
   },
@@ -485,7 +479,7 @@ const PAIRS = [
     async readers() {
       const out = py('governance_jobs')
       const gov = new Set(out.gov); const pin = new Set(out.pin)
-      return { 'governance_cost.py GOV': (j) => gov.has(j), "tests/entities.py _GOV_FILES (+ the 'briefs' null control)": (j) => pin.has(j) }
+      return { 'governance_cost.py GOV': (j) => gov.has(j), "tests/entities.py _GOV_FILES and _GOV_CI_JOBS (+ the 'briefs' null control)": (j) => pin.has(j) }
     },
   },
   {
@@ -562,8 +556,9 @@ const PAIRS = [
 // ---- discovery ---------------------------------------------------------------
 
 // Normalized regex source -> disposition. `pair:<concept>` (driven above),
-// `module:<path>` (one module holds it; the other files import it), or
-// `not-a-concept:<why>`. Seeded by the root-cause seat with the round-9
+// `module:<path>` (one module holds it; the other files import it),
+// `identical:<why>` (a grammar of ours, copied on purpose: the reason names the
+// copies), or `not-a-concept:<why>` (no grammar of ours). Seeded by the root-cause seat with the round-9
 // instances only; the barrier pull request classifies every entry the
 // discovery arm prints. Any of them may end ` (awaits <path>)` while its
 // grammar's second reader is still to land (AN ENTRY BEFORE ITS SECOND READER).

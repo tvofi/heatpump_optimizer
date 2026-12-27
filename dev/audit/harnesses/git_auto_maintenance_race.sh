@@ -9,11 +9,11 @@
 # once two loose objects share the objects/17 shard (builtin/gc.c
 # geometric_repack_auto_condition, odb/source-loose.c's approximate count).
 # The seat's git (2.38) never reaches that condition on a small repository,
-# so this harness MODELS it: a `git` shim on PATH runs the real git, then --
-# after commit or merge, and only when git 2.55's own gate would
-# (run-command.c prepare_auto_maintenance: `maintenance.auto`, falling back
-# to `gc.auto > 0`) -- forks a detached writer that keeps creating files in
-# objects/pack for WRITE_S seconds, as the repack's temporary pack files do.
+# so this harness MODELS it: a `git` shim on PATH runs the real git. After
+# commit or merge, if git 2.55's own gate (`maintenance.auto`, falling back to
+# `gc.auto > 0` in run-command.c prepare_auto_maintenance) would fire, it
+# forks a detached writer. That writer creates files in objects/pack for
+# WRITE_S seconds, as repack's temporary pack files do.
 # The gate is read through the real `git config`, so the shim honours the
 # same config the fix sets, by whatever route it is set.
 #
@@ -24,10 +24,10 @@
 #     bash dev/audit/harnesses/git_auto_maintenance_race.sh [RUNS] realgit|realgit-forced
 #
 # Arms `realgit` and `realgit-forced` use no model either: they put GIT_BIN
-# first on PATH. `realgit-forced` also injects
+# first on PATH. Arm `realgit-forced` also injects
 # maintenance.geometric-repack.auto=-1 through GIT_CONFIG_PARAMETERS (the -c
-# channel, separate from the GIT_CONFIG_COUNT channel the fix uses), so the
-# real repack fires on every commit or merge. This method is the #2051 fix
+# channel, separate from the GIT_CONFIG_COUNT channel the fix uses). The real
+# repack then fires on every commit or merge. This method is the #2051 fix
 # reviewer's (review-2051 realgit_race.sh, git 2.55.0 built from git/git
 # v2.55.0), adopted here so a later seat can rerun it.
 #
@@ -42,6 +42,7 @@
 set -u
 RUNS="${1:-3}"
 ARM="${2:-shim}"
+case "$RUNS" in *[!0-9]*) echo "git_auto_maintenance_race: RUNS is a count, not '$RUNS'" >&2; exit 2 ;; esac
 repo_root() {
   local d="$1"
   if [ -f "$d" ]; then

@@ -12,13 +12,15 @@ and at its merge base and diffs the two.
   cells    every cell of dev/audit/rounds/round11/D0/s1/cells.py whose arm
            solves with hot water (dhw-6h, dhw-24h, dhw-48h, twozone-dhw-24h,
            pinned-dhw-24h, wood-coil, coord_dhw, coord_all_features: 64 cells).
-           Per cell, one ROW line: ncand0, the candidates of the first
-           ``optimizer:_multi_start_minimize`` call; f0, that call's objective
-           at the x it returns; gap0, f0 less race.py's recorded best feasible
-           challenger for that call (out/<cell>.json, baseline 92d38ecb, equal
-           at main 0718b3c629 to every printed digit for the finder's cells);
-           obj, the shipped OptimizationResult.objective_value; cpu, the
-           process seconds of the cell's solve (provisional: shared box).
+           Per cell, one ROW line gives ncand0 (candidates of the first
+           ``optimizer:_multi_start_minimize`` call) and f0 (that call's
+           objective at the x it returns). It adds gap0, meaning f0 less
+           race.py's recorded best feasible challenger for that call
+           (out/<cell>.json, baseline 92d38ecb, equal at main 0718b3c629 to
+           every printed digit for the finder's cells). Last come obj (the
+           shipped OptimizationResult.objective_value) and cpu (the process
+           seconds of the cell's solve; provisional: shared box).
+
   fixtures the golden fixtures env_drift.py names as moved, each solved by
            tests/golden.py's capture: one OBJ line, the objective_value of
            every optimize() call the capture makes.
@@ -28,9 +30,12 @@ x production returns, never an input attribute. Compare two runs with
 ``cmp`` (prints per-cell deltas and the up/down/same counts; a delta under
 1e-6 counts as same).
 
-Run:   PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells [substring] > head.txt
-       PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py fixtures away_setback,horizon_48h
-       python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cmp base.txt head.txt
+Run:
+
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells [substring] > head.txt
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py fixtures away_setback,horizon_48h
+    python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cmp base.txt head.txt
+
 Null control: the same command at the merge base (git worktree), whose rows
 the head's are diffed against; a DHW-off cell is not in the sweep because
 the DHW-off path's starts are byte-identical (env_drift.py --all).

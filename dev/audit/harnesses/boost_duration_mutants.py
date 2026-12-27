@@ -20,6 +20,9 @@ import pathlib
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 PKG = "custom_components/heatpump_optimizer/"
 PY = ([sys.executable, "tests/boost_duration.py"], 300)
 CARD = (["node", "tests/card.mjs"], 1800)
@@ -96,6 +99,7 @@ MUTANTS = {
 
 def main() -> int:
     card = "--no-card" not in sys.argv
+    mutant_guard.arm(sorted({m[0] for m in MUTANTS.values()}), root=pathlib.Path.cwd())
     status = 0
     for name, (path, (cmd, timeout), a, b) in MUTANTS.items():
         if cmd[0] == "node" and not card:

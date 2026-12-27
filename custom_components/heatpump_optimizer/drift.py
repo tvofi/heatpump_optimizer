@@ -16,7 +16,7 @@ pattern: evidence strings, explicit release, nothing actuates from here.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any, Final
@@ -99,6 +99,16 @@ def utc_elapsed_seconds(newer: datetime, older: datetime) -> float:
     return (utc_instant(newer) - utc_instant(older)).total_seconds()
 
 
+def departed(marks: Iterable[tuple[str, datetime | None]], since: datetime | None) -> str | None:
+    """The first of ``marks`` a sample opened at ``since`` reaches back over, or ``None``.
+
+    A mark is a way the pump runs other than commanded and the last instant it
+    did. The sample ends now, so that instant alone decides, however many
+    cycles the sample spans. An unknown start (``None``) reaches over any mark.
+    """
+    return next((why for why, at in marks if at is not None and (since is None or utc_elapsed_seconds(at, since) >= 0.0)), None)
+
+
 def not_ahead(stamp: datetime | None, now: datetime) -> datetime | None:
     """``stamp``, or ``now`` where it is ahead of it: the clock was set back since.
 
@@ -158,9 +168,9 @@ def stored_instant(
     """
     if isinstance(raw, datetime):
         when = raw
-    elif isinstance(raw, str) and raw.strip():
+    elif isinstance(raw, str) and (text := raw.strip()):
         try:
-            when = datetime.fromisoformat(raw.strip())
+            when = datetime.fromisoformat(text)
         except (ValueError, OverflowError):
             return None
     else:
@@ -170,7 +180,8 @@ def stored_instant(
         if when.tzinfo is not None or naive_zone is None
         else when.replace(tzinfo=naive_zone)
     )
-    if result.tzinfo is not None and not _UTC_MIN <= result <= _UTC_MAX:
+    # An offset is under a day: only the calendar's end years can leave the range.
+    if result.tzinfo is not None and not 1 < result.year < 9999 and not _UTC_MIN <= result <= _UTC_MAX:
         return None
     return result
 

@@ -181,6 +181,45 @@ if [ "${1:-}" = "--self-test" ]; then
     git -C "$T" checkout -- custom_components/heatpump_optimizer/optimizer.py >/dev/null 2>&1
     e2e_err 0 "$T" 0 'optimizer.py' "END TO END: and nothing is said once the arm is restored (null control)"
 
+    # The other two states of the arm pattern.
+    ARM=custom_components/heatpump_optimizer/optimizer.py
+    printf 'x = 2\n' >"$T/$ARM"; git -C "$T" add "$ARM"
+    e2e_err 0 "$T" 1 'optimizer.py' "END TO END: a staged mutation arm is named"
+    printf 'x = 3\n' >"$T/$ARM"
+    e2e_err 0 "$T" 1 'optimizer.py' "END TO END: an arm staged and modified again is named"
+    git -C "$T" reset -q --hard
+
+    # One state each: committed on the branch, and a policy file renamed out of
+    # the corpus, which rename detection would list by its new name only.
+    printf 'process.exit(1)\n' >"$LINT"
+    git -C "$T" update-ref refs/remotes/origin/main HEAD
+    git -C "$T" mv CLAUDE.md moved.txt
+    e2e 2 "$T" '{}' "END TO END: a staged rename out of the corpus exits 2"
+    git -C "$T" -c user.email=t@t -c user.name=t commit -qm mv
+    e2e 2 "$T" '{}' "END TO END: a committed rename out of the corpus exits 2"
+    git -C "$T" reset -q --hard refs/remotes/origin/main
+    mv "$T/CLAUDE.md" "$T/moved.txt"; git -C "$T" add -N moved.txt
+    e2e 2 "$T" '{}' "END TO END: an intent-to-add rename out of the corpus exits 2"
+    git -C "$T" reset -q --hard; rm -f "$T/moved.txt"
+
+    # The linter at its real path; the stub above sits at the retired one.
+    printf 'changed\n' >"$T/CLAUDE.md"
+    mkdir -p "$T/tools/policy"; mv "$LINT" "$T/tools/policy/policy_lint.mjs"
+    e2e 2 "$T" '{}' "END TO END: a red linter at tools/policy/ exits 2"
+
+    # A project dir that is gone must not fall back to the red corpus in the cwd.
+    SELF=$(cd "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
+    (cd "$T" && CLAUDE_PROJECT_DIR="$T/absent" bash "$SELF" >/dev/null 2>&1 <<<'{}')
+    st $? 0 "END TO END: a project dir that does not exist fails OPEN"
+
+    # Two boxes that cannot answer, each with that same red corpus.
+    N=$(mktemp -d); for b in bash cat git python3 grep head sed cut dirname; do ln -s "$(command -v "$b")" "$N/$b"; done
+    PATH="$N" CLAUDE_PROJECT_DIR="$T" bash "$0" >/dev/null 2>&1 <<<'{}'
+    st $? 0 "END TO END: no node on PATH fails OPEN"
+    rm -rf "${N:?}"
+    git -C "$T" update-ref -d refs/remotes/origin/main
+    e2e 0 "$T" '{}' "END TO END: no origin/main fails OPEN"
+
     # THE COMMAND THAT WIRES THIS FILE, read from settings.json and run as the
     # harness runs it. A session whose project dir is not this repository (an
     # orchestrator in a scratch workspace) has no hook at "$CLAUDE_PROJECT_DIR";

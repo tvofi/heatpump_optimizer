@@ -6,7 +6,7 @@ night's survivors, and what `drain_pool` draws of them at a tree.
 
 Each LOG is one `mutation-ledger (K)` job log (the jobs API). A row is one
 site of `pin_results`'s report, keyed `FILE:LINE KIND` on the head that run
-measured, so each night's rows are mapped to the site's anchor and `old` text
+measured. Each night's rows are mapped to the site's anchor and `old` text
 by `inventory()` at that night's own head, in a detached worktree. The rule:
 
 * evaluated -- a `pinned` or `UNPINNED` row not `skip-budget` (a `NOT RUN`
@@ -18,13 +18,13 @@ by `inventory()` at that night's own head, in a detached worktree. The rule:
 
 Controls printed beside each figure: rows that map to no site (`unmapped`,
 which would hide repeats), and the self-pair -- a night against its own
-survivors -- whose repeats must be at least its own survivor count, so a
+survivors -- whose repeats must be at least its own survivor count. Thus a
 mapping that could not match a site reads 0 there too.
 
 `--tree PATH` (repeatable) then draws the night's whole slice (`--seed`, the
 nightly's 4 shards x `--max 80`) at that checkout and counts prior survivors in
-it, passing every earlier survivor still unpinned there as `survived=` when that
-tree's `drain_pool` takes it, and also without, as the null control.
+it. It passes every earlier survivor still unpinned there as `survived=` when that
+tree's `drain_pool` takes it, and also runs without, as the null control.
 """
 from __future__ import annotations
 

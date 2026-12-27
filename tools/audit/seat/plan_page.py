@@ -16,45 +16,52 @@ artifact over the roster alone; this is the page over the plan.
 
 What it reads live is display state, not schedule: the roster (through
 `roster_lib`, at the plan's own `generated.roster_ref` unless `--roster-ref`
-names another; an `origin/` ref is fetched first unless `--no-fetch`), and
+names another; an `origin/` ref is fetched first unless `--no-fetch`). It reads
 from GitHub the issue states, the open pull requests and the merged
-pull-request titles, heads and merge commits (`gh`, or a `--github-snapshot`
-JSON file of the same shape: {"issues": [{number, title, state}],
+pull-request titles, heads and merge commits. GitHub is read with `gh`, or from
+a `--github-snapshot` JSON file of the same shape:
+{"issues": [{number, title, state}],
 "open_prs": [{number, head_ref, title}], "merged_prs": [{number, title,
-head_ref, merge_commit_sha, merged_at}]}).
+head_ref, merge_commit_sha, merged_at}]}.
 
 REFUSALS (exit 1): a plan `replan.stale_reason` calls stale -- its roster
 blob is not the roster's blob at the ref now --, a plan `replan.check_plan`
-refuses (a plan recording no duration model among them), and an `origin/` roster ref that
-cannot be fetched. The freshness rule is replan.py's, so `--check` and this
-page cannot disagree about which plans are current. A refusal writes the
+refuses (a plan recording no duration model among them). Also refused: an
+`origin/` roster ref that cannot be fetched. The freshness rule is
+replan.py's, so `--check` and this page cannot disagree about which plans
+are current. A refusal writes the
 UNAVAILABLE page to `--html`: a heading naming what could not be read, every
 figure a dash, no table -- never a page of zeros, and never a stale page left
 in place as if current. `state_docs.py --plan` publishes this page beside the
 plan table, keeping the last good page at the state ref when one exists.
 
 Status classes, one per group:
-  done     resume.stage in roster_lib.DONE_STAGES; labelled with the PR it
-           merged through (merge commit first, then the latest merged PR
-           whose branch answers for the group, then the commit's sha8);
-  live     resume.stage in replan.LIVE_STAGES (queued for a slot when the
-           plan starts it later than the replan instant);
-  partial  a merged `R<N>-GROUP:` titled PR delivered part of an open group;
-  blocked  an `after` target is not done, and nothing of it merged;
-  held     resume.stage is a human disposition (roster_lib.DISPOSITION:
-           absorbed, carries-open, deferred, ...), labelled with that word and,
-           for an absorbed group, the group it went to (`absorbed_into`); it is
-           neither merged nor ready to dispatch;
-  ready    everything else.
+  `done`    resume.stage in roster_lib.DONE_STAGES, or a discharged group (a
+            merged carries-open one with every carry marked). Labelled with the
+            PR it merged through (merge commit first, then the latest merged PR
+            that answers for the group, then the commit's sha8, else
+            "folded into another group").
+  `live`    the plan's groups[g].live (queued for a slot when the group is not
+            inherited and the plan starts it later than the replan instant).
+  `partial` a merged `R<N>-GROUP:` titled PR delivered part of an open group.
+  `blocked` an `after` target still gates it (`roster_lib.gates`; a discharged
+            one does not), and nothing of it merged.
+  `held`    resume.stage is a human disposition (roster_lib.DISPOSITION:
+            absorbed, carries-open, deferred, ...), labelled with that word and,
+            for an absorbed group, the group it went to (`absorbed_into`). It is
+            neither merged nor ready to dispatch. A discharged one is done.
+  `ready`   everything else.
 A branch answers for a group by `roster_lib.group_for_branch`, then by its
-last segment against the tails of the roster's `resume.branch` values (with a
-`-pr` suffix dropped): `fix/r10-ci-layout-g` names R10-CI-LAYOUT only that way;
-failing both, by the one roster group id its title names.
+last segment against the tails of the roster's `resume.branch` values (as it
+is, then with every `-pr` in it removed): `fix/r10-ci-layout-g` names
+R10-CI-LAYOUT only that way. A PR whose branch answers for no group goes to the
+one roster group id its title names.
 
 The round's phases (`plan_phases.py`, its file under `dev/programme/round<N>/`)
-are drawn above the group lanes: `--phases FILE`, else the checkout's newest
-round phases file; an invalid one is its section's PHASES UNAVAILABLE, never
-the page's.
+are drawn below the group lanes. `--phases FILE` names the file. Without it, the
+file of the plan's own round is taken, and none if that round has no file. Only
+a plan naming no round takes the highest-numbered round's file. An invalid file
+is its section's PHASES UNAVAILABLE, never the page's.
 
 `--self-test` drives every arm from fixtures in a throwaway repository, and
 never reaches GitHub: the fetch is replaced by one that fails the test.
@@ -82,7 +89,7 @@ import roster_lib  # noqa: E402 -- the one roster reader
 import replan  # noqa: E402 -- the one owner of plan.json and its freshness
 sys.path.insert(0, str(_SEAT.parent))
 import merge_throughput as mt  # noqa: E402 -- the flow board's computations
-import bottleneck_check  # noqa: E402 -- the one owner of the alert thresholds
+import bottleneck_check  # noqa: E402 -- its alerts; 0.6, 0.7 and 2 h are also typed here
 import plan_phases  # noqa: E402 -- the round's phases file and its section
 
 SELF = "tools/audit/seat/plan_page.py"
@@ -118,7 +125,8 @@ def _stage(group: dict) -> str | None:
 # ------------------------------------------------------------------- GitHub
 
 def fetch_github(gh_repo: str) -> dict:
-    """The snapshot this page reads, from `gh`. The page's only network edge."""
+    """The snapshot this page reads, from `gh`. Not the only network use:
+    `main` also runs `git fetch` for an `origin/` ref unless `--no-fetch`."""
     def gh(*args: str) -> str:
         return subprocess.run(["gh", *args], check=True, capture_output=True,
                               text=True).stdout
@@ -212,10 +220,11 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
     demoted = set((plan.get("generated") or {}).get("demoted_live") or [])
     start0 = plan["generated"]["start"]
     crit = set(plan["critical_path"])
-    # `closed` is the roster's own predicate (done stages and `absorbed`): it
-    # clears an after-edge and drops a group from the schedule. `merged` is the
-    # narrower class that renders done; an absorbed group stays held, naming
-    # the group it went to.
+    # `done` holds what the roster's `is_open` calls closed (done stages,
+    # `absorbed`, `refused`, `deferred`): no blocker, part or schedule is drawn.
+    # Which after-edge gates is `roster_lib.gates` (a deferred one does).
+    # `merged` is the narrower class that renders done; an absorbed group stays
+    # held, naming the group it went to.
     # A discharged group (replan's `discharged`: merged, carries-open, every
     # carry marked) is closed in the plan, so it renders merged and clears the
     # edges on it; the roster's own stage is left as written.
@@ -255,7 +264,7 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
                if a in G and a not in discharged and roster_lib.gates(G[a])]
         if g in done:
             blk = []  # a merged group waits on nothing (the legend's not-yet-done rule)
-        # A closed group (absorbed) delivered no part of an open one: the label
+        # A closed group delivered no part of an open one: the label
         # and the strip's count share this one predicate.
         part = [] if g in done else sorted(delivered.get(g) or [])
         sfx = f", part merged #{', #'.join(map(str, part))}" if part else ""
@@ -317,7 +326,7 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
             "wave": None if g in done else pg["wave"],
             "start": None if g in done else pg["start"],
             "finish": None if g in done else pg["finish"]})
-        if pg.get("done"):  # the plan counts it done (absorbed): nothing to draw
+        if pg.get("done"):  # done, or held behind a deferral: nothing to draw
             rows[-1].update(wave=None, start=None, finish=None)
     rows.sort(key=lambda r: (r["st"] != "done", r["finish"] or "", r["g"]))
     return rows
@@ -561,7 +570,7 @@ def _other_issues_sentence(proj: dict) -> str:
 
 
 def issues_section(roster: dict, plan: dict, snap: dict) -> str:
-    """The first section of the page: the open-issue count stepping down at each
+    """The section after the phases: the open-issue count stepping down at each
     projected close. Omitted, with a note, when the snapshot has no GitHub state."""
     if snap.get("offline"):
         return ('<section>\n  <h2>Projected open issues</h2>\n  <p class="note">Omitted: '
@@ -655,7 +664,7 @@ def flow_section(plan: dict, rows: list, flow: dict | None) -> str:
     """The flow metrics (proposal 2, tvofi 2026-11-07): throughput against
     takt, first-pass yield and the blocked-class mix, lead time per size,
     in-progress WIP against the slot cap, merge-wait per PR and train skips
-    per batch, all `merge_throughput.bottleneck_metrics`; the breaches
+    per batch, all `merge_throughput.bottleneck_metrics`. Also the breaches
     `bottleneck_check.judge` prints; and the critical-path lane as the full
     set, each group with its status. A source that cannot be read is
     UNAVAILABLE with its reason, never a zero."""
@@ -909,8 +918,8 @@ def iso_(t: dt.datetime) -> str:
 
 def capacity_section(plan: dict) -> str:
     """Below the lanes: how the pauses moved the plan (groups a pause cuts and
-    the resume cost each pays, groups that wait for the next window instead),
-    the allocation of estimated cost to each run window against its budget,
+    the resume cost each pays, groups that wait for the next window instead).
+    Then the allocation of estimated cost to each run window against its budget,
     and the cost model's per-class figures, all copied from plan.json."""
     cap = plan.get("capacity")
     if not cap:
@@ -1008,7 +1017,7 @@ def _when(s: str) -> str:
 def render(roster: dict, roster_src: str, plan: dict, snap: dict,
            flow: dict | None = None, phases: tuple | None = None) -> str:
     """The page. Pure: every input is an argument. `phases` is the round's
-    phases file as `(doc, violations, shown path)`, drawn above the lanes."""
+    phases file as `(doc, violations, shown path)`, drawn below the lanes."""
     # The page covers the plan's round only: a later round's groups are the
     # second tab's (`next_round_pane`), and the issues only they carry are not
     # this round's open issues.
@@ -1168,8 +1177,10 @@ def main(argv=None, fetch=fetch_github) -> int:
                    help="the live merge train's train.log, for the skip measure")
     p.add_argument("--no-flow", action="store_true", help="draw no flow metrics")
     p.add_argument("--phases", default=None,
-                   help="the round's phases file; default: the checkout's newest "
-                        "dev/programme/round<N>/phases.json (plan_phases.discover)")
+                   help="the round's phases file. Default: "
+                        "dev/programme/round<N>/phases.json for the plan's own round, "
+                        "none if absent. A plan naming no round takes the "
+                        "highest N (plan_phases.discover).")
     p.add_argument("--self-test", action="store_true")
     a = p.parse_args(argv)
     if a.self_test:
@@ -1440,9 +1451,9 @@ def _self_test() -> int:
             check("held: a disposition stage is its own class, naming the group it went to",
                   st["R9-HELD"][:2] == ("held", "absorbed into DONE-SHA"), st["R9-HELD"])
 
-            # The scratch generator's five defects (orch-machinery DESIGN.md S8 and
-            # 6.7), each as a fixture carrying its pre-fix shape; a mutant renderer
-            # line restoring the shape fails the arm (r10_plan_page_mutants.py).
+            # The scratch generator's five defects, each as a fixture carrying its
+            # pre-fix shape; a mutant renderer line restoring the shape fails the
+            # arm (r10_plan_page_mutants.py).
             # 1: `groups["R10-ARCH-DOCS"] = {... "stage": "not-started"}` overrode a
             # group the roster calls done. The status is the roster's, every group.
             check("defect 1: every row's status is the roster's own stage",
@@ -1887,6 +1898,11 @@ def _self_test() -> int:
                   "the issues chart and the tables",
                   0 <= both.find("<h2>Swimlanes</h2>") < both.find('id="phases"')
                   < both.find("<h2>Groups</h2>"))
+            word = ("above" if both.index("<h2>Swimlanes</h2>")
+                    < both.index("<h2>Round 9 phases</h2>") else "below")
+            check("groups and phases: the printed direction to the group lanes is the page's order",
+                  f"The fix waves are the group lanes {word}, " in both,
+                  re.findall(r"group lanes \w+", both))
             ticks = [re.findall(r'<text x="([\d.]+)" y="14" class="tick">([^<]*)', x)[:4]
                      for x in (sec, swimlanes(plan, build_rows(roster, plan, snap))[0])]
             check("groups and phases: the phases are drawn on the swimlanes' own time axis",

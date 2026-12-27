@@ -38,7 +38,8 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
 from .entry_config import EntryConfig
 from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
-from .store import QuarantiningStore, admitted, load_mapping, save_held
+from .store import QuarantiningStore, load_mapping, save_held
+from .store_schema import admitted
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -342,7 +343,7 @@ def _release(rec: _Record) -> bool:
     return True
 
 
-async def async_close(entry: Any) -> None:
+async def async_close(entry: HeatPumpOptimizerConfigEntry) -> None:
     """Unsubscribe, cancel the deferred save, then save; a second call does nothing."""
     rec = _RECORDS.get(entry)
     if rec is not None and _release(rec):
@@ -353,7 +354,7 @@ def _iso(seconds: int) -> str:
     return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
 
 
-def diagnostics_view(entry: Any) -> dict[str, Any] | None:
+def diagnostics_view(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any] | None:
     """The download's section: ``None`` with no source configured."""
     rec = _RECORDS.get(entry)
     if rec is None:

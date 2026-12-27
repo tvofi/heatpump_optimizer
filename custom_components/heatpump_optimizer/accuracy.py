@@ -158,10 +158,6 @@ class AccuracySample:
         )
 
 
-#: Lead-time buckets, hours (T5 #16). The margin a plan needs against its
-#: own uncertainty grows with how far ahead the promise was made; these
-#: are the distances at which that growth is measured.
-LEAD_BUCKETS: tuple[float, ...] = (1.0, 3.0, 6.0, 12.0, 24.0)
 #: EWMA rate per scored prediction — weeks-scale, like every other slow
 #: statistic here.
 LEAD_SIGMA_ALPHA = 0.05
@@ -481,7 +477,7 @@ class AccuracyTracker:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any] | None) -> "AccuracyTracker":
+    def from_dict(cls, data: dict[str, Any] | None, now_min: float = math.inf) -> "AccuracyTracker":
         tracker = cls()
         if not isinstance(data, dict):
             return tracker
@@ -544,7 +540,7 @@ class AccuracyTracker:
                     continue
                 tracker.lead_pending.append((when, lead, predicted))
         tracker.promises = _stored_promises(data.get("promises"))
-        tracker.draw = DrawRange.from_dict(data.get("draw"))
+        tracker.draw = DrawRange.from_dict(data.get("draw"), now_min)
         since = data.get("evidence_since")
         if since:
             tracker.evidence_since = stored_instant(
@@ -808,7 +804,7 @@ def heat_loss_refit(
         pair = _refit_pair(s, min_delta, max_residual)
         if pair is not None:
             num -= pair[0] * capacity
-            den += pair[1] * dt_hours
+            den += pair[1] * (s.interval_h or dt_hours)
             pairs += 1
     days = 0.0
     if settled:
@@ -829,11 +825,12 @@ def heat_loss_refit(
     }
 
 
-#: The longest a cycle a prediction was made for may have run, hours, up to a 96-minute interval.
+#: The floor of the longest cycle a prediction is settled over, hours: above the learners' 1.5, because what the
+#: pump drew in a longer gap was drawn and is booked, where a learner's sample over it would teach nothing.
 PAIR_MAX_H = 2.0
 
 
-def pairs_interval(elapsed_h: float, longest_h: float = PAIR_MAX_H) -> bool:
+def pairs_interval(elapsed_h: float, longest_h: float) -> bool:
     """A pending prediction this many hours old still describes the interval
     that just closed: not a re-run minutes later, not across a restart or a gap over ``longest_h``."""
     return 0.05 <= elapsed_h <= longest_h

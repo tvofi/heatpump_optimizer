@@ -37,6 +37,9 @@ def plain_types(value: Any) -> Any:
     Entity attributes have to survive Home Assistant's JSON serialization, and
     orjson rejects numpy types such as ``float32``, ``int64`` and ``ndarray``.
     """
+    t = type(value)
+    if t is float or t is int or t is str or t is bool or value is None:
+        return value
     if isinstance(value, dict):
         return {k: plain_types(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -97,7 +100,8 @@ def plan_horizon(
         return {}
 
     def column(values: Any, offset: int = 0, fill: Any = None) -> list[Any]:
-        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []
+        flat = values[offset:offset + n] if values is not None and len(values) else []  # one flat run: no recursion a value
+        have = [v.item() if isinstance(v, np.generic) else v for v in flat]
         return have + [fill] * (n - len(have))
 
     zones = result.zone_trajectories(params.two_zone_enabled)

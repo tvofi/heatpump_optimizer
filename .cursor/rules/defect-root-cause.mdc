@@ -141,8 +141,8 @@ set keeps the pre-ruling rule, exempting `nightly-status` unless the diff touche
 `REPORTER_INPUTS`. A red outside the set, an alert apart, blocks nothing; `nightly-status`
 grades `main`, where the orchestrator fixes its lane and dispatches Nightly
 (`web-fragments.md`). A cause outside this repository is named with its owner.
-An `instrument-self-tests` step red at the head that the diff's scope selects (all if unread)
-is the pull request's finding, a block (`fix-review.md` step 11); others stay unowed.
+An `instrument-self-tests` step red at the head but not in main's last concluded job, in the
+diff's scope (all if unread), is the PR's finding, a block (`fix-review.md` step 11).
 
 The first trigger, a released defect, has no moment cheaper than its issue:
 the **Root cause** section above carries it, and no verdict enforces it.

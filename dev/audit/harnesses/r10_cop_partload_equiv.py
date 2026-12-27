@@ -4,16 +4,16 @@
     PYTHONPATH=tests/hastub:. python3 \
         dev/audit/harnesses/r10_cop_partload_equiv.py [--identity]
 
-Metric: the number of probe inputs on which the operator's own rewrite of
-`thermal_model._partload_derate`'s lower bound -- `0.0 <= derate` written
-`0.0 < derate` -- makes the helper, and `ThermalParameters.from_config`
-through it, answer a different value than the tree's. The grid holds both
-bounds and their just-outside floats, +0.0 and -0.0, the non-finite floats,
-numeric strings, non-float types and numpy scalars; the anchor's other twin
-(`<= MAX` written `< MAX`) rides along as the differential's positive control.
-0 differing cells over that grid is an equivalent mutant on the probed domain:
-no check can kill it, so the ledger's `survivor_triage` mark for it is
-`equivalent` and never a gap.
+Metric: the number of probe inputs where the operator's rewrite of
+`thermal_model._partload_derate`'s lower bound (`0.0 <= derate` written
+`0.0 < derate`) changes its answer. Both the helper and
+`ThermalParameters.from_config` through it are checked against the tree's.
+The grid holds both bounds and their just-outside floats, +0.0 and -0.0,
+the non-finite floats, numeric strings, non-float types and numpy scalars;
+the anchor's other twin (`<= MAX` written `< MAX`) rides along as the
+differential's positive control. 0 differing cells over that grid is an
+equivalent mutant on the probed domain: no check can kill it, so the ledger's
+`survivor_triage` mark for it is `equivalent` and never a gap.
 Expected on this tree (chain R10-COP-PARTLOAD, the part-load derate):
     RESULT equiv_cells=40 count
     RESULT equiv_differs=0 count             (lower-bound twin, direct)
@@ -45,10 +45,10 @@ Baseline: the operator text is
 `thermal_model._partload_derate`; mutation is applied in memory, nothing on
 disk changes.
 Perturbation: --identity applies each mutant's *old* line as the "mutant";
-every RESULT count above must read 0, so a difference the normal run reports is
-the operator's and not the comparison's -- and the normal run's tie-only
-control, which differs on all seven tied cells, is what shows
-the comparison sees a difference there when one exists.
+every RESULT count above must read 0, so any difference reported is the
+operator's and not the comparison's. The normal run's tie-only control, which
+differs on all seven tied cells, shows the comparison sees a difference there
+when one exists.
 """
 from __future__ import annotations
 

@@ -403,15 +403,15 @@ Before 2026.11 the same four steps run in HACS:
 The integration follows Home Assistant's standard removal: **Settings →
 Devices & services → Heat Pump Cost Optimizer → ⋮ → Delete**, once per entry
 if you set up more than one heat pump. Deleting the entry removes its device
-and every one of its entities and stops every command to the heat pump. Three
+and every one of its entities and ends the optimizer's control of the heat pump. Three
 things are left behind on purpose, because deleting them is your call:
 
 - **The heat pump keeps its last command.** The last setpoint the optimizer
   wrote to your thermostat, or the last heat-curve displacement it published over MQTT, stays
-  in force until you set the pump's own controls back. Nothing else is restored on
-  removal: a heat-curve entity is the one exception, written back when the
-  integration unloads (0 for an offset, the value it held before the first
-  write for a stored parameter).
+  in force until you set the pump's own controls back. A power switch the
+  optimizer turned off is turned back on. A heat-curve entity is written back
+  when the integration unloads (0 for an offset, the value it held before the
+  first write for a stored parameter).
 - **The learned state.** Every entry keeps its learners and ledgers in 22 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
@@ -1143,6 +1143,7 @@ Each clears itself once the cause is gone.
 - **Learned model was restored from a snapshot** — the drift above happened while every input looked healthy, so the learners were rolled back automatically. Nothing is required.
 - **Frequency control stood down** — the compressor frequency kept diverging from the commanded value, so frequency control fell back to observe. Check the entity, then switch the frequency mode to observe, save, and back to control.
 - **Optimization keeps failing; the plan is going stale** — several solves in a row failed. Once the plan is a few intervals old the pump is handed back to its own heating curve. Look for a lost price or weather connection, or a solver error in the log.
+- **No heating plan N minutes after the start** — the first plan is not ready two update intervals after a start, so the pump follows its own heating curve. On a slow device the first calculation can take this long. The notice goes when the first plan is out; if it stays, look in the log for an optimization error.
 - **Electricity prices are outdated** — a price fetch failed, and the optimizer keeps planning on the last published prices while they still cover the current time. Once they run out it becomes unavailable until prices arrive again. Check the price source, its token or the price entity.
 - **Planning fell back to the slow in-process solver** — the separate solver process could not be used, so Home Assistant may feel briefly unresponsive on each solve. Attach the reported cause and the log to a bug report.
 - **Floor return temperature sensor is not reporting** — the slab temperature is carried forward from the plan's prediction until the sensor reads again. Check the entity, or clear the slot.
@@ -1162,6 +1163,7 @@ Each clears itself once the cause is gone.
 - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
 - **The downstairs temperature is modelled, not measured** — two-zone planning without a lower-floor thermometer. Assign the *Lower floor temperature sensor* to remove it.
 - **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.
+- **The pump return and the floor loop return are the same sensor** — one sensor is set as both, on a plant with a buffer tank or a mixing valve between the heat pump and the floor. Clear the floor loop return, or pick a sensor in the floor loop itself; a pump that feeds the floor loops directly is right to use one sensor.
 - **The floor return sensor reads far warmer than any floor loop** — the floor return field reads more than 12 K above the room, almost always the heat pump's own return or a buffer-tank sensor. The reading is ignored and the slab is estimated as with no sensor; pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty.
 - **Valve target above comfort** — the mixing-valve target is read as the room temperature the circuit holds, not a water temperature, and it is above the top of your comfort band. Nothing is changed (it can be deliberate, for example slab charging); if it is a flow temperature, set the room temperature or 0 on **Mixing valve**.
 - **The heat pump's hot water set-point is below the configured temperature** — the pump's own set-point stops it reaching the disinfection or minimum temperature. The notice's fix writes that temperature to the pump's entity, on the entity's step and within its maximum, and says which value it writes.
@@ -1327,7 +1329,8 @@ and saving it reports is the output of a model, not an accounting record.
 Where this documentation says "guaranteed", "safe" or "supported", it describes
 what the plan is solved to achieve or what the integration can interoperate
 with, never a warranty or a commitment to provide support. If the integration
-or Home Assistant stops, the heat pump stays wherever it was last told to be.
+or Home Assistant stops, the heat pump stays wherever it was last told to be,
+except that a normal stop turns a power switch the optimizer turned off back on.
 
 This project is not affiliated with, endorsed by, or supported by Home
 Assistant, HACS, Tibber, or any heat pump or controller manufacturer; their

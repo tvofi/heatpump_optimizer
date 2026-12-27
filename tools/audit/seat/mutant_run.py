@@ -8,9 +8,9 @@
     python3 -I tools/audit/seat/mutant_run.py --self-test
 
 SPEC MODE. `mutants.json` is a list of {name, file, old, new}. An automatic
-NULL mutant with no edit runs first and must be reported SURVIVED: a command
+NULL mutant with no edit runs first and must be reported SURVIVED. A command
 that fails or hangs on the unedited tree would kill every mutant for the wrong
-reason, so it is `UNMEASURED NULL` (this host's baseline is red), rc 3, before
+reason. So it is `UNMEASURED NULL` (this host's baseline is red), rc 3, before
 any mutant is applied, and never read as a kill. One
 `KILLED name` or `SURVIVED name` line per mutant (a non-zero command exit
 kills). Refusals, rc 2, before anything runs: a spec entry that is malformed,
@@ -20,7 +20,7 @@ its file, and a target file that differs from HEAD.
 WHERE IT RUNS. By default in a `git archive` copy of the tree, so a kill cannot
 leave production mutated; `--copy-tree` names that default. The #363
 `recorded_at` check fails in a copy on every mutant, baseline included, so a
-command that reaches it needs `--in-place`: the mutant is written into the
+command that reaches it needs `--in-place`. The mutant is then written into the
 working tree under `dev/audit/harnesses/mutant_guard.py`, which refuses a
 target that differs from HEAD and restores it under SIGTERM, SIGINT and exit.
 Under either mode a signal kills the running command's process group first.
@@ -37,19 +37,19 @@ turns the cap off) is SIGKILLed whole and reported `FORKCAP <name>` (diff mode:
 a self-test re-enter itself (a chain 700 deep once exhausted a host's `ulimit -u`)
 was stopped by the cap, not by a test pinning it, so it is unresolved. A diff
 run with a FORKCAP line exits 1 (rc 0 under `--report-only`); `survivor_list.py`
-reads only SURVIVED lines. A FORKCAP on the NULL run is rc 3, as KILLED NULL is.
+reads only SURVIVED lines. A FORKCAP on the NULL run is rc 3, as UNMEASURED NULL is.
 
 DIFF MODE (R10-MUTANT-RUN-DRIVER, card 4). `--diff base...HEAD` reads the
 ADDED lines of the Python files the three-dot diff touches (not under tests/ or
-dev/, not inside a multi-line string) and mutates each with seven operators:
+dev/, not inside a multi-line string, and not in a renamed file) and mutates each with seven operators:
 
-  GUARD_OFF   `if cond:` / `elif cond:` becomes `if False:`
+  GUARD_OFF   `if cond:` becomes `if False:`, `elif cond:` becomes `elif False:`
   RETURN_DEL  `return ...` becomes `pass`
   CMP_BOUND   the first of < <= > >= moves one step (< to <=, >= to >)
   CALL_DEL    a bare `f(...)` statement becomes `pass` (print and _LOGGER calls
               are left alone: they pin no behaviour)
-  CONST_SWAP  the first number moves (n to n+1, 0.0 to 1.0) or, with none,
-              the first True/False flips
+  CONST_SWAP  the first number moves (integer n to n+1, 0.0 to 1.0, any other
+              float doubles) or, with none, the first True/False flips
   STMT_DEL    from the head file's ast, each simple statement (assignment,
               expression, delete, raise, assert, return) an added line falls in
               is replaced whole, however many lines it spans, by `pass` at its
@@ -57,7 +57,7 @@ dev/, not inside a multi-line string) and mutates each with seven operators:
               Left alone: a statement sharing its lines with other code, a
               docstring or bare constant, print and _LOGGER calls, imports and
               compound headers, and any statement CALL_DEL or RETURN_DEL already
-              deletes to the same text
+              deletes to the same text.
   LINE_REVERT each 1:1-modified line (a hunk replacing n base lines by n) is
               restored to its base text, so the fix itself is a candidate
               mutant; none for a comment-, whitespace- or docstring-only change.
@@ -85,7 +85,7 @@ mutants without running. The command is the group's named self-test or
 TIMEOUT. Without `--timeout` (or MUTANT_RUN_TIMEOUT_S) each mutant's bound is
 3 x the slower of the killing script's seconds in tests/closures_recorded/
 (`features_block.py` reads tests/features.py's) and this host's unedited run,
-never under 60 s; the unedited run's own bound is 600 s or 3 x the recorded
+never under 60 s. The unedited run's own bound is 600 s or 3 x the recorded
 seconds. stderr names the bound and both inputs. A mutant past it is KILLED (a
 hang), so a slow host reads a hang only past three of its own baselines.
 
@@ -103,7 +103,7 @@ reverted); a HAND-OWED or undrawn one is refused, rc 2.
 PIN-ONLY (`--pin-only REVIEWED HEAD`). rc 0 `PIN-ONLY` when every commit in
 REVIEWED..HEAD is github-actions[bot]'s single-parent `ci: pin killed mutants`
 commit touching only tests/mutation_budgets.json and tests/mutation_ledger/
-(mutation-autofix's pin), so the reviewed diff did not move; else rc 1
+(mutation-autofix's pin). So the reviewed diff did not move. Else rc 1
 `MOVED: <the first commit and why>`.
 
 NO PROCFS. Where /proc is absent (macOS, the BSDs) the process table comes from
@@ -231,11 +231,12 @@ def _carries(pid: int, mark: bytes) -> bool:
 
 
 def family(sid: int, token: str, skip: frozenset = frozenset(), root: int = 0) -> list[int]:
-    """Live processes of the command `sid` started: its session, its process group, any that still
-    carries the run's token in its environment, and, given `root` (this driver, a subreaper while
-    the command runs), every descendant of `root` but those of its children in `skip` (children it
-    had before the command). The ppid leg is the one a descendant cannot leave: setsid, setpgid,
-    a cleared environment and an exited parent all keep it under `root`. Zombies are not counted."""
+    """Live processes of the command `sid` started: its session, its process group and any that
+    still carries the run's token in its environment. Given `root` (this driver, a subreaper while
+    the command runs), also every descendant of `root` but those of its children in `skip`
+    (children it had before the command). The ppid leg is the one a descendant cannot leave:
+    setsid, setpgid, a cleared environment and an exited parent all keep it under `root`. Zombies
+    are not counted."""
     me, mark, kids, out = os.getpid(), ("MUTANT_RUN_TOKEN=" + token).encode(), {}, set()
     for pid, state, ppid, pgrp, session in _ptable():
         if pid == me or state == "Z":
@@ -265,7 +266,7 @@ def _reap(skip: frozenset, keep: int) -> None:
 
 
 def _kill_family(sid: int, token: str, skip: frozenset = frozenset(), root: int = 0) -> None:
-    """SIGKILL every member until none is left (a member may fork while the list is taken)."""
+    """SIGKILL the members, listing again (a member may fork meanwhile) until none is left or after 20 rounds."""
     for _ in range(20):
         pids = family(sid, token, skip, root)
         if root:
@@ -283,7 +284,8 @@ def _kill_family(sid: int, token: str, skip: frozenset = frozenset(), root: int 
 def run_cmd(argv: list[str], cwd: Path, timeout: float) -> int:
     """Exit status of the command; TIMEOUT_RC (-1) is a kill (the mutant hangs); FORKCAP_RC (-2)
     is the session holding more than FORKCAP[0] processes (a re-entering self-test), which proves
-    nothing about the test pinning the mutant and is never a kill."""
+    nothing about the test pinning the mutant and is never a kill. A command that dies of a signal
+    returns minus its number, so SIGHUP reads as TIMEOUT_RC and SIGINT as FORKCAP_RC."""
     token = f"{os.getpid()}-{time.monotonic_ns()}"
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MUTANT_RUN_TOKEN=token)
     prev = _subreaper(1)
@@ -342,8 +344,8 @@ def recorded_seconds(argv: list[str], root: Path, cwd: Path | None = None) -> tu
 
 
 class Bound:
-    """The per-mutant timeout. An explicit `--timeout` (or MUTANT_RUN_TIMEOUT_S, the overlay's) is used
-    as given; otherwise it is TIMEOUT_SCALE x the slower of the killing script's seconds in
+    """The per-mutant timeout. An explicit `--timeout` (or MUTANT_RUN_TIMEOUT_S) is used
+    as given. Otherwise it is TIMEOUT_SCALE x the slower of the killing script's seconds in
     tests/closures_recorded/ and this host's own unedited run, never under TIMEOUT_FLOOR_S, so a slow host
     reads a hang, not a kill, only past three of its own baselines."""
 
@@ -441,8 +443,9 @@ class Workspace:
 
 def _drop_bytecode(target: Path) -> None:
     """Delete every cached `.pyc` of `target`. A command run as `python3 -I` ignores PYTHONDONTWRITEBYTECODE
-    and caches each import; a `.pyc` is validated on its source's size and mtime in whole seconds, so an
-    equal-size edit written within the second of the last run would execute the last run's code."""
+    and caches each import. A `.pyc` is validated on its source's size and mtime in whole seconds,
+    so an equal-size edit written within the second of the last run would execute the last run's
+    code."""
     for pyc in (target.parent / "__pycache__").glob(target.stem + ".*.pyc"):
         pyc.unlink()  # the glob lists only files that exist, and no command is running
 
@@ -493,7 +496,7 @@ def run_spec(spec: list[dict], argv: list[str], ws: Workspace, bound: Bound) -> 
 
 # --- diff mode -------------------------------------------------------------
 def _hunks(root: Path, rng: str):
-    """Yield (file, head line numbers added, base texts removed) per -U0 hunk of the .py diff."""
+    """Yield (file, head line numbers added, base texts removed, head start line) per -U0 hunk of the .py diff."""
     r = git(root, "diff", "-U0", "--no-color", "--diff-filter=AM", rng, "--", "*.py")
     if r.returncode:
         raise Refusal("git diff " + rng + " failed: " + r.stderr.strip())
@@ -586,7 +589,8 @@ def _code(line: str) -> str:
 
 
 def _module_names(path: Path) -> set[str] | None:
-    """The names a module defines at its top level, None where it is not a parsable file."""
+    """The names a module's top level imports, defines or stores, None where it is not a parsable file.
+    A def or import nested in a top-level if or try is missed; comprehension variables are counted."""
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except (OSError, SyntaxError, ValueError):
@@ -603,9 +607,10 @@ def _module_names(path: Path) -> set[str] | None:
 
 
 def gone_names(rel: str, base_line: str, head_src: str, rev_root: Path) -> list[str]:
-    """`module.attr` names in a base line whose module the head file imports from the tree and whose
-    attr the head module no longer defines: reverting to that line dies of AttributeError or NameError,
-    a kill any test makes (R11-RCA-MUTATION-VACUOUS section 5, HAND-OWED)."""
+    """`module.attr` names in a base line that the head no longer defines. The module is one the head
+    file binds by `from ... import` or `import ... as` (a plain `import m` is not followed) to a file
+    in the tree, and the head module does not define the attr. Reverting to that line dies of
+    AttributeError or NameError, a kill any test makes (R11-RCA-MUTATION-VACUOUS section 5, HAND-OWED)."""
     try:
         tree = ast.parse(head_src)
     except SyntaxError:
@@ -630,20 +635,36 @@ def gone_names(rel: str, base_line: str, head_src: str, rev_root: Path) -> list[
     return out
 
 
+def _shape(text: str) -> str | None:
+    """The file's code: its ast without docstrings, positions or comments. None where it does not parse."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return None
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n) is not None:
+            n.body = n.body[1:] or [ast.Pass()]
+    return ast.dump(tree)
+
+
 def _revert_mutants(rel: str, src: str, lines: list[str], pairs: dict[int, str], skip: set[int], rev_root: Path) -> list[tuple]:
     """LINE_REVERT: each 1:1-modified line restored to its base text, so the fix itself is a candidate
     mutant. A comment-, whitespace- or docstring-only change draws none; a revert whose base text names
     a module attribute the head no longer defines is HAND-OWED (text None), never run."""
     out = []
+    head = _shape(src)
     for n, old in sorted(pairs.items()):
-        if n in skip or n > len(lines) or _code(old) == _code(lines[n - 1].rstrip("\r\n")):
+        if n in skip or n > len(lines):
+            continue
+        raw = lines[n - 1]
+        text = "".join(lines[: n - 1]) + old + raw[len(raw.rstrip("\r\n")):] + "".join(lines[n:])
+        shape = _shape(text)
+        if shape is not None and shape == head:
             continue
         gone = gone_names(rel, old, src, rev_root)
         if gone:
             out.append((rel, n, "LINE_REVERT", None, old.strip() + "  [HAND-OWED: names " + ", ".join(gone) + ", gone at the head]"))
             continue
-        raw = lines[n - 1]
-        text = "".join(lines[: n - 1]) + old + raw[len(raw.rstrip("\r\n")):] + "".join(lines[n:])
         try:
             compile(text, rel, "exec")
         except (SyntaxError, ValueError):
@@ -655,7 +676,8 @@ def _revert_mutants(rel: str, src: str, lines: list[str], pairs: dict[int, str],
 def diff_mutants(root: Path, rng: str, rev_root: Path, only: tuple = ()) -> list[tuple[str, int, str, str | None, str]]:
     """(file, line, operator, mutated file text, mutated line) for every compiling mutant, the diff's
     changed lines first: each LINE_REVERT, then the other operators on 1:1-modified lines, then those on
-    pure additions, so a --max-mutants cap applied after this order always keeps the fix's own revert."""
+    pure additions. So a --max-mutants cap applied after this order always keeps the fix's own
+    revert."""
     found = []
     changed = changed_lines(root, rng, only)
     for rel, nums in sorted(added_lines(root, rng, only).items()):
@@ -679,15 +701,15 @@ def diff_mutants(root: Path, rng: str, rev_root: Path, only: tuple = ()) -> list
                 found.append((rel, n, op, text, new.strip()))
         found.extend(_stmt_del(rel, src, lines, nums, {m[3] for m in found if m[0] == rel}))
     rank = lambda m: 0 if m[2] == "LINE_REVERT" else 1 if m[1] in changed.get(m[0], {}) else 2  # noqa: E731
-    return sorted(found, key=rank)  # stable: file and line order within each rank
+    return sorted(found, key=rank)  # stable: files in order within each rank, each file's line operators before its STMT_DEL
 
 
 def _stmt_del(rel: str, src: str, lines: list[str], nums: list[int], have: set[str]) -> list[tuple]:
     """STMT_DEL: each simple statement an added line falls in, whole, becomes `pass` at its indent.
 
-    Skipped: a statement sharing its lines with other code (`a = 1; b = 2`, `if x: y = 1`),
-    a docstring or bare constant, a print or _LOGGER call, and any text another operator already
-    produced (a single-line CALL_DEL or RETURN_DEL), so a statement is one mutant, not two.
+    Skipped: a statement sharing its lines with other code (`a = 1; b = 2`, `if x: y = 1`).
+    Also a docstring or bare constant, a print or _LOGGER call, and any text another operator
+    already produced (a single-line CALL_DEL or RETURN_DEL). So a statement is one mutant, not two.
     """
     try:
         tree = ast.parse(src)
@@ -785,7 +807,7 @@ def diff_files(root: Path, rng: str) -> set[str]:
 
 
 def cmd_scripts(argv: list[str], root: Path) -> list[str]:
-    """The tracked files the killing command names, relative to root (`features_block.py` drives
+    """The existing files the killing command names, tracked or not, relative to root (`features_block.py` drives
     tests/features.py, whose block is the test)."""
     out = []
     for word in argv:
@@ -796,8 +818,9 @@ def cmd_scripts(argv: list[str], root: Path) -> list[str]:
 
 
 def probe_mutants(rng: str, root: Path, rev_root: Path, spec: list[dict], names: list[str]) -> list[tuple]:
-    """(name, file, mutated text, head lines the mutant edits) for each named mutant: a spec entry, or
-    a diff-mode `file:line OPERATOR` the diff draws (a LINE_REVERT is the fix itself, reverted)."""
+    """(name, file, mutated text, head lines) for each named mutant: a spec entry, or a diff-mode
+    `file:line OPERATOR` the diff draws (a LINE_REVERT is the fix itself, reverted). The lines are
+    every line a spec's `old` spans, and a drawn mutant's first line only."""
     out = []
     for m in spec:
         src = (rev_root / m["file"]).read_text(encoding="utf-8")
@@ -817,9 +840,10 @@ def probe_mutants(rng: str, root: Path, rev_root: Path, spec: list[dict], names:
 
 def run_probe(rng: str, argv: list[str], root: Path, spec: list[dict], names: list[str], in_place: bool, bound: Bound) -> int:
     """Whether each named mutant's kill is a proof of the diff's edit. Refusals (VACUOUS, rc 1):
-    rule A, the killing check is no file the diff added or changed; rule B, it fails on the unmutated
-    head or on an inert edit (a comment line appended) of the mutant's file, so it kills any change.
-    Rule C is advisory and never moves rc: the mutant edits no line the diff added, a neighbour's kill."""
+    rule A, the killing check is no file the diff added or changed. Rule B, it fails on the
+    unmutated head or on an inert edit (a comment line appended) of the mutant's file, so it kills
+    any change. Rule C is advisory and never moves rc: the mutant edits no line the diff added, a
+    neighbour's kill."""
     if "..." not in rng or (rng.split("...")[-1] or "HEAD") != "HEAD":
         raise Refusal("--probe wants --diff base...HEAD, measured at the head")
     if not spec and not names:
@@ -1186,6 +1210,18 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
           sorted(l.split()[1] for l in lines if " LINE_REVERT " in l) == sorted(["fix.py:6"] + [f"pkg/use.py:{n}" for n in (fl, gl, h2, h3)]))
     check("LINE_REVERT: a comment-only change (LIMIT's note) and a revert that does not compile (hh.py's else) draw none",
           not any(l.split()[1] in ("fix.py:9",) or l.split()[1].startswith("hh.py") for l in lines if " LINE_REVERT " in l))
+    for label, old, new, want in (
+            ("one string for another of the same length draws one", 'x = "ab"\n', 'x = "cd"\n', 1),
+            ("an inner-spacing-only change draws none", "x = [1,2]\n", "x = [1, 2]\n", 0),
+            ("a docstring-only change draws none", 'def f():\n    """Old."""\n', 'def f():\n    """New."""\n', 0)):
+        n = len(new.splitlines())
+        drawn = _revert_mutants("s.py", new, new.splitlines(keepends=True), {n: old.splitlines()[-1]}, set(), repo)
+        check("LINE_REVERT: " + label, [m[1:3] for m in drawn] == [(n, "LINE_REVERT")] * want)
+    code = 'def f():\n    """Doc."""\n    return "%s"'  # no newline at the end: the revert keeps that
+    drawn = [_revert_mutants("s.py", code % "cd", (code % "cd").splitlines(keepends=True), {3: '    return "ab"'}, skip, repo)
+             for skip in (set(), {3})]
+    check("LINE_REVERT: code under a docstring is reverted to the base's exact text, and a skipped line draws none",
+          [m[1:4] for m in drawn[0]] == [(3, "LINE_REVERT", code % "ab")] and drawn[1] == [])
     rc, out, _ = drive("--diff", rng, "--list", "--max-mutants", "1")
     check("order: --max-mutants 1 keeps the fix's revert, not the earlier added line's mutant (cap after the order)",
           out.splitlines() == ["MUTANT fix.py:6 LINE_REVERT  return min(x, 10)"])

@@ -39,11 +39,12 @@ from .const import (
     DOMAIN,
 )
 from .fabric_learning import sensor_changed
-from .dhw_schedule import hour_in_windows, windows_in_force
+from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
 from .inputs import plausible_c
-from .thermal_model import ThermalParameters
+from .payload import DhwAdvisor, DhwCandidate
+from .thermal_model import ThermalModel, ThermalParameters, power_for_heat_kw
 from .learning_freeze import Evidence, Sample
 
 _LOGGER = logging.getLogger(__name__)
@@ -73,7 +74,8 @@ DHW_COOLING_MIN_DELTA = 5.0
 # heating-circuit water reaches the sensor zone as the valve swings to hot
 # water; observed live on a 600 l combi tank, 2026-11), and after a very
 # short charge that dip lands just after the plan slot ends. Intervals ending
-# this long after the last heated sample are still treated as heated.
+# within twice this long after the charge's end are still treated as heated, so
+# the tank has time to mix; an unflagged charge's heat is awaited this long.
 DHW_CHARGE_SETTLE_HOURS = 0.25
 # The deepest charge-start dip the recovery may take back per charge: the top
 # of the same observed 3-5 K, so an unheated rise after a charge (a device
@@ -101,9 +103,7 @@ class ChargeSettle:
     #: deferred usage observations: [previous_temp, temp_drop, dt_h, hour, weekend]
     pending: list[list[Any]] = field(default_factory=list)
 
-    def classify(
-        self, now: datetime, heating: bool, started_heated: bool, *, falling: bool = False
-    ) -> tuple[bool, bool]:
+    def classify(self, now: datetime, heating: bool, started_heated: bool) -> tuple[bool, bool]:
         """Stamp a heated interval; (heated interval, settling unheated interval).
 
         An interval is heated when it starts or ends on a heated sample. Only
@@ -112,9 +112,7 @@ class ChargeSettle:
         interval ending at the first heated sample holds the draw before it,
         which at a 10-120 min refresh is all of that draw. The settle window
         anchors on the end of the last heated interval (the charge's observed
-        end, not its last heated sample one cadence earlier), and a charge
-        whose dip is still falling beyond standby at the window edge stays
-        open for up to one further settle span (#4669).
+        end, not its last heated sample one cadence earlier).
         """
         heated_interval = started_heated or heating
         if heated_interval:
@@ -122,10 +120,7 @@ class ChargeSettle:
         if heated_interval or self.last_heated_time is None:
             return heated_interval, False
         elapsed_h = utc_elapsed_seconds(now, self.last_heated_time) / 3600.0
-        settling = elapsed_h <= DHW_CHARGE_SETTLE_HOURS or (
-            falling and self.open and elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
-        )
-        return False, settling
+        return False, elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
 
     def advance(
         self, heated_interval: bool, settling: bool, obs: list[Any]
@@ -156,17 +151,6 @@ class ChargeSettle:
     def quiet(self, heated_interval: bool, settling: bool) -> bool:
         """Whether an interval is past every charge's reach: unheated, not settling, no charge open."""
         return not (heated_interval or settling or self.open)
-
-
-def _is_falling(
-    now: datetime, dhw_temp: float, prev_temp: float | None, prev_time: datetime | None, standby_at: Any
-) -> bool:
-    """Whether the reading is still dropping beyond standby over a usable sample interval."""
-    if prev_temp is None or prev_time is None:
-        return False
-    dt_h = utc_elapsed_seconds(now, prev_time) / 3600.0
-    drop = prev_temp - dhw_temp
-    return 0.02 < dt_h <= DHW_COOLING_MAX_SAMPLE_HOURS and drop >= 0.15 and drop / dt_h - standby_at(prev_temp) > 0.05
 
 
 @dataclass(frozen=True)
@@ -652,19 +636,19 @@ class DhwProfileLearner:
         previous_temp = self.last_temp_sample
         previous_time = self.last_sample_time
         started_heated = self.heating_since_sample
-        heated_interval, settling = self.charge_settle.classify(now, heating, started_heated, falling=_is_falling(now, dhw_temp, previous_temp, previous_time, self.standby.at))
+        heated_interval, settling = self.charge_settle.classify(now, heating, started_heated)
 
         self.last_temp_sample = dhw_temp
         self.last_sample_time = now
         self.heating_since_sample = heating
 
-        frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT)
+        frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT, since=previous_time)
         if frozen:
             await self._learn_released(self.unflagged.end())
             return frozen
         # The usage hours and the draws are the occupied house's: an away
         # period holds them, never the tank's standby loss (D7-s2-01).
-        occupied = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW)
+        occupied = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, since=previous_time)
 
         if previous_temp is None or previous_time is None:
             return occupied
@@ -688,10 +672,10 @@ class DhwProfileLearner:
         for prev, drop, dt_p, hour, wkend in due:
             await self.async_learn_usage(prev, drop, dt_p, hour, False, weekend=wkend)
         for fall in falls:
-            await self._learn_fall(fall)
+            await self._learn_fall(fall, since=previous_time)
         if not took:
             await self._learn_fall(obs, heated_interval, settling, charge=started_heated or settling,
-                                   recovered_k=recovered_k)
+                                   recovered_k=recovered_k, since=previous_time)
         return None
 
     async def _learn_released(self, falls: list[Held]) -> None:
@@ -700,15 +684,16 @@ class DhwProfileLearner:
             await self._learn_fall(fall, cleared=True)
 
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
-                          charge: bool = False, recovered_k: float = 0.0, cleared: bool = False) -> None:
-        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics."""
+                          charge: bool = False, recovered_k: float = 0.0, cleared: bool = False, since: datetime | None = None) -> None:
+        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics.
+        ``since``: when the sample that lets it out opened, for the draw freeze."""
         if not settling:
             await self.async_learn_usage(fall.previous_temp, fall.temp_drop, fall.dt_h, fall.now.hour, heated,
                                          weekend=fall.now.weekday() >= 5)
         # D2-s3-08: an interval starting or ending on a heated sample holds
         # the charge-start dip, which the reading climbs out of while still
         # heated, so no unheated rise ever takes it back: it is no draw sample.
-        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated)) is None:
+        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated), since=since) is None:
             await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
                                              charge=charge, recovered_k=recovered_k)
 
@@ -817,3 +802,86 @@ class DhwProfileLearner:
             draw_intensity,
         )
         await self.async_save_profile()
+
+
+def setpoint_sweep(
+    model: ThermalModel, params: ThermalParameters, outdoor: float, mean_price: float, p90_of: Callable[[str], float | None],
+) -> DhwAdvisor:
+    """Each candidate setpoint's day cost, and the cheapest one that covers the heaviest window.
+
+    Read-only. A candidate costs a day of standby loss at its temperature,
+    through the LEARNED cooling rate, and the day's draw, from the learned
+    consumption and the current inlet. Both are priced at the learned COP for
+    that tank temperature and at ``mean_price``.
+    ``p90_of`` gives a window's learned heavy draw by its label, if any.
+    """
+    # Both are properties built anew on each access, so read once for the loops.
+    store = params.dhw_store
+    draw_kw = params.dhw_draw_power
+    c_dhw = store.capacity_kwh_per_c
+    # The heaviest ready energy any window needs, learned where
+    # evidence exists, profile-mean otherwise. Without the fallback a
+    # fresh install has a 0 kWh "heaviest window", every candidate
+    # trivially covers it, and the advisor recommends the sweep bottom
+    # regardless of how the household actually lives.
+    heaviest = 0.0
+    pattern = params.effective_dhw_draw_pattern()
+    windows = params.dhw_demand_windows
+    for window, label in zip(windows, labels_for(windows)):
+        p90 = p90_of(label)
+        if p90 is None:
+            p90 = sum(
+                draw_kw
+                * pattern[hour]
+                * overlap_fraction(float(hour), float(hour) + 1.0, [window])
+                for hour in range(24)
+            )
+        heaviest = max(heaviest, p90)
+    # The model's own daily draw, not a re-derivation. The inline
+    # `volume · cp · ΔT` this replaces omitted the greywater-recovery
+    # factor the simulation applies. The advisor priced a heavier
+    # draw than the model ever runs, and every candidate's absolute cost
+    # sat high. `dhw_draw_power` carries the recovery and the shared
+    # inlet reference. The draw is still referenced to the *configured*
+    # setpoint, deliberately: the tank delivers at the tap mix whatever
+    # the candidate stores at, so the term is candidate-independent and
+    # cannot disturb the ranking.
+    draw_day_kwh = draw_kw * 24.0
+    candidates: list[DhwCandidate] = []
+    best: DhwCandidate | None = None
+    for setpoint in range(48, 61, 2):
+        t = float(setpoint)
+        standby_kwh = (
+            store.ua_kw_per_c
+            * max(0.5 * (t + params.dhw_min_temp) - store.ambient_c, 0.0)
+            * 24.0
+        )
+        cop = max(float(model.marginal_cop(outdoor, "dhw", t)), 0.5)
+        cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
+        # Can a tank at this setpoint cover the heaviest window from
+        # its usable band at all?
+        usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
+        meets = usable_kwh >= heaviest
+        entry: DhwCandidate = {
+            "setpoint": setpoint,
+            "cost_per_day": round(cost_day, 2),
+            "meets_heaviest_window": meets,
+        }
+        candidates.append(entry)
+        if meets and (best is None or cost_day < best["cost_per_day"]):
+            best = entry
+    # A tank too small to hold its heaviest window in the usable band
+    # at ANY setpoint gets the advice a plumber would give — run it as
+    # hot as allowed — flagged honestly rather than answered with
+    # nothing. In-window reheat covers the remainder in practice; the
+    # storage band is simply the margin.
+    covers = best is not None
+    if best is None and candidates:
+        best = candidates[-1]
+    return {
+        "current_setpoint": params.dhw_setpoint,
+        "recommended_setpoint": best["setpoint"] if best else None,
+        "covers_heaviest_window": covers,
+        "heaviest_window_kwh": round(heaviest, 2),
+        "candidates": candidates,
+    }
