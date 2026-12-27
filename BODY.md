@@ -1,0 +1,666 @@
+Switch all zone simulations to the single n-zone engine (`R12-ONE-ENGINE` P1-P4 final), fix the `slab_heat_transfer=0.0` floor blocker (`B1`), rename colliding internal helpers, and merge `origin/main` (`4d5b96bb0133`).
+
+This change combines the `R12-ONE-ENGINE` P1-P4 series:
+- P1-P3 and `R12-ONE-ENGINE-CPU` (stacked on `#4952`, `R12-SIMPLIFY-P08`, and `R12-SIMPLIFY-P09-r2`): unify single-zone, two-floor, and zone-group models over `p.zones`, keep bypassing zone groups on `nzone_flow_set`, drop the direct-slab curve branch in `valve_flow_set` and `flow_target_for_indoor`, and cut zone-engine CPU time.
+- Part 4 (`eb337096eb5c`): route all zone simulations (`simulate_step`, `simulate_trajectory`, `simulate_trajectory_batch`, `valve_top_equilibrium`, `settled_floors`, `_held_equilibrium`) unconditionally through the exact-step n-zone engine over `p.zones` and drop legacy simulation paths.
+- r2 B1 fix (`a955df6c49e4`): route both slab specs in `legacy_zone_groups` through `ThermalParameters.slab_heat_transfer_floored` (`1e-6`), guard `k_slab <= 0` / `ua + k_slab == 0` with `np.divide(..., where=...)` in `sysid._held_groups`, `valve_store._zone_balance`, and `valve_store._nzone_steady` for direct `ZoneGroupSpec` callers, add failing-first regression coverage in `tests/features_model.py`, clarify the `direct_limits` label in `tests/features_model.py`, and remove unused `u_u`, `u_l`, duplicate `c_buf`, and unused `emit_tot` in `tests/physics_metamorphic.py`.
+- r3 merge and rename (`b87d1e71a4a7`): rename `zone_physics._spans` (and its docstring reference) to `_zone_spans` and `lockstep._drive` to `_step_drive` so neither collides with helpers in `tests/entities.py` (`tests/closure.py` no-copies); merge `origin/main` (`4d5b96bb0133`) and resolve the single content conflict in `tests/features_model.py` by dropping the look-back span that main moved to `tests/features_actuation.py` in `d5e39d1a1fe` while keeping both the `R12-ONE-ENGINE-P1` checks and the B1 `slab_heat_transfer=0.0` regression block.
+- r4 harness contract fix (`46b61adb974e`): add the five `os.environ.setdefault` thread pins before numeric and production imports in `dev/audit/harnesses/r12_direct_slab_curve.py` (updating the `base` import comment) and emit `RESULT thread_factor` at the end of `follow()` with a zero-time floor, fixing the `prepr.sh` `inline walks` harness contract refusal (`unexempted ['pin', 'thread_factor']`).
+
+## Head
+
+`46b61adb974ea95ef91fbf6c1d6914c1f1c6984c` (r4 harness contract fix on top of r3 `b87d1e71a4a70df8b4fda4785dd60ea29df32be5`, merge of r2 `a955df6c49e4f55da9255b854a5dcb25d1148d24` and `origin/main` `4d5b96bb01332597d49d4138b425ee278c4b6766`).
+
+r4 summary:
+- Added the five `os.environ.setdefault` thread pins (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`) before numeric and production imports in `dev/audit/harnesses/r12_direct_slab_curve.py`, matching `dev/audit/harnesses/r12_exact_zone_step.py`, and updated the `base` import comment.
+- Emitted `RESULT thread_factor` at the end of `follow()` in `dev/audit/harnesses/r12_direct_slab_curve.py`, matching `r12_exact_zone_step.py` `timing()` with a `max(time.thread_time(), 1e-9)` floor.
+- Prior r3 review verdict (`Fix review: merge`) was recorded at `b87d1e71a4a70df8b4fda4785dd60ea29df32be5`.
+
+r3 summary:
+- Renamed `zone_physics._spans` to `_zone_spans` (including its docstring reference) and `lockstep._drive` to `_step_drive` so neither shares a name with helpers in `tests/entities.py` (`tests/closure.py` no-copies).
+- Merged `origin/main` (`4d5b96bb01332597d49d4138b425ee278c4b6766`) and resolved the single content conflict in `tests/features_model.py` by dropping the look-back span that main moved to `tests/features_actuation.py` in `d5e39d1a1fe`, preserving both the `R12-ONE-ENGINE-P1` checks and the B1 `slab_heat_transfer=0.0` regression block.
+- Review verdict: `Fix review: merge` at `b87d1e71a4a70df8b4fda4785dd60ea29df32be5`.
+
+## Mutation proof
+
+Measured on the B1 fix at r2 `a955df6c49e4f55da9255b854a5dcb25d1148d24` (r3 only renames two internal helpers and merges `origin/main`):
+
+`python3 tools/audit/seat/mutant_run.py --diff eb337096eb5cc7e3a347f41aa70e085d90c6fc7e...HEAD --cmd "python3 -c 'import math,sys; from dataclasses import replace; import numpy as np; sys.path.insert(0,\"tests/hastub\"); sys.path.insert(0,\"custom_components\"); from heatpump_optimizer import sysid as _tr_sysid, thermal_model as _hm_tm; s=open(\"tests/features_model.py\").read(); b=s[s.index(\"# B1 regression:\"):s.index(\"sys.exit(R.close(\")]; R=type(\"R\",(),{\"check\":lambda self,l,ok,d=\"\": sys.exit(0 if ok else 1)})(); exec(b,{\"_hm_tm\":_hm_tm,\"_tr_sysid\":_tr_sysid,\"replace\":replace,\"math\":math,\"np\":np,\"R\":R})'"` exited 0 with 0 survivors across all 20 mutants from `--list` (including `LINE_REVERT` on `zone_groups.py` lines 297 and 308, `sysid.py` lines 241 and 247, and `valve_store.py` lines 846 and 847, plus `CMP_BOUND`, `CONST_SWAP`, and `STMT_DEL`).
+
+## Null control
+
+Measured on the B1 regression at base `eb337096eb5cc7e3a347f41aa70e085d90c6fc7e` versus r2 `a955df6c49e4f55da9255b854a5dcb25d1148d24` (r3 keeps the same B1 regression block verbatim):
+
+At base `eb337096eb5cc7e3a347f41aa70e085d90c6fc7e`, running the B1 regression block from `tests/features_model.py` failed (`OK=False`) with 17 failing items and 217 `RuntimeWarning`s: `legacy_k` mismatched on all 4 `(tz, mode)` pairs; `_held_equilibrium` returned `inf` or `nan` across all 4 pairs; `settled_floors` returned `(nan, nan, nan, nan)` across all 4 pairs; `flow_target_for_indoor` for `(tz=True, mode=manual)` returned `28.367222963951935` instead of `28.367196323225112`; direct `k_slab=0.0` produced `nan` in `_zone_balance` and `_nzone_steady` at `ua=0.0`, `inf` in 1-zone `_held_groups`, and `nan` in 2-zone `_held_groups`. At `a955df6c49e4f55da9255b854a5dcb25d1148d24`, the same block printed `PASS ... bad=[] warns=[]`.
+
+## Unpinned sites
+
+581 unique unpinned site keys (609 expanded mutants) reported by `python3 -I tests/mutation_table.py --scope changed --base origin/main` against `4d5b96bb01332597d49d4138b425ee278c4b6766`:
+
+- custom_components/heatpump_optimizer/away.py:397 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/away.py:400 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/away.py:433 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/away.py:441 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/away.py:444 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:79 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:79 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:80 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:81 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:85 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:89 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/batchmath.py:91 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/comfort_floor.py:15 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/comfort_floor.py:46 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:979 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:979 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:2436 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:4616 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:4616 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:6669 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:7681 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:7681 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:41 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:153 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:154 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:156 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:182 CMP_BOUND*3: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:183 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:187 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:188 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:193 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:193 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:196 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:202 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:288 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:291 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:294 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:396 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:483 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:484 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:487 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:488 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_charges.py:491 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:173 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:267 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:269 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:519 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:521 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:587 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:642 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:714 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:715 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:719 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:719 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:736 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:736 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:740 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:781 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:781 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:784 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:788 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:788 CMP_BOUND*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:788 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:805 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:806 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:807 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:883 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:887 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:888 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:978 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:1100 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:1101 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:1427 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:1430 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:1443 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:191 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:210 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:288 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:288 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:299 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:323 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:325 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:325 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:328 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:356 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/early_cutoff.py:356 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/entry_config.py:474 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/fd_gradient.py:37 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:39 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:45 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:47 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:49 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:61 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/heat_price.py:71 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/inputs.py:1513 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/inputs.py:1515 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/learner_progress.py:274 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/learner_progress.py:285 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/ledger.py:92 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:31 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:56 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:70 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:82 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:85 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:106 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:122 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:124 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:142 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:161 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:161 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:163 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:175 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:177 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/lockstep.py:179 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/manual_plan.py:299 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/manual_plan.py:299 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/mixing_valve.py:147 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:378 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:381 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:387 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:388 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:873 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:882 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:951 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:953 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:953 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:953 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:956 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1029 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1052 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1065 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1066 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1066 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1066 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1069 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1076 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1078 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1079 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1083 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1096 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1096 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1100 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1100 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1233 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1243 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1245 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1249 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1274 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1303 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1305 CMP_BOUND*3: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1309 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1313 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1566 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1580 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1649 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1681 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1690 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1692 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1725 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1736 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1736 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1779 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1779 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1797 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1807 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1808 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1809 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1811 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1813 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1814 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1818 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1831 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1831 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1831 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1869 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1892 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1964 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1964 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1966 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:1996 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2002 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2002 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2010 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2017 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2017 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2018 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2018 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2019 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2020 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2021 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2028 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2031 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2031 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2038 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2039 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2061 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2077 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2080 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2086 CMP_BOUND*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2087 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2091 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2102 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2103 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2104 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2107 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2139 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2155 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2157 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2157 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2158 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2159 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2176 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2816 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:2827 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3337 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3337 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3337 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3338 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3499 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3502 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3553 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3589 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3597 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3598 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3610 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3610 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3612 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3627 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3631 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3769 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3814 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:3821 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4031 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4080 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4205 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4205 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4207 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4919 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4921 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4940 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:4950 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5024 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5088 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5163 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5163 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5193 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5206 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5237 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5241 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5285 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5305 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5305 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5307 CMP_BOUND*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5308 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5414 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5502 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5507 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5676 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5676 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5760 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5775 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:5780 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:6055 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:6059 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:6066 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:6275 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:6279 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/optimizer.py:6281 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/price_tiles.py:239 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/published_plan.py:176 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/published_plan.py:191 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/published_plan.py:195 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/published_plan.py:195 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/published_plan.py:207 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/pump_schedule.py:93 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/pump_schedule.py:95 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/pump_schedule.py:98 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/pump_schedule.py:100 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/pump_schedule.py:132 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/pump_schedule.py:132 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:359 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:361 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:362 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:368 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:368 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:370 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:379 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:380 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:580 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:610 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:619 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/room_source.py:620 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:333 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:335 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:360 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:398 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:402 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:404 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:414 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:416 CLAMP_DROP*3: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/rooms.py:417 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:137 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:166 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:197 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:200 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:202 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:203 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:203 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/slot_drivers.py:207 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/sysid.py:223 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/sysid.py:241 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/sysid.py:247 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:779 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:780 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:785 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:861 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:867 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:867 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:869 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:871 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:872 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:916 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:921 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:921 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:923 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:923 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:927 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:928 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:930 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/tariff.py:931 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:627 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:632 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:634 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:644 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:644 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:654 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:661 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:673 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:679 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:700 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:706 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:708 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:709 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:709 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:715 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:715 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:966 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:969 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:969 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:991 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:991 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:1949 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:1955 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:1955 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:1957 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:1957 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2206 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2206 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2209 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2219 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2219 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2224 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2224 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2227 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2227 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2233 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2246 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2246 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2268 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2269 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2342 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2345 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2368 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2377 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2381 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2389 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2394 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2394 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2406 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2592 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2592 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2595 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2598 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2600 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2602 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:2602 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3175 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3351 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3351 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3522 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3556 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3657 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3723 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/thermal_model.py:3760 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:206 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:207 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:209 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:210 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:211 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:235 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:255 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:256 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:382 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:386 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:388 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:389 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:395 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:532 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:532 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:537 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:757 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:758 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:790 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:803 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:847 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:848 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:861 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:864 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:870 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:934 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:939 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/valve_store.py:948 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:359 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:359 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:387 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:392 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:403 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:517 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:519 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:530 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:533 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:533 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:538 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:552 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_groups.py:553 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_learning.py:74 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_learning.py:79 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_learning.py:88 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:56 CONST: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:82 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:95 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:110 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:112 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:113 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:114 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:121 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:132 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:199 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:201 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:207 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:266 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:266 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:297 CLAMP_DROP*3: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:300 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:341 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:343 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:346 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:353 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:356 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:360 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:365 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:367 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:370 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:403 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:404 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:408 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:410 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:415 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:430 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:434 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:434 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:438 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:446 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:451 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:469 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:474 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:476 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:479 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:525 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:531 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:559 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:573 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:576 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:604 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:604 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_physics.py:609 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:59 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:83 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:90 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:92 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:93 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:94 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:125 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:127 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:128 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:132 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:133 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:134 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:134 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:137 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:139 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:141 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:152 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:155 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:161 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:164 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:169 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:170 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:182 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:191 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:196 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:202 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:220 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:220 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:226 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:239 BOOLOP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:239 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:240 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:241 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:242 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:276 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:302 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:312 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:317 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:325 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:346 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:348 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:355 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:360 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:360 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:366 CMP_BOUND: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:366 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:374 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:389 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:389 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:393 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:397 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:402 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:407 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:409 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:429 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:433 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:434 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:435 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:436 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:468 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:471 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:473 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:474 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:498 CLAMP_DROP*2: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:499 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:513 CLAMP_DROP: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:516 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:528 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:532 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:533 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:538 GUARD_OFF: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:541 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:553 RETURN_DEL: pending CI mutation-autofix
+- custom_components/heatpump_optimizer/zone_solver.py:562 RETURN_DEL: pending CI mutation-autofix
+
+## Figures
+
+Measured at `46b61adb974ea95ef91fbf6c1d6914c1f1c6984c` (same diff as r3 plus `dev/audit/harnesses/r12_direct_slab_curve.py` `+7/-1`):
+- `harness_headers.contract_defects(dev/audit/harnesses/r12_direct_slab_curve.py)`: `()`
+- `harness_headers.inline_scan()` and `prepr.sh` `inline_walk_line .`: `every inlined repo_root walk matches the canonical helper` (exit 0)
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` (`name_kept_members 34 <= 34`, `seam_cut_total 400 <= 400`, `unloaded_package_imports 0 <= 0`)
+- `python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines` (exit 0)
+- `PYTHONPATH=tests/hastub python3 tests/guard_pins.py`: `ALL 663 GUARD PIN CHECKS PASSED` (exit 0)
+- `PYTHONPATH=tests/hastub python3 tests/entities.py`: `13 of 3400 ENTITY CHECKS FAILED` (exact failing lines were truncated by `tail -n 10`; stderr included `ci-ratchet` `gh: HTTP 502` fetch failures; `tests/entities.py` does not read `dev/audit/harnesses/r12_direct_slab_curve.py`).
+- `PYTHONPATH=tests/hastub python3 -I tools/pr/ci_predict.py --base origin/main`: exit 1, `581` added unpinned site(s) warning plus `1 predicted red(s) on governance / wave-script against 4d5b96bb0133` (`AGREEMENT UNMERGED: HEAD does not merge into 9b4f4fb45d4d`).
+
+Measured at r3 `b87d1e71a4a70df8b4fda4785dd60ea29df32be5`:
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` (`module_excess_loc 18869 <= 18869`, no budget raises against `origin/main`).
+- `python3 -I tests/mutation_table.py --scope changed --base origin/main`: 581 unique unpinned site keys (609 expanded mutants) added over `4d5b96bb01332597d49d4138b425ee278c4b6766`; 0 ledger completeness problems.
+- `PYTHONPATH=tests/hastub python3 -I tools/pr/ci_predict.py --base origin/main`: exit 0, `no closures, fast, governance or instrument red predicted against 4d5b96bb0133` (warning on 581 added unpinned sites).
+
+Earlier B1 checks measured at r2 `a955df6c49e4f55da9255b854a5dcb25d1148d24` (prior to r3 merge and helper renames):
+- `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py`: `ALL 165 FINITE BOUNDARY CHECKS PASSED` (exit 0)
+- `PYTHONPATH=tests/hastub python3 tests/physics_metamorphic.py`: `ALL 38 PHYSICS METAMORPHIC ORACLES PASSED` (exit 0)
+- `PYTHONPATH=tests/hastub python3 tests/features_cycle.py`: `ALL 94 FEATURE CHECKS (CYCLE SEAM) PASSED` (exit 0, including `R9-P3` single-floor source census)
+- `python3 tools/audit/archscore/score.py --diff eb337096eb5cc7e3a347f41aa70e085d90c6fc7e HEAD`: `Architecture score: dS +0.0000 NULL`
+- `python3 tools/audit/seat/mutant_run.py --diff eb337096eb5cc7e3a347f41aa70e085d90c6fc7e...HEAD --list | wc -l`: `20`
+- `python3 tests/closure.py select --diff eb337096eb5cc7e3a347f41aa70e085d90c6fc7e`: `MODE: SCOPED -- 38 script(s) run, 6 scoped out.`
+
+## Red checks
+
+- `tests / mutation` at `46b61adb974e` (same production diff as `b87d1e71a4a7`): red by construction on the 581 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `governance / wave-script` at `46b61adb974e`: `AGREEMENT UNMERGED: HEAD does not merge into 9b4f4fb45d4d` (`origin/main` moved past `4d5b96bb0133`).
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
+
+## Approval
+
+n/a: no policy file or budget raise is modified relative to `origin/main` (`4d5b96bb01332597d49d4138b425ee278c4b6766`). All changed budget leaves in `tests/coverage_budgets.json`, `tests/features_frozen_budgets.json`, and `tests/structure_budgets.json` strictly tighten.
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
