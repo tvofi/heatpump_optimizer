@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-pr4953-clean-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T13:17:16Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-circulation-planning-p1-r4",
+    "refs/heads/handoff-body/r12-owner-circulation-planning-p1-r4"
+  ],
+  "updated_at": "2026-12-27T14:37:07Z",
+  "note": "done: rebuilt PR #4953 cleanly on origin/main (35 files, 0 D2 files); structure/no-copies/archscore(+0.0035)/mutation_table(59<=60)/features_actuation/ref_privacy/body_push passed"
 }

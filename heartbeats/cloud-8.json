@@ -1,15 +1,14 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T14:05:03Z",
+  "updated_at": "2026-12-27T14:37:07Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "prep-r12-one-engine-final",
-    "fix-r12-pr4953-clean-r4",
     "fix-r12-prop-p869-untranslated-splice-barrier"
   ],
-  "load_avg": 4.01,
-  "mem_free_mb": 14633,
-  "note": "claimed fix-r12-prop-p869-untranslated-splice-barrier; 3/3 active"
+  "load_avg": 4.24,
+  "mem_free_mb": 14405,
+  "note": "fix-r12-pr4953-clean-r4 done; 2 active"
 }
