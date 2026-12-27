@@ -7,9 +7,9 @@
 Every `run:` block in .github/workflows/*.yml and .github/actions/*/action.yml
 runs under errexit: GitHub's default Linux shell is `bash -e {0}`, `shell:
 bash` is `bash --noprofile --norc -eo pipefail {0}`, `shell: sh` is `sh -e
-{0}`; a `set -uo pipefail` line does not clear `-e`. In such a block a `$?`
+{0}`. A `set -uo pipefail` line does not clear `-e`. In such a block a `$?`
 read (`rc=$?`, `case $?`, `[ $? ...`, `if [ $? ...`) whose producer is a bare
-simple command is dead code for every nonzero exit: errexit ends the STEP with
+simple command is dead code for every nonzero exit. Errexit ends the STEP with
 that exit before the read. A producer that is a condition (`if cmd`, `cmd || rc=$?`,
 `... else rc=$?`), or a read under `set +e`, is exempt.
 

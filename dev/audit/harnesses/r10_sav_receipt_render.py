@@ -14,8 +14,10 @@ Asserted arms (rc 1 on DEFECT):
 
   wood      a saving on a wood house: the card's ``savings.wood_note`` appears
             exactly once in the rendered message.
+
   no-wood   the null leg: the same saving, ``saving_includes_wood`` false, and
             the note is absent.
+
   no-saving the event's ``saving_sek`` is null on a wood house: the message
             states no saving, so it carries no note.
 

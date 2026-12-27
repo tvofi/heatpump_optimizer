@@ -13,11 +13,15 @@ subject is `Merge pull request #N from <owner>/record/autofix` (the git rule
   * per UTC day: merges (one row each) and record merges -- the after-merge
     comparison runs this over a day before and a day after the change;
   * per record merge, summarised (min / median / p90 / max):
+
       rows    -- row files in its three-dot diff (`git diff M^1...M^2`);
+
       wait_c  -- first-parent commits main gained between the record head's
                  merge base and its merge: the commits the batch margin
                  under STALE_AFTER_COMMITS must cover;
+
       wait_s  -- seconds from the record head's commit to its merge;
+
       age     -- first-parent commits between its oldest rowed merge and it;
   * tail -- record merges whose wait_c reached BATCH_MARGIN_COMMITS, the
     share of the wait the batch margin does not cover;

@@ -6,13 +6,15 @@
 // Replays dev/audit/rca/harness-friction/verdict_first_lines.tsv -- every
 // `Fix review:` first line of every merged pull request in v7.0.0..df6ca4bc,
 // fetched for #2561 -- through the `statsFindings` of the policy_lint.mjs under
-// <repo root> (default: this tree), so the same recorded input is read by the
+// <repo root> (default: this tree). Thus the same recorded input is read by the
 // base's fold and the head's. No API read. Metric, one line each:
 //   RESULT line=<key> kind=<kind> count=<n>     -- every would-open line of the
 //                                                  mutation family and its members
+//
 //   PRS <key> <pr,...>                          -- the distinct-PR list per member
 //                                                  word: the null control a count
 //                                                  is checked against
+//
 //   CLAUSE <text>                               -- the family line's own account
 //                                                  of what it counted
 // The tsv's bodies are first lines; statsFindings reads a verdict's first line
