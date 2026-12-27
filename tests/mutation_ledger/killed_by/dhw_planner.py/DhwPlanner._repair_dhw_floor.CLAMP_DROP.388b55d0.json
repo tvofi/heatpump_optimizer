@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CLAMP_DROP 388b55d0",
+  "killed_by": "tests/features_dhw.py",
+  "old": "                    runnable = min(min_run_power, p_dhw_max)",
+  "reason": "Killed by R12-SURVIVORS-B1 2-step check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `runnable = (min_run_power)` exited rc=1."
+}

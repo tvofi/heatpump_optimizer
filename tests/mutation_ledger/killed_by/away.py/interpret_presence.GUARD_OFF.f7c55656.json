@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF f7c55656",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if raw is None:",
+  "reason": "Killed by #4724 away checks in tests/features_plan.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if False:` on `if raw is None:` exited rc=1."
+}

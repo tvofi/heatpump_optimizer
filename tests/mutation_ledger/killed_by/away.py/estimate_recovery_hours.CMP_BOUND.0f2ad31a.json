@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:estimate_recovery_hours CMP_BOUND 0f2ad31a",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if target_temp - float(thermal_state.room_temperature) <= 0.05:",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `< 0.05` at exact 0.05 K gap exited rc=1."
+}

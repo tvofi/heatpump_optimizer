@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 8496f2c5",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if c_dhw > 0.0 and legionella_step is not None and n_steps > 0 and (",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): both variants (`c_dhw >= 0.0` and `n_steps >= 0`) exited rc=1."
+}
