@@ -85,10 +85,10 @@ async def run(null):
     entry = FakeEntry(data=P._r11ar_config(), entry_id=f"d16k2m4_{next(P._R11AR_IDS)}")
     c = P._r11ar_coord(hass, entry)
     c._mode = "auto"
-    del c._freq_map.recommend          # the real map, not plants' stub
+    del c._learned.freq_map.recommend          # the real map, not plants' stub
     for _ in range(8):                  # teach it through production observe, the pump model's samples
         for hz in range(20, 91):
-            c._freq_map.observe(float(hz), pump_kw(hz), HZ_MIN, HZ_MAX)
+            c._learned.freq_map.observe(float(hz), pump_kw(hz), HZ_MIN, HZ_MAX)
     kws = targets(null)
     plan = plan_for(kws)
     dt_util.freeze(T0 + timedelta(seconds=30))

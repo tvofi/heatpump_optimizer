@@ -15,21 +15,21 @@ Arms: ``lower`` maps a lower-floor sensor reading the truth (the null control);
 neither, where no learner reads the carry and it replays nothing.
 
 Each arm prints one CELL line: the learned ``house_scale`` (a perfectly informed learner owes
---truth-scale), the fabric baseline's lower zone (``coord._last_house_sample``) beside the true
+--truth-scale), the fabric baseline's lower zone (``coord._learned._last_house_sample``) beside the true
 one, the carry's mean wall time per cycle and its count of replays
-(``coordinator._closed_carrying_lower_zone``, timed whole, the interval's close included, and
-``coordinator._replay_interval`` calls labelled ``Lower zone carry``; ``-`` where the tree has no
+(``ThermalLearning._closed_interval``, timed whole, the interval's close included, and
+``ThermalLearning._replay_interval`` calls labelled ``Lower zone carry``; ``-`` where the tree has no
 carry). Perturbation: --truth-scale 1.2 or 0.8 moves both arms' house_scale
 toward it, which a learner frozen on the no_lower arm (the losing alternative) cannot follow.
 
 R11-D12-TWOZONE-LEARNER-P2 axes, each off by default (the cells above unchanged): --restart-every K
-replaces the coordinator every K cycles by a fresh one holding the learnt ``_house_heat_loss_scale``
-and ``_house_heat_loss_samples`` (a Home Assistant restart: what the thermal store restores, nothing
+replaces the coordinator every K cycles by a fresh one holding the learnt ``house_heat_loss_scale``
+and ``house_heat_loss_samples`` (a Home Assistant restart: what the thermal store restores, nothing
 else); --warmup-from P0 starts the plant at its steady state under P0 kW, then commands --power, so
 the lower zone is out of rest at the first close; --no-oracle-slab leaves the interval's start slab
 the tree's own estimate (an unsensed slab), which with no solve and no power entity never moves from
 its first seed (room + 1 K); --power-entity maps a power entity reading --power kW, so the tree
-advances that slab (``coordinator._propagated_slab``). Each CELL also prints ``min_scale``, the house
+advances that slab (``ThermalLearning._propagated_slab``). Each CELL also prints ``min_scale``, the house
 scale's farthest point from --truth-scale over the run, and the published slab beside the true one.
 """
 import asyncio
@@ -44,6 +44,28 @@ for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(k, "1")
 sys.path[:0] = ["tests", "custom_components"]
 argv = sys.argv[1:]
+
+
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_apply_house_scale": "_apply_house_heat_loss_scale", "_last_house_sample": "_last_house_sample"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
 
 
 def opt(n, d):
@@ -66,7 +88,10 @@ logging.disable(logging.CRITICAL)
 OUT, DT = -3.0, 0.5
 spent = []
 replays = []
-_carry, _replay = getattr(C, "_closed_carrying_lower_zone", None), C._replay_interval
+_moved = getattr(C, "thermal_learning", None)
+_home, _carry_name = ((_moved.ThermalLearning, "_closed_interval") if _moved
+                      else (C, "_closed_carrying_lower_zone"))
+_carry, _replay = getattr(_home, _carry_name, None), _home._replay_interval
 if _carry is not None:
     async def _timed(*a, **k):
         t0 = time.perf_counter()
@@ -79,7 +104,8 @@ if _carry is not None:
         if "Lower zone carry" in a:
             replays.append(1)
         return await _replay(coord, *a)
-    C._closed_carrying_lower_zone, C._replay_interval = _timed, _counted
+    setattr(_home, _carry_name, _timed)
+    _home._replay_interval = _counted
 
 
 def read(hass, entity, value):
@@ -100,8 +126,8 @@ def arm(name, lower, indoor=True):
     def setup(learnt=None):
         fresh = C.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg, entry_id=f"tlc_{name}"))
         if learnt is not None:
-            fresh._apply_house_heat_loss_scale(learnt._house_heat_loss_scale)
-            fresh._house_heat_loss_samples = learnt._house_heat_loss_samples
+            learners_of(fresh)._apply_house_scale(learners_of(learnt).house_heat_loss_scale)
+            learners_of(fresh).house_heat_loss_samples = learners_of(learnt).house_heat_loss_samples
         return fresh
     coord = setup()
     assert coord._ctx._thermal_params.two_zone_enabled
@@ -127,11 +153,11 @@ def arm(name, lower, indoor=True):
         if lower:
             read(hass, "sensor.lower", truth.lower_floor_temperature)
         dt_util.freeze(t)
-        if ORACLE and coord._last_house_sample is not None and prev is not None:
-            coord._last_house_sample = replace(coord._last_house_sample, slab_temperature=prev.slab_temperature)
+        if ORACLE and learners_of(coord)._last_house_sample is not None and prev is not None:
+            learners_of(coord)._last_house_sample = replace(learners_of(coord)._last_house_sample, slab_temperature=prev.slab_temperature)
         coord._current_action = {"power": P}
         asyncio.run(coord._update_current_state())
-        worst = max(worst, coord._house_heat_loss_scale, key=lambda v: abs(v - SCALE))
+        worst = max(worst, learners_of(coord).house_heat_loss_scale, key=lambda v: abs(v - SCALE))
         prev = truth
         w = coord._current_weather()
         truth = truth_model.simulate_step(truth, P, OUT, wind_speed=w[0], precipitation=w[1], solar_radiation=0.0,
@@ -140,8 +166,8 @@ def arm(name, lower, indoor=True):
         t += timedelta(hours=DT)
     dt_util.freeze(None)
     carry = f"{1e3 * sum(spent) / len(spent):.3f}ms/{len(spent)}\treplays={len(replays)}" if spent else "-"
-    print(f"CELL {name}\thouse_scale={coord._house_heat_loss_scale:.4f}\ttruth_scale={SCALE}"
-          f"\tbaseline_lower={coord._last_house_sample.lower_floor_temperature:.3f}"
+    print(f"CELL {name}\thouse_scale={learners_of(coord).house_heat_loss_scale:.4f}\ttruth_scale={SCALE}"
+          f"\tbaseline_lower={learners_of(coord)._last_house_sample.lower_floor_temperature:.3f}"
           f"\ttrue_lower={truth.lower_floor_temperature:.3f}\ttrue_upper={truth.upper_floor_temperature:.3f}"
           f"\tslab={coord._ctx._current_state.slab_temperature:.3f}\ttrue_slab={truth.slab_temperature:.3f}\tcarry={carry}\tpower={P}\tcycles={N}\tmin_scale={worst:.4f}"
           f"\trestart_every={RESTART}\twarmup_from={P0}\toracle_slab={ORACLE}")

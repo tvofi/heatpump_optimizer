@@ -9,7 +9,7 @@ the owner the same question on that step and FAILS when the answers differ:
       (not one of the REASON_IDLE codes) on the step;
   3-4 freq_control.FrequencyMap.recommend / evidence_exhausted, with evidence
       at every decile: an answer, or a gate passed, for the step;
-  5-6 coordinator._async_learn_buffer_cooling's ``heating`` and
+  5-6 ThermalLearning.async_learn_buffer's ``heating`` and
       _observe_frequency's ``watch_active``: the value assigned to that local,
       evaluated from the method's own source on the step's action.
 
@@ -127,9 +127,13 @@ def run(pkg: Path) -> list[tuple[str, bool, str]]:
         def _commanded_power(self):
             return KW
 
+    _Self._ports = type("_Ports", (), {"action": staticmethod(lambda: _Self._current_action)})
+
     from heatpump_optimizer import coordinator
     names = dict(vars(coordinator))
-    e5 = _assigned(pkg, "coordinator.py", "_async_learn_buffer_cooling", "heating")
+    moved = (pkg / "thermal_learning.py").exists()
+    e5 = _assigned(pkg, *(("thermal_learning.py", "async_learn_buffer") if moved else
+                          ("coordinator.py", "_async_learn_buffer_cooling")), "heating")
     v5 = bool(eval(e5, names, {"self": _Self()}))  # noqa: S307 - own source
     out.append(("coordinator._async_learn_buffer_cooling", v5 == owner,
                 f"'{e5}' -> heating={v5} owner_runs={owner}"))

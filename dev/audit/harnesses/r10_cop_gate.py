@@ -63,6 +63,28 @@ STATES = {
 }
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_learn_cop": "_learn_measured_cop"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def observability(electric: bool, heat: bool, follows: bool | None) -> str:
     rule = getattr(accuracy, "cop_observability", None)
     return "absent" if rule is None else rule(electric=electric, measured_heat=heat, follows=follows)
@@ -80,8 +102,8 @@ def synthetic(shape: str) -> tuple[int, str | None, str]:
         coord._current_action = {"power": 2.1, "dhw_power": 0.0}
         coord._measured_power = 2.2
         coord._current_state.outdoor_temperature = 8.0
-        coord._learn_measured_cop(coord._accuracy.draw)
-    return coord._cop_samples, coord._measured_cop.refusal, observability(True, False, draw_range.follows_ask(window))
+        learners_of(coord)._learn_cop(coord._accuracy.draw)
+    return learners_of(coord).cop_samples, learners_of(coord).measured_cop.refusal, observability(True, False, draw_range.follows_ask(window))
 
 
 def owner(path: str, slope_follow: bool) -> None:

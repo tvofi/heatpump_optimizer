@@ -49,6 +49,24 @@ DT_MIN = 30.0
 MIN_TEMP = 20.0
 
 
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, "_" + name)
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, "_" + name, value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def _deliver_owner(c):
     return min(3.0, 0.4 * c) if c > 0.05 else 0.0
 
@@ -124,7 +142,8 @@ def run(name, dp=False):
 
         async def true_slab(*_args):
             return held["house"].slab_temperature
-        C._propagated_slab = true_slab
+        moved = getattr(C, "thermal_learning", None)
+        setattr(moved.ThermalLearning if moved else C, "_propagated_slab", true_slab)
     opt = HeatPumpOptimizer(coord._thermal_model, OptimizationConfig(
         horizon_hours=12.0, time_step_minutes=DT_MIN, target_temp=21.0, min_temp=MIN_TEMP,
         max_temp=23.0, clamp_planned_levels=arm.get("clamp", False)))
@@ -166,12 +185,12 @@ def run(name, dp=False):
     days = sorted(delivered)[1:]
     row = {
         "arm": name,
-        "scale": round(coord._house_heat_loss_scale, 3),
+        "scale": round(learners_of(coord).house_heat_loss_scale, 3),
         "true": arm.get("true_scale", 1.0),
         "plan/deliv": round(sum(planned[d] for d in days) / max(sum(delivered[d] for d in days), 1e-9), 3),
         "plan_kwh": [round(planned[d], 1) for d in days],
         "deliv_kwh": [round(delivered[d], 1) for d in days],
-        "samples": coord._house_heat_loss_samples,
+        "samples": learners_of(coord).house_heat_loss_samples,
         "room": round(hs.room_temperature, 2),
     }
     if dp:

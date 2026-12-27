@@ -88,6 +88,28 @@ SCALES = (1.0, 2.6)
 CONVERGED_SAMPLES = 2000
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_apply_house_scale": "_apply_house_heat_loss_scale", "splits": "_splits"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def grade(tau_h):
     """The 20-100 h band, as the score states it (reported beside the tree's)."""
     return round(max(0.0, min(1.0, (tau_h - 20.0) / 80.0)) * 100.0, 1)
@@ -133,15 +155,15 @@ def params_from(derived, two_zone):
 def publish(coord, params, scale, ratio, samples):
     """The envelope the tree publishes and the Health tab's heat loss, kW/K."""
     coord._thermal_params = params
-    coord._apply_house_heat_loss_scale(scale)
+    learners_of(coord)._apply_house_scale(scale)
     # Through the learner's own adoption: a copy-on-write head publishes a new
     # snapshot there, so an edit of ``params`` would reach no reader.
-    if hasattr(coord, "_splits"):
+    if hasattr(learners_of(coord), "splits"):
         from harness import set_lower_split
         set_lower_split(coord, ratio)
     else:
         coord._apply_lower_floor_loss_ratio(ratio)
-    coord._house_heat_loss_samples = samples
+    learners_of(coord).house_heat_loss_samples = samples
     view = coord._scores_view
     if "advice" in inspect.signature(view).parameters:
         scores = view(coord_mod.model_restart_advice(coord))

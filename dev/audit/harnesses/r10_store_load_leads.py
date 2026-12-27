@@ -74,6 +74,28 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 PKG = ROOT / "custom_components" / "heatpump_optimizer"
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_buffer_heating_since_sample": "_buffer_heating_since_sample", "_last_buffer_sample_time": "_last_buffer_sample_time", "_last_buffer_temp_sample": "_last_buffer_temp_sample", "async_learn_buffer": "_async_learn_buffer_cooling", "async_load": "_async_load_thermal_learning", "store": "_thermal_learning_store"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 class GatedStore:
     """A store whose async_load waits on an Event and then returns a payload."""
 
@@ -133,17 +155,17 @@ class Lead:
 class BufferCooling(Lead):
     name = "buffer_cooling"
 
-    def setup(self, c, store): c._thermal_learning_store = store
-    def loader(self, c): return c._async_load_thermal_learning
+    def setup(self, c, store): learners_of(c).store = store
+    def loader(self, c): return learners_of(c).async_load
     def payload(self): return {"buffer_cooling_rate": 1.0, "buffer_cooling_samples": 5}
 
     def open_gate(self, c):
-        c._last_buffer_temp_sample = 55.0
-        c._last_buffer_sample_time = dt_util.now() - timedelta(hours=1.0)
-        c._buffer_heating_since_sample = False
+        learners_of(c)._last_buffer_temp_sample = 55.0
+        learners_of(c)._last_buffer_sample_time = dt_util.now() - timedelta(hours=1.0)
+        learners_of(c)._buffer_heating_since_sample = False
 
-    def writer(self, c): return lambda: c._async_learn_buffer_cooling(54.0)
-    def reading(self, c): return c._buffer_cooling_samples
+    def writer(self, c): return lambda: learners_of(c).async_learn_buffer(54.0)
+    def reading(self, c): return learners_of(c).buffer_cooling_samples
     def stored_reading(self): return 5
 
 
@@ -371,12 +393,13 @@ async def fresh_call_writes(lead: Lead) -> int:
 
 def static_facts() -> list[str]:
     src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._async_first_refresh_light)
-    writers = ["_async_learn_buffer_cooling", "async_learn_dynamics", "async_track_cycle",
+    writers = ["_async_learn_buffer_cooling", "async_learn_buffer", "async_learn_dynamics", "async_track_cycle",
                "_async_learn_price_shape", "_accumulate_energy", "_record_accuracy",
                "_ledger.add", "_accuracy.record"]
     called = [w for w in writers if w in src]
     init_src = (PKG / "__init__.py").read_text(encoding="utf-8")
-    coord_src = (PKG / "coordinator.py").read_text(encoding="utf-8")
+    coord_src = "".join((PKG / name).read_text(encoding="utf-8")
+                        for name in ("coordinator.py", "thermal_learning.py") if (PKG / name).exists())
     dhw_src = (PKG / "dhw_learning.py").read_text(encoding="utf-8")
     skip = int(bool(re.search(r"skip_first_solve\s*=\s*True", init_src)))
     return [

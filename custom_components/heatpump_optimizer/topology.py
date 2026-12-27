@@ -1704,7 +1704,7 @@ def rank_sensor_advisor(
     # band it may move within; the gates are the learners' own preconditions
     # in the coordinator, cited per row.
     lanes: dict[str, tuple[str, float, float]] = {
-        # ``_async_learn_house_heat_loss`` needs the OBSERVED indoor
+        # ``ThermalLearning._async_learn_house`` needs the OBSERVED indoor
         # temperature; without the entity no independent measurement
         # exists and the scale sits at its prior.
         CONF_INDOOR_TEMP_ENTITY: (
@@ -1719,7 +1719,7 @@ def rank_sensor_advisor(
             LOWER_FLOOR_LOSS_RATIO_MIN,
             LOWER_FLOOR_LOSS_RATIO_MAX,
         ),
-        # ``_async_learn_buffer_cooling`` runs only on a live buffer
+        # ``ThermalLearning.async_learn_buffer`` runs only on a live buffer
         # reading; the band is the tank's own insulation bounds.
         CONF_BUFFER_TANK_TEMP_ENTITY: (
             "buffer_cooling_rate",

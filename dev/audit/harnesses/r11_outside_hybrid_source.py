@@ -179,8 +179,6 @@ from heatpump_optimizer import (  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HeatPumpOptimizerCoordinator as _Coord,
     _ctx_of,
-    _fold_flow_lift,
-    _watch_lift,
 )
 from heatpump_optimizer.inputs import entry_reader as _entry_reader  # noqa: E402
 from harness import FakeEntry as _FakeEntry, FakeHass as _FakeHass, FakeState as _FakeState  # noqa: E402
@@ -275,11 +273,11 @@ async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
         reader = _entry_reader(hass, ctx._config, now=ts)
         _rooms.record(c, [_rooms.RoomReading("sensor.room1", r1, 21.0, call, "heat"),
                           _rooms.RoomReading("sensor.room2", r2, 20.5, call, "heat")])
-        _flow_meter.observe_water(c._flow_bias, reader, c.effective_config, running=True,
+        _flow_meter.observe_water(c._learned.flow_bias, reader, c.effective_config, running=True,
                                   signals=c._pump_signals, meter=_heat_energy.meter_of(c),
                                   power_kw=2.5, cooling=False)
-        _fold_flow_lift(c, c._commanded_split())
-        wl = _watch_lift(c, False)
+        c._learned.fold_flow_lift(c._commanded_split())
+        wl = c._learned._watch_lift(False)
         fr = reader.read(_c.CONF_FLOOR_RETURN_TEMP_ENTITY)
         vo = reader.read(_c.CONF_VALVE_OUTLET_TEMP_ENTITY)
         if fr.ok:
@@ -292,11 +290,11 @@ async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
         )
     _dt.freeze(None)
     return {
-        "flow_bias_k": round(c._flow_bias.bias_k, 4),
-        "flow_samples": c._flow_bias.samples,
+        "flow_bias_k": round(c._learned.flow_bias.bias_k, 4),
+        "flow_samples": c._learned.flow_bias.samples,
         "watch_lift": (round(wl[0], 4), wl[1]) if wl else None,
-        "heat_output_kw": c._flow_bias.heat_output_kw,
-        "last_supply_c": c._flow_bias.last_supply_c,
+        "heat_output_kw": c._learned.flow_bias.heat_output_kw,
+        "last_supply_c": c._learned.flow_bias.last_supply_c,
         "slab_c": round(ctx._current_state.slab_temperature, 4),
         "anchor_inlet_c": None if served.space_inlet is None else served.space_inlet[0],
         "room_house": (_room_record.report_of(c) or {}).get("house"),

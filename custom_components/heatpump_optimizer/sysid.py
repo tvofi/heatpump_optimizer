@@ -2239,7 +2239,7 @@ class SystemIdentification:
 
     def book_measured(self, heat_kw: float | None, start: datetime | None, end: datetime | None) -> None:
         """The measured heat of the interval ``start`` to ``end`` closing now
-        (``coordinator._interval_measured_heat_kw``), over the estimate on the last sample, which
+        (``ThermalLearning.measured_heat_kw``), over the estimate on the last sample, which
         the fit pairs with the rate to the one the next :meth:`step` appends. A last sample over half
         that interval, the cycle in force, from ``start`` began another (a skipped step): it, a relax
         sample, an empty series, an ``end`` not past ``start`` and any ``None`` keep the estimate."""

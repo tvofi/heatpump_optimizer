@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND b88c3911",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if irradiance <= SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

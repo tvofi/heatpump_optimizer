@@ -28,6 +28,28 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.thermal_model import heat_loss_basis  # noqa: E402
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_apply_house_scale": "_apply_house_heat_loss_scale", "async_load": "_async_load_thermal_learning", "async_save": "_async_save_thermal_learning", "splits": "_splits", "store": "_thermal_learning_store"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 class Store:
     def __init__(self):
         self.saved = None
@@ -49,20 +71,20 @@ MOVE = dict(BASE, indoor_temp_entity="sensor.bthome", lower_floor_temp_entity="s
 
 def coord(cfg, store):
     c = Coord(FakeHass({}), FakeEntry(data=cfg))
-    c._thermal_learning_store = store
+    learners_of(c).store = store
     return c
 
 
 def lower(c):
     """The lower floor's learned (ratio, samples), on a tree of either spelling."""
-    if hasattr(c, "_splits"):
+    if hasattr(learners_of(c), "splits"):
         from harness import lower_split
         return lower_split(c)[:2]
     return c._lower_floor_loss_ratio, c._lower_floor_loss_samples
 
 
 def set_lower(c, ratio, n):
-    if hasattr(c, "_splits"):
+    if hasattr(learners_of(c), "splits"):
         from harness import set_lower_split
         set_lower_split(c, ratio, n)
         return
@@ -72,21 +94,21 @@ def set_lower(c, ratio, n):
 
 def learned(scale=1.2356, ratio=1.943, n=400):
     c = coord(BASE, Store())
-    c._apply_house_heat_loss_scale(scale)
-    c._house_heat_loss_samples = n
+    learners_of(c)._apply_house_scale(scale)
+    learners_of(c).house_heat_loss_samples = n
     set_lower(c, ratio, n)
-    asyncio.run(c._async_save_thermal_learning())
-    return c._thermal_learning_store
+    asyncio.run(learners_of(c).async_save())
+    return learners_of(c).store
 
 
 def reload(cfg, **kw):
     c = coord(cfg, learned(**kw))
-    asyncio.run(c._async_load_thermal_learning())
+    asyncio.run(learners_of(c).async_load())
     p = c._thermal_params
     ratio, samples = lower(c)
-    ua = (p.upper_floor_heat_loss + p.lower_floor_heat_loss * ratio) * c._house_heat_loss_scale
-    return (round(c._house_heat_loss_scale, 4), round(ratio, 4),
-            c._house_heat_loss_samples, samples, round(ua, 4))
+    ua = (p.upper_floor_heat_loss + p.lower_floor_heat_loss * ratio) * learners_of(c).house_heat_loss_scale
+    return (round(learners_of(c).house_heat_loss_scale, 4), round(ratio, 4),
+            learners_of(c).house_heat_loss_samples, samples, round(ua, 4))
 
 
 if __name__ == "__main__":

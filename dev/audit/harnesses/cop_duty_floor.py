@@ -5,7 +5,7 @@ Written by the #2066 fixer, not by the finder: the live-install finding
 committed no harness. The ``selfmod`` rows reproduce the #2066 round-1
 reviewer's probe 3 (hpo-seats/review-2066/ev/reviewer_probe3.py) as a control.
 
-Drives the real coordinator's ``_learn_measured_cop`` with synthetic intervals
+Drives the real coordinator's COP learner (``_learn_cop``) with synthetic intervals
 on a 14 kW-nameplate install with a 1.0 kW modulation floor (and an overstated
 3.0 kW one), outside the frost band. Each interval also feeds #2065's
 running-draw window, which the off-ask refusal reads, as the cycle does. Run it from a worktree root, at the base
@@ -162,6 +162,28 @@ ASKED = (1.0, 1.25, 1.5, 1.75, 2.0)
 DRAWN = (1.9, 2.2, 2.55)
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_apply_cop_scale": "_apply_cop_scale", "_learn_cop": "_learn_measured_cop"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def coord(p_max: float = 14.0, p_min: float = 1.0) -> HeatPumpOptimizerCoordinator:
     c = HeatPumpOptimizerCoordinator(
         FakeHass(dict(STATES)),
@@ -240,23 +262,23 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
     rnd = random.Random(noise_seed)
     c = coord(p_max, p_min)
     if scale0 is not None:
-        c._apply_cop_scale(scale0)
-    lo = hi = c._cop_scale
+        learners_of(c)._apply_cop_scale(scale0)
+    lo = hi = learners_of(c).cop_scale
     off = probes = 0
     band, based = None, False
     for asked, drawn in warm:
         draw_range.fold(c._accuracy.draw, drawn, (asked, 0.0), c._thermal_params,
                         frozen=False, distorted=False, defrost=False)
-    learn = getattr(c._learn_measured_cop, "__code__", None)
+    learn = getattr(learners_of(c)._learn_cop, "__code__", None)
     takes_draw = learn is not None and learn.co_argcount > 1
     loop = ClosedLoop(c) if closed else None
     for tick, (asked, drawn) in enumerate(pairs):
         if loop is not None:
             asked = loop.ask(c)
         if reprice is not None:
-            asked, drawn = reprice / c._cop_scale, reprice / true
+            asked, drawn = reprice / learners_of(c).cop_scale, reprice / true
         elif true is not None:
-            drawn = asked * c._cop_scale / (true(tick) if callable(true) else true)
+            drawn = asked * learners_of(c).cop_scale / (true(tick) if callable(true) else true)
         c._current_action = {"power": asked, "dhw_power": 0.0}
         c._measured_power = drawn * (1.0 + rnd.uniform(-noise, noise))
         draw = getattr(c._accuracy, "draw", None)
@@ -266,29 +288,29 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
             draw_range.fold(draw, c._measured_power, c._commanded_split(), c._thermal_params,
                             frozen=False, distorted=False, defrost=False)
         if tick in reload_cop:
-            stored = c._measured_cop.as_dict()
+            stored = learners_of(c).measured_cop.as_dict()
             if lose_verdict:
                 stored.pop("scale_response", None)
-            c._measured_cop = type(c._measured_cop).from_dict(stored)
-        before = c._cop_scale
+            learners_of(c).measured_cop = type(learners_of(c).measured_cop).from_dict(stored)
+        before = learners_of(c).cop_scale
         if takes_draw:
-            c._learn_measured_cop(draw)
+            learners_of(c)._learn_cop(draw)
         else:
-            c._learn_measured_cop()
+            learners_of(c)._learn_cop()
         if moves is not None:
-            moves.append(abs(c._cop_scale - before))
-        lo, hi = min(lo, c._cop_scale), max(hi, c._cop_scale)
-        off += abs(c._cop_scale - 1.0) > 0.05
-        base = getattr(getattr(c._measured_cop, "probe", None), "base", None)
+            moves.append(abs(learners_of(c).cop_scale - before))
+        lo, hi = min(lo, learners_of(c).cop_scale), max(hi, learners_of(c).cop_scale)
+        off += abs(learners_of(c).cop_scale - 1.0) > 0.05
+        base = getattr(getattr(learners_of(c).measured_cop, "probe", None), "base", None)
         probes += base is not None and not based
         based = base is not None
         if based:
-            band = max(band or 0.0, abs(math.log(c._cop_scale / base)) / math.log(1.15))
+            band = max(band or 0.0, abs(math.log(learners_of(c).cop_scale / base)) / math.log(1.15))
     if stats is not None:
         stats.update(lowest=f"{lo:.3f}", highest=f"{hi:.3f}", off=off, probes=probes,
                      band="-" if band is None else f"{band:.3f}",
-                     verdict=getattr(c._measured_cop, "scale_response", "-"))
-    return f"{c._cop_samples}/{len(pairs)} {c._cop_scale:.3f}"
+                     verdict=getattr(learners_of(c).measured_cop, "scale_response", "-"))
+    return f"{learners_of(c).cop_samples}/{len(pairs)} {learners_of(c).cop_scale:.3f}"
 
 
 def flat(n: int, drawn=None, seed: int = 7) -> list[tuple[float, float]]:
@@ -323,7 +345,7 @@ def derate(pairs, outdoor: float, verdict: str | None = None) -> str:
     state the ``selfset_2.2_swing*`` rows reach); ``None`` leaves it pending."""
     c = coord(p_max=4.0)
     if verdict is not None:
-        c._measured_cop.probe.response = verdict
+        learners_of(c).measured_cop.probe.response = verdict
     t0 = datetime(2026, 1, 10, tzinfo=timezone.utc)
     for i, (ask, kw) in enumerate(pairs):
         window = c._defrost_window.close(t0 + timedelta(minutes=30 * i))

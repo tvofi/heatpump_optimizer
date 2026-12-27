@@ -147,7 +147,7 @@ def house_loss_converged(samples: int) -> bool:
 def internal_gains_gate_open(house_samples: int) -> bool:
     """#2223: the gains profile folds only once the heat-loss level has converged.
 
-    The one gate ``_fold_internal_gains`` and the learner progress view read.
+    The one gate ``ThermalLearning._fold_gains`` and the learner progress view read.
     """
     return house_loss_confidence(house_samples) >= INTERNAL_GAINS_MIN_UA_CONFIDENCE
 
@@ -541,7 +541,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
     """``stored`` without the evidence of a swapped sensor, so it loads unlearned.
 
     The heat-loss pair stays: its own path voids it and re-anchors what is
-    left (``_reanchor_heat_loss``).
+    left (``ThermalLearning._reanchor``).
     """
     kept = dict(stored)
     for path in swapped_learners(was, now):
