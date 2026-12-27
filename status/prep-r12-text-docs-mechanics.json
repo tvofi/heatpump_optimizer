@@ -1,6 +1,13 @@
 {
   "job_id": "prep-r12-text-docs-mechanics",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T14:29:00Z"
+  "updated_at": "2026-12-27T15:37:18Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-docs-mechanics-p1",
+    "refs/heads/handoff-body/r12-text-docs-mechanics-p1",
+    "refs/heads/handoff/prep-r12-text-docs-mechanics",
+    "refs/heads/handoff-body/prep-r12-text-docs-mechanics"
+  ],
+  "note": "code 9c4bf5c02c, body b6eea73747; 13 doc/blueprint/service files updated, structure/md_tables/doc_claims/prepr body-check passed"
 }
