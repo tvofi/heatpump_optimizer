@@ -3016,7 +3016,7 @@ def driver_order(rel: str, drivers: list[str], seconds: dict[str, float],
     in `rel`, that chance read off the ledger's measured kills (`killed_by`) --
     the file's own, shrunk toward the whole ledger's so a file with none still
     has one, and never zero. Cheapest-first alone drove every cheap driver
-    before tests/features.py, which held 197 of 232 kills originally (4,373 of 10,718 killed_by files at this merge base).
+    before tests/features.py, which held 197 of 232 kills originally (4,194 of 10,718 killed_by files at this merge base).
 
     Order cannot change a verdict: a mutant is killed iff SOME driver kills it
     and LIVES only once every driver ran (`drive_pool`). Only which driver is
@@ -4170,7 +4170,7 @@ class Deferred(Exception):
 # The pin drive's fixture: the driver seconds the two overrun incidents paid
 # (tests.yml's baseline lines on #1779 and #1887: features.py 563 s,
 # env_drift.py 484 s, entities.py 108 s), and the ledger's kill pattern --
-# features.py held 197 of 232 kills in the incident-time pattern this fixture models (4,373 of 10,718 killed_by files at this merge base), so every site's likeliest
+# features.py held 197 of 232 kills in the incident-time pattern this fixture models (4,194 of 10,718 killed_by files at this merge base), so every site's likeliest
 # killer is its costliest driver.
 SELFTEST_COST = {"tests/features.py": 563.0, "tests/env_drift.py": 484.0,
                  "tests/entities.py": 108.0, "tests/finite_boundary.py": 42.0,

@@ -6,7 +6,7 @@ and most changes cannot reach most of it. This module lets ``tests/run.sh``
 run only the scripts a change can affect -- without anyone ever writing down,
 by hand, what a script depends on. Measured on the real suite: a
 release-notes change reaches one script, a change to the card's JavaScript
-reaches nine, a change to the optimizer reaches 38 of 44.
+reaches ten, a change to the optimizer reaches 38 of 44.
 
 The closures are MEASURED, never declared. ``closure.py record`` runs a test
 script for real under two instruments at once, and a third where it exists:

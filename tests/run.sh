@@ -840,9 +840,9 @@ lane_stress() {
   # #817: a harness header's EXPECTED RESULT lines must match what it prints.
   # Still run_always after R9-F10.3's strace saw its children (R9-F10.9b
   # re-measured, #1812): dev/audit/rounds/round4/D6/claims.py opens INERT docs
-  # (now moved under dev/archive/) and DISCLAIMER.md under this script,
-  # and an INERT path is in no closure, so a docs-only diff that moves one of
-  # its RESULT lines would select nothing that runs it.
+  # (audit-2026-09.md -> dev/programme/register/audit-2026-09.md; backlog.md
+  # -> dev/archive/) and DISCLAIMER.md under this script; an INERT path is in
+  # no closure, so a docs-only diff moving its RESULT lines selects nothing.
   # Here, after stress.py and with no lane beside it (R10-CI-LAYOUT PR 0): its
   # CPU bounds are sized from the serial cost (harness_headers.py's
   # CPU_LIMIT_S comment), and a CPU second is billed more under a co-runner.
