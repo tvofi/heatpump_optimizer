@@ -1420,7 +1420,7 @@ def _self_test_bugs(check, tmp: Path) -> None:
 def _self_test_propose(check, repo: Path) -> None:
     """The rules that decide a proposal, each on a repository where dropping it proposes something else."""
     repo.mkdir()
-    from throwaway_git import throwaway_git_environ, throwaway_git_init
+    from throwaway_git import throwaway_git_clone, throwaway_git_environ, throwaway_git_init
     X, Y, MD, COPY, LEDGER = "tools/x.py", "docs/y.md", "dev/governance/rules/r.md", ".cursor/rules/r.mdc", "tests/ledger.json"
     now = {}
 
@@ -1485,7 +1485,7 @@ def _self_test_propose(check, repo: Path) -> None:
         check("propose: a group of several bugs proposes nothing", "2 findings" in read("fix", X, bugs=2).get("why", ""))
 
         shallow = repo.parent / "shallow"
-        subprocess.run(["git", "clone", "-q", "--depth", "2", f"file://{repo}", str(shallow)], check=True, capture_output=True)
+        throwaway_git_clone(f"file://{repo}", shallow, "-q", "--depth", "2")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = main(["--repo", str(shallow), "--propose-cause", "HEAD^1", "HEAD", "--files", X])

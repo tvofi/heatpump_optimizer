@@ -77,7 +77,7 @@ OFFENDER_INSTANT = "2026-01-15T23:00:00+00:00"
 
 def seed_stores(stores: dict, *, entry_id: str = REPLAY_ENTRY_ID) -> list[str]:
     """Write bundle stores onto ``Store._DISK`` under ``entry_id``'s keys."""
-    from heatpump_optimizer import store as store_mod
+    from heatpump_optimizer import store_schema as store_mod
     from homeassistant.helpers import storage as stub
     written: list[str] = []
     for key, document in stores.items():
@@ -108,7 +108,7 @@ def snapshot_before(stores: dict, start: datetime) -> tuple[datetime, dict] | No
     """The newest snapshot of the bundle's ring at or before ``start``: when it was taken
     and its store documents. ``None`` without one, or where it is a factory reset's undo
     point: the reset voided that state, so it is not what the window started with."""
-    from heatpump_optimizer import store as store_mod
+    from heatpump_optimizer import store_schema as store_mod
     from heatpump_optimizer.drift import stored_instant
     from heatpump_optimizer.snapshots import SnapshotRing
     ring = SnapshotRing.from_dict(next(
@@ -128,7 +128,7 @@ def seed_for(bundle: dict, start: datetime, end: datetime, cut: bool) -> tuple[d
     and whether the seed voids the window's verdict (a ``cut`` one seeded too late). The
     export is dated by the newest cycle row, else by ``end``, the uncut document's:
     ``generated_at`` is the wall clock on a synthetic bundle."""
-    from heatpump_optimizer import store as store_mod
+    from heatpump_optimizer import store_schema as store_mod
     stores = bundle.get("stores") or {}
     if not stores:
         return {}, ["RESULT seed=none unit=identifier"], False
@@ -316,7 +316,7 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
     import contextlib
     import io
     from unittest import mock
-    from heatpump_optimizer import store as store_mod
+    from heatpump_optimizer import store_schema as store_mod
     start = datetime.fromisoformat(replay_doc["window"]["start"])
     end = datetime.fromisoformat(replay_doc["window"]["end"])
 
@@ -411,7 +411,7 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
 
 
 def gate_checks() -> list[tuple[str, bool, str]]:
-    from heatpump_optimizer import store as store_mod
+    from heatpump_optimizer import store_schema as store_mod
     from homeassistant.helpers import storage as stub
     before = dict(stub._DISK)
     stores = {
