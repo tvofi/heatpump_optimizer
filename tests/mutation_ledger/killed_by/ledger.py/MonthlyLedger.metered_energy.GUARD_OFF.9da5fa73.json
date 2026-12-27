@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.metered_energy GUARD_OFF 9da5fa73",
-  "killed_by": "tests/features_plan.py",
-  "old": "        if kwh < 1e-6:  # all covered: two accumulated sums leave a residue",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # all covered: two accumulated sums leave a residue`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
-}

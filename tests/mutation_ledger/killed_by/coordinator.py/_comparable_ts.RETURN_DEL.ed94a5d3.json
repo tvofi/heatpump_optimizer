@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_comparable_ts RETURN_DEL ed94a5d3",
-  "killed_by": "tests/solar_alignment.py",
-  "old": "    return comparable_ts(raw, reference, local_fn=dt_util.as_local)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/solar_alignment.py from rc=0 failed=0 to rc=1 failed=2."
-}

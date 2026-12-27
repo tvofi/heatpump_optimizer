@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows CLAMP_DROP 175a64c8",
-  "killed_by": "tests/features_surface.py",
-  "old": "    sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt, 1e-6)).min())) * (1.0 - 1e-9)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`sure = min(ua, float((zones.c_node / (zones.emitter_share * dt)).min())) * (1.0 - 1e-9)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. No check failed by name: the run ended in FloatingPointError (divide by zero) at the mutated line, under the script's own np.errstate(all=\"raise\"), where the unchanged run is green. The other change of this line, its min dropped, fails the check \"a room of 0.1 kWh/K twenty kelvin under the hottest flow takes 2 kW over an hour and refuses the rest\"."
-}

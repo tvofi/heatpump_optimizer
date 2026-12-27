@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_space_interval CMP_BOUND 4ef2457d",
-  "killed_by": "tests/features_plan.py",
-  "old": "    if kw is None or opening is None or opened_at is None or not 0.0 < dt_h <= _longest_h(coord):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kw is None or opening is None or opened_at is None or not 0.0 <= dt_h <= _longest_h(coord):`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed. Run with only the leading batch sections of that script."
-}

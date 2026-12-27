@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:run_options_scenario_step BOOLOP 831d021f",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        elif not was_enabled and now_enabled:",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`elif not was_enabled or now_enabled:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

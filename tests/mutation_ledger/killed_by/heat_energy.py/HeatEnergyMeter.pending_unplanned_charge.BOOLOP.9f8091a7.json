@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.pending_unplanned_charge BOOLOP 9f8091a7",
-  "killed_by": "tests/features.py",
-  "old": "        return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return plan_split is not None or self.unplanned_charge(plan_split, capacity_kwh_per_c)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
-}

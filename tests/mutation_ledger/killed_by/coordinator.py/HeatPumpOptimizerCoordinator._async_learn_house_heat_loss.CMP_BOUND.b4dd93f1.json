@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss CMP_BOUND b4dd93f1",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        if not delta_t >= HOUSE_LOSS_MIN_DELTA:  # not a number: no zone group reads",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not delta_t > HOUSE_LOSS_MIN_DELTA:  # not a number: no zone group reads`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

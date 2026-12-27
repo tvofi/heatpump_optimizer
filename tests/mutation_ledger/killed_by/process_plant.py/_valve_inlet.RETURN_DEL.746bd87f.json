@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_valve_inlet RETURN_DEL 746bd87f",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return f\"{valve}.a\"",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

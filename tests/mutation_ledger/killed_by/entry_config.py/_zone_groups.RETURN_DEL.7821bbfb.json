@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/entry_config.py:_zone_groups RETURN_DEL 7821bbfb",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return _read_zone_groups(value)[0]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

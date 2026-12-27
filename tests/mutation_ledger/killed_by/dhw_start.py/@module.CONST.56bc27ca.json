@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_start.py:<module> CONST 56bc27ca",
-  "killed_by": "tests/features_actuation.py",
-  "old": "CHARGE_FALL_K = 1.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CHARGE_FALL_K = 2.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

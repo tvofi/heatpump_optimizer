@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:refusal BOOLOP 623566bd",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        val for key in _FOREIGN_ENTITY_KEYS if isinstance((val := ec.raw.get(key)), str) and val",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`val for key in _FOREIGN_ENTITY_KEYS if isinstance((val := ec.raw.get(key)), str) or val`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

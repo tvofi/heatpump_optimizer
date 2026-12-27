@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/services.py:handle_apply_manual_plan GUARD_OFF 263dfb5e",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if data.get(\"dhw_slots\"):  # an empty list pins nothing on",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # an empty list pins nothing on`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

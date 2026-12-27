@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:assistant_source BOOLOP 66342c88",
-  "killed_by": "tests/assistant.py",
-  "old": "    if answer and entity == sole_entity:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if answer or entity == sole_entity:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
-}
