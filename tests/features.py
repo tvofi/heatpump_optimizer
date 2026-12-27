@@ -10337,7 +10337,7 @@ declared = {
 # Fields that are deliberately not user-configurable.
 runtime_only = {
     "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
-    "defrost_derate",           # learned per temperature/humidity bucket
+    "defrost_derate", "dhw_cycle_headroom_c",  # learned per temperature/humidity bucket; learned from the tank
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
     "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
@@ -20465,7 +20465,7 @@ def _legionella_run(flag, observations):
     before = c._legionella.last_cycle
     real_now = _dt_mod.now
     try:
-        for minutes, temp in observations:
+        for minutes, temp in [(m + k, t) for m, t in observations for k in range(10)]:
             _dt_mod.now = lambda m=minutes: base + timedelta(minutes=m)
             _asyncio.run(c._legionella.async_track(temp))
     finally:
