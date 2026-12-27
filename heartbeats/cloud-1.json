@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T17:21:52Z",
+  "updated_at": "2026-12-27T17:22:06Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-pr4964-ungame",
     "fix-pr4966-rebase"
   ],
-  "load_avg": "2.78",
-  "mem_free_mb": 14542,
-  "note": "3 active subagent(s); claimed fix-pr4966-rebase"
+  "load_avg": "2.74",
+  "mem_free_mb": 14467,
+  "note": "3 active subagent(s); last fix-pr4966-rebase -> claimed"
 }
