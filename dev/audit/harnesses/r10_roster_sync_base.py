@@ -7,10 +7,11 @@ The defect: `resume.stage` is a human claim nothing compared with the refs,
 so a group whose pull request merged stayed `in-progress`. This runs the
 same fixture, offline, against two trees:
 
-  base  the merge base with origin/main. `beat --apply` does not exist there
+  base  the merge base with origin/main. Command `beat --apply` does not exist there
         (argparse refuses the flag, rc 2) and the plain beat has no
         derivation, so the merged group stays `in-progress`: the property
         "after a sync the merged group is done" FAILS at the base.
+
   head  this worktree. `beat --once --apply` derives `done` at the merge
         commit; the deferred group's merged pull request does not move it,
         and a plain beat without --apply still derives nothing (the null

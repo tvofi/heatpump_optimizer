@@ -2,13 +2,13 @@
 """R10-FLOW-DISPATCH: each predicate of cloud_dispatch.py's group path dies alone.
 
 Written by the R10-FLOW-DISPATCH fixer, round 2, after the round-1 review found
-two survivors (head-ignored, privacy-off) that 42 green checks hid; round 3
+two survivors (head-ignored, privacy-off) that 42 green checks hid. Round 3
 added the four the round-2 review found (explicit-roster-ref-ignored,
-cli-head-dropped, cli-roster-ref-dropped, fetch-skipped); round 4 added
+cli-head-dropped, cli-roster-ref-dropped, fetch-skipped). Round 4 added
 the three the round-3 review found (cli-role-fixed, cli-pr-dropped,
 cli-nonce-dropped) and the rest of the --group call's inputs (cli-group-fixed,
-cli-model-fixed, cli-overlay-dropped); round 5 added the flag table's arms
-(group-refusal-off, env-id-forwarded-as-none, flag-unlisted) and cli-pr-truncated;
+cli-model-fixed, cli-overlay-dropped). Round 5 added the flag table's arms
+(group-refusal-off, env-id-forwarded-as-none, flag-unlisted) and cli-pr-truncated.
 R10-FLY-CACHE-PROMPTS re-aimed nonce-altered, topic-to-id, prompt-wrong and
 flag-unlisted at the publish_seat path and added the pointer, --publish, wait-cap
 and read-list arms (pointer-ref-dropped .. claude-md-reread). Each

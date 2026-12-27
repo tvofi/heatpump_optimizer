@@ -343,7 +343,7 @@ def left_inert(changed, closures, inert_reads, closure, scripts=None):
     The committed table files a Python child's read of an INERT file under
     `inert_reads` alone (`closure.strace_files` splits by the classifier that
     recorded it). Once `tests/closure.py` excepts the file, a recording at
-    this head files the read in the closure, so a closure that omits it is
+    this head files the read in the closure. A closure that omits it is then
     CI's UNDER-SCOPED: probe B2's harness_headers.py on r10_ci_layout_u5's
     run_part.py and unitcheck.py (job 120398407061). 6b never records those,
     because a closure.py edit makes the case FULL. Charged only to a diff
@@ -371,7 +371,7 @@ def no_recording(root, base, changed, closure):
     and predicted `NO recording this run` for a selectable script the diff
     added that no lane named, or whose name a lane edit dropped. The full
     arm's recording set is now derived from the tree (``lane-plan
-    --all-scripts``: every runnable test script but the SLOW_GATED ones), so
+    --all-scripts``: every runnable test script but the SLOW_GATED ones). So
     there is no lane file a new selectable script has to be added to and no
     line whose deletion could drop a recording -- the class cannot fire.
     The job's own missing-recording check holds the derive against the same
@@ -1844,12 +1844,34 @@ def repairs(root: Path, preds, scripts: set) -> list[str]:
             names = ", ".join(f"{s} ({sec:.0f} s)" for s, sec in oversized)
             out.append(f"an UNDER-SCOPED closure above the {lease} s gate lease is left to CI "
                        f"`closures-autofix`: {names}")
-    via = "CI `closures-autofix` above" if oversized and not local else "the --single above"
+    local_names = {s for s, _ in local}
+    oversized_names = {s for s, _ in oversized}
+
+    def _via_for(prefix: str) -> str:
+        if not (local and oversized):
+            return "CI `closures-autofix` above" if oversized else "the --single above"
+        hit_local = False
+        hit_over = False
+        for j, ln in preds:
+            if j == "closures" and ln.startswith(prefix):
+                found = set(re.findall(r"tests/[A-Za-z0-9_./-]+\.py", ln[len(prefix):]))
+                if found & local_names:
+                    hit_local = True
+                if found & oversized_names:
+                    hit_over = True
+        if hit_over and not hit_local:
+            return "CI `closures-autofix` above"
+        if hit_local and not hit_over:
+            return "the --single above"
+        return "the --single above (within lease) or CI `closures-autofix` above (oversized)"
+
     if any(j == "closures" and l.startswith("UNDER-SCOPED INERT") for j, l in preds):
+        via = _via_for("UNDER-SCOPED INERT")
         out.append("an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and joins "
                    f"the closure by {via}, the route #3345's topic_grammar.py took")
     if any(j == "closures" and l.startswith("SELF-TEST READS INERT") for j, l in preds):
+        via = _via_for("SELF-TEST READS INERT")
         out.append("a SELF-TEST READS INERT file is one the host really records, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and "
                    f"joins the host's closure by {via}, the route #2883 took "
@@ -2241,6 +2263,15 @@ def recorded_repair_self_test(repo_root: Path) -> int:
             ("closures", "UNDER-SCOPED INERT tests/big.py: x"),
             ("closures", "SELF-TEST READS INERT tests/big.py: y"),
         ], {"tests/big.py"})
+        inert_mixed_over = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT tests/big.py: x"),
+        ], {"tests/a.py", "tests/big.py"})
+        inert_mixed_both = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT mod.py: read by 2 script(s) (tests/a.py, tests/big.py)"),
+        ], {"tests/a.py", "tests/big.py"})
+        inert_mixed_local = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT mod.py: read by 1 script(s) (tests/a.py)"),
+        ], {"tests/a.py", "tests/big.py"})
         bad_got = repairs(root, [], {"tests/bad_bool.py", "tests/bad_str.py", "tests/bad_null.py"})
         three_plus_big = repairs(root, [], {"tests/x1.py", "tests/x2.py", "tests/x3.py", "tests/big.py"})
         four_local = repairs(root, [], {"tests/x1.py", "tests/x2.py", "tests/x3.py", "tests/x4.py"})
@@ -2251,9 +2282,9 @@ def recorded_repair_self_test(repo_root: Path) -> int:
         rem_inert = closure_remedy(root, "INERT READS UNDER-APPROXIMATED: x\n    tests/big.py: docs/x.md\n")
         rem_fallback = closure_remedy(root, "NOT A FILE: bad entry\n")
     live_big = repairs(repo_root, [], {"tests/entities.py"})
-    live_fast = repairs(repo_root, [], {"tests/features_plan.py"})
+    live_fast = repairs(repo_root, [], {"tests/golden.py"})
     live_rem_big = closure_remedy(repo_root, "UNDER-SCOPED: tests/entities.py really reads 1 file(s)\n")
-    live_rem_fast = closure_remedy(repo_root, "UNDER-SCOPED: tests/features_plan.py really reads 1 file(s)\n")
+    live_rem_fast = closure_remedy(repo_root, "UNDER-SCOPED: tests/golden.py really reads 1 file(s)\n")
     checks.extend([
         ("the --single repair line sums the scripts' per-script recordings (42 s), not a legacy table's",
          bool(got) and "took 42 s in all" in got[0], got),
@@ -2275,6 +2306,17 @@ def recorded_repair_self_test(repo_root: Path) -> int:
         ("oversized script with INERT warnings names closures-autofix and never --single",
          bool(inert_over) and all("--single" not in ln and "derive_closures.sh" not in ln for ln in inert_over)
          and any("closures-autofix" in ln for ln in inert_over), inert_over),
+        ("mixed set with INERT warning for oversized script routes INERT line to closures-autofix only",
+         len(inert_mixed_over) == 3
+         and "by CI `closures-autofix` above" in inert_mixed_over[2]
+         and "the --single above" not in inert_mixed_over[2], inert_mixed_over),
+        ("mixed set with INERT warning touching both scripts names both --single and closures-autofix",
+         len(inert_mixed_both) == 3
+         and "the --single above (within lease) or CI `closures-autofix` above (oversized)" in inert_mixed_both[2],
+         inert_mixed_both),
+        ("mixed set with INERT warning for local script only keeps the --single above",
+         len(inert_mixed_local) == 3
+         and "by the --single above," in inert_mixed_local[2], inert_mixed_local),
         ("malformed seconds (bool/str/null) fall back safely to 0 s (--single)",
          len(bad_got) == 1 and "took 0 s in all" in bad_got[0]
          and "closures-autofix" not in bad_got[0], bad_got),
@@ -2288,8 +2330,8 @@ def recorded_repair_self_test(repo_root: Path) -> int:
          len(live_big) == 1 and "closures-autofix" in live_big[0]
          and "tests/entities.py" in live_big[0] and "--single" not in live_big[0]
          and "derive_closures.sh" not in live_big[0], live_big),
-        ("live null control: tests/features_plan.py (<= LEASE_SECONDS) names --single only",
-         len(live_fast) == 1 and "tests/derive_closures.sh --single tests/features_plan.py" in live_fast[0]
+        ("live null control: tests/golden.py (<= LEASE_SECONDS) names --single only",
+         len(live_fast) == 1 and "tests/derive_closures.sh --single tests/golden.py" in live_fast[0]
          and "closures-autofix" not in live_fast[0], live_fast),
         ("closure_remedy boundary: == LEASE_SECONDS keeps --single",
          "./tests/derive_closures.sh --single tests/at.py" in rem_at and "wait for CI" not in rem_at, rem_at),
@@ -2308,8 +2350,8 @@ def recorded_repair_self_test(repo_root: Path) -> int:
         ("closure_remedy live control: tests/entities.py names closures-autofix only",
          "closures-autofix" in live_rem_big and "tests/entities.py" in live_rem_big
          and "--single" not in live_rem_big and "derive_closures.sh" not in live_rem_big, live_rem_big),
-        ("closure_remedy live null control: tests/features_plan.py keeps --single",
-         "./tests/derive_closures.sh --single tests/features_plan.py" in live_rem_fast
+        ("closure_remedy live null control: tests/golden.py keeps --single",
+         "./tests/derive_closures.sh --single tests/golden.py" in live_rem_fast
          and "wait for CI" not in live_rem_fast, live_rem_fast),
     ])
     bad = 0

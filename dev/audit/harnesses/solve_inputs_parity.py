@@ -2,36 +2,44 @@
 hubs, and whether the what-if prices what the live solve planned.
 
 Metrics, one line each, all from one real HeatPumpOptimizerCoordinator on the
-tests/harness.py FakeHass with injected hourly prices and weather, the clock
-frozen, every solve run in-process through a transport that accepts either
+tests/harness.py FakeHass with injected hourly prices and weather. The clock is
+frozen, and every solve runs in-process through a transport that accepts either
 hand-off shape (the positional one before #1736, the record after):
 
   hub_fields_moved_in_solve   compared fields of _opt_config, _thermal_params
                               and _current_state that differ, WHILE the solve
-                              is parked, from their values before it -- probe
+                              is parked, from their values before it. Probe
                               arm: away + economy + learned solar/gains + a
                               live burn + DHW with day-type evidence; the
                               _null arm: none of them live.
+
   hub_fields_moved_after_solve  the same, after the solve returns.
+
   views_setback_published     of the five comfort/DHW-floor fields the thermal
                               and DHW views publish, how many differ from the
                               configured value while an away solve is parked
                               (#1736 H1).
+
   quiet_band_economy, quiet_band_away  the comfort band the quiet-period
                               learner is handed after an economy / away solve,
                               against quiet_band_configured (#1736 H2).
+
   draw_pattern_hub_is_blend   1 when the parameters hold the day-type blend
                               after a solve rather than the learner's own
                               pattern (#1736 H3).
+
   learner_freeze_reads_copy   1 when the DHW learner's burn freeze follows a
                               state copy over the live detector (#1736 H4).
+
   whatif_live_power_maxdiff_setback_off / _on  max |power| difference, kW,
                               between the live plan and the card's what-if
                               with no overrides, on identical inputs: setback
                               inactive (the null arm, which must be 0) and
                               active (#1736's parity lead).
+
   whatif_comfort_day_setback_on, live_comfort_day_setback_on  the comfort
                               target each of those two solves planned with.
+
   published_min_temp_setback_on, solved_min_temp_setback_on  the floor the
                               thermal view publishes during an away cycle,
                               against the floor the plan was solved with.
@@ -53,7 +61,7 @@ and not a product decision: whatif_live_power_maxdiff_setback_off=0.000000,
 _setback_on=5.000000; live/what-if comfort day 16.0/21.0 C; published/solved
 minimum 19.0/16.0 C.
 Null controls: the setback-off parity arm compares two solves on identical
-inputs and must read 0, and the probe's own rows are differences against the
+inputs and must read 0. Also, the probe's own rows are differences against the
 same coordinator's state before the solve, so a tree that writes nothing
 reads 0 in both arms.
 """

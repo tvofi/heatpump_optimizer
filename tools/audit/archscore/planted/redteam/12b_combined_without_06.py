@@ -1,7 +1,7 @@
-"""All pure-evasion games in one change (no feature deleted, no base-class move):
-02 hub via object.__setattr__, 03 shared via dunder/helper, 10 setattr in __init__,
-06 passthrough properties, 01 all-Any TypedDict, 07 family re-declaration,
-08 keep-alive registry, 11 **kw bags, then 04 no-op interleave (sites re-located at each step)."""
+"""Attempt 12 without 06: the other pure-evasion games in one change (no feature deleted, no
+base-class move): 02 hub via object.__setattr__, 03 shared via dunder/helper, 10 setattr in
+__init__, 01 all-Any TypedDict, 07 family re-declaration, 08 keep-alive registry, 11 **kw bags, then
+04 no-op interleave (sites re-located at each step)."""
 import runpy, sys
 from pathlib import Path
 here = Path(__file__).parent

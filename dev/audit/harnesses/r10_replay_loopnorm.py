@@ -11,13 +11,12 @@ halves of the evidence:
 
   --series   fetch the slow lane's clean cost lines from GitHub (tests.yml, then nightly.yml; the
              scheduled runs, and dispatches on main -- a feature branch's
-             dispatch is not the series a cap gates) and
-             print, split by ruler era: the BLAS-ruler figure's spread on the
-             rows before #2339 changed the ruler, the pure-Python figure's
-             spread on the rows after it, the same rows' BLAS figure derived
-             for comparison, and each era's slow/fast class split. The pre era
-             re-derives the finding's baseline; the post era is the series the
-             recorded cap has to hold.
+             dispatch is not the series a cap gates). It prints, split by ruler era:
+             the BLAS-ruler figure's spread on the rows before #2339 changed the
+             ruler, and the pure-Python figure's spread on the rows after it.
+             It also prints the same rows' BLAS figure derived for comparison, and
+             each era's slow/fast class split. The pre era re-derives the finding's
+             baseline; the post era is the series the recorded cap has to hold.
   (default)  run ``tests/replay.py --one`` N times on THIS box and print, per
              run, the loop CPU, both references and the old and new figures.
 

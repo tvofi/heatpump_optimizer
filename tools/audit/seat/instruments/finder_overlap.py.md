@@ -3,8 +3,8 @@
 - `finder_overlap.py` — the two-finder overlap estimate and round-13+ area pairing
   instrument (tvofi 2026-12-26; decision 0018 section 5). No seat is scored on it.
   Product-dimension areas in `dev/audit/config/scopes.json` pair two independent
-  finders who never see each other's work (distinct models, or `--brief-order
-  reversed` when `--model-a == --model-b`); `D5`, `D6`, `D11`, `D13` carry
+  finders who never see each other's work (distinct models, or automatic
+  `brief_order: "reversed"` in `PAIR.json` when `--model-a == --model-b`); `D5`, `D6`, `D11`, `D13` carry
   `finder_pairs: false` and keep one finder unless `--prior-estimate` (with
   `ask_two: true`) or `--ask-pair` requests two; `owner_only: true` dimensions
   are never paired. Its rules and null controls are in the script's docstring:

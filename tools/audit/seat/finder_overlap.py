@@ -50,6 +50,7 @@ TWIN_TO = 99
 ASK_TWO_THRESHOLD = 1.0
 
 SEAT_RE = re.compile(r"(D(?:[0-9]+|X0))-(s[0-9]+)")
+SEAT_FULL_RE = re.compile(r"(D(?:[0-9]+|X0))-(s[0-9]+)(?:-twin)?")
 ADMITTED_DIM_RE = re.compile(r"D(?:1[0-7]|[0-9])")
 
 
@@ -230,9 +231,14 @@ def _pairs_of(doc: dict | None) -> list[dict]:
     return []
 
 
-def _finding_num(fid: str) -> int | None:
-    tail = str(fid).rsplit("-", 1)[-1]
-    return int(tail) if tail.isdigit() else None
+def _finding_num(fid: str, seat_prefix: str | None = None) -> int | None:
+    if not isinstance(fid, str):
+        return None
+    if seat_prefix is not None:
+        m = re.fullmatch(rf"{re.escape(seat_prefix)}-(\d{{2}})", fid)
+        return int(m.group(1)) if m else None
+    tail = fid.rsplit("-", 1)[-1]
+    return int(tail) if re.fullmatch(r"\d{2}", tail) else None
 
 
 def join_reports(scopes: dict, doc: dict | None, reports_by_seat: dict[str, dict]) -> tuple[dict | None, str]:
@@ -245,7 +251,16 @@ def join_reports(scopes: dict, doc: dict | None, reports_by_seat: dict[str, dict
     if not pairs and not singles:
         return None, "no pair or round record"
     joined, unread, collisions, range_errors = [], [], [], []
+    seen_ids: dict[str, str] = {}
     counts = {"a": 0, "b": 0, "single": 0}
+    def _record_id(fid, owner: str, scope: str) -> None:
+        if not isinstance(fid, str):
+            return
+        if fid in seen_ids:
+            kind = "duplicate" if seen_ids[fid] == owner else f"colliding ({seen_ids[fid]} and {owner})"
+            collisions.append(f"{scope}: {kind} finding id {fid}")
+        else:
+            seen_ids[fid] = owner
     for p in pairs:
         u = p["universe"]
         a_name, b_name = p["seats"][0]["name"], p["seats"][1]["name"]
@@ -255,20 +270,20 @@ def join_reports(scopes: dict, doc: dict | None, reports_by_seat: dict[str, dict
             unread.append(a_name)
         if fb is None:
             unread.append(b_name)
-        ids_a = {f["id"] for f in (fa or ())}
-        ids_b = {f["id"] for f in (fb or ())}
-        for cid in sorted(ids_a & ids_b):
-            collisions.append(f"{u}: colliding finding id {cid}")
         for f in fa or ():
-            num = _finding_num(f["id"])
+            fid = f["id"]
+            _record_id(fid, a_name, u)
+            num = _finding_num(fid, a_name)
             if num is None or not (1 <= num < TWIN_FROM):
-                range_errors.append(f"{a_name}: id {f['id']} outside 01..{TWIN_FROM - 1}")
+                range_errors.append(f"{a_name}: id {fid} outside 01..{TWIN_FROM - 1} (prefix {a_name})")
             joined.append({**f, "scope": u, "finder": a_name})
             counts["a"] += 1
         for f in fb or ():
-            num = _finding_num(f["id"])
+            fid = f["id"]
+            _record_id(fid, b_name, u)
+            num = _finding_num(fid, a_name)
             if num is None or not (TWIN_FROM <= num <= TWIN_TO):
-                range_errors.append(f"{b_name}: id {f['id']} outside {TWIN_FROM}..{TWIN_TO}")
+                range_errors.append(f"{b_name}: id {fid} outside {TWIN_FROM}..{TWIN_TO} (prefix {a_name})")
             joined.append({**f, "scope": u, "finder": b_name})
             counts["b"] += 1
     for s in singles:
@@ -277,6 +292,11 @@ def join_reports(scopes: dict, doc: dict | None, reports_by_seat: dict[str, dict
             unread.append(s)
             continue
         for f in fs:
+            fid = f["id"]
+            _record_id(fid, s, s)
+            num = _finding_num(fid, s)
+            if num is None or not (1 <= num < TWIN_FROM):
+                range_errors.append(f"{s}: id {fid} outside 01..{TWIN_FROM - 1} (prefix {s})")
             joined.append({**f, "scope": s, "finder": s})
             counts["single"] += 1
     if collisions or range_errors:
@@ -399,13 +419,22 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
     for r in win:
         if r.get("role") != "finder":
             continue
-        m = SEAT_RE.match(r.get("seat") or "")
-        dim = r.get("dimension") if ADMITTED_DIM_RE.fullmatch(r.get("dimension") or "") or r.get("dimension") == "DX0" else (m.group(1) if m else "")
+        raw_seat = r.get("seat") or ""
+        m = SEAT_FULL_RE.fullmatch(raw_seat)
+        if raw_seat not in ("", "-") and not m:
+            return out + [f"tokens without/with pairing: unread (malformed seat {raw_seat!r} in finder row)"]
+        raw_dim = r.get("dimension") or ""
+        if ADMITTED_DIM_RE.fullmatch(raw_dim) or raw_dim == "DX0":
+            if m and m.group(1) != raw_dim:
+                return out + [f"tokens without/with pairing: unread (seat {raw_seat!r} mismatches dimension {raw_dim!r})"]
+            dim = raw_dim
+        else:
+            dim = m.group(1) if m else ""
         try:
             tok = int(r["tokens"])
         except (KeyError, TypeError, ValueError):
             return out + ["tokens without/with pairing: unread (non-integer token field in finder row)"]
-        seat_name = r.get("seat") or "-"
+        seat_name = raw_seat or "-"
         finder_rows.append((dim or "-", seat_name, tok))
     if not finder_rows:
         classes = ",".join(sorted({r.get("seat_class", "?") for r in win})) or "none"
@@ -428,7 +457,8 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
         expected_seats = len((scopes.get(dim) or {}).get("seats") or {})
         for d, s_name, _ in finder_rows:
             if d == dim:
-                if dim in pub_set and expected_seats > 1 and not SEAT_RE.match(s_name):
+                sm = SEAT_FULL_RE.fullmatch(s_name)
+                if dim in pub_set and expected_seats > 1 and (not sm or sm.group(1) != dim):
                     return out + [
                         f"tokens without/with pairing: unread (ambiguous seat {s_name!r} in multi-seat dimension {dim})"
                     ]
@@ -740,6 +770,15 @@ def cases(m) -> dict[str, bool]:
     r["join: refuses colliding or out-of-range ids"] = bad_col is None and "colliding" in cwhy
     bad_rng, rngwhy = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1-twin": rep("D0-s1-09")})
     r["join: refuses twin id below 71"] = bad_rng is None and "outside 71..99" in rngwhy
+    j_wrong_pfx, _ = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s2-01")})
+    j_intra_dup, why_intra = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s1-01", "D0-s1-01")})
+    j_cross_pair, why_cross = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s2-01"), "D0-s2": rep("D0-s2-01")})
+    j_3digit, _ = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s1-001")})
+    j_single_oor, _ = m.join_reports(mini, {"round": 13, "pairs": [], "single_finder": ["D5-s1"]}, {"D5-s1": rep("D5-s1-99")})
+    r["join null: refuses wrong prefix, intra-report dup, cross-pair collision, 3-digit tail, single out-of-range"] = \
+        j_wrong_pfx is None and j_intra_dup is None and "duplicate" in why_intra \
+        and j_cross_pair is None and "colliding" in why_cross \
+        and j_3digit is None and j_single_oor is None
     bad_own_j, _ = m.join_reports(mini, {"round": 13, "pairs": [], "single_finder": ["DX0-s1"]}, {})
     r["join: refuses owner-only dimension before reading reports"] = bad_own_j is None
     j_multi = {"verdicts": [
@@ -824,6 +863,16 @@ def cases(m) -> dict[str, bool]:
     ])
     r["ledger null: ambiguous seat '-' on multi-seat dimension prints unread (never double-counts)"] = \
         "unread" in l_ambig[2] and "4500" not in l_ambig[2]
+    l_dim_mismatch = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "1000", "role": "finder", "dimension": "D0", "seat": "D5-s1"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    l_seat_suffix = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "1000", "role": "finder", "dimension": "D0", "seat": "D0-s1-extra"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    r["ledger null: mismatched dimension/seat and malformed seat suffix print unread"] = \
+        "unread" in l_dim_mismatch[2] and "unread" in l_seat_suffix[2]
     l_dup_seat = m.ledger_summary(mini, [
         {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "400", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
         {"t": "2026-12-23T00:00:00Z", "seat_class": "cloud", "tokens": "600", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
@@ -1023,7 +1072,7 @@ MUTANTS = {
     "null report": ("if ids_a is None or ids_b is None:", "if ids_a is None:", "missing report"),
     "null judge": ('if not judge or not judge.get("verdicts"):', "if not judge:", "no judge verdicts"),
     "twin ids": ("TWIN_FROM = 71", "TWIN_FROM = 72", "twin's ids start at 71"),
-    "join collision": ("for cid in sorted(ids_a & ids_b):", "for cid in []:", "colliding or out-of-range"),
+    "join collision": ("if fid in seen_ids:", "if False:", "colliding or out-of-range"),
     "join twin range": ("if num is None or not (TWIN_FROM <= num <= TWIN_TO):", "if False:", "twin id below 71"),
     "ask_two threshold": ("ask_two = unseen >= single_threshold", "ask_two = False", "asks for two when unseen"),
     "ledger no finder unread": ("if not finder_rows:", "if False:", "non-finder rows leave tokens unread"),
@@ -1042,7 +1091,7 @@ MUTANTS = {
     "ledger strict finder role": ('        if r.get("role") != "finder":\n            continue',
                                   '        if r.get("role") != "finder" and not r.get("dimension"):\n            continue',
                                   "ignores non-finder verifier/fixer/judge rows"),
-    "ledger ambiguous dash seat": ('if dim in pub_set and expected_seats > 1 and not SEAT_RE.match(s_name):',
+    "ledger ambiguous dash seat": ('if dim in pub_set and expected_seats > 1 and (not sm or sm.group(1) != dim):',
                                    'if False:',
                                    "ambiguous seat '-' on multi-seat dimension"),
     "ask-pair comma split": ('tokens = [part.strip() for item in raw for part in str(item).split(",")]',

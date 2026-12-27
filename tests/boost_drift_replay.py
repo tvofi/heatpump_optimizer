@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
 """#1935: two days of repeated space-boost use against the real learners.
 
-The R9-DIAG-1 pre-study measured the defect this pins: the interval
-learners replay the elapsed interval through a plant state propagated
-open-loop from the PLAN's trajectory, so heat a boost overlay added -- real
-in the house's slab, absent from the model's -- leaves every replay
-residual warm-side, and two boost days walked a converged, persisted
-``house_heat_loss_scale`` from 1.04 to the 0.5 trust-region floor, with a
-~4-day recovery walk at the learner's designed pace. The harness moved
-in-tree with the fix (the pre-study ran it from a branch); this is the
-same scenario, shortened to what the assertions need.
+The R9-DIAG-1 pre-study measured the defect this pins. Interval learners
+replay the elapsed interval through a plant state propagated open-loop from
+the PLAN's trajectory. Heat a boost overlay added -- real in the house's slab,
+absent from the model's -- leaves every replay residual warm-side. Two boost
+days walked a converged ``house_heat_loss_scale`` from 1.04 to the 0.5
+trust-region floor, with a ~4-day recovery walk at the learner's designed
+pace. The harness moved in-tree with the fix (the pre-study ran it from a
+branch); this is the same scenario, shortened to what the assertions need.
 
-Per 30-minute cycle, in ``_async_update_data``'s production order minus
-the network fetches: frozen clock -> fake-bus sensor states reading what
-the true house did -> ``_update_current_state`` (every interval learner
-runs here) -> a real ``HeatPumpOptimizer.optimize`` solve on the
-coordinator's own live model, adopted through ``boost.adopt_plan`` -> the
-boost channel driven through the switch's own ``set_channel``/``apply``
-path -> the true house (a second ``ThermalModel`` with the true heat loss)
-advancing one step under the actuated action with a thermostat cap ->
-``_record_accuracy`` -> once per calendar day ``_async_watch_learning_drift``.
+Per 30-minute cycle, the replay runs in ``_async_update_data``'s production
+order minus the network fetches: frozen clock -> fake-bus sensor states reading
+what the true house did -> ``_update_current_state`` (every interval learner
+runs here). Next comes a real ``HeatPumpOptimizer.optimize`` solve on the
+coordinator's live model, adopted through ``boost.adopt_plan``. Then the boost channel drives through the
+switch's ``set_channel``/``apply`` path. The true house (a second
+``ThermalModel`` with the true heat loss) advances one step under the actuated
+action with a thermostat cap, followed by ``_record_accuracy`` and once per
+calendar day ``_async_watch_learning_drift``.
 
 Arms (argv selects; default runs all three):
 
@@ -92,11 +91,10 @@ FROZEN_SPAN = (boost_mod.BOOST_HOURS
 # Press surfaces, driven only by dev/audit/harnesses/boost_press_tail_walk.py
 # (not the gate): ``press:<minutes>:<count>`` presses the space overlay
 # through the channel switch at each window start, held ``minutes`` and then
-# cancelled (a press of two hours or more is pressed for its length and
-# expires instead; the gate's own surfaces press two hours), ``count`` presses
-# one cycle apart; ``freeze:<minutes>:<count>`` runs the same presses with the
-# true house driven by the plan throughout, so the freeze has no boost heat
-# behind it.
+# cancelled. A press of two hours or more runs for its length and expires
+# instead; the gate's own surfaces press two hours, ``count`` presses one cycle
+# apart. ``freeze:<minutes>:<count>`` runs the same presses with the true house
+# driven by the plan throughout, so the freeze has no boost heat behind it.
 def press_windows(surface: str, day_index: int) -> list[tuple[float, float]]:
     """The ``(start, end)`` local hours a ``press:`` surface boosts on this day."""
     _kind, minutes, count = surface.split(":")
@@ -181,10 +179,10 @@ def fork_cycle() -> int:
     """The first cycle any boost surface acts on: day ``BOOST_DAYS[0]`` at
     the earliest window start.
 
-    Before it the three surfaces run one code path -- the channel switch is
-    entered only on a boosting cycle, the mode select is driven only when
-    its wanted mode differs from auto, which only a boosting cycle makes it
-    -- so every arm's state there is one state, solved once and copied
+    Before it the three surfaces run one code path. The channel switch is
+    entered only on a boosting cycle, and the mode select is driven only when
+    its wanted mode differs from auto, which only a boosting cycle causes. So
+    every arm's state there is one state, solved once and copied
     (``replay``). Each cycle's solve is a full production multi-start and
     the solves are the script's cost, so the pre-boost days are paid once
     rather than once per arm. ``check_fork`` asserts the precondition."""
@@ -419,9 +417,9 @@ def replay(arms: dict, two_zone: bool = False,
     """Each arm's replay summary, ``arms`` mapping its name to its surface.
 
     The cycles before ``fork`` (default ``fork_cycle()``) are surface-free,
-    so they run once and every arm continues from a deep copy of that one
-    state; ``fork=0`` replays every arm from its own fresh start, which is
-    the unshared replay the shared one must equal
+    so they run once and every arm continues from a deep copy of that state.
+    ``fork=0`` replays every arm from its own fresh start, which is the unshared
+    replay the shared one must equal
     (``dev/audit/harnesses/boost_replay_fork_parity.py``)."""
     import copy
 
@@ -482,9 +480,9 @@ def check_fork() -> None:
     Two halves. The arithmetic: ``fork_cycle`` is exactly the first cycle
     ``boosting_at`` opens. The behaviour: every surface's arm, driven
     through ``cycle`` itself over the cycles before the fork, leaves the
-    same trace as the surface-free arm -- so an action or input planted on
-    one surface ahead of its window (which the arithmetic cannot see, and
-    which the shared prefix would silently erase) fails here."""
+    same trace as the surface-free arm. An action or input planted on one
+    surface ahead of its window (which the arithmetic cannot see, and which the
+    shared prefix would silently erase) fails here."""
     R.section("shared pre-boost prefix")
     fork = fork_cycle()
     first = None
@@ -759,10 +757,10 @@ def check_freeze_units() -> None:
 def check_vent_feed() -> None:
     """The ventilation pass-through still feeds its detector under boost.
 
-    The one behavioural consequence of ranking boost below ventilation:
-    with the window detector tripped AND an overlay live, the heat-loss
-    learner must still replay the interval and feed the CUSUM (so the
-    detector can see the window close), while folding nothing.
+    The one behavioural consequence of ranking boost below ventilation: with
+    the window detector tripped AND an overlay live, the heat-loss learner must
+    still replay the interval. It feeds the CUSUM (so the detector can see the
+    window close) while folding nothing.
     """
     import asyncio
 
