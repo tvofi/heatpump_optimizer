@@ -1671,7 +1671,7 @@ _ba_table("a changed quick setup is saved with the choice of what comes after; a
           (({"dhw_tank": False},), ("saved", None, {"dhw_enabled": False})), (({"dhw_tank": True, **_ba_close},), ("closed", {})),
           (({"dhw_tank": True},), ("menu", "quick_setup")))
 _ba_table("a figure is the same setting whatever type a form gives it, and a switch is never the same as a number",
-          _br_cf._same_setting, ((21.0, 21), True), (("a", "a"), True), (("21", 21), True), ((21.0, 22), False), ((True, True), True), ((True, 1), False))
+          _br_cf.same_setting, ((21.0, 21), True), (("a", "a"), True), (("21", 21), True), ((21.0, 22), False), ((True, True), True), ((True, 1), False))
 _ba_grid = next(iter(_br_cf.grid_fee.SWEDEN_CATALOG))
 _ba_table("a grid company's rules are written when it is chosen; one that was chosen already leaves the typed rules alone",
           lambda chosen, stored: _br_cf._apply_dso_catalog({_br_const.CONF_DSO_PRODUCT: chosen, _br_const.CONF_GRID_FEE_RULES: "typed"}, {}, stored)[
