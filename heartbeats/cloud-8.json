@@ -1,13 +1,11 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T13:00:58Z",
-  "state": "busy",
+  "updated_at": "2026-12-27T13:17:03Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "fix-r12-class-close-gov-p2"
-  ],
-  "load_avg": 2.61,
-  "mem_free_mb": 1546,
-  "note": "ciproxy-combi-layered-heavy done; 1 active"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 0.79,
+  "mem_free_mb": 15387,
+  "note": "all cloud-8 jobs done; polling"
 }

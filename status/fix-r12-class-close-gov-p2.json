@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-class-close-gov-p2",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T12:53:07Z",
-  "note": "delivered handoff/r12-class-close-gov-p2 (1fea468a31), now in local review"
+  "worker": "cloud-8",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-class-close-gov-p2",
+    "refs/heads/handoff-body/r12-class-close-gov-p2"
+  ],
+  "updated_at": "2026-12-27T13:17:03Z",
+  "note": "DONE: resolved 5 P1 notes, Carry 22 p2, Carry 31, #4632, P1 #2227 COMMON.md regression; policy_lint/budgets/brief_lint/structure/ref_privacy/body_push passed"
 }
