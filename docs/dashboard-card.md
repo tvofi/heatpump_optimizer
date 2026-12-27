@@ -328,9 +328,10 @@ idle. A channel counts as heating only on a step where the plan runs the pump,
 space heating and hot water together above 0.1 kW, and that channel's own
 share is above 0.05 kW; a smaller planned draw is idle, not a slow run. When the plan publishes an exact reason for that step the heading says
 *Because* and the list is that reason: the other channel has the capacity,
-the fuse limit caps heating, the plan is waiting for solar, the hour is
-more expensive than the hours used, or the temperature is above the floor
-and the plan is coasting. Otherwise the heading says *Likely because*, and each line
+the fuse limit caps heating, silent mode caps heating, learned capacity caps
+heating, the plan is waiting for solar, the hour is more expensive than the
+hours used, or the temperature is above the floor and the plan is coasting.
+Otherwise the heading says *Likely because*, and each line
 comes from what the plan sensors publish for that step and nothing else:
 
 - the step's price, when it is among the more expensive half of the plan's
@@ -420,9 +421,10 @@ overlay, and the visibility state is shared with the card underneath. Close it w
 The chart and the chrome around it scale differently, because they are
 different kinds of thing.
 
-The chart is drawn in a fixed 900x380 coordinate system and stretched to fill
-whatever space it is given, so its text grows with it for free — the same label
-renders around 6px in a dashboard column and around 20px in a dialog. Its size
+The chart is drawn in a fixed 900x380 coordinate system and scaled to fill
+whatever space it is given, with its text boosted at narrow widths so labels
+stay readable — the same label renders around 8px in a 540 px dashboard column
+(not the raw 6px stretching alone would give) and around 20px in a dialog. Its size
 is *not* a free preference, though: the margins, tick spacing and legend rows
 are authored in those same units against a font of about 10, so raising the
 font without moving everything else makes labels collide.
@@ -861,7 +863,7 @@ reads their advice. A row goes once its advisor is there (for the fuse size,
 once the monthly peak sensor publishes its advice), and a wood furnace or
 compressor frequency sensor that is already configured is asked only to turn
 the sensor on. Home Assistant has no link into one step of an options flow, so each
-row names the step that turns it on (for example Configure → Savings vs comfort
+row names the step that turns it on (for example Configure → Savings, grid & solar → Savings vs comfort
 for the price of a degree), and **Open settings** opens this integration's entry,
 whose **Configure** starts the flow.
 
@@ -1001,12 +1003,14 @@ and *no hot-water coil* otherwise. The coil's pipe — mains water on its way
 into the hot water tank, not heating water — is the one pipe drawn in the
 accent colour.
 
-Every card ends with a **Configure** button naming the options page that
-owns its inputs, for example *Heating system and heat storage*. Home
-Assistant has no link into a single options page, so the button opens this
-integration in **Settings → Devices & services**, where **Configure →
-Find a setting** (or the matching group) leads to the page the button names; the line above the
-drawing says so once.
+Every card ends with a **Configure** button naming a primary options page for
+its inputs, for example *Heating system and heat storage*. Some sensor slots on
+a box live on a different options page (for example *Sensors and entities* or
+*Power and solar sensors*). Home Assistant has no link into a single options
+page, so the button opens this integration in **Settings → Devices & services**,
+where **Configure → Find a setting** (or the matching group) reaches both the
+named page and any slot living elsewhere; the line above the drawing says so
+once.
 
 These are three real layouts, drawn by the card's own renderer rather than by
 hand — `HPO_QA_OUTDIR=docs/img/model HPO_QA_PREFIX=hydronic- node tests/setup_qa_render.mjs`,
@@ -1062,7 +1066,11 @@ from your configuration, so it fits any supported installation: a missing
 buffer is drawn as one dashed header captioned "no buffer configured", two tanks
 joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
-form the legend adds "typical plumbing (not configured)".
+form the legend adds "typical plumbing (not configured)". On two-tank layouts
+the card offers up to four plumbing controls under the drawing: **How the tanks are
+joined** (`separate` or `joined top and bottom`), **Heat pump inlet**
+(`buffer bottom` or `bottom joining pipe`), **Hot-water exchanger** (`coil` or
+`jacket`), and **Save plumbing**.
 
 Every tank is drawn at one scale from its configured volume, printed at its
 foot: two 750 L tanks are the same size, and a 300 L tank is visibly smaller.
@@ -1373,7 +1381,7 @@ series:                                  # optional, initial per-series visibili
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Three-letter ISO-4217 currency code (case-insensitive, normalized to uppercase; invalid values are refused by `setConfig`). Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
-| `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
+| `show_stats`   | boolean | `true`                         | Show the stat tiles strip above the drawing and the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
 | `show_scenario_savings` | boolean | `true` (when scenario enabled) | Default visibility of the optional **Scenario savings** column on the Savings page; omitted from the visual editor unless scenario savings is active or explicitly configured. |
 | `series`       | map     | all `true` but `heat_space`, `heat_dhw`, and `heat_source` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`, `heat_source`. The three heat price series start hidden. |
