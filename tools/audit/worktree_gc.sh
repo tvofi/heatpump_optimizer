@@ -14,8 +14,8 @@
 # ruled the behaviour permanent and mechanistic (2026-09-19): after every merge
 # the merged pull request's worktree, local branch and seat scratch go now,
 # and cited evidence survives somewhere a verdict can still reach. The
-# orchestrator calls this after each merge (`briefs/orchestrator.md` section
-# 11); it is idempotent and safe to call at any moment, because everything it
+# orchestrator calls this after each merge (`dev/governance/roles/orchestrator.md`
+# section 11); it is idempotent and safe to call at any moment, because everything it
 # deletes is proved dead first. The remote branch is GitHub's auto-delete's,
 # not this tool's.
 #
@@ -69,16 +69,14 @@
 #
 # THE KEEP RULES, ahead of every deletion and printed with their reason: the
 # main checkout and the directory this runs from; `git worktree lock` (a
-# seat's claim, HANDOVER trap 34); a branch with an OPEN pull request, ever; a
-# branch with no pull request at all (ambiguous, not proved merged); a
-# branch worktree holding a commit no remote ref has (`unpushed`, whatever its
-# pull request says: a merged PR of the same branch name is no proof the new
-# commit merged); a
-# detached worktree that is dirty, at the origin/main tip, not an ancestor of
-# origin/main, or younger than WORKTREE_GC_MIN_AGE; a seat directory holding
-# another live worktree or anything that is not logs, scratch files or
-# evidence; and everything at once when gh is missing or unauthenticated --
-# that is a NOTICE and rc 0, fail-soft by design, not a refusal.
+# seat's claim, the HANDOVER's `git worktree lock` trap); a branch with an OPEN pull request, ever;
+# a branch with no pull request at all (ambiguous, not proved merged); a branch worktree holding a
+# commit no remote ref has (`unpushed`, whatever its pull request says: a merged PR of the same
+# branch name is no proof the new commit merged); a detached worktree that is dirty, at the
+# origin/main tip, not an ancestor of origin/main, or younger than WORKTREE_GC_MIN_AGE; a seat
+# directory holding another live worktree or anything that is not logs, scratch files or evidence;
+# and everything at once when gh is missing or unauthenticated -- that is a NOTICE and rc 0,
+# fail-soft by design, not a refusal.
 #
 # EVIDENCE. Every evidence*/ev-* subdirectory of a seat directory is moved
 # into --keep-dir (default $HPO_STATE_DIR/ev, outside every temp dir) before that seat directory is removed,
