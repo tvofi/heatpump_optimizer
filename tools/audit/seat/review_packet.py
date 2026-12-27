@@ -373,7 +373,7 @@ def ci_facts(pr: int, head: str, base: str, read=None, git_read=None, state: Pat
 
 def unread_state() -> Path:
     """The clone's unread counts (unread.tally), in its git directory: never tracked."""
-    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "hpo-unread.json"
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir").strip()) / "hpo-unread.json"
 
 
 def head_named(body: str, head: str, base: str) -> bool:
@@ -1947,6 +1947,9 @@ def _self_test() -> int:
         counts.append(ci_facts(7, H, B, bad, census, state=st, classify=asked).get("introduced_unread"))
         check("L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets",
               counts == [1, 2, 1, 0, 1])
+    ust = unread_state()
+    check("unread_state strips the trailing newline from git rev-parse",
+          "\n" not in str(ust) and "\r" not in str(ust) and ust.name == "hpo-unread.json")
     asks.clear()
     facts = ci_facts(7, H, B, reader(hs)[0], census, classify=asked)
     check("gather's ci_facts carries the INTRODUCED reading build refuses (M9: its wiring), and asks classify "

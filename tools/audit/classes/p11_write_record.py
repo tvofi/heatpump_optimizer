@@ -283,7 +283,11 @@ class Package:
                 return next(self._annotated(f, p.annotation) for p in a.posonlyargs + a.args + a.kwonlyargs
                             if p.arg == expr.id)
             values = [(key, v, None) for v in self.locals.get(key, {}).get(expr.id, ())]
-            return self._built(key, values or self.globals.get((f, expr.id), []))
+            if values or self.globals.get((f, expr.id)):
+                return self._built(key, values or self.globals.get((f, expr.id), []))
+            if expr.id in self.external[f]:
+                return OUTSIDE
+            return None
         if isinstance(expr, ast.Attribute):
             owner = self.type_of(key, expr.value)
             if owner and owner != OUTSIDE:

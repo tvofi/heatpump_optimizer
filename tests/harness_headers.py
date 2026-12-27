@@ -673,6 +673,7 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
     'dev/audit/rounds/round10/catchup/arch-b/v2_s4_notifier_realha.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s2/probe_coercion_reach.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s2/probe_rerender.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s2/probe_scrub_mixin.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s6/cross.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s6/realha_climate.py': ('pin',),
     'dev/audit/rounds/round10/catchup/leads/l1_valve_unit.py': ('pin',),
@@ -923,7 +924,25 @@ def _numeric_mod_hits(node) -> list[str]:
     if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
         head = node.module.split(".")[0]
         return [head] if head in NUMERIC_MODULES else []
+    if isinstance(node, ast.Call) and node.args:
+        arg0 = node.args[0]
+        if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
+            head = arg0.value.split(".")[0]
+            if head in NUMERIC_MODULES:
+                fn = node.func
+                if isinstance(fn, ast.Name) and fn.id in ("__import__", "import_module"):
+                    return [head]
+                if isinstance(fn, ast.Attribute) and fn.attr == "import_module":
+                    return [head]
     return []
+
+
+def _first_num_in_node(node) -> bool:
+    import ast
+    for sub in ast.walk(node):
+        if _numeric_mod_hits(sub):
+            return True
+    return False
 
 
 def contract_defects(text: str) -> tuple[str, ...]:
@@ -944,14 +963,14 @@ def contract_defects(text: str) -> tuple[str, ...]:
     has_num = False
     for stmt in tree.body:
         _scan_pin_stmt(stmt, pinned, const_seqs)
-        if isinstance(stmt, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(stmt):
+        if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and _first_num_in_node(stmt):
             has_num = True
             if not set(THREAD_PINS) <= pinned:
                 pin_bad = True
             break
     if not has_num:
         for node in ast.walk(tree):
-            if isinstance(node, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(node):
+            if _numeric_mod_hits(node):
                 if not set(THREAD_PINS) <= pinned:
                     pin_bad = True
                 break
@@ -1224,9 +1243,16 @@ def main() -> int:
     pure_helper = "import json\ndef load(p):\n    return json.load(open(p))\n"
     R.check("harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor",
             contract_defects(plant_src) == ("pin", "thread_factor"), repr(contract_defects(plant_src)))
+    try_late = "try:\n    import numpy as np\nexcept ImportError:\n    pass\n" + good_ind
+    imp_late = "import importlib\nnp = importlib.import_module('numpy')\n" + good_ind
+    imp_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module('numpy')")
     R.check("harness contract refuses a harness missing one pin or importing numpy before pins",
-            contract_defects(miss_one) == ("pin",) and contract_defects(late_pin) == ("pin",),
-            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r}")
+            contract_defects(miss_one) == ("pin",)
+            and contract_defects(late_pin) == ("pin",)
+            and contract_defects(try_late) == ("pin",)
+            and contract_defects(imp_late) == ("pin",)
+            and contract_defects(imp_good) == (),
+            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r} / {contract_defects(try_late)!r} / {contract_defects(imp_late)!r} / {contract_defects(imp_good)!r}")
     R.check("harness contract refuses comment-only thread_factor/RESULT",
             contract_defects(comment_tf) == ("thread_factor",), repr(contract_defects(comment_tf)))
     R.check("harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)",
