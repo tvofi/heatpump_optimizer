@@ -86,7 +86,8 @@ from .payload import (
 )
 from .fuse_advisor import FuseQuestion, FuseWatch
 from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
-from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
+from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
+from .store_schema import admitted
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
 
@@ -186,9 +187,8 @@ from .const import (
     CONF_GRID_FEE_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     TEMPERATURE_UNIT_TO_C,
-    OUTDOOR_AIR_RANGE_C,
+    OUTDOOR_AIR_RANGE_C, finite_float, LEAD_BUCKETS,
 )
-from .const import finite_float
 from .inputs import (
     UNBOUNDED,
     InputHealth,
@@ -273,7 +273,6 @@ from .accuracy import (
     COP_REFUSED_OBSERVED,
     COP_REFUSED_SPAN_OPEN,
     COP_REFUSED_UNALIGNED,
-    LEAD_BUCKETS,
     PAIR_MAX_H,
     CopInterval,
     MeasuredCop,
@@ -3678,7 +3677,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._pending_prediction: dict[str, Any] | None = None
         self._accuracy_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass, ACCURACY_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_accuracy"
-        )  # its promises' dues declare their own lead (store.DOMAINS, D1-s2-01)
+        )  # its promises' dues declare their own lead (store_schema.DOMAINS, D1-s2-01)
 
         # --- Defrost derate (item 14) --------------------------------------
         self._defrost = DefrostDerate()
@@ -7236,7 +7235,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if stored is None:
             return
         stored = without_swapped(stored, stored.get("learner_entities"), learner_entities(_ctx_of(self)._config))
-        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"))
+        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), int(dt_util.now().timestamp()) // 60)
         # Additive keys: an older store has none; an older build ignores extras.
         self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
