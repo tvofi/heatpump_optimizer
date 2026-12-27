@@ -3569,8 +3569,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
 
     # #4244: the cross-page view of these pages is ``settings_index``'s.
     async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
-    async_step_setup_check = setup_page.check_step(_MENU_NODES, _OPTION_FIELDS)
-    _setup_check: tuple[set[str], dict[str, str]] = (set(), {})
     async_step_all_settings = settings_index.text_step(_MENU_NODES, _page_schema)
     async_step_zone_groups = zone_flow.groups_step
     async_step_zone_group = zone_flow.zone_group_step
@@ -3969,6 +3967,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         saved.update(dhw_windows_save_updates(saved, current, explicit=True))
         return await self._save_or_menu(saved)
 
+
+setup_page.bind_steps(HeatPumpOptimizerOptionsFlow, _MENU_NODES, _OPTION_FIELDS, _thermal_save)
 
 def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
     """Warn on legionella ceiling and enable DHW when windows change (#4433)."""

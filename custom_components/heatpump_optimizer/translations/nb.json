@@ -903,7 +903,7 @@
       },
       "setup_check": {
         "title": "Oppsettskontroll",
-        "description": "Hva sensorhistorikken for de siste ti dagene sier om det som er lagt inn. Ingenting endres her. Et spørsmål viser hva som ikke stemmer; send inn for å åpne sidene det gjelder.\n\n**Spørsmål**\n{question}\n\n**Stemmer**\n{fits}\n\n**Ikke vurdert, og hvorfor**\n{unchecked}"
+        "description": "Hva sensorhistorikken for de siste ti dagene sier om det som er lagt inn. Ingenting endres her. Et spørsmål viser hva som ikke stemmer; send inn for å åpne sidene det gjelder.\n\n**Spørsmål**\n{question}\n\n**Stemmer**\n{fits}\n\n**Ikke vurdert, og hvorfor**\n{unchecked}\n\n**Foreslåtte verdier**\n{suggestions}"
       },
       "find_setting": {
         "title": "Finn en innstilling",
@@ -2286,6 +2286,16 @@
           "curve_learning_enabled": "De fleste varmekurver ble satt én gang, forsiktig, av en installatør som aldri kom tilbake. Dette lærer en stående korreksjon fra dager som holdt komforten med god margin — som kryper kjøligere med høyst seks tideler av en grad per uke, og hopper øyeblikkelig tilbake til installatørens kurve ved ethvert komfortbrudd. Den kan bare kjøle en for varm kurve, aldri varme.",
           "zone_groups": "Lagrer hele den foreslåtte sonelisten; fjern haken for å beholde sonene dine som de er."
         }
+      },
+      "setup_check_apply": {
+        "title": "Bruk foreslått verdi",
+        "description": "{setting}\n\n- Målt: {measured} {unit}\n- Lagt inn: {entered}\n- Kilde: {source}{note}",
+        "data": {
+          "confirm": "Ja, lagre denne verdien"
+        },
+        "data_description": {
+          "confirm": "Ingenting endres med mindre dette er krysset av: sendt inn uten avkrysning lagres ingenting."
+        }
       }
     },
     "error": {
@@ -2644,6 +2654,23 @@
         "set_point": "et settpunkt, ikke en målt temperatur",
         "fire_not_recorded": "en ovn: når det brenner, registreres ikke",
         "no_set_point": "krever pumpens settpunkt for varmtvann"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "power": "Høyeste målte effekt (p99)",
+        "learned_min_kw": "Innlært laveste effekt",
+        "learned_max_kw": "Innlært tak ved mildt vær",
+        "outlet_limit": "Varmeste vann nådd under varmtvannskjøringer",
+        "house_heat_loss": "Innlært varmetap for hele huset",
+        "transient_ceiling_cap": "holdes bare i planens område; lagres ikke som permanent grense",
+        "out_of_widget_range": "utenfor tillatt innstillingsområde",
+        "still_learning": "trenger flere innlærte målinger før forslag",
+        "cop_unmeasured": "krever varmemåler eller COP-sensor før forslag",
+        "scale_at_limit": "den innlærte korreksjonen nådde grensen sin; sjekk bygningssvarene først",
+        "not_set": "ikke satt",
+        "take_over": "Bruk {value} for {setting}",
+        "preset_disarm_note": "Dette slår av utledning fra bygningssvarene slik at senere lagring ikke overskriver verdien din."
       }
     }
   },

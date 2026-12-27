@@ -458,10 +458,19 @@ under *Also assigned*.
 
 ### Set-up check
 
-No fields, and nothing is changed. It compares what is entered with the last ten
-days of your sensors' history, on your own computer. **Questions** names what
-does not fit, and *Submit* opens the pages a question is about;
-**Fits** and **Not judged, and why** list the rest. The same check runs after each
+No fields on the first screen, and nothing is changed unless you confirm a
+suggested figure. It compares what is entered with the last ten days of your
+sensors' history, on your own computer. **Questions** names what does not fit,
+**Fits** and **Not judged, and why** list the rest, and **Suggested figures**
+lists up to four settings whose measured value differs clearly from what is
+entered: highest heat pump power (upward only; a lower mild-weather ceiling is
+shown as status only), lowest heat pump power (upward only), highest outlet
+temperature, and whole-house heat loss (single-zone only, once 200 samples
+have been learned with measured heat or a COP sensor). *Submit* opens the pages
+a question is about plus one action for each actionable suggestion. Each action
+opens a confirmation screen with **Yes, save this value** (off by default);
+submitting it unticked saves nothing, and accepting a heat-loss suggestion
+turns off deriving from the building answers. The same check runs after each
 start and once a week, and raises one repair notice per sensor it asks about. A
 notice goes once the entry is changed or the readings fit; an ignored one stays
 ignored until then.

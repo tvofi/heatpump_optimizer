@@ -5769,6 +5769,8 @@ _EC_RESIDUAL = {
                    "does not declare it",
     "setup_history.py": "the setup check reads whole tables of slots by key (setup_check.ROLES), and what the user "
                         "typed rather than what the parse makes of it: whether a heat loss is entered",
+    "setup_page.py": "reads building_preset_enabled off the merged mapping to show the preset disarm note; "
+                     "EntryConfig does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -12569,6 +12571,7 @@ _collect_flow_form("options", _wood_on_form)
 _zone_flow_walk = config_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="labels-zone"))
 _zone_flow_walk.hass = FakeHass()
 _collect_flow_form("options", asyncio.run(_zone_flow_walk.async_step_zone_group(None)))
+_collect_flow_form("options", {"step_id": config_flow.setup_page.APPLY_STEP, "data_schema": config_flow.setup_page._CONFIRM_SCHEMA})
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
@@ -53127,6 +53130,10 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads heat_energy.meter_of(coord).earned for the set-up check page; learns no parameter'),
+    ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),

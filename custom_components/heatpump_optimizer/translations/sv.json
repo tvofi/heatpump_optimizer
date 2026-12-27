@@ -903,7 +903,7 @@
       },
       "setup_check": {
         "title": "Inställningskontroll",
-        "description": "Vad givarnas historik för de senaste tio dagarna säger om det som är inställt. Inget ändras här. En fråga visar vad som inte stämmer; skicka för att öppna sidorna den gäller.\n\n**Frågor**\n{question}\n\n**Stämmer**\n{fits}\n\n**Inte bedömt, och varför**\n{unchecked}"
+        "description": "Vad givarnas historik för de senaste tio dagarna säger om det som är inställt. Inget ändras här. En fråga visar vad som inte stämmer; skicka för att öppna sidorna den gäller.\n\n**Frågor**\n{question}\n\n**Stämmer**\n{fits}\n\n**Inte bedömt, och varför**\n{unchecked}\n\n**Föreslagna värden**\n{suggestions}"
       },
       "find_setting": {
         "title": "Hitta en inställning",
@@ -2286,6 +2286,16 @@
           "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma.",
           "zone_groups": "Sparar hela den föreslagna zonlistan; avmarkera för att behålla dina zoner som de är."
         }
+      },
+      "setup_check_apply": {
+        "title": "Använd föreslaget värde",
+        "description": "{setting}\n\n- Uppmätt: {measured} {unit}\n- Inställt: {entered}\n- Källa: {source}{note}",
+        "data": {
+          "confirm": "Ja, spara det här värdet"
+        },
+        "data_description": {
+          "confirm": "Inget ändras om inte rutan är ikryssad: skickas den okryssad sparas inget."
+        }
       }
     },
     "error": {
@@ -2644,6 +2654,23 @@
         "set_point": "ett börvärde, inte en uppmätt temperatur",
         "fire_not_recorded": "en kamin: när det brinner spelas inte in",
         "no_set_point": "kräver pumpens börvärde för varmvatten"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "power": "Högsta uppmätta effekt (p99)",
+        "learned_min_kw": "Inlärd lägsta effekt",
+        "learned_max_kw": "Inlärt tak vid milt väder",
+        "outlet_limit": "Varmaste vattnet under varmvattenkörningar",
+        "house_heat_loss": "Inlärd värmeförlust för hela huset",
+        "transient_ceiling_cap": "behålls bara i planens intervall; sparas inte som permanent gräns",
+        "out_of_widget_range": "utanför tillåtet inställningsintervall",
+        "still_learning": "behöver fler inlärda mätningar innan förslag ges",
+        "cop_unmeasured": "kräver värmemätare eller COP-givare innan förslag ges",
+        "scale_at_limit": "den inlärda korrigeringen nådde sin gräns; kontrollera byggnadssvaren först",
+        "not_set": "inte inställt",
+        "take_over": "Använd {value} för {setting}",
+        "preset_disarm_note": "Detta stänger av härledning från byggnadssvaren så att de inte skriver över ditt värde senare."
       }
     }
   },

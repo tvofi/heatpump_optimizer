@@ -903,7 +903,7 @@
       },
       "setup_check": {
         "title": "Einrichtungsprüfung",
-        "description": "Was der Verlauf deiner Sensoren aus den letzten zehn Tagen über die Eingaben sagt. Hier wird nichts geändert. Eine Frage nennt, was nicht passt; sende ab, um die betroffenen Seiten zu öffnen.\n\n**Fragen**\n{question}\n\n**Passt**\n{fits}\n\n**Nicht beurteilt, und warum**\n{unchecked}"
+        "description": "Was der Verlauf deiner Sensoren aus den letzten zehn Tagen über die Eingaben sagt. Hier wird nichts geändert. Eine Frage nennt, was nicht passt; sende ab, um die betroffenen Seiten zu öffnen.\n\n**Fragen**\n{question}\n\n**Passt**\n{fits}\n\n**Nicht beurteilt, und warum**\n{unchecked}\n\n**Vorgeschlagene Werte**\n{suggestions}"
       },
       "find_setting": {
         "title": "Einstellung finden",
@@ -2286,6 +2286,16 @@
           "curve_learning_enabled": "Die meisten Heizkurven wurden einmal vorsichtig von einem Installateur eingestellt, der nie wiederkam. Dies lernt eine dauerhafte Korrektur aus Tagen, an denen der Komfort mit Reserve gehalten wurde – höchstens sechs Zehntelgrad pro Woche kühler, und bei jeder Komfortverfehlung sofort zurück auf die Kurve des Installateurs. Es kann nur eine zu heiße Kurve abkühlen, nie erhöhen.",
           "zone_groups": "Speichert die gesamte vorgeschlagene Zonenliste; abwählen, um deine Zonen unverändert zu lassen."
         }
+      },
+      "setup_check_apply": {
+        "title": "Vorgeschlagenen Wert übernehmen",
+        "description": "{setting}\n\n- Gemessen: {measured} {unit}\n- Eingetragen: {entered}\n- Quelle: {source}{note}",
+        "data": {
+          "confirm": "Ja, diesen Wert speichern"
+        },
+        "data_description": {
+          "confirm": "Nichts ändert sich, sofern dies nicht angekreuzt ist: nicht angekreuzt abgesendet wird nichts gespeichert."
+        }
       }
     },
     "error": {
@@ -2644,6 +2654,23 @@
         "set_point": "ein Sollwert, keine gemessene Temperatur",
         "fire_not_recorded": "ein Ofen: Wann das Feuer brennt, wird nicht aufgezeichnet",
         "no_set_point": "braucht den Warmwasser-Sollwert der Pumpe"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "power": "Höchste gemessene Leistung (p99)",
+        "learned_min_kw": "Gelernte Mindestleistung",
+        "learned_max_kw": "Gelernte Obergrenze bei mildem Wetter",
+        "outlet_limit": "Höchste erreichte Vorlauftemperatur bei Warmwasserläufen",
+        "house_heat_loss": "Gelernter Gesamtwärmeverlust des Hauses",
+        "transient_ceiling_cap": "bleibt nur im Planungsband; wird nicht als dauerhaftes Limit gespeichert",
+        "out_of_widget_range": "außerhalb des zulässigen Einstellbereichs",
+        "still_learning": "benötigt weitere gelernte Messwerte vor einem Vorschlag",
+        "cop_unmeasured": "benötigt einen Wärmemengenzähler oder COP-Sensor vor einem Vorschlag",
+        "scale_at_limit": "gelernte Korrektur erreichte ihre Grenze; prüfe zuerst die Gebäudeantworten",
+        "not_set": "nicht gesetzt",
+        "take_over": "{value} für {setting} übernehmen",
+        "preset_disarm_note": "Dadurch wird die Ableitung aus den Gebäudeantworten ausgeschaltet, damit ein späteres Speichern deinen Wert nicht überschreibt."
       }
     }
   },

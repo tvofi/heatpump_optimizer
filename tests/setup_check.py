@@ -34,6 +34,7 @@ from heatpump_optimizer import const as C  # noqa: E402
 from heatpump_optimizer import (  # noqa: E402
     dhw_schedule, fabric_learning, flow_meter, modbus_prefill, presets, process_plant, quick_setup, slab_seed,
 )
+from heatpump_optimizer import accuracy, draw_range, heat_energy, thermal_model, zone_learning  # noqa: E402
 from heatpump_optimizer import setup_check as sc  # noqa: E402
 from heatpump_optimizer import setup_history as sh  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters, learner_newton_step  # noqa: E402
@@ -549,8 +550,19 @@ def texts_in_six_languages() -> None:
         marks = {k: {m for m in ("{sensors}", "{value}") if m in v["description"]} for k, v in issues.items()}
         R.check(f"{language}: the repairs name what English names", marks == {k: {m for m in ("{sensors}", "{value}") if m in english["issues"][k]["description"]} for k in issues})
         page = t["options"]["step"]["setup_check"]["description"]
-        R.check(f"{language}: the page has its three lists, the quick page its proposals",
-                all(f"{{{state}}}" in page for state in (sc.QUESTION, sc.FITS, sc.UNCHECKED)) and "{proposed}" in t["config"]["step"]["quick_setup"]["description"])
+        R.check(f"{language}: the page has its lists and suggestions, the quick page its proposals",
+                all(f"{{{state}}}" in page for state in (sc.QUESTION, sc.FITS, sc.UNCHECKED, "suggestions")) and "{proposed}" in t["config"]["step"]["quick_setup"]["description"])
+        apply_step = t["options"]["step"]["setup_check_apply"]
+        en_apply = english["options"]["step"]["setup_check_apply"]
+        note_opts = t["selector"]["setup_check_note"]["options"]
+        en_notes = english["selector"]["setup_check_note"]["options"]
+        R.check(f"{language}: apply step and notes match English keys",
+                set(apply_step) == set(en_apply) and set(note_opts) == set(en_notes)
+                and all(f"{{{m}}}" in apply_step["description"] for m in ("setting", "measured", "entered", "unit", "source", "note"))
+                and "{value}" in note_opts["take_over"] and "{setting}" in note_opts["take_over"])
+        if language != "en":
+            copied = [k for k, v in note_opts.items() if v == en_notes[k]]
+            R.check(f"{language}: suggestion notes translated, not copied", not copied, str(copied))
         R.check(f"{language}: today's floor-return notice is gone", "floor_return_implausible" not in t["issues"])
         if language != "en":
             same = [k for k, v in t["selector"]["setup_check_reason"]["options"].items() if v == english["selector"]["setup_check_reason"]["options"][k]]
@@ -685,10 +697,10 @@ def _entry(config, **kw):
 async def _leads_to(*verdicts) -> set[str]:
     """The pages the set-up check offers for these verdicts."""
     async def told(hass, entry):
-        return sc.Evidence(c={}, entity={})
+        return sc.Evidence(c={}, entity={}), sc.LiveFigures()
     flow = flow_mod.HeatPumpOptimizerOptionsFlow(_entry({}))
     flow.hass = FakeHass()
-    with mock.patch.object(sh, "async_evidence", told), mock.patch.object(sc, "review", lambda e: verdicts):
+    with mock.patch.object(sh, "async_check_inputs", told), mock.patch.object(sc, "review", lambda e: verdicts):
         await flow.async_step_setup_check()
         # With no question the submit goes back to the menu the page stands in.
         after = await flow.async_step_setup_check({})
@@ -712,12 +724,12 @@ async def _options_page() -> None:
     flow.hass = FakeHass()
 
     async def told(hass, asked_entry):
-        return e
-    words = {f"component.{C.DOMAIN}.selector.{block}.options.{k}": v for block in ("setup_check_rule", "setup_check_reason") for k, v in _texts("sv")["selector"][block]["options"].items()}
+        return e, sc.LiveFigures()
+    words = {f"component.{C.DOMAIN}.selector.{block}.options.{k}": v for block in ("setup_check_rule", "setup_check_reason", "setup_check_note") for k, v in _texts("sv")["selector"][block]["options"].items()}
 
     async def load(hass, kind):
         return words if kind == "selector" else {}
-    with mock.patch.object(sh, "async_evidence", told), mock.patch.object(flow_mod.settings_index, "load_translations", load):
+    with mock.patch.object(sh, "async_check_inputs", told), mock.patch.object(flow_mod.settings_index, "load_translations", load):
         form = await flow.async_step_setup_check()
         page = await flow.async_step_setup_check({})
     R.check("the page is a form with no field, and its submit a menu with the same text", (form["type"], len(form["data_schema"].schema)) == ("form", 0)
@@ -882,11 +894,255 @@ def waters_apart() -> None:
                 shared_state(valve) == [Q] and shared_state(volume) == [Q])
 
 
+# --- Part 2: suggested figures from sensor data -------------------------------
+
+def _act(rows):
+    return [s for s in rows if not s.why_refused]
+
+
+def suggested_rules() -> None:
+    """All 4 approved suggestions, every guard, and every refused setting absent."""
+    ev_clear = sc.Evidence(c={}, entity={}, heater_unseen=False, heater_metered=None, max_kw=6.0)
+    ev_unseen = sc.Evidence(c={}, entity={}, heater_unseen=True, heater_metered=None, max_kw=6.0)
+    ev_no_meter = sc.Evidence(c={}, entity={}, heater_unseen=True, heater_metered=False, max_kw=6.0)
+
+    # Specs stay aligned with config_flow._OPTION_FIELDS bounds and units.
+    for key, (_step, lo, hi, unit) in sc.SUGGESTED_SPECS.items():
+        cfg = next(r for r in flow_mod._OPTION_FIELDS if r.key == key).widget.config
+        R.check(f"spec {key} matches OptionsFlow widget", (cfg["min"], cfg["max"], cfg["unit_of_measurement"]) == (lo, hi, unit), str((cfg, lo, hi, unit)))
+
+    # 1. heat_pump_max_power: upward raw p99 only; downward learned_max_kw status-only.
+    cur_p = {C.CONF_HEAT_PUMP_MAX_POWER: 6.0}
+    up = sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=7.6),), sc.LiveFigures(), cur_p)
+    R.check("max_power up: offered when raw p99 exceeds +15%", [(s.measured, s.direction, s.why_refused) for s in up] == [(7.5, "up", "")], str(up))
+    R.check("max_power up: right pump noise (+2.1%) suppressed", not sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=6.13),), sc.LiveFigures(), cur_p))
+    R.check("max_power up: mild weather low p99 suppressed", not sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=3.7),), sc.LiveFigures(), cur_p))
+    R.check("max_power up: unseen heater blocks take-over", not sc.suggested_figures(ev_unseen, (sc.Verdict("power", ("power",), Q, value=9.1),), sc.LiveFigures(), cur_p))
+    R.check("max_power up: heater_metered=False opens", len(_act(sc.suggested_figures(ev_no_meter, (sc.Verdict("power", ("power",), Q, value=9.1),), sc.LiveFigures(), cur_p))) == 1)
+    R.check("max_power up: clamped no-op at 20 kW suppressed", not sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=25.0),), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_POWER: 20.0}))
+    clamped = sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=25.0),), sc.LiveFigures(), cur_p)
+    R.check("max_power up: 25 kW clamped to 20.0 kW", bool(clamped) and clamped[0].measured == 20.0, str(clamped))
+
+    # (d) downward learned_max_kw refused everywhere; immersion_level_kw stays at 6.9 kW.
+    down = sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_max_kw=4.52), cur_p)
+    R.check("max_power down: learned_max_kw 4.52 on 6.0 is status-only transient_ceiling_cap",
+            len(down) == 1 and down[0].measured == 4.5 and down[0].direction == "down" and down[0].why_refused == "transient_ceiling_cap", str(down))
+    params_6 = ThermalParameters.from_config({C.CONF_HEAT_PUMP_MAX_POWER: 6.0})
+    R.check("max_power down: immersion_level_kw stays 6.9 kW", abs(thermal_model.immersion_level_kw(params_6) - 6.9) < 1e-6, str(thermal_model.immersion_level_kw(params_6)))
+    R.check("max_power down: small ceiling dip inside tolerance silent", not sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_max_kw=5.9), cur_p))
+
+    # 2. heat_pump_min_power: raise-only learned_min_kw.
+    R.check("min_power: 0.5 -> 1.15 offered as 1.0", [(s.measured, s.source, s.why_refused) for s in sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=1.15), {C.CONF_HEAT_PUMP_MIN_POWER: 0.5})] == [(1.0, "learned_min_kw", "")])
+    R.check("min_power: 1.0 -> 1.15 suppressed when rounded equals entered", not sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=1.15), {C.CONF_HEAT_PUMP_MIN_POWER: 1.0}))
+    R.check("min_power: 0.0 allows 0.5 kW", [s.measured for s in _act(sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=0.5), {C.CONF_HEAT_PUMP_MIN_POWER: 0.0}))] == [0.5])
+    R.check("min_power: high entered 2.5 vs 1.2 silent", not sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=1.2), {C.CONF_HEAT_PUMP_MIN_POWER: 2.5}))
+    R.check("min_power: plan_writes_power silent", not sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=3.94, plan_writes_power=True), {C.CONF_HEAT_PUMP_MIN_POWER: 1.0}))
+    R.check("min_power: min_reason=cycled still active", [s.measured for s in _act(sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=3.94, min_reason="cycled"), {C.CONF_HEAT_PUMP_MIN_POWER: 1.0}))] == [4.0])
+    R.check("min_power: entered None uses default 1.0", [s.entered for s in _act(sc.suggested_figures(ev_clear, (), sc.LiveFigures(learned_min_kw=3.94), {}))] == [None])
+
+    # (b) heat_pump_max_outlet_temp: SENSORS_DIFFER_K (1.0 C), never AGREE_TOLERANCE (0.15).
+    out_v = lambda reached, state=Q: (sc.Verdict("outlet_limit", ("pump_supply", "hot_water"), state, value=reached),)
+    R.check("outlet_temp: 55.1 vs 60 offered (not suppressed by 15%)", [(s.measured, s.entered, s.why_refused) for s in sc.suggested_figures(ev_clear, out_v(55.1), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 60.0})] == [(55.0, 60.0, "")])
+    R.check("outlet_temp: 55.9 vs 57 -> 56 clears QUESTION", [(s.measured, s.why_refused) for s in sc.suggested_figures(ev_clear, out_v(55.9), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 57.0})] == [(56.0, "")])
+    R.check("outlet_temp: off-step corner 55.6 vs 56.7 stays suppressed", not sc.suggested_figures(ev_clear, out_v(55.6), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 56.7}))
+    R.check("outlet_temp: 38.0 vs 45 clamped to 40 refused out_of_widget_range", [s.why_refused for s in sc.suggested_figures(ev_clear, out_v(38.0), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 45.0})] == ["out_of_widget_range"])
+    none_out = sc.suggested_figures(ev_clear, out_v(55.1), sc.LiveFigures(), {})
+    R.check("outlet_temp: entered None offered without TypeError", [(s.measured, s.entered, s.why_refused) for s in none_out] == [(55.0, None, "")], str(none_out))
+    R.check("outlet_temp: FITS verdict silent", not sc.suggested_figures(ev_clear, out_v(55.1, sc.FITS), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 60.0}))
+
+    # (c) house_heat_loss_coefficient: samples >= 200, 0.3 < scale < 3.0, exact 6-state COP predicate, single zone.
+    base_ua = {C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.20}
+    ua_live = lambda **kw: sc.LiveFigures(**{**dict(house_heat_loss_effective=0.14, house_heat_loss_scale=0.7, house_heat_loss_samples=200, cop_observability=accuracy.COP_HEAT_METERED, metered_heat_basis=True, single_zone=True), **kw})
+    R.check("ua: n=200 heat_metered open", [(s.measured, s.direction, s.why_refused) for s in sc.suggested_figures(ev_clear, (), ua_live(), base_ua)] == [(0.14, "down", "")])
+    R.check("ua: n=199 blocked still_learning", [s.why_refused for s in sc.suggested_figures(ev_clear, (), ua_live(house_heat_loss_samples=199), base_ua)] == ["still_learning"])
+    R.check("ua: two-zone silent", not sc.suggested_figures(ev_clear, (), ua_live(single_zone=False), base_ua))
+    R.check("ua: entered None or zero silent", not sc.suggested_figures(ev_clear, (), ua_live(), {}) and not sc.suggested_figures(ev_clear, (), ua_live(), {C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.0}))
+    R.check("ua: scale pinned 0.3 or 3.0 blocked scale_at_limit",
+            [s.why_refused for s in sc.suggested_figures(ev_clear, (), ua_live(house_heat_loss_scale=0.3), base_ua)] == ["scale_at_limit"]
+            and [s.why_refused for s in sc.suggested_figures(ev_clear, (), ua_live(house_heat_loss_scale=3.0), base_ua)] == ["scale_at_limit"])
+    R.check("ua: exact 15% boundary suppressed", not sc.suggested_figures(ev_clear, (), ua_live(house_heat_loss_effective=0.17), base_ua))
+    for cop_state, basis, counter, earned, want_open in (
+        (accuracy.COP_HEAT_METERED, True, False, False, True),
+        (accuracy.COP_SENSOR, False, False, False, True),
+        (accuracy.COP_NO_ELECTRIC, True, False, False, True),
+        (accuracy.COP_NO_ELECTRIC, False, False, False, False),
+        (accuracy.COP_NO_ELECTRIC, True, True, False, False),
+        (accuracy.COP_NO_ELECTRIC, True, True, True, True),
+        (accuracy.COP_ESTIMATED, True, False, True, False),
+        (accuracy.COP_SENSOR_ESTIMATE, True, False, True, False),
+        (accuracy.COP_NOT_MEASURABLE, False, False, False, False),
+    ):
+        got = sc.suggested_figures(ev_clear, (), ua_live(cop_observability=cop_state, metered_heat_basis=basis, heat_counter=counter, heat_basis_earned=earned), base_ua)
+        R.check(f"ua cop={cop_state} basis={basis} counter={counter} earned={earned} -> open={want_open}",
+                bool(_act(got)) == want_open and (want_open or got[0].why_refused == "cop_unmeasured"), str(got))
+
+    # Every refused setting stays absent.
+    refused = {"dhw_cooling_rate", "dhw_daily_consumption", "lower_floor_heat_loss", "upper_floor_heat_loss",
+               "house_thermal_mass", "slab_thermal_mass", "slab_heat_transfer", "heat_pump_cop_nominal",
+               "window_area", "solar_heat_gain_coefficient", "comfort_weight"}
+    all_rows = sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=9.0), *out_v(55.0)), ua_live(learned_min_kw=2.0, learned_max_kw=4.0), {**cur_p, **base_ua, C.CONF_HEAT_PUMP_MIN_POWER: 0.5, C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 60.0})
+    R.check("no refused setting is emitted", not ({s.key for s in all_rows} & refused), str(all_rows))
+
+    # Null control: unready install emits zero actionable rows.
+    null_rows = sc.suggested_figures(sc.Evidence(c={}, entity={}), (), sc.LiveFigures(house_heat_loss_samples=100, cop_observability=accuracy.COP_NOT_MEASURABLE), {**cur_p, **base_ua})
+    R.check("null control: zero actionable rows", not _act(null_rows), str(null_rows))
+
+    # Mutations on thresholds must move the result.
+    with mock.patch.object(sc, "MIN_LOSS_SAMPLES", 50):
+        R.check("mutant: MIN_LOSS_SAMPLES=50 would wrongly open n=100", bool(_act(sc.suggested_figures(ev_clear, (), ua_live(house_heat_loss_samples=100), base_ua))))
+    with mock.patch.object(sc, "AGREE_TOLERANCE", 0.5):
+        R.check("mutant: AGREE_TOLERANCE=0.5 would wrongly suppress 7.5 on 6.0", not _act(sc.suggested_figures(ev_clear, (sc.Verdict("power", ("power",), Q, value=7.6),), sc.LiveFigures(), cur_p)))
+    with mock.patch.object(sc, "SENSORS_DIFFER_K", 9.0):
+        R.check("mutant: SENSORS_DIFFER_K=9.0 would wrongly suppress 55 vs 60", not _act(sc.suggested_figures(ev_clear, out_v(55.1), sc.LiveFigures(), {C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 60.0})))
+
+
+def live_reader_and_schema() -> None:
+    """setup_history.live_figures reads coordinator.data schema directly, never pump_min_power or extra_state_attributes."""
+    cfg = {C.CONF_HEAT_ENERGY_ENTITY: "sensor.heat_kwh", C.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+    params = ThermalParameters.from_config(cfg)
+    payload = {
+        "pump_max_power": {"learned_max_kw": 4.52, "learned_min_kw": 1.15, "min_reason": "cycled"},
+        "pump_min_power": {"learned_min_kw": 9.99},  # decoy key that coordinator.data never emits
+        "house_heat_loss_effective": 0.14,
+        "house_heat_loss_scale": 0.7,
+        "house_heat_loss_samples": 210,
+        "cop_observability": accuracy.COP_NO_ELECTRIC,
+        "heat_loss_w_per_k": 999.0,  # decoy sensor attribute name
+    }
+    lf_unearned = sh.live_figures(cfg, params, payload, heat_basis_earned=False)
+    lf_earned = sh.live_figures(cfg, params, payload, heat_basis_earned=True)
+    R.check("live_figures reads both ends from pump_max_power", (lf_unearned.learned_max_kw, lf_unearned.learned_min_kw, lf_unearned.min_reason) == (4.52, 1.15, "cycled"), str(lf_unearned))
+    R.check("live_figures reads UA and COP observability from coordinator.data",
+            (lf_unearned.house_heat_loss_effective, lf_unearned.house_heat_loss_scale, lf_unearned.house_heat_loss_samples, lf_unearned.cop_observability) == (0.14, 0.7, 210, accuracy.COP_NO_ELECTRIC))
+    R.check("live_figures reads heat_counter, metered_heat_basis, heat_basis_earned",
+            lf_unearned.heat_counter and lf_unearned.metered_heat_basis and not lf_unearned.heat_basis_earned and lf_earned.heat_basis_earned)
+    page_src = (COMPONENT / "setup_page.py").read_text(encoding="utf-8")
+    R.check("setup_page never reads runtime_data.data directly", "runtime_data" not in page_src and "async_check_inputs" in page_src)
+
+
+async def _apply_and_validators() -> None:
+    """(a) cross-field validators, confirm-only writes, concurrent edits, preset disarm, reload re-anchor, draw.ceiling persistence."""
+    words = {f"component.{C.DOMAIN}.selector.{block}.options.{k}": v for block in ("setup_check_rule", "setup_check_reason", "setup_check_note") for k, v in _texts("en")["selector"][block]["options"].items()}
+    opt_labels = {f"component.{C.DOMAIN}.options.step.thermal_model.data.{k}": v for k, v in _texts("en")["options"]["step"]["thermal_model"]["data"].items()}
+    opt_errors = _texts("en")["options"]["error"]
+    opt_labels |= {f"component.{C.DOMAIN}.options.error.{k}": v for k, v in opt_errors.items()}
+
+    async def load(hass, kind):
+        return words if kind == "selector" else opt_labels if kind == "options" else {}
+
+    def make_flow(cfg, live, verdicts=(), *, earned=False):
+        entry = _entry(cfg, entry_id="p2")
+        class _Coord:
+            def __init__(self, data): self.data = data
+        coord = _Coord(live)
+        if earned:
+            heat_energy.meter_of(coord).earn_basis()
+        entry.runtime_data = coord
+        flow = flow_mod.HeatPumpOptimizerOptionsFlow(entry)
+        flow.hass = FakeHass()
+        updated = []
+        flow.hass.config_entries.async_update_entry = lambda e, **kw: (updated.append(kw.get("options")), setattr(e, "options", kw.get("options")))
+        params = ThermalParameters.from_config(cfg)
+        ev = sc.Evidence(c={}, entity={}, heater_unseen=False, max_kw=float(cfg.get(C.CONF_HEAT_PUMP_MAX_POWER, 5.0)))
+        async def inputs(hass, e):
+            return ev, sh.live_figures({**e.data, **e.options}, params, live, heat_basis_earned=heat_energy.meter_of(coord).earned)
+        return flow, entry, updated, inputs, verdicts
+
+    # All 4 take_over_* and setup_check_apply bound on HeatPumpOptimizerOptionsFlow.
+    for name in ("setup_check_apply", *(f"take_over_{k}" for k in sc.SUGGESTED_SPECS)):
+        R.check(f"OptionsFlow binds async_step_{name}", hasattr(flow_mod.HeatPumpOptimizerOptionsFlow, f"async_step_{name}"))
+
+    # Cross-field validators suppress menu entry: min_power_above_max, partload_derate_above_limit, silent_mode_under_floor.
+    for label, extra, bad_min in (
+        ("min_power_above_max", {C.CONF_HEAT_PUMP_MAX_POWER: 3.0}, 4.0),
+        ("partload_derate_above_limit", {C.CONF_HEAT_PUMP_MAX_POWER: 5.0, C.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: 0.25}, 4.0),
+        ("silent_mode_under_floor", {C.CONF_HEAT_PUMP_MAX_POWER: 6.0, C.CONF_COMPRESSOR_MODULATION: C.COMPRESSOR_MODULATION_ON_OFF, C.CONF_SILENT_MODE_WINDOWS: "00:00-06:00", C.CONF_SILENT_MODE_FRACTION: 0.5}, 4.0),
+    ):
+        cfg = {C.CONF_HEAT_PUMP_MIN_POWER: 1.0, **extra}
+        flow, _entry_x, updated, inputs, verdicts = make_flow(cfg, {"pump_max_power": {"learned_min_kw": bad_min}})
+        with mock.patch.object(sh, "async_check_inputs", inputs), mock.patch.object(sc, "review", lambda e: verdicts), mock.patch.object(flow_mod.settings_index, "load_translations", load):
+            form = await flow.async_step_setup_check()
+            menu = await flow.async_step_setup_check({})
+        opts = set(menu.get("menu_options") or ())
+        R.check(f"{label}: suppresses take_over_heat_pump_min_power", "take_over_heat_pump_min_power" not in opts and not updated and opt_errors[label] in form["description_placeholders"]["suggestions"], str((opts, form["description_placeholders"]["suggestions"])))
+
+    # Downward learned_max_kw has no menu entry (status only) and writes nothing.
+    flow, _entry_x, updated, inputs, verdicts = make_flow({C.CONF_HEAT_PUMP_MAX_POWER: 6.0}, {"pump_max_power": {"learned_max_kw": 4.52}})
+    with mock.patch.object(sh, "async_check_inputs", inputs), mock.patch.object(sc, "review", lambda e: verdicts), mock.patch.object(flow_mod.settings_index, "load_translations", load):
+        form = await flow.async_step_setup_check()
+        after = await flow.async_step_setup_check({})
+    R.check("learned_max_kw downward: no menu entry, status text only, nothing written",
+            "take_over_heat_pump_max_power" not in set(after.get("menu_options") or ()) and not updated
+            and "4.5 kW" in form["description_placeholders"]["suggestions"], str((form["description_placeholders"], after)))
+
+    # Actionable UA with no QUESTION verdicts opens menu, shows disarm note, confirm=False writes nothing, confirm=True disarms preset.
+    ua_cfg = {C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.20, C.CONF_BUILDING_PRESET_ENABLED: True, C.CONF_HEAT_ENERGY_ENTITY: "sensor.heat"}
+    ua_payload = {"house_heat_loss_effective": 0.14, "house_heat_loss_scale": 0.7, "house_heat_loss_samples": 250, "cop_observability": accuracy.COP_HEAT_METERED}
+    flow, entry, updated, inputs, verdicts = make_flow(ua_cfg, ua_payload, earned=True)
+    with mock.patch.object(sh, "async_check_inputs", inputs), mock.patch.object(sc, "review", lambda e: verdicts), mock.patch.object(flow_mod.settings_index, "load_translations", load):
+        await flow.async_step_setup_check()
+        menu = await flow.async_step_setup_check({})
+        R.check("actionable UA with no QUESTION still opens menu", menu["type"] == "menu" and "take_over_house_heat_loss_coefficient" in menu["menu_options"], str(menu))
+        confirm_form = await flow.async_step_take_over_house_heat_loss_coefficient()
+        R.check("confirm form shows preset disarm note",
+                confirm_form["step_id"] == "setup_check_apply" and "deriving" in confirm_form["description_placeholders"]["note"].lower() and not updated, str(confirm_form["description_placeholders"]))
+        await flow.async_step_setup_check_apply({"confirm": False})
+        R.check("confirm=False writes nothing", not updated and not entry.options)
+        await flow.async_step_take_over_house_heat_loss_coefficient()
+        await flow.async_step_setup_check_apply({"confirm": True})
+        R.check("confirm=True saves UA and disarms building_preset_enabled",
+                updated == [{C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.14, C.CONF_BUILDING_PRESET_ENABLED: False}], str(updated))
+
+    # Concurrent edit blocks stale confirm submit (both cross-field conflict and already-raised no-op).
+    flow, entry, updated, inputs, verdicts = make_flow(
+        {C.CONF_HEAT_PUMP_MIN_POWER: 1.0, C.CONF_HEAT_PUMP_MAX_POWER: 6.0},
+        {"pump_max_power": {"learned_min_kw": 3.5}},
+    )
+    with mock.patch.object(sh, "async_check_inputs", inputs), mock.patch.object(sc, "review", lambda e: verdicts), mock.patch.object(flow_mod.settings_index, "load_translations", load):
+        await flow.async_step_setup_check()
+        await flow.async_step_setup_check({})
+        await flow.async_step_take_over_heat_pump_min_power()
+        entry.options = {C.CONF_HEAT_PUMP_MAX_POWER: 2.5}
+        res = await flow.async_step_setup_check_apply({"confirm": True})
+        R.check("concurrent edit triggers min_power_above_max and writes nothing",
+                res["type"] == "form" and res["errors"] == {"base": "min_power_above_max"} and not updated, str((res, updated)))
+        entry.options = {C.CONF_HEAT_PUMP_MIN_POWER: 4.0}
+        res2 = await flow.async_step_setup_check_apply({"confirm": True})
+        R.check("concurrent edit raising setting past candidate writes nothing", res2["type"] == "menu" and not updated, str((res2, updated)))
+
+    # Reload re-anchor preserves effective UA; draw.ceiling persists when draw.config changes.
+    splits = {zone_learning.LOWER: zone_learning.Split(1.0, 0)}
+    new_ua = zone_learning.reanchored((0.7, 250), splits, {zone_learning.LOWER: 1.0}, {"house_heat_loss_anchor": 0.20, "house_heat_loss_basis": C.HEAT_LOSS_BASES[-1]}, {"house_heat_loss_anchor": 0.14, "lower_floor_loss_anchor": 0.0, "house_heat_loss_basis": C.HEAT_LOSS_BASES[-1]})
+    R.check("reanchored preserves effective UA (0.20*0.7 == 0.14*1.0)", new_ua is not None and abs(new_ua[0][0] * 0.14 - 0.14) < 1e-6, str(new_ua))
+    dr = draw_range.DrawRange(config=(1.0, 5.0), floor_kw=2.0, ceiling=collections.deque([(4.5, 100.0, draw_range.SOURCE_PROBE)] * draw_range.CEILING_MIN_SAMPLES))
+    dr_after = draw_range.solve_band(dr, ThermalParameters.from_config({C.CONF_HEAT_PUMP_MIN_POWER: 2.0, C.CONF_HEAT_PUMP_MAX_POWER: 5.0}), thermal_model.probe_install({}), 100.0)
+    R.check("draw.ceiling persists across config change", len(dr.ceiling) == draw_range.CEILING_MIN_SAMPLES and dr_after.configured_min_kw == 2.0 and dr_after.learned_max_kw == 4.5, str(dr_after))
+
+
+async def _check_inputs_earned() -> None:
+    """setup_history.async_check_inputs carries heat_energy.meter_of(runtime_data).earned into LiveFigures."""
+    cfg = {C.CONF_HEAT_ENERGY_ENTITY: "sensor.heat_kwh", C.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+    hass = _Hass()
+    hass.config.components = set()
+    entry = _entry(cfg, entry_id="earned")
+    class _Coord:
+        def __init__(self, data): self.data = data
+    coord = _Coord({"cop_observability": accuracy.COP_NO_ELECTRIC, "house_heat_loss_samples": 250, "house_heat_loss_scale": 0.8, "house_heat_loss_effective": 0.15})
+    entry.runtime_data = coord
+    registry = NS(async_get=lambda hass: NS(async_get_entity_id=lambda *a: None))
+    with mock.patch.object(sh, "er", registry):
+        _ev, lf0 = await sh.async_check_inputs(hass, entry)
+        heat_energy.meter_of(coord).earn_basis()
+        _ev, lf1 = await sh.async_check_inputs(hass, entry)
+    R.check("async_check_inputs flips heat_basis_earned with meter.earned", not lf0.heat_basis_earned and lf1.heat_basis_earned, str((lf0, lf1)))
+
+
 def main() -> int:
     full = "--full" in sys.argv
     sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
-                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart, figures]
+                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart, figures,
+                suggested_rules, live_reader_and_schema, lambda: asyncio.run(_apply_and_validators()), lambda: asyncio.run(_check_inputs_earned())]
     for section in sections:
         try:
             section()

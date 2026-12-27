@@ -903,7 +903,7 @@
       },
       "setup_check": {
         "title": "Asetusten tarkistus",
-        "description": "Mitä antureiden viimeisten kymmenen päivän historia kertoo asetuksista. Täällä ei muuteta mitään. Kysymys kertoo, mikä ei täsmää; lähetä avataksesi sivut, joita se koskee.\n\n**Kysymykset**\n{question}\n\n**Täsmää**\n{fits}\n\n**Ei arvioitu, ja miksi**\n{unchecked}"
+        "description": "Mitä antureiden viimeisten kymmenen päivän historia kertoo asetuksista. Täällä ei muuteta mitään. Kysymys kertoo, mikä ei täsmää; lähetä avataksesi sivut, joita se koskee.\n\n**Kysymykset**\n{question}\n\n**Täsmää**\n{fits}\n\n**Ei arvioitu, ja miksi**\n{unchecked}\n\n**Ehdotetut arvot**\n{suggestions}"
       },
       "find_setting": {
         "title": "Etsi asetus",
@@ -2286,6 +2286,16 @@
           "curve_learning_enabled": "Useimmat lämmityskäyrät asetettiin kerran, varovaisesti, asentajan toimesta, joka ei koskaan palannut. Tämä oppii pysyvän korjauksen päiviltä, jotka pitivät mukavuuden reilulla varalla — hiipien viileämmäksi enintään kuusi kymmenesosaa astetta viikossa ja palaten asentajan käyrään välittömästi mukavuuden pettäessä. Se voi vain jäähdyttää liian kuuman käyrän, ei koskaan lämmittää.",
           "zone_groups": "Tallentaa koko ehdotetun vyöhykeluettelon; poista valinta, jos haluat pitää vyöhykkeesi ennallaan."
         }
+      },
+      "setup_check_apply": {
+        "title": "Käytä ehdotettua arvoa",
+        "description": "{setting}\n\n- Mitattu: {measured} {unit}\n- Asetettu: {entered}\n- Lähde: {source}{note}",
+        "data": {
+          "confirm": "Kyllä, tallenna tämä arvo"
+        },
+        "data_description": {
+          "confirm": "Mikään ei muutu, ellei tätä ole valittu: ilman valintaa lähetettynä mitään ei tallenneta."
+        }
       }
     },
     "error": {
@@ -2644,6 +2654,23 @@
         "set_point": "asetusarvo, ei mitattu lämpötila",
         "fire_not_recorded": "tulisija: palamisaikaa ei tallenneta",
         "no_set_point": "vaatii pumpun käyttöveden asetusarvon"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "power": "Suurin mitattu teho (p99)",
+        "learned_min_kw": "Opittu vähimmäisteho",
+        "learned_max_kw": "Opittu leudon sään yläraja",
+        "outlet_limit": "Kuumimman veden lämpötila käyttövesiajoissa",
+        "house_heat_loss": "Opittu koko talon lämpöhäviö",
+        "transient_ceiling_cap": "pidetään vain suunnitelman vaihteluvälissä; ei tallenneta pysyväksi rajaksi",
+        "out_of_widget_range": "sallitun asetusvälin ulkopuolella",
+        "still_learning": "tarvitsee lisää opittuja mittauksia ennen ehdotusta",
+        "cop_unmeasured": "tarvitsee lämpömittarin tai COP-anturin ennen ehdotusta",
+        "scale_at_limit": "opittu korjaus osui rajaansa; tarkista ensin rakennuksen vastaukset",
+        "not_set": "ei asetettu",
+        "take_over": "Käytä arvoa {value} asetukselle {setting}",
+        "preset_disarm_note": "Tämä poistaa rakennuksen vastauksista johtamisen käytöstä, jotta niiden myöhempi tallennus ei korvaa arvoasi."
       }
     }
   },

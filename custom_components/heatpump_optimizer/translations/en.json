@@ -903,7 +903,7 @@
       },
       "setup_check": {
         "title": "Set-up check",
-        "description": "What your sensors' history of the last ten days says about what is entered. Nothing is changed here. A question names what does not fit; submit to open the pages it concerns.\n\n**Questions**\n{question}\n\n**Fits**\n{fits}\n\n**Not judged, and why**\n{unchecked}"
+        "description": "What your sensors' history of the last ten days says about what is entered. Nothing is changed here. A question names what does not fit; submit to open the pages it concerns.\n\n**Questions**\n{question}\n\n**Fits**\n{fits}\n\n**Not judged, and why**\n{unchecked}\n\n**Suggested figures**\n{suggestions}"
       },
       "find_setting": {
         "title": "Find a setting",
@@ -2286,6 +2286,16 @@
           "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat.",
           "zone_groups": "Saves the whole proposed list of zones; untick to keep your zones as they are."
         }
+      },
+      "setup_check_apply": {
+        "title": "Apply suggested figure",
+        "description": "{setting}\n\n- Measured: {measured} {unit}\n- Entered: {entered}\n- Source: {source}{note}",
+        "data": {
+          "confirm": "Yes, save this value"
+        },
+        "data_description": {
+          "confirm": "Nothing changes unless this is ticked: submitted unticked, nothing is saved."
+        }
       }
     },
     "error": {
@@ -2644,6 +2654,23 @@
         "set_point": "a set-point, not a measured temperature",
         "fire_not_recorded": "a stove: when the fire burns is not recorded",
         "no_set_point": "needs the pump's hot water set-point"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "power": "Highest measured draw (p99)",
+        "learned_min_kw": "Learned minimum draw",
+        "learned_max_kw": "Learned mild-weather ceiling",
+        "outlet_limit": "Hottest water reached in hot-water runs",
+        "house_heat_loss": "Learned whole-house heat loss",
+        "transient_ceiling_cap": "kept in the plan's band only; not saved as a permanent limit",
+        "out_of_widget_range": "outside the allowed setting range",
+        "still_learning": "needs more learned samples before offering",
+        "cop_unmeasured": "needs a heat meter or COP sensor before offering",
+        "scale_at_limit": "learned correction hit its limit; check the building answers first",
+        "not_set": "not set",
+        "take_over": "Use {value} for {setting}",
+        "preset_disarm_note": "This turns off deriving from the building answers so saving them later will not overwrite your value."
       }
     }
   },

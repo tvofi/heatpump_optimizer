@@ -9,8 +9,9 @@ from typing import Any
 import numpy as np
 
 from . import const
+from .accuracy import COP_HEAT_METERED, COP_NO_ELECTRIC, COP_SENSOR
 from .draw_range import AGREE_TOLERANCE
-from .fabric_learning import HOUSE_LOSS_MAX_STEP
+from .fabric_learning import HOUSE_LOSS_ALPHA, HOUSE_LOSS_MAX_STEP
 from .slab_seed import SLAB_SEED_MAX_ABOVE_ROOM_K
 
 FITS, QUESTION, UNCHECKED = "fits", "question", "unchecked"
@@ -402,3 +403,146 @@ def lines(evidence: Evidence, verdicts: Collection[Verdict], state: str, rules: 
             notes = [note for note in (measured(v) if v.value is not None else "", reasons.get(v.why, v.why)) if note]
             out.append(f"- {rules.get(v.rule, v.rule)}{f' ({named})' if named else ''}{': ' if notes else ''}{'; '.join(notes)}")
     return out
+
+
+# --- Part 2: suggested figures from sensor data -------------------------------
+
+#: Samples needed for ~98.2% of the fabric EWMA walk (4 / HOUSE_LOSS_ALPHA).
+MIN_LOSS_SAMPLES = round(4 / HOUSE_LOSS_ALPHA)
+#: (step, low, high, unit) for the four settings Part 2 may offer; matches config_flow._OPTION_FIELDS.
+SUGGESTED_SPECS: Mapping[str, tuple[float, float, float, str]] = {
+    const.CONF_HEAT_PUMP_MAX_POWER: (0.5, 1.0, 20.0, "kW"),
+    const.CONF_HEAT_PUMP_MIN_POWER: (0.5, 0.0, 10.0, "kW"),
+    const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: (1.0, 40.0, 85.0, "°C"),
+    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: (0.01, 0.01, 1.0, "kW/°C"),
+}
+
+
+@dataclass(frozen=True)
+class LiveFigures:
+    """Live learner figures and install facts the suggestions read (no coordinator import)."""
+
+    learned_max_kw: float | None = None
+    learned_min_kw: float | None = None
+    min_reason: str = ""
+    house_heat_loss_effective: float | None = None
+    house_heat_loss_scale: float | None = None
+    house_heat_loss_samples: int = 0
+    cop_observability: str = ""
+    metered_heat_basis: bool = False
+    heat_counter: bool = False
+    heat_basis_earned: bool = False
+    plan_writes_power: bool = False
+    single_zone: bool = True
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    """One setting's measured figure against what is entered; non-empty ``why_refused`` is status only."""
+
+    key: str
+    measured: float
+    entered: float | None
+    unit: str
+    step: float
+    source: str
+    direction: str
+    why_refused: str = ""
+
+
+def snap(key: str, value: float) -> float:
+    """Round ``value`` to the setting's step and clamp it inside its widget bounds."""
+    step, low, high, _unit = SUGGESTED_SPECS[key]
+    return float(min(high, max(low, round(round(value / step) * step, 6))))
+
+
+def format_figure(value: float, step: float, unit: str) -> str:
+    """Format a setting's figure to the precision of its step."""
+    digits = 2 if step < 0.1 else 1 if step < 1.0 else 0
+    return f"{round(value, digits) + 0.0:.{digits}f} {unit}"
+
+
+def _cop_ok(live: LiveFigures) -> bool:
+    if live.cop_observability in (COP_HEAT_METERED, COP_SENSOR):
+        return True
+    return (
+        live.cop_observability == COP_NO_ELECTRIC
+        and live.metered_heat_basis
+        and (not live.heat_counter or live.heat_basis_earned)
+    )
+
+
+def _max_power_suggestions(
+    e: Evidence, power_v: Verdict | None, live: LiveFigures, current: Mapping[str, Any],
+) -> Iterator[Suggestion]:
+    key = const.CONF_HEAT_PUMP_MAX_POWER
+    entered = const.finite_float(current.get(key))
+    base = entered if (entered is not None and entered > 0) else e.max_kw
+    if base <= 0:
+        return
+    heater_ok = not e.heater_unseen or e.heater_metered is False
+    if power_v is not None and power_v.state == QUESTION and power_v.value is not None and heater_ok:
+        cand = snap(key, power_v.value)
+        if cand > (1 + AGREE_TOLERANCE) * base:
+            yield Suggestion(key, cand, entered, "kW", 0.5, "power", "up")
+    if live.learned_max_kw is not None:
+        low_cand = snap(key, live.learned_max_kw)
+        if low_cand < (1 - AGREE_TOLERANCE) * base:
+            yield Suggestion(key, low_cand, entered, "kW", 0.5, "learned_max_kw", "down", why_refused="transient_ceiling_cap")
+
+
+def _min_power_suggestion(live: LiveFigures, current: Mapping[str, Any]) -> Iterator[Suggestion]:
+    if live.plan_writes_power or live.learned_min_kw is None:
+        return
+    key = const.CONF_HEAT_PUMP_MIN_POWER
+    entered = const.finite_float(current.get(key))
+    base = const.DEFAULT_HEAT_PUMP_MIN_POWER if entered is None else entered
+    cand = snap(key, live.learned_min_kw)
+    if base >= 0 and cand > (1 + AGREE_TOLERANCE) * base:
+        yield Suggestion(key, cand, entered, "kW", 0.5, "learned_min_kw", "up")
+
+
+def _outlet_suggestion(by_rule: Mapping[str, Verdict], current: Mapping[str, Any]) -> Iterator[Suggestion]:
+    outlet_v = by_rule.get("outlet_limit")
+    if outlet_v is None or outlet_v.state != QUESTION or outlet_v.value is None:
+        return
+    key = const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP
+    entered = const.finite_float(current.get(key))
+    cand = snap(key, outlet_v.value)
+    if cand > outlet_v.value + SENSORS_DIFFER_K:
+        yield Suggestion(key, cand, entered, "°C", 1.0, "outlet_limit", "down", why_refused="out_of_widget_range")
+    elif entered is None or entered - cand >= SENSORS_DIFFER_K:
+        yield Suggestion(key, cand, entered, "°C", 1.0, "outlet_limit", "down")
+
+
+def _loss_suggestion(live: LiveFigures, current: Mapping[str, Any]) -> Iterator[Suggestion]:
+    if not live.single_zone or live.house_heat_loss_effective is None or live.house_heat_loss_scale is None:
+        return
+    key = const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT
+    entered = const.finite_float(current.get(key))
+    if entered is None or entered <= 0:
+        return
+    cand = snap(key, live.house_heat_loss_effective)
+    if abs(cand - entered) <= AGREE_TOLERANCE * entered:
+        return
+    low, high = const.HOUSE_HEAT_LOSS_SCALE_MIN, const.HOUSE_HEAT_LOSS_SCALE_MAX
+    why = (
+        "scale_at_limit" if not low < live.house_heat_loss_scale < high
+        else "cop_unmeasured" if not _cop_ok(live)
+        else "still_learning" if live.house_heat_loss_samples < MIN_LOSS_SAMPLES
+        else ""
+    )
+    yield Suggestion(key, cand, entered, "kW/°C", 0.01, "house_heat_loss", "up" if cand > entered else "down", why_refused=why)
+
+
+def suggested_figures(
+    evidence: Evidence, verdicts: Collection[Verdict], live_rows: LiveFigures, current: Mapping[str, Any],
+) -> tuple[Suggestion, ...]:
+    """Click-to-take-over suggestions for the four approved settings, and status-only refusals."""
+    by_rule = {v.rule: v for v in verdicts}
+    return (
+        *_max_power_suggestions(evidence, by_rule.get("power"), live_rows, current),
+        *_min_power_suggestion(live_rows, current),
+        *_outlet_suggestion(by_rule, current),
+        *_loss_suggestion(live_rows, current),
+    )

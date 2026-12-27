@@ -17,13 +17,13 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from . import const, dhw_schedule, issues, presets, process_plant, pump_mode
+from . import const, dhw_schedule, heat_energy, issues, presets, process_plant, pump_mode
 from .const import finite_float
 from .entry_config import EntryConfig
 from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit
 from .mixing_valve import is_throttling
-from .setup_check import ROLES, SAMPLE_H, Evidence, measured, review, sensors, speak
-from .thermal_model import ThermalParameters, on_threshold_kw
+from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors, speak
+from .thermal_model import ThermalParameters, on_threshold_kw, probe_install
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -227,8 +227,33 @@ def _evidence(
     )
 
 
-async def async_evidence(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> Evidence:
-    """The last :data:`SPAN` of the configured sensors, read a day at a time and kept on the grid alone."""
+def live_figures(
+    config: Mapping[str, Any], params: ThermalParameters, live: Mapping[str, Any],
+    *, heat_basis_earned: bool = False,
+) -> LiveFigures:
+    """Project ``coordinator.data`` and install facts into the pure :class:`LiveFigures` row."""
+    raw_band = live.get("pump_max_power")
+    band = raw_band if isinstance(raw_band, Mapping) else {}
+    cap = probe_install(config)
+    samples = finite_float(live.get("house_heat_loss_samples"))
+    return LiveFigures(
+        learned_max_kw=finite_float(band.get("learned_max_kw")),
+        learned_min_kw=finite_float(band.get("learned_min_kw")),
+        min_reason=str(band.get("min_reason") or ""),
+        house_heat_loss_effective=finite_float(live.get("house_heat_loss_effective")),
+        house_heat_loss_scale=finite_float(live.get("house_heat_loss_scale")),
+        house_heat_loss_samples=0 if samples is None else int(samples),
+        cop_observability=str(live.get("cop_observability") or ""),
+        metered_heat_basis=cap.metered_heat_basis,
+        heat_counter=cap.heat_counter,
+        heat_basis_earned=bool(heat_basis_earned),
+        plan_writes_power=cap.plan_writes_power(),
+        single_zone=not params.two_zone_enabled,
+    )
+
+
+async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> tuple[Evidence, LiveFigures]:
+    """The last :data:`SPAN` of configured sensors and one read of live coordinator figures."""
     config = EntryConfig.from_mapping({**entry.data, **entry.options})
     params = ThermalParameters.from_config(config)
     end = dt_util.utcnow()
@@ -251,10 +276,19 @@ async def async_evidence(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntr
     when = [dt_util.as_local(end - SPAN + timedelta(hours=SAMPLE_H * i)) for i in range(SPAN.days * day)]
     mode_id = config.get(const.CONF_HEAT_PUMP_MODE_ENTITY)
     mode = hass.states.get(mode_id) if mode_id else None
-    return await hass.async_add_executor_job(partial(
+    coord = getattr(entry, "runtime_data", None)
+    live = getattr(coord, "data", None) or {}
+    earned = bool(heat_energy.meter_of(coord).earned) if coord is not None and probe_install(config).heat_counter else False
+    evidence = await hass.async_add_executor_job(partial(
         _evidence, config, params, rows, when, own,
         options=None if mode is None else mode.attributes.get("options"),
-        live=getattr(getattr(entry, "runtime_data", None), "data", None) or {}, since=entry.modified_at))
+        live=live, since=entry.modified_at))
+    return evidence, live_figures(config, params, live, heat_basis_earned=earned)
+
+
+async def async_evidence(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> Evidence:
+    """The last :data:`SPAN` of the configured sensors, read a day at a time and kept on the grid alone."""
+    return (await async_check_inputs(hass, entry))[0]
 
 
 async def async_report(hass: HomeAssistant, entry_id: str) -> list[dict[str, Any]]:
