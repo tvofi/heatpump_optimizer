@@ -68,25 +68,24 @@ def row_sums(rows: np.ndarray) -> np.ndarray:
     return result
 
 
-def rounded_hinge_into(over: np.ndarray, width: float, out: np.ndarray, scratch: np.ndarray) -> None:
-    """Write :func:`rounded_hinge` of ``over`` into ``out``, reusing ``scratch``; ``over`` may alias ``scratch``, never ``out``."""
+def rounded_hinge(
+    over: np.ndarray, width: float, out: np.ndarray | None = None, scratch: np.ndarray | None = None,
+) -> np.ndarray:
+    """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise.
+
+    When ``out`` is given, writes into it in place and reuses ``scratch``; ``over`` may alias ``scratch``, never ``out``.
+    """
+    target = np.empty_like(over, dtype=float) if out is None else out
     if width <= 0.0:
-        np.maximum(0.0, over, out=out)
-        return
+        np.maximum(0.0, over, out=target)
+        return target
+    work = np.empty_like(target) if scratch is None else scratch
     half = 0.5 * width
-    np.add(over, half, out=out)
-    np.clip(out, 0.0, width, out=out)
-    np.multiply(out, out, out=out)
-    np.divide(out, 2.0 * width, out=out)
-    np.subtract(over, half, out=scratch)
-    np.maximum(0.0, scratch, out=scratch)
-    np.add(out, scratch, out=out)
-
-
-def rounded_hinge(over: np.ndarray, width: float) -> np.ndarray:
-    """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise."""
-    if width <= 0.0:
-        return np.asarray(np.maximum(0, over))
-    out = np.empty_like(over, dtype=float)
-    rounded_hinge_into(over, width, out, np.empty_like(out))
-    return out
+    np.add(over, half, out=target)
+    np.clip(target, 0.0, width, out=target)
+    np.multiply(target, target, out=target)
+    np.divide(target, 2.0 * width, out=target)
+    np.subtract(over, half, out=work)
+    np.maximum(0.0, work, out=work)
+    np.add(target, work, out=target)
+    return target

@@ -436,6 +436,8 @@ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: 
     """
     p = model.params
     zones = zone_arrays(p.zone_groups)
+    if len(wind_speeds) == 0:
+        return np.empty((0, len(zones.c_air)))
     factor = np.array([
         [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in zones.exposures]
         for wind, rain in zip(wind_speeds, precipitation)
