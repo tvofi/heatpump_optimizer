@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Finder's harness for the stale jobs listing: gate.judge over a world whose listing
-catches up at a set time. python3 -I harness.py [tree with tools/ci, default this checkout]
+catches up at a set time. Command python3 -I harness.py [tree with tools/ci, default this checkout]
 prints one line per shape, then the mismatch count; rc 1 on any mismatch.
 Shapes carry the measured lower-bound lags of the runs they name."""
 import sys

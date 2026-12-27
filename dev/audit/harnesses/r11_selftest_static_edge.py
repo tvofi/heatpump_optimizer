@@ -3,11 +3,11 @@
 
     python3 dev/audit/harnesses/r11_selftest_static_edge.py REPO BASE HEAD [--table-ref REF]
 
-For each gated step's committed entry (table at --table-ref, default HEAD), every
-file the diff BASE..HEAD changes that the entry already reads is scanned at BASE
-and HEAD for references to tracked paths (literal path strings, a bare file name
-resolved beside the file, Python imports); a reference new at HEAD that the entry
-does not name (files, dirs, probes) is printed: STEP KIND PATH VIA.
+This scans each gated step's committed entry (table at --table-ref, default HEAD).
+Every file the diff BASE..HEAD changes that the entry already reads is checked
+at BASE and HEAD for tracked path references. Those cover literal path strings,
+a bare file name resolved beside the file, and Python imports. Any reference new
+at HEAD that the entry does not name (files, dirs, probes) is printed: STEP KIND PATH VIA.
 """
 import json, os, re, subprocess, sys
 

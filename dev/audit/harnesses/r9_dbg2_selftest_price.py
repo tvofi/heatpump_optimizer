@@ -4,8 +4,8 @@
 The R9-DBG-0 pre-study (section 4) priced each self-test from its prototype
 and put the whole set inside a 15-minute budget. This drives the shipped path
 -- ``DebugCollector.finalize`` and the self-tests it starts -- over that
-study's week bundle (``runs/week/bundle.json.gz`` on ``handoff/r9-dbg-0``):
-its cycle rows become the collector's ring, its store documents are written
+study's week bundle (``runs/week/bundle.json.gz`` on ``handoff/r9-dbg-0``).
+Its cycle rows become the collector's ring, its store documents are written
 where the collector reads them, and its accuracy store seeds the live
 tracker. It prints each self-test's wall time, then the bundle's download size (as
 ``capped`` measures it: indent=2 at its depth, plus the headroom) against
