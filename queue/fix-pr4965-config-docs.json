@@ -1,0 +1,15 @@
+{
+  "id": "fix-pr4965-config-docs",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-pr4965-r2",
+  "pr": 4965,
+  "head": "40e45671a7a3",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-pr4965-config-docs.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pr4965-r2",
+    "refs/heads/handoff-body/r12-pr4965-r2"
+  ],
+  "created_at": "2026-12-27T17:13:31Z"
+}
