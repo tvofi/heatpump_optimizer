@@ -1,13 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T17:17:57Z",
+  "updated_at": "2026-12-27T17:20:10Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 0,
   "active_jobs": [
-    "ciproxy-d2-suite-form5"
+    "ciproxy-d2-suite-form5",
+    "rev-4955-tools4",
+    "rev-4959-plantcells"
   ],
-  "load_avg": "1.32",
-  "mem_free_mb": 14122,
-  "note": "completed rev-4955-tools4 (blocked); 2 free slots"
+  "load_avg": "0.15",
+  "mem_free_mb": 14120,
+  "note": "polling; 3 active"
 }
