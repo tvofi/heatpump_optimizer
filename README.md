@@ -342,9 +342,10 @@ list below is what no install gets, and the limits of each path:
   (typically 30–90 SEK/kW). Other markets' tariff structures are not
   modelled.
 - **The step-response experiment trusts the configured slab constants and checks
-  uncertainty, not a residual-noise threshold.** The arm check refuses only a
-  plant whose room mass, slab mass or slab-to-room coupling is missing or zero;
-  a slow Nordic slab still arms. The fit runs a two-state slab model over the
+  uncertainty, not a residual-noise threshold.** The arm check refuses a house
+  with more than one configured zone group (`zone_groups` in
+  `seed_from_plant()`), or a plant whose room mass, slab mass or slab-to-room
+  coupling is missing or zero; a slow Nordic slab still arms. The fit runs a two-state slab model over the
   five-hour window using the configured slab mass and coupling as fixed inputs
   (never trying to separate them from the window) and refuses to adopt the
   fitted heat-loss coefficient when its 95 % confidence half-width on `log UA`

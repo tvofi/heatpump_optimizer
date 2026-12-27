@@ -277,14 +277,20 @@ keeping it. The page itself says which is which: any role it filled from a
 name is listed under the form, as `role → friendly name (entity id)`, so a
 name-matched suggestion can be checked against the entity you recognise.
 Which fields appear depends on what the entities can answer. On the setup page
-(from a device's published definitions or entity names), up to eleven fields can
+(from a device's published definitions or entity names), up to twelve fields can
 be suggested; on the Options page, the Modbus register package can additionally
 suggest hot-water windows (`dhw_windows`), night-mode windows
-(`silent_mode_windows`) and the space set-point unit (`space_setpoint_unit`):
+(`silent_mode_windows`), the space set-point unit (`space_setpoint_unit`), the
+anti-legionella interval (`dhw_legionella_interval_days`, from register `r714`
+when it differs from the value in force — default 7 days), and the mixing-valve
+write target kind (`mixing_valve_write_target_kind`, from register `r4109` when
+the unit uses water-temperature control and the two-zone model is enabled —
+`two_zone_mode == "on"`, or `"auto"` with a two-zone field configured):
 
 | Field | What it fills |
 |---|---|
 | `dhw_setpoint` | Highest tank temperature to charge to, read from the pump's register. |
+| `dhw_min_temperature` | Hot water temperature you need — economy hot water set-point (`r406`). |
 | `outdoor_temp_entity` | Outdoor temperature sensor. |
 | `dhw_temp_entity` | Hot water tank temperature sensor. |
 | `heat_pump_supply_temp_entity` | Supply (flow) water temperature. |
