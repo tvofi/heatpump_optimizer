@@ -1,7 +1,11 @@
 {
-  "id": "fix-r12-simplify-p09-r2",
+  "job_id": "fix-r12-simplify-p09-r2",
+  "worker": "cloud-3",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T11:23:50Z",
-  "note": "retired superseded 15h+ stale claim from cloud-3 to free cloud slots"
+  "updated_at": "2026-12-27T11:27:18Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-simplify-p09@7ff2a197f904a87f45ef767b784b40e92ea490e0",
+    "refs/heads/handoff-wip/r12-simplify-p09-body@36f9b803ca09a6b972dbe38792ec7646394b888a"
+  ],
+  "note": "Stacked cleanly on P08 f6ffcce2a1 (merge 2fdecdbb93). Restored M22 (dhw_coil_debit + features_model:7612 + features_plan:10484, overlay mutants killed); rewrote r12_simplify_p09.py for 30m/120m settled DHW/combi/110-row D12 matrix (107/110 identical, 3 single-zone within 8-draw noise). structure, env_drift, ref_privacy, features_surface, backtest, features_dhw, features_model, optimality, features_plan all pass. body_push.sh refused PREDICTOR on 13 inherited reds; body kept on handoff-wip. out35_one_cold_nodhw (M03) flagged decision: orchestrator."
 }
