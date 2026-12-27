@@ -1,7 +1,10 @@
 {
   "job_id": "rev-4965-docs8",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T16:57:38Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4965-07fabdfe"
+  ],
+  "updated_at": "2026-12-27T17:11:29Z",
+  "note": "done: Fix review: blocked 40e45671a7a3 class-open (docs/configuration.md stale claims + CI failures)"
 }
