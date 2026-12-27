@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T17:03:55Z",
+  "updated_at": "2026-12-27T17:08:57Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-text-verify-docs-pre",
     "rev-4961-tools7"
   ],
-  "load_avg": 2.22,
-  "mem_free_mb": 13667,
-  "note": "active=3 claimed=['rev-4961-tools7']"
+  "load_avg": 7.98,
+  "mem_free_mb": 12027,
+  "note": "3/3 slots active"
 }
