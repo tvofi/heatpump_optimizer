@@ -253,6 +253,8 @@ class ThermalParameters:
     emitter_output: tuple[tuple[str, float], ...] = ()
     #: Per-zone ``water_moves`` overrides during replay or live circulation stop (empty: all move).
     zone_water_moves: tuple[tuple[str, bool], ...] = ()
+    #: Per-group calling fraction during throttled replay (empty: fall back to ``emitter_open_part``).
+    zone_open_parts: tuple[tuple[str, float], ...] = ()
     #: In-memory outlet-measured valve curve shift, K (Part 4, applied only when rooms < target).
     valve_curve_shift_k: float = 0.0
     #: The emitter answers as given; None: never answered, and no default stands in.
