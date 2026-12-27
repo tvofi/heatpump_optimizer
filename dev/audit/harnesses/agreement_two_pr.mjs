@@ -8,20 +8,23 @@
 // agreement step), and main's push run with main's own. Every self-test probe
 // passes one registry to one tree; this harness instead makes real commits in a
 // throwaway clone of this repository's HEAD, with <grader.mjs> as the grader,
-// and runs `--only discovery` at each step. <disposition> is the entry PR A
-// adds for a synthetic grammar; `{P}` in it names the second reader's path.
+// and runs `--only discovery` at each step. Argument `<disposition>` is the
+// entry PR A adds for a synthetic grammar; `{P}` in it names the second
+// reader's path.
 //
 // The sequence, and the verdict each step must read on the synthetic grammar:
-//   main1 push             one reader, no entry                      clean
-//   PR A by main1          adds the entry                            clean
-//   main2 push             the entry spans one file                  clean
-//   PR B by main2          adds the second reader at {P}             clean
-//   main3 push                                                       clean
-//   PR D by main3          removes the second reader                 DEAD
-//   expiry: PR A's commit and merge dated 8 days back, PR U unrelated, then
-//   mainU push             the entry still spans one file            DEAD
-//   PR C by mainU          drops the entry                           clean
-//   mainC push                                                       clean
+//     main1 push             one reader, no entry                      clean
+//     PR A by main1          adds the entry                            clean
+//     main2 push             the entry spans one file                  clean
+//     PR B by main2          adds the second reader at {P}             clean
+//     main3 push                                                       clean
+//
+//     PR D by main3          removes the second reader                 DEAD
+//     expiry: PR A's commit and merge dated 8 days back, PR U unrelated, then
+//     mainU push             the entry still spans one file            DEAD
+//     PR C by mainU          drops the entry                           clean
+//     mainC push                                                       clean
+//
 // It prints each step's verdict lines and RESULT, then TWO-PR HELD or
 // TWO-PR BROKEN naming every step that read otherwise; exit 0 or 1.
 // The DEAD steps are keyed on the grammar's DEAD line, never on a count.

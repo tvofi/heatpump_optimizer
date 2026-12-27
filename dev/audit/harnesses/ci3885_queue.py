@@ -10,32 +10,41 @@ JSON under DIR (default $TMPDIR/ci3885_queue). `report` reads the cache only,
 so a re-read costs no API call, and prints one JSON object, a key per arm:
 
   census      per workflow: runs, runs that held a runner (a job with a
-              started_at and conclusion other than skipped), runner-minutes
-              (started_at..completed_at over every non-skipped job, every
-              attempt), and the day's peak concurrent jobs (the cap as seen).
+              started_at and conclusion other than skipped), and runner-minutes
+              (started_at..completed_at over non-skipped jobs, every attempt).
+              Peak concurrent jobs measure the observed cap.
+
   queue       per job: started_at - created_at, p50/p90/max, all jobs and
               by hour; and for CI runs, run created -> first job started.
   e2e         CI runs whose latest `gate` concluded: created -> gate completed.
+
   sweep       Gate sweep runs: how many held a runner, their minutes and queue
-              wait; the triggering CI attempt is not on the run object, so a
+              wait. The triggering CI attempt is not on the run object, so a
               sweep is attributed to the CI run that completed at its head
               closest before it (same head_sha).
+
   supersede   CI pull_request/dispatch runs on a branch: minutes their jobs ran
               after a NEWER head's CI run on the same branch was created (waste
-              a cancel at creation saves), and minutes of jobs that never
+              a cancel at creation saves). It also counts minutes of jobs that never
               started before that moment (queue slots a cancel frees).
+
   rerun       jobs of attempt >= 2 whose same-named job concluded success in
               the previous attempt (a whole-run re-run), minutes; excluding
               `gate` and `sweep-self`, which sweep/refresh re-run on purpose.
+
   record      CI runs on record/* (and other non-fix) branches, minutes.
+
   prelude     prelude job minutes by run kind (title), the wait_sources share.
 
 NULL CONTROLS (each arm's predicate applied where it must read ~0):
+
   supersede-null  the same arm with "newer head" replaced by "same head_sha"
                   restricted to code runs: twins are never superseded, so the
                   arm must not count a run against its own head.
+
   rerun-null      attempt-1 jobs read as re-runs: must be 0 by construction of
                   the previous-attempt lookup.
+
   queue-null      the queue arm on a quiet day (pass that day): waits near 0.
 """
 from __future__ import annotations
@@ -192,9 +201,10 @@ def report(a):
              and j["conclusion"] not in ("skipped", "cancelled")]
         if g:
             e2e.append(((ts(g[0]["completed_at"]) - ts(r["created_at"])).total_seconds() / 60, kind(r)))
-    # decompose: where a run's wall clock goes. pending = run created -> first job CREATED
-    # (a concurrency group holding the run; no runner involved); queue = the run's longest
-    # job created -> started (the account's runner cap); longest = its longest job's run time.
+    # Decompose where a run's wall clock goes. Pending is run created -> first
+    # job CREATED (a concurrency group holding the run; no runner involved).
+    # Queue is the run's longest job created -> started (the runner cap), and
+    # longest is its longest job's run time.
     dec = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in runs:
         if wf(r) != "CI":
