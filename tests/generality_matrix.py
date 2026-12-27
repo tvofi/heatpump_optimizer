@@ -791,7 +791,7 @@ def run_matrix(
 # config_flow.py; awaiting install rows / _F derivation).
 # Note (verdict 55079a21 Note 4): after gate_switches_by_forms drops
 # dhw_wood_coil_enabled on i=114 (combi_needs_store), 3 gated
-# combi + wood_coil + wood_tank + mode rows remain (i=37, 51, 93), and all
+# combi + wood_coil + wood_tank + mode rows remain (i=37, 51, 93). All
 # 13/13 install combinations from handoff/r12-owner-install-replay (58a1c10d)
 # remain present (i=51 covers combi + wood_coil + switch + mode + own_solar).
 # ---------------------------------------------------------------------------
