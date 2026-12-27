@@ -9,14 +9,21 @@
 # <tree> is the checkout whose tools/audit/seat/roster_edit.py runs.
 #   shared   both runs use ONE --checkout repository (two worktrees of it):
 #            the 2026-10-21 shape, where every worktree shares local branches
+#
 #   separate each run has its own clone of origin
+#
 #   solo     run A alone: the null control (one edit, one push)
+#
 # Per run it prints rc, the sha the run reported pushed, whether origin's tip
-# contains that sha, and whether the run's edit is in origin's roster; then
+# contains that sha, and whether the run's edit is in origin's roster, then:
+#
 #   silent_losses   runs with rc 0 whose edit is NOT on origin
+#
 #   false_reports   runs that printed "pushed ... at <sha>" for a sha origin
 #                   does not contain
+#
 #   refused_edits   runs with rc != 0 (loud; the edit did not land)
+#
 #   pushes          commits origin's branch gained during the race
 set -u
 TREE=${1:?usage: r10_roster_push_race.sh <tree> [shared|separate|solo]}

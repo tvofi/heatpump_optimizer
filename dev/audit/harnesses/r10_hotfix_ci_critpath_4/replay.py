@@ -27,27 +27,27 @@ Reads only the tree and the files beside it. No network.
                Its wall against its wall over that factor.
   3. probed    each run's fast (3.14) job given the probe step it did not yet
                carry -- PROBE_REFERENCE_S["3.14"] * factor / UNIT seconds,
-               rounded to 1 s as the API's timestamps are -- and graded by
+               rounded to 1 s as the API's timestamps are. It is graded by
                tests/ci_ratchet.py's own window_work_minutes over every
                16-run window. The other lanes carry no history of their
                host's speed and stay priced on their fastest draw here.
   4. controls  over the newest window: every run's fast (3.14) host 1.9x
                slower (wall and probe) must not move the probed grade past
-               the probe's 1 s rounding; one hung run at 3.2x wall must not;
-               300 s more work in the newest k runs must move it by most of
-               it at k = 9 and all of it from k = 12 (the null control of
-               the first two), beside the grade at main.
+               the probe's 1 s rounding. One hung run at 3.2x wall must not
+               move it either. Next, 300 s more work in the newest k runs must
+               move it by most of it at k = 9 and all of it from k = 12. That is
+               the null control of the first two, beside the grade at main.
   5. bridge    PROBE_REFERENCE_S re-derived from fleet.json by
                tools/audit/seat/probe_bridge.py's rule, equal to the tree's;
                the one-machine bridge.json beside it, 21 % under the fleet.
   6. forward   the first push after the merge, graded with each fleet run
                whose four heavy jobs succeeded as its merge run (each
-               probed) over the newest 15 push
-               runs, under the tree's PROBE_REFERENCE_S and, as the
-               control the constant is load-bearing, under the one-machine
-               17.50 / 18.92; every probed job 1.9x slower (wall and
-               probe) must not move it past the probe's rounding, and 300 s
-               more `tests / closures` work must.
+               probed) over the newest 15 push runs, under the tree's
+               PROBE_REFERENCE_S. As the control that the constant is
+               load-bearing, it also grades under the one-machine 17.50 / 18.92.
+               Every probed job 1.9x slower (wall and probe) must not move it
+               past the probe's rounding, and 300 s more `tests / closures`
+               work must.
 
 UNIT is the reference host's factor: the median factor of the fleet's fast
 class (factors under FAST_CLASS_BELOW, a gap separating 0.61 from 0.74), the
@@ -286,11 +286,11 @@ def main() -> int:
         print(f"   window from {rid}: at main {s}, this tree unprobed {u}, probed {pr}")
     holds &= wins[0][3] <= budget["critical_path_minutes"] + budget["critical_path_minutes_band"]
 
-    # The controls give EVERY job a probe -- fast (3.14) its own runner's;
-    # each other job, which has no history of its host's speed, a stand-in
+    # The controls give EVERY job a probe: fast (3.14) gets its own runner's.
+    # Each other job, which has no history of its host's speed, gets a stand-in
     # reading all of its spread in the window as host (its wall over its
-    # fastest), so it prices at a constant and fast (3.14), the one lane
-    # probed from real data, carries the critical path. The stand-ins come
+    # fastest), so it prices at a constant. Lane fast (3.14), the one lane
+    # probed from real data, thus carries the critical path. The stand-ins come
     # from the unperturbed run, so a perturbation is never absorbed by them.
     span = runs[:W]
     fastest_of = {}

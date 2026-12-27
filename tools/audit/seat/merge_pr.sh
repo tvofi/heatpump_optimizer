@@ -351,7 +351,12 @@ P
   # module travels with it: without it every flow stopped at STALE on an ImportError.
   cp "${SELF%/*}/merge_train.py" "${SELF%/*}/gh_read.py" "${SELF%/*}/proof_watch.py" "$mm/tools/audit/seat/"
   for p in app_approve.sh preflight.sh worktree_gc.sh; do
-    printf '#!/bin/bash\nexit 0\n' > "$mm/tools/audit/$p"; chmod +x "$mm/tools/audit/$p"
+    if [ "$p" = app_approve.sh ]; then
+      printf '#!/bin/bash\necho approved >> "$HPO_STATE_DIR/approved"\nexit 0\n' > "$mm/tools/audit/$p"
+    else
+      printf '#!/bin/bash\nexit 0\n' > "$mm/tools/audit/$p"
+    fi
+    chmod +x "$mm/tools/audit/$p"
   done
   # app_comment.sh leaves a mark when it is asked to post; postmerge.py is a stub
   # recording its argv, printing OWED and failing when FAKE_PM_RC says so.
@@ -377,7 +382,7 @@ echo "$*" >> "$FAKE_LOG2"
 case "$*" in
   *issues/42/comments*) cat "$FAKE_COMMENTS" 2>/dev/null ;;
   "api repos/tvofi/heatpump_optimizer/pulls/42") printf '{"number": 42, "head": {"ref": "fix/x", "repo": {"full_name": "%s"}}}' "${FAKE_HEAD_REPO:-tvofi/heatpump_optimizer}" ;;
-  *headRefOid*) echo "$FAKE_SHA" ;;
+  *headRefOid*) echo "${FAKE_LIVE_SHA:-$FAKE_SHA}" ;;
   *isDraft*) echo false ;;
   *mergeStateStatus*) echo "${FAKE_MSS:-CLEAN}" ;;
   *mergeCommit*) echo deadbeef ;;
@@ -392,7 +397,7 @@ G
   # WAIT (rc 3) for the first FAKE_CLS_WAITS polls, then by FAKE_CLS_END: 0 ready, 3 pending, 1 not ready.
   printf '#!/bin/bash\necho "$*" > "$T_CLS.argv"; n=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\nr="stage: merge"\n[ "$n" -lt "${FAKE_CLS_WAITS:-0}" ] && { echo "WAIT x $r pending cause: checks reds: none"; exit 3; }\ncase "${FAKE_CLS_END:-0}" in 0) echo "GREEN x $r ready cause: none reds: ${FAKE_CLS_REDS:-none}"; exit 0 ;; 3) echo "WAIT x $r pending cause: checks reds: none"; exit 3 ;; 2) echo "REFUSE ci: the check runs could not be read"; exit 2 ;; 4) echo "APPROVAL-OWED x $r pending cause: approval reds: none"; exit 4 ;; esac\necho "RED x $r not-ready cause: red-introduced reds: ${FAKE_CLS_REDS:-gate=introduced}"; exit 1\n' > "$T/cls.sh"
   flow() { # <merge fails 0|1> [verdict sha]: the whole script, offline
-    : > "$T/gh2.log"; rm -f "$T/state2/posted" "$T/state2/postmerge.argv"
+    : > "$T/gh2.log"; rm -f "$T/state2/posted" "$T/state2/approved" "$T/state2/postmerge.argv"
     if [ -n "${2:-}" ]; then printf '# Fix review: merge %s\n' "$2" > "$T/ev/VERDICT.md"
     else printf '# verdict\n' > "$T/ev/VERDICT.md"; fi
     HPO_STATE_DIR=$T/state2 PATH="$T/bin2:$PATH" FAKE_LOG2=$T/gh2.log FAKE_SHA=$msha \
@@ -405,6 +410,11 @@ G
     && grep -qxF "pr merge 42 --merge --match-head-commit $msha" "$T/gh2.log"
   if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: the merge records the reviewed head"
   else fail=$((fail + 1)); echo "  FAIL null control: the merge records the reviewed head ($(tail -1 "$T/flow.out"))"; fi
+  FAKE_LIVE_SHA=9999999999999999999999999999999999999999 flow 0
+  [ "$(cat "$T/flow.rc")" = 1 ] && grep -q '^HEAD MOVED: ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && [ ! -f "$T/state2/approved" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   HEAD MOVED refuses before approval, comment or merge"
+  else fail=$((fail + 1)); echo "  FAIL HEAD MOVED refuses before approval, comment or merge ($(tail -1 "$T/flow.out"))"; fi
   FAKE_HEAD_REPO=contributor/heatpump_optimizer FAKE_CHECK="REFUSE: the base is x:y, not tvofi/heatpump_optimizer:main" flow 0
   [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^OUTSIDE CONTRACT REFUSES #42' "$T/flow.out" \
     && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
