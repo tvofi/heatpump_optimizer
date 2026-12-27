@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-owner-setup-tests-p2-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T12:56:58Z"
+  "updated_at": "2026-12-27T13:36:12Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-setup-tests-p2-r2",
+    "refs/heads/handoff-body/r12-owner-setup-tests-p2-r2",
+    "refs/heads/handoff/fix-r12-owner-setup-tests-p2-r2",
+    "refs/heads/handoff-body/fix-r12-owner-setup-tests-p2-r2"
+  ],
+  "note": "70164aca95907e035ddb3b8833a61cf341d77e11 (body a04de202d1dacbfa7fd75f70de7f398378904d3d)"
 }
