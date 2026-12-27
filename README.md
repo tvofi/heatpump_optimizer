@@ -1171,6 +1171,7 @@ Each clears itself once the cause is gone.
 - **The plan lets the house fall below the comfort floor** — within the planned hours the house goes more than 0.5 °C under the floor while a limit is in force: the main-fuse guard, silent hours, the measured capacity, an Off window or the pump's mode. The notice names the limit when only one applies, and clears when the plan recovers or you choose a mode that does not plan (Comfort, Boost or Off).
 - **The plan lets the hot water fall below its minimum** — the same, for the temperature the tank has to hold.
 - **Optional scenario source detected: ha-nuclear-whatif** — raised at start-up while `ha-nuclear-whatif` is installed, no entry has optional Scenario savings enabled and the offer has not yet been answered; until you answer it, it is raised again at each start. Its repair flow lets you connect a hypothetical price sensor directly or decline the offer permanently.
+- **Confirm how your combi tank behaves** — raised after migrating an existing active combi store to the two-zone model (`unasked`, planned as `layered` with share `0` until answered). The repair flow asks you to choose **Layered** (share `0`, reads the lower probe), **No clear difference** (share `0.7`), or **Tank-in-tank** (share `0`), then saves and reloads the entry.
 
 ## Heat-curve control
 

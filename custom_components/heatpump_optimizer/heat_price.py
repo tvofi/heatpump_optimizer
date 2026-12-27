@@ -63,17 +63,15 @@ def dhw_cops(
     outdoor_temps: np.ndarray,
     humidity: np.ndarray | None,
     dhw_temps: np.ndarray | None,
-    combi_dhw_fraction: float | None,
 ) -> list[float]:
     """Per step, the hot-water COP the planner prices the published tank trajectory at.
 
     ``DhwPlanner._dhw_cop_profile`` at the trajectory's start-of-step
-    temperatures, the profile its refine settles on. ``[]`` on a combi store,
-    whose hot water is drawn from the space store and priced there, or
+    temperatures, the profile its refine settles on. ``[]``
     without a trajectory.
     """
     n = len(outdoor_temps)
-    if combi_dhw_fraction is not None or dhw_temps is None or len(dhw_temps) < n:
+    if dhw_temps is None or len(dhw_temps) < n:
         return []
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
 

@@ -2277,7 +2277,7 @@ for name in (
 R.check(
     "the DHW/space split is described rather than implied",
     "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
-    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
+    and "mode entity" in _split_m and "combi store" not in _split_m,
     "one meter cannot separate two circuits, and pretending otherwise is worse",
 )
 R.check(
@@ -4280,6 +4280,8 @@ def _p2_registry(sources):
                      "an options flow's result data is the entry's options, never its data",
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
+                 "repairs.py::CombiStoreRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
                  "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
              }),
@@ -4661,6 +4663,7 @@ def _p2_registry(sources):
                  **{site: "parses what a form or a service call submitted, before it is stored" for site in (
                      "config_flow.py::_fault_text_errors", "config_flow.py::_room_list_errors",
                      "presets.py::preset_from_config", "quick_setup.py::derive",
+                     "repairs.py::CombiStoreRepairFlow.async_step_confirm",
                      "repairs.py::ScenarioExternalOfferRepairFlow._apply_connect",
                      "repairs.py::ScenarioExternalOfferRepairFlow._offer_schema")},
                  "quick_setup.py::stored_answers":
@@ -4760,8 +4763,6 @@ _P2_CENSUSES = {
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
         "tests/features.py", "combi_store_view census: outside thermal_model.py nothing reads"),
-    "combi_flux_live": (
-        "tests/features.py", "combi_flux_live census: every DHW walk the planner runs"),
     "combi_tap_limit": (
         "tests/features.py", "combi_tap_limit census: every tap-stated minimum the planner"),
     # R10-COMBI-TANK PR B (#3225, design §L and §T.4).
@@ -7026,17 +7027,15 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _c10_TP  # noq
 
 def _c10_attrs(combi: bool) -> dict[str, object]:
     params = _c10_TP(
-        dhw_combi_tank_enabled=combi, buffer_tank_volume=504.0,
+        one_store=combi, dhw_effectiveness=0.85 if combi else 1.0, buffer_tank_volume=504.0,
         mixing_valve_mode="smart_write", dhw_enabled=True,
         dhw_tank_volume=200.0, combi_potable_volume_l=40.0,
     )
     coord = FakeCoordinator(DATA, _thermal_params=params,
                             _month_totals={"dhw": (41.5, 62.25), "space": (120.0, 180.0)})
     return {
-        "precondition": params.combi_tank_active,
+        "precondition": params.one_store,
         **{
-            # Home Assistant's Entity answers None where a class defines no
-            # attributes; tests/hastub's has no such default, hence getattr.
             cls.__name__: getattr(cls(coord, ENTRY), "extra_state_attributes", None)
             for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
                         sensor.DHWCostSensor, sensor.SpaceEnergySensor,
@@ -7046,30 +7045,20 @@ def _c10_attrs(combi: bool) -> dict[str, object]:
 
 
 _c10_on, _c10_off = _c10_attrs(True), _c10_attrs(False)
-# getattr, so a tree without the sentence reads red here rather than raising.
-_c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
 _c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
             "HeatPumpOptimizerClimate")
 R.check(
-    "on a combi store each hot-water figure says it is counted by use, space heat "
-    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
+    "two-tank combi store publishes no retired dhw_split attribute (R12-OWNER-COMBI-LAYERED)",
     _c10_on["precondition"]
-    and isinstance(_c10_split, str)
-    and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
-    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
-    and "dhw_split" not in _c10_on["SpaceEnergySensor"],
-    repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
+    and not hasattr(_entity_base, "COMBI_DHW_SPLIT")
+    and _c10_on["DHWHeatingCostSensor"] is None
+    and not any("dhw_split" in (_c10_on[n] or {}) for n in _c10_dhw)
+    and _c10_off["DHWHeatingCostSensor"] is None,
+    repr({n: _c10_on[n] for n in ("DHWHeatingCostSensor",)}),
 )
 R.check(
-    "and off a combi store none states it (Carry 10 null)",
-    not _c10_off["precondition"]
-    and _c10_off["DHWHeatingCostSensor"] is None
-    and not any("dhw_split" in (_c10_off[n] or {}) for n in _c10_dhw),
-    repr({n: _c10_off[n] for n in ("DHWHeatingCostSensor",)}),
-)
-R.check(
-    "the split statement is shown but never recorded (Carry 10, #1462's rule)",
-    all("dhw_split" in getattr(cls, "_unrecorded_attributes", frozenset())
+    "the retired dhw_split statement is absent from _unrecorded_attributes (R12-OWNER-COMBI-LAYERED)",
+    all("dhw_split" not in getattr(cls, "_unrecorded_attributes", frozenset())
         for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
                     sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
 )
@@ -52972,7 +52961,6 @@ _R11_CL_REGISTRY = {
     ('dhw_learning.py', 'DhwProfileLearner.async_save_profile.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('dhw_learning.py', 'StandbyCooling.async_learn'): ('guarded', ('dhw_temp', 'DHW_COOLING_MIN_SAMPLE_HOURS'), 'features.py', 'StandbyCooling'),
     ('dhw_learning.py', 'UnflaggedCharge.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('dhw_planner.py', 'DhwPlanner._baseline_dhw_economics'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('diagnosis.py', 'attribute'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('disinfection.py', 'DisinfectionSwitch.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('disinfection.py', 'DisinfectionSwitch.observe'): ('non_parameter', 'legionella cycle state tracker; learns no model parameter'),
@@ -53047,14 +53035,12 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),
-    ('heat_energy.py', 'combi_dhw_fraction'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'cop_duty'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'dhw_share'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'log_close'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'meter_of'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'observed_duty'): ('non_parameter', 'cycle duty derivation; learns no model parameter'),
     ('heat_energy.py', 'ran_hot_water'): ('non_parameter', _R11_CL_WHY["split"]),
-    ('heat_energy.py', 'recount_dhw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'replay_gate'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -53073,15 +53059,7 @@ _R11_CL_REGISTRY = {
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange.build'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day_quarters'): ('non_parameter', 'exogenous 15-min price model; no thermal/DHW covariate'),

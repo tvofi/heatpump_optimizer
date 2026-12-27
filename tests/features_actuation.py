@@ -1462,7 +1462,7 @@ class _SwCoord:
             "heat_pump_mode_entity": "select.sw_mode", "dhw_setpoint_entity": "number.sw_dhw",
         })
         self._current_action = {"mode": "eco", "power": 2.0}
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
                                      max_electrical_power=4.0)
         self._optimization_result = _PaNS(
             timestamps=[_SW_T0 + timedelta(minutes=15 * i) for i in range(48)], power_schedule=[2.0] * 48,
@@ -5412,7 +5412,7 @@ def _as_cold(temp, combi):
     params = SimpleNamespace(
         dhw_enabled=True, dhw_min_temp=45.0, dhw_demand_windows=_as_windows("00:00-23:59"), dhw_schedule_enabled=True,
         dhw_store=_AsStore(volume_l=200.0, ua_kw_per_c=0.002, capacity_kwh_per_c=0.23, charge_max_temp=60.0,
-                           rating_max_temp=60.0, effectiveness=0.8, inlet_c=10.0, combi=combi))
+                           rating_max_temp=60.0, effectiveness=0.8 if combi else 1.0, inlet_c=10.0))
     snap = SimpleNamespace(disinfecting=False, params=params, state=SimpleNamespace(dhw_temperature=temp), plan=None)
     host = SimpleNamespace(_outage_dhw_until=_R11AR_T0 + timedelta(hours=1), _thermal_params=params, _current_state=snap.state)
     return (_as_sh.tank_reason(snap) is not None, _ca_boost._dhw_floor(SimpleNamespace(), snap, _R11AR_T0) is not None,
@@ -8119,7 +8119,7 @@ for _al_is in (True, False):
     _al_c, _al_r = _al_dhw(tank=None, buffer_tank_temp_entity="sensor.al_buffer")
     _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
     if _al_is:
-        _al_c._thermal_params.combi_tank_active = True
+        _al_c._thermal_params.one_store = True
     _al_combi.append((_al_step(_al_c, 1), _al_r.tank_unread))
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")

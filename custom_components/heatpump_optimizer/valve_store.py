@@ -26,7 +26,7 @@ from .zone_groups import (
 )
 
 if TYPE_CHECKING:
-    from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
@@ -46,16 +46,6 @@ def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
     """The two-zone room temperature: the floors weighted by area, for the
     scalar step, its batch twin and the valve equilibrium."""
     return upper * area_ratio + lower * (1.0 - area_ratio)
-
-
-def combi_net_floored_kw(store: DhwStore, temp: Any, net_kw: Any, dt_hours: float) -> Any:
-    """A combi store's net hot-water flux ``net_kw`` at ``temp``, the draw in
-    it held to what the store has over ``dt_hours`` above ``store_step``'s
-    cold-water floor (#4649): its own float where that floor is not reached.
-    Elementwise for the batch twin."""
-    held = np.maximum(temp - min(store.inlet_c, store.ambient_c), 0.0) * store.capacity_kwh_per_c
-    loss = store.ua_kw_per_c * (temp - store.ambient_c)
-    return np.maximum(net_kw, np.minimum(loss - held / max(dt_hours, 1e-6), 0.0))
 
 
 def dhw_coil_debit(
@@ -195,8 +185,8 @@ def tank_charge_rate(
     refuse, kW: the one clamp of every throttled step, scalar or batch.
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
-    stops at its maximum outlet; what warms the tank without it (a wood fire, a
-    combi store's hot-water side) does not. Of the pump's heat,
+    stops at its maximum outlet; what warms the tank without it (a wood fire) does
+    not. Of the pump's heat,
     ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
     tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess
@@ -207,6 +197,29 @@ def tank_charge_rate(
         kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
         dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))
     return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
+
+
+def buffer_charged(p: ThermalParameters, buffer_c: Any, below_kw: Any, dt_hours: float) -> tuple[Any, Any]:
+    """The buffer tank after ``below_kw`` of a hot-water charge went into it, and what its ceilings refused, kW.
+
+    The store's own heat: no wood tank, no valve and no emitter is on its way, so every walk calls this once
+    beside its space step, floats or a batch, whatever the layout. Delegates to :func:`tank_charge_rate` so
+    both ``buffer_max_temp`` and ``pump_max_outlet_c`` apply with identical guards.
+    """
+    per_hour = max(dt_hours, 1e-6)
+    c_buf = buffer_capacity(p)
+    charge_kw = np.maximum(0.0, below_kw)
+    rate, refused = tank_charge_rate(p, charge_kw / c_buf, charge_kw, buffer_c, c_buf, per_hour)
+    return buffer_c + rate * per_hour, refused
+
+
+def apply_store_below(p: ThermalParameters, buffer_c: Any, store_below_kw: Any, i: int, dt_hours: float) -> Any:
+    """Apply step ``i`` of ``store_below_kw`` (1D or 2D batch) to ``buffer_c`` via :func:`buffer_charged`."""
+    if store_below_kw is None:
+        return buffer_c
+    below_arr = np.asarray(store_below_kw, dtype=float)
+    below_i = below_arr[:, i] if below_arr.ndim == 2 else float(below_arr[i])
+    return buffer_charged(p, buffer_c, below_i, dt_hours)[0]
 
 
 def valve_ua(p: ThermalParameters) -> float:

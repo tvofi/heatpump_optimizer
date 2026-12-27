@@ -3524,7 +3524,7 @@ _ifc_setups = {
     "no DHW": ({_ifc_const.CONF_DHW_ENABLED: False}, (False, False, False, False, False)),
     "one zone": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "off"}, (True, False, False, False, False)),
     "several zones": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "on"}, (True, True, False, False, False)),
-    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_COMBI_STORE: _ifc_const.COMBI_STORE_UNASKED},
                    (True, False, True, True, False)),
     "separate tanks": ({**_ifc_dhw, **_ifc_store}, (True, False, False, True, False)),
     "hybrid": ({**_ifc_store, _ifc_const.CONF_HYBRID_SOURCE_ENABLED: True,
@@ -3539,7 +3539,7 @@ for _ifc_name, (_ifc_extra, _ifc_want) in [*_ifc_setups.items(), ("price moved",
     _ifc_p = _ifc_opt.model.params
     _ifc_seen[_ifc_name] = (
         _ifc_st, _ifc_fail, _ifc_rows,
-        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.combi_tank_active, _ifc_p.buffer_is_store,
+        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.one_store, _ifc_p.buffer_is_store,
          _ifc_in.forecast.second_source is not None) == _ifc_want)
 _ifc_base_rows = _ifc_seen["no DHW"][2]
 R.check(

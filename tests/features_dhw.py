@@ -578,8 +578,8 @@ _aw_valve = {"mixing_valve_mode": "smart_write"}
 _aw_setups = {
     "separate tank, one zone": {},
     "separate tank, two zones": {"two_zone_enabled": True},
-    "combi store": {**_aw_valve, "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0,
-                    "buffer_tank_volume": 500.0},
+    "combi store": {**_aw_valve, "one_store": True, "dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
+                    "buffer_tank_volume": 270.0, "dhw_tank_volume": 270.0},
     "wood tank with coil": {**_aw_valve, "two_zone_enabled": True, "wood_tank_configured": True,
                             "dhw_wood_coil_enabled": True, "buffer_tank_volume": 200.0, "wood_tank_volume": 500.0},
 }
@@ -589,14 +589,14 @@ def _aw_plan(setup, state, tank=40.0, hours_since=48.0):
     """One production solve under ``state``'s bands; mild weather, so a combi
     store's space side asks for nothing. Returns (params, kWh, hottest tank)."""
     cfg = OptimizationConfig()
-    params = ThermalParameters(**_aw_base, **_aw_setups[setup])
+    params = ThermalParameters(**{**_aw_base, **_aw_setups[setup]})
     cfg_bands, dhw_bands = _dh_away.solve_bands(cfg, params, state)
     params, cfg = _dh_replace(params, **dhw_bands), _dh_replace(cfg, **cfg_bands)
     wood = {"wood_tank_temperature": 20.0} if params.wood_tank_configured else {}
     result = HeatPumpOptimizer(ThermalModel(params), cfg).optimize(inputs=SolveInputs(
         state=ThermalState(
             room_temperature=21.0, slab_temperature=23.0, dhw_temperature=tank,
-            buffer_tank_temperature=tank if params.combi_tank_active else 35.0,
+            buffer_tank_temperature=tank if params.one_store else 35.0,
             outdoor_temperature=18.0, dhw_hours_since_legionella=hours_since, **wood),
         forecast=ForecastSeries(
             prices=np.full(96, 1.0), outdoor_temps=np.full(96, 18.0), wind_speeds=np.zeros(96),
@@ -615,7 +615,7 @@ for _aw_name in _aw_setups:
     )
     R.check(
         f"#4437 null control ({_aw_name}): the same house at home plans hot water",
-        _aw_home > 0.5 and _aw_hp.combi_tank_active == (_aw_name == "combi store")
+        _aw_home > 0.5 and _aw_hp.one_store == (_aw_name == "combi store")
         and _aw_hp.dhw_coil_active == (_aw_name == "wood tank with coil"),
         f"home {_aw_home:.3f} kWh",
     )
@@ -629,7 +629,7 @@ for _aw_name in _aw_setups:
     # refusal: it reaches the temperature, and the published plan buys the same energy.
     _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
     _aw_full, _aw_home_top = (_aw_leg, _aw_top), _aw_plan(_aw_name, None, hours_since=1000.0)[2]
-    if _aw_hp.combi_tank_active:
+    if _aw_hp.one_store:
         _aw_step = _aw_tm.store_step
         _aw_tm.store_step = lambda *a: (lambda s: (s[0], 0.0, *s[2:]))(_aw_step(*a))
         try:

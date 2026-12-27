@@ -1152,15 +1152,13 @@
           "combi": {
             "name": "Kombitank (varmt vand fra bufferen)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmt vand laves ud fra buffertanken",
-              "dhw_combi_tank_type": "Hvordan tanken laver varmt vand",
+              "combi_store": "Kombitankens adfærd",
               "combi_dhw_effectiveness": "Vekslerens effektivitet",
               "combi_potable_volume_l": "Drikkevand i tanken",
               "dhw_combi_legionella_force": "Kør alligevel legionella-cyklussen"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå til, når én tank med varmtvand til opvarmning forsyner både opvarmningen og det varme brugsvand uden en separat varmtvandsbeholder: en multifunktions- eller hygiejnebeholder, en tank-i-tank eller en friskvandsstation på bufferen. Kræver en drosslende blandeventil, en buffer på mindst 100 L, varmt vand slået til og ingen brændespiral. Indtast tankens volumen af opvarmningsvand som buffertankens størrelse. For bufferens afkølingshastighed foretrækkes databladets ErP-stilstandstab S i watt ved 65 °C: tabet pr. kelvin er S / 45 K (et rum på 20 °C antaget). Peg buffertemperatursensoren mod tankens midterste følerlomme: én føler læses som hele tankens middelværdi. Dette valg er til en blandet kombitank, hvor toppen ikke er tydeligt varmere end bunden. En opdelt kombitank, hvor toppen er tydeligt varmere end bunden (som regel mere end 10 grader), eller en med en bufferdel under en varmtvandsdel, sættes i stedet op som to tanke med dette slået fra: den øverste del som varmtvandsbeholder og den nederste som buffertank, hver med sit eget volumen og sin egen temperatursensor.",
-              "dhw_combi_tank_type": "Når du vælger en type, udfyldes de to tal nedenfor; redigér dem bagefter, eller vælg Brugerdefineret for at indtaste dine egne. Eksempel: en multifunktionsbeholder med en spiral på 40 L er Indvendig spiral med 40 L.",
+              "combi_store": "Vælg Separate tanke, medmindre én tank dækker både varme og varmt vand. Ved en kombitank skal den øvre og nedre zones volumen tilsammen svare til hele tanken (halvdelen i hver, hvis du ikke ved det; angiv ikke hele tanken som buffer). Lagdelt (toppen tydeligt varmere end bunden, typisk over 10 °C) og Tank-i-tank bruger andel 0; Ingen tydelig forskel varmer den nedre zone med andel 0,7. Kræver drosslende blandeventil, mindst 100 L samlet volumen, varmt vand til og ingen brændespiral.",
               "combi_dhw_effectiveness": "Hvor tæt hanevandet kommer på tanktemperaturen ved dit sædvanlige tapningsflow, fra 0,1 til 1: (hane − koldt indløb) / (tank − koldt indløb). Cirka 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en friskvandsstation. En stations effektivitet falder, når flowet stiger, så læs dens tabel ved dit typiske flow; producenter anbefaler højst 60 °C på primærsiden mod kalkaflejring. Sådan måler du din: lad det varme vand løbe ved fuldt flow i nogle minutter med et termometer i strålen, mens du aflæser den samme tanksensor, som optimeringen bruger; gør det med en fuldt opladet tank, da en tank, der er varmere i toppen end ved sensoren, giver en højere aflæsning; gør derefter det samme med koldtvandshanen, og indtast den kolde værdi under Varmtvandsbeholder og indløb → Temperatur på koldtvandsindløb.",
               "combi_potable_volume_l": "Liter drikkevand, der står i tanken: spiralens indhold eller den indre tank (cirka 100–250 L). 0 for en friskvandsstation.",
               "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevand i tanken er der intet stående at desinficere, så legionella-cyklussen er som standard slået fra; slå dette til for at køre den alligevel. Om en så lille tank har brug for cyklussen, følger lokale retningslinjer; spørg din installatør."
@@ -2426,14 +2424,6 @@
         "both": "Indstillinger og indlærte værdier"
       }
     },
-    "dhw_combi_tank_type": {
-      "options": {
-        "internal_coil": "Indvendig spiral (multifunktions- eller hygiejnebeholder)",
-        "tank_in_tank": "Tank-i-tank",
-        "external_station": "Friskvandsstation på bufferen",
-        "custom": "Brugerdefineret"
-      }
-    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Forskydning (0 er neutral, flygtig)",
@@ -2457,6 +2447,21 @@
       "options": {
         "connect": "Forbind ha-nuclear-whatif",
         "decline": "Afvis (vis ikke igen)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "none": "Separate tanke (ikke kombitank)",
+        "layered": "Ja, varmt vand øverst og varmevand nederst",
+        "uniform": "Ingen tydelig forskel",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmt vand øverst og varmevand nederst",
+        "uniform": "Ingen tydelig forskel",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
       }
     }
   },
@@ -2780,6 +2785,24 @@
           "scenario_invalid_number": "Angiv en valutaomregningsfaktor mellem 0.001 og 1000.",
           "price_entity_empty": "Den prissensor mangler eller er utilgængelig lige nu. Vælg en prissensor, der har en værdi, eller tjek dens integration.",
           "price_entity_no_series": "Den sensor udgiver ingen prisserie. Vælg en prissensor fra en prisintegration som Nord Pool, med dagens og morgendagens priser."
+        }
+      }
+    },
+    "combi_store_unasked": {
+      "title": "Bekræft hvordan din kombitank opfører sig",
+      "fix_flow": {
+        "flow_title": "Kombitanktype",
+        "step": {
+          "confirm": {
+            "title": "Er vandet i toppen tydeligt varmere end i bunden?",
+            "description": "Kombitanke planlægges nu som varmt vand øverst og varmevand nederst. Fortæl optimizeren én gang, om vandet i toppen af din tank er tydeligt varmere end i bunden (typisk over 10 °C). Indtil du svarer, planlægges den som lagdelt (andel 0).",
+            "data": {
+              "combi_store": "Kombitanktype"
+            },
+            "data_description": {
+              "combi_store": "Lagdelt bruger andel 0 og læser den nedre føler, hvis den er sat op; Ingen tydelig forskel bruger andel 0,7; Tank-i-tank bruger andel 0."
+            }
+          }
         }
       }
     }

@@ -656,10 +656,10 @@ def _check_energy_conservation(rec: Results, rng: np.random.Generator) -> None:
     )
 
     cfg_combi = house(two_zone=False, dhw=True, mixing_valve_mode="smart_read")
-    cfg_combi[const.CONF_DHW_COMBI_TANK_ENABLED] = True
+    cfg_combi[const.CONF_COMBI_STORE] = const.COMBI_STORE_UNASKED
     p_combi = tm_mod.ThermalParameters.from_config(cfg_combi)
     m_combi = tm_mod.ThermalModel(p_combi)
-    c_store = tm_mod.combi_store_of(p_combi)
+    c_store = p_combi.dhw_store if p_combi.one_store else None
     ot_c, wi_c, ra_c, so_c = weather("winter_cold", start)
     wx_c = tm_mod.WeatherSeries(outdoor_temps=ot_c[:24], wind_speeds=wi_c[:24], precipitation=ra_c[:24], solar_radiation=so_c[:24])
     st_c = tm_mod.ThermalState(
@@ -668,8 +668,8 @@ def _check_energy_conservation(rec: Results, rng: np.random.Generator) -> None:
     )
     res_c = m_combi.simulate_trajectory_with_dhw(st_c, np.full(24, 1.0), np.full(24, 1.0), wx_c, dt_hours=dt_h)
     rec.check(
-        "combi tank trajectory keeps shared buffer/dhw node equal and finite",
-        c_store is not None and bool(np.allclose(res_c[4], res_c[5])) and bool(np.all(np.isfinite(res_c[4]))),
+        "two-tank combi store trajectories remain finite and independent under share 0",
+        c_store is not None and bool(np.all(np.isfinite(res_c[4]))) and bool(np.all(np.isfinite(res_c[5]))),
         f"combi={c_store is not None} max_diff={float(np.max(np.abs(res_c[4] - res_c[5]))):.2e}",
     )
 

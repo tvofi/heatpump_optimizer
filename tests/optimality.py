@@ -1006,7 +1006,7 @@ _SEED_CELLS = {
     "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
     "combi": dict(config_overrides={
         "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
-        "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
+        "combi_store": "unasked", "combi_potable_volume_l": 40.0, "buffer_tank_volume": 272.0, "dhw_tank_volume": 272.0}),
     "priced-stops": dict(two_zone=True, opt_overrides={
         "cycling_cost": 0.5, "duty_switch_stop_probability": (0.3, 0.3),
         "duty_switch_off_seconds": (600.0, 600.0)}),

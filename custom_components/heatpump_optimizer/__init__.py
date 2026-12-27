@@ -215,7 +215,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         # 7.2+ stores each key in its one place. Placing only moves keys, and
         # on a key in both sides keeps the options value, the one in force,
         # so the effective mapping every reader takes is unchanged.
-        data, options = placed(repaired_numbers(effective, {**repairs, **choices}))
+        effective = repaired_numbers(effective, {**repairs, **choices})
+        if minor < 4:
+            effective = (await _async_lazy(hass, "thermal_model")).store_as_two_tanks(effective)
+        data, options = placed(effective)
         hass.config_entries.async_update_entry(
             entry,
             data=data,
@@ -364,6 +367,15 @@ async def async_setup_entry(
         name="heatpump_optimizer_first_solve",
     )
     (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry, coordinator.tasks.spawn)
+    (await _async_lazy(hass, "issues")).set_issue(
+        hass,
+        const.ISSUE_COMBI_STORE_UNASKED,
+        EntryConfig.from_mapping(config).combi_store == const.COMBI_STORE_UNASKED,
+        fixable=True,
+        persistent=True,
+        entry_id=entry.entry_id,
+        data={"entry_id": entry.entry_id},
+    )
 
     return True
 

@@ -1152,15 +1152,13 @@
           "combi": {
             "name": "Yhdistelmävaraaja (lämmin vesi puskurista)",
             "data": {
-              "dhw_combi_tank_enabled": "Lämmin vesi tehdään puskurivaraajasta",
-              "dhw_combi_tank_type": "Miten varaaja tekee lämmintä vettä",
+              "combi_store": "Yhdistelmävaraajan toiminta",
               "combi_dhw_effectiveness": "Lämmönsiirtimen hyötysuhde",
               "combi_potable_volume_l": "Varaajan sisällä oleva talousvesi",
               "dhw_combi_legionella_force": "Suorita legionellakierto joka tapauksessa"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Ota käyttöön, kun yksi lämmitysvesivaraaja palvelee sekä lämmitystä että lämmintä vettä ilman erillistä käyttövesivaraajaa: monitoimi- tai hygieniavaraaja, säiliö säiliössä tai tuorevesiasema puskurissa. Vaatii kuristavan sekoitusventtiilin, vähintään 100 l puskurin, lämpimän veden päällä ja ei puukierukkaa. Syötä varaajan lämmitysvesitilavuus puskurin kooksi. Puskurin jäähtymisnopeudeksi kannattaa käyttää tietolehden ErP-seisontahäviötä S watteina 65 °C:ssa: häviö kelviniä kohti on S / 45 K (huonelämpötilan oletetaan olevan 20 °C). Osoita puskurin lämpötila-anturi varaajan keskimmäiseen anturikaivoon: yksi anturi luetaan koko varaajan keskiarvona. Tämä valinta on sekoittuneelle yhdistelmävaraajalle, jonka yläosa ei ole selvästi alaosaa lämpimämpi. Erotettu yhdistelmävaraaja, jonka yläosa on selvästi alaosaa lämpimämpi (yleensä yli 10 astetta), tai sellainen, jossa puskuriosa on lämpimän veden osan alla, määritetään sen sijaan kahdeksi varaajaksi ja tämä jätetään pois päältä: yläosa käyttövesivaraajaksi ja alaosa puskurivaraajaksi, kummallakin oma tilavuus ja lämpötila-anturi.",
-              "dhw_combi_tank_type": "Tyypin valinta täyttää alla olevat kaksi lukua; muokkaa niitä jälkeenpäin tai valitse Mukautettu syöttääksesi omat. Esimerkki: monitoimivaraaja, jossa on 40 l:n kierukka, on Sisäinen kierukka 40 l:lla.",
+              "combi_store": "Valitse Erilliset varaajat, ellei yksi säiliö hoida sekä lämmitystä että lämmintä käyttövettä. Yhdistelmävaraajassa ylä- ja alaosan tilavuudet yhdessä ovat koko varaaja (puolet kumpaankin, jos et tiedä; älä syötä koko varaajaa puskuriksi). Kerrostunut (yläosa selvästi alaosaa lämpimämpi, yleensä yli 10 °C) ja Säiliö säiliössä pitävät osuuden 0; Ei selvää eroa lämmittää alaosaa osuudella 0,7. Vaatii kuristavan sekoitusventtiilin, vähintään 100 L kokonaistilavuuden, käyttöveden päälle ja ei puukierukkaa.",
               "combi_dhw_effectiveness": "Kuinka lähelle varaajan lämpötilaa hanavesi pääsee tavallisella käyttövirtaamallasi, väliltä 0,1–1: (hana − kylmä tulo) / (varaaja − kylmä tulo). Noin 0,85 kierukalle, 0,95 säiliö säiliössä -ratkaisulle ja 0,75 tuorevesiasemalle. Aseman hyötysuhde laskee virtaaman kasvaessa, joten lue sen taulukko tyypillisellä virtaamallasi; valmistajat suosittelevat enintään 60 °C:ta primääripuolella kalkkeutumisen estämiseksi. Oman arvosi mittaamiseksi: anna lämpimän veden valua täydellä virtaamalla muutaman minuutin ajan lämpömittari virrassa samalla, kun luet samaa varaajan anturia, jota optimoija käyttää; tee se täyteen ladatulla varaajalla, koska varaaja, jonka yläosa on anturia lämpimämpi, lukee korkeammalle; tee sitten sama kylmällä hanalla ja syötä kylmä arvo kohtaan Käyttövesivaraaja ja sisääntulo → Kylmän veden tulolämpötila.",
               "combi_potable_volume_l": "Varaajan sisällä olevan talousveden litrat: kierukan sisältö tai sisäsäiliö (noin 100–250 l). 0 tuorevesiasemalle.",
               "dhw_combi_legionella_force": "Kun varaajassa on enintään 3 l talousvettä, ei ole seisovaa vettä desinfioitavaksi, joten legionellakierto on oletuksena pois; ota tämä käyttöön ajaaksesi sen silti. Se, tarvitseeko näin pieni varaaja kierron, noudattaa paikallisia ohjeita; kysy asentajaltasi."
@@ -2426,14 +2424,6 @@
         "both": "Asetukset ja opitut arvot"
       }
     },
-    "dhw_combi_tank_type": {
-      "options": {
-        "internal_coil": "Sisäinen kierukka (monitoimi- tai hygieniavaraaja)",
-        "tank_in_tank": "Säiliö säiliössä",
-        "external_station": "Tuorevesiasema puskurissa",
-        "custom": "Mukautettu"
-      }
-    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Siirtymä (0 on neutraali, haihtuva)",
@@ -2457,6 +2447,21 @@
       "options": {
         "connect": "Yhdistä ha-nuclear-whatif",
         "decline": "Hylkää (älä näytä uudelleen)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "none": "Erilliset varaajat (ei yhdistelmävaraaja)",
+        "layered": "Kyllä, lämmin käyttövesi päällä ja lämmitysvesi alla",
+        "uniform": "Ei selvää eroa",
+        "tank_in_tank": "Säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Kyllä, lämmin käyttövesi päällä ja lämmitysvesi alla",
+        "uniform": "Ei selvää eroa",
+        "tank_in_tank": "Säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä"
       }
     }
   },
@@ -2780,6 +2785,24 @@
           "scenario_invalid_number": "Syötä valuuttakerroin väliltä 0.001–1000.",
           "price_entity_empty": "Hinta-anturi puuttuu tai ei ole juuri nyt käytettävissä. Valitse hinta-anturi, jolla on arvo, tai tarkista sen integraatio.",
           "price_entity_no_series": "Anturi ei julkaise hintasarjaa. Valitse hinta-anturi hintaintegraatiosta, kuten Nord Pool, jossa on tämän ja huomisen päivän hinnat."
+        }
+      }
+    },
+    "combi_store_unasked": {
+      "title": "Vahvista yhdistelmävaraajasi toiminta",
+      "fix_flow": {
+        "flow_title": "Yhdistelmävaraajan tyyppi",
+        "step": {
+          "confirm": {
+            "title": "Onko vesi yläosassa selvästi lämpimämpää kuin alaosassa?",
+            "description": "Yhdistelmävaraajat suunnitellaan nyt lämmin käyttövesi päällä ja lämmitysvesi alla. Kerro optimoijalle kerran, onko varaajan yläosa selvästi alaosaa lämpimämpi (yleensä yli 10 °C). Vastaukseen asti sitä suunnitellaan kerrostuneena (osuus 0).",
+            "data": {
+              "combi_store": "Yhdistelmävaraajan tyyppi"
+            },
+            "data_description": {
+              "combi_store": "Kerrostunut käyttää osuutta 0 ja lukee alemman anturin, jos se on määritetty; Ei selvää eroa käyttää osuutta 0,7; Säiliö säiliössä käyttää osuutta 0."
+            }
+          }
         }
       }
     }

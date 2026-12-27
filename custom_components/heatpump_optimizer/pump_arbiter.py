@@ -1588,7 +1588,7 @@ def _report_write(
             context,
             inlet_c=_flow_inlet_c(inp), water_setpoint_c=command.space_setpoint if _flow_unit(inp.config) else None,
             source_leg_s=utc_elapsed_seconds(now, replaced[1]) if replaced else None,
-            target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, inp.params.dhw_setpoint),
+            target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, inp.params.dhw_tank_setpoint),
             plan_stays=all(step_duty(inp.plan, at) in (target, "both")
                            for at in (now, utc_shift(now, timedelta(seconds=duty_switch.STOP_WINDOW_S)))),
         )
@@ -1615,7 +1615,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
-        **duty_switch.approach_inputs(_reader(inp.hass, inp.config), inp.params),
+        **duty_switch.approach_inputs(_reader(inp.hass, inp.config)),
     )
 
 
@@ -1877,7 +1877,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     that does not speak keep ``inp``, and a run judged closed is served there, so that judgement goes.
     """
     below = _dhw_start_below_c(inp)
-    tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+    tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "one_store", False),
                                    supply_on(inp) is False, below, _dhw_target(inp))
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])

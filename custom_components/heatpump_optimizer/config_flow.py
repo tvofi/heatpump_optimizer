@@ -76,10 +76,11 @@ from .const import (
     CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, CONF_UPPER_FLOOR_THERMAL_MASS, CONF_LOWER_FLOOR_THERMAL_MASS,
     CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
-    CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
-    CONF_COMBI_POTABLE_VOLUME_L, CONF_DHW_COMBI_LEGIONELLA_FORCE, CONF_DHW_COMBI_TANK_ENABLED,
-    CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
-    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_TYPE,
+    CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_ANSWERS, COMBI_STORE_LAYERED,
+    COMBI_STORE_NONE, COMBI_STORE_TANK_IN_TANK, COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, COMBI_STORE_VALUES,
+    COMBI_TANK_PRESETS, CONF_COMBI_CHARGE_BELOW, CONF_COMBI_DHW_EFFECTIVENESS,
+    CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
+    DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE,
     CONF_WINDOW_AREA, POSITIVE_PARAM_FLOOR, CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF,
     CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY, CONF_DHW_MIN_TEMP,
     CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED, CONF_DHW_WINDOWS,
@@ -578,17 +579,34 @@ def _room_source_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any])
 
 
 def _combi_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
-    """A combi type chosen in this save writes its preset's two numbers (#3225).
+    """Keep ``combi_charge_below`` aligned with ``combi_store`` on save (F4(b)).
 
-    Only a CHANGED type pre-fills, so numbers edited under a kept type stand,
-    and "custom" pre-fills nothing: the type is the flow's shortcut to the
-    two numbers the model reads, never a branch below it.
+    Choosing ``uniform`` writes ``COMBI_CHARGE_BELOW_UNIFORM``; choosing
+    ``layered``, ``tank_in_tank``, or ``none`` resets ``combi_charge_below`` to
+    ``0.0`` (and ``none`` clears ``combi_store``). Switching into
+    ``tank_in_tank`` also pre-fills its exchanger preset once so edits under a
+    kept type stand.
     """
-    kind = cleaned.get(CONF_DHW_COMBI_TANK_TYPE)
-    preset = COMBI_TANK_PRESETS.get(kind) if isinstance(kind, str) else None
-    if preset is not None and kind != stored.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE):
-        cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness
-        cleaned[CONF_COMBI_POTABLE_VOLUME_L] = preset.potable_volume_l
+    kind = cleaned.get(CONF_COMBI_STORE)
+    if kind == COMBI_STORE_NONE:
+        if stored.get(CONF_COMBI_STORE):
+            cleaned[CONF_COMBI_STORE] = None
+        else:
+            cleaned.pop(CONF_COMBI_STORE, None)
+        if stored.get(CONF_COMBI_CHARGE_BELOW):
+            cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0
+        else:
+            cleaned.pop(CONF_COMBI_CHARGE_BELOW, None)
+        return cleaned
+    if kind in COMBI_STORE_ANSWERS:
+        if kind == COMBI_STORE_UNIFORM:
+            cleaned[CONF_COMBI_CHARGE_BELOW] = COMBI_CHARGE_BELOW_UNIFORM
+        elif kind != stored.get(CONF_COMBI_STORE) or stored.get(CONF_COMBI_CHARGE_BELOW):
+            cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0
+        if kind == COMBI_STORE_TANK_IN_TANK and kind != stored.get(CONF_COMBI_STORE):
+            preset = COMBI_TANK_PRESETS[COMBI_STORE_TANK_IN_TANK]
+            cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness
+            cleaned[CONF_COMBI_POTABLE_VOLUME_L] = preset.potable_volume_l
     return cleaned
 
 
@@ -1760,8 +1778,17 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
     _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
-    _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
-    _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
+    _F(
+        "building",
+        CONF_COMBI_STORE,
+        _Computed(lambda cur, hass: (
+            cur[CONF_COMBI_STORE]
+            if cur.get(CONF_COMBI_STORE) in COMBI_STORE_ANSWERS
+            else (COMBI_STORE_LAYERED if cur.get(CONF_COMBI_STORE) == COMBI_STORE_UNASKED else COMBI_STORE_NONE)
+        )),
+        _select([COMBI_STORE_NONE, *COMBI_STORE_ANSWERS], "combi_store"),
+        group="combi",
+    ),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi", suggest=True),
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
     _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
@@ -3728,9 +3755,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
-            # #3225: judged by the model's own predicate, never a copy of it.
-            errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+        if merged.get(CONF_COMBI_STORE) in COMBI_STORE_VALUES and not params.one_store:
+            errors[CONF_COMBI_STORE] = "combi_needs_store"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         errors.update(rs.refusal(merged))

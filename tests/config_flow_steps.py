@@ -2825,20 +2825,18 @@ async def options_advanced_pages():
     result = await submit(
         flow,
         "building",
-        {**BUILDING_PAGE_ANSWERS, const.CONF_DHW_COMBI_TANK_ENABLED: True},
+        {**BUILDING_PAGE_ANSWERS, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED},
     )
     check(
         "opt_building",
         "error",
         "a combi tank without the buffer store (no throttling valve) is refused, not saved (#3225)",
         shows(result, "building")
-        and result.get("errors", {}).get(const.CONF_DHW_COMBI_TANK_ENABLED) == "combi_needs_store"
-        and const.CONF_DHW_COMBI_TANK_ENABLED not in entry.options,
+        and result.get("errors", {}).get(const.CONF_COMBI_STORE) == "combi_needs_store"
+        and const.CONF_COMBI_STORE not in entry.options,
         f"errors={result.get('errors')} options={sorted(entry.options)}",
     )
     await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
-    # Null control: the same switch over a store (a throttling valve, 504 l)
-    # is saved, and a changed type writes its preset's two numbers.
     flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True})
     await flow.async_step_building(None)
     await submit(
@@ -2848,53 +2846,43 @@ async def options_advanced_pages():
             **BUILDING_PAGE_ANSWERS,
             const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
             const.CONF_BUFFER_TANK_VOLUME: 504.0,
-            const.CONF_DHW_COMBI_TANK_ENABLED: True,
-            const.CONF_DHW_COMBI_TANK_TYPE: "external_station",
-            const.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
-            const.CONF_COMBI_POTABLE_VOLUME_L: 40.0,
+            const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM,
         },
     )
     saved = dict(entry.options)
     check(
         "opt_building",
         "happy",
-        "a combi tank over the buffer store is saved, and a changed type writes its preset (#3225)",
-        saved.get(const.CONF_DHW_COMBI_TANK_ENABLED) is True
-        and saved.get(const.CONF_COMBI_DHW_EFFECTIVENESS) == 0.75
-        and saved.get(const.CONF_COMBI_POTABLE_VOLUME_L) == 0.0
-        and config_flow.ThermalParameters.from_config({**BASE_ENTRY_DATA, **saved}).combi_tank_active,
+        "combi_store=uniform over the buffer store is saved with share 0.7 (R12)",
+        saved.get(const.CONF_COMBI_STORE) == const.COMBI_STORE_UNIFORM
+        and saved.get(const.CONF_COMBI_CHARGE_BELOW) == const.COMBI_CHARGE_BELOW_UNIFORM
+        and config_flow.ThermalParameters.from_config({**BASE_ENTRY_DATA, **saved}).one_store,
         f"options={saved}",
     )
-    # The pre-fill compares with the STORED type: numbers edited under a kept
-    # type stand, and a change back to the default type writes its preset.
     combi_store = {
         const.CONF_DHW_ENABLED: True,
         const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
         const.CONF_BUFFER_TANK_VOLUME: 504.0,
-        const.CONF_DHW_COMBI_TANK_ENABLED: True,
-        const.CONF_DHW_COMBI_TANK_TYPE: "external_station",
+        const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM,
+        const.CONF_COMBI_CHARGE_BELOW: const.COMBI_CHARGE_BELOW_UNIFORM,
     }
     combi_saves = {}
-    for kind in ("external_station", const.DEFAULT_DHW_COMBI_TANK_TYPE):
+    for kind in (const.COMBI_STORE_LAYERED, const.COMBI_STORE_TANK_IN_TANK):
         flow, entry, _ = fresh_options(combi_store)
         await flow.async_step_building(None)
-        await submit(flow, "building", {
-            **BUILDING_PAGE_ANSWERS, **combi_store, const.CONF_DHW_COMBI_TANK_TYPE: kind,
-            const.CONF_COMBI_DHW_EFFECTIVENESS: 0.6, const.CONF_COMBI_POTABLE_VOLUME_L: 12.0})
-        # Read as the model does: a value equal to an unstored default is omitted.
-        combi_saves[kind] = (entry.options.get(const.CONF_DHW_COMBI_TANK_TYPE),
-                             entry.options.get(const.CONF_COMBI_DHW_EFFECTIVENESS,
-                                               const.DEFAULT_COMBI_DHW_EFFECTIVENESS),
-                             entry.options.get(const.CONF_COMBI_POTABLE_VOLUME_L,
-                                               const.DEFAULT_COMBI_POTABLE_VOLUME_L))
-    preset = const.COMBI_TANK_PRESETS[const.DEFAULT_DHW_COMBI_TANK_TYPE]
+        await submit(flow, "building", {**BUILDING_PAGE_ANSWERS, **combi_store, const.CONF_COMBI_STORE: kind})
+        combi_saves[kind] = (
+            entry.options.get(const.CONF_COMBI_STORE),
+            entry.options.get(const.CONF_COMBI_CHARGE_BELOW),
+        )
     check(
         "opt_building",
         "happy",
-        "a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)",
-        combi_saves == {"external_station": ("external_station", 0.6, 12.0),
-                        const.DEFAULT_DHW_COMBI_TANK_TYPE: (const.DEFAULT_DHW_COMBI_TANK_TYPE,
-                                                            preset.effectiveness, preset.potable_volume_l)},
+        "changing combi_store from uniform to layered or tank_in_tank writes share 0.0 (F4b)",
+        combi_saves == {
+            const.COMBI_STORE_LAYERED: (const.COMBI_STORE_LAYERED, 0.0),
+            const.COMBI_STORE_TANK_IN_TANK: (const.COMBI_STORE_TANK_IN_TANK, 0.0),
+        },
         f"saved={combi_saves}",
     )
 
@@ -11506,7 +11494,7 @@ _ENTRY_WRITERS = {
     ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
     ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
     ("debugger.py", "async_command"): "writes the debug-collection switch alone",
-    ("repairs.py", "_apply_connect"): "writes the scenario keys alone",
+    ("repairs.py", "_save_entry_options"): "writes the scenario keys or combi-store repair answer alone",
     ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
     ("services.py", "handle_apply_schedule"): "writes schedule keys",
 }

@@ -146,8 +146,7 @@ NEVER_SUGGESTIBLE_KEYS: tuple[str, ...] = (
     const.CONF_MIXING_VALVE_MODE,
     const.CONF_MIXING_VALVE_TARGET,
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND,
-    const.CONF_DHW_COMBI_TANK_ENABLED,
-    const.CONF_DHW_COMBI_TANK_TYPE,
+    const.CONF_COMBI_STORE,
     const.CONF_WOOD_FURNACE_ENABLED,
     const.CONF_WOOD_TYPE,
     const.CONF_WOOD_PACKING,
@@ -360,7 +359,7 @@ def test_catalog_gates_and_shape_guard():
     all_on = _base_config(
         **{
             const.CONF_DHW_TANK_VOLUME: 200.0,
-            const.CONF_DHW_COMBI_TANK_ENABLED: True,
+            const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED,
             const.CONF_TWO_ZONE_MODE: "on",
             const.CONF_UPPER_FLOOR_THERMAL_MASS: 4.0,
             const.CONF_LOWER_FLOOR_THERMAL_MASS: 6.0,
@@ -417,7 +416,7 @@ def test_catalog_gates_and_shape_guard():
     )
 
     # Combi gate.
-    dhw_no_combi = _base_config(**{const.CONF_DHW_TANK_VOLUME: 200.0, const.CONF_DHW_COMBI_TANK_ENABLED: False})
+    dhw_no_combi = _base_config(**{const.CONF_DHW_TANK_VOLUME: 200.0})
     p_combi = _parse(dhw_no_combi, _answer_json((const.CONF_COMBI_DHW_EFFECTIVENESS, 0.7, "combi")))
     R.check(
         "combi key refused when combi disabled",
@@ -629,7 +628,7 @@ def test_brief_privacy_and_caps():
             const.CONF_TIBBER_TOKEN: "tibber-secret-token-999",
             const.CONF_INDOOR_TEMP_ENTITY: "sensor.secret_meter_xyz",
             const.CONF_DHW_TANK_VOLUME: 200.0,
-            const.CONF_DHW_COMBI_TANK_ENABLED: True,
+            const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED,
             const.CONF_TWO_ZONE_MODE: "on",
             const.CONF_UPPER_FLOOR_THERMAL_MASS: 4.0,
             const.CONF_LOWER_FLOOR_THERMAL_MASS: 6.0,
@@ -1135,19 +1134,19 @@ async def test_edge_branches_and_errors() -> None:
         }),
         synth_cat,
         {"sel_opt": "c"},
-        lambda _c: (False, False, False, False, False),
+        lambda _c: (False, False, False, False),
     )
     bad_item = assistant.parse_tuning_answer(
         json.dumps({"format": assistant.ANSWER_FORMAT_VERSION, "items": [{"key": 123, "value": "a", "reason": "bad key"}]}),
         synth_cat,
         {"sel_opt": "c"},
-        lambda _c: (False, False, False, False, False),
+        lambda _c: (False, False, False, False),
     )
     bad_sel_type = assistant.parse_tuning_answer(
         _answer_json(("sel_opt", 9, "non-str")),
         synth_cat,
         {},
-        lambda _c: (False, False, False, False, False),
+        lambda _c: (False, False, False, False),
     )
     nan_ok, nan_cls, _ = assistant._validate_number(
         assistant._CatalogItem("p", "tuning", "p", None, "number", 0.0, 10.0, 0.5, None), float("nan")
@@ -1188,7 +1187,7 @@ async def test_edge_branches_and_errors() -> None:
     synth_brief = assistant.build_tuning_brief(
         synth_cat,
         {"sel_opt": "a"},
-        lambda _c: (False, False, False, False, False),
+        lambda _c: (False, False, False, False),
         [],
         {},
     )
@@ -1515,7 +1514,7 @@ async def test_mutation_survivor_kills() -> None:
 
     def _brief(stored):
         return assistant.build_tuning_brief(
-            empty_cat, stored, lambda cfg: (True, False, False, False, False), (), {},
+            empty_cat, stored, lambda cfg: (True, False, False, False), (), {},
             registry_rows=config_flow._OPTION_FIELDS, path_table=table,
         )
 

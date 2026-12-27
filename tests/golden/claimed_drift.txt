@@ -901,3 +901,18 @@
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+
+# R12-OWNER-COMBI-LAYERED: measured with env_drift.py --all against 60032bc8eb.
+# config_flow moves 9 leaves (dhw_combi_tank_enabled and dhw_combi_tank_type
+# replaced by combi_store on building.combi, _seed, and find_setting options;
+# float-free committed fixture re-recorded). The 6 coord_* captures move 6
+# static leaves each (the retired combi clause removed from split_method on
+# the 6 accumulating energy/cost sensors). All 50 solver/physics scenarios are
+# byte-identical to 60032bc8eb.
+config_flow  # dhw_combi_tank_enabled/dhw_combi_tank_type replaced by combi_store (9 leaves)
+coord_all_features  # retired combi clause removed from split_method on 6 accumulating sensors
+coord_dhw  # retired combi clause removed from split_method on 6 accumulating sensors
+coord_grid_fee  # retired combi clause removed from split_method on 6 accumulating sensors
+coord_minimal  # retired combi clause removed from split_method on 6 accumulating sensors
+coord_pv_forecast_sensor  # retired combi clause removed from split_method on 6 accumulating sensors
+coord_two_zone  # retired combi clause removed from split_method on 6 accumulating sensors

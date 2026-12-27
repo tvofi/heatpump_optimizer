@@ -1152,15 +1152,13 @@
           "combi": {
             "name": "Kombitank (varmtvann fra bufferen)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmtvann lages fra buffertanken",
-              "dhw_combi_tank_type": "Hvordan tanken lager varmtvann",
+              "combi_store": "Kombitankens oppførsel",
               "combi_dhw_effectiveness": "Virkningsgrad for veksleren",
               "combi_potable_volume_l": "Drikkevann i tanken",
               "dhw_combi_legionella_force": "Kjør legionella-syklusen uansett"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå på når én tank med varmtvann forsyner både oppvarmingen og varmtvannet, uten egen varmtvannsbereder: en multifunksjons- eller hygienetank, en tank-i-tank eller en ferskvannsstasjon på bufferen. Trenger en strupende shuntventil, en buffer på minst 100 L, varmtvann på og ingen vedspiral. Oppgi tankens volum med varmtvann som buffervolum. For bufferens nedkjølingsrate, bruk helst ErP-stillstandstapet S i watt ved 65 °C fra databladet: tapet per kelvin er S / 45 K (med et rom på 20 °C forutsatt). Pek bufferens temperatursensor mot tankens midtre brønn: én føler leses som gjennomsnittet for hele tanken. Dette valget er for en blandet kombitank, der toppen ikke er tydelig varmere enn bunnen. En delt kombitank, der toppen er tydelig varmere enn bunnen (vanligvis mer enn 10 grader), eller en med en bufferdel under en varmtvannsdel, settes heller opp som to tanker med dette slått av: den øvre delen som varmtvannsbereder og den nedre som buffertank, hver med eget volum og egen temperatursensor.",
-              "dhw_combi_tank_type": "Valg av type fyller ut de to tallene nedenfor; rediger dem etterpå, eller velg Egendefinert for å oppgi dine egne. Eksempel: en multifunksjonstank med en spiral på 40 L er Intern spiral med 40 L.",
+              "combi_store": "Velg Separate tanker med mindre én tank dekker både oppvarming og varmtvann. For en kombitank er øvre og nedre sonevolum til sammen hele tanken (halvparten i hver hvis du ikke vet; ikke legg inn hele tanken som buffer). Lagdelt (toppen tydelig varmere enn bunnen, vanligvis over 10 °C) og Tank-i-tank bruker andel 0; Ingen tydelig forskjell varmer den nedre sonen med andel 0,7. Krever strupende shuntventil, minst 100 L totalvolum, varmtvann på og ingen vedspiral.",
               "combi_dhw_effectiveness": "Hvor nær tappevannet kommer tanktemperaturen ved din vanlige tappestrøm, fra 0,1 til 1: (tappevann − kaldt tilløp) / (tank − kaldt tilløp). Omtrent 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en ferskvannsstasjon. En stasjons virkningsgrad faller når strømmen øker, så les tabellen ved din typiske strøm; produsentene anbefaler høyst 60 °C på primærsiden mot kalkavsetning. Slik måler du din: la varmtvannet renne for fullt i noen minutter med et termometer i strålen mens du leser samme tanksensor som optimalisereren bruker, gjør det med en fulladet tank, siden en tank som er varmere øverst enn ved sensoren gir en høyere måling; gjør så det samme med kaldtvannskranen, og oppgi kaldverdien under Varmtvannsbereder og tilløp → Temperatur på kaldtvannstilløpet.",
               "combi_potable_volume_l": "Liter drikkevann som står i tanken: innholdet i spiralen, eller den indre tanken (omtrent 100–250 L). 0 for en ferskvannsstasjon.",
               "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevann i tanken er det ikke noe stående vann å desinfisere, så legionella-syklusen er av som standard; slå dette på for å kjøre den uansett. Om en så liten tank trenger syklusen avhenger av lokale retningslinjer; spør installatøren."
@@ -2426,14 +2424,6 @@
         "both": "Innstillinger og lærte verdier"
       }
     },
-    "dhw_combi_tank_type": {
-      "options": {
-        "internal_coil": "Intern spiral (multifunksjons- eller hygienetank)",
-        "tank_in_tank": "Tank-i-tank",
-        "external_station": "Ferskvannsstasjon på bufferen",
-        "custom": "Egendefinert"
-      }
-    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Forskyvning (0 er nøytral, flyktig)",
@@ -2457,6 +2447,21 @@
       "options": {
         "connect": "Koble til ha-nuclear-whatif",
         "decline": "Avslå (ikke vis igjen)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "none": "Separate tanker (ikke kombitank)",
+        "layered": "Ja, varmtvann øverst og varmevann nederst",
+        "uniform": "Ingen tydelig forskjell",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvannstank inne i den større"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmtvann øverst og varmevann nederst",
+        "uniform": "Ingen tydelig forskjell",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvannstank inne i den større"
       }
     }
   },
@@ -2780,6 +2785,24 @@
           "scenario_invalid_number": "Angi en valutaomregningsfaktor mellom 0.001 og 1000.",
           "price_entity_empty": "Den prissensoren mangler eller er utilgjengelig akkurat nå. Velg en prissensor som har en verdi, eller sjekk integrasjonen dens.",
           "price_entity_no_series": "Den sensoren publiserer ingen prisserie. Velg en prissensor fra en prisintegrasjon som Nord Pool, med dagens og morgendagens priser."
+        }
+      }
+    },
+    "combi_store_unasked": {
+      "title": "Bekreft hvordan kombitanken din oppfører seg",
+      "fix_flow": {
+        "flow_title": "Kombitanktype",
+        "step": {
+          "confirm": {
+            "title": "Er vannet øverst tydelig varmere enn nederst?",
+            "description": "Kombitanker planlegges nå som varmtvann øverst og varmevann nederst. Fortell optimizeren én gang om vannet øverst i tanken er tydelig varmere enn nederst (vanligvis over 10 °C). Inntil du svarer, planlegges den som lagdelt (andel 0).",
+            "data": {
+              "combi_store": "Kombitanktype"
+            },
+            "data_description": {
+              "combi_store": "Lagdelt bruker andel 0 og leser nedre føler hvis den er konfigurert; Ingen tydelig forskjell bruker andel 0,7; Tank-i-tank bruker andel 0."
+            }
+          }
         }
       }
     }

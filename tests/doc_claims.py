@@ -5383,38 +5383,16 @@ def check_stateless() -> None:
 def check_combi_dhw_split() -> None:
     from heatpump_optimizer import entity
 
-    claim = "counted by use"
-    rows = {
-        name: next((ln for ln in README.splitlines() if ln.startswith(f"| {name} |")), "")
-        for name in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
-                     "DHW Cost (lifetime)", "Lifetime Space Heating Energy")
-    }
     R.check(
-        "the code's combi split sentence carries the claim the docs repeat (anchor)",
-        claim in entity.COMBI_DHW_SPLIT
-        and "space heat drawn from the" in entity.COMBI_DHW_SPLIT,
-        entity.COMBI_DHW_SPLIT,
-    )
-    missing = [n for n, ln in rows.items()
-               if n != "Lifetime Space Heating Energy"
-               and not ("`dhw_split`" in ln and claim in ln and "space heat drawn from the" in ln)]
-    R.check(
-        "README's three hot-water rows say which split they show on a combi tank (Carry 10)",
-        not missing and all(rows.values()),
-        f"rows without the note: {missing}",
-    )
-    R.check(
-        "and a space figure's row does not (Carry 10 null)",
-        "`dhw_split`" not in rows["Lifetime Space Heating Energy"],
-        rows["Lifetime Space Heating Energy"],
+        "the retired one-node combi split attribute is absent under two-tank combi stores",
+        not hasattr(entity, "COMBI_DHW_SPLIT") and not hasattr(entity, "dhw_split_attributes"),
+        "COMBI_DHW_SPLIT / dhw_split_attributes removed in R12-OWNER-COMBI-LAYERED",
     )
     combi = next((ln for ln in DOCS["configuration.md"].splitlines()
-                  if ln.startswith("| Hot water is made from the buffer tank (combi tank) |")), "")
+                  if ln.startswith("| Combi tank behaviour |")), "")
     R.check(
-        "configuration.md's combi option names the three figures and their dhw_split (Carry 10)",
-        all(n in combi for n in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
-                                 "DHW Cost (lifetime)"))
-        and "`dhw_split`" in combi and claim in combi,
+        "configuration.md documents Combi tank behaviour without the retired dhw_split attribute (R12)",
+        bool(combi) and "`dhw_split`" not in combi and "two zones" in combi and "unasked" in combi,
         combi[-400:],
     )
 

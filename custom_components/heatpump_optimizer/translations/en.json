@@ -1152,15 +1152,13 @@
           "combi": {
             "name": "Combi tank (hot water from the buffer)",
             "data": {
-              "dhw_combi_tank_enabled": "Hot water is made from the buffer tank",
-              "dhw_combi_tank_type": "How the tank makes hot water",
+              "combi_store": "Combi tank behaviour",
               "combi_dhw_effectiveness": "Exchanger effectiveness",
               "combi_potable_volume_l": "Drinking water held inside the tank",
               "dhw_combi_legionella_force": "Run the legionella cycle anyway"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Turn on when one tank of heating water serves both the heating and hot water, with no separate hot water tank: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. Needs a throttling mixing valve, a buffer of at least 100 L, hot water on and no wood coil. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K (a 20 °C room assumed). Point the buffer temperature sensor at the tank's middle well: one probe is read as the whole tank's mean. This option is for a mixed combi tank, whose top is not clearly warmer than its bottom. Set up a separated combi tank, whose top is clearly warmer than its bottom (usually by more than 10 degrees), or one with a buffer section under a hot water section, as two tanks instead, and leave this off: the upper part as the hot water tank and the lower part as the buffer tank, each with its own volume and temperature sensor.",
-              "dhw_combi_tank_type": "Choosing a type fills in the two numbers below; edit them afterwards, or choose Custom to enter your own. Example: a multifunction store with a 40 L coil is Internal coil with 40 L.",
+              "combi_store": "Choose Separate tanks unless one vessel serves both heating and hot water. For a combi store, enter the upper and lower zone volumes together as the whole tank (half each if you do not know; do not enter the whole tank as the buffer). Layered (top clearly warmer than bottom, usually by more than 10 °C) and Tank-in-tank keep share 0; No clear difference warms the lower zone with share 0.7. Needs a throttling mixing valve, at least 100 L total store volume, hot water on and no wood coil.",
               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
               "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer."
@@ -2426,14 +2424,6 @@
         "both": "Settings and learned values"
       }
     },
-    "dhw_combi_tank_type": {
-      "options": {
-        "internal_coil": "Internal coil (multifunction or hygiene store)",
-        "tank_in_tank": "Tank-in-tank",
-        "external_station": "Fresh-water station on the buffer",
-        "custom": "Custom"
-      }
-    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Offset (0 is neutral, volatile)",
@@ -2457,6 +2447,21 @@
       "options": {
         "connect": "Connect ha-nuclear-whatif",
         "decline": "Decline (do not show again)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "none": "Separate tanks (not a combi store)",
+        "layered": "Yes, hot water on top and heating water below",
+        "uniform": "No clear difference",
+        "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Yes, hot water on top and heating water below",
+        "uniform": "No clear difference",
+        "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
       }
     }
   },
@@ -2780,6 +2785,24 @@
           "scenario_invalid_number": "Enter a currency conversion factor between 0.001 and 1000.",
           "price_entity_empty": "That price sensor is missing or unavailable right now. Choose a price sensor that has a value, or check its integration.",
           "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices."
+        }
+      }
+    },
+    "combi_store_unasked": {
+      "title": "Confirm how your combi tank behaves",
+      "fix_flow": {
+        "flow_title": "Combi tank type",
+        "step": {
+          "confirm": {
+            "title": "Is the water at the top clearly warmer than at the bottom?",
+            "description": "Combi tanks are now planned as hot water on top and heating water below. Tell the optimizer once whether the water at the top of your tank is clearly warmer than at the bottom (usually by more than 10 °C). Until you answer, it plans as layered (share 0).",
+            "data": {
+              "combi_store": "Combi tank type"
+            },
+            "data_description": {
+              "combi_store": "Layered keeps share 0 and reads the lower sensor if configured; No clear difference uses share 0.7; Tank-in-tank keeps share 0."
+            }
+          }
         }
       }
     }
