@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T14:55:56Z",
+  "updated_at": "2026-12-27T15:00:32Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-owner-disinfection-cycle-clean",
     "prep-r12-text-product-strings"
   ],
-  "load_avg": "7.14",
-  "mem_free_mb": 11286,
+  "load_avg": "7.11",
+  "mem_free_mb": 11617,
   "note": "polling; 3 active"
 }
