@@ -7942,6 +7942,32 @@ def _mpo_e50408a5():
     return len(seen) == 1 and float(seen[0].min()) >= 2.0 and float(seen[0].max()) <= 6.0
 
 
+def _mpo_aaac6c45():
+    """_solve_space_only: power_caps tighten each step's upper bound below max_electrical_power (aaac6c45)."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
+    seen = []
+
+    class _Stop(Exception):
+        pass
+
+    def starts(*args, **kw):
+        seen.append(list(args[6]))
+        raise _Stop
+
+    o = _mpo_opt(min_electrical_power=2.0, max_electrical_power=6.0)
+    try:
+        with mock.patch.object(om, "_space_only_starts", starts):
+            o.optimize(inputs=SolveInputs(
+                state=ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
+                start_time=datetime(2026, 1, 15, 12, 0),
+                forecast=ForecastSeries(prices=np.full(6, 1.0), outdoor_temps=np.full(6, 0.0)),
+                limits=SolveLimits(power_caps_extra=np.full(6, 1.5))))
+    except _Stop:
+        pass
+    return len(seen) == 1 and max(hi for _lo, hi in seen[0]) <= 1.5 + 1e-9
+
+
 def _mpo_45535842():
     """_pv_surplus_list: a surplus of exactly 1e-6 kW publishes no series (45535842)."""
     o = _mpo_opt()
@@ -8087,6 +8113,7 @@ def _mpo_pins() -> dict[str, bool]:
         "32915bf0 off-block from step 0 released whole": _mpo_32915bf0,
         "37394cac short bounds leave the guess's tail": _mpo_37394cac,
         "e50408a5 price-shaped start inside the pump band": _mpo_e50408a5,
+        "aaac6c45 power_caps tighten each step's upper bound": _mpo_aaac6c45,
         "45535842 1e-6 kW surplus publishes no series": _mpo_45535842,
         "df43b236 1e-6 kW surplus consumes nothing": _mpo_df43b236,
         "cb686f74 long plan read on the surplus overlap": _mpo_cb686f74,
