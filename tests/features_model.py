@@ -12456,5 +12456,89 @@ R.check(
     repr(_tm2_step_cap),
 )
 
+R.section("R12-SURV-b3-accuracy: exact boundaries and non-finite guards in accuracy.py")
+_ab3_t0 = datetime(2026, 2, 1, 12, 0, tzinfo=UTC)
+
+# cost_accuracy: abs(total_act) == 1e-6 is NOT suppressed; below 1e-6 is None.
+_ab3_cost_eq = _la_acc.AccuracyTracker()
+_ab3_cost_eq.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_cost=2e-6, actual_cost=1e-6))
+_ab3_cost_small = _la_acc.AccuracyTracker()
+_ab3_cost_small.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_cost=2e-6, actual_cost=5e-7))
+R.check(
+    "cost_accuracy evaluates abs(total_act) == 1e-6 and returns None below 1e-6",
+    _ab3_cost_eq.cost_accuracy() == 100.0 and _ab3_cost_small.cost_accuracy() is None,
+    f"eq={_ab3_cost_eq.cost_accuracy()!r} small={_ab3_cost_small.cost_accuracy()!r}",
+)
+
+# power_ratio: predicted_power_kw == 0.05 is excluded.
+_ab3_pr_eq = _la_acc.AccuracyTracker()
+_ab3_pr_eq.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=0.05, actual_power_kw=0.5))
+_ab3_pr_ok = _la_acc.AccuracyTracker()
+_ab3_pr_ok.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=0.1, actual_power_kw=0.2))
+R.check(
+    "power_ratio excludes predicted_power_kw == 0.05 and scores above it",
+    _ab3_pr_eq.power_ratio() is None and _ab3_pr_ok.power_ratio() == 2.0,
+    f"eq={_ab3_pr_eq.power_ratio()!r} ok={_ab3_pr_ok.power_ratio()!r}",
+)
+
+# delivered_ratio: both predicted_power_kw == 0.05 and actual_power_kw == 0.05 return None.
+R.check(
+    "delivered_ratio returns None at predicted_power_kw == 0.05 or actual_power_kw == 0.05",
+    _la_acc.delivered_ratio(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=0.05, actual_power_kw=1.0)) is None
+    and _la_acc.delivered_ratio(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=1.0, actual_power_kw=0.05)) is None
+    and _la_acc.delivered_ratio(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=1.0, actual_power_kw=2.0)) == 0.5,
+)
+
+# note_lead_prediction ignores non-finite predicted_temp without queueing it.
+_ab3_nan_note = _la_acc.AccuracyTracker()
+_ab3_nan_note.note_lead_prediction(_ab3_t0, 1.0, float("nan"))
+R.check(
+    "note_lead_prediction drops non-finite predicted_temp before appending to lead_pending",
+    _ab3_nan_note.lead_pending == [],
+    f"{_ab3_nan_note.lead_pending!r}",
+)
+
+# score_lead_predictions: exact age_h == window is scored; non-finite predicted skipped; non-finite actual returns early.
+_ab3_edge = _la_acc.AccuracyTracker()
+_ab3_edge.note_lead_prediction(_ab3_t0, 1.0, 20.0)
+_ab3_edge.score_lead_predictions(_ab3_t0 + timedelta(hours=0.5), 21.0)
+_ab3_bad_pred = _la_acc.AccuracyTracker()
+_ab3_bad_pred.lead_pending.append((_ab3_t0, 1.0, float("nan")))
+_ab3_bad_pred.score_lead_predictions(_ab3_t0, 21.0)
+_ab3_bad_act = _la_acc.AccuracyTracker()
+_ab3_bad_act.note_lead_prediction(_ab3_t0, 1.0, 20.0)
+_ab3_bad_act.score_lead_predictions(_ab3_t0, float("nan"))
+R.check(
+    "score_lead_predictions scores age_h == window, skips non-finite predicted, and leaves pending intact on non-finite actual",
+    _ab3_edge.lead_counts.get(1.0) == 1 and _ab3_edge.sigma(1.0) == 1.0
+    and not _ab3_bad_pred.has_lead_history() and _ab3_bad_pred.lead_pending == []
+    and len(_ab3_bad_act.lead_pending) == 1 and not _ab3_bad_act.has_lead_history(),
+    f"edge={_ab3_edge.lead_counts!r} bad_pred={_ab3_bad_pred.lead_sigma!r} bad_act={_ab3_bad_act.lead_pending!r}",
+)
+
+# sigma: exact 1e-12 tie-band edges (closer by exactly 1e-12 with shorter lead keeps earlier longer bucket;
+# exact 1e-12 difference with longer lead replaces with longer bucket).
+_ab3_sig_lo = _la_acc.AccuracyTracker()
+_ab3_sig_lo.lead_sigma = {2.0: 1.0, 2.0 - 1e-12: 2.0}
+_ab3_sig_lo.lead_counts = {2.0: 1, 2.0 - 1e-12: 1}
+_ab3_sig_hi = _la_acc.AccuracyTracker()
+_ab3_sig_hi.lead_sigma = {1e-12: 1.0, 2e-12: 2.0}
+_ab3_sig_hi.lead_counts = {1e-12: 1, 2e-12: 1}
+R.check(
+    "sigma keeps the longer bucket at distance == best - 1e-12 and switches to the longer bucket at abs(delta) == 1e-12",
+    _ab3_sig_lo.sigma(0.0) == 1.0 and _ab3_sig_hi.sigma(0.0) == 2.0,
+    f"lo={_ab3_sig_lo.sigma(0.0)!r} hi={_ab3_sig_hi.sigma(0.0)!r}",
+)
+
+# summary: omits lead buckets whose count is 0.
+_ab3_sum = _la_acc.AccuracyTracker()
+_ab3_sum.lead_sigma = {1.0: 0.5, 3.0: 0.8}
+_ab3_sum.lead_counts = {1.0: 0, 3.0: 2}
+R.check(
+    "summary omits lead_sigma buckets with count 0",
+    _ab3_sum.summary()["lead_sigma"] == {"3h": 0.8},
+    f"{_ab3_sum.summary()['lead_sigma']!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 6bee434a",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if not np.any(x > 0):",
+  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`if not np.any(x >= 0):`) fails the new R12-SURV-b3-tariff check `tariff smooth top-k guards [-5, 0] and k=0, and window_factors returns None for n_windows == 0` (returns a negative value instead of 0.0)."
+}

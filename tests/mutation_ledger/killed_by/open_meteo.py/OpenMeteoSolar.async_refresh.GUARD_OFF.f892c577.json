@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF f892c577",
+  "killed_by": "tests/open_meteo.py",
+  "old": "        if observed:",
+  "reason": "Measured on origin/main df1b732a1b: GUARD_OFF (`if False:`) fails tests/open_meteo.py check `async_refresh stores forecast-only and observed-only responses` (observed series not stored)."
+}

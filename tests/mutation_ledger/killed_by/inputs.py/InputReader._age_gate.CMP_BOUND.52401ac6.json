@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader._age_gate CMP_BOUND 52401ac6",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if self.enabled and limit is not None and age is not None and age > limit:",
+  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`age >= limit`) fails the new R12-SURV-b3-inputs check `InputReader._age_gate accepts age equal to limit and marks strictly older stale`."
+}

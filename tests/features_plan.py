@@ -10950,6 +10950,21 @@ R.check(
     f"edge={_fc2_edge_trips}/{_fc2_wd_edge.strikes} over={_fc2_over_trips}",
 )
 
+R.section("R12-SURV-b3-tariff: zero-threshold and zero-window guards in tariff.py")
+_tb3_neg_zero = _rmt_tf._smooth_topk_sum(np.array([-5.0, 0.0]), 1, 0.1)
+_tb3_batch_k0 = _rmt_tf._smooth_topk_sum_batch(np.array([[1.0, 2.0]]), 0, 0.1)
+_tb3_mask_tariff = _rmt_tf.CapacityTariff(peak_hours=((17, 19),), offpeak_factor=0.5, window_minutes=60)
+_tb3_wf0 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 0)
+_tb3_wf2 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 2)
+R.check(
+    "tariff smooth top-k guards [-5, 0] and k=0, and window_factors returns None for n_windows == 0",
+    _tb3_neg_zero == 0.0
+    and np.array_equal(_tb3_batch_k0, np.array([0.0]))
+    and _tb3_wf0 is None
+    and _tb3_wf2 is not None and _tb3_wf2.size == 2,
+    f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
 

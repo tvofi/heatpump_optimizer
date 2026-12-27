@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracySample.from_dict GUARD_OFF bc58bfe0",
+  "old": "        if not raw:",
+  "reason": "Equivalent (GUARD_OFF, `if not raw:` -> `if False:`): every falsy JSON value (`None`, `''`, `0`, `0.0`, `False`, `[]`, `{}`) stringifies via `str(raw)` to text rejected by `datetime.fromisoformat` inside `stored_instant`, so line 136 (`if when is None: return None`) returns None identically.",
+  "verdict": "equivalent"
+}

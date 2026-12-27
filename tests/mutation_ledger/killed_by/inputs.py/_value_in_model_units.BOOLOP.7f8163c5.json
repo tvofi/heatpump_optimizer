@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:_value_in_model_units BOOLOP 7f8163c5",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if unit is not None and str(unit).strip() not in POWER_UNIT_TO_KW:",
+  "reason": "Measured on origin/main df1b732a1b: BOOLOP (`or` instead of `and`) fails the new R12-SURV-b3-inputs check `_value_in_model_units logs debug for an unknown unit and stays silent for a power unit` (emits unknown-unit debug log for 'W')."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 2a84495f",
+  "old": "        over = count > k",
+  "reason": "Equivalent (CMP_BOUND, `count > k` -> `>= k`): `over` is only read in `np.where(done | ~over, lo, mid)` and `np.where(done | over, hi, mid)`. When `done` is True both masks are True so `over` is ignored; when `done` is False, `close` (line 885) was False so `abs(count - k) >= 1e-6` and hence `count != k` strictly (and if `count` were NaN, both `>` and `>=` are False).",
+  "verdict": "equivalent"
+}

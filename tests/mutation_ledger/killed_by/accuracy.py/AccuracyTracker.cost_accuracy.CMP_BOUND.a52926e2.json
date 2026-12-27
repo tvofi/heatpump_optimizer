@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.cost_accuracy CMP_BOUND a52926e2",
+  "killed_by": "tests/features_model.py",
+  "old": "        if abs(total_act) < 1e-6:",
+  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`abs(total_act) <= 1e-6`) fails the new R12-SURV-b3-accuracy check `cost_accuracy evaluates abs(total_act) == 1e-6 and returns None below 1e-6` (returns None instead of 100.0)."
+}

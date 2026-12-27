@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND 845bf38d",
+  "killed_by": "tests/open_meteo.py",
+  "old": "        if total_weight < 0.5 * requested:",
+  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`total_weight <= 0.5 * requested`) fails tests/open_meteo.py check `mean_over accepts exactly half coverage (50% of requested window)` (returns None instead of 250.0)."
+}
