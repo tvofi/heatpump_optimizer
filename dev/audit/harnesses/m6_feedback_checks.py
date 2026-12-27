@@ -1,4 +1,4 @@
-"""Standalone unit checks for spike.patch (R12-SEAM-actuation-feedback part 2, r3).
+"""Standalone unit checks for spike.patch (R12-SEAM-actuation-feedback part 2, r4).
 
 Command (repository root, with spike.patch applied to TREE):
   PYTHONPATH=TREE/tests/hastub:TREE/tests:TREE/custom_components python3 dev/audit/harnesses/m6_feedback_checks.py
@@ -242,12 +242,13 @@ def test_pass_origin_and_gap_reset(deps):
         pa._feedback(held, inp, t, 40.0, True)
         got.append((m, pa.pass_origin(inp, "space", False, held.feedback, t)))
     assert got == [(0, "feedback_start"), (2, "feedback_start"), (4, "feedback_start"), (6, "feedback")], got
-    # Mutate offset, then leave a 4-minute gap (> 3 min FEEDBACK_WINDOW): run resets to feedback_start.
+    # Mutate offset, then leave a 4-minute gap (> 3 min FEEDBACK_WINDOW): run resets to feedback_start while offset_k persists.
+    held.offset_k = 0.06
     t_gap = T0 + timedelta(minutes=10)
     pa._feedback(held, inp, t_gap, 40.0, True)
     assert pa.pass_origin(inp, "space", False, held.feedback, t_gap) == "feedback_start"
     assert held.feedback.start == t_gap
-    assert held.offset_k == 0.0
+    assert held.offset_k == 0.06
     print(f"PASS pass_origin_and_gap_reset: {got}")
 
 
@@ -273,6 +274,78 @@ def test_learn_offset_hold_expiry(deps):
     print(f"PASS learn_offset_hold_expiry: min1={trace[0]} min5={trace[4]} min6={trace[5]} min15={trace[14]} min29={trace[28]}")
 
 
+
+def test_clock_step_back(deps, harness_dir):
+    _FE, _FH, _FS, ar, _boost, _ds, pa, _AUTO, _EC = deps
+    coord = _make_coord(deps, water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=2.0, entry_id="clk")
+    held = ar.ArbiterState()
+    pa._feedback(held, coord.arbiter_inputs(measured=2.0), T0, 42.0, True)
+    t1 = T0 + timedelta(minutes=1)
+    pa._feedback(held, coord.arbiter_inputs(measured=0.0), t1, 42.0, True)
+    before = held.offset_k
+    assert before == 0.06, f"expected 0.06 before clock step-back, got {before}"
+    # Backward jump of 1 minute must clamp elapsed time to 0.0 (never drive offset_k negative).
+    pa._feedback(held, coord.arbiter_inputs(measured=0.0), T0, 42.0, True)
+    assert held.offset_k == before, f"clock step-back changed offset_k: before={before} after={held.offset_k}"
+    # Also verify m5_level.LAWS["bound"] clamps backward clock jumps identically.
+    if harness_dir not in sys.path:
+        sys.path.insert(0, harness_dir)
+    orig_fb = pa._feedback
+    try:
+        import m5_level
+        law = m5_level.LAWS["bound"]
+        held_m5 = ar.ArbiterState()
+        law(held_m5, coord.arbiter_inputs(measured=2.0), T0, 42.0, True)
+        law(held_m5, coord.arbiter_inputs(measured=0.0), t1, 42.0, True)
+        m5_before = held_m5.__dict__["_offset"]
+        assert m5_before == 0.06, f"expected m5 offset 0.06, got {m5_before}"
+        law(held_m5, coord.arbiter_inputs(measured=0.0), T0, 42.0, True)
+        m5_after = held_m5.__dict__["_offset"]
+        assert m5_after == m5_before, f"m5 clock step-back changed offset: before={m5_before} after={m5_after}"
+    finally:
+        pa._feedback = orig_fb
+    print(f"PASS clock_step_back: spike={held.offset_k} m5={m5_after} (clamped at 0.0 min)")
+
+
+def test_latched_split_dhw_below_floor(deps):
+    _FE, _FH, _FS, ar, boost, ds, pa, _AUTO, EntryConfig = deps
+    # Re-solve shrinks dhw=0.4 below duty_floor_kw=1.0 while rec.order still holds a latched two-leg tuple.
+    coord = _make_coord(deps, water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=1.0, p_max=6.0,
+                        heat_min=10.0, dhw_min=10.0, tank=38.0, entry_id="p2dbf")
+    rec = ds.record_for(coord)
+    rec.loaded = True
+    rec.order = (T0, (("dhw", 7.5), ("space", 7.5)))
+    inp = coord.arbiter_inputs(measured=2.0)
+    ec = EntryConfig.from_mapping(inp.config)
+    assert pa.step_duty(inp.plan, T0) == "space"
+    assert ds.heating_level_kw(inp.plan, 0, rec, ec) == 2.0
+    assert pa._step_kw(inp.plan, T0, rec, ec) == 2.0
+    assert pa._level_kw(inp, T0, False, rec) == 2.0
+    assert pa._served_split_kw(rec, boost.held_for(coord), inp, (2.0, 0.0), T0) == 2.0
+    assert pa._feedback(ar.ArbiterState(), inp, T0, 40.0, True, rec) == 35.0
+    assert pa.desired(coord, inp, "space", T0).space_setpoint == 35.0
+    # Unloaded record must ignore rec.order even when dhw >= duty_floor_kw.
+    coord_ul = _make_coord(deps, water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0,
+                           heat_min=10.0, dhw_min=10.0, tank=38.0, entry_id="p2ul")
+    rec_ul = ds.record_for(coord_ul)
+    rec_ul.loaded = False
+    rec_ul.order = (T0, (("dhw", 7.5), ("space", 7.5)))
+    inp_ul = coord_ul.arbiter_inputs(measured=2.0)
+    ec_ul = EntryConfig.from_mapping(inp_ul.config)
+    assert ds.heating_level_kw(inp_ul.plan, 0, rec_ul, ec_ul) == 2.0
+    assert pa._step_kw(inp_ul.plan, T0, rec_ul, ec_ul) == 2.0
+    # Unloaded record with a collapsed latch must also ignore rec.order (returns 3.5, not 2.0).
+    coord_ul2 = _make_coord(deps, water=35.0, space=[2.0, 2.0], dhw=[1.5, 1.5], floor_kw=1.0, p_max=6.0,
+                            heat_min=0.0, dhw_min=0.0, tank=38.0, entry_id="p2ul2")
+    rec_ul2 = ds.record_for(coord_ul2)
+    rec_ul2.loaded = False
+    rec_ul2.order = (T0, (("dhw", 15.0),))
+    inp_ul2 = coord_ul2.arbiter_inputs(measured=2.0)
+    ec_ul2 = EntryConfig.from_mapping(inp_ul2.config)
+    assert ds.heating_level_kw(inp_ul2.plan, 0, rec_ul2, ec_ul2) == 3.5
+    print("PASS latched_split_dhw_below_floor: loaded_dbf=2.0 unloaded_split=2.0 unloaded_collapsed=3.5")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", default=os.getcwd(), help="path to checkout with spike.patch applied")
@@ -285,6 +358,8 @@ def main():
     test_pass_origin_and_gap_reset(deps)
     test_learn_offset_hold_expiry(deps)
     test_point1_m5_bound_matches(deps, harness_dir)
+    test_clock_step_back(deps, harness_dir)
+    test_latched_split_dhw_below_floor(deps)
     print("ALL_CHECKS_PASSED")
     return 0
 

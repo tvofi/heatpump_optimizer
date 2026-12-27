@@ -1,8 +1,9 @@
-# Round-3 results for bound (outer hi ceiling clamp, #4654 rec/EntryConfig threading, _learn_offset hold expiry).
-# Base design d3d07bbbeab89109a24387e3f54da35b3f5cff37; verdict 79c539057537f89f460a858b6d3da2b01218a3e8; origin/main cc12b094e7bc6aa5122aec52faf375711f35118a.
+# Round-4 results for bound (outer hi ceiling clamp, #4654 rec/EntryConfig threading + rec.loaded + floor gate, _learn_offset hold expiry + max(0.0) clock guard).
+# Base design 88e598b86f95f72608bfb914560e8265a12be297; verdict 0a8720b03646bd289fb8dbf17a0c70cd84cea361; origin/main aa618b5ad1461b66b60f3ced11609eff1dbfab0d.
 # Single metric: bill + comfort + end heat at refill/COP.
+# All r4 sweeps executed on x86_64 Debian 13 Linux (--jobs 2) against unpatched aa618b5ad146 (main) vs r4 harness/law.
 
-## Executed in r3: standalone unit checks (m6_feedback_checks.py on cc12b094 + spike.patch)
+## Executed in r4: standalone unit checks (m6_feedback_checks.py on aa618b5ad146 + r4 spike.patch)
 PASS point1_ceiling_outer_clamp: bounds=(46.7, 44.0) out=44.0
 PASS point1_ceiling_outer_clamp_offset_and_step
 PASS point2_default_10min_collapse: 2.0 (not 3.5) across _step_kw/_level_kw/_feedback_on/_feedback/desired/_served_split_kw
@@ -12,7 +13,20 @@ PASS served_split_kw_invariants
 PASS pass_origin_and_gap_reset: [(0, 'feedback_start'), (2, 'feedback_start'), (4, 'feedback_start'), (6, 'feedback')]
 PASS learn_offset_hold_expiry: min1=(1, 40.0, 0.06) min5=(5, 40.0, 0.3) min6=(6, 42.0, 0.3) min15=(15, 42.0, 0.3) min29=(29, 42.0, 0.3)
 PASS point1_m5_bound_matches: out=44.0
+PASS clock_step_back: spike=0.06 m5=0.06 (clamped at 0.0 min)
+PASS latched_split_dhw_below_floor: loaded_dbf=2.0 unloaded_split=2.0 unloaded_collapsed=3.5
 ALL_CHECKS_PASSED
+
+## Parity (aa618b5ad146 + r4 spike.patch vs m5_level.LAWS["bound"], plant=floor, unit=flow, phase=0)
+9303-0  (long=False): spike=30.236000 (16) bound=30.236000 (16) diff=+0.000000
+9304-6  (long=False): spike=30.653000 (62) bound=30.653000 (62) diff=+0.000000
+9303-11 (long=False): spike=10.601000 (20) bound=10.601000 (20) diff=+0.000000
+9303-0  (long=True):  spike=22.024000 (11) bound=22.024000 (11) diff=+0.000000
+9304-6  (long=True):  spike=12.677000 (14) bound=12.677000 (14) diff=+0.000000
+9303-11 (long=True):  spike=12.344000 (9)  bound=12.344000 (9)  diff=+0.000000
+
+## Full-checkout architecture score (aa618b5ad146 -> + r4 spike.patch)
+Architecture score: dS +0.0000 NULL
 
 ## #4654 re-verification (carried from r2 on d8f38327b8; m2_priced_bothstep.py is absent from origin/main)
 cell | both_steps | priced_kwh | commanded_kwh | both_shortfall | worst | least | null_space_only
@@ -20,33 +34,62 @@ flow_auto / return_auto / flow_on_off / return_on_off | 2 | 1.1279 | 0.6726 | 0.
 flow_modulating / return_modulating | 10 | 2.1950 | 1.1842 | 0.4605 | 0.5358 | 0.3808 | 0.00e+00 (68)
 indoor_auto / indoor_modulating / indoor_on_off | 2 / 10 / 2 | 1.1279 / 2.1950 / 1.1279 | n/a | n/a | - | - | -
 
-## Verdict 24 Flow rows (r2 m5_level.py, phases 0,15; null 0 of 96 d nonzero; pending post-r3-fix re-run)
-set | arm | worse mov/flat | better mov/flat | sum_mean mov/flat | absdev_kw main/arm | maxroom main -> arm | starts main/arm
-9303:12 | final | 5/3 | 4/8 | +0.816/-0.333 | 0.463/0.361 | +0.40/-0.68 -> +0.12/-1.10 | 955/540
-9303:12 | bound | 3/3 | 7/7 | -1.125/-1.006 | 0.463/0.164 | +0.40/-0.68 -> +0.12/-0.51 | 955/547
-9303:12 | boundn | 2/3 | 6/7 | -1.124/-0.974 | 0.463/0.195 | +0.40/-0.68 -> +0.12/-0.56 | 955/562
-9304:12 | final | 2/2 | 7/9 | -1.673/-0.694 | 0.467/0.346 | +0.33/-0.39 -> +0.09/-0.72 | 1197/696
-9304:12 | bound | 2/0 | 8/10 | -2.365/-0.971 | 0.467/0.082 | +0.33/-0.39 -> +0.09/-0.16 | 1197/711
-9304:12 | boundn | 2/0 | 9/12 | -2.289/-1.048 | 0.467/0.148 | +0.33/-0.39 -> +0.07/-0.22 | 1197/726
+## Post-r4-fix 24 Flow rows (m5_level.py, --draw 9303:12 --draw 9304:12, plant=floor, unit=flow, phases=0,15, jobs=2)
+# wall=658.8s, row-runs=192, s_per_row_run=6.84, null: 0 of 96 d are not exactly 0
+arm | worse mov/flat | better mov/flat | sum_mean mov/flat | absdev_kw main/arm | maxroom main -> arm | starts main/arm
+bound  | 5/3 | 15/17 | -3.490/-1.977 | 0.465/0.124 | +0.40/-0.68 -> +0.12/-0.51 K | 2152/1258
+boundn | 4/3 | 15/19 | -3.417/-2.021 | 0.465/0.173 | +0.40/-0.68 -> +0.12/-0.56 K | 2152/1288
+null   | 0/0 | 0/0   | +0.000/+0.000 | 0.465/0.465 | +0.40/-0.68 -> +0.40/-0.68 K | 2152/2152
+# bound worse rows (moving price):
+#   9303-1: +0.184 se=0.002 (bill=-0.099 comfort=-0.155 end=+0.438 starts 89->37)
+#   9303-2: +0.087 se=0.028 (bill=+0.119 comfort=-0.003 end=-0.030 starts 34->28)
+#   9304-5: +0.056 se=0.018 (bill=-0.059 comfort=+0.011 end=+0.105 starts 39->20)
+#   9303-5: +0.041 se=0.040 (bill=+0.106 comfort=-0.011 end=-0.054 starts 30->22)
+#   9304-7: +0.037 se=0.006 (bill=+0.177 comfort=+0.005 end=-0.144 starts 276->186)
+# bound worse rows (one price):
+#   9303-11: +0.012 se=0.002 (bill=-0.068 comfort=-0.006 end=+0.086 starts 69->40)
+#   9303-10: +0.006 se=0.002 (bill=+0.117 comfort=-0.062 end=-0.047 starts 224->210)
+#   9303-5:  +0.005 se=0.001 (bill=+0.089 comfort=-0.011 end=-0.073 starts 30->22)
+# boundn worse rows (one price): 9303-10 +0.005 (0.001), 9303-5 +0.003 (0.001), 9303-11 +0.001 (0.000)
 
-## Radiators Flow (m5_level.py, 9303:6 + 9304:6, phases 0,15; row names from verdict 79c53905753)
-bound  | worse 2/2 | better 9/10  | sum_mean -6.612/-5.151 | absdev 0.650/0.190 | maxroom +0.84/-1.90 -> +0.47/-1.50 | starts 1671/915
-boundn | worse 2/2 | better 10/10 | sum_mean -6.665/-5.078 | absdev 0.650/0.242 | maxroom +0.84/-1.90 -> +0.49/-1.57 | starts 1671/914
-# one-price worse rows under bound:
-#   9304-1: +0.082 +- 0.017 (bill=+0.220 comfort=-0.018 end=-0.119 starts 152->50)
-#   9303-2: +0.034 +- 0.005
+## Post-r4-fix Radiators Flow (m5_level.py, --draw 9303:6 --draw 9304:6, plant=radiators, unit=flow, phases=0,15, jobs=2)
+# wall=263.2s, row-runs=72, s_per_row_run=7.26
+arm | worse mov/flat | better mov/flat | sum_mean mov/flat | absdev_kw main/arm | maxroom main -> arm | starts main/arm
+bound  | 2/2 | 9/10  | -6.595/-5.133 | 0.650/0.191 | +0.84/-1.90 -> +0.47/-1.50 K | 1671/915
+boundn | 2/2 | 10/10 | -6.621/-5.049 | 0.650/0.243 | +0.84/-1.90 -> +0.49/-1.58 K | 1671/914
+# bound worse rows:
+#   mov  9303-2: +0.095 se=0.002 (bill=+0.141 comfort=-0.010 end=-0.036 starts 66->62)
+#   mov  9304-1: +0.089 se=0.026 (bill=+0.187 comfort=-0.018 end=-0.080 starts 152->50)
+#   flat 9304-1: +0.082 se=0.017 (bill=+0.220 comfort=-0.018 end=-0.119 starts 152->50)
+#   flat 9303-2: +0.034 se=0.005 (bill=+0.086 comfort=-0.010 end=-0.043 starts 66->62)
+# boundn worse rows:
+#   mov  9303-2: +0.088 se=0.005, 9304-1: +0.034 se=0.018
+#   flat 9303-2: +0.037 se=0.001, 9304-1: +0.035 se=0.001
 
-## Multi-phase matrix rows (from verdict 79c53905753 on d3d07bbbea, seen[::23] 11 rows, phases=[0,10,20], arm=bound; pending post-r3-fix re-run)
-unit | flat w/b | flat details (mean +- se) | mov w/b max_w
-flow_prog3.0 | 4/7 | max +0.538 +- 0.124 (3-0), first +0.199 +- 0.017, 4x1 +0.043 +- 0.005 | 4/4 max +0.548
-flow_off+1   | 3/8 | 4x1 +0.123 +- 0.054, 3x3 +0.089 +- 0.031, first +0.041 +- 0.015 | 3/7 max +0.563
-flow_mcp0.5  | 2/5 | 3-0 +0.030 +- 0.004, first +0.010 +- 0.008 | -
-flow         | 2/9 | 4x1 +0.017 +- 0.014, first +0.009 +- 0.005 | -
-flow_unread  | 6/5 | max +0.319 +- 0.021 (3-0) | 5/6 max +0.954
-ret_warm_off+1 | 0/10 | (confirms single-phase noise) | -
-ret_warm_off-1 | 1/10 | 4x1 +0.091 +- 0.033 | -
+## Post-r4-fix multi-phase matrix (m5_level.py, --rows seen --every 23 -> 11 rows, plant=floor, phases=0,10,20, arm=bound, jobs=2)
+unit | worse mov/flat | better mov/flat | sum_mean mov/flat | absdev_kw main/arm | starts main/arm | maxroom main -> arm | wall
+flow_prog3.0   | 4/4 | 4/7  | -0.015/-0.135   | 0.492/0.441 | 6818/5388 | +1.05/-0.29 -> +0.93/-0.32 K | 204.2s
+flow_off+1     | 3/3 | 7/8  | -2.525/-2.427   | 0.498/0.209 | 1629/619  | +1.06/-0.20 -> +0.79/-0.31 K | 231.9s
+flow_mcp0.5    | 2/2 | 6/5  | -0.677/-0.208   | 0.301/0.102 | 4379/3128 | +0.31/-0.58 -> +0.04/-0.40 K | 237.2s
+flow           | 4/2 | 6/9  | -3.873/-3.733   | 0.498/0.097 | 1629/584  | +1.06/-0.20 -> +0.21/-0.31 K | 269.4s
+flow_unread    | 5/6 | 6/5  | -0.237/-0.397   | 0.498/0.505 | 1629/741  | +1.06/-0.20 -> +0.82/-0.33 K | 314.0s
+ret_warm_off+1 | 2/0 | 8/10 | -20.051/-19.483 | 3.885/0.362 | 122/313   | +2.16/-0.05 -> +1.36/-0.30 K | 209.3s
+ret_warm_off-1 | 0/1 | 10/10| -12.406/-13.161 | 2.269/0.171 | 426/405   | +1.69/-0.03 -> +0.71/-0.30 K | 410.8s
+# Exact worse rows (mean +- se):
+#   flow_prog3.0   flat: 3-0 +0.538+-0.124, first|6 +0.199+-0.017, 4x1|5 +0.043+-0.005, 4x1|8 +0.021+-0.009
+#   flow_prog3.0   mov:  3-0 +0.548+-0.087, first|6 +0.364+-0.022, 3x3|6b +0.305+-0.071, 3x3|5 +0.022+-0.012
+#   flow_off+1     flat: 4x1|8 +0.124+-0.055, 3x3|6b +0.081+-0.028, first|6 +0.041+-0.015
+#   flow_off+1     mov:  3x3|6b +0.545+-0.014, 4x1|8 +0.241+-0.125, first|6 +0.100+-0.027
+#   flow_mcp0.5    flat: 3-0 +0.030+-0.004, first|6 +0.010+-0.008
+#   flow_mcp0.5    mov:  3x3|5 +0.099+-0.004, 4x1|5 +0.015+-0.012
+#   flow           flat: 4x1|8 +0.017+-0.014, first|6 +0.009+-0.005
+#   flow           mov:  first|6 +0.162+-0.095, 4x1|8 +0.116+-0.017, 3x3|5 +0.077+-0.065, first|4 +0.055+-0.022
+#   flow_unread    flat: 3-0 +0.319+-0.021, first|6 +0.225+-0.028, first|4 +0.133+-0.025, 3x3|5 +0.098+-0.022, 4x1|5 +0.032+-0.010, 4x1|8 +0.011+-0.009
+#   flow_unread    mov:  first|6 +0.954+-0.038, 3-0 +0.243+-0.053, 3x3|5 +0.195+-0.133, 4x1|5 +0.145+-0.031, first|4 +0.131+-0.051
+#   ret_warm_off+1 mov:  4x1|8 +0.349+-0.228, 1-41 +0.168+-0.051
+#   ret_warm_off-1 flat: 4x1|8 +0.091+-0.033
 
-## Pump-size and MCP sweep (r2, 3-16 kW, low=0.25*top, lvl=0.55*top, step=0.5, phase 0; verdict confirmed direction on flow mcp=1.0)
+## Pump-size and MCP sweep (pre-r4 r2, 3-16 kW, low=0.25*top, lvl=0.55*top, step=0.5, phase 0)
 unit | top | mcp | flat d: final / bound / boundn | mov d: final / bound / boundn | gap m/f/b/n | starts m/f/b/n
 flow | 3.0 | 2.10 (dt5K) | -0.215 / -0.215 / -0.224 | -0.227 / -0.227 / -0.203 | 1.00/0.06/0.06/0.15 | 21/7/7/7
 flow | 3.0 | 1.00 | -0.033 / -0.033 / -0.041 | +0.030 / +0.030 / +0.022 | 0.17/0.06/0.06/0.16 | 11/8/8/8
@@ -64,49 +107,50 @@ return | 8.0 | 5.60 (dt5K) | -0.720 / -0.720 / -0.727 | -0.477 / -0.477 / -0.519
 return | 12.0 | 8.40 (dt5K) | -1.386 / -1.386 / -1.551 | -3.233 / -3.233 / -3.386 | 3.87/3.12/3.12/3.05 | 26/3/3/3
 return | 16.0 | 11.20 (dt5K) | -10246.282 / -10246.282 / -10333.197 | -10247.463 / -10247.463 / -10334.141 | 8.40/7.11/7.11/7.11 | 33/14/14/14
 
-## Matrix rows (r2 m5_level.py, --rows seen --every 23 -> 11 rows, phase 0, arm=bound; superseded by multi-phase table above where listed)
+## Remaining matrix rows (pre-r4 r2 m5_level.py, --rows seen --every 23 -> 11 rows, phase 0, arm=bound; un-rerun in r4)
 unit | flat w/b max_w | mov w/b max_w | starts m/a | gap m/a
-flow | 1/10 0.04 4x1 | 4/7 0.19 first | 546/192 | 0.48/0.09
-flow_off+1 | 3/8 0.23 4x1 | 3/8 0.57 3x3 | 546/206 | 0.48/0.22
 flow_off-1 | 1/10 0.02 4x1 | 6/5 0.48 first | 546/219 | 0.48/0.12
 flow_lag | 1/10 0.04 4x1 | 1/10 0.22 3x3 | 546/226 | 0.48/0.11
 flow_noise | 1/10 0.04 4x1 | 4/7 0.22 first | 546/192 | 0.48/0.09
 flow_prog1.5 | 3/8 0.04 4x1 | 2/9 0.32 1-41 | 496/238 | 0.38/0.11
-flow_prog3.0 | 4/7 0.31 3-0 | 6/5 0.46 3-0 | 2267/1793 | 0.48/0.44
-flow_mcp0.5 | 5/4 0.05 4x1 | 4/7 0.09 3x3 | 1438/1033 | 0.29/0.11
 flow_mcp1.5 | 0/11 - | 4/7 0.21 3x3 | 467/169 | 0.56/0.09
-flow_unread (no loop) | 6/5 0.36 3-0 | 5/6 0.99 first | 546/255 | 0.48/0.51
 ret_warm | 0/11 - | 1/10 0.00 4x1 | 86/98 | 2.51/0.16
-ret_warm_off+1 | 1/10 0.38 4x1 | 3/8 0.79 4x1 | 41/100 | 3.86/0.36
-ret_warm_off-1 | 1/10 0.15 4x1 | 0/11 - | 147/130 | 2.25/0.16
 ret_warm_noise | 0/11 - | 3/8 0.26 1-18 | 86/98 | 2.51/0.16
 ret_warm_prog1.5 | 0/11 - | 5/6 0.15 first | 79/74 | 2.52/0.14
 ret_warm_prog3.0 | 0/11 - | 2/9 0.63 first | 84/118 | 2.52/0.56
 
-## Real solver (r2 m6_solver.py, arm=bound unless noted; rows with active_passes=0 reclassified VACUOUS per verdict 79c53905753)
-unit | cycle | settle/hours | phases | row | mean | se | bill, comfort, end | starts m/a | dhw m/a | status
-flow | 30 | 0/24 | 3,8,18,23 | radiators/winter_moderate (bound) | +0.065 | 0.022 | +0.275, -0.046, -0.164 | 215/170 | none | active (unsettled)
-flow | 30 | 0/24 | 3,8,18,23 | radiators/winter_moderate (boundn) | +0.075 | 0.012 | +0.091, -0.011, -0.006 | 215/175 | none | active (unsettled)
-flow | 120 | 6/12 | 0 | radiators/winter_moderate (bound/boundn) | +0.000 | 0.000 | 0, 0, 0 | 27/27 | none | r2 (qual unrecorded)
-flow | 120 | 12/24 | 0 | floor/winter_typical | +0.000 | 0.000 | 0, 0, 0 | 34/34 | none | r2 (qual unrecorded)
-flow | 120 | 12/24 | 0 | floor/winter_moderate | -0.073 | 0.000 | +0.010, -0.060, -0.024 | 25/20 | none | active
-flow | 120 | 12/24 | 0 | buffer/winter_moderate | -0.003 | 0.000 | +0.950, +0.010, -0.964 | 8/7 | none | active
-flow | 120 | 12/24 | 0 | floor_dhw/winter_moderate | +0.009 | 0.000 | -0.109, +0.006, +0.112 | 11/7 | 49.3C/0.00h / 49.3C/0.00h | active
-flow | 30 | 12/12 | 0 | floor/typical, floor/mod, buffer/mod, floor_dhw/mod | +0.000 | 0.000 | 0, 0, 0 | 33/33 | 50.0C/0.00h / 50.0C/0.00h | VACUOUS (0 partial-load passes; null 0/4)
-return | 120 | 6/12 | 0 | combi/winter_moderate (DHW_KW=2.0, broken) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | 33.0C/10.08h / 33.0C/10.08h | VACUOUS (0 starts)
-return | 120 | 6/12 | 0 | combi/winter_moderate (DHW_KW=P_KW) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | 49.9C/0.00h / 49.9C/0.00h | VACUOUS (0 starts, DHW only)
-return | 120 | 12/24 | 0 | combi/winter_typical (DHW_KW=P_KW) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | 49.8C/0.00h / 49.8C/0.00h | VACUOUS (0 starts, DHW only)
-return | 120 | 6/12 | 0 | solar/winter_moderate | -5.076 | 0.000 | -10.968, -0.293, +6.185 | 2/1 | none | active
-return | 120 | 6/12 | 0 | wood_4way/winter_moderate (burning 8 kW 17-21h) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | none | VACUOUS (0 starts, kwh 0.00)
-return | 120 | 6/12 | 0 | source/winter_moderate | -3.497 | 0.000 | -4.286, +0.000, +0.789 | 1/4 | none | active
-return | 120 | 12/24 | 0 | floor/winter_moderate | -0.108 | 0.000 | +0.763, -0.168, -0.703 | 1/1 | none | r2 (qual unrecorded)
-return | 120 | 12/24 | 0 | radiators/winter_moderate | -5.594 | 0.000 | -6.555, -0.221, +1.182 | 7/5 | none | active
-return | 120 | 12/24 | 0 | floor_dhw/winter_moderate | -0.374 | 0.000 | -5.708, -0.622, +5.956 | 1/3 | 49.6C/0.00h / 49.6C/0.00h | active
+## Post-r4-fix real solver (m6_solver.py, arm=bound, phases=0, jobs=2; _clone_snapshot fixed for settle > 0)
+# Single-solve t=0 diagnostic confirmed why earlier daytime settle=6..12, hours=12 runs were VACUOUS:
+#   winter_moderate books partial-load space steps in 00:00..06:00 (steps 0..24); 06:00..18:00 coasts.
+#   wood_4way/winter_typical books 51 partial steps across 00:00..24:00 (covering the 17-21h burn).
+#   combi/winter_moderate books 3 partial space steps at steps 88..90 in t=0 plan, but closed-loop 24h runs DHW-only.
+# Null controls verified:
+#   settle=6, hours=12, cycle=30 (5 daytime rows): 0 of 5 d are not exactly 0 (wall=1771.8s, s_per_solve=7.42)
+#   settle=0, hours=6,  cycle=30 (7 core rows):    0 of 7 d are not exactly 0 (wall=2647.9s, s_per_solve=18.87)
+unit | cycle | settle/hours | row | mean | bill, comfort, end | starts m/a | gstarts m/a | qual m:a | psteps m/a | kwh m/a | dhw m/a | status
+flow | 30 | 0/6 | floor/winter_moderate | -0.009 | -0.212, -0.002, +0.206 | 5/3 | 1/1 | 150/142:165/163 | 10/11 | 7.92/7.70 | none | active (BETTER)
+flow | 30 | 0/6 | radiators/winter_moderate | +0.002 | +0.412, +0.021, -0.430 | 26/3 | 2/1 | 225/154:210/208 | 15/14 | 7.50/7.95 | none | active (WORSE)
+flow | 30 | 0/6 | buffer/winter_moderate | +0.036 | +0.721, +0.026, -0.711 | 4/1 | 0/0 | 180/164:180/179 | 12/12 | 8.71/9.47 | none | active (WORSE)
+flow | 30 | 0/6 | buffer_valve/winter_moderate | +0.036 | +0.750, -0.004, -0.711 | 3/2 | 0/0 | 210/202:210/208 | 14/14 | 7.10/7.89 | none | active (WORSE)
+flow | 30 | 0/6 | light/winter_moderate | +0.071 | +0.862, +0.049, -0.839 | 8/3 | 0/0 | 165/148:180/178 | 11/12 | 7.15/8.06 | none | active (WORSE)
+flow | 30 | 0/6 | heavy/winter_moderate | -0.005 | +0.100, +0.018, -0.122 | 9/3 | 0/0 | 255/221:240/237 | 17/16 | 6.48/6.59 | none | active (BETTER)
+flow | 30 | 0/6 | floor_dhw/winter_moderate | +0.141 | +2.498, +0.112, -2.469 | 10/2 | 1/0 | 180/149:225/223 | 12/15 | 8.24/10.87 | 49.2C/0.00h / 49.2C/0.00h | active (WORSE)
+flow | 30 | 2/6 | radiators/winter_moderate | +0.073 | +0.511, +0.077, -0.514 | 22/5 | 5/5 | 165/116:180/180 | 11/12 | 6.93/7.46 | none | active settled (WORSE, absdev 0.273->0.231, wall=394.7s)
+flow | 120 | 0/24 | wood_4way/winter_typical (burning 8 kW 17-21h) | -1.283 | -4.210, -0.073, +2.999 | 22/4 | 0/1 | 840/769:600/598 | 56/40 | 47.70/45.79 | none | active (BETTER, absdev 1.563->1.480)
+flow | 120 | 0/24 | combi/winter_moderate (DHW_KW=P_KW) | +0.000 | 0, 0, 0 | 0/0 | 0/0 | 0/0:0/0 | 0/0 | 63.59/63.59 | 47.1C/0.00h / 47.1C/0.00h | VACUOUS (DHW-only; 0 space starts)
+flow | 30 | 6/12 | floor/typical, radiators/mod, light/mod, heavy/mod, floor_dhw/typical | +0.000 | 0, 0, 0 | 68/68 | 68/68 | 0/0:0/0 | 0/0 | 18.90/18.90 | 49.3C/0.00h / 49.3C/0.00h | VACUOUS (daytime coast; null 0/5)
+# Note on wood_4way + combi batch: wall=3095.8s, row-runs=4, s_per_row_run=985.84, s_per_solve=81.14.
+# Note on Batch B1 totals: bound sum_mean=+0.273, starts 65->17, gstarts 4->2, qual 1365/1180->1410/1396, kwh 53.10->58.52, absdev 0.486->0.486.
+# Note on Batch B1/settled/wood_4way: single phase=0 (se=0.000); remaining 9 Flow cycle=30 matrix setups (radiators_dhw, buffer_valve_dhw, light_dhw, heavy_dhw, two_zone, two_zone_dhw, upper_direct, source, solar) unrun in r4.
 
-# Architecture score:
-#   r2 (d8f38327b8 -> r2 spike.patch, full checkout): admissible=true, dS=+0.0006, coord_footprint 2498->2497, rises=[], verdict=IMPROVES
-#   r3 (cc12b094 -> r3 spike.patch, partial checkout lacking tests/tools/dev): dS=+0.0000 NULL (5 metrics unmeasured: duplication_copies, dead_members, coordinator_multiassigned_attrs, coordinator_private_reach, import_cycle_modules)
-# Pending Linux/heavy-seat verification before review:
-#   1. m5_level.py parity on 9303-0, 9304-6, 9303-11 (expect diff=+0.000000), post-fix multi-phase matrix (phases=[0,10,20]), and --null.
-#   2. m6_solver.py non-vacuous rows (active_passes > 0) on Flow cycle=30 (settled radiators/winter_moderate + active matrix setups), combi, and burning wood_4way, plus --null.
-#   3. Full-checkout archscore (cc12b094 -> r3 spike.patch, expect dS >= 0).
+## Pre-r4 r2 real solver rows (retained for context; active_passes unrecorded on r2 except where noted)
+unit | cycle | settle/hours | phases | row | mean | se | bill, comfort, end | starts m/a | dhw m/a | status
+flow | 30 | 0/24 | 3,8,18,23 | radiators/winter_moderate (bound) | +0.065 | 0.022 | +0.275, -0.046, -0.164 | 215/170 | none | active (unsettled, r2)
+flow | 30 | 0/24 | 3,8,18,23 | radiators/winter_moderate (boundn) | +0.075 | 0.012 | +0.091, -0.011, -0.006 | 215/175 | none | active (unsettled, r2)
+flow | 120 | 12/24 | 0 | floor/winter_moderate | -0.073 | 0.000 | +0.010, -0.060, -0.024 | 25/20 | none | active (r2)
+flow | 120 | 12/24 | 0 | buffer/winter_moderate | -0.003 | 0.000 | +0.950, +0.010, -0.964 | 8/7 | none | active (r2)
+flow | 120 | 12/24 | 0 | floor_dhw/winter_moderate | +0.009 | 0.000 | -0.109, +0.006, +0.112 | 11/7 | 49.3C/0.00h / 49.3C/0.00h | active (r2)
+return | 120 | 6/12 | 0 | solar/winter_moderate | -5.076 | 0.000 | -10.968, -0.293, +6.185 | 2/1 | none | active (r2)
+return | 120 | 6/12 | 0 | source/winter_moderate | -3.497 | 0.000 | -4.286, +0.000, +0.789 | 1/4 | none | active (r2)
+return | 120 | 12/24 | 0 | radiators/winter_moderate | -5.594 | 0.000 | -6.555, -0.221, +1.182 | 7/5 | none | active (r2)
+return | 120 | 12/24 | 0 | floor_dhw/winter_moderate | -0.374 | 0.000 | -5.708, -0.622, +5.956 | 1/3 | 49.6C/0.00h / 49.6C/0.00h | active (r2)

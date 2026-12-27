@@ -214,9 +214,38 @@ def _capture_caches(coord):
     return found
 
 
+def _clone_memo(root):
+    """Pre-seed deepcopy memo with fresh loop-independent asyncio primitives (locks, futures, _Reads)."""
+    memo, seen = {}, set()
+    stack = [root]
+    while stack:
+        obj = stack.pop()
+        oid = id(obj)
+        if oid in seen:
+            continue
+        seen.add(oid)
+        if isinstance(obj, asyncio.Lock):
+            memo[oid] = asyncio.Lock()
+            continue
+        if isinstance(obj, asyncio.Future):
+            memo[oid] = None
+            continue
+        if type(obj).__name__ == "_Reads" and type(obj).__module__.endswith(".store"):
+            memo[oid] = type(obj)()
+            continue
+        if isinstance(obj, dict):
+            stack.extend(obj.values())
+        elif isinstance(obj, (list, tuple, set)):
+            stack.extend(obj)
+        elif hasattr(obj, "__dict__"):
+            stack.extend(vars(obj).values())
+    return memo
+
+
 def _clone_snapshot(coord, pump, state, caches):
     """Deep-copy (coord, pump, state) and re-register their WeakKeyDictionary entries without os.fork()."""
-    bundle = copy.deepcopy({"coord": coord, "pump": pump, "state": state, "vals": [v for _, _, v in caches]})
+    src = {"coord": coord, "pump": pump, "state": state, "vals": [v for _, _, v in caches]}
+    bundle = copy.deepcopy(src, _clone_memo(src))
     c2, p2, s2, vals = bundle["coord"], bundle["pump"], bundle["state"], bundle["vals"]
     keys = (c2, c2.entry, c2.hass)
     for (wkd, role, _orig), v2 in zip(caches, vals):

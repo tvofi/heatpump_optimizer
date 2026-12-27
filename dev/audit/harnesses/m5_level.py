@@ -175,7 +175,7 @@ def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, to
             run = None  # main's 3-minute drop after passes that skipped the loop
         if run is None:
             run = st["_run"] = {"asked": now, "seen": now, "ask": None, "draw": 0.0}
-        minutes, run["seen"] = min(pa.utc_elapsed_seconds(now, run["seen"]) / 60.0, 3.0), now
+        minutes, run["seen"] = min(max(0.0, pa.utc_elapsed_seconds(now, run["seen"])) / 60.0, 3.0), now
         running, down = power >= pa.ran_kw(inp), pa.FEEDBACK_DOWN_K
         draw, off = (power if running else 0.0), st.get("_offset", 0.0)
         aim = max(pa._step_kw(inp.plan, now) or 0.0, (1 + share) * (pa.finite_float(pa._band_kw(inp)[0]) or 0.0))
@@ -403,6 +403,7 @@ def main():
     ap.add_argument("--cycle", type=int, default=30, help="minutes between two solves; phases stay under it")
     ap.add_argument("--null", action="store_true")
     ap.add_argument("--json")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
     if a.rows not in (None, "seen", "check"):
         sys.exit(f"refused: --rows {a.rows}; only seen or check")
@@ -417,7 +418,7 @@ def main():
     tags = {"main": "main", **{n: n for n in names}, **({"null": "main"} if a.null else {})}
     jobs = [(tag, spec, a.plant, p, r) for tag, spec in tags.items() for r in rows for p in phases]
     got = {tag: {} for tag in tags}
-    with mp.get_context("fork").Pool(os.cpu_count(), maxtasksperchild=1) as pool:
+    with mp.get_context("fork").Pool(a.jobs, maxtasksperchild=1) as pool:
         for tag, key, phase, res in pool.imap_unordered(one, jobs, chunksize=1):
             got[tag][key, phase] = res
     keys = ["|".join(map(str, r)) for r in rows]
@@ -438,7 +439,7 @@ def main():
             failed += not red
     busy = [r["seconds"] for runs_ in got.values() for r in runs_.values()]
     print(f"TIME wall={time.monotonic() - began:.1f}s row-runs={len(busy)} s_per_row_run={statistics.fmean(busy):.2f}"
-          f" processes={os.cpu_count()}")
+          f" processes={a.jobs}")
     if a.json:
         with open(a.json, "w") as f:
             json.dump({"plant": a.plant, "phases": phases, "rows": keys, "judged": out,

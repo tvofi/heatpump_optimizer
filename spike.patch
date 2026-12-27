@@ -38,7 +38,7 @@ index 8943b1a52c..e5f8837a97 100644
      supply_held: bool = False
      held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
 diff --git a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
-index aa7c89ebb9..e75dcc08e2 100644
+index aa7c89ebb9..52c633f91c 100644
 --- a/custom_components/heatpump_optimizer/duty_switch.py
 +++ b/custom_components/heatpump_optimizer/duty_switch.py
 @@ -56,7 +56,7 @@ from weakref import WeakKeyDictionary
@@ -50,7 +50,7 @@ index aa7c89ebb9..e75dcc08e2 100644
  from .inputs import read_dhw_running, reads_back, source_polls
  from .drift import stored_instant, utc_elapsed_seconds
  from .plan_step import PLAN_STEP_MINUTES
-@@ -716,6 +716,25 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
+@@ -716,6 +716,37 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
      return duty_legs.plan_legs(space, dhw, getattr(result, "duty_floor_kw", None), rule, step_min)
  
  
@@ -68,16 +68,28 @@ index aa7c89ebb9..e75dcc08e2 100644
 +    s = finite_float(result.power_schedule[i])
 +    dhw = getattr(result, "dhw_power_schedule", None) or ()
 +    w = finite_float(dhw[i]) if i < len(dhw) else None
++    floor = getattr(result, "duty_floor_kw", None)
 +    stamps = getattr(result, "timestamps", None) or ()
-+    order = rec.order[1] if rec is not None and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i] else legs[i]
-+    return s + w if s is not None and w is not None and w > 0.0 and len(order) == 2 else s
++    order = (
++        rec.order[1]
++        if rec is not None and rec.loaded and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i]
++        else legs[i]
++    )
++    return (
++        s + w
++        if s is not None and w is not None
++        and planned_draw_runs(s, modulation_floor=floor)
++        and planned_draw_runs(w, modulation_floor=floor)
++        and len(order) == 2
++        else s
++    )
 +
 +
  def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
                 step_min: float, observed: tuple[str, datetime | None] | None = None,
                 late_min: float = 0.0) -> str | None:
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index b7c4072183..1e739563fd 100644
+index b7c4072183..d29c83013f 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
 @@ -174,6 +174,8 @@ from .const import (
@@ -343,7 +355,7 @@ index b7c4072183..1e739563fd 100644
 -    """``(lo, hi)`` the loop's target stays within, °C.
 +    A draw that went the way the last target asked says the reading is right. One that did not, or a pump that
 +    stopped, moves the offset the way it was asked, at most :data:`FEEDBACK_DOWN_K` in each start hold."""
-+    minutes = min(utc_elapsed_seconds(now, rec.seen), FEEDBACK_WINDOW.total_seconds())
++    minutes = min(max(0.0, utc_elapsed_seconds(now, rec.seen)), FEEDBACK_WINDOW.total_seconds())
 +    ask = rec.ask_k if draw or rec.ask_k is None else FEEDBACK_DOWN_K
 +    if ask is not None and (not draw or ask * (draw - rec.draw_kw) <= 0):
 +        step = min(max(ask, -FEEDBACK_DOWN_K), FEEDBACK_DOWN_K) * minutes / FEEDBACK_START_HOLD.total_seconds()
