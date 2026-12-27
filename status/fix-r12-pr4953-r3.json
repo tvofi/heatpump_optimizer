@@ -1,6 +1,6 @@
 {
-  "job_id": "fix-r12-pr4953-r3",
   "state": "claimed",
-  "worker": "cloud-2",
-  "updated_at": "2026-12-27T11:00:13Z"
+  "worker_conv": "cloud-5",
+  "updated_at": "2026-12-27T11:00:29Z",
+  "note": "claimed by cloud-5"
 }
