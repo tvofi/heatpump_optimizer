@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-27T13:47:48Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-night-minimum-ready",
+    "refs/heads/handoff-wip/r12-owner-night-minimum-ready-body"
+  ],
+  "updated_at": "2026-12-27T14:30:57Z",
+  "note": "blocked on structure.py zero headroom (class_excess_loc 15402>15400, module_excess_loc 19726>19719); code pushed"
 }
