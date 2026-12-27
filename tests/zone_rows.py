@@ -1,10 +1,11 @@
 """The zone groups as the plan sensor shows them, in one fixture shape, held to the producer's declared one.
 
-``plan_view.py`` writes :func:`cases` for ``card.mjs`` and ``card_browser.mjs``: each
-setup comes from the real ``describe_setup``; ``zones`` and ``zone_forecast`` follow
-the shape the zone cycle's design gives them (``ZoneView``, ``ZonesView`` and
-``PlanHorizon.zone_temps`` in ``payload.py``). :func:`shape_faults` compares the two
-the day the producer declares them, in ``features_surface.py``.
+``plan_view.py`` writes :func:`cases` for ``card.mjs`` and ``card_browser.mjs``,
+taking each setup from the real ``describe_setup``. ``zones`` and
+``zone_forecast`` follow the zone cycle design's shape (``ZoneView``,
+``ZonesView`` and ``PlanHorizon.zone_temps`` in ``payload.py``).
+:func:`shape_faults` compares the two the day the producer declares them, in
+``features_surface.py``.
 """
 from __future__ import annotations
 
