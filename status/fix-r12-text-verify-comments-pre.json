@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-text-verify-comments-pre",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T16:58:56Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-verify-comments-pre",
+    "refs/heads/handoff-body/r12-text-verify-comments-pre"
+  ],
+  "updated_at": "2026-12-27T17:23:17Z",
+  "note": "PASS: pushed 3f9e9cb71bd7451e758bfc840bec5971fc36405f + body 430eba85f6cad7824453f8360b6657b7b7cbdd2f (11 modules comment-only)"
 }
