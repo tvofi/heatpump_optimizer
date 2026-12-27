@@ -9,11 +9,11 @@ You are an autonomous seat on tvofi/heatpump_optimizer. Follow the repository po
 - Publish code to your assigned `refs/heads/handoff/<topic>` and PR body to `refs/heads/handoff-body/<topic>` (`tools/audit/seat/body_push.sh`); delete any temp `handoff-wip/<topic>` ref once `body_push.sh` succeeds.
 
 --- SEAT ---
-HPO_SEAT_KEY: role=fixer group=r12-text-dev-docs-r2 model=pro
+HPO_SEAT_KEY: role=fixer group=r12-text-dev-docs-r2 model=flash
 - Role/Topic: `fixer` / `r12-text-dev-docs-r2`
 - Repository: `tvofi/heatpump_optimizer`
 - Expected return ref(s): `refs/heads/handoff/r12-text-dev-docs-r2`, `refs/heads/handoff-body/r12-text-dev-docs-r2`
 
 ---
 
-Complete R12-TEXT-dev-docs (#4538, #4539, #4541, #4543, #4530, #4607, #4542, #4477, #4524) on current origin/main per dev/governance/roles/fixer.md. Check any prior handoff/wip refs for text-dev-docs first. Verify doc_claims.py, entities.py, structure.py, and writing-for-agents.md. Push handoff/r12-text-dev-docs-r2 and handoff-body/r12-text-dev-docs-r2.
+Finish R12-TEXT-dev-docs from origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.json. Check git ls-remote origin *dev-docs* to pick up prior handoff, merge origin/main cleanly, verify tests/doc_claims.py, tests/entities.py, tests/structure.py, ci_predict.py, and policy_lint --pr-body (answering pre-existing code-scanning alerts 89 & 90 at dev/audit/harnesses/mutant_guard.py:193 in ## Red checks). Push to origin/handoff/r12-text-dev-docs-r2 and origin/handoff-body/r12-text-dev-docs-r2.
