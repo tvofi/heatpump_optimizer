@@ -1646,23 +1646,20 @@ class _Descents:
 
     def run(self, x0: np.ndarray) -> Any:
         bounds, args, maxiter = self.scope
-        try:
-            while True:
-                res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
-                evaluations = int(getattr(res, "nfev", 0))
-                self.lifted, self.lawful = (
-                    (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
-                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
-                if self.batch is self.law:
-                    return res
-                # The memo's value, not ``res.fun``: after a failed line search that is another point's.
-                seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
-                free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
-                if free == self.objective(res.x, *args):
-                    return res
-                self.batch, self.memo = self.law, {}
-        finally:
-            self.memo.clear()
+        while True:
+            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
+            evaluations = int(getattr(res, "nfev", 0))
+            self.lifted, self.lawful = (
+                (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
+            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
+            if self.batch is self.law:
+                return res
+            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
+            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
+            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
+            if free == self.objective(res.x, *args):
+                return res
+            self.batch, self.memo = self.law, {}
 
 
 def _with_continuation(
@@ -1777,7 +1774,10 @@ def _multi_start_minimize(
     def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
         own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
         batch = own.batch
-        return own.run(starts[index]), law or own.batch is not batch
+        try:
+            return own.run(starts[index]), law or own.batch is not batch
+        finally:
+            own.memo.clear()
 
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
