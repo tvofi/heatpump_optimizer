@@ -81,7 +81,7 @@ def open_loop_plan_value(
     return None if index is None else float(trajectory[index])
 
 
-def _seeded(
+def _tank_seed(
     reading: InputReading,
     result: OptimizationResult | None,
     trajectory_attr: str,
@@ -114,10 +114,10 @@ def tank_levels(
     seeds alone. Without ``fallback`` an unknown tank stays ``None``.
     """
     if combi:
-        level, source = _seeded(buffer if buffer.ok else dhw, result, "buffer_temp_trajectory", now, fallback, "dhw")
+        level, source = _tank_seed(buffer if buffer.ok else dhw, result, "buffer_temp_trajectory", now, fallback, "dhw")
         return TankLevels(level, level, source, source)
-    level, source = _seeded(dhw, result, "dhw_temp_trajectory", now, fallback, "dhw")
-    buffer_level, buffer_source = _seeded(buffer, result, "buffer_temp_trajectory", now, fallback, "buffer")
+    level, source = _tank_seed(dhw, result, "dhw_temp_trajectory", now, fallback, "dhw")
+    buffer_level, buffer_source = _tank_seed(buffer, result, "buffer_temp_trajectory", now, fallback, "buffer")
     return TankLevels(level, buffer_level, source, buffer_source)
 
 

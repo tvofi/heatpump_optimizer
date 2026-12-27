@@ -782,7 +782,7 @@ class LegionellaGuard:
         self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None
     ) -> None:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
-        legionella_notices.unreachable(
+        legionella_notices.mark_unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
             peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=self._params().pump_max_outlet_c)
 

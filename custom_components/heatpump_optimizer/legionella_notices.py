@@ -157,7 +157,7 @@ def ceiling(
     return signature
 
 
-def unreachable(
+def mark_unreachable(
     hass: HomeAssistant, entry_id: str, shown: bool,
     peak: float, target: float, cause: str, entity_id: str | None,
     started: datetime | None = None,
