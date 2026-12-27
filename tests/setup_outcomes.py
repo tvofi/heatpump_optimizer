@@ -55,6 +55,7 @@ import argparse  # noqa: E402
 import ast  # noqa: E402
 import asyncio  # noqa: E402
 import copy  # noqa: E402
+import hashlib  # noqa: E402
 import json  # noqa: E402
 import logging  # noqa: E402
 import subprocess  # noqa: E402
@@ -65,6 +66,7 @@ import traceback  # noqa: E402
 import warnings  # noqa: E402
 from collections import Counter  # noqa: E402
 from collections.abc import Mapping  # noqa: E402
+from concurrent.futures import ProcessPoolExecutor  # noqa: E402
 from dataclasses import fields  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -85,26 +87,55 @@ from heatpump_optimizer import (  # noqa: E402
     away as away_mod,
     const as C,
     coordinator as cm,
+    dhw_planner,
     duty_switch,
     entry_config as ec_mod,
+    grid_fee,
+    hybrid_source,
     off_restore,
     open_meteo,
+    process_plant,
     pump_mode,
     quiet_windows,
+    room_source,
     solve_record,
     thermal_model as TM,
 )
 from heatpump_optimizer.duty_switch import DutySwitchLearner  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402
-from heatpump_optimizer.tariff import CapacityTariff, peak_tariff_hours, peak_tariff_months  # noqa: E402
+from heatpump_optimizer.tariff import (  # noqa: E402
+    CapacityTariff,
+    PeakBilling,
+    peak_cost,
+    peak_tariff_hours,
+    peak_tariff_months,
+    plan_window_days,
+)
 from profiles import prices, solve_inputs, weather  # noqa: E402
 
 NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 PR_BUDGET_SECONDS = 300
 PROVISIONAL_SHARD_CAP_MINUTES = 120
 NIGHTLY_SHARE = (1, 7)
+CURATED_REL = "dev/audit/config/setup_curated.json"
+BUNDLES_REL = "dev/audit/config/bundles.json"
+REACH_SCHEMA_VERSION = 2
+MAX_PR_WORKERS = 4
+AXIS_A_CELLS: tuple[str, ...] = (
+    "no_valve",
+    "single_tank_valve_small_buffer",
+    "single_tank_valve_store",
+    "two_tank_4way",
+    "valve_upper_direct_slab",
+)
+REALISTIC_COMMON = "realistic:common"
+REALISTIC_EDGE = "realistic:edge-case"
+REALISTIC_TIERS: tuple[str, ...] = (REALISTIC_COMMON, REALISTIC_EDGE)
+REFUSED_TIER = "refused"
 WATCHED_DATA_FILES = (
     "dev/audit/config/objective.json",
+    CURATED_REL,
+    BUNDLES_REL,
     "tests/setup_outcomes.py",
     "tests/house_plant.py",
     "tests/generality_matrix.py",
@@ -385,6 +416,16 @@ def _value(key: str, *, away_on: bool = False) -> str:
     k = key.lower()
     if "grid_fee_entity" in k:
         return "1.50"
+    if "hybrid_source_cost_entity" in k:
+        return "1.20"
+    if "hybrid_source_availability_entity" in k:
+        return "on"
+    if "room_source_" in k and "_surface_entity" in k:
+        return "45.0"
+    if "room_source_" in k and "_power_entity" in k:
+        return "1.5"
+    if "room_source_" in k and "_flag_entity" in k:
+        return "off"
     if "away_presence" in k:
         return "not_home" if away_on else "home"
     if "heat_pump_mode" in k:
@@ -419,6 +460,10 @@ def _value(key: str, *, away_on: bool = False) -> str:
 
 def _unit(key: str) -> str | None:
     k = key.lower()
+    if "room_source_" in k and "_surface_entity" in k:
+        return "°C"
+    if "room_source_" in k and "_power_entity" in k:
+        return "kW"
     return {
         "temp": "°C",
         "power": "kW",
@@ -456,7 +501,7 @@ def _install_outer_feeds(
     """Wire entity states, weather.get_forecasts, and HTTP session stubs at the outer boundary."""
     ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, datetime(2026, 1, 15)))
     px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float)
-    away_on = bool(cfg.get(C.CONF_AWAY_ENABLED, False))
+    away_on = bool(cfg.get(C.CONF_AWAY_ENABLED, False) or cfg.get(C.CONF_AWAY_PRESENCE_ENTITY))
     for key, ids in _extract_entities(cfg).items():
         for e in ids:
             if key == C.CONF_PRICE_ENTITY:
@@ -560,7 +605,7 @@ def _expected_from_stored(
     away_ent = ec.away_presence_entity
     away_state_obj = hass.states.get(away_ent) if away_ent else None
     away_active = bool(
-        stored.get(C.CONF_AWAY_ENABLED, False)
+        away_ent
         and away_state_obj is not None
         and away_state_obj.state == "not_home"
     )
@@ -797,6 +842,7 @@ def _run_coordinator_cycles(
     feed_solar: bool = False,
     seed_peaks: list[float] | None = None,
     coord_fault: str | None = None,
+    compute_realistic_metrics: bool = False,
 ) -> dict[str, Any]:
     """Run ``n_cycles`` at 30 min through the real coordinator with outer-boundary feeds."""
     unknown = sorted(set(cfg) - KNOWN)
@@ -1033,6 +1079,8 @@ def _run_coordinator_cycles(
         if pv_s:
             pv_surplus_kwh = round(float(np.nansum(pv_s[1])) / 4.0, 4)
 
+    owner_score: dict[str, Any] | None = None
+    plant_check: dict[str, Any] | None = None
     if solves and hass is not None:
         r = solves[-1][3]
         r = getattr(r, "result", r)
@@ -1049,7 +1097,8 @@ def _run_coordinator_cycles(
         over_max = round(float(np.nanmax(tot) - p_max), 4)
         saturated = bool(np.nanmean(tot) >= 0.95 * p_max)
         # Check coordinator-supplied quiet caps across every capped step (no hard-coded row index).
-        last_caps = solves[-1][2][1].limits.power_caps_extra
+        last_opt, last_inputs = solves[-1][2][0], solves[-1][2][1]
+        last_caps = last_inputs.limits.power_caps_extra
         if last_caps is not None:
             caps_arr = np.asarray(last_caps, dtype=float)
             mask = np.isfinite(caps_arr) & (np.arange(len(tot)) < len(caps_arr))
@@ -1064,6 +1113,41 @@ def _run_coordinator_cycles(
         oc_diff = sorted(f for f, want in exp_oc.items() if not _values_equal(getattr(opt.config, f, None), want))
         cap_diff = not _values_equal(inputs.limits.power_caps_extra, exp_caps)
 
+        if compute_realistic_metrics:
+            raw_px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float)
+            fee_ent = cfg.get(C.CONF_GRID_FEE_ENTITY)
+            fee_val = None
+            if fee_ent and (st_fee := hass.states.get(fee_ent)) is not None:
+                try:
+                    fee_val = float(st_fee.state)
+                except (TypeError, ValueError):
+                    fee_val = None
+            pv_arr = getattr(coord, "_pv_surplus", None) if coord is not None else None
+            owner_score = compute_owner_one_number(
+                cfg,
+                last_opt,
+                last_inputs,
+                r,
+                raw_px,
+                coord_pv_surplus=(pv_arr[1] if pv_arr else None),
+                fee_entity_value=fee_val,
+            )
+            away_ent = cfg.get(C.CONF_AWAY_PRESENCE_ENTITY)
+            away_st = hass.states.get(away_ent) if away_ent else None
+            away_active = bool(
+                away_ent
+                and away_st is not None
+                and away_st.state == "not_home"
+            )
+            plant_check = check_plant_and_dhw_floor(
+                cfg,
+                last_opt.model.params,
+                climate,
+                r,
+                opt=last_opt,
+                away_active=away_active,
+            )
+
     ents = _extract_entities(cfg)
     unread_ents = sorted(k for k, ids in ents.items() if any(e not in asked for e in ids))
     unread_stored = (
@@ -1074,7 +1158,7 @@ def _run_coordinator_cycles(
     refused = bool(
         unknown or ec_diff or tp_diff or oc_diff or cap_diff or unread_ents or unread_stored
     )
-    return {
+    out_d: dict[str, Any] = {
         "refused": refused,
         "unknown": unknown,
         "status": status,
@@ -1102,6 +1186,10 @@ def _run_coordinator_cycles(
         "http_post_calls": session.post_calls if session is not None else 0,
         "http_get_calls": len(session.get_urls) if session is not None else 0,
     }
+    if compute_realistic_metrics:
+        out_d["owner_one_number"] = owner_score
+        out_d["plant_check"] = plant_check
+    return out_d
 
 
 def proof(
@@ -1140,6 +1228,562 @@ def proof(
     return res
 
 
+# ---------------------------------------------------------------------------
+# Two-axis mechanical taxonomy (R12-OWNER-SETUP-TESTS Part 2)
+# ---------------------------------------------------------------------------
+
+def classify_axis_a(p: TM.ThermalParameters) -> str:
+    """Strict partition of ``(topology_layout, buffer_is_store)`` into 5 cells."""
+    layout = p.topology_layout
+    if layout == C.TOPOLOGY_NO_VALVE:
+        return "no_valve"
+    if layout == C.TOPOLOGY_SINGLE_TANK_VALVE:
+        return "single_tank_valve_store" if p.buffer_is_store else "single_tank_valve_small_buffer"
+    if layout == C.TOPOLOGY_TWO_TANK_4WAY:
+        return "two_tank_4way"
+    if layout == C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB:
+        return "valve_upper_direct_slab"
+    raise ValueError(f"unexpected topology_layout={layout!r}")
+
+
+def classify_axis_b(
+    cfg: Mapping[str, Any],
+    p: TM.ThermalParameters,
+    ec: ec_mod.EntryConfig,
+    *,
+    climate: str | None = None,
+    day: str | None = None,
+) -> tuple[str, ...]:
+    """Orthogonal multi-label taxonomy tags derived from resolved model/config."""
+    tags: set[str] = set()
+    if not p.dhw_enabled:
+        tags.add("dhw_none")
+    elif p.combi_tank_active:
+        tags.add("dhw_combi")
+        if p.combi_potable_volume_l <= C.COMBI_LEGIONELLA_POTABLE_LIMIT_L:
+            tags.add("dhw_exchanger")
+    else:
+        tags.add("dhw_tank")
+        if ec.raw.get(C.CONF_DHW_EXCHANGER) in process_plant.DHW_EXCHANGERS:
+            tags.add("dhw_exchanger")
+    if p.wood_tank_configured:
+        tags.add("wood_tank")
+    if p.dhw_coil_active:
+        tags.add("wood_coil")
+    is_hybrid = bool(hybrid_source.configured(ec.raw) and hybrid_source.refusal(ec.raw) is None)
+    if is_hybrid:
+        tags.add("hybrid")
+        if p.combi_tank_active:
+            tags.add("combi_hybrid")
+    if room_source.slot_active(ec, "a"):
+        tags.add("room_source_a")
+    if room_source.slot_active(ec, "b"):
+        tags.add("room_source_b")
+    if climate:
+        tags.add(f"climate:{climate}")
+    if day:
+        tags.add(f"day:{day}")
+    tags.add(f"grid_fee:{grid_fee.GridFeeSchedule.from_config(cfg).mode}")
+    if ec.peak_tariff_enabled:
+        tags.add("peak_tariff")
+    if ec.pv_enabled:
+        tags.add("pv")
+    if ec.away_presence_entity or bool(ec.raw.get(C.CONF_AWAY_ENABLED, False)):
+        tags.add("away")
+    tags.add(f"pump_mod:{ec.raw.get(C.CONF_COMPRESSOR_MODULATION, C.DEFAULT_COMPRESSOR_MODULATION)}")
+    tags.add(f"pump_duty:{ec.pump_duty_mode}")
+    if p.two_zone_enabled:
+        tags.add("two_zone")
+    if ec.no_cooling_circuit:
+        tags.add("cooling_ncc")
+    return tuple(sorted(tags))
+
+
+def classify_house(
+    cfg: Mapping[str, Any],
+    *,
+    climate: str | None = None,
+    day: str | None = None,
+) -> dict[str, Any]:
+    """Compute both mechanical taxonomy axes for ``cfg``."""
+    ec = ec_mod.EntryConfig.from_mapping(cfg)
+    p = TM.ThermalParameters.from_config(cfg)
+    return {
+        "axis_a": classify_axis_a(p),
+        "axis_b": list(classify_axis_b(cfg, p, ec, climate=climate, day=day)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Curated fixtures & bundles.json described installs (PENDING_PREREQ safe)
+# ---------------------------------------------------------------------------
+
+def load_curated_fixtures(repo: Path = ROOT) -> dict[str, Any]:
+    """Load static curated synthetic fixtures from ``dev/audit/config/setup_curated.json``."""
+    path = repo / CURATED_REL
+    data = json.loads(path.read_text())
+    if not isinstance(data.get("houses"), list) or not isinstance(data.get("refused"), list):
+        raise ValueError(f"{CURATED_REL} must contain list keys 'houses' and 'refused'")
+    return data
+
+
+def load_described_installs(repo: Path = ROOT) -> tuple[list[dict[str, Any]], str | None]:
+    """Load ``bundles.json`` ``described`` installs, or return ``([], 'PENDING_PREREQ')``."""
+    path = repo / BUNDLES_REL
+    if not path.is_file():
+        return [], "PENDING_PREREQ"
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return [], "PENDING_PREREQ"
+    described = data.get("described")
+    if not isinstance(described, list) or not described:
+        return [], "PENDING_PREREQ"
+    return described, None
+
+
+def described_install_to_config(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """Convert one ``bundles.json`` ``described`` record into a synthetic config mapping."""
+    install = str(entry.get("install", "described"))
+    cfg: dict[str, Any] = {
+        "name": f"Described {install}",
+        C.CONF_PRICE_SOURCE: "tibber",
+        C.CONF_TIBBER_TOKEN: "tok-described",
+        C.CONF_WEATHER_ENTITY: "weather.described_home",
+        C.CONF_INDOOR_TEMP_ENTITY: "sensor.described_indoor_temp",
+        C.CONF_OUTDOOR_TEMP_ENTITY: "sensor.described_outdoor_temp",
+    }
+    raw_cfg = entry.get("config")
+    if isinstance(raw_cfg, Mapping):
+        for k, v in raw_cfg.items():
+            if v is True and k in ENTITY_KEYS:
+                if k.endswith("_entities"):
+                    cfg[k] = [f"sensor.described_{k}_1"]
+                else:
+                    cfg[k] = M._entity_id_for(f"CONF_{k.upper()}")
+            else:
+                cfg[k] = v
+    return cfg
+
+
+# ---------------------------------------------------------------------------
+# Owner one-number objective & independent plant/DHW-floor checks (realistic)
+# ---------------------------------------------------------------------------
+
+def compute_owner_one_number(
+    cfg: Mapping[str, Any],
+    opt: HeatPumpOptimizer,
+    inputs: Any,
+    result: Any,
+    raw_px: np.ndarray,
+    *,
+    coord_pv_surplus: np.ndarray | None = None,
+    fee_entity_value: float | None = None,
+) -> dict[str, Any] | None:
+    """Compute ``bill + comfort_terms - end_heat_value`` via production symbols."""
+    pw = np.asarray(result.power_schedule, dtype=float)
+    n_steps = len(pw)
+    if n_steps == 0:
+        return None
+    dhw_raw = getattr(result, "dhw_power_schedule", None)
+    dq = np.asarray(dhw_raw, dtype=float) if dhw_raw is not None and len(dhw_raw) else np.zeros(n_steps, dtype=float)
+    tot = pw + dq
+    timestamps = list(getattr(result, "timestamps", ()))
+    if len(timestamps) < n_steps:
+        return None
+    step_min = int(opt.config.time_step_minutes)
+    dt_h = step_min / 60.0
+    step_td = timedelta(minutes=step_min)
+
+    spot = np.asarray(
+        [float(raw_px[int(ts.hour * 4 + ts.minute // 15) % len(raw_px)]) for ts in timestamps[:n_steps]],
+        dtype=float,
+    )
+    schedule = grid_fee.GridFeeSchedule.from_config(cfg)
+    if schedule.active:
+        fees = np.asarray(
+            [
+                float(v if (v := schedule.interval_fee(ts, ts + step_td, fee_entity_value)) is not None else schedule.fixed)
+                for ts in timestamps[:n_steps]
+            ],
+            dtype=float,
+        )
+    else:
+        fees = np.zeros(n_steps, dtype=float)
+    all_in = spot + fees
+
+    pv_src = coord_pv_surplus if coord_pv_surplus is not None else getattr(result, "pv_surplus", None)
+    if pv_src is not None and len(pv_src):
+        pv_arr = np.asarray(pv_src, dtype=float)
+        if len(pv_arr) < n_steps:
+            pv_arr = np.pad(pv_arr, (0, n_steps - len(pv_arr)))
+        else:
+            pv_arr = pv_arr[:n_steps]
+    else:
+        pv_arr = np.zeros(n_steps, dtype=float)
+    self_kw = np.minimum(tot, np.maximum(0.0, pv_arr))
+    grid_kw = np.maximum(0.0, tot - self_kw)
+
+    grid_energy_cost = float(np.sum(grid_kw * dt_h * all_in))
+    grid_fee_share = float(np.sum(grid_kw * dt_h * fees))
+    pv_opp_cost = float(np.sum(self_kw * dt_h * float(opt.config.pv_export_price)))
+
+    baseline_load = np.asarray(opt.config.baseline_load_kw, dtype=float)
+    if baseline_load.size < n_steps:
+        baseline_load = np.zeros(n_steps, dtype=float)
+    else:
+        baseline_load = baseline_load[:n_steps]
+    win_min = max(1, int(opt.config.peak_window_minutes))
+    n_windows = max(1, int(np.ceil((n_steps * step_min) / win_min)))
+    win_days = plan_window_days(n_windows, win_min, timestamps[0])
+    bill_spec = PeakBilling(
+        threshold_kw=float(opt.config.peak_threshold_kw),
+        price_per_kw=float(opt.config.peak_price_per_kw),
+        window_minutes=win_min,
+        dt_hours=dt_h,
+        peaks_averaged=max(1, int(opt.config.peak_count)),
+        window_days=win_days,
+        distinct_days=bool(opt.config.peak_distinct_days),
+    )
+    peak_sek = float(peak_cost(tot, baseline_load, bill_spec))
+    bill = grid_energy_cost + pv_opp_cost + peak_sek
+
+    room_t = np.asarray(result.room_temp_trajectory, dtype=float)
+    if len(room_t) < n_steps + 1:
+        return None
+    upper_raw = getattr(result, "upper_temp_trajectory", None) or result.room_temp_trajectory
+    lower_raw = getattr(result, "lower_temp_trajectory", None) or result.room_temp_trajectory
+    upper_t = np.asarray(upper_raw, dtype=float)[: n_steps + 1]
+    lower_t = np.asarray(lower_raw, dtype=float)[: n_steps + 1]
+    step_hours = np.asarray([ts.hour + ts.minute / 60.0 for ts in timestamps[:n_steps]], dtype=float)
+    c_targets, t_mins, t_maxs, _ = opt._build_comfort_bounds(
+        step_hours,
+        n_steps,
+        inputs.limits.min_temp_margins,
+        inputs.limits.min_temp_floors,
+        step_times=timestamps[:n_steps],
+    )
+    c_band = np.maximum(0.25, c_targets - t_mins)
+    c_pen, c_pull = opt._comfort_terms_batch(
+        room_t[: n_steps + 1][None, :],
+        upper_t[None, :],
+        lower_t[None, :],
+        c_targets,
+        t_mins,
+        t_maxs,
+        c_band,
+    )
+    comfort_terms = float(c_pen[0]) + float(c_pull[0])
+    end_heat_value = -float(getattr(result, "deferred_energy_cost", 0.0))
+    total = bill + comfort_terms - end_heat_value
+    return {
+        "total": round(total, 6),
+        "bill": round(bill, 6),
+        "grid_energy_cost": round(grid_energy_cost, 6),
+        "grid_fee_share": round(grid_fee_share, 6),
+        "pv_opp_cost": round(pv_opp_cost, 6),
+        "peak_cost": round(peak_sek, 6),
+        "comfort_penalty": round(float(c_pen[0]), 6),
+        "comfort_pull": round(float(c_pull[0]), 6),
+        "comfort_terms": round(comfort_terms, 6),
+        "end_heat_value": round(end_heat_value, 6),
+        "finite": bool(all(np.isfinite([total, bill, comfort_terms, end_heat_value, peak_sek]))),
+    }
+
+
+def check_plant_and_dhw_floor(
+    cfg: Mapping[str, Any],
+    p: TM.ThermalParameters,
+    climate: str,
+    result: Any,
+    *,
+    opt: HeatPumpOptimizer | None = None,
+    away_active: bool = False,
+    seed: int = 1,
+) -> dict[str, Any]:
+    """Replay planned schedules through ``house_plant.House`` and inspect DHW/buffer limits."""
+    ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, house_plant.DEFAULT_START_DATE))
+    target = float(cfg.get(C.CONF_TARGET_TEMP, 21.0))
+    tank0 = float(min(max(38.0, 21.0 + 0.8 * max(0.0, target - ot[0])), p.buffer_max_temp - 5.0))
+    s = house_plant.House(cfg, p, seed, tank0)
+    p_max = float(p.max_electrical_power)
+    for q in range(96):
+        h = (q / 4.0) % 24.0
+        o = float(ot[q % len(ot)])
+        sol = float(so[q % len(so)])
+        q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
+        q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
+        if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
+            q_el = max(q_el, min(p_max, 2.0))
+        if s.store and s.S[0][1] > s.top_max:
+            q_el = 0.0
+        for mn in range(15):
+            s.minute(q_el, q_dhw, 0.0, o, sol, h + mn / 60.0, target)
+
+    # Reset missed counter before evaluating the planned horizon (settled warmup is pre-cycle-0).
+    s.missed = 0.0
+    pw = np.asarray(result.power_schedule, dtype=float)
+    dhw_raw = getattr(result, "dhw_power_schedule", None)
+    dq = np.asarray(dhw_raw, dtype=float) if dhw_raw is not None and len(dhw_raw) else np.zeros_like(pw)
+    max_buf = max(x[0] for x in s.S)
+    timestamps = list(getattr(result, "timestamps", ()))
+    for i in range(len(pw)):
+        ts = timestamps[i] if i < len(timestamps) else NOW + timedelta(minutes=15 * i)
+        h = ts.hour + ts.minute / 60.0
+        o = float(ot[int(h * 4) % len(ot)])
+        sol = float(so[int(h * 4) % len(so)])
+        for mn in range(15):
+            s.minute(float(pw[i]), float(dq[i]), 0.0, o, sol, h + mn / 60.0, target)
+        max_buf = max(max_buf, max(x[0] for x in s.S))
+
+    buf_traj = getattr(result, "buffer_temp_trajectory", None) or []
+    plan_max_buf = float(np.nanmax(np.asarray(buf_traj[1:], dtype=float))) if len(buf_traj) > 1 else None
+    dhw_traj = getattr(result, "dhw_temp_trajectory", None) or []
+    dhw_floor_target = (
+        min(float(p.dhw_min_temp), float(away_mod.DEFAULT_AWAY_DHW_MIN_TEMP))
+        if away_active
+        else float(p.dhw_min_temp)
+    )
+    dhw_req = getattr(opt, "_dhw_requirement", None) if opt is not None else None
+    dhw_req_max_gap: float | None = None
+    dhw_floor_min: float | None = None
+    if len(dhw_traj) > 1:
+        planned_t = np.asarray(dhw_traj[1:], dtype=float)
+        if dhw_req is not None and len(dhw_req):
+            req_arr = np.asarray(dhw_req, dtype=float)
+            steps = min(len(planned_t), len(req_arr))
+            dem = req_arr[:steps] >= dhw_floor_target - 1e-6
+            dhw_floor_min = float(np.nanmin(planned_t[:steps][dem])) if np.any(dem) else None
+            gaps = dhw_planner.hot_water_gaps(req_arr, dhw_traj)
+            dhw_req_max_gap = float(np.nanmax(gaps)) if gaps.size else 0.0
+        else:
+            dhw_floor_min = float(np.nanmin(planned_t))
+    dhw_breach_cost = float(getattr(result, "dhw_breach_cost", 0.0) or 0.0)
+    dhw_floor_violated = bool(
+        p.dhw_enabled and not away_active and dhw_floor_min is not None
+        and dhw_floor_min < dhw_floor_target - dhw_planner.SHORTFALL_K
+    )
+    return {
+        "missed_hw_h": round(float(s.missed), 6),
+        "plan_max_buf_c": round(plan_max_buf, 4) if plan_max_buf is not None else None,
+        "plant_max_buf_c": round(float(max_buf), 4),
+        "buffer_max_temp": float(p.buffer_max_temp),
+        "dhw_floor_min_c": round(dhw_floor_min, 4) if dhw_floor_min is not None else None,
+        "dhw_floor_target_c": round(dhw_floor_target, 4),
+        "dhw_req_max_gap_k": round(dhw_req_max_gap, 4) if dhw_req_max_gap is not None else None,
+        "dhw_breach_cost": round(dhw_breach_cost, 6),
+        "dhw_floor_violated": dhw_floor_violated,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Cross-run SUSPECT_IDENTICAL detector
+# ---------------------------------------------------------------------------
+
+def config_fingerprint(cfg: Mapping[str, Any]) -> str:
+    """Stable SHA-256 fingerprint of ``cfg`` excluding display ``name``."""
+    stripped = {k: v for k, v in cfg.items() if k != "name"}
+    blob = json.dumps(stripped, sort_keys=True, separators=(",", ":"), default=repr)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def outcome_signature(out: Mapping[str, Any]) -> str:
+    """Hash normalized outcome signature across energy, writes, status, and owner score."""
+    cycles = out.get("cycles") or []
+    write_counts = [int(c[2]) for c in cycles if isinstance(c, (list, tuple)) and len(c) >= 3]
+    owner = out.get("owner_one_number")
+    owner_total = round(float(owner["total"]), 4) if isinstance(owner, Mapping) and owner.get("total") is not None else None
+    payload = {
+        "kwh": out.get("kwh"),
+        "dhw_kwh": out.get("dhw_kwh"),
+        "max_tot": out.get("max_tot"),
+        "writes": write_counts,
+        "status": out.get("status"),
+        "owner_total": owner_total,
+    }
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def detect_suspect_identical(records: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Flag outcome signatures shared by two or more distinct ``config_hash`` entries."""
+    buckets: dict[str, dict[str, list[str]]] = {}
+    for rec in records:
+        if rec.get("tier") == REFUSED_TIER:
+            continue
+        cfg_hash = rec.get("config_hash")
+        sig = rec.get("outcome_sig") or outcome_signature(rec)
+        if not cfg_hash:
+            continue
+        label = str(rec.get("id", rec.get("i", "?")))
+        buckets.setdefault(sig, {}).setdefault(str(cfg_hash), []).append(label)
+    suspects: list[dict[str, Any]] = []
+    for sig, by_cfg in sorted(buckets.items()):
+        if len(by_cfg) >= 2:
+            ids = sorted(lbl for labels in by_cfg.values() for lbl in labels)
+            suspects.append({"sig": sig, "distinct_configs": len(by_cfg), "ids": ids})
+    return suspects
+
+
+# ---------------------------------------------------------------------------
+# Three operational assertion contracts: refused, realistic, synthetic_breadth
+# ---------------------------------------------------------------------------
+
+def _ordinary_twin_cfg(cfg: Mapping[str, Any], day: str) -> dict[str, Any]:
+    """Strip ONLY ``DAY_OWNED_KEYS[day]`` so curated twins are strictly unconfounded."""
+    out = dict(cfg)
+    for k in M.DAY_OWNED_KEYS.get(day, ()):
+        out.pop(k, None)
+    if day in ("grid_fee_rules", "grid_fee_entity"):
+        out[C.CONF_GRID_FEE_MODE] = grid_fee.MODE_NONE
+    return out
+
+
+def run_refused_fixture(fixture: Mapping[str, Any]) -> dict[str, Any]:
+    """Assert ``run_config_validators()`` matches ``expected_refusals()``; never runs coordinator."""
+    cfg = dict(fixture["config"])
+    p = TM.ThermalParameters.from_config(cfg)
+    actual = asyncio.run(M.run_config_validators(cfg))
+    want = M.expected_refusals(cfg, p)
+    ok = bool(want) and actual == want
+    return {
+        "id": str(fixture.get("id", "refused")),
+        "tier": REFUSED_TIER,
+        "ok": ok,
+        "actual": actual,
+        "expected": want,
+        "config_hash": config_fingerprint(cfg),
+    }
+
+
+def _realistic_failure_reasons(out: Mapping[str, Any]) -> list[str]:
+    """Enforce Part 1 floor plus DHW floor, hard limits, active twin, and owner objective checks."""
+    errs = _house_failure_reasons(out)
+    tier = out.get("tier")
+    if tier == REALISTIC_COMMON and out.get("config_exercised_only"):
+        errs.append(f"common_has_learner_switch={out['config_exercised_only']}")
+    if tier == REALISTIC_EDGE:
+        sa = out.get("stress_axes") or []
+        if not (1 <= len(sa) <= 2):
+            errs.append(f"edge_stress_axes_count={len(sa)}")
+
+    owner = out.get("owner_one_number")
+    if not isinstance(owner, Mapping) or owner.get("finite") is not True:
+        errs.append("owner_score_invalid")
+    else:
+        reconciled = owner["bill"] + owner["comfort_terms"] - owner["end_heat_value"]
+        if abs(reconciled - owner["total"]) > 1e-4:
+            errs.append(f"owner_score_unreconciled={owner['total']} vs {reconciled:.6f}")
+
+    pc = out.get("plant_check")
+    if not isinstance(pc, Mapping):
+        errs.append("plant_check_missing")
+    else:
+        if float(pc.get("missed_hw_h", 0.0)) > 1e-6:
+            errs.append(f"missed_hot_water={pc['missed_hw_h']}")
+        if pc.get("dhw_floor_violated"):
+            errs.append(f"dhw_floor_violation={pc.get('dhw_floor_min_c')}<{pc.get('dhw_floor_target_c')}")
+        plan_buf = pc.get("plan_max_buf_c")
+        if plan_buf is not None and float(plan_buf) > float(pc.get("buffer_max_temp", 70.0)) + 1e-6:
+            errs.append(f"buffer_over_max={plan_buf}>{pc['buffer_max_temp']}")
+
+    if out.get("day", "ordinary") != "ordinary":
+        twin = out.get("twin")
+        if not isinstance(twin, Mapping):
+            errs.append("twin_missing")
+        elif not (twin.get("changed_kwh") or twin.get("changed_writes")):
+            errs.append("twin_inactive")
+    return errs
+
+
+def run_curated_house(
+    entry: Mapping[str, Any],
+    *,
+    do_twin: bool = True,
+) -> dict[str, Any]:
+    """Execute one curated realistic house under the full ``realistic`` assertion contract."""
+    hid = str(entry["id"])
+    tier = str(entry["tier"])
+    clim = str(entry["climate"])
+    day = str(entry.get("day", "ordinary"))
+    price_shape = str(entry["price_shape"])
+    house_size = str(entry.get("house_size", "default"))
+    cfg = dict(entry["config"])
+    form_errs = asyncio.run(M.run_config_validators(cfg))
+    feed_solar = day == "own_solar"
+    seed_peaks = _seed_peaks_for_house(day, house_size)
+    p = TM.ThermalParameters.from_config(cfg)
+    tax = classify_house(cfg, climate=clim, day=day)
+    states, settle_src, settle_s = house_plant.settled_states(cfg, p, clim)
+    res = _run_coordinator_cycles(
+        cfg,
+        clim,
+        price_shape,
+        states,
+        n_cycles=3,
+        do_letgo=True,
+        track_reads=True,
+        feed_solar=feed_solar,
+        seed_peaks=seed_peaks,
+        compute_realistic_metrics=True,
+    )
+    out: dict[str, Any] = {
+        "id": hid,
+        "tier": tier,
+        "day": day,
+        "climate": clim,
+        "price_shape": price_shape,
+        "house_size": house_size,
+        "stress_axes": list(entry.get("stress_axes") or []),
+        "axis_a": tax["axis_a"],
+        "axis_b": tax["axis_b"],
+        "config_hash": config_fingerprint(cfg),
+        "p_max": float(cfg.get(C.CONF_HEAT_PUMP_MAX_POWER, C.DEFAULT_HEAT_PUMP_MAX_POWER)),
+        "form_errors": form_errs,
+        "settle_src": settle_src,
+        "settle_s": round(settle_s, 4),
+        "config_exercised_only": sorted(
+            sw for sw in LEARNER_OR_TRIGGER_SWITCHES
+            if cfg.get(getattr(C, sw), False)
+        ),
+        **res,
+    }
+    if do_twin and day != "ordinary":
+        t_cfg = _ordinary_twin_cfg(cfg, day)
+        diff_keys = {
+            k for k in set(cfg) | set(t_cfg)
+            if repr(cfg.get(k, "<MISSING>")) != repr(t_cfg.get(k, "<MISSING>"))
+        }
+        confound = sorted(diff_keys - M.DAY_OWNED_KEYS[day])
+        t_p = TM.ThermalParameters.from_config(t_cfg)
+        t_st, t_src, t_ss = house_plant.settled_states(t_cfg, t_p, clim)
+        t_res = _run_coordinator_cycles(
+            t_cfg,
+            clim,
+            price_shape,
+            t_st,
+            n_cycles=3,
+            do_letgo=False,
+            track_reads=False,
+            feed_solar=feed_solar,
+            seed_peaks=seed_peaks,
+            compute_realistic_metrics=True,
+        )
+        out["twin"] = {
+            "confound_keys": confound,
+            "day_diff_keys": sorted(diff_keys),
+            "settle_src": t_src,
+            "settle_s": round(t_ss, 4),
+            "kwh_transition": f"{t_res['kwh']} -> {res['kwh']}",
+            "dhw_kwh_transition": f"{t_res['dhw_kwh']} -> {res['dhw_kwh']}",
+            "changed_kwh": (res["kwh"] != t_res["kwh"]) or (res["dhw_kwh"] != t_res["dhw_kwh"]),
+            "changed_writes": ([c[2] for c in res["cycles"]] != [c[2] for c in t_res["cycles"]]),
+            "twin_res": t_res,
+        }
+    out["outcome_sig"] = outcome_signature(out)
+    return out
+
+
 def run_house(
     index: int,
     row: Mapping[str, str],
@@ -1155,6 +1799,7 @@ def run_house(
     feed_solar = day == "own_solar"
     seed_peaks = _seed_peaks_for_house(day, row["house_size"])
     p = TM.ThermalParameters.from_config(cfg)
+    ec_b = ec_mod.EntryConfig.from_mapping(cfg)
     states, settle_src, settle_s = house_plant.settled_states(cfg, p, clim)
     res = _run_coordinator_cycles(
         cfg,
@@ -1169,6 +1814,8 @@ def run_house(
     )
     out: dict[str, Any] = {
         "i": index,
+        "id": f"breadth_{index:03d}",
+        "tier": "synthetic_breadth",
         "day": day,
         "hot_water": row["hot_water"],
         "buffer": row["buffer"],
@@ -1176,6 +1823,9 @@ def run_house(
         "house_size": row["house_size"],
         "orig_climate": clim,
         "climate": clim,
+        "axis_a": classify_axis_a(p),
+        "axis_b": list(classify_axis_b(cfg, p, ec_b, climate=clim, day=day)),
+        "config_hash": config_fingerprint(cfg),
         "p_max": cfg[C.CONF_HEAT_PUMP_MAX_POWER],
         "dropped_switches": dropped,
         "form_errors": form_errs,
@@ -1245,6 +1895,7 @@ def run_house(
             "changed_writes": ([c[2] for c in base_res["cycles"]] != [c[2] for c in t_res["cycles"]]),
             "twin_res": t_res,
         }
+    out["outcome_sig"] = outcome_signature(out)
     return out
 
 
@@ -1517,24 +2168,55 @@ class ReachRecorder:
         sys.monitoring.restart_events()
 
 
+def _strip_docstring(body: list[ast.stmt]) -> list[ast.stmt]:
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    ):
+        return body[1:]
+    return body
+
+
+def _is_type_checking_if(node: ast.stmt) -> bool:
+    if not isinstance(node, ast.If):
+        return False
+    test = node.test
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return True
+    if isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING":
+        return True
+    return False
+
+
+def _strip_func_docstrings(node: ast.FunctionDef | ast.AsyncFunctionDef) -> ast.FunctionDef | ast.AsyncFunctionDef:
+    cleaned = copy.copy(node)
+    cleaned.body = _strip_docstring(list(node.body))
+    return cleaned
+
+
 def _top_level_symbol_map(source: str) -> tuple[dict[str, str], bool, str]:
     """Return ``({qualname: ast_dump}, non_func_stmt_exists, non_func_fingerprint)``.
 
-    Any AST node outside ``FunctionDef``/``AsyncFunctionDef`` — module-level
-    statements/constants as well as class-level constants, annotated fields,
-    and class headers/decorators — is folded into a single non-function
-    fingerprint so editing a module or class constant is never misclassified
-    as zero functions hit.
+    Docstrings and ``if TYPE_CHECKING:`` block bodies are stripped so prose/type-only
+    edits do not trigger ``reaches_all``. Runtime imports, module-level statements/
+    constants, class headers/decorators, and class-level constants/annotated fields
+    stay conservatively folded into ``non_func_fingerprint``.
     """
     tree = ast.parse(source)
     funcs: dict[str, str] = {}
     module_nodes: list[str] = []
 
     def _walk(body: list[ast.stmt], prefix: str) -> None:
-        for node in body:
+        for node in _strip_docstring(body):
+            if _is_type_checking_if(node):
+                if getattr(node, "orelse", None):
+                    _walk(node.orelse, prefix)
+                continue
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 qn = f"{prefix}{node.name}" if prefix else node.name
-                funcs[qn] = ast.dump(node, include_attributes=False)
+                funcs[qn] = ast.dump(_strip_func_docstrings(node), include_attributes=False)
             elif isinstance(node, ast.ClassDef):
                 cp = f"{prefix}{node.name}." if prefix else f"{node.name}."
                 hdr = ast.ClassDef(
@@ -1589,6 +2271,64 @@ def diff_changed_symbols(base_ref: str, repo: Path = ROOT) -> tuple[bool, set[st
     return False, changed_funcs, sorted(reasons)
 
 
+def compute_catalog_hash(
+    breadth_rows: list[Mapping[str, Any]],
+    curated_houses: list[Mapping[str, Any]],
+) -> str:
+    """Compute SHA-256 over the materialized breadth rows and curated house fixtures."""
+    payload = {
+        "schema_version": REACH_SCHEMA_VERSION,
+        "breadth_rows": list(breadth_rows),
+        "curated_houses": [
+            {"id": h["id"], "tier": h["tier"], "config": h["config"]}
+            for h in curated_houses
+        ],
+    }
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=repr)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def build_reach_artifact(
+    breadth_rows: list[Mapping[str, Any]],
+    breadth_reach: list[dict[str, Any]],
+    curated_houses: list[Mapping[str, Any]],
+    curated_reach: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build nightly reach artifact v2 with materialized ``houses()`` and ``catalog_hash``."""
+    return {
+        "schema_version": REACH_SCHEMA_VERSION,
+        "catalog_hash": compute_catalog_hash(breadth_rows, curated_houses),
+        "provisional_shard_cap_min": PROVISIONAL_SHARD_CAP_MINUTES,
+        "nightly_share": list(NIGHTLY_SHARE),
+        "materialized_houses": list(breadth_rows),
+        "curated": list(curated_reach),
+        "houses": list(breadth_reach),
+    }
+
+
+def load_reach_artifact(
+    path: Path | None,
+    curated_houses: list[Mapping[str, Any]],
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Load and validate nightly reach artifact v2 against current curated catalog hash."""
+    if path is None or not path.is_file():
+        return None, "missing"
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None, "unreadable"
+    if not isinstance(data, dict) or not isinstance(data.get("houses"), list):
+        return None, "invalid_schema"
+    mat_rows = data.get("materialized_houses")
+    got_hash = data.get("catalog_hash")
+    if not isinstance(mat_rows, list) or not isinstance(got_hash, str):
+        return None, "missing_catalog_hash"
+    want_hash = compute_catalog_hash(mat_rows, curated_houses)
+    if got_hash != want_hash:
+        return None, "catalog_hash_mismatch"
+    return data, None
+
+
 def select_pr_houses(
     reach_map: Mapping[str, Any] | None,
     *,
@@ -1598,8 +2338,7 @@ def select_pr_houses(
 ) -> tuple[list[int], int, int]:
     """Select houses rarest-first, then cheapest-first, within ``budget_s``.
 
-    Without a readable artifact, falls back to cheapest houses covering every
-    plant axis level. Returns ``(selected_indices, reached_count, total_count)``.
+    Returns ``(selected_indices, reached_count, total_count)``.
     """
     if not reach_map or not isinstance(reach_map.get("houses"), list):
         return [], 0, 0
@@ -1634,8 +2373,246 @@ def select_pr_houses(
     return chosen, len(candidates), total
 
 
+def select_pr_jobs(
+    reach_map: Mapping[str, Any] | None,
+    curated_houses: list[Mapping[str, Any]],
+    *,
+    reaches_all: bool,
+    changed_funcs: set[str],
+    budget_s: float = PR_BUDGET_SECONDS,
+) -> dict[str, Any]:
+    """4-pass PR selector across curated realistic houses, Axis A/B cover, and breadth rows.
+
+    - Pass 1: Diff-reached curated ``realistic`` houses (rarest changed function, then cheapest).
+    - Pass 2: Axis A / Axis B category representatives from curated houses not yet selected.
+    - Pass 3: Diff-reached ``synthetic_breadth`` rows from materialized nightly reach map.
+    - Pass 4: Remaining budget fill (cheapest remaining reached houses).
+    """
+    cur_by_id = {str(h["id"]): h for h in curated_houses}
+    cur_entries = list(reach_map.get("curated", ())) if reach_map else []
+    br_entries = list(reach_map.get("houses", ())) if reach_map else []
+    mat_rows = list(reach_map.get("materialized_houses", ())) if reach_map else []
+    all_entries = cur_entries + br_entries
+    freq: Counter[str] = Counter()
+    for e in all_entries:
+        for fn in e.get("funcs", ()):
+            freq[fn] += 1
+    total_universe = len(cur_entries) + len(br_entries) if reach_map else len(curated_houses)
+
+    def _matches(e: Mapping[str, Any]) -> bool:
+        if reaches_all:
+            return True
+        if not changed_funcs:
+            return False
+        return bool(set(e.get("funcs", ())) & changed_funcs)
+
+    def _key(e: Mapping[str, Any], idx_key: str) -> tuple[int, float, str]:
+        hits = set(e.get("funcs", ())) & changed_funcs
+        rarest = min((freq[fn] for fn in hits), default=total_universe + 1)
+        return (rarest, float(e.get("cpu_s", 1.0)), str(e.get(idx_key, "")))
+
+    chosen_jobs: list[dict[str, Any]] = []
+    seen_cur: set[str] = set()
+    seen_br: set[int] = set()
+    covered_a: set[str] = set()
+    covered_b: set[str] = set()
+    passes: dict[str, int] = {"pass1": 0, "pass2": 0, "pass3": 0, "pass4": 0}
+    spent = 0.0
+
+    def _try_add(job: dict[str, Any], cost: float, pass_name: str, *, allow_first: bool = False) -> bool:
+        nonlocal spent
+        if chosen_jobs and spent + cost > budget_s and not allow_first:
+            return False
+        chosen_jobs.append(job)
+        spent += cost
+        passes[pass_name] += 1
+        covered_a.add(str(job.get("axis_a", "")))
+        for tag in job.get("axis_b", ()):
+            covered_b.add(str(tag))
+        return True
+
+    # If no reach map is present, run curated houses directly (no 74 s M.houses() rebuild).
+    if reach_map is None:
+        for h in curated_houses:
+            hid = str(h["id"])
+            tax = classify_house(h["config"], climate=h.get("climate"), day=h.get("day"))
+            job = {"kind": "curated", "id": hid, "entry": dict(h), "axis_a": tax["axis_a"], "axis_b": tax["axis_b"]}
+            if _try_add(job, 2.0, "pass1", allow_first=(not chosen_jobs)):
+                seen_cur.add(hid)
+        return {
+            "jobs": chosen_jobs,
+            "passes": passes,
+            "reached": len(curated_houses),
+            "total": len(curated_houses),
+            "spent_s": round(spent, 2),
+        }
+
+    reached_cur = [e for e in cur_entries if _matches(e) and str(e.get("id")) in cur_by_id]
+    reached_br = [e for e in br_entries if _matches(e)]
+    reached_total = len(reached_cur) + len(reached_br)
+
+    # Pass 1: Diff-reached curated realistic houses.
+    for e in sorted(reached_cur, key=lambda x: _key(x, "id")):
+        hid = str(e["id"])
+        if hid in seen_cur:
+            continue
+        cost = float(e.get("cpu_s", 2.0))
+        job = {
+            "kind": "curated",
+            "id": hid,
+            "entry": dict(cur_by_id[hid]),
+            "axis_a": e.get("axis_a", ""),
+            "axis_b": list(e.get("axis_b", ())),
+        }
+        if _try_add(job, cost, "pass1"):
+            seen_cur.add(hid)
+
+    # Pass 2: Axis A / Axis B category cover from remaining reached curated houses (or all curated on reaches_all).
+    if reaches_all or reached_total:
+        cover_pool = [
+            e for e in sorted(cur_entries, key=lambda x: (float(x.get("cpu_s", 2.0)), str(x.get("id", ""))))
+            if str(e.get("id")) in cur_by_id and str(e.get("id")) not in seen_cur
+        ]
+        target_a = {str(e.get("axis_a", "")) for e in (reached_cur + reached_br) if e.get("axis_a")}
+        target_b = {str(t) for e in (reached_cur + reached_br) for t in e.get("axis_b", ())}
+        for e in cover_pool:
+            ea = str(e.get("axis_a", ""))
+            eb = set(e.get("axis_b", ()))
+            if (ea and ea in target_a and ea not in covered_a) or ((eb & target_b) - covered_b):
+                hid = str(e["id"])
+                job = {
+                    "kind": "curated",
+                    "id": hid,
+                    "entry": dict(cur_by_id[hid]),
+                    "axis_a": ea,
+                    "axis_b": list(eb),
+                }
+                if _try_add(job, float(e.get("cpu_s", 2.0)), "pass2"):
+                    seen_cur.add(hid)
+
+    # Pass 3: Diff-reached synthetic breadth rows (rarest first, then cheapest).
+    overflow_br: list[dict[str, Any]] = []
+    for e in sorted(reached_br, key=lambda x: _key(x, "i")):
+        idx = int(e["i"])
+        if idx in seen_br or idx < 0 or idx >= len(mat_rows):
+            continue
+        cost = float(e.get("cpu_s", 5.0))
+        job = {
+            "kind": "breadth",
+            "i": idx,
+            "id": f"breadth_{idx:03d}",
+            "row": dict(mat_rows[idx]),
+            "axis_a": e.get("axis_a", ""),
+            "axis_b": list(e.get("axis_b", ())),
+        }
+        if _try_add(job, cost, "pass3"):
+            seen_br.add(idx)
+        else:
+            overflow_br.append(e)
+
+    # Pass 4: Fill remaining budget cheapest-first across skipped reached breadth rows.
+    for e in sorted(overflow_br, key=lambda x: (float(x.get("cpu_s", 5.0)), int(x["i"]))):
+        idx = int(e["i"])
+        if idx in seen_br or idx < 0 or idx >= len(mat_rows):
+            continue
+        job = {
+            "kind": "breadth",
+            "i": idx,
+            "id": f"breadth_{idx:03d}",
+            "row": dict(mat_rows[idx]),
+            "axis_a": e.get("axis_a", ""),
+            "axis_b": list(e.get("axis_b", ())),
+        }
+        if _try_add(job, float(e.get("cpu_s", 5.0)), "pass4"):
+            seen_br.add(idx)
+
+    return {
+        "jobs": chosen_jobs,
+        "passes": passes,
+        "reached": reached_total,
+        "total": total_universe,
+        "spent_s": round(spent, 2),
+    }
+
+
+def _run_job_worker(args: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
+    """Top-level picklable worker executing one curated or breadth job."""
+    job, spec = args
+    warnings.simplefilter("ignore")
+    logging.disable(logging.CRITICAL)
+    if job["kind"] == "curated":
+        out = run_curated_house(job["entry"], do_twin=True)
+        errs = _realistic_failure_reasons(out)
+        return {"job_id": job["id"], "kind": "curated", "out": out, "errs": errs}
+    out = run_house(int(job["i"]), job["row"], spec, do_twin=True)
+    errs = _house_failure_reasons(out)
+    return {"job_id": job["id"], "kind": "breadth", "out": out, "errs": errs}
+
+
+def execute_jobs_parallel(
+    jobs: list[dict[str, Any]],
+    spec: dict[str, Any],
+    *,
+    max_workers: int = MAX_PR_WORKERS,
+) -> list[dict[str, Any]]:
+    """Run selected PR jobs using bounded ``ProcessPoolExecutor`` (inline when workers<=1 or len<=1)."""
+    if not jobs:
+        return []
+    workers = max(1, min(int(max_workers), MAX_PR_WORKERS, len(jobs)))
+    if workers <= 1:
+        results: list[dict[str, Any]] = []
+        for job in jobs:
+            if job["kind"] == "curated":
+                out = run_curated_house(job["entry"], do_twin=True)
+                errs = _realistic_failure_reasons(out)
+            else:
+                out = run_house(int(job["i"]), job["row"], spec, do_twin=True)
+                errs = _house_failure_reasons(out)
+            results.append({"job_id": job["id"], "kind": job["kind"], "out": out, "errs": errs})
+        return results
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(_run_job_worker, [(j, spec) for j in jobs]))
+
+
+def run_pass0_probes(
+    refused_fixtures: list[Mapping[str, Any]],
+    *,
+    allow_known_d2_red: bool = False,
+) -> dict[str, Any]:
+    """Pass 0: fast mandatory probes (CopyFilter, refused fixtures, cooling, combi checks)."""
+    fails: list[str] = []
+    cf = check_copy_filter_self_test()
+    if not cf["ok"]:
+        fails.append(f"copy_filter: {cf}")
+    refused_results = [run_refused_fixture(fx) for fx in refused_fixtures]
+    for rr in refused_results:
+        if not rr["ok"]:
+            fails.append(f"refused:{rr['id']} actual={rr['actual']} expected={rr['expected']}")
+    cool = check_cooling_all()
+    if not cool["ok"]:
+        fails.append("cooling_all")
+    c42 = check_combi_cap_4942((6,))
+    if not c42["ok"]:
+        if allow_known_d2_red:
+            print(f"EXPECTED_RED_D2 combi_4942={json.dumps(c42)}")
+        else:
+            fails.append("combi_4942")
+    c39 = check_combi_step_size_4939_4941()
+    if not c39["ok"]:
+        fails.append("combi_4939_4941")
+    return {
+        "ok": not fails,
+        "fails": fails,
+        "copy_filter_ok": bool(cf["ok"]),
+        "refused_count": len(refused_results),
+        "cooling_ok": bool(cool["ok"]),
+        "combi_4942_ok": bool(c42["ok"]),
+        "combi_39_41_ok": bool(c39["ok"]),
+    }
+
+
 def select_fallback_axis_cover(rows: list[Mapping[str, str]], costs: list[float] | None = None) -> list[int]:
-    """Fallback when no reach artifact is readable: cheapest houses covering every plant axis level."""
+    """Fallback helper: cheapest rows covering every plant axis level."""
     plant_axes = ("layout", "mixing_valve_mode", "two_zone_mode", "hot_water", "buffer")
     need = {(a, r[a]) for r in rows for a in plant_axes if a in r}
     idx_order = sorted(range(len(rows)), key=lambda i: (costs[i] if costs else 0.0, i))
@@ -1935,12 +2912,30 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     arm("ReachRecorder captures repo Python functions", any("thermal_model.py" in h for h in rr.hits), f"hits={len(rr.hits)}")
     arm("ReachRecorder consecutive runs keep PY_START active (restart_events)", rr2.hits == rr.hits and len(rr2.hits) > 0, f"r1={len(rr.hits)} r2={len(rr2.hits)}")
 
-    # 12. House failure detection (_house_failure_reasons) & CLI --select / --nightly integration.
+    # 12. House failure detection (_house_failure_reasons), realistic tier, taxonomy, SUSPECT_IDENTICAL,
+    # docstring/TYPE_CHECKING AST rules, bundles.json described PENDING_PREREQ, and CLI --select/--nightly.
     clean_out = {
+        "id": "clean_test",
+        "tier": REALISTIC_COMMON,
+        "day": "ordinary",
+        "stress_axes": [],
+        "axis_a": "no_valve",
+        "axis_b": ["dhw_none"],
+        "config_exercised_only": [],
         "refused": False, "finite": True, "over_max": 0.0, "over_cap": -0.5,
         "form_errors": [], "settle_src": "plant",
+        "owner_one_number": {
+            "total": 10.0, "bill": 9.0, "comfort_terms": 2.0, "end_heat_value": 1.0, "finite": True,
+        },
+        "plant_check": {
+            "missed_hw_h": 0.0, "plan_max_buf_c": 55.0, "plant_max_buf_c": 55.0, "buffer_max_temp": 70.0,
+            "dhw_floor_min_c": 48.0, "dhw_floor_target_c": 45.0, "dhw_floor_violated": False,
+        },
         "cold_rerun": {"refused": False, "finite": True, "over_max": 0.0, "over_cap": None, "settle_src": "plant"},
-        "twin": {"confound_keys": [], "settle_src": "plant", "twin_res": {"refused": False, "finite": True, "over_max": 0.0, "over_cap": None}},
+        "twin": {
+            "confound_keys": [], "settle_src": "plant", "changed_kwh": True, "changed_writes": False,
+            "twin_res": {"refused": False, "finite": True, "over_max": 0.0, "over_cap": None},
+        },
     }
     arm("_house_failure_reasons accepts clean house", _house_failure_reasons(clean_out) == [])
     for bad_label, bad_patch in (
@@ -1956,6 +2951,101 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     ):
         arm(f"_house_failure_reasons catches {bad_label}", bool(_house_failure_reasons({**clean_out, **bad_patch})))
 
+    arm("_realistic_failure_reasons accepts clean realistic house", _realistic_failure_reasons(clean_out) == [])
+    for bad_label, bad_patch in (
+        ("missed_hw", {"plant_check": {**clean_out["plant_check"], "missed_hw_h": 0.25}}),
+        ("dhw_floor", {"plant_check": {**clean_out["plant_check"], "dhw_floor_violated": True}}),
+        ("buf_over_max", {"plant_check": {**clean_out["plant_check"], "plan_max_buf_c": 75.0}}),
+        ("owner_nonfinite", {"owner_one_number": {**clean_out["owner_one_number"], "finite": False}}),
+        ("owner_unreconciled", {"owner_one_number": {**clean_out["owner_one_number"], "total": 99.0}}),
+        ("common_learner_on", {"config_exercised_only": ["CONF_SYSID_ENABLED"]}),
+        ("edge_zero_stress", {"tier": REALISTIC_EDGE, "stress_axes": []}),
+        ("edge_three_stress", {"tier": REALISTIC_EDGE, "stress_axes": ["a", "b", "c"]}),
+        ("twin_inactive", {"day": "away", "twin": {**clean_out["twin"], "changed_kwh": False, "changed_writes": False}}),
+    ):
+        arm(f"_realistic_failure_reasons catches {bad_label}", bool(_realistic_failure_reasons({**clean_out, **bad_patch})))
+
+    # 13. Curated fixture schema, taxonomy strict partition, and refused tier never starts coordinator.
+    curated_data = load_curated_fixtures(ROOT)
+    cur_houses = curated_data["houses"]
+    cur_refused = curated_data["refused"]
+    arm("setup_curated.json carries 24-36 realistic houses", 24 <= len(cur_houses) <= 36, f"n={len(cur_houses)}")
+    common_ok = all(
+        all(not h["config"].get(getattr(C, sw), False) for sw in LEARNER_OR_TRIGGER_SWITCHES)
+        for h in cur_houses if h["tier"] == REALISTIC_COMMON
+    )
+    edge_ok = all(1 <= len(h.get("stress_axes") or []) <= 2 for h in cur_houses if h["tier"] == REALISTIC_EDGE)
+    arm("realistic:common has all 25 learner/trigger switches OFF", common_ok)
+    arm("realistic:edge-case declares 1-2 stress_axes", edge_ok)
+
+    axis_a_seen = set()
+    axis_b_seen = set()
+    for h in cur_houses:
+        tx = classify_house(h["config"], climate=h["climate"], day=h["day"])
+        axis_a_seen.add(tx["axis_a"])
+        axis_b_seen.update(tx["axis_b"])
+    arm("taxonomy Axis A covers all 5 strict partition cells", axis_a_seen == set(AXIS_A_CELLS), f"seen={sorted(axis_a_seen)}")
+    arm(
+        "taxonomy Axis B covers core hardware tags",
+        {"dhw_none", "dhw_tank", "dhw_combi", "dhw_exchanger", "wood_tank", "wood_coil", "hybrid", "combi_hybrid", "room_source_a", "room_source_b"} <= axis_b_seen,
+        f"missing={sorted({'dhw_none','dhw_tank','dhw_combi','dhw_exchanger','wood_tank','wood_coil','hybrid','combi_hybrid','room_source_a','room_source_b'} - axis_b_seen)}",
+    )
+
+    real_mk = make_hass_and_coord
+    try:
+        def _boom(*a, **kw):
+            raise AssertionError("refused fixture must never start coordinator")
+        globals()["make_hass_and_coord"] = _boom
+        ref_res = [run_refused_fixture(fx) for fx in cur_refused]
+        arm("refused fixtures match expected_refusals without coordinator", bool(ref_res) and all(r["ok"] for r in ref_res), json.dumps(ref_res))
+    finally:
+        globals()["make_hass_and_coord"] = real_mk
+
+    # 14. Cross-run SUSPECT_IDENTICAL detector (collision caught, identical-config null control ignored).
+    sig_same = outcome_signature({"kwh": 5.0, "dhw_kwh": 2.0, "max_tot": 3.0, "cycles": [(0.1, 1, 2)], "status": "ok"})
+    suspects_hit = detect_suspect_identical([
+        {"id": "a", "config_hash": "cfg1", "outcome_sig": sig_same},
+        {"id": "b", "config_hash": "cfg2", "outcome_sig": sig_same},
+    ])
+    suspects_null = detect_suspect_identical([
+        {"id": "a1", "config_hash": "cfg1", "outcome_sig": sig_same},
+        {"id": "a2", "config_hash": "cfg1", "outcome_sig": sig_same},
+    ])
+    arm("SUSPECT_IDENTICAL catches distinct configs with same outcome signature", len(suspects_hit) == 1 and suspects_hit[0]["ids"] == ["a", "b"])
+    arm("SUSPECT_IDENTICAL null control ignores identical config duplicates", suspects_null == [])
+
+    # 15. AST diff strips docstrings and TYPE_CHECKING blocks while keeping runtime imports/constants reaches_all.
+    _, _, doc_a = _top_level_symbol_map('"""old doc"""\nX = 1\ndef f():\n    """old"""\n    return 1\n')
+    _, _, doc_b = _top_level_symbol_map('"""new doc"""\nX = 1\ndef f():\n    """new"""\n    return 1\n')
+    fn_a, _, _ = _top_level_symbol_map('def f():\n    """old"""\n    return 1\n')
+    fn_b, _, _ = _top_level_symbol_map('def f():\n    """new"""\n    return 1\n')
+    _, _, tc_a = _top_level_symbol_map("from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import foo\nX = 1\n")
+    _, _, tc_b = _top_level_symbol_map("from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import bar\nX = 1\n")
+    _, _, imp_a = _top_level_symbol_map("import math\nX = 1\n")
+    _, _, imp_b = _top_level_symbol_map("import json\nX = 1\n")
+    arm("AST diff ignores module/function docstring edits", doc_a == doc_b and fn_a == fn_b)
+    arm("AST diff ignores TYPE_CHECKING block edits", tc_a == tc_b)
+    arm("AST diff keeps runtime import edits conservative (reaches_all)", imp_a != imp_b)
+
+    # 16. bundles.json described loader handles missing (PENDING_PREREQ) and present records.
+    with tempfile.TemporaryDirectory() as td:
+        td_b = Path(td) / "dev" / "audit" / "config"
+        td_b.mkdir(parents=True)
+        (td_b / "bundles.json").write_text(json.dumps({"bundles": []}))
+        items_miss, status_miss = load_described_installs(Path(td))
+        (td_b / "bundles.json").write_text(json.dumps({
+            "bundles": [],
+            "described": [{"install": "syn-1", "config": {"dhw_tank_volume": 300.0, "buffer_tank_temp_entity": True}}],
+        }))
+        items_ok, status_ok = load_described_installs(Path(td))
+        built_desc = described_install_to_config(items_ok[0]) if items_ok else {}
+        arm("load_described_installs returns PENDING_PREREQ when missing", items_miss == [] and status_miss == "PENDING_PREREQ")
+        arm(
+            "load_described_installs parses described installs when present",
+            status_ok is None and len(items_ok) == 1 and built_desc.get(C.CONF_BUFFER_TANK_TEMP_ENTITY, "").startswith("sensor."),
+        )
+
+    # 17. Reach artifact v2 catalog_hash + 4-pass selector + bounded ProcessPoolExecutor + CLI integration.
     _, _, spec_p = M.load_population()
     row0 = {
         "layout": "no_valve",
@@ -1968,11 +3058,33 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         "house_size": "default",
         "price_shape": "winter_typical",
     }
+    mini_cur = cur_houses[:2]
+    art_v2 = build_reach_artifact(
+        [row0],
+        [{"i": 0, "cpu_s": 1.0, "axis_a": "no_valve", "axis_b": ["dhw_none"], "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}],
+        mini_cur,
+        [
+            {"id": mini_cur[0]["id"], "tier": mini_cur[0]["tier"], "axis_a": "no_valve", "axis_b": ["dhw_none"], "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]},
+            {"id": mini_cur[1]["id"], "tier": mini_cur[1]["tier"], "axis_a": "single_tank_valve_store", "axis_b": ["dhw_tank"], "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
+        ],
+    )
+    plan4 = select_pr_jobs(art_v2, mini_cur, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300.0)
+    plan_fb = select_pr_jobs(None, mini_cur, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300.0)
+    arm(
+        "4-pass selector picks curated then breadth without exceeding budget",
+        plan4["passes"]["pass1"] == 1 and plan4["passes"]["pass3"] == 1 and plan4["reached"] == 2,
+        json.dumps(plan4["passes"]),
+    )
+    arm("missing reach artifact falls back directly to curated houses", len(plan_fb["jobs"]) == len(mini_cur) and all(j["kind"] == "curated" for j in plan_fb["jobs"]))
+
     real_m_houses = M.houses
     real_m_load_pop = M.load_population
     real_m_house_cfg = M.house_config
     real_diff_syms = diff_changed_symbols
     real_run_house = run_house
+    real_run_curated = run_curated_house
+    real_load_cur = load_curated_fixtures
+    real_pass0 = run_pass0_probes
     real_c24 = check_combi_24h_lane
     real_c42 = check_combi_cap_4942
     real_c39 = check_combi_step_size_4939_4941
@@ -1980,31 +3092,50 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     try:
         with tempfile.TemporaryDirectory() as td:
             rm_path = Path(td) / "reach.json"
-            rm_path.write_text(json.dumps({
-                "houses": [{"i": 0, "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}]
-            }))
-            seen_sel: list[int] = []
+            rm_path.write_text(json.dumps(art_v2))
+            loaded_ok, err_ok = load_reach_artifact(rm_path, mini_cur)
+            _, err_stale = load_reach_artifact(rm_path, cur_houses[:1])
+            arm("load_reach_artifact validates catalog_hash and flags stale hash", loaded_ok is not None and err_ok is None and err_stale == "catalog_hash_mismatch")
+
+            seen_sel: list[str] = []
 
             def _spy_run_house(index, row, sp, *, do_twin=True):
-                seen_sel.append(index)
-                return real_run_house(index, row, sp, do_twin=do_twin)
+                seen_sel.append(f"breadth_{index}")
+                return {**clean_out, "i": index, "id": f"breadth_{index:03d}", "config_hash": f"bh_{index}", "outcome_sig": f"os_b_{index}"}
+
+            def _spy_run_cur(entry, *, do_twin=True):
+                seen_sel.append(str(entry["id"]))
+                return {**clean_out, "id": entry["id"], "config_hash": f"ch_{entry['id']}", "outcome_sig": f"os_c_{entry['id']}"}
 
             globals()["diff_changed_symbols"] = lambda base, repo=ROOT: (False, {f"{REPO_PREFIX}tariff.py:peak_cost"}, ["probe"])
-            M.houses = lambda *a, **kw: {"houses": [row0]}
+            globals()["load_curated_fixtures"] = lambda repo=ROOT: {"houses": mini_cur, "refused": cur_refused[:1]}
+            globals()["run_pass0_probes"] = lambda ref, **kw: {"ok": True, "fails": []}
+            M.houses = lambda *a, **kw: (_ for _ in ()).throw(AssertionError("M.houses() must not run on valid materialized reach artifact or curated fallback"))
             M.load_population = lambda *a, **kw: ({}, [row0], spec_p)
             M.house_config = lambda row, sp, **kw: dict(min_cfg)
             globals()["run_house"] = _spy_run_house
-            rc_sel_map = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD"])
-            arm("--select with reach-map executes chosen house", rc_sel_map == 0 and seen_sel == [0], f"rc={rc_sel_map} seen={seen_sel}")
+            globals()["run_curated_house"] = _spy_run_cur
+
+            rc_sel_map = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD", "--workers", "1"])
+            arm(
+                "--select with v2 reach-map runs curated+breadth without rebuilding M.houses()",
+                rc_sel_map == 0 and mini_cur[0]["id"] in seen_sel and "breadth_0" in seen_sel,
+                f"rc={rc_sel_map} seen={seen_sel}",
+            )
 
             seen_sel.clear()
-            rc_sel_fb = main(["--select", "--reach-map", str(Path(td) / "missing.json"), "--diff", "HEAD"])
-            arm("--select fallback executes chosen house", rc_sel_fb == 0 and seen_sel == [0], f"rc={rc_sel_fb} seen={seen_sel}")
+            rc_sel_fb = main(["--select", "--reach-map", str(Path(td) / "missing.json"), "--diff", "HEAD", "--workers", "1"])
+            arm(
+                "--select fallback runs curated+probes without rebuilding M.houses()",
+                rc_sel_fb == 0 and set(seen_sel) == {h["id"] for h in mini_cur},
+                f"rc={rc_sel_fb} seen={seen_sel}",
+            )
 
-            globals()["run_house"] = lambda index, row, sp, *, do_twin=True: {**clean_out, "over_max": 0.5}
-            rc_sel_fail = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD"])
+            globals()["run_house"] = lambda index, row, sp, *, do_twin=True: {**clean_out, "over_max": 0.5, "config_hash": "fail_h", "outcome_sig": "fail_os"}
+            rc_sel_fail = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD", "--workers", "1"])
             arm("--select exits non-zero when executed house fails", rc_sel_fail == 1, f"rc={rc_sel_fail}")
 
+            M.houses = lambda *a, **kw: {"houses": [row0]}
             globals()["check_combi_24h_lane"] = lambda *a, **kw: {"ok": True}
             globals()["check_combi_cap_4942"] = lambda *a, **kw: {"ok": True}
             globals()["check_combi_step_size_4939_4941"] = lambda *a, **kw: {"ok": True}
@@ -2017,10 +3148,28 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         M.house_config = real_m_house_cfg
         globals()["diff_changed_symbols"] = real_diff_syms
         globals()["run_house"] = real_run_house
+        globals()["run_curated_house"] = real_run_curated
+        globals()["load_curated_fixtures"] = real_load_cur
+        globals()["run_pass0_probes"] = real_pass0
         globals()["check_combi_24h_lane"] = real_c24
         globals()["check_combi_cap_4942"] = real_c42
         globals()["check_combi_step_size_4939_4941"] = real_c39
         globals()["check_cooling_all"] = real_cool
+
+    # 18. Smoke-check bounded ProcessPoolExecutor execution path across 2 real workers.
+    par_res = execute_jobs_parallel(
+        [
+            {"kind": "curated", "id": cur_houses[0]["id"], "entry": cur_houses[0]},
+            {"kind": "curated", "id": cur_houses[1]["id"], "entry": cur_houses[1]},
+        ],
+        spec_p,
+        max_workers=2,
+    )
+    arm(
+        "ProcessPoolExecutor executes curated jobs across 2 workers",
+        len(par_res) == 2 and all(r["kind"] == "curated" and "owner_one_number" in r["out"] for r in par_res),
+        json.dumps([{"id": r["job_id"], "errs": r["errs"]} for r in par_res]),
+    )
 
     if fails:
         for f in fails:
@@ -2035,60 +3184,86 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Whole-house setup outcome checks and PR reach selector.")
     parser.add_argument("--self-test", action="store_true", help="Run fast deterministic self-tests.")
     parser.add_argument("--allow-known-d2-red", action="store_true", help="Document pre-D2 combi #4942/#4938 red instead of failing self-test.")
-    parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (163 houses + 55 combi + cooling).")
-    parser.add_argument("--emit-reach", type=Path, help="Write per-house sys.monitoring reach map JSON to PATH.")
-    parser.add_argument("--select", action="store_true", help="Select PR houses from reach artifact and git diff.")
+    parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (curated + 163 breadth + 55 combi + cooling).")
+    parser.add_argument("--curated-only", action="store_true", help="Run Pass 0 refused fixtures and curated realistic houses only.")
+    parser.add_argument("--emit-reach", type=Path, help="Write v2 sys.monitoring reach map JSON (with catalog_hash + materialized_houses).")
+    parser.add_argument("--select", action="store_true", help="Run Pass 0 probes and 4-pass PR selector within budget.")
     parser.add_argument("--reach-map", type=Path, help="Path to nightly reach map JSON.")
     parser.add_argument("--diff", default="origin/main", help="Base ref for PR diff reach selection.")
     parser.add_argument("--budget-s", type=float, default=PR_BUDGET_SECONDS, help="PR selection CPU budget in seconds.")
+    parser.add_argument("--workers", type=int, default=MAX_PR_WORKERS, help="Max bounded ProcessPoolExecutor workers for PR selector.")
     parser.add_argument("--probe-combi", action="store_true", help="Run 55 combi 24 h lane + #4942 + #4939/#4941 checks.")
     args = parser.parse_args(argv)
 
     if args.self_test:
         return run_self_test(allow_known_d2_red=args.allow_known_d2_red)
 
-    if args.select:
-        reach_data = None
-        if args.reach_map and args.reach_map.is_file():
-            try:
-                reach_data = json.loads(args.reach_map.read_text())
-            except (OSError, ValueError):
-                reach_data = None
-        reaches_all, changed_funcs, reasons = diff_changed_symbols(args.diff, ROOT)
-        built = None
-        if reach_data is None or not isinstance(reach_data.get("houses"), list) or not reach_data["houses"]:
-            built = M.houses()
-            chosen = select_fallback_axis_cover(built["houses"])
-            total = len(built["houses"])
-            reached = total
-            print(f"reach artifact missing/unreadable; fallback covers plant axes ({reasons})")
-        else:
-            chosen, reached, total = select_pr_houses(
-                reach_data,
-                reaches_all=reaches_all,
-                changed_funcs=changed_funcs,
-                budget_s=args.budget_s,
-            )
-        left = max(0, reached - len(chosen))
-        print(f"reached {reached}, run {len(chosen)}, left to the night {left}")
-        if not chosen:
-            return 0
-        if built is None:
-            built = M.houses()
-        rows = built["houses"]
-        _, _, spec = M.load_population()
+    if args.curated_only:
+        curated = load_curated_fixtures(ROOT)
+        described, desc_status = load_described_installs(ROOT)
+        if desc_status:
+            print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
+        ref_res = [run_refused_fixture(fx) for fx in curated["refused"]]
         failed = 0
-        for idx in chosen:
-            if idx < 0 or idx >= len(rows):
+        for rr in ref_res:
+            if not rr["ok"]:
                 failed += 1
-                print(f"FAIL setup_outcomes house={idx}: index out of range (total={len(rows)})", file=sys.stderr)
-                continue
-            out = run_house(idx, rows[idx], spec, do_twin=True)
-            errs = _house_failure_reasons(out)
+                print(f"FAIL refused={rr['id']}: actual={rr['actual']} expected={rr['expected']}", file=sys.stderr)
+        outs: list[dict[str, Any]] = []
+        for entry in curated["houses"]:
+            out = run_curated_house(entry, do_twin=True)
+            outs.append(out)
+            errs = _realistic_failure_reasons(out)
             if errs:
                 failed += 1
-                print(f"FAIL setup_outcomes house={idx}: {', '.join(errs)}", file=sys.stderr)
-        return 0 if failed == 0 else 1
+                print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
+        suspects = detect_suspect_identical(outs)
+        for s in suspects:
+            print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
+        print(
+            f"RESULT setup_outcomes_curated refused={len(ref_res)} curated={len(outs)} "
+            f"described={len(described)} described_status={desc_status or 'ok'} "
+            f"suspect_identical={len(suspects)} failed={failed}"
+        )
+        return 0 if failed == 0 and not suspects else 1
+
+    if args.select:
+        curated = load_curated_fixtures(ROOT)
+        _described, desc_status = load_described_installs(ROOT)
+        if desc_status:
+            print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
+        p0 = run_pass0_probes(curated["refused"], allow_known_d2_red=args.allow_known_d2_red)
+        reach_data, reach_err = load_reach_artifact(args.reach_map, curated["houses"])
+        reaches_all, changed_funcs, reasons = diff_changed_symbols(args.diff, ROOT)
+        if reach_data is None:
+            print(f"reach artifact {reach_err}; fallback runs curated+probes directly ({reasons})")
+        plan = select_pr_jobs(
+            reach_data,
+            curated["houses"],
+            reaches_all=reaches_all,
+            changed_funcs=changed_funcs,
+            budget_s=args.budget_s,
+        )
+        jobs = plan["jobs"]
+        left = max(0, plan["reached"] - len(jobs))
+        print(f"reached {plan['reached']}, run {len(jobs)}, left to the night {left} passes={plan['passes']}")
+        failed = 0 if p0["ok"] else len(p0["fails"])
+        for pf in p0["fails"]:
+            print(f"FAIL pass0: {pf}", file=sys.stderr)
+        if not jobs:
+            return 0 if failed == 0 else 1
+        spec: dict[str, Any] = {}
+        if any(j["kind"] == "breadth" for j in jobs):
+            _, _, spec = M.load_population()
+        results = execute_jobs_parallel(jobs, spec, max_workers=args.workers)
+        for res_item in results:
+            if res_item["errs"]:
+                failed += 1
+                print(f"FAIL setup_outcomes {res_item['kind']}={res_item['job_id']}: {', '.join(res_item['errs'])}", file=sys.stderr)
+        suspects = detect_suspect_identical([r["out"] for r in results])
+        for s in suspects:
+            print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
+        return 0 if failed == 0 and not suspects else 1
 
     if args.probe_combi:
         c24 = check_combi_24h_lane()
@@ -2098,38 +3273,78 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if (c24["ok"] and c42["ok"] and c39["ok"]) else 1
 
     if args.nightly:
+        curated = load_curated_fixtures(ROOT)
+        described, desc_status = load_described_installs(ROOT)
+        if desc_status:
+            print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
+        ref_res = [run_refused_fixture(fx) for fx in curated["refused"]]
+        failed = 0
+        for rr in ref_res:
+            if not rr["ok"]:
+                failed += 1
+                print(f"FAIL refused={rr['id']}: actual={rr['actual']} expected={rr['expected']}", file=sys.stderr)
+        curated_reach: list[dict[str, Any]] = []
+        all_outs: list[dict[str, Any]] = []
+        for entry in curated["houses"]:
+            t0 = time.process_time()
+            with ReachRecorder(ROOT) as rr:
+                out = run_curated_house(entry, do_twin=True)
+            cpu_s = round(time.process_time() - t0, 3)
+            curated_reach.append({
+                "id": str(entry["id"]),
+                "tier": str(entry["tier"]),
+                "axis_a": out["axis_a"],
+                "axis_b": out["axis_b"],
+                "cpu_s": cpu_s,
+                "funcs": sorted(rr.hits),
+            })
+            all_outs.append(out)
+            errs = _realistic_failure_reasons(out)
+            if errs:
+                failed += 1
+                print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
+
         built = M.houses()
         rows = built["houses"]
         _, _, spec = M.load_population()
         reach_entries: list[dict[str, Any]] = []
-        failed = 0
         for i, row in enumerate(rows):
             t0 = time.process_time()
             with ReachRecorder(ROOT) as rr:
                 out = run_house(i, row, spec, do_twin=True)
             cpu_s = round(time.process_time() - t0, 3)
-            reach_entries.append({"i": i, "cpu_s": cpu_s, "funcs": sorted(rr.hits)})
+            reach_entries.append({
+                "i": i,
+                "axis_a": out["axis_a"],
+                "axis_b": out["axis_b"],
+                "cpu_s": cpu_s,
+                "funcs": sorted(rr.hits),
+            })
+            all_outs.append(out)
             errs = _house_failure_reasons(out)
             if errs:
                 failed += 1
                 print(f"FAIL setup_outcomes house={i}: {', '.join(errs)}", file=sys.stderr)
+        suspects = detect_suspect_identical(all_outs)
+        for s in suspects:
+            print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
         if args.emit_reach is not None:
             args.emit_reach.parent.mkdir(parents=True, exist_ok=True)
-            args.emit_reach.write_text(json.dumps({
-                "provisional_shard_cap_min": PROVISIONAL_SHARD_CAP_MINUTES,
-                "nightly_share": list(NIGHTLY_SHARE),
-                "houses": reach_entries,
-            }))
+            args.emit_reach.write_text(json.dumps(
+                build_reach_artifact(rows, reach_entries, curated["houses"], curated_reach)
+            ))
         c24 = check_combi_24h_lane()
         c42 = check_combi_cap_4942((6,))
         c39 = check_combi_step_size_4939_4941()
         cool = check_cooling_all()
         print(
-            f"RESULT setup_outcomes houses={len(rows)} failed={failed} "
+            f"RESULT setup_outcomes curated={len(curated['houses'])} refused={len(ref_res)} "
+            f"houses={len(rows)} described={len(described)} described_status={desc_status or 'ok'} "
+            f"suspect_identical={len(suspects)} failed={failed} "
             f"combi24_ok={c24['ok']} combi4942_ok={c42['ok']} combi39_41_ok={c39['ok']} "
             f"cooling_ok={cool['ok']}"
         )
-        ok_all = failed == 0 and cool["ok"] and c39["ok"]
+        ok_all = failed == 0 and not suspects and cool["ok"] and c39["ok"]
         if not args.allow_known_d2_red:
             ok_all = ok_all and c24["ok"] and c42["ok"]
         return 0 if ok_all else 1

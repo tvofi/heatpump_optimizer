@@ -421,6 +421,14 @@ about itself.
   unnoticed. It shares `card_rig.mjs` — and through it `dom_stub.mjs` — with
   `card.mjs`, and is skipped alongside them when `node` is absent.
 
+- **house_plant.py**, **generality_matrix.py**, **setup_outcomes.py** form the
+  whole-house suite (`NOT_A_TEST` in `closure.py`): shared plant, 163-row
+  breadth catalog/validators, two-axis taxonomy (5 plant cells; DHW/wood/
+  hybrid/room/tariff/pump tags), `refused`/`realistic`
+  (`dev/audit/config/setup_curated.json`)/`synthetic_breadth` tiers,
+  `SUSPECT_IDENTICAL`, and Pass 0 + 4-pass PR selector (nightly reach-map
+  artifact).
+
 Some files in `tests/` are not tests at all and are excluded from the "every
 script must be wired into `run.sh`" accounting. The exclusion list lives in
 `tests/run.sh`'s `UNWIRED TEST` loop, with a reason on each entry — read it

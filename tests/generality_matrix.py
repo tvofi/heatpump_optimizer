@@ -73,10 +73,12 @@ from heatpump_optimizer import (  # noqa: E402
     entry_config,
     grid_fee,
     heat_curve,
+    hybrid_source,
     inputs,
     mixing_valve,
     power_guard,
     presets,
+    room_source,
     services,
     topology,
     wood_fuel,
@@ -399,6 +401,10 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
 
     if cfg.get(const.CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
         want[const.CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+
+    if hy_ref := hybrid_source.refusal(cfg):
+        want[const.CONF_HYBRID_SOURCE_ENABLED] = hy_ref
+    want.update(room_source.refusal(cfg))
 
     layout = cfg.get(const.CONF_TOPOLOGY_LAYOUT)
     if layout is not None:
