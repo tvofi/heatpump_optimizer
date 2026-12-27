@@ -1988,7 +1988,7 @@ def _refused_heat(
     """``(space, dhw, refused)`` of ``result`` replayed under the tank clamp."""
     sched = np.asarray(result.power_schedule, dtype=float)
     raw = getattr(result, "dhw_power_schedule", None)
-    dhw = np.zeros_like(sched) if raw is None else np.asarray(raw, dtype=float)
+    dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
     ref = opt.model.simulate_trajectory(
         initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
         weather=_with_buffer_exo(opt, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),
