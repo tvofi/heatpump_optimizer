@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-pr4955-tools4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T11:00:16Z"
+  "updated_at": "2026-12-27T12:28:56Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-tools-4-r2",
+    "refs/heads/handoff-body/r12-batch-tools-4-r2",
+    "refs/heads/handoff/fix-r12-pr4955-tools4",
+    "refs/heads/handoff-body/fix-r12-pr4955-tools4"
+  ],
+  "note": "b083927a4cfa3b85dbc63d5b320977aabe559586 (body 8750a16203579ee1834625a10e206cef6a057a98)"
 }

@@ -2,10 +2,9 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "fix-r12-pr4953-r3",
-    "fix-r12-pr4955-tools4"
+    "fix-r12-pr4953-r3"
   ],
-  "updated_at": "2026-12-27T12:27:34Z"
+  "updated_at": "2026-12-27T12:28:56Z"
 }
