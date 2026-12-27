@@ -217,7 +217,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters
+from . import draw_range, emitters, valve_store
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -2973,6 +2973,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The live thermal model and the configuration; each solve builds its own optimizer."""
         thermal_params = ThermalParameters.from_config(config)
         self._thermal_model = ThermalModel(thermal_params)
+        self._valve_shift = valve_store.ValveCurveShift()
         return thermal_params, OptimizationConfig.from_mapping(config)
 
     def _init_runtime_state(
@@ -4655,7 +4656,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
-        _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params))
+        _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
+                        valve_curve_shift_k=valve_store.observe_valve_shift(self._valve_shift, reader, self._thermal_model, _ctx_of(self)._current_state, _ctx_of(self)._thermal_params.mixing_valve_target or _ctx_of(self)._thermal_params.comfort_ceiling, dt_util.now().timestamp() / 3600.0))
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)

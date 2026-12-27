@@ -31,6 +31,7 @@ from .emitters import (
     House, buffer_capacity, circuit_nodes, circuit_total, heated_by, house_emitters, kept_slabs, split_heat, zone_conductances,
 )
 from .valve_store import (
+    shifted_flow_set,
     SourceStep, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, less_heats, lift_delivery, nzone_flow_set, nzone_valve_delivery, shared_heat, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
@@ -438,6 +439,7 @@ def step_legacy_two_zone(
     refused = 0.0
     if throttled:
         flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, house)
+        flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower), p.mixing_valve_target or p.comfort_ceiling)
         *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
             emitter_factor=emitter_factor, setup=(house, heated),

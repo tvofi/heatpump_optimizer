@@ -51,6 +51,7 @@ from .emitters import (
     house_emitters, kept_slabs, opened_house, read_fields, split_heat, stepped_nodes, valve_ua,
 )
 from .valve_store import (
+    shifted_flow_set,
     MeteredStep, SecondSource, SourceStep, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
     direct_limits, floor_weighted_room, less_heats, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, tank_charge_rate, two_tank_active, two_zone_lift, valve_flow_set,
@@ -252,6 +253,8 @@ class ThermalParameters:
     emitter_output: tuple[tuple[str, float], ...] = ()
     #: Per-zone ``water_moves`` overrides during replay or live circulation stop (empty: all move).
     zone_water_moves: tuple[tuple[str, bool], ...] = ()
+    #: In-memory outlet-measured valve curve shift, K (Part 4, applied only when rooms < target).
+    valve_curve_shift_k: float = 0.0
     #: The emitter answers as given; None: never answered, and no default stands in.
     upper_floor_emitter: str | None = None
     lower_floor_emitter: str | None = None
@@ -3461,7 +3464,7 @@ class ThermalModel:
             heats, dT_buf, refused, source_kw = single_valve_rates(
                 p, new_buf, heated, pump_heat_kw + ext_kw + buffer_exo_kw,
                 outdoor_temp, u_eff, valve_target, dt_hours, source,
-                emitter_factor=self._emitter_factor * space_flow, room_heat_kw=room_heat_kw, pump_kw=pump_heat_kw, house=house,
+                emitter_factor=self._emitter_factor * space_flow, room_heat_kw=room_heat_kw, pump_kw=pump_heat_kw, house=house, rooms_c=(state.room_temperature,),
             )
             heats, new_buf = [float(kw) for kw in heats], float(new_buf + dT_buf * dt_hours)
             self._step_emitter_kwh += circuit_total(heats) * dt_hours
@@ -4049,6 +4052,7 @@ class ThermalModel:
             refused_acc: Any = 0.0
             if p.two_zone_enabled and throttled:  # the curve's inputs are per step
                 flow_set = valve_flow_set(p, vt, out_i, u_first, house.curve_ua, u_second, room_i, house)
+                flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower), p.mixing_valve_target or p.comfort_ceiling)
             for _sub in range(n_sub):
                 dt = dt_hours / n_sub
                 exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)
@@ -4131,7 +4135,7 @@ class ThermalModel:
                         # production-call channel exempts.
                         heats, dT_sub, refused_sub, source_sub = single_valve_rates(
                             p, T_buf, heated, pump_heat_i + ext + exo_sub if ext or exo_i else pump_heat_i, out_i,
-                            u_first, vt, dt, src_i, emitter_factor=flow[i], room_heat_kw=room_i, pump_kw=pump_heat_i, house=house,
+                            u_first, vt, dt, src_i, emitter_factor=flow[i], room_heat_kw=room_i, pump_kw=pump_heat_i, house=house, rooms_c=(T_room,),
                         )
                         refused_acc = refused_acc + refused_sub
                         source_acc = source_acc + source_sub
