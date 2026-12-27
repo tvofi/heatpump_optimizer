@@ -1,0 +1,6 @@
+archscore/gate.py --base 5058e9d1086f --head HEAD --body /dev/null: PASS: dS +0.0341 IMPROVES, no gate metric rose (coord_footprint 2498 -> 2495 +0.0017, coordinator_multiassigned_attrs 89 -> 87 +0.0324)
+tests/mutation_table.py --scope changed --base 5058e9d1086f --max 0: 251 unpinned site(s) of 11826 candidate sites, 254 at ratchet base; 33 production files; MUTATION TABLE PASSED (empty pool)
+tools/audit/enumerate.py --self-test: SELF-TEST passed (180 arms)
+dev/audit/harnesses/features_freeze.py tree_refusals: []
+tests/structure.py: 115 counting rules hold; STRUCTURE RATCHET PASSED (all 25 metrics <= tests/structure_budgets.json)
+tools/audit/seat/ref_privacy.py --check: 38 file(s) with a push site, 14 guarded, 342167 line(s) added since 5058e9d1086f judged, 0 refused
