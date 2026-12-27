@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-27T14:33:30Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-disinfection-cycle-clean",
+    "refs/heads/handoff-body/r12-owner-disinfection-cycle-clean"
+  ],
+  "updated_at": "2026-12-27T15:38:43Z",
+  "note": "done 32a6b5352b1548b11842b19bd84642a1241e1fd3"
 }
