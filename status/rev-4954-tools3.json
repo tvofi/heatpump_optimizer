@@ -1,6 +1,10 @@
 {
   "job_id": "rev-4954-tools3",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-27T17:00:14Z"
+  "state": "done",
+  "updated_at": "2026-12-27T17:25:16Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4954-b97440a3@032f2223bce13d4f3b9b8b8cd182990a0d1a936f"
+  ],
+  "note": "Fix review: merge 80da23ecb1be77824064c731c1a42341a4bee3ec (bus-nonce b97440a3cdbec8a2d3bec7e7f0966a7c); orphan verdict + 6 ev/ files pushed; ref_privacy/carry_audit clean"
 }
