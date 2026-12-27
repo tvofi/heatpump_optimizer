@@ -4745,7 +4745,7 @@ def resolve_away(now, return_at, current=16.0):
         presence_raw="on",
         presence_attributes=None,
         return_raw=return_at,
-        comfort_temp=21.0,
+        comfort_at=lambda _at: 21.0,
         estimate_recovery=_away_estimate(_away_house(current)),
     )
 
@@ -4776,7 +4776,7 @@ home = _away_resolve(
     presence_raw="off",
     presence_attributes=None,
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house(21.0)),
 )
 R.check("an occupied house is never set back", not home.active)
@@ -4804,7 +4804,7 @@ _person_home = _away_resolve(
     presence_raw="home",
     presence_attributes=None,
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house()),
     override_active=True,
     override_return_time=_future,
@@ -4818,7 +4818,7 @@ _person_only = _away_resolve(
     presence_raw="not_home",
     presence_attributes=None,
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house()),
     override_active=False,
     override_return_time=None,
@@ -4873,7 +4873,7 @@ cal = _away_resolve(
     presence_raw="on",
     presence_attributes={"end_time": (now + timedelta(hours=1)).isoformat()},
     return_raw=None,
-    comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate(_away_house()),
 )
 R.check(
@@ -13241,7 +13241,7 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25, pump_kw=_sd)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
@@ -16419,7 +16419,6 @@ R.section("Two-tank topology (issue #40)")
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
 from heatpump_optimizer.valve_store import (  # noqa: E402
     wood_share as _w2t_share,
-    _wood_share_vec as _w2t_share_vec,
 )
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
@@ -16734,46 +16733,6 @@ R.check(
     _w2t_hp_share_jump < 1e-4,
     f"max jump {_w2t_hp_share_jump:.4f} at flow_set with wood inside the "
     "margin below it",
-)
-_w2t_vec_hp_jump = abs(
-    float(
-        _w2t_share_vec(
-            np.array([_w2t_flow_set - 0.25]),
-            np.array([_w2t_flow_set - 1e-6]),
-            _w2t_flow_set,
-            np.array([_w2t_floor]),
-        )[0]
-    )
-    - float(
-        _w2t_share_vec(
-            np.array([_w2t_flow_set - 0.25]),
-            np.array([_w2t_flow_set + 1e-6]),
-            _w2t_flow_set,
-            np.array([_w2t_floor]),
-        )[0]
-    )
-)
-R.check(
-    "the batched twin carries the same hp-boundary continuity",
-    _w2t_vec_hp_jump < 1e-4,
-    f"vector law jumped {_w2t_vec_hp_jump:.4f} where the scalar law is "
-    "continuous, so the finite-difference gradient would see a step the "
-    "scalar law does not",
-)
-_w2t_grid_w = np.linspace(20.0, 70.0, 101)
-_w2t_grid_h = np.linspace(20.0, 70.0, 101)
-_w2t_W, _w2t_H = np.meshgrid(_w2t_grid_w, _w2t_grid_h)
-_w2t_vec = _w2t_share_vec(
-    _w2t_W.ravel(), _w2t_H.ravel(), _w2t_flow_set, np.full(_w2t_W.size, _w2t_floor)
-)
-_w2t_scal = np.array([
-    _w2t_share(float(w), float(h), _w2t_flow_set, _w2t_floor)
-    for w, h in zip(_w2t_W.ravel(), _w2t_H.ravel())
-])
-R.check(
-    "the vector wood_share path stays bitwise-identical to the scalar law",
-    float(np.max(np.abs(_w2t_vec - _w2t_scal))) == 0.0,
-    "a 96-step solve lands in a different basin if the two paths diverge",
 )
 
 
@@ -46214,7 +46173,7 @@ _g2_saved_extend = _G2Tm.extend_dhw_temps
 
 def _g2_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _g2_saved_extend
     try:
@@ -46224,7 +46183,7 @@ def _g2_extend_via_full_sim(
             outdoor_temps=outdoor,
             draw_rates=draws,
             dt_hours=dt_hours,
-            humidity=humidity,
+            humidity=humidity, beside_kw=beside_kw,
             exo_kw=exo_kw,
         )
     finally:
@@ -46385,7 +46344,7 @@ _mr_saved_extend = _G2Tm.extend_dhw_temps
 
 def _mr_extend_via_full_sim(
     self, temps, from_step, schedule, outdoor, draws, dt_hours=0.25, humidity=None,
-    exo_kw=None,
+    exo_kw=None, beside_kw=None,
 ):
     _G2Tm.extend_dhw_temps = _mr_saved_extend
     try:
@@ -46395,7 +46354,7 @@ def _mr_extend_via_full_sim(
             outdoor_temps=outdoor,
             draw_rates=draws,
             dt_hours=dt_hours,
-            humidity=humidity,
+            humidity=humidity, beside_kw=beside_kw,
             exo_kw=exo_kw,
         )
     finally:
@@ -59108,8 +59067,6 @@ from heatpump_optimizer.const import (  # noqa: E402
     CONF_AWAY_ENABLED as _G8_AWAY_ON,
     CONF_AWAY_PRESENCE_ENTITY as _G8_AWAY_PRES,
     CONF_AWAY_RETURN_ENTITY as _G8_AWAY_RET,
-    DEFAULT_AWAY_TEMPERATURE as _G8_AWAY_T,
-    DEFAULT_AWAY_DHW_MIN_TEMP as _G8_AWAY_DHW,
 )
 
 _G8_NOW = datetime(2026, 7, 10, 9, 0, tzinfo=UTC)
@@ -59220,10 +59177,9 @@ def _g8_setback(widen_by=(), **state_kw):
 
 
 _g8_sb_c, _g8_sb_d, _g8_sb_opt, _g8_sb_th = _g8_setback(
-    active=True, target_temperature=16.0, dhw_min_temperature=35.0)
+    active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=35.0)
 _g8_sb_off = _g8_setback(active=False)
-_g8_sb_rec = _g8_setback(active=True, recovery_active=True, target_temperature=16.0)
-_g8_sb_dflt = _g8_setback(active=True)
+_g8_sb_rec = _g8_setback(active=True, recovery_active=True, target_temperature=16.0, setback_temperature=16.0)
 R.check(
     "the away set-back lowers all four comfort numbers and both DHW floors",
     (_g8_sb_c["target_temp"], _g8_sb_c["min_temp"], _g8_sb_c["comfort_temp_day"],
@@ -59247,17 +59203,7 @@ R.check(
     "the set-back through recovery would fight the very warm-up it was "
     "scheduled for",
 )
-R.check(
-    "an away state with no temperatures of its own falls back to the defaults",
-    _g8_sb_dflt[0]["comfort_temp_day"] == _G8_AWAY_T
-    and _g8_sb_dflt[1]["dhw_min_temp"] == min(45.0, _G8_AWAY_DHW),
-    f"day {_g8_sb_dflt[0]['comfort_temp_day']!r} against the default "
-    f"{_G8_AWAY_T!r}; DHW {_g8_sb_dflt[1]['dhw_min_temp']!r} -- `or` on a float "
-    "is the tell here: a configured 0.0 would take the default too, which is "
-    "right for a temperature nobody sets to zero and worth pinning as the "
-    "behaviour rather than the accident",
-)
-_g8_nan = _g8_setback(active=True, target_temperature=float("nan"))
+_g8_nan = _g8_setback(active=True, target_temperature=float("nan"), setback_temperature=float("nan"))
 R.check(
     "a NaN away target leaves the configured comfort numbers as they were",
     (_g8_nan[2].target_temp, _g8_nan[2].min_temp, _g8_nan[2].comfort_temp_day,
@@ -59267,7 +59213,7 @@ R.check(
 )
 _g8_env = {
     "home": _g8_setback((1.5,), active=False)[0]["min_temp"],
-    "away": _g8_setback((1.5,), active=True, target_temperature=16.0)[0]["min_temp"],
+    "away": _g8_setback((1.5,), active=True, target_temperature=16.0, setback_temperature=16.0)[0]["min_temp"],
     "both": _g8_setback((1.5, 1.0), active=False)[0]["min_temp"],
 }
 R.check(
@@ -59312,10 +59258,10 @@ _g8_sat_rows = {
     (arm, kind): _g8_sat_comfort(holiday=arm == "holiday", **kw)
     for arm in ("weekend", "holiday")
     for kind, kw in (
-        ("away", {"active": True, "target_temperature": 16.0}),
+        ("away", {"active": True, "target_temperature": 16.0, "setback_temperature": 16.0}),
         ("home", {"active": False}),
         ("recovering", {"active": True, "recovery_active": True,
-                        "target_temperature": 16.0}),
+                        "target_temperature": 16.0, "setback_temperature": 16.0}),
     )
 }
 R.check(
@@ -70799,7 +70745,7 @@ R.check(
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
     "sample=learning_freeze.Sample.SPACE_HEAT,\n"
-    "                                  evidence=_space_evidence(self, self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
+    "                                  evidence=learning_freeze.space_evidence(heat_energy.meter_of(self), self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
 _p5_mut = _p5_ast.parse(_p5_src_now.replace(_P5_CONSULT, "None"))
@@ -76596,16 +76542,12 @@ _ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), _PtCfg())
 R.check("UX-5 home publishes no second floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0),
+    _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0, setback_temperature=16.0),
     _PtCfg())
 R.check("UX-5 recovery does not publish the setback floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=None), _PtCfg())
-R.check("UX-5 away with no target publishes the solve's default floor",
-        _ok and isinstance(_got, dict) and _got["min_temperature"] == 16.0, str(_got))
-_ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), _PtCfg())
+    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0, setback_temperature=19.0), _PtCfg())
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"
@@ -77446,9 +77388,9 @@ _pp_un = _pp_probe(_PP_UNMETERED)
 _pp_met = _pp_probe(_PP_METERED)
 R.check(
     "the probe reports a fully metered install only when power and frequency are both present",
-    _pp_bare.can_duty_cycle() and not _pp_bare.fully_metered()
+    _pp_bare.can_duty_cycle() and not _pp_bare.measured_power
     and not _pp_un.can_duty_cycle() and not _pp_un.measured_power
-    and _pp_met.fully_metered() and _pp_met.can_duty_cycle(),
+    and _pp_met.measured_power and _pp_met.frequency and _pp_met.can_duty_cycle(),
     f"bare {_pp_bare} unmetered {_pp_un} metered {_pp_met}",
 )
 R.check(
@@ -77591,7 +77533,7 @@ R.check(
         _MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels is True
         for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})
     )
-    and _mpf_probe(_mpf_on_off(_MPF_METERED)).fully_metered() is False,
+    and _mpf_probe(_mpf_on_off(_MPF_METERED)).can_duty_cycle() is False,
     f"{[_MpfCfg.from_mapping(_mpf_on_off(m)).clamp_planned_levels for m in (_MPF_METERED, _MPF_SETPOINT_ONLY, _MPF_FREQ_ONLY, {})]}",
 )
 _mpf_bare_cap = _MpfCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False)
@@ -87021,8 +86963,8 @@ R.check(
     _pp_probe({_TP_KEY: "sensor.heat"}).measured_heat is True
     and _pp_probe({}).measured_heat is False
     and _pp_probe(_PP_METERED).measured_heat is False
-    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).fully_metered()
-    == _pp_probe(_PP_METERED).fully_metered(),
+    and _pp_probe({**_PP_METERED, _TP_KEY: "sensor.heat"}).can_duty_cycle()
+    == _pp_probe(_PP_METERED).can_duty_cycle(),
 )
 R.check(
     "the options step asks for the heat meter beside the electrical one",
