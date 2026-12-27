@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T17:01:48Z",
+  "updated_at": "2026-12-27T17:06:19Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "rev-4955-tools4",
     "rev-4959-plantcells"
   ],
-  "load_avg": "0.07",
-  "mem_free_mb": 14150,
-  "note": "claimed rev-4955-tools4, rev-4959-plantcells; 3 active"
+  "load_avg": "7.85",
+  "mem_free_mb": 13183,
+  "note": "polling; 3 active"
 }
