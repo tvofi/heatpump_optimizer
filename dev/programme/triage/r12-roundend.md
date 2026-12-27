@@ -76,8 +76,9 @@ Each `## P<n>:` entry below uses the exact `Verdict:` verb parsed by `tools/audi
 | P866 | P-R12-17 | Carried R11 `LOG` items (`P818`, `P819`, `P820`, `P825`, `P828`, `P829`, `P832`, `P848`) | `r11-roundend.md` | `P825`: `1657861` B / `23749` files (~10% of 16 MiB trigger); others: 0 new production-blocking instances | Blocks no production merge | `LOG` | `REFUSE` | Re-read next round-end triage |
 | P867 | — | Already-built R11 ACCEPTs (`P805`-`P810`, `P826`, `P833`-`P841`, `P843`-`P847`), resolved `P827` friction keys (`#3314`, `#3637`, `#3922`, `#3706`), promoted owner orders (`P-R12-INSTALL-REPLAY`, `P-R12-RELEASE-PAIR`) | `r11-roundend.md`; `r12-friction-status.md`; `R12-CLASS-CLOSE-GOV` carry#40, carry#41 | Merged on `origin/main` (`#4822`, `#4824`, `#4825`, `#4829`, `#4834`, `#4849`, `#4850`, `#4884`) or promoted to live `in-progress` groups | Duplicate / already landed | `REJECT` | `DUPLICATE` | None (open shadows `#3656`, `#3961` stay on `R12-CLASS-CLOSE-GOV`) |
 | P868 | — | Non-proposal items on own routes (decision 0015) and recorded RCA refusals | `R12-CLASS-CLOSE-GOV`, `R12-GOV-selftest-refusals`, R12 friction RCAs, `#4927` | Defects, policy updates, owner orders, external-guard refusals, and one product issue | Outside `proposal-triage.md` bar | `LOG` | `REFUSE` | Keep existing owning routes |
+| P869 | — | Static JS splice arms in `tests/card.mjs` and mark `N-untranslated-splice` barriered in `bugclasses.json` (all 18 R11 seams and Python AST barrier already landed) | `sweep-N-untranslated-splice.md`; `R11-N-untranslated-splice.md`; `bugclasses.json` | `N-untranslated-splice` is `open`, `barrier: null`, 9 instances, `class_rca_on_record: true`; cost test passed `105.3x` (`857 s` vs `8.1 s/release`); all 18 seams + Python AST barrier live at `5058e9d108`; static JS arms missing in `tests/card.mjs` | Required class barrier (exempt under P2) and `105.3x` cost-test pass (<0.1 s added to existing `172.5 s` script) | `ACCEPT` | `ACCEPT` | `R12-PROP-UNTRANSLATED-SPLICE-BARRIER` (S; distinct `bugclasses.json` key from `P852`) |
 
-Totals: **20** entries (`P849`-`P868`): **4** `ACCEPT`, **1** `DUPLICATE` (`REJECT`), **15** `REFUSE` (`REJECT`: 3, `DEFER`: 7, `LOG`: 5).
+Totals: **21** entries (`P849`-`P869`): **5** `ACCEPT`, **1** `DUPLICATE` (`REJECT`), **15** `REFUSE` (`REJECT`: 3, `DEFER`: 7, `LOG`: 5).
 
 ## Rulings
 
@@ -282,18 +283,37 @@ Instances (excluded from the proposal >20% bar):
 Cost: 0 s.
 Binding: keep existing routes; no proposal build group cut here.
 
+## P869: Static JS splice arms and `bugclasses.json` barrier record for `N-untranslated-splice`
+
+Verdict: ACCEPT -> R12-PROP-UNTRANSLATED-SPLICE-BARRIER (new group, size S; `gates_finders: false`; required class barrier).
+Source: `dev/audit/rounds/round11/sweep-N-untranslated-splice.md`; `dev/audit/rca/R11-N-untranslated-splice.md`; `dev/audit/config/bugclasses.json`.
+Instances:
+- `dev/audit/config/bugclasses.json` at `5058e9d108`: `N-untranslated-splice` has `status: "open"`, `barrier: null`, `total: 9`, `nearest_existing: "I4"`, `rca: ["R11-N-untranslated-splice"]`, `trigger: {per_round: true, cross_round: true, barriered_any: false, class_rca_on_record: true}`; `_rca["R11-N-untranslated-splice"]` has `status: "proposed"`, `landed: null`.
+- `dev/audit/rca/R11-N-untranslated-splice.md` cost test: `857 s/release` expected benefit vs `8.1 s/release` standing cost (`105.3x` pass; `9` instances over `148` releases; `0.5 s` estimated arm time). `dev/audit/rounds/round11/D14/N-untranslated-splice/enumerate.py` is not in the tree (`R11-N-untranslated-splice.md:26`), so the missing JS arms are added directly to `tests/card.mjs`.
+- Live seam verification at `5058e9d108` (after `#3821`, `#4196`, `#4222`, `#4237`, and `R12-SEAM-services-repairs-F` `84346736a3`): all 18 R11 sweep seams are closed:
+  - 7 Python seams in `custom_components/heatpump_optimizer/services.py`: `_refuse_quiet` (`501-504`, was `439`), `handle_set_thermal_params` (`831-837`, was `672`), `_simulate_refused` / `handle_simulate_plan` (`451-466`, `923-929`, was `810` and `818`), `handle_apply_schedule` (`1174-1181`, was `1006`), `handle_apply_manual_plan` (`1346-1354`, was `1157`), `handle_diagnose_interval` (`1466-1475`, was `1285`). The 4 remaining `str(...)` matches inside `services.py` `translation_placeholders` (`566`, `574`, `636`, `1337`) wrap user/config identifiers (`target_entry`, `raw`, `raw_expires`), not exceptions.
+  - Card `WhatIfPanel` result branch (`custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:18464-18468`, was `13428`): returns `L("errors.no_answer")` whenever `!first || "error" in first`, never splicing `first.error`. Upstream `coordinator.py:9758` / `9768` `{"error": str(err), ...}` returns are intercepted by `services.py:926-929` (`_simulate_refused`) and `card.js:18464`.
+  - All 10 card `(err && err.message) || err` failure lines route through `failedCall(hass, key, err)` (`card.js:7446-7449`) -> `serviceFailureText(hass, err)` (`card.js:6044-6054`) after `_onHass` calls `hass.loadBackendTranslation("exceptions", "heatpump_optimizer")` (`card.js:22677-22680`). Full scan over `custom_components/heatpump_optimizer/**/*.js` shows 1 `err.message` / `String(err)` line (`card.js:6053`, the no-key / unresolved-key fallback inside `serviceFailureText`) and 0 `L(..., { ... .error })` lines.
+- Already-landed barrier halves at `5058e9d108`:
+  - Python half is live in `tests/features_surface.py:5332-5639` (`_sp_raise_census` / `_sp_unworded`, `_sp_exception_reads`, `_sp_cause_slots` / `_sp_cause_refusals`, `_sp_bare_templates`, `_sp_error_slots`), plus live `simulate_plan` refusal matrix (`tests/features_surface.py:6221-6257`) and `tests/mutation_ledger/killed_by/services.py/handle_simulate_plan.BOOLOP.fb39dd91.json`.
+  - JS behaviour is covered in `tests/card.mjs:1347-1375` (refused-simulation matrix across every `STRINGS` language) and `tests/card.mjs:16062-16105` (`serviceFailureText` + `loadBackendTranslation`), plus `tests/card.mjs:19568` (blocks direct `err:`/`error: serviceFailureText(` outside `failedCall`).
+- Remaining gaps: (1) `tests/card.mjs` has no static check refusing a new `err.message`/`String(err)` outside `serviceFailureText` (`js-errmsg`) or a new `L(..., { ... .error })` (`js-errfield`); (2) `dev/audit/config/bugclasses.json` still lists `N-untranslated-splice` as `open` / `barrier: null` (and `_rca["R11-N-untranslated-splice"]` as `proposed` / `landed: null`).
+Cost: <0.1 s added to existing `tests/card.mjs` (recorded at `172.5 s` in `tests/closures_recorded/tests/card.mjs.json`); adds no new gate script. Neither `tests/card.mjs` nor `dev/audit/config/bugclasses.json` is a capped key in `tests/ci_budgets.json` or `tests/structure_budgets.json` (`tests/ci_budgets.json` holds only `archscore.card_*` metrics, unchanged by test edits).
+Binding: add the two missing static JS splice arms (`js-errmsg`, `js-errfield`) to `tests/card.mjs` with positive/null/mutation controls, then update `N-untranslated-splice` (`status: "barriered"`, `barrier` citing both `tests/features_surface.py:5332-5639` and the new `tests/card.mjs` arms, disclosing the single-hop `_sp_cause_slots` bound and `serviceFailureText`'s no-key fallback) and `_rca["R11-N-untranslated-splice"]` (`status: "landed"`, `landed`) in `dev/audit/config/bugclasses.json`. Do not re-fix already-closed Python/card seams or recreate `enumerate.py`.
+
 ## Plan — Implementation Specs for `R12-OWNER-PROPOSAL-BUILD`
 
-All four `ACCEPT` groups have `gates_finders: false`, size `S`, and default models `fixer: sonnet`, `reviewer: opus`. None overlaps any other `ACCEPT` group's files or open PR `#4954`. **One sequencing constraint:** `R12-PROP-RETIRE-ABSORB-REVIEW` (`P850`) must run **after open PR `#4955` merges** (or merge `origin/main` after `#4955` lands) because `#4955` modifies `dev/governance/roles/fix-review.md`.
+All five `ACCEPT` groups have `gates_finders: false`, size `S`, and default models `fixer: sonnet`, `reviewer: opus`. None overlaps open PR `#4954` or any production file of another `ACCEPT` group; `P852` and `P869` both update `dev/audit/config/bugclasses.json` on distinct keys (`N-missing-unit-scale` vs `N-untranslated-splice`). **One sequencing constraint:** `R12-PROP-RETIRE-ABSORB-REVIEW` (`P850`) must run **after open PR `#4955` merges** (or merge `origin/main` after `#4955` lands) because `#4955` modifies `dev/governance/roles/fix-review.md`.
 
 ### Parallelism matrix
 
 | Group | Triage ref | Size | Parallel with | Wait for | Policy/owner gate |
 |---|---|---|---|---|---|
-| `R12-PROP-OVERSIZED-CLOSURE-HINT` | `dev/programme/triage/r12-roundend.md#P849` | S | `P850`, `P851`, `P852` | None | None |
-| `R12-PROP-RETIRE-ABSORB-REVIEW` | `dev/programme/triage/r12-roundend.md#P850` | S | `P849`, `P851`, `P852` | Open PR `#4955` (shared `fix-review.md`) | `@tvofi` or mandate approval on `fix-review.md` |
-| `R12-PROP-RETIRE-CHAINS` | `dev/programme/triage/r12-roundend.md#P851` | S | `P849`, `P850`, `P852` | None | None |
-| `R12-PROP-UNIT-SCALE-BARRIER` | `dev/programme/triage/r12-roundend.md#P852` | S | `P849`, `P850`, `P851` | None | None |
+| `R12-PROP-OVERSIZED-CLOSURE-HINT` | `dev/programme/triage/r12-roundend.md#P849` | S | `P850`, `P851`, `P852`, `P869` | None | None |
+| `R12-PROP-RETIRE-ABSORB-REVIEW` | `dev/programme/triage/r12-roundend.md#P850` | S | `P849`, `P851`, `P852`, `P869` | Open PR `#4955` (shared `fix-review.md`) | `@tvofi` or mandate approval on `fix-review.md` |
+| `R12-PROP-RETIRE-CHAINS` | `dev/programme/triage/r12-roundend.md#P851` | S | `P849`, `P850`, `P852`, `P869` | None | None |
+| `R12-PROP-UNIT-SCALE-BARRIER` | `dev/programme/triage/r12-roundend.md#P852` | S | `P849`, `P850`, `P851` (key-merge with `P869`) | None | None |
+| `R12-PROP-UNTRANSLATED-SPLICE-BARRIER` | `dev/programme/triage/r12-roundend.md#P869` | S | `P849`, `P850`, `P851` (key-merge with `P852`) | None | None |
 
 ### Spec 1: `R12-PROP-OVERSIZED-CLOSURE-HINT` (`P849`, size S)
 
@@ -310,7 +330,7 @@ All four `ACCEPT` groups have `gates_finders: false`, size `S`, and default mode
   - Boundary test at exactly `seconds == LEASE_SECONDS` (`--single`) vs `LEASE_SECONDS + 0.1` (`closures-autofix`).
   - Mutation proof (`mutant_run.py --probe`): flip `>` to `>=` or replace threshold with `math.inf` and confirm the self-test fails.
 - **`--self-test` requirement:** `python3 -I tools/pr/ci_predict.py --self-test` and `bash tools/pr/prepr.sh --self-test` pass with the new assertions.
-- **Parallelism:** fully parallel with `P850`, `P851`, `P852`. No `*_budgets.json` hit.
+- **Parallelism:** fully parallel with `P850`, `P851`, `P852`, `P869`. No `*_budgets.json` hit.
 
 ### Spec 2: `R12-PROP-RETIRE-ABSORB-REVIEW` (`P850`, size S)
 
@@ -326,7 +346,7 @@ All four `ACCEPT` groups have `gates_finders: false`, size `S`, and default mode
   - Fallback control (if taken): mocked `gh run download` returning rc 1 with `HTTP 403` yields an error naming `403` / download failure, not `no selftest-closures artifact`.
   - Mutation proof: bypass the author check or the single-file check in a copy and confirm `bus.sh --self-test` fails.
 - **`--self-test` requirement:** `bash tools/audit/seat/bus.sh --self-test` (and `python3 -I tools/audit/seat/selftest_absorb.py --self-test` if delegating to `automerge_refusals` or using the fallback), plus `node tools/policy/policy_lint.mjs --budgets`.
-- **Parallelism:** parallel with `P849`, `P851`, `P852`, **but wait for open PR `#4955`** before editing `dev/governance/roles/fix-review.md`. Requires `@tvofi` or mandate approval for the policy file edit.
+- **Parallelism:** parallel with `P849`, `P851`, `P852`, `P869`, **but wait for open PR `#4955`** before editing `dev/governance/roles/fix-review.md`. Requires `@tvofi` or mandate approval for the policy file edit.
 
 ### Spec 3: `R12-PROP-RETIRE-CHAINS` (`P851`, size S)
 
@@ -338,11 +358,11 @@ All four `ACCEPT` groups have `gates_finders: false`, size `S`, and default mode
 - **Acceptance criteria & controls:**
   - `merge_pr.sh` refuses to merge when `posted-verdict` reports a newer `blocked` verdict (same or different head) than local `$E/VERDICT.md` (`merge $S`).
   - `merge_pr.sh` refuses when `posted-verdict` reports `VERDICT` `merge` for a different head than `$S`.
-  - Null control: `posted-verdict` reporting `VERDICT $S <id>` (matching merge verdict) proceeds normally without reposting; no prior verdict (`NONE`) proceeds to first post.
+  - Null control: `posted-verdict` reporting `VERDICT $S <id>` (rc 0, matching merge verdict) proceeds normally without reposting; no prior verdict (`no confirmed verdict on the bus (verdict/<n>)`, rc 1; `tools/audit/seat/merge_train.py:5191,14802-14808`) proceeds to first post.
   - Mutation proof: remove the new `posted-verdict` refusal guard and confirm `merge_pr.sh --self-test` fails.
   - Note: confirm `agy_cloud_admin_merge.py --self-test` already covers a newer `blocked` App comment refusing merge (add nothing if already pinned).
 - **`--self-test` requirement:** `bash tools/audit/seat/merge_pr.sh --self-test` (and `python3 -I tools/audit/seat/agy_cloud_admin_merge.py --self-test` as read-only verification).
-- **Parallelism:** fully parallel with `P849`, `P850`, `P852`. No `*_budgets.json` hit; no CODEOWNERS policy gate.
+- **Parallelism:** fully parallel with `P849`, `P850`, `P852`, `P869`. No `*_budgets.json` hit; no CODEOWNERS policy gate.
 
 ### Spec 4: `R12-PROP-UNIT-SCALE-BARRIER` (`P852`, size S)
 
@@ -365,7 +385,25 @@ All four `ACCEPT` groups have `gates_finders: false`, size `S`, and default mode
   - Null control: existing install goldens untouched (test + metadata only).
   - Mutation proof (`mutant_run.py --probe` or hand mutant on `inputs.py:940`): deleting `/ 100.0` causes `tests/features_inputs.py` to exit non-zero.
 - **`--self-test` requirement:** `HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/features_inputs.py` passes (adds <1 s to the recorded `45.3 s` runtime), plus `python3 tests/structure.py` and `python3 -I tools/audit/fold_ledger.py --self-test` if `fold_ledger.py` reads `bugclasses.json`.
-- **Parallelism:** fully parallel with `P849`, `P850`, `P851`. Do **not** touch `tests/features.py`.
+- **Parallelism:** fully parallel with `P849`, `P850`, `P851`; shares `dev/audit/config/bugclasses.json` with `P869` on distinct keys (`N-missing-unit-scale` vs `N-untranslated-splice`). Do **not** touch `tests/features.py`.
+
+### Spec 5: `R12-PROP-UNTRANSLATED-SPLICE-BARRIER` (`P869`, size S)
+
+- **Owning files:** `tests/card.mjs`, `dev/audit/config/bugclasses.json` (`N-untranslated-splice` and `_rca["R11-N-untranslated-splice"]` entries only). Do **not** touch `custom_components/` (all 18 R11 seams are already closed at `5058e9d108`) or `tests/features_surface.py` (Python AST barrier already live at lines `5332-5639`).
+- **Implementation:**
+  1. In `tests/card.mjs`, beside the `#3798` / `D4-s3-01` checks (`16054-16105`, `19568`), add the two static JS arms from `sweep-N-untranslated-splice.md` scanning every `custom_components/heatpump_optimizer/**/*.js` file (write directly in `tests/card.mjs`; `dev/audit/rounds/round11/D14/N-untranslated-splice/enumerate.py` is absent from the repo):
+     - `js-errmsg`: refuse any `err.message` or `String(err)` outside the single no-key / unresolved-key fallback line inside `serviceFailureText` (currently `card.js:6053`).
+     - `js-errfield`: refuse any `L(..., { ... .error })` call passing a backend `.error` string into a localized card template.
+  2. Update `dev/audit/config/bugclasses.json`:
+     - `N-untranslated-splice`: set `"status": "barriered"` and `"barrier"` citing both the live Python barrier (`tests/features_surface.py:5332-5639`, plus `6221-6257` live `simulate_plan` matrix) and the new `tests/card.mjs` static JS arms (plus `1347-1375`, `16062-16105`, `19568`), disclosing the declared limits (single-hop `_sp_cause_slots` bound in Python and `serviceFailureText`'s no-key / unresolved-key fallback).
+     - `_rca["R11-N-untranslated-splice"]`: set `"status": "landed"` and `"landed"` naming this PR and the landed `#3798` PRs (`#3821`, `#4196`, `#4222`, `#4237`).
+- **Acceptance criteria & controls:**
+  - Positive control: live JS tree passes with exactly the 1 allowed `serviceFailureText` fallback line and 0 `L(..., { ... .error })` sites.
+  - Planted-failure controls (on synthetic source strings): (a) a planted `err.message` or `String(err)` outside `serviceFailureText` is refused; (b) a planted `L("errors.could_not_simulate", { err: first.error })` is refused.
+  - Null control: `serviceFailureText`'s own fallback line passes; `L("errors.no_answer")` passes.
+  - Mutation proof: weaken either regex / widen the allow-list beyond `serviceFailureText` and confirm `tests/card.mjs` fails.
+- **`--self-test` requirement:** `node tests/card.mjs` passes (adds `<0.1 s` to the recorded `172.5 s` runtime), plus `python3 tests/structure.py` and `python3 -I tools/audit/fold_ledger.py --self-test` if `fold_ledger.py` reads `bugclasses.json`.
+- **Parallelism:** fully parallel with `P849`, `P850`, `P851`; shares `dev/audit/config/bugclasses.json` with `P852` on distinct keys (`N-untranslated-splice` vs `N-missing-unit-scale`).
 
 ### Open questions for `@tvofi` / orchestrator
 
@@ -376,19 +414,20 @@ All four `ACCEPT` groups have `gates_finders: false`, size `S`, and default mode
 ## Corrections from Pre-Triage Draft (`1e9860218b`)
 
 - Roster ref advanced `089bf39df7 -> b6b4b63c0a` (`in-progress` 24 -> 28, `not-started` 26 -> 22; carries 21, 40, 41 unchanged).
-- Entry IDs use `## P849:`-`## P868:` (continuing `r11-roundend.md`'s max `P848`) and bare `Verdict: ACCEPT|REJECT|DEFER|LOG` lines so `tools/audit/seat/roster_edit.py` parses every ruling (`P-R12-*` does not match `LABEL = r"P(?:\d+|-[A-Q])\b"`). `P-R12-08` split into `P856` (`LOG`) and `P857` (`DEFER`).
+- Entry IDs use `## P849:`-`## P869:` (continuing `r11-roundend.md`'s max `P848`) and bare `Verdict: ACCEPT|REJECT|DEFER|LOG` lines so `tools/audit/seat/roster_edit.py` parses every ruling (`P-R12-*` does not match `LABEL = r"P(?:\d+|-[A-Q])\b"`). `P-R12-08` split into `P856` (`LOG`) and `P857` (`DEFER`).
 - `P849`: anchored lease threshold to `tests/gate_lock.py:79` (`LEASE_SECONDS = 1800`).
 - `P850`: `bus.sh` currently has 0 `selftest-absorb` matches and `dispatch()` takes `<pr> <head> <reviewer>`, not branch name; added fail-closed PR-metadata spec and open PR `#4955` sequencing constraint on `fix-review.md`.
 - `P851`: verified `merge_train.py` has 0 chain-merge modes and `agy_cloud_admin_merge.py` already enforces newest App verdict via `verify_app_verdict()`; pinpointed `merge_pr.sh:527-531` `posted-verdict` gap.
 - `P852`: `tests/ci_budgets.json` lists `tests/features_inputs.py` only inside its historical `reason` string (not a cap key); `script_runs_per_push` (`76`) and `script_runs_full_case_pr` (`88`) stay flat.
 - `P855`: re-measured `inert_closure_violations()` at `5058e9d108`: `0.004 s` (`recorded_table`) / `0.012 s` (raw JSON), vs `0.015 s` / `0.127 s` in the draft and `0.4 s` in `#4876`.
+- r2 review corrections: added omitted `P869` (`N-untranslated-splice`, verifying all 18 seams and the Python AST barrier are already live at `5058e9d108` and scoping `R12-PROP-UNTRANSLATED-SPLICE-BARRIER` to the missing static JS arms in `tests/card.mjs` plus `bugclasses.json`); corrected `P851` Spec 3's no-prior-verdict `posted-verdict` output from literal `NONE` to `no confirmed verdict on the bus (verdict/<n>)` (rc 1).
 
 ## Sources Enumerated (Null Controls)
 
 - `git grep -n "P-R12"` at `5058e9d108` -> 0 hits.
 - `git ls-tree --name-only HEAD dev/programme/triage/ | grep -v s6-batch` -> 7 files (`r10-round-end.md`, `r11-fold-in.md`, `r11-roundend.md`, `r12-friction-status.md`, `s4-batch1.md`, `s5-batch1.md`, `s5-batch2.md`); `r12-roundend.md` did not exist prior to this record.
 - `dev/audit/rca/R12-*.md`: all 14 files scanned (10 friction RCAs + 4 product/guard RCAs).
-- `dev/audit/rounds/round11/sweep-*.md`: 4 files explicitly routed to round-end proposal triage (`sweep-I1.md`, `sweep-I5.md`, `sweep-N-missing-unit-scale.md`, `sweep-N-move-stale-path.md`).
+- `dev/audit/rounds/round11/sweep-*.md`: 5 files explicitly routed to round-end proposal triage (`sweep-I1.md`, `sweep-I5.md`, `sweep-N-missing-unit-scale.md`, `sweep-N-move-stale-path.md`, `sweep-N-untranslated-splice.md`).
 - `origin/handoff/audit-r12-roster` (`b6b4b63c0a`, 231 groups): all briefs and carries scanned for `proposal|triage|round-end|12b|P-R12|P8\d\d`; diff vs `089bf39df7` touched 18 lines (3 groups moved to `in-progress`, 0 new proposals).
 - Open PRs checked (`gh pr list --state all --limit 15`, `gh pr view 4954/4955`): `#4954` touches only `ci_predict_import_roots.py` and `prepr_6d_arms.py` among related names; `#4955` edits `dev/governance/roles/fix-review.md` and `dev/governance/roles/proposal-triage.md` (sequenced in `P850`).
 - `dev/programme/triage/r11-roundend.md`: all 48 entries (`P801`-`P848`) enumerated; prior `ACCEPT`/`DEFER`/`LOG` items reconciled in `P856`-`P867`.
