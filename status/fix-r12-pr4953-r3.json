@@ -1,7 +1,10 @@
 {
-  "job_id": "fix-r12-pr4953-r3",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T12:53:07Z",
-  "note": "delivered handoff/r12-owner-circulation-planning-p1-r3 (8c3a0b8268), now in local delta review"
+  "worker_conv": "cloud-5",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-circulation-planning-p1-r3",
+    "refs/heads/handoff-body/r12-owner-circulation-planning-p1-r3"
+  ],
+  "updated_at": "2026-12-27T13:39:45Z",
+  "note": "done b623521ad7c72735d474ee13663aaf1b3a0dc739"
 }
