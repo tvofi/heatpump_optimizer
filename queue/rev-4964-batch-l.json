@@ -1,0 +1,14 @@
+{
+  "id": "rev-4964-batch-l",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-4964-batch-l",
+  "pr": 4964,
+  "head": "d0eadbba678e",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4964-batch-l.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4964-*"
+  ],
+  "created_at": "2026-12-27T16:56:54Z"
+}
