@@ -1391,7 +1391,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
         with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
-                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate: admit):
+                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
@@ -1477,12 +1477,12 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
     async def load():
         return None
 
-    async def simulate(cap):
+    async def simulate(cap, _turn):
         asked.append(cap)
         return {"overrides": {"power_cap_kw": cap}, **answer}
 
     _asyncio.run(watch.review(FuseQuestion(
-        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, may_solve=lambda: True,
+        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
         baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
     return watch, asked
 
