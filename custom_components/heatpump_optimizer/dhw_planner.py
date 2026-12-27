@@ -147,21 +147,20 @@ def shortfall_price(prices: np.ndarray) -> float:
     return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
 
 
-def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
+def hot_water_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
     """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
-    initial tank temperature, which is not a planned one and is dropped."""
+    initial tank temperature, which is not a planned one and is dropped; gaps within ``dead_band`` read 0.0."""
     req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
     planned = planned[1:] if planned.size > req.size else planned
     steps = min(planned.size, req.size)
-    return req[:steps] - planned[:steps]
+    return np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g)
 
 
 def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
     """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
     ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
     gaps = hot_water_gaps(requirement, temps)
-    short = gaps[gaps > SHORTFALL_K]
-    return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
+    return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0
 
 
 def _forced_off_with(
@@ -1552,7 +1551,7 @@ class DhwPlanner:
         when there is none). The greedy planner and the floor repair share it."""
         if temps is None:
             temps = self._dhw_plan_temps(plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
-        gaps = requirement - temps[1 : plan.size + 1]
+        gaps = hot_water_gaps(requirement, temps, dead_band=0.0)
         for i in np.where(gaps > SHORTFALL_K)[0]:
             if int(i) not in unreachable:
                 return temps, gaps, int(i)
