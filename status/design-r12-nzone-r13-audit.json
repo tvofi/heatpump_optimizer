@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-27T13:09:36Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-nzone-r13-designs-verified",
+    "refs/heads/handoff-body/r12-nzone-r13-designs-verified"
+  ],
+  "updated_at": "2026-12-27T13:42:09Z",
+  "note": "done 9d5c348ffef4f489d03eb2e42296c841298dc7ce"
 }
