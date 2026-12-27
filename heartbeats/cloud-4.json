@@ -1,14 +1,15 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-27T14:04:40Z",
+  "updated_at": "2026-12-27T14:06:18Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-pr4952-solver-r3",
-    "fix-r12-owner-disinfection-cycle-ready"
+    "fix-r12-owner-disinfection-cycle-ready",
+    "prep-r12-text-docs-setup"
   ],
-  "load_avg": "8.80",
-  "mem_free_mb": 14022,
-  "note": "completed prep-r12-batch-i2-simplify"
+  "load_avg": "8.35",
+  "mem_free_mb": 13992,
+  "note": "claimed prep-r12-text-docs-setup"
 }
