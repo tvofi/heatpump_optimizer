@@ -1,7 +1,7 @@
 {
-  "state": "claimed",
-  "worker": "cloud-1",
-  "worker_conv": "becfc06ee8f7a3e23153b94b0fabab8a",
-  "updated_at": "2026-12-26T19:46:53Z",
-  "note": "dispatched to cloud-1"
+  "id": "fix-r12-one-engine-p2-r3",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T11:23:50Z",
+  "note": "retired superseded 15h+ stale claim from cloud-1 to free cloud slots"
 }

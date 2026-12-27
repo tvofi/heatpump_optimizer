@@ -1,7 +1,7 @@
 {
-  "state": "claimed",
-  "worker": "cloud-1",
-  "worker_conv": "2e9d43371eb0cd778af845ce84cae1bd",
-  "updated_at": "2026-12-26T20:36:02Z",
-  "note": "dispatched to cloud-1"
+  "id": "ciproxy-combi-layered-null-and-eof",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T11:23:50Z",
+  "note": "retired superseded 15h+ stale claim from cloud-1 to free cloud slots"
 }

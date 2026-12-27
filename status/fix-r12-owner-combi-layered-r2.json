@@ -1,6 +1,7 @@
 {
-  "job_id": "fix-r12-owner-combi-layered-r2",
-  "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-26T19:54:22Z"
+  "id": "fix-r12-owner-combi-layered-r2",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T11:23:50Z",
+  "note": "retired superseded 15h+ stale claim from cloud-3 to free cloud slots"
 }

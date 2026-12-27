@@ -1,7 +1,7 @@
 {
-  "state": "claimed",
-  "worker": "cloud-1",
-  "worker_conv": "aedb8a17727fab4da16bb1d7f206c13c",
-  "updated_at": "2026-12-26T20:39:09Z",
-  "note": "dispatched to cloud-1"
+  "id": "review-r12-owner-combi-layered-c86794fc",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T11:23:50Z",
+  "note": "retired superseded 15h+ stale claim from cloud-1 to free cloud slots"
 }
