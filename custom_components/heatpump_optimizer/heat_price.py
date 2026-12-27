@@ -133,6 +133,8 @@ def _heat_cops(
     out = list(cops or ())
     if partload_at is None:
         return out
+    if not thermal_params.cop_partload_derate:
+        return [float(c) for c in out]
     other = list(other_draws or ())
     levels = []
     for i, p in enumerate(draws or ()):

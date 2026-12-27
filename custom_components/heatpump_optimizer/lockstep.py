@@ -97,16 +97,38 @@ class _Shared:
         return self.lanes[self.index].ask(self.asks, rows, args)
 
 
+#: Most rows combined into one batch call; bounds peak allocation across lanes
+#: (seven 97-row gradient batches together spiked replay peak_kib 3.7 -> 14.7 MiB).
+MAX_BATCH_ROWS = 100
+
+
 def _evaluate(lanes: Sequence[_Lane]) -> None:
-    """Answer lanes that ask the same batch of the same arguments: together, or each alone where together raises."""
+    """Answer lanes that ask the same batch of the same arguments: together up to
+    ``MAX_BATCH_ROWS``, or each alone where a combined call raises."""
+    if len(lanes) == 1:
+        batch, own_rows, args = lanes[0].asked
+        try:
+            lanes[0].answer = batch(own_rows, *args)
+        except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
+            lanes[0].answer = err
+        return
+    if sum(len(lane.asked[1]) for lane in lanes) > MAX_BATCH_ROWS:
+        group: list[_Lane] = []
+        size = 0
+        for lane in lanes:
+            count = len(lane.asked[1])
+            if group and size + count > MAX_BATCH_ROWS:
+                _evaluate(group)
+                group, size = [], 0
+            group.append(lane)
+            size += count
+        _evaluate(group)
+        return
     batch, _, args = lanes[0].asked
     rows = [lane.asked[1] for lane in lanes]
     try:
         values = np.split(batch(np.concatenate(rows), *args), np.cumsum([len(r) for r in rows])[:-1])
-    except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
-        if len(lanes) == 1:
-            lanes[0].answer = err
-            return
+    except Exception:  # noqa: BLE001 - the lane whose rows raise gets the error
         for lane in lanes:
             _evaluate([lane])
         return

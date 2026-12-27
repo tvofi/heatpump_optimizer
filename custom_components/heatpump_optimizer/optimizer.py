@@ -1698,10 +1698,11 @@ class _Descents:
     (#4859). With no ``law`` batch there is nothing to lift, and scipy
     differences ``objective`` itself."""
 
-    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
+    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int, memos: dict[bool, dict[bytes, Any]] | None = None) -> None:
         self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
         self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
-        self.memo: dict[bytes, Any] = {}
+        self.memos: dict[bool, dict[bytes, Any]] = {False: {}, True: {}} if memos is None else memos
+        self.memo = self.memos[self.batch is self.law]
         self.lifted, self.lawful = 0, 0  # evaluations of the runs without the ceiling and under it, their restarts aside
 
     def run(self, x0: np.ndarray) -> Any:
@@ -1719,8 +1720,8 @@ class _Descents:
             free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
             if free == self.objective(res.x, *args):
                 return res
-            self.batch, self.memo = self.law, {}
-
+            self.memo.clear()
+            self.batch, self.memo = self.law, self.memos[True]
 
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
@@ -1826,11 +1827,10 @@ def _multi_start_minimize(
         return _memo_val
 
     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
-
+    memos: dict[bool, dict[bytes, Any]] = {False: {}, True: {}}
     kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
-
     def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
-        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
+        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter, memos)
         batch = own.batch
         return own.run(starts[index]), law or own.batch is not batch
 

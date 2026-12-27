@@ -5173,6 +5173,11 @@ def _pin_lockstep():
         return False
     mixed = run_together([partial(work, 1, 1), lambda shared: float(shared(double)(np.array([[-1.0]]), 2.0)[0]), refuse,
                           partial(work, 1, 1, batch=other), lambda shared: shared(None)])
+    calls.clear()
+    with mock.patch("heatpump_optimizer.lockstep.MAX_BATCH_ROWS", 4):
+        chunked = run_together([partial(work, 2, 1), partial(work, 2, 1), partial(work, 3, 1), partial(work, 5, 1)])
+    if chunked != [4.0, 4.0, 6.0, 10.0] or [n for n, _ in calls] != [4, 3, 5]:
+        return False
     return (mixed[0] == 2.0 and isinstance(mixed[1], ValueError) and isinstance(mixed[2], KeyError)
             and mixed[3:] == [1.0, None] and run_together([]) == [] and threading.active_count() == before)
 
@@ -5291,7 +5296,13 @@ def _pin_lockstep_repeat():
     for asks in (batch, batch, lambda m: batch(m)):
         plans.append(om._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), starts, [(0.0, 4.0)] * 2, batch_objective=asks).x.tobytes())
         counts.append(len(asked))
-    return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1
+    free_rows = []
+    def free(m, *a):
+        free_rows.append(len(m))
+        return np.sum((m - 1.0) ** 2, axis=1)
+    om._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), [starts[0], starts[0]], [(0.0, 4.0)] * 2,
+                             batch_objective=batch, free_batch=free)
+    return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1 and 1 not in free_rows
 
 
 def _pin_lockstep_law():

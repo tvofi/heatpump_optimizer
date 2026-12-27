@@ -31,12 +31,18 @@ if TYPE_CHECKING:  # annotations alone: a plan is drawn without loading the solv
     from .optimizer import OptimizationResult
 
 
+#: Exact Python leaf types ``plain_types`` returns unchanged (never numpy scalars or containers).
+_PLAIN_LEAVES = frozenset({float, int, str, bool, type(None)})
+
+
 def plain_types(value: Any) -> Any:
     """Recursively convert numpy scalars/arrays into plain Python types.
 
     Entity attributes have to survive Home Assistant's JSON serialization, and
     orjson rejects numpy types such as ``float32``, ``int64`` and ``ndarray``.
     """
+    if type(value) in _PLAIN_LEAVES:
+        return value
     if isinstance(value, dict):
         return {k: plain_types(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):

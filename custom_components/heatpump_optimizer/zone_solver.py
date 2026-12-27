@@ -21,6 +21,7 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import timedelta
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -268,29 +269,40 @@ class Zone:
     neighbours: tuple[tuple[int, float], ...]
 
 
-def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
-    groups = p.zone_groups or legacy_zone_groups(p)
+@lru_cache(maxsize=16)
+def _zone_table_cached(
+    groups: tuple[ZoneGroupSpec, ...], nzone_active: bool, two_zone_enabled: bool,
+    losses: tuple[float, ...], slab_transfer: float,
+) -> tuple[Zone, ...]:
     arrays = zone_arrays(groups)
     neighbours = [
         tuple((j, g) for j, g in enumerate(row) if g != 0.0) for row in arrays.conductance.tolist()]
-    if p.nzone_active:
+    if nzone_active:
         return tuple(
             Zone(
                 f"air:{g.group_id}", f"air:{g.group_id}", f"slab:{g.group_id}" if slab else None,
                 g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k, g.slab_transfer_kw_per_k if slab else 1.0,
                 ua, area, solar, area, g.exposure_factor, near)
             for g, slab, ua, area, solar, near in zip(
-                groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(),
+                groups, arrays.is_slab.tolist(), losses, arrays.area_share.tolist(),
                 arrays.solar_share.tolist(), neighbours))
-    names = ("upper", "lower") if p.two_zone_enabled else ("room",)
-    losses = ((p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned) if p.two_zone_enabled
-              else (p.heat_loss_coefficient,))
+    names = ("upper", "lower") if two_zone_enabled else ("room",)
     return tuple(
         Zone(
             name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
-            p.slab_heat_transfer_floored if slab else 1.0,
+            slab_transfer if slab else 1.0,
             ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
         for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+
+
+def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
+    if not p.nzone_active and not p.two_zone_enabled:
+        return (Zone(
+            "room", "room", "slab", p.room_thermal_mass, p.slab_thermal_mass,
+            p.slab_heat_transfer_floored, p.heat_loss_coefficient, 1.0, 1.0, 1.0, 1.0, ()),)
+    groups = p.zone_groups or legacy_zone_groups(p)
+    losses = p.zone_heat_losses if p.nzone_active else (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)
+    return _zone_table_cached(groups, p.nzone_active, p.two_zone_enabled, tuple(losses), p.slab_heat_transfer_floored)
 
 
 def per_zone(target: Target, zones: Sequence[Zone]) -> tuple[float, ...]:
@@ -342,13 +354,16 @@ def comfort_terms(
     target, low, high, band = comfort
     breach_price, pull = prices
     plans, rows, n = air.shape
-    under, over = rounded_hinge(low - air, width), rounded_hinge(air - high, width)
-
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
-    under_sq, over_sq, under_l1, over_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, over, ((air - target) / band) ** 2))
+    under = rounded_hinge(low - air, width)
+    under_sq, under_l1 = sums(under ** 2), sums(under)
+    del under
+    over = rounded_hinge(air - high, width)
+    over_sq, over_l1 = sums(over ** 2), sums(over)
+    del over
+    off = sums(((air - target) / band) ** 2)
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
         quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 10.0
