@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:<module> CONST 0f08d8c3",
+  "killed_by": "tests/features_model.py",
+  "old": "LEAD_SIGMA_ALPHA = 0.05",
+  "reason": "Already killed by existing check (#4722) in tests/features_model.py: `lead sigma uses LEAD_SIGMA_ALPHA=0.05 on varying errors (0.4 then 1.0 -> 0.43; constant null -> 0.4) (#4722)`. Verified against origin/main df1b732a1b: CONST (`LEAD_SIGMA_ALPHA = 0.1`) produces 0.46 instead of 0.43."
+}

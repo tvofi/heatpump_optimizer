@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_one_per_day CMP_BOUND b77e0794",
+  "old": "        elif day not in best or kw > best[day][0]:",
+  "reason": "Equivalent (CMP_BOUND, `kw > best[day][0]` -> `>=`): when `day in best` and `kw == best[day][0]`, line 521 writes `(kw, day)` over the already-held `(kw, day)` for the same key, preserving both value and dict order. `_ranked_peaks` filters to finite non-negative floats so `-0.0` does not enter from stored peaks.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:<module> CONST bc617fb2",
+  "killed_by": "tests/open_meteo.py",
+  "old": "_MAX_PLAUSIBLE_GHI = 1400.0",
+  "reason": "Measured on origin/main df1b732a1b: CONST (`_MAX_PLAUSIBLE_GHI = 2800.0`) fails tests/open_meteo.py check `_parse_block rejects GHI above 1400 W/m2 (e.g. 1500 W/m2)` (keeps 1500.0 instead of dropping it)."
+}

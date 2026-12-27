@@ -6983,4 +6983,66 @@ for _rs_name, _rs_got, _rs_want in (
 ):
     R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
 
+
+R.section("R12-SURV-b3-inputs: exact age boundaries and unknown-unit debug log in inputs.py")
+_ib3_now = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_ib3_limit = 10.0
+_ib3_eq_state = FakeState("21.0", last_updated=_ib3_now - timedelta(minutes=_ib3_limit))
+_ib3_over_state = FakeState("21.0", last_updated=_ib3_now - timedelta(minutes=_ib3_limit + 0.1))
+_ib3_r_eq = _InReader(
+    FakeHass({"sensor.ib3_eq": _ib3_eq_state, "sensor.ib3_over": _ib3_over_state}),
+    {"k_eq": "sensor.ib3_eq", "k_over": "sensor.ib3_over"},
+    now=lambda: _ib3_now,
+)
+_ib3_rd_eq = _ib3_r_eq.read("k_eq", max_age_minutes=_ib3_limit)
+_ib3_rd_over = _ib3_r_eq.read("k_over", max_age_minutes=_ib3_limit)
+R.check(
+    "InputReader._age_gate accepts age equal to limit and marks strictly older stale",
+    _ib3_rd_eq.ok and _ib3_rd_eq.problem is None
+    and (not _ib3_rd_over.ok and _ib3_rd_over.problem == "stale"),
+    f"eq=({_ib3_rd_eq.ok},{_ib3_rd_eq.problem}) over=({_ib3_rd_over.ok},{_ib3_rd_over.problem})",
+)
+
+_ib3_zero_state = FakeState("21.0", last_updated=_ib3_now)
+_ib3_future_state = FakeState("21.0", last_updated=_ib3_now + timedelta(seconds=1))
+R.check(
+    "age_of returns timedelta(0) at age 0 and None for a future stamp",
+    _ig_in.age_of(_ib3_zero_state, _ib3_now) == timedelta(0)
+    and _ig_in.age_of(_ib3_future_state, _ib3_now) is None,
+    f"zero={_ig_in.age_of(_ib3_zero_state, _ib3_now)!r} future={_ig_in.age_of(_ib3_future_state, _ib3_now)!r}",
+)
+
+
+class _Ib3LogCap(_zg_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.messages = []
+
+    def emit(self, record):
+        self.messages.append(record.getMessage())
+
+
+_ib3_cap = _Ib3LogCap()
+_ib3_prev_lvl = _ig_in._LOGGER.level
+_ib3_prev_prop = _ig_in._LOGGER.propagate
+_ig_in._LOGGER.addHandler(_ib3_cap)
+_ig_in._LOGGER.setLevel(_zg_logging.DEBUG)
+_ig_in._LOGGER.propagate = False
+try:
+    _ib3_cap.messages.clear()
+    _ig_in._value_in_model_units(FakeState("5.0", unit="W"), 5.0, _ig_in.InputReading("k", "sensor.p"))
+    _ib3_w_msgs = list(_ib3_cap.messages)
+    _ib3_cap.messages.clear()
+    _ig_in._value_in_model_units(FakeState("5.0", unit="bogus"), 5.0, _ig_in.InputReading("k", "sensor.p"))
+    _ib3_bogus_msgs = list(_ib3_cap.messages)
+finally:
+    _ig_in._LOGGER.removeHandler(_ib3_cap)
+    _ig_in._LOGGER.setLevel(_ib3_prev_lvl)
+    _ig_in._LOGGER.propagate = _ib3_prev_prop
+R.check(
+    "_value_in_model_units logs debug for an unknown unit and stays silent for a power unit",
+    not _ib3_w_msgs and len(_ib3_bogus_msgs) == 1 and "bogus" in _ib3_bogus_msgs[0],
+    f"w={_ib3_w_msgs!r} bogus={_ib3_bogus_msgs!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
