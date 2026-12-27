@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CMP_BOUND fe4dab0c",
+  "old": "                    if p90 is not None and np.isfinite(p90) and count > 0:",
+  "reason": "Equivalent (CMP_BOUND, `count > 0` -> `count >= 0`): at `count == 0`, `w = min(1.0, 0 / float(DHW_QUANTILE_MIN_EVENTS)) = 0.0`, and `np.isfinite(p90)` prevents `0.0 * inf`, so `(1.0 - 0.0) * draw_energy + 0.0 * max(0.0, p90) == draw_energy`.",
+  "verdict": "equivalent"
+}

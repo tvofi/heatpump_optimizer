@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first GUARD_OFF 4d962260#2",
+  "old": "            if not candidates:",
+  "reason": "Equivalent (GUARD_OFF): when `candidates` is empty, `added` remains `0.0`, `for j in candidates:` runs zero iterations, and line 2165 (`if added <= 1e-9:`) executes `unreachable.add(k)` with no intervening statements.",
+  "verdict": "equivalent"
+}

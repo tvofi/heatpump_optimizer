@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP cb09571d",
+  "killed_by": "tests/features_dhw.py",
+  "old": "                need = (need + drawn - gain - rise) / max(decay, 1e-6)",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `/ (decay)` exited rc=1 (ZeroDivisionError at decay=0.0)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593",
+  "old": "            horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))",
+  "reason": "Equivalent residual after pinning live clamps: both `horizon = (n_steps)` and `horizon = min(n_steps, (1))` are killed by the R12-SURVIVORS-B1 check in tests/features_dhw.py (isolated probe with MUT_PKG __file__ guard and null control surviving: both exited rc=1). The third variant `2.0 / (dt)` differs only for `dt <= 0` or `0 < dt < 1e-6`: line 1138 already divides `max_lead_hours / dt` unconditionally before line 1254, and for `0 < dt < 1e-6`, `round(2.0 / dt) >= 2e6` clamps to `n_steps` on every practical horizon.",
+  "verdict": "equivalent"
+}

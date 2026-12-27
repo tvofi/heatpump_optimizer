@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 0411bb29",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if value == \"home\":",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if False:` on sensor home check exited rc=1."
+}

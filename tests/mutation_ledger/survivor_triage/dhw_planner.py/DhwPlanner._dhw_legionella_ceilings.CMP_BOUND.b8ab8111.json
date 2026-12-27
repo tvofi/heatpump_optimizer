@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND b8ab8111",
+  "old": "                if temp <= everyday:",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): `lp_max_temp[m]` starts at `everyday` for `m > legionella_step`, and `f(x) = decay * x + gain` is time-invariant and non-decreasing (`decay >= 0`). When `temp = f(prev)` hits `everyday` from `prev > everyday`, `max(everyday, everyday) == everyday`, and by monotonicity `f(everyday) <= f(prev) = everyday` for all subsequent steps.",
+  "verdict": "equivalent"
+}
