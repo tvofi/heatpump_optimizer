@@ -1,0 +1,7 @@
+{
+  "job_id": "prep-r12-batch-i2-simplify",
+  "state": "claimed",
+  "worker": "cloud-4",
+  "claimed_at": "2026-12-27T12:54:49Z",
+  "updated_at": "2026-12-27T12:54:49Z"
+}
