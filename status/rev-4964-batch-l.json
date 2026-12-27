@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "594758c8e0161a06a42758bb7212723c",
-  "updated_at": "2026-12-27T16:57:35Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-27T17:09:21Z",
+  "note": "blocked (metric-gamed: 65915c84f67f packs imports/newlines) ref=316ae88eaccb202fb5ca8ebbfda8fa7cb15069d2"
 }
