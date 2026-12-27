@@ -1,15 +1,15 @@
 {
   "id": "fix-r12-owner-assistant-guide-1a-r3",
   "role": "fixer",
-  "model": "flash",
-  "topic": "r12-owner-assistant-guide-1a",
+  "model": "pro",
+  "topic": "r12-owner-assistant-guide-1a-r3",
   "pr": null,
-  "head": "8bc3ccc0dd890ca77448a4701cfa52f45a581b35",
+  "head": null,
   "repo": "tvofi/heatpump_optimizer",
   "prompt_file": "prompts/fix-r12-owner-assistant-guide-1a-r3.md",
   "return_refs": [
-    "refs/heads/handoff/r12-owner-assistant-guide-1a",
-    "refs/heads/handoff-body/r12-owner-assistant-guide-1a"
+    "refs/heads/handoff/r12-owner-assistant-guide-1a-r3",
+    "refs/heads/handoff-body/r12-owner-assistant-guide-1a-r3"
   ],
-  "created_at": "2026-12-26T16:30:04Z"
+  "created_at": "2026-12-27T16:56:29Z"
 }
