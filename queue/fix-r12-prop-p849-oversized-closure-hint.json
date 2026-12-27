@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-prop-p849-oversized-closure-hint",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-prop-p849-oversized-closure-hint",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-prop-p849-oversized-closure-hint.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-prop-p849-oversized-closure-hint",
+    "refs/heads/handoff-body/r12-prop-p849-oversized-closure-hint"
+  ],
+  "created_at": "2026-12-27T13:28:45Z"
+}
