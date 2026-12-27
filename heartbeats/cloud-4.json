@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-27T11:38:07Z",
+  "updated_at": "2026-12-27T11:47:48Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "fix-r12-plant-cells-tagging",
-    "fix-r12-text-comments-production",
-    "fix-r12-owner-proposal-triage-prep"
+    "fix-r12-text-comments-production"
   ],
-  "load_avg": "14.26",
-  "mem_free_mb": 10445,
-  "note": "claimed fix-r12-owner-proposal-triage-prep"
+  "load_avg": "5.75",
+  "mem_free_mb": 13586,
+  "note": "completed fix-r12-owner-proposal-triage-prep"
 }
