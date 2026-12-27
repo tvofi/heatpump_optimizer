@@ -149,7 +149,8 @@ RAW = {"dev/audit/config/bugclasses.json"}
 #: #1577 that still re-recorded it.
 RETIRED = {"unpinned_sites"}
 #: The ``json.dumps`` shapes the three writers use (mutation_table.py indent 2;
-#: structure.py indent 1 sorted; closure.py indent 1). A file that is not
+#: structure.py indent 1 sorted; closure.py indent 1 sorted, its layout, and plain
+#: indent 1 for a branch cut before that layout). A file that is not
 #: byte-identical under one of them (raw or escaped non-ASCII aside) is
 #: refused, never reformatted.
 FORMATS = (

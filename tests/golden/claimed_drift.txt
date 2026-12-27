@@ -901,3 +901,10 @@
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+
+# R12-OWNER-NIGHT-MINIMUM: config_flow alone moves, ADD-ONLY (5 leaves):
+# night_min_offset (K, default 0.5, range 0 to 3, step 0.1) is added to
+# _initial.temperature, comfort.band.fields, _seeded.comfort.band.fields,
+# and find_setting.setting.config.options (bare and seeded, 227 -> 228).
+# Every other fixture is untouched.
+config_flow  # R12-OWNER-NIGHT-MINIMUM: adds night_min_offset to setup, options, and find_setting

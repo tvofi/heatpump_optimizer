@@ -7,16 +7,18 @@ the owner the same question on that step and FAILS when the answers differ:
 
   1-2 optimizer.classify_space_steps / classify_dhw_steps: a running reason
       (not one of the REASON_IDLE codes) on the step;
+
   3-4 freq_control.FrequencyMap.recommend / evidence_exhausted, with evidence
       at every decile: an answer, or a gate passed, for the step;
+
   5-6 coordinator._async_learn_buffer_cooling's ``heating`` and
       _observe_frequency's ``watch_active``: the value assigned to that local,
       evaluated from the method's own source on the step's action.
 
 This is round 10's D14 sweep-P2 ``probes_p2.py``, rebuilt where that probe no
-longer runs: the coordinator expressions are found by the local they are
-assigned to (not by the comparison text the fix replaces), ``defrost_interval``
-is bound in the sixth probe's namespace, and ``--perturb`` is the null arm
+longer runs. The coordinator expressions are found by the local they are
+assigned to (not by the comparison text the fix replaces), and ``defrost_interval``
+is bound in the sixth probe's namespace. Option ``--perturb`` is the null arm
 rebuilt for the tree it runs on.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_run_owner_probes.py [--perturb]

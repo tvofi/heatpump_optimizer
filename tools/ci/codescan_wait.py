@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pr-contract's code-scanning wait, then the alerts it owes (DESIGN-P2 4.3 steps 1-5; R10-CI-LAYOUT P2b, unit U6).
+"""pr-contract's code-scanning wait, then the alerts it owes (R10-CI-LAYOUT P2b, unit U6).
 
     python3 -I tools/ci/codescan_wait.py --pr N --base B [--base-repeats]    # one red per line on stdout
     python3 -I tools/ci/codescan_wait.py --self-test

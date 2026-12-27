@@ -2,10 +2,10 @@
 """R10-FLY-RAISE-REVIEWABLE (P345): the real-head control for `classify --pr`.
 
 Runs <checkout>/tools/audit/seat/merge_train.py's `classify` CLI against live
-GitHub with one TRANSPORT shim and nothing else changed: a proxy that refuses
+GitHub with one TRANSPORT shim and nothing else changed. A proxy that refuses
 `gh api --paginate`'s numeric-id follow-up links (a cloud seat's) is answered
 by reading `gh api --paginate --slurp P` as the single page `gh api P`, wrapped
-in a list; every read the classifier makes for one pull request is < 100 items.
+in a list. Every read the classifier makes for one pull request is < 100 items.
 Without the shim such a seat's raise_hold Stops and approval_owed fails closed
 (RED, rc 1), which is the designed answer to an unread mandate thread.
 

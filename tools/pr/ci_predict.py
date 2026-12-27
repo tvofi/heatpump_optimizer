@@ -343,7 +343,7 @@ def left_inert(changed, closures, inert_reads, closure, scripts=None):
     The committed table files a Python child's read of an INERT file under
     `inert_reads` alone (`closure.strace_files` splits by the classifier that
     recorded it). Once `tests/closure.py` excepts the file, a recording at
-    this head files the read in the closure, so a closure that omits it is
+    this head files the read in the closure. A closure that omits it is then
     CI's UNDER-SCOPED: probe B2's harness_headers.py on r10_ci_layout_u5's
     run_part.py and unitcheck.py (job 120398407061). 6b never records those,
     because a closure.py edit makes the case FULL. Charged only to a diff
@@ -371,7 +371,7 @@ def no_recording(root, base, changed, closure):
     and predicted `NO recording this run` for a selectable script the diff
     added that no lane named, or whose name a lane edit dropped. The full
     arm's recording set is now derived from the tree (``lane-plan
-    --all-scripts``: every runnable test script but the SLOW_GATED ones), so
+    --all-scripts``: every runnable test script but the SLOW_GATED ones). So
     there is no lane file a new selectable script has to be added to and no
     line whose deletion could drop a recording -- the class cannot fire.
     The job's own missing-recording check holds the derive against the same
