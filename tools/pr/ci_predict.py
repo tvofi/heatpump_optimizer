@@ -1766,35 +1766,93 @@ def apply_inert(root: Path, pairs: set) -> list[tuple[str, str]]:
     return added
 
 
+def _script_seconds(entry: dict) -> float:
+    raw = entry.get("seconds")
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return 0.0
+    return float(raw)
+
+
+def _partition_closure_scripts(
+    root: Path, scripts: set[str]
+) -> tuple[list[tuple[str, float]], list[tuple[str, float]], int]:
+    """Split scripts into (local, oversized, lease_seconds) by recorded duration.
+
+    A script whose recorded duration exceeds `gate_lock.LEASE_SECONDS` cannot
+    finish `--single` inside one gate lease, so callers direct seats to wait
+    for CI `closures-autofix` instead of running `--single` locally.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
+    import gate_lock  # noqa: PLC0415  (tests/gate_lock.py owns LEASE_SECONDS)
+    lease = gate_lock.LEASE_SECONDS
+    rec = closure.recorded_table(root / "tests" / "closures.json")
+    local: list[tuple[str, float]] = []
+    oversized: list[tuple[str, float]] = []
+    for s in sorted(scripts):
+        secs = _script_seconds(rec.get(s, {}))
+        if secs > lease:
+            oversized.append((s, secs))
+        else:
+            local.append((s, secs))
+    return local, oversized, lease
+
+
+def closure_remedy(root: Path, check_output: str) -> str:
+    """One-line remedy for `prepr.sh`'s `closures_verdict` from `closure.py check` output."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    import closure  # noqa: PLC0415  (tests/closure.py owns stale_scripts)
+    scripts = closure.stale_scripts(check_output)
+    if not scripts:
+        return ("run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED "
+                "script and commit tests/closures.json, the commit closures-autofix would push")
+    local, oversized, lease = _partition_closure_scripts(root, scripts)
+    parts = []
+    if local:
+        cmds = "; ".join(f"./tests/derive_closures.sh --single {s}" for s, _ in local)
+        parts.append(f"run `{cmds}` and commit tests/closures.json, the commit closures-autofix would push")
+    if oversized:
+        names = ", ".join(f"{s} ({sec:.0f} s)" for s, sec in oversized)
+        parts.append(f"wait for CI `closures-autofix` for {names} (exceeds {lease} s gate lease)")
+    return "; ".join(parts)
+
+
 def repairs(root: Path, preds, scripts: set) -> list[str]:
     """The repair line for each refusing closures/fast arm, before the handoff.
 
     Before a PR exists no bot runs, so the arm's repair is the fixer's
     (dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md, countermeasure M3). A closure
-    is re-recorded with `--single` per script, whose cost is what CI's last
-    recording of it took (one took five times that on a Darwin seat, the RCA's
-    section 1). A file in no closure is classified in the same diff.
+    is re-recorded with `--single` per script whose recorded duration fits
+    within `gate_lock.LEASE_SECONDS` (one took five times that on a Darwin seat,
+    the RCA's section 1); a script exceeding `LEASE_SECONDS` is directed to CI
+    `closures-autofix`. A file in no closure is classified in the same diff.
     """
     out = []
+    local: list[tuple[str, float]] = []
+    oversized: list[tuple[str, float]] = []
     if scripts:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
-        import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
-        rec = closure.recorded_table(root / "tests" / "closures.json")
-        secs = sum(float(rec.get(s, {}).get("seconds") or 0) for s in scripts)
-        many = len(scripts) > 3
-        out.append(f"an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: "
-                   f"{'; '.join(f'tests/derive_closures.sh --single {s}' for s in sorted(scripts))} "
-                   f"(CI's last recordings of the {len(scripts)} took {secs:.0f} s in all)"
-                   + ("; that many is the orchestrator's to record on Linux, asked for before the handoff"
-                      if many else ""))
+        local, oversized, lease = _partition_closure_scripts(root, scripts)
+        if local:
+            secs = sum(sec for _, sec in local)
+            many = len(local) > 3
+            out.append(f"an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: "
+                       f"{'; '.join(f'tests/derive_closures.sh --single {s}' for s, _ in local)} "
+                       f"(CI's last recordings of the {len(local)} took {secs:.0f} s in all)"
+                       + ("; that many is the orchestrator's to record on Linux, asked for before the handoff"
+                          if many else ""))
+        if oversized:
+            names = ", ".join(f"{s} ({sec:.0f} s)" for s, sec in oversized)
+            out.append(f"an UNDER-SCOPED closure above the {lease} s gate lease is left to CI "
+                       f"`closures-autofix`: {names}")
+    via = "CI `closures-autofix` above" if oversized and not local else "the --single above"
     if any(j == "closures" and l.startswith("UNDER-SCOPED INERT") for j, l in preds):
         out.append("an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and joins "
-                   "the closure by the --single above, the route #3345's topic_grammar.py took")
+                   f"the closure by {via}, the route #3345's topic_grammar.py took")
     if any(j == "closures" and l.startswith("SELF-TEST READS INERT") for j, l in preds):
         out.append("a SELF-TEST READS INERT file is one the host really records, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and "
-                   "joins the host's closure by the --single above, the route #2883 took "
+                   f"joins the host's closure by {via}, the route #2883 took "
                    "(dev/audit/rca/R10-RCA-CLOSURE-ARGV.md)")
     if any(j == "fast" and l.startswith("LAYOUT") for j, l in preds):
         out.append("a LAYOUT refusal is repaired in the diff as `python3 -I tests/layout.py --guard` "
@@ -1936,6 +1994,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="measure what each class-ratchet enumerator opens against its class's `reads`")
     ap.add_argument("--rekey-body", metavar="BODY", help="re-key BODY's moved `## Unpinned sites` lines in place")
     ap.add_argument("--from", dest="frm", metavar="SHA", help="with --rekey-body: the code sha the keys were taken at")
+    ap.add_argument("--closure-remedy", action="store_true",
+                    help="read `closure.py check` output on stdin and print one remedy line")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
@@ -1946,6 +2006,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.frm:
             ap.error("--rekey-body needs --from <code-sha>")
         return rekey_main(root, args.rekey_body, args.frm)
+    if args.closure_remedy:
+        print(closure_remedy(root, sys.stdin.read()))
+        return 0
     pairs: set[tuple[str, str]] = set()
     scripts: set[str] = set()
     notes: list[str] = []
@@ -2142,27 +2205,118 @@ def null_control_self_test(root: Path) -> int:
     return bad
 
 
-def recorded_repair_self_test() -> int:
+def recorded_repair_self_test(repo_root: Path) -> int:
     """The --single repair line prices its scripts from the per-script recordings
-    (tests/closures_recorded/, closure.recorded_table), never a closures.json table."""
+    (tests/closures_recorded/, closure.recorded_table), never a closures.json table,
+    and routes scripts exceeding gate_lock.LEASE_SECONDS to CI closures-autofix."""
     import tempfile
+    sys.path.insert(0, str(repo_root / "tests"))
+    import gate_lock  # noqa: PLC0415
+    lease = gate_lock.LEASE_SECONDS
+    checks: list[tuple[str, bool, object]] = []
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         d = root / "tests" / "closures_recorded" / "tests"
         d.mkdir(parents=True)
         (d / "a.py.json").write_text('{"rc": 0, "seconds": 12.0}\n')
         (d / "b.py.json").write_text('{"rc": 0, "seconds": 30.0}\n')
+        (d / "at.py.json").write_text(f'{{"rc": 0, "seconds": {float(lease)}}}\n')
+        (d / "over.py.json").write_text(f'{{"rc": 0, "seconds": {lease + 0.1}}}\n')
+        (d / "big.py.json").write_text('{"rc": 0, "seconds": 4064.8}\n')
+        (d / "bad_bool.py.json").write_text('{"rc": 0, "seconds": true}\n')
+        (d / "bad_str.py.json").write_text('{"rc": 0, "seconds": "9999"}\n')
+        (d / "bad_null.py.json").write_text('{"rc": 0, "seconds": null}\n')
+        (d / "x1.py.json").write_text('{"rc": 0, "seconds": 1.0}\n')
+        (d / "x2.py.json").write_text('{"rc": 0, "seconds": 2.0}\n')
+        (d / "x3.py.json").write_text('{"rc": 0, "seconds": 3.0}\n')
+        (d / "x4.py.json").write_text('{"rc": 0, "seconds": 4.0}\n')
         (root / "tests" / "closures.json").write_text(
             '{"closures": {}, "recorded": {"tests/a.py": {"rc": 0, "seconds": 999.0}}}\n')
         got = repairs(root, [], {"tests/a.py", "tests/b.py"})
         none = repairs(root, [], {"tests/c.py"})
-    ok = bool(got) and "took 42 s in all" in got[0]
-    print(f"  {'ok  ' if ok else 'FAIL'} the --single repair line sums the scripts' per-script recordings "
-          f"(42 s), not a legacy table's{'' if ok else ' -- ' + repr(got)}")
-    nul = bool(none) and "took 0 s in all" in none[0]
-    print(f"  {'ok  ' if nul else 'FAIL'} null control: a script with no recording adds 0 s"
-          f"{'' if nul else ' -- ' + repr(none)}")
-    return (not ok) + (not nul)
+        at_got = repairs(root, [], {"tests/at.py"})
+        over_got = repairs(root, [], {"tests/over.py"})
+        mixed = repairs(root, [], {"tests/a.py", "tests/big.py"})
+        inert_over = repairs(root, [
+            ("closures", "UNDER-SCOPED INERT tests/big.py: x"),
+            ("closures", "SELF-TEST READS INERT tests/big.py: y"),
+        ], {"tests/big.py"})
+        bad_got = repairs(root, [], {"tests/bad_bool.py", "tests/bad_str.py", "tests/bad_null.py"})
+        three_plus_big = repairs(root, [], {"tests/x1.py", "tests/x2.py", "tests/x3.py", "tests/big.py"})
+        four_local = repairs(root, [], {"tests/x1.py", "tests/x2.py", "tests/x3.py", "tests/x4.py"})
+        rem_at = closure_remedy(root, "UNDER-SCOPED: tests/at.py really reads 1 file(s)\n")
+        rem_over = closure_remedy(root, "UNDER-SCOPED: tests/over.py really reads 1 file(s)\n")
+        rem_mixed = closure_remedy(root, "UNDER-SCOPED: tests/a.py really reads 1 file(s)\n"
+                                         "UNDER-SCOPED: tests/big.py really reads 1 file(s)\n")
+        rem_inert = closure_remedy(root, "INERT READS UNDER-APPROXIMATED: x\n    tests/big.py: docs/x.md\n")
+        rem_fallback = closure_remedy(root, "NOT A FILE: bad entry\n")
+    live_big = repairs(repo_root, [], {"tests/entities.py"})
+    live_fast = repairs(repo_root, [], {"tests/features_plan.py"})
+    live_rem_big = closure_remedy(repo_root, "UNDER-SCOPED: tests/entities.py really reads 1 file(s)\n")
+    live_rem_fast = closure_remedy(repo_root, "UNDER-SCOPED: tests/features_plan.py really reads 1 file(s)\n")
+    checks.extend([
+        ("the --single repair line sums the scripts' per-script recordings (42 s), not a legacy table's",
+         bool(got) and "took 42 s in all" in got[0], got),
+        ("null control: a script with no recording adds 0 s",
+         bool(none) and "took 0 s in all" in none[0], none),
+        (f"boundary: seconds == LEASE_SECONDS ({lease}) still gets --single only",
+         len(at_got) == 1 and "tests/derive_closures.sh --single tests/at.py" in at_got[0]
+         and "closures-autofix" not in at_got[0], at_got),
+        (f"boundary: seconds == LEASE_SECONDS + 0.1 ({lease + 0.1}) gets closures-autofix only",
+         len(over_got) == 1 and "closures-autofix" in over_got[0]
+         and "tests/over.py" in over_got[0] and "--single" not in over_got[0]
+         and "derive_closures.sh" not in over_got[0], over_got),
+        ("mixed set splits fast (--single) and oversized (closures-autofix) into separate lines",
+         len(mixed) == 2
+         and "tests/derive_closures.sh --single tests/a.py" in mixed[0]
+         and "tests/big.py" not in mixed[0] and "took 12 s in all" in mixed[0]
+         and "closures-autofix" in mixed[1] and "tests/big.py" in mixed[1]
+         and "4065 s" in mixed[1] and "--single" not in mixed[1], mixed),
+        ("oversized script with INERT warnings names closures-autofix and never --single",
+         bool(inert_over) and all("--single" not in ln and "derive_closures.sh" not in ln for ln in inert_over)
+         and any("closures-autofix" in ln for ln in inert_over), inert_over),
+        ("malformed seconds (bool/str/null) fall back safely to 0 s (--single)",
+         len(bad_got) == 1 and "took 0 s in all" in bad_got[0]
+         and "closures-autofix" not in bad_got[0], bad_got),
+        ("3 local + 1 oversized does not trigger >3 local orchestrator warning",
+         len(three_plus_big) == 2
+         and "asked for before the handoff" not in three_plus_big[0]
+         and "closures-autofix" in three_plus_big[1], three_plus_big),
+        ("4 local scripts still trigger >3 local orchestrator warning",
+         len(four_local) == 1 and "asked for before the handoff" in four_local[0], four_local),
+        ("live control: tests/entities.py (> LEASE_SECONDS) names closures-autofix only",
+         len(live_big) == 1 and "closures-autofix" in live_big[0]
+         and "tests/entities.py" in live_big[0] and "--single" not in live_big[0]
+         and "derive_closures.sh" not in live_big[0], live_big),
+        ("live null control: tests/features_plan.py (<= LEASE_SECONDS) names --single only",
+         len(live_fast) == 1 and "tests/derive_closures.sh --single tests/features_plan.py" in live_fast[0]
+         and "closures-autofix" not in live_fast[0], live_fast),
+        ("closure_remedy boundary: == LEASE_SECONDS keeps --single",
+         "./tests/derive_closures.sh --single tests/at.py" in rem_at and "wait for CI" not in rem_at, rem_at),
+        ("closure_remedy boundary: > LEASE_SECONDS directs to closures-autofix only",
+         "closures-autofix" in rem_over and "tests/over.py" in rem_over
+         and "--single" not in rem_over and "derive_closures.sh" not in rem_over, rem_over),
+        ("closure_remedy mixed: splits fast (--single) and oversized (closures-autofix)",
+         "./tests/derive_closures.sh --single tests/a.py" in rem_mixed
+         and "--single tests/big.py" not in rem_mixed
+         and "wait for CI `closures-autofix` for tests/big.py" in rem_mixed, rem_mixed),
+        ("closure_remedy handles INERT READS heading for oversized scripts",
+         "closures-autofix" in rem_inert and "tests/big.py" in rem_inert
+         and "--single" not in rem_inert, rem_inert),
+        ("closure_remedy NOT A FILE fallback keeps generic --single <script>",
+         "./tests/derive_closures.sh --single <script>" in rem_fallback, rem_fallback),
+        ("closure_remedy live control: tests/entities.py names closures-autofix only",
+         "closures-autofix" in live_rem_big and "tests/entities.py" in live_rem_big
+         and "--single" not in live_rem_big and "derive_closures.sh" not in live_rem_big, live_rem_big),
+        ("closure_remedy live null control: tests/features_plan.py keeps --single",
+         "./tests/derive_closures.sh --single tests/features_plan.py" in live_rem_fast
+         and "wait for CI" not in live_rem_fast, live_rem_fast),
+    ])
+    bad = 0
+    for label, ok, val in checks:
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}{'' if ok else ' -- ' + repr(val)}")
+        bad += not ok
+    return bad
 
 
 # Records every `open` of a python process and of its python children: a child given a
@@ -2517,7 +2671,7 @@ def self_test() -> int:
     bad += roundref_self_test(root)
     bad += stackbase_self_test(root)
     bad += import_arm_self_test()
-    bad += recorded_repair_self_test()
+    bad += recorded_repair_self_test(root)
     bad += class_ratchet_self_test(root)
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
