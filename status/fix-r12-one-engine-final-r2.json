@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-one-engine-final-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T15:20:59Z",
-  "updated_at": "2026-12-27T15:20:59Z"
+  "commit": "a955df6c49e4f55da9255b854a5dcb25d1148d24",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-one-engine-final-r2": "a955df6c49e4f55da9255b854a5dcb25d1148d24",
+    "refs/heads/handoff-wip/r12-one-engine-final-r2-body": "39789e4ad8d61c4d6701c81248252377cd53f34e"
+  },
+  "note": "Fixed B1 in zone_groups.py/sysid.py/valve_store.py; 0/20 mutants survived; structure, finite_boundary, physics_metamorphic, features_cycle, archscore, ref_privacy passed; body parked on handoff-wip due to pre-existing UNMERGED conflict in tests/features_model.py.",
+  "updated_at": "2026-12-27T16:14:11Z"
 }
