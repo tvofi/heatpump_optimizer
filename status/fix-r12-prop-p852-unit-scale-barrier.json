@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "62f99e1f91c0941bfe47131b5bc7b7fc",
-  "updated_at": "2026-12-27T14:05:25Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-27T14:54:48Z",
+  "note": "done handoff=faadfcea0fef body=d89b71d346 (15/15 mutants killed, ci_predict=0)"
 }
