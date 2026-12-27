@@ -10891,6 +10891,65 @@ _np_every = _np_make("np_every")[2].update_interval.total_seconds()
 R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
         _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
 
+
+R.section("freq_control: boundary guards for FrequencyMap and FrequencyWatchdog")
+from heatpump_optimizer import freq_control as _fc2_mod  # noqa: E402
+
+_fc2_map = _fc2_mod.FrequencyMap()
+_fc2_map.observe(5.0, 0.5, 20.0, 60.0)
+_fc2_map.observe(40.0, 0.05, 20.0, 60.0)
+_fc2_map.observe(40.0, 1.0, 40.0, 40.0)
+R.check(
+    "freq map: rejects hz below hz_min, kw at 0.05 floor, and zero span without crashing",
+    _fc2_map.buckets == {},
+    repr(_fc2_map.buckets),
+)
+_fc2_map.observe(60.0, 1.0, 20.0, 60.0)
+_fc2_map.observe(20.0, 20.0 * _fc2_mod.FREQ_MAX_KW_PER_HZ, 20.0, 60.0)
+R.check(
+    "freq map: clips hz==hz_max into the top decile and accepts ratio==FREQ_MAX_KW_PER_HZ",
+    sorted(_fc2_map.buckets) == [0, _fc2_mod.FREQ_DECILES - 1],
+    repr(_fc2_map.buckets),
+)
+_fc2_sparse = _fc2_mod.FrequencyMap()
+_fc2_sparse.observe(40.0, 2.0, 20.0, 60.0)
+_fc2_seeded = _fc2_mod.FrequencyMap()
+for _ in range(_fc2_mod.FREQ_MIN_SAMPLES):
+    _fc2_seeded.observe(42.0, 2.1, 20.0, 60.0)
+_fc2_mid_hz, _fc2_pred_kw = _fc2_seeded._evidenced(20.0, 60.0)[0]
+R.check(
+    "freq map: requires FREQ_MIN_SAMPLES, rejects zero span in _evidenced/summary, and matches exact target",
+    _fc2_sparse.recommend(2.0, 20.0, 60.0) is None
+    and _fc2_seeded.recommend(2.0, 40.0, 40.0) is None
+    and _fc2_seeded.summary(40.0, 40.0)["5"]["mid_hz"] == 0.0
+    and _fc2_seeded.evidence_exhausted(_fc2_pred_kw, 20.0, 60.0) is False,
+    f"sparse={_fc2_sparse.recommend(2.0, 20.0, 60.0)} pred={_fc2_pred_kw}",
+)
+_fc2_loaded = _fc2_mod.FrequencyMap.from_dict({"0": [_fc2_mod.FREQ_MAX_KW_PER_HZ, 5]})
+R.check(
+    "freq map: from_dict accepts a ratio exactly at FREQ_MAX_KW_PER_HZ",
+    0 in _fc2_loaded.buckets,
+    repr(_fc2_loaded.buckets),
+)
+_fc2_wd_none = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_edge = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_edge.note_command(40.0)
+_fc2_wd_edge.note_report(40.0, active=True)  # consume grace
+_fc2_none_ret = _fc2_wd_edge.note_report(None, active=True)
+_fc2_edge_trips = [_fc2_wd_edge.note_report(40.0 + _fc2_mod.FREQ_DIVERGENCE_HZ, active=True) for _ in range(3)]
+_fc2_wd_over = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_over.note_command(40.0)
+_fc2_wd_over.note_report(40.0, active=True)  # consume grace
+_fc2_over_trips = [_fc2_wd_over.note_report(46.0, active=True) for _ in range(3)]
+R.check(
+    "freq watchdog: ignores missing command/report, holds at FREQ_DIVERGENCE_HZ, and trips past 5 Hz",
+    _fc2_wd_none.note_report(40.0, active=True) is False
+    and _fc2_none_ret is False
+    and _fc2_edge_trips == [False, False, False] and not _fc2_wd_edge.tripped and _fc2_wd_edge.strikes == 0
+    and _fc2_over_trips == [False, False, True] and _fc2_wd_over.tripped,
+    f"edge={_fc2_edge_trips}/{_fc2_wd_edge.strikes} over={_fc2_over_trips}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
 

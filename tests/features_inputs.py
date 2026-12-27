@@ -6983,4 +6983,114 @@ for _rs_name, _rs_got, _rs_want in (
 ):
     R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
 
+
+R.section("external_heat: boundary guards, activation transitions, forecast and serialization")
+from heatpump_optimizer import external_heat as _eh2_mod  # noqa: E402
+
+_eh2_t0 = datetime(2026, 12, 20, 8, 0, tzinfo=UTC)
+_eh2_cfg = ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0)
+
+# _activate preserves initial `since` and _deactivate refreshes `last_active`.
+_eh2_act = ExternalHeatDetector(_eh2_cfg)
+_eh2_act.update(ExternalHeatObservation(now=_eh2_t0, override=True))
+_eh2_since_first = _eh2_act.state.since
+_eh2_act.update(ExternalHeatObservation(now=_eh2_t0 + timedelta(minutes=15), override=True))
+_eh2_t_off = _eh2_t0 + timedelta(minutes=30)
+_eh2_act.update(ExternalHeatObservation(now=_eh2_t_off, override=False))
+R.check(
+    "external heat: repeat activation keeps initial since, and deactivation stamps last_active at release",
+    _eh2_since_first == _eh2_t0 and _eh2_act.state.since is None and _eh2_act.state.last_active == _eh2_t_off,
+    f"since={_eh2_since_first}/{_eh2_act.state.since} last_active={_eh2_act.state.last_active}",
+)
+
+# _rate accepts a pair separated by exactly max_sample_hours.
+_eh2_rate_det = ExternalHeatDetector(_eh2_cfg)
+_eh2_rate_det.update(ExternalHeatObservation(now=_eh2_t0, dhw_temp=45.0, measured_power_kw=0.0))
+_eh2_rate_st = _eh2_rate_det.update(ExternalHeatObservation(
+    now=_eh2_t0 + timedelta(hours=_eh2_cfg.max_sample_hours), dhw_temp=48.0, measured_power_kw=0.0
+))
+R.check(
+    "external heat: samples exactly max_sample_hours apart yield a rise rate",
+    _eh2_rate_st.dhw_rise_c_per_h == 3.0 / _eh2_cfg.max_sample_hours,
+    f"{_eh2_rate_st.dhw_rise_c_per_h}",
+)
+
+# _update_activation reports source='inferred' once confirmed, not 'pending'.
+_eh2_inf = ExternalHeatDetector(_eh2_cfg)
+for _eh2_i in range(3):
+    _eh2_inf.update(ExternalHeatObservation(
+        now=_eh2_t0 + timedelta(minutes=20 * _eh2_i), dhw_temp=45.0 + _eh2_i * 1.0, measured_power_kw=0.0
+    ))
+R.check(
+    "external heat: confirmed inferred detection publishes source='inferred'",
+    _eh2_inf.state.active and _eh2_inf.state.source == "inferred",
+    f"active={_eh2_inf.state.active} source={_eh2_inf.state.source!r}",
+)
+
+# _collect_evidence handles missing/zero ceilings and exact capacity_margin boundary when pump is running.
+_eh2_ev_det = ExternalHeatDetector(_eh2_cfg)
+_eh2_ev_none, _eh2_undec_none = _eh2_ev_det._collect_evidence(
+    ExternalHeatObservation(now=_eh2_t0, measured_power_kw=2.0, dhw_max_rise_c_per_h=None), 4.0, None
+)
+_eh2_ev_zero, _ = _eh2_ev_det._collect_evidence(
+    ExternalHeatObservation(now=_eh2_t0, measured_power_kw=2.0, dhw_max_rise_c_per_h=0.0), 4.0, None
+)
+_eh2_ev_edge, _ = _eh2_ev_det._collect_evidence(
+    ExternalHeatObservation(now=_eh2_t0, measured_power_kw=2.0, dhw_max_rise_c_per_h=5.0),
+    5.0 * _eh2_cfg.capacity_margin, None,
+)
+R.check(
+    "external heat: running pump ignores None/zero ceiling and a rise exactly at ceiling * capacity_margin",
+    _eh2_ev_none == [] and _eh2_undec_none is False and _eh2_ev_zero == [] and _eh2_ev_edge == [],
+    f"{_eh2_ev_none} {_eh2_ev_zero} {_eh2_ev_edge}",
+)
+
+# _update_displacement edge guards: zero wood energy, exact min margin, and zero denominator.
+_eh2_d_zero = ExternalHeatDetector(_eh2_cfg).update(ExternalHeatObservation(
+    now=_eh2_t0, override=True, outlet_temp=46.0, hp_tank_temp=45.0, wood_top=48.0, wood_bottom=46.0,
+    space_demand_kw=4.0,
+))
+_eh2_d_edge = ExternalHeatDetector(_eh2_cfg).update(ExternalHeatObservation(
+    now=_eh2_t0, override=True, outlet_temp=47.0, hp_tank_temp=45.0, wood_top=47.0, wood_bottom=55.0,
+    space_demand_kw=4.0,
+))
+_eh2_d_flat = ExternalHeatDetector(_eh2_cfg).update(ExternalHeatObservation(
+    now=_eh2_t0, override=True, outlet_temp=46.0, hp_tank_temp=45.0, wood_top=46.0, wood_bottom=50.0,
+    space_demand_kw=4.0,
+))
+R.check(
+    "external heat: displacement is 0 when wood energy is 0 or denom < WOOD_TANK_MIN_MARGIN, and 1 at the margin",
+    _eh2_d_zero.wood_energy_kwh == 0.0 and _eh2_d_zero.displacement == 0.0 and _eh2_d_zero.free_heat_kw == 0.0
+    and _eh2_d_edge.displacement == 1.0 and _eh2_d_edge.free_heat_kw == 4.0
+    and _eh2_d_flat.wood_energy_kwh > 0.0 and _eh2_d_flat.displacement == 0.0 and _eh2_d_flat.free_heat_kw == 0.0,
+    f"zero={_eh2_d_zero.displacement} edge={_eh2_d_edge.displacement} flat={_eh2_d_flat.displacement}",
+)
+
+# forecast_free_heat guards, budget cap, and tank_modelled flag.
+_eh2_fc = ExternalHeatDetector(_eh2_cfg)
+_eh2_fc.state.free_heat_kw = 2.0
+_eh2_fc.state.wood_energy_kwh = None
+_eh2_fc_unbounded = _eh2_fc.forecast_free_heat(4, 1.0, tank_modelled=False)
+_eh2_fc_dt0 = _eh2_fc.forecast_free_heat(4, 0.0)
+_eh2_fc.state.wood_energy_kwh = 0.5
+_eh2_fc_capped = _eh2_fc.forecast_free_heat(4, 1.0, tank_modelled=False)
+_eh2_fc_modelled = _eh2_fc.forecast_free_heat(4, 1.0, tank_modelled=True)
+R.check(
+    "external heat: forecast handles dt=0, unbudgeted None energy, budget cap, and tank_modelled bypass",
+    _eh2_fc_dt0 == [0.0, 0.0, 0.0, 0.0]
+    and _eh2_fc_unbounded == [2.0, 1.0, 0.0, 0.0]
+    and _eh2_fc_capped == [0.5, 0.0, 0.0, 0.0]
+    and _eh2_fc_modelled == [2.0, 1.0, 0.0, 0.0],
+    f"dt0={_eh2_fc_dt0} unb={_eh2_fc_unbounded} cap={_eh2_fc_capped} mod={_eh2_fc_modelled}",
+)
+
+# _displacement_dict publishes displacement/free_heat_kw and wood_energy_kwh when present.
+_eh2_pub = _eh2_mod.ExternalHeatState(displacement=0.5, free_heat_kw=2.0, wood_energy_kwh=4.2).as_dict()
+R.check(
+    "external heat: as_dict publishes displacement, free_heat_kw, and wood_energy_kwh",
+    _eh2_pub.get("displacement") == 0.5 and _eh2_pub.get("free_heat_kw") == 2.0
+    and _eh2_pub.get("wood_energy_kwh") == 4.2,
+    repr(_eh2_pub),
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

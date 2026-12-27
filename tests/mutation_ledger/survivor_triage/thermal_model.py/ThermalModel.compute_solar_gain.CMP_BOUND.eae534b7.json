@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.compute_solar_gain CMP_BOUND eae534b7",
+  "old": "        if solar_radiation <= 0:",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): when `solar_radiation == 0`, the unguarded expression multiplies finite parameter values by `0` and divides by `1000.0`, returning `0.0` identically (Python `-0.0 == 0.0`).",
+  "verdict": "equivalent"
+}
