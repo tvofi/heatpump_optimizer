@@ -1,0 +1,19 @@
+target_ref: refs/heads/handoff/r12-class-close-gov-p1
+target_sha: da9e22602b7c3ec6e6cbeb985b506d733ada5b56
+body_sha: e6948bc405b75d94c098760e42f6eb369e196729
+origin_main: df1b732a1bc45d6b2878ac481414872bb517ddec
+merge_base: df1b732a1bc45d6b2878ac481414872bb517ddec
+merge_tree: 6672ad86e2955571346daec01be037f53e5903dc (clean, rc=0)
+forbidden_paths: NONE_TOUCHED (VERSION, manifest.json, RELEASE_NOTES.md, *_budgets.json, tests/closures.json, custom_components/, D15.md, RULINGS.md)
+content_guard --self-test: SELF-TEST PASS (rc=0)
+review_packet --self-test: 168 checks, 0 failed (rc=0)
+harness_headers --self-test (PYTHONPATH=tests/hastub): 106/119 passed; all contract checks pass and contract_scan=0 defects; 13 failures all from untouched dev/audit/rounds/round4/D7/sysid_estimator_frontier.py rc=124 wall limit 900s exceeded (cpu=454.4s/480s) under host load avg 16.66 (not re-run idle)
+p11_write_record --controls: RESULT controls_classes=1 failed=0 (rc=0)
+regret_oracle --self-test: SELF-TEST passed (80 arms) (rc=0)
+structure.py: STRUCTURE RATCHET PASSED (rc=0)
+r10_heat_meter.py: rc=0, all 5 arms (point, counter, commanded, reset, integer) identical on head and base df1b732a1bc4
+r12_refusal_reach.py py_compile: rc=0
+policy_lint.mjs: TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes (rc=0)
+policy_lint.mjs --budgets: rc=0, 0 cap raises
+brief_lint.mjs: rc=0
+tmp_paths.py --check: 0 refused, 0 stale allow entries at HEAD (rc=0)
