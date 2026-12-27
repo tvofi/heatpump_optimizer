@@ -19,12 +19,13 @@ import numpy as np
 
 from . import mixing_valve
 from .const import (
-    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, bent, buffer_capacity, circuit_nodes, circuit_total,
+    BENT_MIN_K, BENT_REPEATS, CURVE_STEP_K, FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, Circuit, House, bent, buffer_capacity, circuit_nodes, circuit_total,
     emitter_circuits, heated_by, house_emitters, kept_slabs, slabs, through_slabs, valve_ua as valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
@@ -288,7 +289,8 @@ def valve_flow_set(
     A bent circuit gives what its law does at the flow asked (:func:`_bent_curve`).
 
     Where that flow is what gets written, evidence raises it to :data:`FLOOR_FLOW_MAX_C`
-    and the pump's maximum outlet at most, or to what the nameplate figure asks. ``house``
+    with a floor circuit behind the valve, else :data:`RADIATOR_FLOW_MAX_C`, and the
+    pump's maximum outlet at most, or to what the nameplate figure asks. ``house``
     (:func:`emitters.house_emitters`) is read here where the caller has not."""
     house = house or house_emitters(p)
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
@@ -299,7 +301,9 @@ def valve_flow_set(
         flow = _held_flow(p, house, emitter_ua, target, outdoor_temp, loss, room_heat_kw)
     if house.today is None:
         return flow
-    return min(flow, max(min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), valve_flow_set(
+    has_floor = any(c.slab is not None and not direct for c, direct in zip(house.circuits, house.direct))
+    flow_cap = FLOOR_FLOW_MAX_C if has_floor else RADIATOR_FLOW_MAX_C
+    return min(flow, max(min(flow_cap, p.pump_max_outlet_c or flow_cap), valve_flow_set(
         p, target, outdoor_temp, heat_loss_coefficient, house.today.ua, lower_heat_loss_coefficient, room_heat_kw, house.today)))
 
 
@@ -1602,7 +1606,12 @@ def observe_valve_shift(
         outlet = reader.read(CONF_HOUSE_SUPPLY_TEMP_ENTITY)
     tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
     rooms: tuple[float | None, ...] = (
-        (state.upper_floor_temperature, state.lower_floor_temperature) if p.two_zone_enabled else (state.room_temperature,)
+        (
+            state.upper_floor_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,
+            state.lower_floor_temperature if reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok else None,
+        )
+        if p.two_zone_enabled
+        else (state.room_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,)
     )
     curve = model.flow_target_for_indoor(target, state.outdoor_temperature)
     shift.observe(

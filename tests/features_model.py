@@ -14006,6 +14006,131 @@ R.check("replay_params closes non-calling groups via zone_water_moves so learned
 R.check("emitter_circuits null control stays exact nameplate with empty emitter_output",
         _oe_em.valve_ua(_p3_p) == _oe_em.nameplate_ua(_p3_p) and not _oe_em.moved(_p3_p))
 
+# R2 blocker 1: nzone ua_share is a dimensionless relative weight, not kW/K.
+_p3_nz_b1 = _oe_P(
+    heat_loss_coefficient=0.18, mixing_valve_mode="manual",
+    zone_groups=_zk_groups(
+        2, emitter_kind=["radiators", "slab"], ua_share=[1.0, 1.0], emitter_share=[1.0, 1.0],
+        slab_mass_kwh_per_k=[0.0, 4.0], slab_transfer_kw_per_k=[0.0, 0.8]),
+)
+_p3_nz_b1_10 = _oe_replace(_p3_nz_b1, zone_groups=tuple(_oe_replace(g, ua_share=10.0) for g in _p3_nz_b1.zone_groups))
+_p3_nz_b1_3 = _oe_replace(_p3_nz_b1, zone_groups=tuple(_oe_replace(g, emitter_kind="radiators", ua_share=w) for g, w in zip(_p3_nz_b1.zone_groups, (1.0, 3.0))))
+_p3_rad_law = _oe_em.LAWS["radiators"]
+_p3_want_g0 = (0.18 * 0.5) * _oe_em.DESIGN_LIFT_K / _p3_rad_law.design_k / float(_oe_em.steepening(_p3_rad_law.design_k, _p3_rad_law.bend))
+_p3_specs_b1 = _p3_el.zone_specs(_p3_nz_b1)
+_p3_specs_b1_10 = _p3_el.zone_specs(_p3_nz_b1_10)
+_p3_cond_b1 = _oe_em.zone_conductances(_oe_replace(_p3_nz_b1, emitter_output=(("g0", 1.0), ("g1", 1.0))))
+_p3_cond_b1_10 = _oe_em.zone_conductances(_oe_replace(_p3_nz_b1_10, emitter_output=(("g0", 1.0), ("g1", 1.0))))
+_p3_cond_b1_3 = _oe_em.zone_conductances(_oe_replace(_p3_nz_b1_3, emitter_output=(("g0", 1.0), ("g1", 1.0))))
+R.check("nzone ua_share normalizes by total ua_share times heat_loss_coefficient and stays scale-invariant",
+        abs(_p3_specs_b1[0].first_total - _p3_want_g0) < 1e-9
+        and abs(_p3_cond_b1[0] - _p3_want_g0) < 1e-9
+        and abs(_p3_specs_b1_10[0].first_total - _p3_want_g0) < 1e-9
+        and abs(_p3_cond_b1_10[0] - _p3_cond_b1[0]) < 1e-9
+        and abs(_p3_specs_b1_10[1].first_total - _p3_specs_b1[1].first_total) < 1e-9
+        and _p3_specs_b1[1].first_total < 0.5
+        and abs(_p3_cond_b1_3[1] / _p3_cond_b1_3[0] - 3.0) < 1e-9,
+        f"spec={_p3_specs_b1[0].first_total:.4f}/{_p3_specs_b1[1].first_total:.4f} cond={_p3_cond_b1} want={_p3_want_g0:.4f} 10x={_p3_cond_b1_10}")
+
+# R2 blocker 2: valve_flow_set caps at 45 C only with a floor circuit behind the valve, else 55 C.
+_p3_cap_rr = _oe_replace(
+    _p3_rr, valve_flow_written=True, pump_max_outlet_c=65.0,
+    emitter_output=(("upper", 1.0), ("lower", 1.0)),
+)
+_p3_cap_ff = _oe_replace(_p3_ff, valve_flow_written=True, pump_max_outlet_c=65.0, emitter_output=(("upper", 0.3), ("lower", 0.3)))
+_p3_cap_rf_dir = _oe_replace(
+    _p3_cap_rr, lower_floor_emitter=_FL_FLOOR, topology_layout_override="valve_upper_direct_slab",
+    emitter_output=(("upper", 0.3), ("lower", 0.3)),
+)
+def _p3_vflow(p, outdoor=-15.0):
+    return _oe_vs.valve_flow_set(p, None, outdoor, p.upper_floor_heat_loss, _oe_em.valve_ua(p), p.lower_floor_heat_loss)
+R.check("valve_flow_set caps written flow at 55 C without a floor circuit behind the valve and 45 C with one",
+        _p3_vflow(_p3_cap_rr, -25.0) == 55.0
+        and _p3_vflow(_oe_replace(_p3_cap_rr, pump_max_outlet_c=50.0), -25.0) == 50.0
+        and _p3_vflow(_p3_cap_rf_dir, -25.0) == 55.0
+        and _p3_vflow(_p3_cap_ff, -25.0) == 45.0
+        and _p3_vflow(_oe_replace(_p3_cap_ff, pump_max_outlet_c=40.0), -25.0) == 40.0,
+        f"rr={_p3_vflow(_p3_cap_rr, -25.0):.3f} rf_dir={_p3_vflow(_p3_cap_rf_dir, -25.0):.3f} ff={_p3_vflow(_p3_cap_ff, -25.0):.3f}")
+
+# R2 blocker 3: fractional calling share scales learned nzone conductances in replay_params.
+_p3_ng_eq = _oe_replace(_p3_nz_b1, emitter_output=(("g0", 1.2), ("g1", 0.8)))
+_p3_c_full = _oe_em.zone_conductances(_zk_zl.replay_params(_p3_ng_eq, (1.0, 1.0)))
+_p3_c_half0 = _oe_em.zone_conductances(_zk_zl.replay_params(_p3_ng_eq, (0.5, 0.0)))
+_p3_c_half1 = _oe_em.zone_conductances(_zk_zl.replay_params(_p3_ng_eq, (0.5, 1.0)))
+_p3_c_op = _oe_em.zone_conductances(_oe_replace(_p3_ng_eq, emitter_open_part=0.5))
+_p3_rp_00 = _zk_zl.replay_params(_p3_ng_eq, (0.0, 0.0))
+_p3_rp_nv = _zk_zl.replay_params(_oe_replace(_p3_ng_eq, mixing_valve_mode="none"), (0.5, 0.0))
+R.check("replay_params scales learned nzone conductances by each group's fractional calling share",
+        abs(_p3_c_half0[0] - 0.5 * _p3_c_full[0]) < 1e-9 and _p3_c_half0[1] == 0.0
+        and abs(_p3_c_half1[0] - 0.5 * _p3_c_full[0]) < 1e-9 and abs(_p3_c_half1[1] - _p3_c_full[1]) < 1e-9
+        and abs(_p3_c_op[0] - 0.5 * _p3_c_full[0]) < 1e-9
+        and _p3_rp_00.emitter_open_part == 0.0
+        and _p3_rp_00.zone_water_moves == (("g0", False), ("g1", False))
+        and _p3_rp_00.zone_open_parts == (("g0", 0.0), ("g1", 0.0))
+        and _p3_rp_nv.emitter_open_part == 1.0 and _p3_rp_nv.zone_open_parts == (),
+        f"full={_p3_c_full} half0={_p3_c_half0} half1={_p3_c_half1} op={_p3_c_op}")
+
+# R2 blocker 5: empty/short GroupWatch.read produces length-n room vectors without IndexError in EmitterLearner.observe.
+_p3_empty_watch = _zk_zl.GroupWatch()
+_p3_zero_watch = _zk_zl.GroupWatch()
+_p3_zero_watch.read, _p3_zero_watch.calls = (True, True), (0.0, 1.0)
+_p3_vec_empty = _p3_el._nzone_vectors(_p3_nz_b1, _oe_State(zone_temperatures=(20.0, 21.0)), _p3_empty_watch)
+_p3_vec_none = _p3_el._nzone_vectors(_p3_nz_b1, _oe_State(zone_temperatures=None), None)
+_p3_vec_zero = _p3_el._nzone_vectors(_p3_nz_b1, _oe_State(zone_temperatures=(20.0,)), _p3_zero_watch)
+_p3_empty_lr = _p3_el.EmitterLearner()
+_p3_empty_ok = True
+for _eh in (0.0, 0.25):
+    try:
+        _p3_empty_lr.observe(_p3_nz_b1, _p3_el.make_sample(
+            _p3_nz_b1, _eh, tank_c=45.0 - _eh, outlet_c=38.0, rooms_c=_p3_vec_empty[0], outdoor_c=0.0,
+            pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True,
+            water_moves=_p3_vec_empty[2], thermostat_open=_p3_vec_empty[1]))
+    except IndexError:
+        _p3_empty_ok = False
+R.check("empty or missing GroupWatch.read yields length-n None rooms and never raises IndexError in EmitterLearner",
+        _p3_vec_empty == ((None, None), (None, None), (True, True))
+        and _p3_vec_none == ((None, None), (None, None), (True, True))
+        and _p3_vec_zero == ((20.0, None), (0.0, 1.0), (False, True))
+        and _p3_empty_ok,
+        f"empty={_p3_vec_empty} none={_p3_vec_none} zero={_p3_vec_zero} ok={_p3_empty_ok}")
+
+# R2 blocker 6: emitter_output honors evidence_stay(p), and cooling voids emitter_learning.
+_p3_stay_cases = [
+    _oe_replace(_oe_two, upper_floor_emitter=None, lower_floor_emitter=None, emitter_output=(("upper", 0.5), ("lower", 0.5))),
+    _oe_replace(_oe_two, dhw_combi_tank_enabled=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
+    _oe_replace(_oe_two, second_source=True, emitter_output=(("upper", 0.5), ("lower", 0.5))),
+    _oe_replace(_oe_two, mixing_valve_mode="none", emitter_output=(("upper", 0.5), ("lower", 0.5))),
+]
+_p3_stay_bad = [(_oe_em.evidence_stay(p), _oe_em.valve_ua(p), _oe_em.nameplate_ua(p), _oe_em.moved(p),
+                  _oe_em.house_emitters(_oe_replace(p, valve_flow_written=True)).today)
+                for p in _p3_stay_cases
+                if _oe_em.evidence_stay(p) is None or _oe_em.valve_ua(p) != _oe_em.nameplate_ua(p)
+                or _oe_em.moved(p) or _oe_em.emitter_circuits(p) != _oe_em.emitter_circuits(_oe_replace(p, emitter_output=()))
+                or any(c.bend != 0.0 for c in _oe_em.emitter_circuits(p))
+                or _oe_em.house_emitters(_oe_replace(p, valve_flow_written=True)).today is not None]
+_p3_served_sp = SimpleNamespace(space=1.0, dhw=0.0)
+_p3_cool_refused = _p3_el._cycle_stop_and_refused(_p3_p, True, _p3_served_sp, False, False, False, False, cooling=True)
+_p3_heat_refused = _p3_el._cycle_stop_and_refused(_p3_p, True, _p3_served_sp, False, False, False, False, cooling=False)
+_p3_cool_coord = _oy_run(
+    _oy_coord("oy-cool", heat_pump_mode_entity="select.mode"), hours=12,
+    before=lambda c, i: c.hass.states._states.update({
+        "select.mode": FakeState("cool", attributes={"options": ["heat", "cool"]}, last_updated=_oy_t0 + timedelta(minutes=30 * i)),
+    }),
+)
+_p3_heat_coord = _oy_run(
+    _oy_coord("oy-heat", heat_pump_mode_entity="select.mode"), hours=12,
+    before=lambda c, i: c.hass.states._states.update({
+        "select.mode": FakeState("heat", attributes={"options": ["heat", "cool"]}, last_updated=_oy_t0 + timedelta(minutes=30 * i)),
+    }),
+)
+R.check("emitter_output honors evidence_stay and cooling voids emitter_learning",
+        not _p3_stay_bad
+        and _p3_cool_refused[1] is True and _p3_heat_refused[1] is False
+        and learners_of(_p3_cool_coord).emitter_learner.count == 0
+        and learners_of(_p3_heat_coord).emitter_learner.count > 0,
+        f"stay_bad={_p3_stay_bad} cool={_p3_cool_refused} heat={_p3_heat_refused} "
+        f"cool_cnt={learners_of(_p3_cool_coord).emitter_learner.count} heat_cnt={learners_of(_p3_heat_coord).emitter_learner.count}")
+
 
 R.section("The setpoint sweep, on its own (#9)")
 
@@ -14148,6 +14273,41 @@ R.check("shifted_flow_set applies only where all rooms are strictly under target
         and _p4_vs.shifted_flow_set(35.0, _p4_p, (21.0, 20.5), 21.0) == 35.0
         and np.array_equal(_p4_u, np.array([45.0, 35.0]))
         and _p4_vs.shifted_flow_set(35.0, _oe_replace(_p4_p, valve_curve_shift_k=0.0), (20.0, 20.5), 21.0) == 35.0)
+
+# R2 blocker 4: observe_valve_shift checks reader.read(...).ok instead of falling back to cached state temps.
+class _P4Reader:
+    def __init__(self, readings):
+        self._readings = readings
+    def read(self, key):
+        return self._readings.get(key, SimpleNamespace(ok=False, ok_value=None, problem="not_configured"))
+
+_p4_b4_p1 = _oe_P(mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_max_temp=65.0)
+_p4_b4_p2 = _oe_replace(_p4_b4_p1, two_zone_enabled=True)
+_p4_b4_base = {
+    _oe_c.CONF_VALVE_OUTLET_TEMP_ENTITY: SimpleNamespace(ok=True, ok_value=45.0, problem=None),
+    _oe_c.CONF_BUFFER_TANK_TEMP_ENTITY: SimpleNamespace(ok=True, ok_value=50.0, problem=None),
+}
+_p4_b4_bad_1z = _p4_vs.ValveCurveShift()
+_p4_b4_ok_1z = _p4_vs.ValveCurveShift()
+_p4_b4_bad_2z = _p4_vs.ValveCurveShift()
+_p4_b4_r1_bad = _p4_vs.observe_valve_shift(
+    _p4_b4_bad_1z, _P4Reader({**_p4_b4_base, _oe_c.CONF_INDOOR_TEMP_ENTITY: SimpleNamespace(ok=False, ok_value=None, problem="unavailable")}),
+    _oe_Model(_p4_b4_p1), _oe_State(room_temperature=19.0, outdoor_temperature=-5.0), 1.0)
+_p4_b4_r1_ok = _p4_vs.observe_valve_shift(
+    _p4_b4_ok_1z, _P4Reader({**_p4_b4_base, _oe_c.CONF_INDOOR_TEMP_ENTITY: SimpleNamespace(ok=True, ok_value=19.0, problem=None)}),
+    _oe_Model(_p4_b4_p1), _oe_State(room_temperature=19.0, outdoor_temperature=-5.0), 1.0)
+_p4_b4_r2_bad = _p4_vs.observe_valve_shift(
+    _p4_b4_bad_2z, _P4Reader({
+        **_p4_b4_base,
+        _oe_c.CONF_INDOOR_TEMP_ENTITY: SimpleNamespace(ok=True, ok_value=19.0, problem=None),
+        _oe_c.CONF_LOWER_FLOOR_TEMP_ENTITY: SimpleNamespace(ok=False, ok_value=None, problem="stale"),
+    }),
+    _oe_Model(_p4_b4_p2), _oe_State(upper_floor_temperature=19.0, lower_floor_temperature=19.0, outdoor_temperature=-5.0), 1.0)
+R.check("observe_valve_shift ignores cached state room temps when reader.read(...).ok is false (1-zone and 2-zone)",
+        _p4_b4_r1_bad == 0.0 and _p4_b4_bad_1z.shift_k == 0.0 and _p4_b4_bad_1z.updated_at_h is None
+        and _p4_b4_r2_bad == 0.0 and _p4_b4_bad_2z.shift_k == 0.0 and _p4_b4_bad_2z.updated_at_h is None
+        and _p4_b4_r1_ok > 0.0 and _p4_b4_ok_1z.updated_at_h == 1.0,
+        f"1z_bad=({_p4_b4_r1_bad},{_p4_b4_bad_1z.shift_k},{_p4_b4_bad_1z.updated_at_h}) 2z_bad=({_p4_b4_r2_bad},{_p4_b4_bad_2z.updated_at_h}) 1z_ok={_p4_b4_r1_ok}")
 
 
 R.section("R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp")

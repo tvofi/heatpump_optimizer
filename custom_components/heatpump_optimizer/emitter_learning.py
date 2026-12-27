@@ -31,8 +31,8 @@ from .const import (
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import (
-    DESIGN_LIFT_K, EMITTER_FLOOR, LAWS, SERIES_CAP, buffer_capacity,
-    emitter_ends, floor_slabs, heat_shares, steepening, zone_entries, zone_ids,
+    EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
+    emitter_ends, floor_slabs, heat_shares, nzone_first_ua, steepening, zone_entries, zone_ids,
 )
 from .external_heat import wood_surplus_k
 from .valve_store import buffer_loss_kw
@@ -206,12 +206,11 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
     out: list[ZoneSpec] = []
     for g in groups:
         is_slab = g.emitter_kind == "slab"
-        law = LAWS[EMITTER_FLOOR if is_slab else "radiators"]
-        want = g.ua_share * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
-        ua1 = _series_first(want, g.slab_transfer_kw_per_k) if is_slab and g.slab_transfer_kw_per_k > 0.0 else want
+        kind = EMITTER_FLOOR if is_slab else EMITTER_RADIATORS
+        ua1 = nzone_first_ua(p, g)
         out.append(ZoneSpec(
             zone_id=g.group_id,
-            first_values=((EMITTER_FLOOR if is_slab else "radiators", float(ua1), law.bend),),
+            first_values=((kind, float(ua1), LAWS[kind].bend),),
             air_mass_kwh_per_k=float(g.thermal_mass_kwh_per_k),
             configured_loss_kw_per_k=float(p.heat_loss_coefficient * g.ua_share / total_loss),
             internal_gain_kw=float(p.internal_gains * g.area_share / total_area),
@@ -220,10 +219,6 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
             direct_to_tank=bool(g.bypasses_valve),
         ))
     return tuple(out)
-
-
-def _series_first(want: float, transfer: float) -> float:
-    return min(want * transfer / (transfer - want) if transfer > want else math.inf, SERIES_CAP * want)
 
 
 def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[str, float] | None:
@@ -315,9 +310,19 @@ def make_sample(
 
 
 def _nzone_vectors(params: ThermalParameters, state: Any, watch: Any) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
-    rooms = tuple(t if ok else None for t, ok in zip(state.zone_temperatures or (), watch.read))
-    calls: tuple[float | None, ...] = watch.calls or (None,) * len(params.zone_groups)
-    moves = tuple((c is None or c > 0.0) and g.group_id not in params.still_fans for g, c in zip(params.zone_groups, calls))
+    groups = params.zone_groups
+    temps = tuple(state.zone_temperatures or ())
+    read = tuple(watch.read) if watch is not None else ()
+    raw_calls = tuple(watch.calls) if watch is not None else ()
+    rooms = tuple(
+        temps[k] if k < len(temps) and k < len(read) and read[k] else None
+        for k in range(len(groups))
+    )
+    calls: tuple[float | None, ...] = tuple(
+        raw_calls[k] if k < len(raw_calls) else None
+        for k in range(len(groups))
+    )
+    moves = tuple((c is None or c > 0.0) and g.group_id not in params.still_fans for g, c in zip(groups, calls))
     return rooms, calls, moves
 
 
@@ -347,17 +352,17 @@ def _read_outlet(reader: Any) -> tuple[Any, bool]:
     return outlet, outlet.problem != "not_configured" and outlet.ok_value is not None
 
 
-def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False) -> tuple[str | None, bool]:
+def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False) -> tuple[str | None, bool]:
     stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
     mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
-    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire)
+    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling)
 
 
 def build_cycle_sample(
     params: ThermalParameters, state: Any, cfg: Any, reader: Any, *,
     hour: float, heat_kw: float | None, has_meter: bool, pump_on: bool,
     served: Any, immersion: bool, defrost: bool, room_frozen: bool,
-    watch: Any, separable: tuple[bool, ...], fire: bool = False,
+    watch: Any, separable: tuple[bool, ...], fire: bool = False, cooling: bool = False,
 ) -> Sample:
     """Assemble one coordinator cycle's :class:`Sample` outside ``ThermalLearning``."""
     tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
@@ -365,7 +370,7 @@ def build_cycle_sample(
     if heat_kw is not None and served.space <= 0.0 < served.dhw:
         heat_kw = 0.0
     wood = (wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c) or 0.0) > 0.0
-    stop_reason, refused = _cycle_stop_and_refused(params, has_outlet, served, immersion, defrost, wood, fire)
+    stop_reason, refused = _cycle_stop_and_refused(params, has_outlet, served, immersion, defrost, wood, fire, cooling)
     rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
     return make_sample(
         params, hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,

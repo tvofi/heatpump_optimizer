@@ -529,15 +529,16 @@ class ThermalLearning:
             since=since, evidence=self.space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED),
         ) is not None
         watch = zone_learning.watch_of(self, params) if params.nzone_active else None
-        now, ext = dt_util.now(), self._ports.external_heat()
+        now, ext, signals = dt_util.now(), self._ports.external_heat(), self._ports.signals()
         sample = emitter_learning.build_cycle_sample(
             params, state, cfg, reader, hour=now.timestamp() / 3600.0, heat_kw=heat_kw,
             has_meter=self.flow_bias.heat_output_kw is not None, pump_on=pump_on,
             served=self._meter.attribution(split),
             immersion=self._ports.immersion_active() or immersion_over(measured, params, self._ports.commanded_power()),
-            defrost=bool(self._ports.defrost_window().peek(now).any_defrost or self._ports.signals().defrosting), room_frozen=room_frozen,
+            defrost=bool(self._ports.defrost_window().peek(now).any_defrost or signals.defrosting), room_frozen=room_frozen,
             watch=watch, separable=zone_learning.separable_zones(self, params),
             fire=bool(ext.active or ext.fading),
+            cooling=bool(signals.mode_observed and signals.mode.cooling),
         )
         closed = self.emitter_learner.observe(params, sample)
         if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:

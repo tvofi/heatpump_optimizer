@@ -49,6 +49,8 @@ FAN_AT_30_K = 0.6
 SERIES_CAP = 4.0
 #: The hottest flow the plan may ask of a valve with a floor circuit behind it, degC.
 FLOOR_FLOW_MAX_C = 45.0
+#: The hottest flow the plan may ask of a valve with only non-floor circuits behind it, degC.
+RADIATOR_FLOW_MAX_C = 55.0
 #: A heated floor per m2: its slab's mass, kWh/K, and what that passes on to the room, kW/K.
 SLAB_MASS_PER_M2 = 0.045
 SLAB_TRANSFER_PER_M2 = 0.010
@@ -451,6 +453,20 @@ def nameplate_ua(p: ThermalParameters) -> float:
     return p.max_electrical_power * p.cop_nominal_floored / p.emitter_design_delta_t_floored
 
 
+def _series_first(want: float, transfer: float) -> float:
+    """Series conductance meeting ``want`` through ``transfer``, capped at :data:`SERIES_CAP` times ``want``."""
+    return min(want * transfer / (transfer - want) if transfer > want else math.inf, SERIES_CAP * want)
+
+
+def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
+    """First-value conductance, kW/K at 30 K, for one zone group from its normalized ``ua_share``."""
+    total_loss = sum(g.ua_share for g in p.zone_groups) or 1.0
+    is_slab = group.emitter_kind == "slab"
+    law = LAWS[EMITTER_FLOOR if is_slab else EMITTER_RADIATORS]
+    want = (p.heat_loss_coefficient * group.ua_share / total_loss) * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
+    return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
+
+
 def _first_value(emitter: Emitter, load_kw: float, slab: Slab | None) -> float:
     """The conductance, kW/K at 30 K, by ``emitter``'s own size, else the one that gives ``load_kw`` on
     the design day, together with the ``slab`` it heats through."""
@@ -458,9 +474,7 @@ def _first_value(emitter: Emitter, load_kw: float, slab: Slab | None) -> float:
     if emitter.size is not None:
         return emitter.size * law.per_size
     want = load_kw / law.design_k / float(steepening(law.design_k, law.bend))
-    if slab is None:
-        return want
-    return min(want * slab.transfer / (slab.transfer - want) if slab.transfer > want else math.inf, SERIES_CAP * want)
+    return want if slab is None else _series_first(want, slab.transfer)
 
 
 def configured_loss(p: ThermalParameters) -> float:
@@ -488,15 +502,17 @@ def _raw_uas_and_bends(
     p: ThermalParameters, entries: tuple[tuple[int, Emitter, float, Slab | None], ...], ids: tuple[str, ...],
 ) -> tuple[list[float], list[float], bool]:
     power, design_dt, e = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored, p.emitter_evidence
+    if evidence_stay(p) is not None:
+        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
     learned = dict(p.emitter_output)
-    if learned and not p.nzone_active and mixing_valve.is_throttling(p.mixing_valve_mode):
+    if learned:
         firsts = emitter_ends(p)[1][-len(entries):]
         return (
             [float(first_ua) * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first_ua in zip(entries, firsts)],
             [LAWS[one.kind].bend for _, one, _, _ in entries],
             True,
         )
-    if e <= 0.0 or evidence_stay(p) is not None:
+    if e <= 0.0:
         return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
     return (
         [a ** (1.0 - e) * b ** e * p.emitter_open_part for a, b in zip(*emitter_ends(p))][-len(entries):],
@@ -533,7 +549,9 @@ def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
 
 def moved(p: ThermalParameters) -> bool:
     """Whether the circuits give anything but the nameplate figure."""
-    return bool(p.still_fans or p.emitter_output or p.zone_water_moves) or p.emitter_open_part != 1.0 or (p.emitter_evidence > 0.0 and evidence_stay(p) is None)
+    return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (
+        (bool(p.emitter_output) or p.emitter_evidence > 0.0) and evidence_stay(p) is None
+    )
 
 
 def valve_ua(p: ThermalParameters, circuits: tuple[Circuit, ...] | None = None) -> float:
@@ -569,7 +587,7 @@ def house_emitters(p: ThermalParameters) -> House:
         tuple([direct and c.slab is not None for c in circuits]), tuple(circuit_masses(p, circuits)),
         len(circuits) == len(floors), max([c.bend for c in circuits]), ua, curve_ua, (), buffer_capacity(p))
     stiffness, air = _stiffness(p, house)
-    written = p.valve_flow_written and (p.emitter_evidence > 0.0 or bool(p.emitter_output))
+    written = p.valve_flow_written and (p.emitter_evidence > 0.0 or bool(p.emitter_output)) and evidence_stay(p) is None
     return house._replace(
         through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=stiffness, air=air,
         today=house_emitters(replace(p, emitter_evidence=0.0, emitter_output=())) if written else None)
@@ -624,12 +642,14 @@ def split_heat(house: House, heats: list[Any]) -> tuple[list[Any], list[Any] | N
 def zone_conductances(p: ThermalParameters) -> list[float]:
     """Each zone's conductance behind a valve, kW/K, in the zones' order: learned
     conductances or shares of the nameplate total for groups, or the sum of its circuits.
-    Closed circuits (``zone_water_moves`` false) draw 0.0."""
+    Closed circuits (``zone_water_moves`` false) draw 0.0; partially calling groups scale
+    by ``zone_open_parts`` (or ``emitter_open_part`` when unset)."""
     if p.nzone_active:
         weights = [group.emitter_share for group in p.zone_groups]
         total_w = sum(weights)
         learned = dict(p.emitter_output)
         moves = dict(p.zone_water_moves)
+        open_parts = dict(p.zone_open_parts)
         if not learned and total_w <= 0.0:
             return [0.0] * len(p.zone_groups)
         out: list[float] = []
@@ -638,13 +658,8 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
                 out.append(0.0)
                 continue
             if group.group_id in learned:
-                law = LAWS[EMITTER_FLOOR if group.emitter_kind == "slab" else EMITTER_RADIATORS]
-                want = group.ua_share * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
-                if group.emitter_kind == "slab" and group.slab_transfer_kw_per_k > 0.0:
-                    base = min(want * group.slab_transfer_kw_per_k / (group.slab_transfer_kw_per_k - want) if group.slab_transfer_kw_per_k > want else math.inf, SERIES_CAP * want)
-                else:
-                    base = want
-                out.append(base * float(learned[group.group_id]))
+                part = open_parts.get(group.group_id, p.emitter_open_part)
+                out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
             else:
                 out.append((nameplate_ua(p) * (weight / total_w) if total_w > 0.0 else 0.0) * p.emitter_open_part)
         return out

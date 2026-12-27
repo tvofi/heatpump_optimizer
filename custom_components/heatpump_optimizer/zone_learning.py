@@ -196,12 +196,19 @@ def group_calls(groups: Sequence[ZoneGroupSpec], readings: Sequence[RoomReading]
 
 def _apply_replay_open(params: ThermalParameters, shares: list[float], known: list[float], throttled: bool, learned: bool) -> ThermalParameters:
     if not sum(shares) > 0.0:
-        return replace(params, emitter_open_part=0.0, zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups)) if learned and throttled else params
+        if not (learned and throttled):
+            return params
+        return replace(
+            params, emitter_open_part=0.0,
+            zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups),
+            zone_open_parts=tuple((g.group_id, 0.0) for g in params.zone_groups),
+        )
     open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
     moves = tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)) if throttled else ()
+    open_parts = tuple((g.group_id, float(c)) for g, c in zip(params.zone_groups, known)) if throttled else ()
     return replace(
         params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
-        emitter_open_part=open_part if throttled else 1.0, zone_water_moves=moves)
+        emitter_open_part=open_part if throttled else 1.0, zone_water_moves=moves, zone_open_parts=open_parts)
 
 
 def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> ThermalParameters:
