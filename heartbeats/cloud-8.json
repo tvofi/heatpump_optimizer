@@ -1,11 +1,15 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T16:53:59Z",
-  "state": "polling",
+  "updated_at": "2026-12-27T16:57:38Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
+  "free_slots": 0,
+  "active_jobs": [
+    "rev-4965-docs8",
+    "fix-r12-seam-solver-tank-credit-r5",
+    "fix-r12-owner-emitter-p2-r3"
+  ],
   "load_avg": 0.08,
-  "mem_free_mb": 15282,
-  "note": "polling (0 unclaimed, 0 requeued)"
+  "mem_free_mb": 15312,
+  "note": "claimed rev-4965-docs8, fix-r12-seam-solver-tank-credit-r5, fix-r12-owner-emitter-p2-r3"
 }
