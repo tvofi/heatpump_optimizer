@@ -1,6 +1,10 @@
 {
   "job_id": "review-r12-owner-setup-tests-p1-1db04a23",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T20:29:11Z"
+  "updated_at": "2026-12-27T10:50:48Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-setup-tests-p1-1db04a23-local"
+  ],
+  "note": "incomplete in terminated sandbox; ref already exists at 2716079660c0e06e8383e9b07562408ce0e04c26"
 }
