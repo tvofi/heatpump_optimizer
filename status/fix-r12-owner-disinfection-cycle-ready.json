@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-owner-disinfection-cycle-ready",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T13:29:24Z",
-  "updated_at": "2026-12-27T13:29:24Z"
+  "commit": "d95d8286f6de10c7050606381564dd3a0d345ea0",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-owner-disinfection-cycle-ready": "d95d8286f6de10c7050606381564dd3a0d345ea0",
+    "refs/heads/handoff-wip/r12-owner-disinfection-cycle-ready-body": "9d26bb8c4b66a6ce27d02434eb5d0f2821d52f20"
+  },
+  "note": "Merged origin/main 5058e9d108 and fixed archscore (PASS +3.7077); 2 orchestrator-scope blockers remain: UNDER-SCOPED published_plan.py closures and 800 unpinned vs 254 (550 from stacked Batch D).",
+  "updated_at": "2026-12-27T14:37:56Z"
 }
