@@ -276,7 +276,7 @@ What it does not see, and no rule here closes:
   `_MOD = ".optimizer"` or `_MOD: str = ".optimizer"` (attempts 37, 40). `layering._dynamic_name`
   returns `None` for a computed name, leaving it out.
 - a module-level string constant bound by UNPACKING, `_MOD, _X = ".optimizer", 1`: `Pkg.tops` records a
-  binding only when the target is an `ast.Name` (`common.py:263`), and the same construct read as
+  binding only when the target is an `ast.Name` (`common.py:541`), and the same construct read as
   `_MOD = ".optimizer"` or `_MOD: str = ".optimizer"` IS closed (attempts 37, 40). Dispositioned rather than
   closed because the fix is in `metrics/common.py`, a module every architecture metric shares: widening its
   index to tuple targets moves the whole instrument, which a folding counter should not do (#2320 round 5).
