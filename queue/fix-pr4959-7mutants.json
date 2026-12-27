@@ -1,0 +1,15 @@
+{
+  "id": "fix-pr4959-7mutants",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-pr4959-r3",
+  "pr": 4959,
+  "head": "439542f59836",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-pr4959-7mutants.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pr4959-r3",
+    "refs/heads/handoff-body/r12-pr4959-r3"
+  ],
+  "created_at": "2026-12-27T17:13:15Z"
+}
