@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-class-close-gov-p2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-class-close-gov-p2",
+  "pr": null,
+  "head": "da9e22602b7c3ec6e6cbeb985b506d733ada5b56",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-class-close-gov-p2.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-class-close-gov-p2",
+    "refs/heads/handoff-body/r12-class-close-gov-p2"
+  ],
+  "created_at": "2026-12-27T11:01:25Z"
+}
