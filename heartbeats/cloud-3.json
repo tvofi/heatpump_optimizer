@@ -2,12 +2,13 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-text-verify-card-pre",
-    "fix-r12-text-verify-dev-pre"
+    "fix-r12-text-verify-dev-pre",
+    "fix-pr4955-defects"
   ],
-  "updated_at": "2026-12-27T17:25:16Z",
-  "load_avg": 6.6,
-  "mem_free_mb": 14425
+  "updated_at": "2026-12-27T17:25:26Z",
+  "load_avg": 6.19,
+  "mem_free_mb": 14275
 }
