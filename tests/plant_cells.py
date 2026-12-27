@@ -163,7 +163,7 @@ def classify_cell(
     st = setup if setup is not None else topology.describe_setup(cfg)
     p = thermal_model.ThermalParameters.from_config(cfg)
     stored_layout = cfg.get(c.CONF_TOPOLOGY_LAYOUT)
-    stored_key = str(stored_layout) if stored_layout is not None else None
+    stored_key = str(stored_layout) if stored_layout else None
     catalog_valid = {item["key"]: bool(item["valid"]) for item in st["catalog"]}
     layout_valid = True if stored_key is None else catalog_valid.get(stored_key, False)
     combi_requested = bool(cfg.get(c.CONF_DHW_COMBI_TANK_ENABLED))
@@ -220,7 +220,7 @@ def classify_cell(
         tags.add("room_heat")
     if cfg.get(c.CONF_HEAT_METER_SEES_DHW):
         tags.add("meter_sees_dhw")
-    if cfg.get(c.CONF_ROOM_TEMPERATURE_ENTITIES):
+    if st["plant"]["rooms"]:
         tags.add("rooms")
     if cfg.get(c.CONF_COP_ENTITY):
         tags.add("cop_sensor")
