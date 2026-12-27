@@ -26,7 +26,7 @@
 //   HPO_HERO_OUT=docs/img/card/card-plan-chart.png node tests/card_browser.mjs
 //
 // R9-UI-3 (decision U5): the hero mode generalised into a page-screenshot
-// mode, which renders the dashboard tile and each dialog page (Plan, Setup,
+// mode. It renders the dashboard tile and each dialog page (Plan, Setup,
 // Savings, Advisor, Health, plus plan-why, process card, and valves) from
 // the repository fixture in Home Assistant's light and
 // dark themes. CI takes the pictures and checks them; HPO_PAGES_OUT writes
