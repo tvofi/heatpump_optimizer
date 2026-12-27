@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "70047424dda3aaea43ffb5e7973cfd82",
-  "updated_at": "2026-12-27T12:55:33Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-27T14:26:58Z",
+  "note": "done handoff=1ebc27f29e body=5766be8c53 (archscore dS +0.0000 NULL, ci_predict=0; 93 unpinned sites > 60 cap + #4952 overlap flagged)"
 }
