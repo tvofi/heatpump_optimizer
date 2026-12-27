@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite GUARD_OFF 33fb1358",
+  "old": "    if kind is dict:  # a leaf is passed here, not by a call of its own: nearly all of the walk is leaves",
+  "reason": "Equivalent (GUARD_OFF, exact-dict fast-path -> `if False:`): when `type(value) is dict`, skipping line 285 bypasses `if kind is list:` and enters `_finite_foreign(value)`, where `isinstance(value, dict)` is True and returns `{key: _finite(item) for key, item in value.items()}`. The fast-path skips the recursive call only when `type(item) in _FINITE_LEAVES` (`int`, `str`, `bool`, `NoneType`) or `type(item) is float and math.isfinite(item)`, for which `_finite(item)` returns `item` unchanged; every other value calls `_finite(item)` directly. Measured directly against the mutated source across 14 cases (empty dict, mixed leaf/non-finite/subclass/nested dict with non-string keys, `np.ndarray`, `np.float64`, `np.int64`, `dict`/`list` subclasses, tuples, scalars): 0 diffs.",
+  "verdict": "equivalent"
+}

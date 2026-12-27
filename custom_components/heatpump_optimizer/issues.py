@@ -1,6 +1,6 @@
 """The repair-notice writer: the one place a notice is raised or cleared.
 
-A leaf: it imports only ``const`` and ``plan_breach``, which imports no more. So a module that raises a notice -- the
+It imports only ``const``, ``plan_breach`` and ``solve_gate``, all pure. So a module that raises a notice -- the
 store boundary, the legionella guard, the notifier, the pump-duty arbiter --
 does not inherit the set-point consistency check's own imports (the quiet
 windows and, through them, the solver).
@@ -8,13 +8,15 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
 
 from . import plan_breach
-from .const import DOMAIN
+from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -23,6 +25,9 @@ if TYPE_CHECKING:
 DOCUMENTATION_URL = "https://github.com/tvofi/heatpump_optimizer"
 
 _LOGGER = logging.getLogger(__name__)
+
+#: The repair raised where no plan is out two intervals after a start.
+ISSUE_UNPLANNED = "no_plan_after_start"
 
 
 #: Per Home Assistant, each notice's holders: entry id -> what that entry raised.
@@ -123,6 +128,19 @@ def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any
             hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
             placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
         )
+
+
+async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: float, mode_of: Callable[[], str], _now: Any) -> None:
+    """Say so, in the log and as a repair, where no plan is out ``minutes`` after a start: a long first solve is silent otherwise.
+
+    The first plan published, or a mode without plans, takes it down (``solve_gate.async_publish_solved``).
+    """
+    if gate.landed or mode_of() not in (MODE_AUTO, MODE_ECONOMY):
+        return
+    _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
+                    "is still running" if gate.solving else "has not finished")
+    set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})
+    gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
 
 
 def release(hass: Any, entry_id: str) -> None:

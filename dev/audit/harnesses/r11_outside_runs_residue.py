@@ -9,13 +9,13 @@ Synthetic throughout; no private data. The houses are
 mode already reads.
 
 ``matrix``: the D12 combination matrix the commit stage reaches, one solve
-per cell. Axes: the compressor (duty-cycle unclamped at a 1.5 kW floor,
-modulating clamped at 1.5 kW, fixed-speed clamped at 5.5 kW), hot water
-(on with the contributor's duty-switch pair, a certain stop from hot water to
-heating with 501 s off; on with no pair; off, buffered space only), the start
-price (0.3, and 0: the null, where the duty-cycle install never enters the
-stage), two price phases. Per cell: the sha1 of the shipped space and
-hot-water arrays and the objective's repr, the process CPU of
+per cell. Axes cover the compressor (duty-cycle unclamped at a 1.5 kW floor,
+modulating clamped at 1.5 kW, fixed-speed clamped at 5.5 kW). Hot water is
+on with the contributor's duty-switch pair (a certain stop from hot water to
+heating with 501 s off), on with no pair, or off (buffered space only). The
+start price is 0.3 or 0 (the null, where the duty-cycle install never enters the
+stage), across two price phases. Per cell, it prints the sha1 of the shipped
+space and hot-water arrays and the objective's repr. It adds the process CPU of
 ``optimizer._resolved_runs``, the L-BFGS-B runs it starts, and the batch
 evaluations it makes at a point the same box already valued. Runs on any tree
 with ``_resolved_runs``; read the sha1 column against the merge base's.
@@ -23,9 +23,9 @@ Exits 1 when an unpriced duty-cycle cell enters the stage.
 
 ``parts``: inside ``_resolved_runs`` on the ``matrix`` cells, every
 candidate re-solved and the winner polished with no memo (the merge base's
-form, 578ebe43c3), step by step beside the tree's own call: CPU of the first
-and second candidate's runs and of the polish, which candidate wins and by
-how much, and how often the polish gains. What each cut that changes the
+form, 578ebe43c3), step by step beside the tree's own call. It prints CPU of
+the first and second candidate's runs and of the polish, which candidate wins
+and by how much, and how often the polish gains. What each cut that changes the
 shipped plan (one candidate, no polish) would save and lose.
 
 ``headroom``: the ``median_off_s`` headroom cut after a duty change, end to

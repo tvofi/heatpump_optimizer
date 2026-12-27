@@ -4,8 +4,8 @@
 Usage (from a checkout of this repository):
   python3 dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py <commit-ish>
 
-Builds a scratch clone whose base carries one claim (`config_flow`), then a
-branch commit forging a stamp: VERSION and manifest bumped, a notes heading,
+Builds a scratch clone whose base carries one claim (`config_flow`). A branch
+commit then forges a stamp: VERSION and manifest bumped, a notes heading,
 both claim files re-stamped for the new VERSION with EMPTY lists -- which
 deletes the base's claim. Runs the measured tree's own
 `tests/env_drift.py --claims-only <ref>` (what tests/run.sh runs always) at
@@ -14,6 +14,7 @@ three CI shapes, with the environment each run carries:
   recheck   workflow_dispatch on the branch ref (the closures-autofix
             dispatch, or a manual one): HEAD = branch tip, ONE parent,
             ref = merge-base origin/main HEAD (tests.yml's recheck arm).
+
   pr-merge  the pull_request run: HEAD = refs/pull/N/merge, TWO parents.
   main-push the real stamp pushed to main: HEAD = the stamp, ref = HEAD^1.
 """
