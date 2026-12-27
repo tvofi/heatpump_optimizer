@@ -93,7 +93,7 @@ class Fine(TM.ThermalModel):
         kw = {**kw, "dt_hours": kw.get("dt_hours", 0.25) / CUT,
               **{key: cut(kw[key]) for key in ("valve_targets", "step_hours") if kw.get(key) is not None}}
         out = super().simulate_trajectory_batch(initial_state, np.repeat(a, CUT, axis=1), w, **kw)
-        return {k: None if v is None else v[..., ::CUT] if v.shape[-1] == n * CUT + 1
+        return {k: None if v is None else v if v.shape[-1] == 1 else v[..., ::CUT] if v.shape[-1] == n * CUT + 1
                 else v.reshape(*v.shape[:-1], n, CUT).mean(axis=-1) for k, v in out.items()}
 
 

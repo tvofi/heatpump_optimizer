@@ -259,9 +259,16 @@ def live(problem, arm, plant, loss, variant, h):
         hold(plant)
         got = fine.simulate_trajectory_batch(state, space[None, cut], TM.WeatherSeries(outdoor_temps=w[0][cut], wind_speeds=w[1][cut], precipitation=w[2][cut],
                                                                                       solar_radiation=w[3][cut]), dt_hours=0.25, valve_targets=targets)
-        end = {name: float(got[key][0, -1]) for name, key in (("room_temperature", "room"), ("slab_temperature", "slab"), ("upper_floor_temperature", "upper"),
-                                                              ("lower_floor_temperature", "lower"), ("buffer_tank_temperature", "buffer"))}
-        state = dataclasses.replace(state, **end, outdoor_temperature=float(w[0][(at + EVERY) % N]))
+        if lossy.nzone_active:
+            state = dataclasses.replace(
+                ZG.with_zone_temperatures(lossy, state, got["zone_air"][0, :, -1], got["zone_slab"][0, :, -1]),
+                buffer_tank_temperature=float(got["buffer"][0, -1]),
+                outdoor_temperature=float(w[0][(at + EVERY) % N]),
+            )
+        else:
+            end = {name: float(got[key][0, -1]) for name, key in (("room_temperature", "room"), ("slab_temperature", "slab"), ("upper_floor_temperature", "upper"),
+                                                                  ("lower_floor_temperature", "lower"), ("buffer_tank_temperature", "buffer"))}
+            state = dataclasses.replace(state, **end, outdoor_temperature=float(w[0][(at + EVERY) % N]))
     return SimpleNamespace(power_schedule=space, dhw_power_schedule=(), dhw_temp_trajectory=None, room_temp_trajectory=np.zeros(N),
                            valve_target_schedule=() if np.isnan(valve).any() else valve), h, (lossy, cfg, problem[2], px, w), cpu
 
