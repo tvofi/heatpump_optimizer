@@ -14,6 +14,11 @@ holding the old curve and once the new: a plan may not win by the plant it was j
 A stored key that changes neither the solver's parameters nor its settings refuses the row, but for an entity or a value that is the default.
 ``read`` marks a row worse when the new curve's mean rises by more than the spread of either arm, and names houses with the same numbers.
 """
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import dataclasses
 import json
 import random
@@ -23,7 +28,7 @@ import warnings
 from datetime import timedelta
 from types import SimpleNamespace
 
-import r12_exact_zone_step as base  # first: it pins the threads and the paths
+import r12_exact_zone_step as base  # first: it sets the paths
 import numpy as np
 import plant_cells
 
@@ -221,6 +226,7 @@ def follow(out, part, variants=3, only=""):
         except Exception as err:  # noqa: BLE001 - a row that cannot run is a row of the report
             d["error"] = f"{type(err).__name__}: {err}"[:300]
         write(out, d)
+    print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.2f}")
 
 
 def live(problem, arm, plant, loss, variant, h):
