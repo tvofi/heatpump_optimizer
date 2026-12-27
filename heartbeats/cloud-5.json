@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T11:42:28Z",
+  "updated_at": "2026-12-27T11:46:55Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-owner-setup-tests-p2",
     "fix-r12-pr4953-r3"
   ],
-  "load_avg": "6.70",
-  "mem_free_mb": 13518,
+  "load_avg": "7.77",
+  "mem_free_mb": 12981,
   "note": "polling; 3 active"
 }
