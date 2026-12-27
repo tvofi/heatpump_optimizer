@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-seam-solver-tank-credit-r5",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-seam-solver-tank-credit-r5",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-seam-solver-tank-credit-r5.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-seam-solver-tank-credit-r5",
+    "refs/heads/handoff-body/r12-seam-solver-tank-credit-r5"
+  ],
+  "created_at": "2026-12-27T16:56:10Z"
+}
