@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostWindow.peek GUARD_OFF 2e316dc7",
+  "old": "        if self._opened is None:",
+  "reason": "Equivalent (GUARD_OFF). With _opened None, _elapsed(now, None) catches the AttributeError of None.tzinfo and answers None, and the next guard returns the same empty DefrostObservation.",
+  "verdict": "equivalent"
+}

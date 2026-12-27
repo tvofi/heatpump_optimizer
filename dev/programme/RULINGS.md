@@ -554,6 +554,11 @@ Text in parentheses before or after a quote says what it answers or binds.
   priority rules and your sound judgement"
 - 2026-12-25, night order renewed: "While I'm away, you make sound decisions
   yourself in my place, based on the recommendations"
+- 2026-12-26, on batch D2: "maybe go with the version that works the best for
+  the largest number of/most realistic houses and keep an open issue for the
+  house that is not optimal?" (orchestrator's reading: D2 ships the best version
+  for the realistic houses; a rare house that stays worse is an open issue with
+  an owner group; the general rule of 2026-12-24 stands for everything else).
 
 ## Superseded, spent or expired
 

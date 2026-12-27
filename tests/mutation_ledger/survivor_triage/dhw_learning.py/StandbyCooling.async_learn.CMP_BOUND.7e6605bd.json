@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND 7e6605bd",
+  "old": "        if dhw_temp > previous_temp:",
+  "reason": "Equivalent (CMP_BOUND). At equal temperatures the loss measured is -ln(1) = 0, below DHW_COOLING_RATE_MIN, and the bounds guard returns; a tank under the minimum delta returns before it. Nothing is learned either way.",
+  "verdict": "equivalent"
+}
