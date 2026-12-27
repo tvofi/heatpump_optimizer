@@ -15,12 +15,12 @@
     python3 -I tools/ci/selftest_scope.py --self-test [--wrapper PATH] [--workflow PATH]
 
 WHY (R10-CI-SELFTEST-SCOPE, owner lever 3, #201 comment 6707834331).
-`tools/` is INERT in tests/closure.py, so no tool has a closure there and this
-job ran every step on every pull request that touched anything but product.
-Now a step runs on a pull request only when the diff reaches its MEASURED read
-set, the way CLAUDE.md rule 1 selects test scripts from tests/closures.json,
-and every push to main that is not light (tools/ci/prelude.py, #3885) runs
-every step and re-measures them all; a light push is scoped as a pull request.
+Much of `tools/` is INERT in tests/closure.py (tools/audit/, tools/pr/ and more),
+so those tools have no closure there and this job ran every step on every pull request that touched
+anything but product. Now a step runs on a pull request only when the diff reaches its MEASURED read
+set, the way CLAUDE.md rule 1 selects test scripts from tests/closures.json, and every push to main
+that is not light (tools/ci/prelude.py, #3885) runs every step and re-measures them all; a light
+push is scoped as a pull request.
 
 THE TABLE, `tools/ci/selftest_closures.json`, is measured, never written by
 hand: `record` runs the job's steps in order, each through
@@ -100,6 +100,7 @@ environment rather than the tree is not scoped by any table.
 """
 from __future__ import annotations
 
+import concurrent.futures
 import contextlib
 import functools
 import hashlib
@@ -128,7 +129,7 @@ SELF = "tools/ci/selftest_scope.py"
 GATE_FILES = frozenset({WORKFLOW, ".github/workflows/ci.yml", TABLE, WRAPPER, SELF,
                         "tools/ci/prelude.py"})
 NEW_FILE_PREFIX = "tools/"
-UNGATED = ("scope", "strace", "launch", "drift", "absorb", "unread")  # they choose, trace, start, audit, repair
+UNGATED = ("scope", "strace", "launch", "drift", "absorb", "unread")  # they choose, trace, start, audit, repair, report
 TRACE_DIR = "selftest-trace"
 SCOPE_FILE = "selftest-scope.txt"    # under RUNNER_TEMP: the launcher's `sel` reads it
 
@@ -603,9 +604,6 @@ def _ignored(root: Path, paths: set[str]) -> set[str]:
     return {p for p in r.stdout.split("\0") if p}
 
 
-_FOLD_CTX: tuple = ()   # a forked fold worker's run arguments: set in the worker only
-
-
 def _fold_file(src: Path, ctx: tuple) -> tuple[dict, str]:
     """(fold_trace's entry, trace_state) of one trace file, over ctx
     (root, tracked, tracked_dirs, git_dir, common_dir)."""
@@ -615,16 +613,13 @@ def _fold_file(src: Path, ctx: tuple) -> tuple[dict, str]:
     return got, trace_state(seen)
 
 
-def _fold_worker_init(ctx: tuple) -> None:
-    """A fork worker's initializer: its own copy of the run's arguments, which
-    fork hands over without pickling and no other fold() can overwrite (two
-    folds run at once when precheck's base_trace thread folds the merge base)."""
-    global _FOLD_CTX
-    _FOLD_CTX = ctx
-
-
-def _fold_worker(src: Path) -> tuple[dict, str]:
-    return _fold_file(src, _FOLD_CTX)
+def _pool_probe(item: str, ctx: str) -> str:
+    """fork_map's self-test work: `raise` and `die` are the two worker crashes."""
+    if item == "raise":
+        raise ValueError(item)
+    if item == "die":
+        os._exit(1)
+    return ctx + item
 
 
 def fold_jobs() -> int:
@@ -635,6 +630,36 @@ def fold_jobs() -> int:
     if env.isdigit() and int(env) > 0:
         return int(env)
     return getattr(os, "process_cpu_count", os.cpu_count)() or 1
+
+
+_POOL: tuple = ()   # (fn, ctx) of a forked pool worker: set in the worker only
+
+
+def _pool_worker_init(fn, ctx) -> None:
+    """A fork worker's initializer: its own copy of the run's arguments, which
+    fork hands over without pickling and no other pool can overwrite (two
+    folds run at once when precheck's base_trace thread folds the merge base)."""
+    global _POOL
+    _POOL = (fn, ctx)
+
+
+def _pool_worker(item):
+    fn, ctx = _POOL
+    return fn(item, ctx)
+
+
+def fork_map(fn, items: list, ctx, jobs: int | None = None):
+    """Yield fn(item, ctx) in item order, from `jobs` (default fold_jobs())
+    forked workers, or this process when one is enough. A worker that raises,
+    or dies (BrokenProcessPool; multiprocessing.Pool would wait for it for
+    ever), ends the run with that error: no item is skipped."""
+    jobs = min(jobs or fold_jobs(), len(items)) or 1
+    if jobs == 1:
+        yield from (fn(i, ctx) for i in items)
+        return
+    with concurrent.futures.ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("fork"),
+                                                initializer=_pool_worker_init, initargs=(fn, ctx)) as pool:
+        yield from pool.map(_pool_worker, items)
 
 
 def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
@@ -660,15 +685,8 @@ def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
             plan.append((s, sources))
     files = sorted({src for _, srcs in plan for src in srcs if src.is_file()},
                    key=lambda f: (-f.stat().st_size, str(f)))
-    jobs = min(jobs or fold_jobs(), len(files)) or 1
     ctx = (root, tracked, tracked_dirs, git_dir, common_dir)
-    if jobs == 1:
-        done = {f: _fold_file(f, ctx) for f in files}
-    else:
-        # fork: each worker receives ctx once, through its initializer, rather
-        # than unpickling the tracked set per file
-        with multiprocessing.get_context("fork").Pool(jobs, _fold_worker_init, (ctx,)) as pool:
-            done = dict(zip(files, pool.map(_fold_worker, files, chunksize=1)))
+    done = dict(zip(files, fork_map(_fold_file, files, ctx, jobs)))
     for s, sources in plan:
         acc = {"files": set(), "probes": set(), "dirs": set(), "git": set(),
                "index": False, "objects": False}
@@ -1011,7 +1029,7 @@ def base_trace(root: Path, base: str, want: list[str]):
 def base_drift(refuse: list[str], based) -> set[str]:
     """The refusals of `refuse` the merge base's own tree draws too, each
     printed as a note: main's drift step reads them already, so they are the
-    selftest-absorb beat row's to absorb (tools/audit/seat/selftest_absorb.py),
+    selftest-absorb workflow's to absorb (tools/audit/seat/selftest_absorb.py),
     never a branch's to pay (the step-replay rule
     of tools/pr/ci_predict.py: a red at both ends is not the diff's). Graded
     over the merge base's trace `based` (what `base_trace`'s wait returns)
@@ -1251,8 +1269,8 @@ def check_cli(trace_dir: Path, write: Path | None = None, root: Path = ROOT,
     `absorb` of this run's own `--write` table repairs -- `drift` of the
     absorbed table over the same measurement refuses nothing -- the absorbed
     table is written there and the check passes with `ABSORB OWED` on its
-    summary line: a repairable drift is a note, and the selftest-absorb beat
-    row commits it. Red on any refusal the absorbed table still makes."""
+    summary line: a repairable drift is a note, and the selftest-absorb workflow
+    commits it (the beat row only reports it). Red on any refusal the absorbed table still makes."""
     steps = workflow_steps(root)
     gaps = wiring_gaps(steps)
     measured, broken = fold(trace_dir, steps, root)
@@ -1878,6 +1896,17 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
             multiprocessing.get_context = real_ctx
         ck("fold: one job, or no trace to read, folds in this process; more fork workers",
            one == [] and forks == ["fork"])
+        ck("fork_map: results come in item order from any number of workers",
+           list(fork_map(_pool_probe, ["2", "0", "1"], "x", jobs=3))
+           == list(fork_map(_pool_probe, ["2", "0", "1"], "x", jobs=1)) == ["x2", "x0", "x1"])
+        crashed = []
+        for item in ("raise", "die"):
+            try:
+                list(fork_map(_pool_probe, ["0", item, "1"], "x", jobs=2))
+            except Exception as e:
+                crashed.append(type(e).__name__)
+        ck("fork_map: a worker that raises or dies ends the run with an error, no item skipped",
+           crashed == ["ValueError", "BrokenProcessPool"])
         was_env = os.environ.get("SELFTEST_FOLD_JOBS")
         cpus = getattr(os, "process_cpu_count", os.cpu_count)() or 1
         got_jobs = []
@@ -1952,13 +1981,8 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
                         return getattr(real_mp, name)
 
                     def get_context(self, method):
-                        ctx_mp = real_mp.get_context(method)
-
-                        class Ctx:
-                            def Pool(self, *a, **kw):
-                                hold()
-                                return ctx_mp.Pool(*a, **kw)
-                        return Ctx()
+                        hold()
+                        return real_mp.get_context(method)
                 both: dict[str, object] = {}
 
                 def fold_into(key: str, *args) -> None:

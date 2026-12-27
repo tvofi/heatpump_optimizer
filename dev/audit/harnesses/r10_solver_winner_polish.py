@@ -2,13 +2,13 @@
 """R10-SOLVER (#2240, class P4): does a winner-only tight polish pay in money?
 
 Written by the R10-SOLVER fixer to price the one tolerance change the
-owner's #1293 refusal did not already measure. #1293 refused tightening
-every L-BFGS-B stop (ftol 1e-6 -> 1e-9) because the better objective lost
-money on the backtest's shoulder cell and cost 2.4x thread CPU; D0-s2-01's
-own closed loop (``dev/audit/rounds/round10/D0/s2/mpc_mask.py --arm ftol``)
+owner's #1293 refusal did not already measure. Pull request #1293 refused
+tightening every L-BFGS-B stop (ftol 1e-6 -> 1e-9) because the better objective
+lost money on the backtest's shoulder cell and cost 2.4x thread CPU. Closed loop D0-s2-01
+(``dev/audit/rounds/round10/D0/s2/mpc_mask.py --arm ftol``)
 read the same at 1e-10. The narrower candidate is one more
 ``_lbfgsb_restart`` of the multi-start's WINNER at a tight ftol, adopted
-only past ``_LBFGSB_RESTART_KEEP_REL`` -- a fraction of the work, and the
+only past ``_LBFGSB_RESTART_KEEP_REL``. That takes a fraction of the work, and the
 plan moves only where the polish finds a real drop.
 
 Arms, interleaved per cell:
@@ -19,10 +19,10 @@ Arms, interleaved per cell:
 
 Metrics per cell: the one-shot shipped objective of the first solve (the
 captured ``_multi_start_minimize`` objective at the shipped x; ``dJ_pct`` =
-(prod - winner)/|prod|, positive = the polish found descent), and the
+(prod - winner)/|prod|, positive = the polish found descent). It also reports the
 realised one-day closed-loop cost (``tests/rolling.py:run_rolling``, exec'd up
-to its test body, REPLAN 2 h, plant_error 1.0, as mpc_mask.py drives it):
-``money_pct`` = (prod - winner)/prod, positive = winner cheaper. Comfort is
+to its test body, REPLAN 2 h, plant_error 1.0, as mpc_mask.py drives it).
+Metric ``money_pct`` = (prod - winner)/prod, positive = winner cheaper. Comfort is
 printed beside it (min room, degree-steps below 17 C). Null control: the
 flat-price cells, where no price shape exists for the polish to trade.
 

@@ -15,34 +15,33 @@ attempt whose jobs or a log could not be read is counted, never dropped.
 `bound` prices gain_day from above without the seven Linux `day` recordings:
 - `aged` reads FULL on every run: `runs` shows the plan line each run printed,
   and `aged`'s seconds are the run's own measured seconds of S.
-- `day` is replaced by a plan that can only select fewer spans than `day`'s:
-  the spans whose text moved since main@(T-24h) (`edited`), their static
-  feeders (`forward`), the seeded draw over the rest at `--fraction`
-  (`sample`), and the static producers of all of them (`needed`), all from
-  `tests/case_select.py`'s own split, static_needs, draw and closure walk. A
+- `day` is replaced by a plan selecting at most `day`'s spans. It unions spans
+  edited since main@(T-24h) (`edited`), static feeders (`forward`), seeded
+  draws at `--fraction` (`sample`), and static producers (`needed`) via
+  `tests/case_select.py`'s split, static_needs, draw, and closure walk. A
   recorded table only adds `diff` rows, recorded needs and the `hit`/`stray`
   FULL arms, each of which grows `day`'s plan. A header moved since
   main@(T-24h), a gate or runner file in the diff, or a moved repeated title
   gives FULL, as `plan` does, so g = 0 there.
 - the unselected share is weighted by the committed table's span seconds; a
   span the table lacks takes its script's largest span seconds (from above).
-So g_S <= share x seconds(S on the run). gain_day_ub = sum_S mean_m(share_m)
-x (sum over window runs that ran S of seconds) / days. cost_day_lb is the
+So g_S <= share x seconds(S on the run). Term gain_day_ub = sum_S mean_m(share_m)
+x (sum over window runs that ran S of seconds) / days. Term cost_day_lb is the
 recording alone, at factor 1.0 (no overhead), of each S the nightly finds
 stale (its text moved on main that UTC day), priced at S's median FULL run
-seconds; the record PR's run and the merge push are left out. Part B fails
+seconds. The record PR's run and the merge push are left out. Part B fails
 the stop rule when gain_day_ub <= cost_day_lb.
 
-T is the PR head's committer time (the run follows its push), main@(T-24h)
-the last first-parent commit of REF at or before it. Both plans read the
-text at the merge commit m, the stand-in for the `pull_request` run's merge
-ref (an ancestor-of-HEAD check on a `day` table passes there and not at the
-bare PR head); the diff is m's three-dot diff and the seed `<PR>-<PR head>`.
-`--day-table REF=PATH` plans the merges whose main@(T-24h) is REF with
-`case_select.plan` itself on that recorded table, its own span seconds
-weighting the share; every other merge keeps the bound. `m` ranges over REF's
-first-parent merges of a pull request in the window whose PR run would run S
-(a changed unit in S's closure at the merge base, or a gate file).
+The timestamp T is the PR head's committer time (the run follows its push), and
+main@(T-24h) is the last first-parent commit of REF at or before it. Both plans
+read the text at merge commit m, standing in for the `pull_request` run's
+merge ref (an ancestor-of-HEAD check passes there, not at the bare PR head).
+The diff is m's three-dot diff with seed `<PR>-<PR head>`. Option
+`--day-table REF=PATH` plans merges whose main@(T-24h) is REF with
+`case_select.plan` itself on that recorded table, weighting the share by its
+own span seconds; other merges keep the bound. Variable `m` ranges over REF's
+first-parent merges of a PR in the window whose PR run runs S (a changed unit
+in S's closure at the merge base, or a gate file).
 """
 from __future__ import annotations
 

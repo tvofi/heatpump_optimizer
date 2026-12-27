@@ -13,6 +13,7 @@ Per arm it prints one ``RESULT`` line:
 
   scale        the learned ``house_heat_loss_scale`` after the run; ``true``
                is the synthetic house's own.
+
   plan/deliv   the plan's 12-hour energy at 00:00 and 12:00, summed per day,
                over the electric energy the house actually received that
                day, days 2..end (day 1 is the learner's warm-up).
@@ -24,10 +25,10 @@ attributes the learner's bias to the slab seed rather than to the learner.
 
 ``--dp`` adds the DP reference: after the ``owner_i01`` arm it solves the
 same 12-hour window by dynamic programming over a (room, slab) grid on the
-coordinator's own learned model, and prints the optimizer's plan and the DP
-optimum on one objective (``_dp_reference`` says which), then again on the
-TRUE house from its true slab: ``dp_true.dp_kwh`` is the energy the house
-actually needed, the reference the plan's ``plan_kwh`` is booked against.
+coordinator's learned model, printing optimizer vs DP plans on one objective
+(``_dp_reference`` says which). It repeats on the TRUE house from its true
+slab: ``dp_true.dp_kwh`` is the energy actually needed, the reference against
+``plan_kwh``.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
         python3 dev/audit/harnesses/r10_demand_overbook.py [--dp] [ARM ...]
@@ -188,8 +189,8 @@ def _production_cost(opt, state, window, t, schedule):
 
     The DP's objective is a reconstruction; this is the cross-check that it
     prices what the solve prices: ``plan_cost`` must equal ``prod_cost`` up to
-    the grid's rounding, or the reference measures a different problem (#2499:
-    a flat comfort band read the night setback as a breach and a 26 % gap).
+    the grid's rounding. Otherwise the reference measures a different problem
+    (#2499: a flat comfort band read the night setback as a breach and a 26 % gap).
     """
     from profiles import solve_inputs
 
@@ -216,7 +217,7 @@ def comfort_schedule(opt, t, n):
 
     Read from ``_build_comfort_bounds``, the one site that builds them, with
     no margins and no mold floor; its fourth element (the pre-mold comfort
-    floor and the padded mold floor) is not the DP's. tests/features.py
+    floor and the padded mold floor) is not the DP's. Script tests/features.py
     drives this function, so a caller left on another return shape is red.
     """
     dt_h = DT_MIN / 60.0
@@ -230,10 +231,9 @@ def _dp_reference(opt, state, window, res, t):
     """The optimizer's plan against a DP optimum, both on ``model`` and one objective.
 
     The objective is the optimizer's own, on ``opt.model``, less the terms
-    that couple steps: energy cost, the comfort-floor and ceiling penalties
-    and the pull to target per step (its constants, on the solve's own
-    day/night comfort schedule), and its terminal cost
-    (``opt._terminal_cost``) on the end state. Cycling and capacity are left
+    that couple steps. It sums energy cost, comfort-floor and ceiling
+    penalties, target pull per step (using the solve's day/night comfort
+    schedule), and terminal cost (``opt._terminal_cost``). Cycling and capacity are left
     out, so the DP is the optimum of a relaxation and ``gap`` >= 0 up to the
     grid's interpolation error.
     """
