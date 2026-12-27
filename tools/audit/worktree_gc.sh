@@ -14,8 +14,8 @@
 # ruled the behaviour permanent and mechanistic (2026-09-19): after every merge
 # the merged pull request's worktree, local branch and seat scratch go now,
 # and cited evidence survives somewhere a verdict can still reach. The
-# orchestrator calls this after each merge (`briefs/orchestrator.md` section
-# 11); it is idempotent and safe to call at any moment, because everything it
+# orchestrator calls this after each merge (`dev/governance/roles/orchestrator.md`
+# section 11); it is idempotent and safe to call at any moment, because everything it
 # deletes is proved dead first. The remote branch is GitHub's auto-delete's,
 # not this tool's.
 #
@@ -69,16 +69,14 @@
 #
 # THE KEEP RULES, ahead of every deletion and printed with their reason: the
 # main checkout and the directory this runs from; `git worktree lock` (a
-# seat's claim, HANDOVER trap 34); a branch with an OPEN pull request, ever; a
-# branch with no pull request at all (ambiguous, not proved merged); a
-# branch worktree holding a commit no remote ref has (`unpushed`, whatever its
-# pull request says: a merged PR of the same branch name is no proof the new
-# commit merged); a
-# detached worktree that is dirty, at the origin/main tip, not an ancestor of
-# origin/main, or younger than WORKTREE_GC_MIN_AGE; a seat directory holding
-# another live worktree or anything that is not logs, scratch files or
-# evidence; and everything at once when gh is missing or unauthenticated --
-# that is a NOTICE and rc 0, fail-soft by design, not a refusal.
+# seat's claim, the HANDOVER's `git worktree lock` trap); a branch with an OPEN pull request, ever;
+# a branch with no pull request at all (ambiguous, not proved merged); a branch worktree holding a
+# commit no remote ref has (`unpushed`, whatever its pull request says: a merged PR of the same
+# branch name is no proof the new commit merged); a detached worktree that is dirty, at the
+# origin/main tip, not an ancestor of origin/main, or younger than WORKTREE_GC_MIN_AGE; a seat
+# directory holding another live worktree or anything that is not logs, scratch files or evidence;
+# and everything at once when gh is missing or unauthenticated -- that is a NOTICE and rc 0,
+# fail-soft by design, not a refusal.
 #
 # EVIDENCE. Every evidence*/ev-* subdirectory of a seat directory is moved
 # into --keep-dir (default $HPO_STATE_DIR/ev, outside every temp dir) before that seat directory is removed,
@@ -406,6 +404,21 @@ PY
   st "$(gots sweep "/tmp/hpo-orch")" 0 "the fixture redirect holds: the real seats root is never walked (null control)"
   st "$(grep -c "^gh pr list" "$D/log")" 7 "one PR read per branch worktree (the unpushed one included) plus the two orphan branches"
   st "$(grep -c "$D/orch/seat-nopr/wt update-ref --no-deref" "$D/log")" 0 "a no-PR branch is never removed"
+
+  # Class-C orphan with an unpushed commit on a merged branch: kept naming unpushed.
+  mkcase orph_unpushed; mkdir -p "$W/orph_unpushed/pr" "$W/orph_unpushed/branch-of" "$W/orph_unpushed/head-of" "$W/orph_unpushed/unpushed" "$W/orph_unpushed/orch/seat-orph-unpushed/wt"
+  printf '1111111111111111111111111111111111111111\n' > "$W/orph_unpushed/origin-main"
+  printf 'worktree %s/orph_unpushed/root\nHEAD 1111111111111111111111111111111111111111\nbranch refs/heads/main\n\n' "$W" > "$W/orph_unpushed/porcelain"
+  printf '[{"state":"MERGED"}]\n' > "$W/orph_unpushed/pr/fix_orphan-merged.json"
+  printf 'fix/orphan-merged\n' > "$W/orph_unpushed/branch-of/$(encpath "$W/orph_unpushed/orch/seat-orph-unpushed/wt")"
+  printf '2222222222222222222222222222222222222222\n' > "$W/orph_unpushed/head-of/$(encpath "$W/orph_unpushed/orch/seat-orph-unpushed/wt")"
+  printf '1\n' > "$W/orph_unpushed/unpushed/$(encpath "$W/orph_unpushed/orch/seat-orph-unpushed/wt")"
+  age_old "$H3" "$W/orph_unpushed/orch/seat-orph-unpushed"
+  run orph_unpushed --keep-dir "$W/orph_unpushed/ev" o/r; RC=$?
+  st "$RC" 0 "class-C orphan unpushed: rc 0"
+  [ -d "$W/orph_unpushed/orch/seat-orph-unpushed/wt" ]; st $? 0 "class-C orphan with unpushed commit is kept"
+  st "$(gots orph_unpushed "keep  $W/orph_unpushed/orch/seat-orph-unpushed  unpushed")" 1 "class-C orphan unpushed kept naming unpushed"
+  st "$(grep -c "seat-orph-unpushed.*update-ref" "$W/orph_unpushed/log")" 0 "class-C orphan unpushed has no remove call"
 
   # on-remote (V137): a clean, old, detached head only a remote ref holds goes.
   gone "$D/orch/seat-onremote/wt"; st $? 0 "on-remote: a clean detached worktree at a head a remote ref holds is removed"

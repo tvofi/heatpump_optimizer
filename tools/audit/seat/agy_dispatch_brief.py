@@ -160,6 +160,20 @@ def self_test() -> int:
             and not any(tok in brief for tok in bad_tok),
         )
         ck("missing commit returns None (null control)", read_prompt_md(repo, "0" * 40) is None)
+        import contextlib
+        import io
+        miss_pay = root / "missing.json"
+        miss_pay.write_text(json.dumps({
+            "name": "26-reviewer-rev-9999-missing",
+            "job_config": {"ccr": {"events": [{"data": {"message": {"content": f"CLOUD REVIEWER PR #9999.\nPROMPT.md at commit {'0' * 40} of tvofi/heatpump_optimizer.\n"}}}]}}
+        }), encoding="utf-8")
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+            rc_miss = main(["agy_dispatch_brief.py", str(miss_pay), "--mode", "subagent", "--repo", str(repo)])
+        ck(
+            "main refuses unread PROMPT.md and emits no brief",
+            rc_miss == 1 and "REFUSE:" in err_buf.getvalue() and out_buf.getvalue() == "",
+        )
 
     print(f"agy_dispatch_brief self-test: {passed + len(fails)} checks, {len(fails)} failed")
     return 1 if fails else 0

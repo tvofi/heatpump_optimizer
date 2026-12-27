@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:_note_ran BOOLOP d7f36c84",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if gate.background_taken and turn.seconds:  # a degree's reference solved nothing: no measurement",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): BOOLOP (`if gate.background_taken or turn.seconds:  # a degree's reference solved nothing: no measurement`) took it from rc=0 to rc=1."
+}
