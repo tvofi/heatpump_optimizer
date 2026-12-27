@@ -990,13 +990,12 @@ def _off_step_notice_pins() -> dict[str, bool]:
     """R10-DISINFECTION-STEP-NOTICE: a cycle write the entity's step leaves short of credit is named before it runs.
 
     The arbiter writes a cycle on the step at or below ``dhw_hard_max_temp``
-    (``pump_arbiter.cycle_write``); where that write is under the credit
-    threshold in force (target less 1.0, or less 0.5 under free
-    disinfection) the guard raises ``dhw_legionella_off_step`` with the
-    configured, written and on-step temperatures, in place of the
-    after-the-fact ``dhw_legionella_unreachable``. Counts are over the
-    slider grid of ``_slider_rows``: the product ruling's 201 (instant, all
-    at step 5) and 436 (hold) of 1750; the 1314 on-step rows raise none.
+    (``pump_arbiter.cycle_write``). Where that write is under the credit
+    threshold in force (target less 1.0, or less 0.5 under free disinfection),
+    the guard raises ``dhw_legionella_off_step`` with the configured, written
+    and on-step temperatures, replacing ``dhw_legionella_unreachable``. Counts are
+    over the slider grid of ``_slider_rows``: the product ruling's 201 (instant,
+    all at step 5) and 436 (hold) of 1750; the 1314 on-step rows raise none.
     """
     out: dict[str, bool] = {}
     case = _step_notice(55.0, 62.0, 5)
@@ -1097,12 +1096,11 @@ def _shortfall_standing(attrs, disinfection) -> set:
 def _range_census():
     """Every entity range against every disinfection target: (rows, raised, bad rows).
 
-    The notice is owed exactly where the step below the target is short of
-    credit and the step above it is writable (inside min and max, and at or
-    under the 70 C hard maximum a cycle never exceeds): a range cap or the
-    hard cap is the unreachable notice's. A raised notice must name a writable
-    step above the target and one below it (below < target <= above <= max,
-    above - below == step).
+    The notice is owed where the step below the target is short of credit and
+    the step above it is writable (within min/max, and at or under the 70 C
+    hard cap). Either a range cap or the hard cap produces the unreachable
+    notice. A raised notice must name a writable step above the target and one
+    below it (below < target <= above <= max, above - below == step).
     """
     rows = raised = 0
     bad = []

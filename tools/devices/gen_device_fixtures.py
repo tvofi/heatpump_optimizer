@@ -446,7 +446,7 @@ CORPUS = {
 
 
 def _slug(text: str) -> str:
-    """Home Assistant's entity-id slug, and the coordinator's device slug.
+    """Home Assistant's entity-id slug.
 
     ``homeassistant.util.slugify`` is ``python-slugify``'s ``slugify`` with
     the underscore separator, and its default is to NFKD-normalise to ASCII

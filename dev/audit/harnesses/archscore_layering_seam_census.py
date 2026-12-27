@@ -5,21 +5,19 @@ WHY IT EXISTS. `calibrate.py --measure-corpus --only-metric layering` re-derived
 the `layering` job and `corpus_vectors.json` came back byte-identical. That reads two ways: the rule
 reads those trees exactly as the round-1 rule did, or the re-measure was vacuous and nothing was
 compared. This is the control. It counts, over the same trees, every form the rule's reach can be
-written in, and it refuses to report anything without first firing on a tree that carries all of them
+written in. It refuses to report anything without first firing on a tree that carries all of them
 (`PRECONDITION`). A census that matched nothing is the defect it exists to catch, so it exits 1 rather
 than printing a zero.
 
-THE FORM SET IS DERIVED, NOT LISTED. Two rounds of this census were an enumeration of the spellings its
-author thought of, and each round the review named a form the list had no counter for -- an absolute
-`from` self-import while only the dotted `import` counted, then the dotted `import` while only the
-`from` form was planted, then the strict PREFIX of the package (`import custom_components`, the
-namespace it is nested in) and a dynamic import whose name a module-level constant holds (#2320 rounds
-2 and 3). A key here is built from the node's own slot and from the name's RELATION TO SELF -- `anc`,
-`self` or `desc`, computed at a dot boundary -- so no spelling of a reach appears in this file, the
-planted tree is generated from the same table the classifier keys on, and the two cannot fall out of
-step. A shape the classifier has no key for is counted `unkeyed` and refuses the census rather than
-reading as a zero; `PRECONDITION` demonstrates that arm by dropping one classifier arm and requiring the
-refusal.
+THE FORM SET IS DERIVED, NOT LISTED. Two rounds of this census enumerated author-imagined spellings,
+and each round found an uncounted form. Round 2 missed absolute `from` self-imports while counting
+dotted `import`, then missed dotted `import` on `from`-only trees. Round 3 caught the strict
+PREFIX `import custom_components` and dynamic imports via module constants (#2320 rounds 2 and 3).
+A key here builds from the node's slot and from the name's RELATION TO SELF (`anc`, `self`, or
+`desc` at a dot boundary), so no reach spelling appears in this file. The planted tree uses the
+same classifier table, keeping both in step. A shape the classifier has no key for is counted
+`unkeyed` and refuses the census rather than reading as a zero; `PRECONDITION` demonstrates that
+arm by dropping one classifier arm and requiring the refusal.
 
     python3 dev/audit/harnesses/archscore_layering_seam_census.py <repo>
     python3 dev/audit/harnesses/archscore_layering_seam_census.py <repo> --corpus
@@ -189,8 +187,8 @@ def read_form(modbind: dict[str, str], mods: frozenset[str], parent: dict[int, a
               node: ast.AST) -> str | None:
     """The read form a node spells: an attribute a dotted chain ENDS on, or a ``getattr`` with a constant
     name, whose receiver resolves to a module of this package. The key carries the direction the binding
-    its root name holds roots in (anc/self/desc) and whether the name read off it is public or private --
-    the layer edge is taken by either, and only the crossing is private-only (round-4 review)."""
+    its root name holds roots in (anc/self/desc) and whether the name read off it is public or private.
+    Either crosses a layer, and only the crossing is private-only (round-4 review)."""
     if not chain_end(parent, node):
         return None
     if isinstance(node, ast.Attribute):

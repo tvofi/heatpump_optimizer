@@ -39,9 +39,10 @@ Refit on each run, which keeps classes stable
 
 A group's remaining cost: Monte Carlo over the seat counts of the closed groups
 of the same size (fixer, reviewer, designer, design-reviewer fires per group).
-A draw is accepted only when it is at least what the group has already fired
-plus its stage's minimum. The remaining seats are then the draw minus what has
-already fired. Seat hours are bootstrapped from the class's observed durations,
+A draw is accepted when every role's count (the reviewer's scaled by `rev_corr`)
+is at least what the group has already fired; after 50 rejected draws the last
+one is used. A role's remaining seats are the larger of its stage's minimum and
+the draw minus what has fired. Seat hours are bootstrapped from the class's observed durations,
 rescaled to the blended mean. p50 and p90 are taken over the draws.
 
 The orchestrator and the local seats are per-hour overhead (`overhead`), not
