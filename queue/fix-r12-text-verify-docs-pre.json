@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-text-verify-docs-pre",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-text-verify-docs-pre",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-text-verify-docs-pre.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-text-verify-docs-pre",
+    "refs/heads/handoff-body/r12-text-verify-docs-pre"
+  ],
+  "created_at": "2026-12-27T16:58:42Z"
+}
