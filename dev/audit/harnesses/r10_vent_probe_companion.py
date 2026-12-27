@@ -1,19 +1,22 @@
 """Companion to the round-10 P5 sweep instruments for #2241 (D2-s3-72).
 
 Both finder instruments read flat across the fix, because each is keyed to
-the instance rather than the property:
+the instance rather than the property.
+
   dev/audit/rounds/round10/D14/sweep-P5/probe_vent_bias.py builds a bare
       ``drift.Cusum(threshold, drift, side=-1)`` -- the primitive's default,
       which the fix leaves alone (the COP-health watch uses it);
+
   dev/audit/rounds/round10/D14/sweep-P5/enumerate.py marks a Cusum an
       instance when its ``.update()`` argument names "residual" -- a name the
       fix rightly keeps, since the residual stays the detector's signal.
+
 This applies the tree's own rule to the probe's inputs.
 
 Part 1 (the probe's series, through the coordinator's OWN detector): a fresh
 real coordinator per arm, its ``_vent_cusum`` fed 96 x 15-min samples of a
-constant cold bias (-0.00, -0.05, -0.10, -0.40 K), then the same arm with a
-window planted on top (the bias plus a further -0.50 K for 4 samples).
+constant cold bias (-0.00, -0.05, -0.10, -0.40 K). Then the same arm runs with
+a window planted on top (the bias plus a further -0.50 K for 4 samples).
 Property: no bias arm trips; every planted window does.
 Null control: bias 0.00 -> no trip at both ends. Perturbation: the planted
 window -> trips at both ends.

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """R10-CI-LAYOUT-P2A-U0B: DESIGN-P2's `driver_arm.py`, re-scored with tools/ci/sweep.py's own decisions.
 
-gate_sim.py (commit 1371a0a6, `measure/rev/gate_sim.py` and `gate_model.py`; read through
-`git show`, never copied in) models the sweep with inline predicates. Here its World's `hooks`
+gate_sim.py (commit 1371a0a6, tag archive/probe/design-ci-rev4,
+`measure/rev/gate_sim.py` and `gate_model.py`; read through `git show`, never
+copied in) models the sweep with inline predicates. Here its World's `hooks`
 is replaced so every sweep decision -- covers the newest event, re-run a completed red gate,
 poll a not-completed one, never take a run to attempt 45 -- is `sweep.covers_newest`,
 `sweep.must_rerun` and `sweep.pollable`. Arms: the driver latencies 20, 35, 65 and 125 s, both

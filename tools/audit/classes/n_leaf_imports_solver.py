@@ -1,12 +1,12 @@
 """D14-s1 detector for class N-leaf-imports-solver: a leaf module whose import
 loads the solver (heatpump_optimizer.optimizer) or scipy.
 
-Metric: count of package modules that (i) are not the solver side -- not
-optimizer.py, not a module that itself imports scipy (the solver kernels), not
-coordinator.py and not a module that reaches the optimizer only through
-coordinator.py (HA platforms that type their coordinator) -- and (ii) whose
-import in a fresh interpreter puts heatpump_optimizer.optimizer or scipy in
-sys.modules. Key = sys.modules after the real import, never the import text.
+Metric: count of package modules that (i) are not on the solver side and (ii)
+whose import in a fresh interpreter puts heatpump_optimizer.optimizer or scipy
+in sys.modules. The solver side is optimizer.py, any module that itself imports
+scipy (the solver kernels), coordinator.py and any module that reaches the
+optimizer only through coordinator.py (HA platforms that type their
+coordinator). Key = sys.modules after the real import, never the import text.
 
 Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py [--tree DIR] [--null | --perturb | --controls]
 Expected:  at 92d38ecb RESULT leaf_seams=0 (exact) over 105 modules; at an export of
@@ -18,7 +18,7 @@ Perturbation (--perturb): in the child, a meta-path hook makes the import of one
            module also import heatpump_optimizer.optimizer (a one-line misplaced
            `from .optimizer import ...`) -> leaf_seams +1 (up). The module is the first, by
            name, that no other package module imports and that names neither the
-           coordinator, the optimizer nor scipy, so the plant reaches that module alone
+           coordinator, the optimizer nor scipy. So the plant reaches that module alone
            (store.py, the original target, is imported by 22 modules at 99eb4ec1c3).
 Broken (--broken): the null fixture with a leaf that cannot be imported; must exit non-zero.
 Null (--null): a fixture tree, a solver module and one standard-library leaf -> 0.

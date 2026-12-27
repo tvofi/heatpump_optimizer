@@ -2,7 +2,7 @@
 
 The finder's harness (tools/audit/round10/study-reseed/reparam_sites.py on
 study/r10-reseed at 2c42ba4a0, sections 6 and 7) stopped running against
-main when learner_newton_step lost its max_step_fraction keyword; this keeps
+main when learner_newton_step lost its max_step_fraction keyword. This keeps
 those two arms, on the same owner-shaped state (scale 1.567, ratio 1.922,
 310/147 samples) and the stock two-zone house, and adds the G-ID-3 arm.
 
@@ -13,24 +13,26 @@ coordinator applies after ``_async_load_thermal_learning`` (or
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_ratio_anchor.py [--scale S] [--ratio R]
 
 Arms:
-  reseed_both     both nameplates set to the learned values (U*s, L*r*s)
-  reseed_split    both nameplates scaled alike (U*s, L*s): the split kept
-  snapshot        a pre-reseed snapshot restored onto reseed_both's config
-  meter_add       the same nameplates, a power meter added: RESULT prints
-                  the scale, ratio and samples the load leaves
-  scale_reset     the fix review's rows (verdict/2698 at 1132f8777): an edit
-                  whose joint solve puts the scale outside its bounds.
-                  lower_rel_err is the lower zone against the same edit over
-                  a store whose scale never learned and whose ratio holds the
-                  same lower-zone measurement (ratio s*r); rows whose s*r is
-                  outside the ratio bounds have no such store and print the
-                  state the load leaves
+    reseed_both     both nameplates set to the learned values (U*s, L*r*s)
+    reseed_split    both nameplates scaled alike (U*s, L*s): the split kept
+    snapshot        a pre-reseed snapshot restored onto reseed_both's config
+    meter_add       the same nameplates, a power meter added: RESULT prints
+                    the scale, ratio and samples the load leaves
+    scale_reset     the fix review's rows (verdict/2698 at 1132f8777): an edit
+                    whose joint solve puts the scale outside its bounds.
+                    lower_rel_err is the lower zone against the same edit over
+                    a store whose scale never learned and whose ratio holds the
+                    same lower-zone measurement (ratio s*r); rows whose s*r is
+                    outside the ratio bounds have no such store and print the
+                    state the load leaves
+
 Perturbation: --ratio 1.0 -- with no learned split every zone row reads 0
-    on any tree (the defect needs a ratio to misattribute).
+on any tree (the defect needs a ratio to misattribute).
+
 Null control: --scale 1.0 --ratio 1.0: the nameplates are already right,
-    every zone row reads 0 and meter_add's learners are already at 1.0.
-    scale_reset's rows are fixed and ignore both flags; its in-bounds row
-    (s 1.2, r 1.1, edit x1.1, x0.9) resets nothing on any tree.
+every zone row reads 0 and meter_add's learners are already at 1.0.
+Rows of scale_reset are fixed and ignore both flags; its in-bounds row
+(s 1.2, r 1.1, edit x1.1, x0.9) resets nothing on any tree.
 """
 from __future__ import annotations
 

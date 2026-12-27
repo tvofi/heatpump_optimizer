@@ -1713,11 +1713,11 @@ def learner_unmetered(config: Any) -> str | None:
     A frequency install or one declared modulating learns from the commanded figure.
     """
     cfg = config or {}
+    if declared_modulation(cfg) is True or cfg.get(const.CONF_POWER_ENTITY):
+        return None
     cap = probe_install(cfg)
     switch_alone = cap.writes == {"switch"} and not cap.on_off
-    if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle() or switch_alone:
-        return None
-    return UNMETERED_POWER_FREEZE
+    return None if cap.can_duty_cycle() or switch_alone else UNMETERED_POWER_FREEZE
 
 
 def heat_loss_basis(config: Any, earned: bool = False) -> str:

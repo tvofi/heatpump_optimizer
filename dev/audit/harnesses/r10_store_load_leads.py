@@ -6,7 +6,7 @@ Metric:   per lead, lost = 1 when the writer's increment is absent after the
           load resolves, 0 when it survives. Only meaningful where the writer
           writes at all (writer_wrote=1, read off the null arm); a writer that
           wrote nothing is reported as such, never as lost=0.
-Count key: one probe per lead = one (load task, writer task) pair. null is the
+Count key: one probe per lead = one (load task, writer task) pair. Null is the
           same writer run after the load resolved: the increment must be
           present, so null=0 means the probe can see an increment at all;
           null=1 is a broken probe, not a finding.
@@ -17,10 +17,10 @@ Null control: for every probed lead, a fresh coordinator whose load resolved
           first and whose writer ran second.
 Perturbation: the tree under test (make the writer await the store's
           async_wait_for_read, or move the load ahead of the writer, and the
-          lost figure must move), and the in-harness gate opener: a lead that
-          is closed by reading is also run with the baseline the first cycle
-          lacks (previous sample, pending prediction, boosted state), printed
-          as <lead>_gate_open_*, so a "closed" lead is shown closed by exactly
+          lost figure must move). The in-harness gate opener runs a lead that
+          is closed by reading with the baseline the first cycle lacks
+          (previous sample, pending prediction, boosted state), printed as
+          <lead>_gate_open_*. A "closed" lead is thus shown closed by exactly
           that gate and not by a dead probe.
 
 Line kinds:
@@ -30,10 +30,11 @@ Line kinds:
         coordinator moves nothing the load replaces: must be 0) and the
         first_refresh_* / baseline_assignments_* lines.
   RESULT <lead>_lost=<0|1> null=<0|1>   the race probe, where the writer runs.
-  lost gives the writer five loop turns before the read lands;
+  Field lost gives the writer five loop turns before the read lands;
         concurrent_lost the recipe's ordering (writer as a task, one yield,
-        then the event, both awaited); wrote_before_read whether the writer
-        moved the reading before the read landed (0 for a writer that waits).
+        then the event, both awaited). Field wrote_before_read tells whether
+        the writer moved the reading before the read landed (0 for a writer
+        that waits).
 
 Expected at baseline de794b537 (origin/main), macOS seat venv 3.14:
           price_shape_lost=1 null=0 and extra_legionella_observer_lost=1 null=0
