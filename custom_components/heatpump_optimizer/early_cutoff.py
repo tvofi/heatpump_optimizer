@@ -185,7 +185,6 @@ async def arm(
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
     held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
-    held.cut_last_cycle = held.cut_this_cycle
     if held.cut_this_cycle:
         held.cut_end, held.cut_this_cycle = dt_util.as_utc(now), False
     room = _thermometer(inp, cfg)

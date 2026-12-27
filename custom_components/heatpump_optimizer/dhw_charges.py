@@ -355,8 +355,16 @@ def known_build(build: Callable[..., Any], planner: DhwPlanner, h: Any, p_max: f
     them: what the planner's view of the horizon declares (``READS``), what ``optimizer._dhw_build`` adds from
     it, the parameters, all the planner holds and the call's own. Two serving arms of a solve, and the rounds of a cap
     repair, whose lowered space ceilings a build does not read, meet the same inputs again."""
+    horizon = {
+        "initial_state": h.initial_state, "prices": h.prices, "n_steps": h.n_steps, "dt": h.dt,
+        "step_hours": h.step_hours, "start_time": h.start_time, "outdoor_temps": h.outdoor_temps,
+        "wind_speeds": h.wind_speeds, "precipitation": h.precipitation, "solar_radiation": h.solar_radiation,
+        "external_heat_kw": h.external_heat_kw, "valve_targets": h.valve_targets, "humidity": h.humidity,
+        "dhw_pins": h.dhw_pins, "step_weekdays": h.step_weekdays, "holiday_flags": h.holiday_flags,
+    }
     key = pickle.dumps((
-        [getattr(h, name) for name in (*planner.READS, "power_caps_extra", "dhw_blocked", "off_steps")], planner.model.params,
+        [*(horizon[name] for name in planner.READS), h.power_caps_extra, h.dhw_blocked, h.off_steps],
+        planner.model.params,
         {name: value for name, value in vars(planner).items() if name not in ("model", "builds")}, p_max, sorted(extra.items())))
     if key not in planner.builds:
         planner.builds[key] = build(planner, h, p_max, **extra)

@@ -82,11 +82,11 @@ _STANDING: WeakKeyDictionary[Any, _Standing] = WeakKeyDictionary()
 _FLOWS: WeakKeyDictionary[Any, _Flow] = WeakKeyDictionary()
 
 
-def _standing(entry: Any) -> _Standing:
+def _standing(entry: HeatPumpOptimizerConfigEntry) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
-def commanded(entry: Any) -> dict[str, bool]:
+def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, bool]:
     """The entry's record: what each pump was last told, empty before any command."""
     return _COMMANDED.setdefault(entry, {})
 
@@ -131,7 +131,7 @@ def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
     return {"on": 1.0, "off": 0.0}.get(str(getattr(hass.states.get(entity_id), "state", "")))
 
 
-def forget_stop(entry: Any) -> None:
+def forget_stop(entry: HeatPumpOptimizerConfigEntry) -> None:
     """The space pump is not ours to stop now: no stop, nor its clock, is remembered."""
     held = _standing(entry)
     held.tank, held.alone = pump_schedule.TankStop(), False
@@ -175,7 +175,7 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
 
 
-async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
+async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts) -> None:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
     held = _standing(entry)
     on, reason = pump_schedule.space_pump_follows(
@@ -221,15 +221,14 @@ def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config
         entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
 
 
-async def async_stop(hass: HomeAssistant, entry: Any, config: Any, *, close: bool = True) -> None:
+async def async_stop(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, *, close: bool = True) -> None:
     """Tell a pump that only the tank stop holds to run; then nothing arms any more.
 
     A command in flight lands first, so the last one it hears is this one: a pass
     that runs beside it finds the pump already told to stop and sends nothing.
-    :func:`off_restore.async_let_go` runs this through ``before_stop`` after
-    setting ``closing`` (passing ``close=False`` under a single stop-time
-    exemption for :data:`SPACE`); the stop-event listener returns at once if
-    ``off_restore`` has already closed."""
+    :func:`off_restore.async_let_go` runs this via ``before_stop`` after
+    setting ``closing``. It passes ``close=False`` under one stop-time
+    exemption for :data:`SPACE`. The stop listener returns if closed."""
     if not _standing(entry).alone:
         return
     if not (await off_restore.may_write(hass, entry) if close else off_restore.may_stop(entry, SPACE)):
@@ -240,17 +239,17 @@ async def async_stop(hass: HomeAssistant, entry: Any, config: Any, *, close: boo
         await off_restore.async_close(hass, entry)
 
 
-async def _before_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
+async def _before_stop(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """Run :func:`async_stop` inside :func:`off_restore.async_let_go` after arming closes."""
     await async_stop(hass, entry, config, close=False)
 
 
-def _pump_restored(entry: Any, entity_id: str, _value: float) -> None:
+def _pump_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, _value: float) -> None:
     """The restore returned the pump to its prior state: the record of it goes."""
     commanded(entry).pop(entity_id, None)
 
 
-def _space_restored(entry: Any, entity_id: str, value: float) -> None:
+def _space_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, value: float) -> None:
     """:func:`_pump_restored`, and the tank stop with it."""
     _pump_restored(entry, entity_id, value)
     forget_stop(entry)

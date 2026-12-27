@@ -105173,13 +105173,13 @@ R.check(
 # The solve's record: the floor less the floor without the lift, 0 under the
 # mold floor and the ceiling clip, None for no lift.
 _r3_cb_lift = np.array([0.5, 0.5])
-_, _r3_cb_min, _, _r3_cb_fl = _cb_opt._build_comfort_bounds(
+_, _r3_cb_min, _, (_, _, _r3_cb_fl) = _cb_opt._build_comfort_bounds(
     _cb_hours, 2, _r3_cb_lift, None, room_lifts=_r3_cb_lift)
-_, _r3_cb_mold_min, _, _r3_cb_mold = _cb_opt._build_comfort_bounds(
+_, _r3_cb_mold_min, _, (_, _, _r3_cb_mold) = _cb_opt._build_comfort_bounds(
     _cb_hours, 2, _r3_cb_lift, np.array([22.0, -np.inf]), room_lifts=_r3_cb_lift)
-_, _r3_cb_clip_min, _, _r3_cb_clip = _cb_opt._build_comfort_bounds(
+_, _r3_cb_clip_min, _, (_, _, _r3_cb_clip) = _cb_opt._build_comfort_bounds(
     _cb_hours, 2, np.array([4.1, 0.5]), None, room_lifts=_r3_cb_lift)
-_, _r3_cb_none_min, _, _r3_cb_none = _cb_opt._build_comfort_bounds(_cb_hours, 2, _r3_cb_lift, None)
+_, _r3_cb_none_min, _, (_, _, _r3_cb_none) = _cb_opt._build_comfort_bounds(_cb_hours, 2, _r3_cb_lift, None)
 # None for both adjustments is the configured band itself, unclipped: a 22.8
 # floor under a 23.0 ceiling stays 22.8, where a zero margin clips it to 22.5.
 _r3_tight = _MbOpt(ThermalModel(ThermalParameters.from_config(_mb_profiles.house())),
@@ -105202,11 +105202,11 @@ R.check(
 )
 # The margins less the lift are clipped at zero, so a lift the margins do not
 # carry is not attributed to the room (the residual review/3838 fc7ae551 found).
-_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3]
-_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3]
+_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3][2]
+_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3][2]
 # A lift array longer than the horizon is cut to it, as the margins are.
 _r3_cb_long = _cb_opt._build_comfort_bounds(
-    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3]
+    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3][2]
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift "
     "over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null "

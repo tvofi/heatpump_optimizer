@@ -951,8 +951,8 @@ class ThermalParameters:
 
     @property
     def dhw_everyday_max_c(self) -> float:
-        """How hot the hot-water store is charged with no cycle due, °C: the user's limit (``dhw_max_temp``), or on a combi
-        store what the tap minimum takes of it where that is higher, never above 70: 45 at the tap takes 51.2."""
+        """How hot the store is charged with no cycle due, °C.
+        Uses ``dhw_max_temp``, or the combi tap need (cap 70 °C; 45 takes 51.2)."""
         if not (self.dhw_combi_tank_enabled and self.combi_tank_active):
             return self.dhw_max_temp
         inlet = self.dhw_inlet_reference

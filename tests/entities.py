@@ -8769,12 +8769,12 @@ _cross_page = {
     const.CONF_AWAY_PRESENCE_ENTITY: "person.someone",
     const.CONF_AWAY_RETURN_ENTITY: "input_datetime.back",
 }
-_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t", **_cross_page}))
-_flow.hass = FakeHass()
-_form = asyncio.run(_flow.async_step_entities(None))
+_ent_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t", **_cross_page}))
+_ent_flow.hass = FakeHass()
+_form = asyncio.run(_ent_flow.async_step_entities(None))
 _untouched = _schema_defaults(_form["data_schema"])  # defaults only, as a real untouched save
 _saved = asyncio.run(
-    _flow.async_step_entities({**_untouched, const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+    _ent_flow.async_step_entities({**_untouched, const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
 )["data"]
 for key, value in _cross_page.items():
     R.check(
@@ -11121,7 +11121,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive(coro):
+def _step_sync(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11285,8 +11285,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive(
+    _thermal_schema = _step_sync(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _step_sync(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -52836,6 +52836,7 @@ _R11_CL_REGISTRY = {
     ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),
     ('room_source.py', 'learned_spec'): ('non_parameter', 'read-only: the slot spec with its learned coefficient and decay time where the option is empty; folds nothing'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('circulation.py', 'observe_flow'): ('non_parameter', 'records the space pump entity state for learning_freeze.Facts.space_pump; writes no learned model parameter'),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),

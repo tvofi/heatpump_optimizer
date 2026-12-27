@@ -28,7 +28,7 @@ from .payload import REASON_LATER_FLOOR, REASON_SCHEDULED
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:
-    from .optimizer import OptimizationResult
+    from .optimizer import OptimizationConfig, OptimizationResult
     from .payload import CurrentAction, WhyNow, WhyNowChannel, WhyNowDriver, WhyNowFloor
 
 #: The two circuits, in the order they are published.
