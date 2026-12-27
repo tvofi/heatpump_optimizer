@@ -864,7 +864,7 @@ def main():
     return 0
 
 
-def self_test() -> int:
+def alias_controls() -> int:
     """Offline regression checks for external-module aliasing and shadowed local bindings."""
     with tempfile.TemporaryDirectory() as td:
         pkg = Path(td)
@@ -905,14 +905,15 @@ def self_test() -> int:
         failed = [name for name, ok in checks if not ok]
         for name, ok in checks:
             print(f"{'ok' if ok else 'FAIL'} {name}")
-        print(f"p11_write_record self-test: {len(checks)} checks, {len(failed)} failed")
+        print(f"p11_write_record alias_controls: {len(checks)} checks, {len(failed)} failed")
         return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:
-        sys.exit(self_test())
     if "--controls" in sys.argv:  # the class's null control and perturbation (ratchet.py)
+        rc = alias_controls()
+        if rc:
+            sys.exit(rc)
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
         import ratchet
         sys.exit(ratchet.main(["--controls", "P11"]))
