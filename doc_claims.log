@@ -1,0 +1,120 @@
+  ok   the en name option text gives the device name that language shows
+  ok   the fi name option text gives the device name that language shows
+  ok   the nb name option text gives the device name that language shows
+  ok   the sv name option text gives the device name that language shows
+  ok   observe_spot_and_settle_savings books both sides at spot plus the per-kWh fee (anchor)
+  ok   dashboard-card.md says both sides are priced at spot plus the per-kWh grid fee
+  ok   _ADVISOR_DUTY_FRACTION is a fraction the page can name
+  ok   dashboard-card.md names the measured mean power, else the configured maximum's fraction
+  ok   dashboard-card.md's Health picture waits for the first month with a booked saving
+  ok   strings.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   en.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   de.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   sv.json: every options-menu entry names its page by the page's title (38 pairs)
+  ok   Carry 5: the old wording, put back, is refused (null control)
+  ok   Carry 6: the old wording, put back, is refused (null control)
+  ok   Carry 7: the old wording, put back, is refused (null control)
+  ok   Carry 8: the old wording, put back, is refused (null control)
+  ok   Carry 9: the old wording, put back, is refused (null control)
+  ok   Carry 10: the old wording, put back, is refused (null control)
+  ok   Carry 11: the old wording, put back, is refused (null control)
+  ok   a de grid page titled apart from its menu entry is refused (null control)
+
+-- R11-D12-WOOD-MIX-PROBE-TEXT: the wood mix's buffer-probe role is named at setup
+  ok   R11-D12-WOOD-MIX-PROBE-TEXT: the buffer-probe and valve-outlet descriptions name the buffer probe as the wood mix's cold side off the two-tank model, in strings.json and every shipped catalogue
+
+-- the user pages describe the integration as it is, with no change history (R10-USER-DOCS-FINAL)
+  ok   the seven user pages are there (anchor)
+  ok   no user page carries a history phrase outside a reasoned exemption
+  ok   red fixture: 'This mode is new in v9.' is exactly one finding
+  ok   red fixture: 'The card previously showed the price.' is exactly one finding
+  ok   red fixture: 'Earlier versions sized the dialog from a guess.' is exactly one finding
+  ok   red fixture: 'Older releases kept the slab warm.' is exactly one finding
+  ok   red fixture: 'It reads both ids, for integration versions older than the move.' is exactly one finding
+  ok   red fixture: 'An install upgraded from the first layout keeps its ids.' is exactly one finding
+  ok   red fixture: 'A learned derate survives the upgrade.' is exactly one finding
+  ok   red fixture: 'Its upper clamp is now 1.0 rather than 1.05.' is exactly one finding
+  ok   red fixture: 'The new floor was a breaking change.' is exactly one finding
+  ok   red fixture: 'The card reads both ids before 2.6.1 too.' is exactly one finding
+  ok   red fixture: 'The weather forecast, the previous behaviour and still the default.' is exactly one finding
+  ok   red fixture: 'Installs that stored the previous default strings keep them.' is exactly one finding
+  ok   red fixture: 'The card tries the old suffix after the current one.' is exactly one finding
+  ok   red fixture: 'Older integrations publish none of them.' is exactly one finding
+  ok   red fixture: 'An install that kept older registry ids is covered.' is exactly one finding
+  ok   red fixture: 'The term silently evaluated to zero for many installs.' is exactly one finding
+  ok   red fixture: 'Before this was shared, the simulation charged the buffer.' is exactly one finding
+  ok   red fixture: 'Some labels read SEK, which is the historical default.' is exactly one finding
+  ok   red fixture: 'The fit degrades to the historical two-column form.' is exactly one finding
+  ok   red fixture: '| Heat pump operating mode | none | Read only, exactly as before. |' is exactly one finding
+  ok   null control: the widened terms' current-behaviour neighbours ("back to now rather than", "the older hourly clock", "an upgrade seems", a calendar month "2026.11", a decimal "0.55") are not findings
+  ok   null control: bare "previous", "old" and "older" in their current sense ("the previous answer", "the previous one", "the old plan stands", "an older Home Assistant", "older than three solve cycles", "silently keeping") are not findings
+  ok   null control: "previous day", a purpose-sense "is used to", "Refused together", a code span and a link anchor are not findings
+  ok   red fixture: a history-sense "used to" is a finding
+  ok   red fixture: an exemption that matches no fragment is a finding
+  ok   entity and docs no longer expose the deleted one-node dhw_split attribute
+  ok   the HA-free claim set is derived and non-empty (anchor: grid_fee states it)
+  ok   the own-import-free set is derived (anchors: grid_fee in it, accuracy out)
+  ok   null control: a module importing Home Assistant itself fails under the refusal
+  ok   comfort_band.py says comfort_band is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   device_prefill.py says device_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   diagnosis.py says diagnosis is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   disinfection.py says disinfection is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_lift.py says flow_lift is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_meter.py says flow_meter is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   freq_control.py says freq_control is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   grid_fee.py says grid_fee is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   heat_energy.py says heat_energy is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   inputs.py says inputs is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   ledger.py says ledger is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   mixing_valve.py says mixing_valve is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   modbus_prefill.py says modbus_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   name_match.py says name_match is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   narrative.py says narrative is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   prefill_offer.py says prefill_offer is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   process_plant.py says process_plant is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quick_setup.py says quick_setup is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quiet_windows.py says quiet_windows is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   room_source.py says room_source is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   setup_slots.py says setup_slots is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   silent_mode.py says silent_mode is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   slab_seed.py says slab_seed is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   topology.py says topology is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_groups.py says zone_groups is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_physics.py says zone_physics is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
+  ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
+  RESULT base=d8f38327b872 files=261 long_units_base=2216 long_units_head=2209
+  ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
+  ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- every mechanism number the prose states is the one production holds (I5, D5-s2-08)
+  ok   each of the 61 pairs is read from the text and states the production value
+  ok   null control: the four report-on-change probe ages planted back to one hour are four mismatches
+  ok   null control: the four report-on-change probe ages reworded are four unmatched pairs, not four skipped ones
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+  ok   the null-control row: a plan is published on every install --installs prints
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 483 checks PASSED

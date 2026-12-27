@@ -1,0 +1,2 @@
+total_expected=478 base_rows=478 head_rows=478 base_rcs=[0, 0, 0, 0] head_rcs=[0, 0, 0, 0]
+identical=478 differed=0 missing=0

@@ -1,0 +1,478 @@
+000:d12-installs E False False 94b1702a100ef49a
+001:d12-installs F True False a20a9264d6aaffc6
+002:d12-installs F - dhw False False bd659a774e02b67f
+003:d12-installs F - valve True False 9cab55d3fea2873b
+004:d12-installs F - buffer True False c2d41896b8aa3417
+005:d12-installs F - wood True False 6958d61a54527aca
+006:d12-installs F - cooling True False a20a9264d6aaffc6
+007:d12-installs F - indoor True False a20a9264d6aaffc6
+008:d12-installs F - rooms True False a20a9264d6aaffc6
+009:d12-installs F - two_zone True False e0465ef48503d4a7
+010:d12-installs E + dhw True False c9c7ee4034bf70a3
+011:d12-installs E + valve False False 9f3982f1c6904dfa
+012:d12-installs E + buffer False False 94b1702a100ef49a
+013:d12-installs E + wood False False 94b1702a100ef49a
+014:d12-installs E + cooling False False 94b1702a100ef49a
+015:d12-installs E + indoor False False 94b1702a100ef49a
+016:d12-installs E + rooms False False 94b1702a100ef49a
+017:d12-installs E + two_zone False False 10772877ef5ac631
+018:d12-installs E + on/off switch False False bf6cd4d87b799e2d
+019:d12-installs E + set-point False False 94b1702a100ef49a
+020:d12-installs E + heat-curve entity False False 94b1702a100ef49a
+021:d12-installs E + frequency entity False False 94b1702a100ef49a
+022:no_valve/zones=False/wood=False/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+023:no_valve/zones=False/wood=False/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+024:no_valve/zones=False/wood=False/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+025:no_valve/zones=False/wood=False/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+026:no_valve/zones=False/wood=False/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+027:no_valve/zones=False/wood=False/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+028:no_valve/zones=False/wood=False/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+029:no_valve/zones=False/wood=False/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+030:no_valve/zones=False/wood=False/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+031:no_valve/zones=False/wood=False/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+032:no_valve/zones=False/wood=False/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+033:no_valve/zones=False/wood=False/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+034:no_valve/zones=False/wood=False/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+035:no_valve/zones=False/wood=False/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+036:no_valve/zones=False/wood=False/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+037:no_valve/zones=False/wood=False/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+038:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+039:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+040:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+041:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+042:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+043:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+044:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+045:no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+046:no_valve/zones=False/wood=True/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+047:no_valve/zones=False/wood=True/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+048:no_valve/zones=False/wood=True/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+049:no_valve/zones=False/wood=True/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+050:no_valve/zones=False/wood=True/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+051:no_valve/zones=False/wood=True/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+052:no_valve/zones=False/wood=True/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+053:no_valve/zones=False/wood=True/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+054:no_valve/zones=False/wood=True/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+055:no_valve/zones=False/wood=True/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+056:no_valve/zones=False/wood=True/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+057:no_valve/zones=False/wood=True/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+058:no_valve/zones=False/wood=True/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+059:no_valve/zones=False/wood=True/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+060:no_valve/zones=False/wood=True/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+061:no_valve/zones=False/wood=True/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+062:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+063:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+064:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+065:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+066:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+067:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+068:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+069:no_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+070:no_valve/zones=True/wood=False/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+071:no_valve/zones=True/wood=False/dhw=none/buffer=absent/valve=True False False c7a608968d733dc3
+072:no_valve/zones=True/wood=False/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+073:no_valve/zones=True/wood=False/dhw=none/buffer=probe only/valve=True False False c7a608968d733dc3
+074:no_valve/zones=True/wood=False/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+075:no_valve/zones=True/wood=False/dhw=none/buffer=small/valve=True False False 9093a1047c57ae17
+076:no_valve/zones=True/wood=False/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+077:no_valve/zones=True/wood=False/dhw=none/buffer=large/valve=True False False 96d5aeacea198d40
+078:no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+079:no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+080:no_valve/zones=True/wood=False/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+081:no_valve/zones=True/wood=False/dhw=separate/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+082:no_valve/zones=True/wood=False/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+083:no_valve/zones=True/wood=False/dhw=separate/buffer=small/valve=True True False d73e4f2d0f1893a7
+084:no_valve/zones=True/wood=False/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+085:no_valve/zones=True/wood=False/dhw=separate/buffer=large/valve=True True False fcedb7d8fa487a6a
+086:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+087:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+088:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+089:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+090:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+091:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False d73e4f2d0f1893a7
+092:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+093:no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False fcedb7d8fa487a6a
+094:no_valve/zones=True/wood=True/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+095:no_valve/zones=True/wood=True/dhw=none/buffer=absent/valve=True False False c53b3dd67d4b36e8
+096:no_valve/zones=True/wood=True/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+097:no_valve/zones=True/wood=True/dhw=none/buffer=probe only/valve=True False False c53b3dd67d4b36e8
+098:no_valve/zones=True/wood=True/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+099:no_valve/zones=True/wood=True/dhw=none/buffer=small/valve=True False False 1420d79a53d19253
+100:no_valve/zones=True/wood=True/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+101:no_valve/zones=True/wood=True/dhw=none/buffer=large/valve=True False False 2ddbfd1bb2e69fea
+102:no_valve/zones=True/wood=True/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+103:no_valve/zones=True/wood=True/dhw=separate/buffer=absent/valve=True True False f5f9420608101a34
+104:no_valve/zones=True/wood=True/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+105:no_valve/zones=True/wood=True/dhw=separate/buffer=probe only/valve=True True False f5f9420608101a34
+106:no_valve/zones=True/wood=True/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+107:no_valve/zones=True/wood=True/dhw=separate/buffer=small/valve=True True False ca8ccd9a73e9f809
+108:no_valve/zones=True/wood=True/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+109:no_valve/zones=True/wood=True/dhw=separate/buffer=large/valve=True True False 856ec99832a7818b
+110:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+111:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 54f2cc89fbddc26c
+112:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+113:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 54f2cc89fbddc26c
+114:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+115:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 891bfb6bffc97c1d
+116:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+117:no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False c6bc8ad9ad74f5a7
+118:single_tank_valve/zones=False/wood=False/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+119:single_tank_valve/zones=False/wood=False/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+120:single_tank_valve/zones=False/wood=False/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+121:single_tank_valve/zones=False/wood=False/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+122:single_tank_valve/zones=False/wood=False/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+123:single_tank_valve/zones=False/wood=False/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+124:single_tank_valve/zones=False/wood=False/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+125:single_tank_valve/zones=False/wood=False/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+126:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+127:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+128:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+129:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+130:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+131:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+132:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+133:single_tank_valve/zones=False/wood=False/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+134:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+135:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+136:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+137:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+138:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+139:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+140:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+141:single_tank_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+142:single_tank_valve/zones=False/wood=True/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+143:single_tank_valve/zones=False/wood=True/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+144:single_tank_valve/zones=False/wood=True/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+145:single_tank_valve/zones=False/wood=True/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+146:single_tank_valve/zones=False/wood=True/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+147:single_tank_valve/zones=False/wood=True/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+148:single_tank_valve/zones=False/wood=True/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+149:single_tank_valve/zones=False/wood=True/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+150:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+151:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+152:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+153:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+154:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+155:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+156:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+157:single_tank_valve/zones=False/wood=True/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+158:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+159:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+160:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+161:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+162:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+163:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+164:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+165:single_tank_valve/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+166:single_tank_valve/zones=True/wood=False/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+167:single_tank_valve/zones=True/wood=False/dhw=none/buffer=absent/valve=True False False c7a608968d733dc3
+168:single_tank_valve/zones=True/wood=False/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+169:single_tank_valve/zones=True/wood=False/dhw=none/buffer=probe only/valve=True False False c7a608968d733dc3
+170:single_tank_valve/zones=True/wood=False/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+171:single_tank_valve/zones=True/wood=False/dhw=none/buffer=small/valve=True False False 9093a1047c57ae17
+172:single_tank_valve/zones=True/wood=False/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+173:single_tank_valve/zones=True/wood=False/dhw=none/buffer=large/valve=True False False 96d5aeacea198d40
+174:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+175:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+176:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+177:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+178:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+179:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=small/valve=True True False d73e4f2d0f1893a7
+180:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+181:single_tank_valve/zones=True/wood=False/dhw=separate/buffer=large/valve=True True False fcedb7d8fa487a6a
+182:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+183:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+184:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+185:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+186:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+187:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False d73e4f2d0f1893a7
+188:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+189:single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False fcedb7d8fa487a6a
+190:single_tank_valve/zones=True/wood=True/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+191:single_tank_valve/zones=True/wood=True/dhw=none/buffer=absent/valve=True False False c7a608968d733dc3
+192:single_tank_valve/zones=True/wood=True/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+193:single_tank_valve/zones=True/wood=True/dhw=none/buffer=probe only/valve=True False False c7a608968d733dc3
+194:single_tank_valve/zones=True/wood=True/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+195:single_tank_valve/zones=True/wood=True/dhw=none/buffer=small/valve=True False False 9093a1047c57ae17
+196:single_tank_valve/zones=True/wood=True/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+197:single_tank_valve/zones=True/wood=True/dhw=none/buffer=large/valve=True False False 96d5aeacea198d40
+198:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+199:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+200:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+201:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+202:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+203:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=small/valve=True True False d73e4f2d0f1893a7
+204:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+205:single_tank_valve/zones=True/wood=True/dhw=separate/buffer=large/valve=True True False fcedb7d8fa487a6a
+206:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+207:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+208:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+209:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+210:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+211:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False d73e4f2d0f1893a7
+212:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+213:single_tank_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False fcedb7d8fa487a6a
+214:two_tank_4way/zones=False/wood=False/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+215:two_tank_4way/zones=False/wood=False/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+216:two_tank_4way/zones=False/wood=False/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+217:two_tank_4way/zones=False/wood=False/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+218:two_tank_4way/zones=False/wood=False/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+219:two_tank_4way/zones=False/wood=False/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+220:two_tank_4way/zones=False/wood=False/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+221:two_tank_4way/zones=False/wood=False/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+222:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+223:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+224:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+225:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+226:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+227:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+228:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+229:two_tank_4way/zones=False/wood=False/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+230:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+231:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+232:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+233:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+234:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+235:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+236:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+237:two_tank_4way/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+238:two_tank_4way/zones=False/wood=True/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+239:two_tank_4way/zones=False/wood=True/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+240:two_tank_4way/zones=False/wood=True/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+241:two_tank_4way/zones=False/wood=True/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+242:two_tank_4way/zones=False/wood=True/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+243:two_tank_4way/zones=False/wood=True/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+244:two_tank_4way/zones=False/wood=True/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+245:two_tank_4way/zones=False/wood=True/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+246:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+247:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+248:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+249:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+250:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+251:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+252:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+253:two_tank_4way/zones=False/wood=True/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+254:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+255:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+256:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+257:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+258:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+259:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+260:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+261:two_tank_4way/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+262:two_tank_4way/zones=True/wood=False/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+263:two_tank_4way/zones=True/wood=False/dhw=none/buffer=absent/valve=True False False c7a608968d733dc3
+264:two_tank_4way/zones=True/wood=False/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+265:two_tank_4way/zones=True/wood=False/dhw=none/buffer=probe only/valve=True False False c7a608968d733dc3
+266:two_tank_4way/zones=True/wood=False/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+267:two_tank_4way/zones=True/wood=False/dhw=none/buffer=small/valve=True False False 9093a1047c57ae17
+268:two_tank_4way/zones=True/wood=False/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+269:two_tank_4way/zones=True/wood=False/dhw=none/buffer=large/valve=True False False 96d5aeacea198d40
+270:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+271:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+272:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+273:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+274:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+275:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=small/valve=True True False d73e4f2d0f1893a7
+276:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+277:two_tank_4way/zones=True/wood=False/dhw=separate/buffer=large/valve=True True False fcedb7d8fa487a6a
+278:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+279:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 82ab16f71d5e2d2a
+280:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+281:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 82ab16f71d5e2d2a
+282:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+283:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False d73e4f2d0f1893a7
+284:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+285:two_tank_4way/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False fcedb7d8fa487a6a
+286:two_tank_4way/zones=True/wood=True/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+287:two_tank_4way/zones=True/wood=True/dhw=none/buffer=absent/valve=True False False c53b3dd67d4b36e8
+288:two_tank_4way/zones=True/wood=True/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+289:two_tank_4way/zones=True/wood=True/dhw=none/buffer=probe only/valve=True False False c53b3dd67d4b36e8
+290:two_tank_4way/zones=True/wood=True/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+291:two_tank_4way/zones=True/wood=True/dhw=none/buffer=small/valve=True False False 1420d79a53d19253
+292:two_tank_4way/zones=True/wood=True/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+293:two_tank_4way/zones=True/wood=True/dhw=none/buffer=large/valve=True False False 2ddbfd1bb2e69fea
+294:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+295:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=absent/valve=True True False f5f9420608101a34
+296:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+297:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=probe only/valve=True True False f5f9420608101a34
+298:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+299:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=small/valve=True True False ca8ccd9a73e9f809
+300:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+301:two_tank_4way/zones=True/wood=True/dhw=separate/buffer=large/valve=True True False 856ec99832a7818b
+302:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+303:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 54f2cc89fbddc26c
+304:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+305:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 54f2cc89fbddc26c
+306:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+307:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 891bfb6bffc97c1d
+308:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+309:two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False c6bc8ad9ad74f5a7
+310:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+311:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+312:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+313:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+314:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+315:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+316:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+317:valve_upper_direct_slab/zones=False/wood=False/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+318:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+319:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+320:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+321:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+322:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+323:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+324:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+325:valve_upper_direct_slab/zones=False/wood=False/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+326:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+327:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+328:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+329:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+330:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+331:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+332:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+333:valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+334:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=absent/valve=False False False 94b1702a100ef49a
+335:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=absent/valve=True False False 9f3982f1c6904dfa
+336:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=probe only/valve=False False False 94b1702a100ef49a
+337:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=probe only/valve=True False False 9f3982f1c6904dfa
+338:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=small/valve=False False False 94b1702a100ef49a
+339:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=small/valve=True False False fbcae196c78f78fc
+340:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=large/valve=False False False 94b1702a100ef49a
+341:valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=large/valve=True False False 80c2bf057bf42932
+342:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=absent/valve=False True False c9c7ee4034bf70a3
+343:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=absent/valve=True True False 531f39634ee3a8b8
+344:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+345:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=probe only/valve=True True False 531f39634ee3a8b8
+346:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=small/valve=False True False c9c7ee4034bf70a3
+347:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=small/valve=True True False 584c79a9843669ce
+348:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=large/valve=False True False c9c7ee4034bf70a3
+349:valve_upper_direct_slab/zones=False/wood=True/dhw=separate/buffer=large/valve=True True False f6383d0417c35d37
+350:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False c9c7ee4034bf70a3
+351:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 531f39634ee3a8b8
+352:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False c9c7ee4034bf70a3
+353:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 531f39634ee3a8b8
+354:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False c9c7ee4034bf70a3
+355:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 584c79a9843669ce
+356:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False c9c7ee4034bf70a3
+357:valve_upper_direct_slab/zones=False/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False f6383d0417c35d37
+358:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+359:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=absent/valve=True False False 8c0a100f90109973
+360:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+361:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=probe only/valve=True False False 8c0a100f90109973
+362:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+363:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=small/valve=True False False 2ab70703abe9487a
+364:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+365:valve_upper_direct_slab/zones=True/wood=False/dhw=none/buffer=large/valve=True False False 5bb7871f7716695c
+366:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+367:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=absent/valve=True True False 3c4402e0fe55c97c
+368:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+369:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=probe only/valve=True True False 3c4402e0fe55c97c
+370:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+371:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=small/valve=True True False 3ed6bf5686ddccac
+372:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+373:valve_upper_direct_slab/zones=True/wood=False/dhw=separate/buffer=large/valve=True True False 732b9b38f7937d27
+374:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+375:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=absent/valve=True True False 3c4402e0fe55c97c
+376:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+377:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=probe only/valve=True True False 3c4402e0fe55c97c
+378:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+379:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=small/valve=True True False 3ed6bf5686ddccac
+380:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+381:valve_upper_direct_slab/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True True False 732b9b38f7937d27
+382:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=absent/valve=False False False c35b08bf0cee0b02
+383:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=absent/valve=True False False c53b3dd67d4b36e8
+384:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=probe only/valve=False False False c35b08bf0cee0b02
+385:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=probe only/valve=True False False c53b3dd67d4b36e8
+386:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=small/valve=False False False c52efd89184c5d66
+387:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=small/valve=True False False 1420d79a53d19253
+388:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=large/valve=False False False 3601ce6508fb3bce
+389:valve_upper_direct_slab/zones=True/wood=True/dhw=none/buffer=large/valve=True False False 2ddbfd1bb2e69fea
+390:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=absent/valve=False True False 29def6fab3bc7514
+391:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=absent/valve=True True False f5f9420608101a34
+392:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=probe only/valve=False True False 29def6fab3bc7514
+393:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=probe only/valve=True True False f5f9420608101a34
+394:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=small/valve=False True False 2f475630f516977d
+395:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=small/valve=True True False ca8ccd9a73e9f809
+396:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=large/valve=False True False b43f939f04696131
+397:valve_upper_direct_slab/zones=True/wood=True/dhw=separate/buffer=large/valve=True True False 856ec99832a7818b
+398:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=False True False 29def6fab3bc7514
+399:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True True False 54f2cc89fbddc26c
+400:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=False True False 29def6fab3bc7514
+401:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True True False 54f2cc89fbddc26c
+402:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=False True False 2f475630f516977d
+403:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True True False 891bfb6bffc97c1d
+404:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=False True False b43f939f04696131
+405:valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True True False c6bc8ad9ad74f5a7
+406:minimal False False 94b1702a100ef49a
+407:minimal + hybrid False False 94b1702a100ef49a
+408:minimal + pv False False 94b1702a100ef49a
+409:minimal + cooling False False 94b1702a100ef49a
+410:minimal + room heat False False 94b1702a100ef49a
+411:minimal + masonry heater False False 94b1702a100ef49a
+412:minimal + masonry heater, lower zone False False 94b1702a100ef49a
+413:minimal + meter sees dhw False False 94b1702a100ef49a
+414:minimal + rooms False False 94b1702a100ef49a
+415:minimal + wood coil False False 94b1702a100ef49a
+416:minimal + dhw jacket True False c9c7ee4034bf70a3
+417:minimal + valve smart_read False False 9f3982f1c6904dfa
+418:minimal + valve smart_write False False 9f3982f1c6904dfa
+419:minimal + tanks 750/750/300 L True False ee174e6d012bdf13
+420:minimal + tanks 120/120/60 L True False 14fb86799ac0273a
+421:minimal + tanks 3000/3000/1500 L True False d5528bf6068b883b
+422:minimal + every part at 3000 L True False d5528bf6068b883b
+423:minimal + pump outlet 55 C False False feab7e7bc78579c6
+424:minimal + wood coil, 100 L wood tank False False 94b1702a100ef49a
+425:minimal + joined tanks, supply probe False False 94b1702a100ef49a
+426:minimal + floor area share False False c35b08bf0cee0b02
+427:minimal + solar orientation False False c35b08bf0cee0b02
+428:minimal + vvc pump False False 94b1702a100ef49a
+429:minimal + cop sensor False False 94b1702a100ef49a
+430:minimal + emitters radiators/floor False False 94b1702a100ef49a
+431:minimal + emitters floor/radiators False False 94b1702a100ef49a
+432:minimal + emitters floor/floor False False 94b1702a100ef49a
+433:minimal + emitters radiators/radiators False False 94b1702a100ef49a
+434:minimal + tanks separate, inlet buffer_bottom False False 94b1702a100ef49a
+435:minimal + tanks separate, inlet buffer_bottom, wood coil False False 94b1702a100ef49a
+436:minimal + tanks separate, inlet joining_pipe False False 94b1702a100ef49a
+437:minimal + tanks separate, inlet joining_pipe, wood coil False False 94b1702a100ef49a
+438:minimal + tanks joined, inlet buffer_bottom False False 94b1702a100ef49a
+439:minimal + tanks joined, inlet buffer_bottom, wood coil False False 94b1702a100ef49a
+440:minimal + tanks joined, inlet joining_pipe False False 94b1702a100ef49a
+441:minimal + tanks joined, inlet joining_pipe, wood coil False False 94b1702a100ef49a
+442:two tank True False 856ec99832a7818b
+443:two tank + hybrid True False 856ec99832a7818b
+444:two tank + pv True False 856ec99832a7818b
+445:two tank + cooling True False 856ec99832a7818b
+446:two tank + room heat True False fcedb7d8fa487a6a
+447:two tank + masonry heater True False 856ec99832a7818b
+448:two tank + masonry heater, lower zone True False 856ec99832a7818b
+449:two tank + meter sees dhw True False 856ec99832a7818b
+450:two tank + rooms True False 856ec99832a7818b
+451:two tank + wood coil True False c6bc8ad9ad74f5a7
+452:two tank + dhw jacket True False 856ec99832a7818b
+453:two tank + valve smart_read True False 856ec99832a7818b
+454:two tank + valve smart_write True False bc7ca2383b799228
+455:two tank + tanks 750/750/300 L True False d919ebf5fceb83f3
+456:two tank + tanks 120/120/60 L True False edb6bd3fd40b99aa
+457:two tank + tanks 3000/3000/1500 L True False e400baa85235f105
+458:two tank + every part at 3000 L True False e400baa85235f105
+459:two tank + pump outlet 55 C True False 9b54d212663d5328
+460:two tank + wood coil, 100 L wood tank True False b166d0b429f573f4
+461:two tank + joined tanks, supply probe True False 4203459090824e1c
+462:two tank + floor area share True False 856ec99832a7818b
+463:two tank + solar orientation True False 856ec99832a7818b
+464:two tank + vvc pump True False 856ec99832a7818b
+465:two tank + cop sensor True False 856ec99832a7818b
+466:two tank + emitters radiators/floor True False 856ec99832a7818b
+467:two tank + emitters floor/radiators True False 856ec99832a7818b
+468:two tank + emitters floor/floor True False 856ec99832a7818b
+469:two tank + emitters radiators/radiators True False 856ec99832a7818b
+470:two tank + tanks separate, inlet buffer_bottom True False 856ec99832a7818b
+471:two tank + tanks separate, inlet buffer_bottom, wood coil True False c6bc8ad9ad74f5a7
+472:two tank + tanks separate, inlet joining_pipe True False 856ec99832a7818b
+473:two tank + tanks separate, inlet joining_pipe, wood coil True False c6bc8ad9ad74f5a7
+474:two tank + tanks joined, inlet buffer_bottom True False 856ec99832a7818b
+475:two tank + tanks joined, inlet buffer_bottom, wood coil True False c6bc8ad9ad74f5a7
+476:two tank + tanks joined, inlet joining_pipe True False 1c9d5a78ed3a7329
+477:two tank + tanks joined, inlet joining_pipe, wood coil True False 7df443ec17bd6f8b

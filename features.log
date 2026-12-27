@@ -1,0 +1,120 @@
+  ok   a reading of 21 while 24 was written, after the grace, is the user's edit: the baseline becomes 19, which holds 21 at displace 2, and off restores 19 (P6)
+  ok   inside the grace a differing reading proves nothing: the baseline is kept, nothing written
+  ok   range 20..35, 22 displaced +3 to 25, set to 21 by hand: the baseline is the floor 20, not 18, and off restores 20; the plan's +3 then writes 23, the floor's own +3 (P6 bounded by I1). Null control: an edit to 24 adopts 21, holds 24 unwritten and off restores 21
+  ok   range 20..35, 32 displaced -3 to 29, set to 34 by hand: the baseline is the ceiling 35, not 37, and off restores 35. Null control: an edit to 31 adopts 34 and off restores 34
+  ok   after the floor edit the neutral writes the baseline off restores, 20, unsaturated: displace 0 and off agree. Null control: after an edit to 24 the neutral writes 21 and off restores 21
+  ok   absent, unavailable, a non-temperature unit, a sensor or a reading outside its own range: nothing written, nothing armed, the refusal latched
+  ok   the persistent diagnostics: the last write, today's count against the budget, the armed hook
+  ok   at exactly 90 s the grace is over: a differing reading then is the user's edit (the grace's bound)
+  ok   and at exactly 60 min the dwell is over: the second change is written (the dwell's bound)
+Heat-curve entity number.x write failed: integration gone
+  ok   half a step from the last write is still ours, and half a step from the write before is still missed: neither moves the baseline (classify's bounds)
+Heat-curve entity number.x range narrower than the displace -3 K: sending 5.0
+  ok   the range bounds the low side too: -3 K from 6 on 5..35 sends 5; a reading on either of its own bounds is inside its range and is written from
+  ok   a refusal by the day's budget is logged once a day, not at every publish
+  ok   a unit refusal names the unit
+  ok   a record with today's day and no count holds no writes
+Heat-curve entity number.x is unavailable: not written
+  ok   the persistent arm answers True only for a write sent: held (W1), held by the dwell, unreadable, over the budget and refused by the hook are False, and the refused arm writes nothing
+  ok   armed on A, options to B, restart: off restores A to its 22 and leaves B untouched; B is then armed with its own baseline 40 and written 42 (rule R, I5)
+  ok   and with no off between, B's first arm restores A first, then captures B; the record counts B's write alone, never A's restore as B's
+  ok   the A restore fails: B's write is refused, the failure latched, and A stays armed
+  ok   the entity cleared with A armed: off restores A through the writer the heat curve registered
+  ok   kind persistent armed on A, options to kind offset on A: A is restored to its baseline before the first offset write arms the neutral entry
+  ok   a neutral entry left by kind offset, options to kind persistent: disarmed unwritten, the baseline captured afresh, and 0 never written to the stored parameter
+  ok   a baseline restore whose write answers False (no set-point service) is a failure: latched, still armed
+  ok   a baseline entry whose consumer is unconfigured and registered no writer is disarmed unwritten, naming the entity and the value to set by hand
+  ok   async_rebaseline on another entity or an unarmed key answers False and saves nothing; on the armed entity it moves the baseline and saves
+The value stored to restore for no_value is unusable ({'entity_id': 'number.q'}): nothing is restored
+The value stored to restore for no_entity is unusable ({'value': 21}): nothing is restored
+The value stored to restore for text is unusable ('x'): nothing is restored
+  ok   a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's number, anything else is dropped and restores nothing (D1-s2-08)
+  ok   a bare-number entry #3299 stored keeps its value at the next arm, never re-captured
+  ok   a stored #3299 record {armed: {heat_curve: null}} loads and restores as at e066a630: one 0, then {armed: {}}
+  ok   remove with a baseline still armed names the entity and the value to set by hand, writes nothing and deletes the record; a neutral entry still armed is named once, with no value (C4, ADR-004)
+  ok   the consumer's state section survives the restore that pops its arm, and remove drops it (C3)
+
+-- R5-D12-01 — the ECL110 MQTT surface exists only when configured
+  ok   a config with no ecl110_* topic key publishes no MQTT displace command (R5-D12-01)
+  ok   and reports no command or state topic it would ever write or read (R5-D12-01)
+  ok   topics stored blank stay a no-publish, as before (R5-D12-01)
+  ok   a configured install still publishes /set and legacy JSON to its own topics (R5-D12-01 null control)
+  ok   a state topic stored alone subscribes but publishes nothing -- no topic any other key stands in (R5-D12-01, design choice)
+  ok   an install carrying the shipped default topics STORED keeps its two publishes (R5-D12-01)
+  ok   an unconfigured install subscribes to no ECL110 state topic -- not even the shipped default (R5-D12-01)
+  ok   a blank-stored state topic subscribes nowhere either (R5-D12-01)
+  ok   a configured state topic still subscribes (R5-D12-01 null control)
+
+-- W3-G2 — DHW planner re-simulation count (#289)
+  ok   winter single-zone planning uses fewer than 64 simulate_dhw_only calls (judge baseline per _build_dhw_requirements)
+Traceback (most recent call last):
+  File "<wt>/tests/features.py", line 45965, in <module>
+    _g2_mut_calls = _g2_planning_sim_calls(
+        price_profile="winter_typical", weather_profile="winter_cold"
+    )
+  File "<wt>/tests/features.py", line 45913, in _g2_planning_sim_calls
+    _dhw_planner(opt)._build_dhw_requirements(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        _dhw_horizon(prices=built["prices"], outdoor=built["outdoor"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     n=n, dt=0.25, step_hours=step_hours, state=st),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        p_max=opt.model.params.max_electrical_power,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<wt>/custom_components/heatpump_optimizer/dhw_planner.py", line 1063, in _build_dhw_requirements
+    ) = self._dhw_legionella_plan(
+        ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        h,
+        ^^
+    ...<7 lines>...
+        off_steps=off_steps,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<wt>/custom_components/heatpump_optimizer/dhw_planner.py", line 783, in _dhw_legionella_plan
+    legionella_due, legionella_hour, legionella_step = self._dhw_legionella_due(
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~^
+        h,
+        ^^
+    ...<6 lines>...
+        off_steps=off_steps,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<wt>/custom_components/heatpump_optimizer/dhw_planner.py", line 570, in _dhw_legionella_due
+    ramp = self._dhw_plan_temps(
+        _legionella_charge(n_steps, p_dhw_run, off),
+        float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity)
+  File "<wt>/custom_components/heatpump_optimizer/dhw_planner.py", line 1550, in _dhw_plan_temps
+    self.model.simulate_dhw_only(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        initial_temp=initial_temp,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **walk_beside(self._beside_kw),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<wt>/tests/features.py", line 45894, in _g2_count_sim
+    return _g2_sim_orig(self, *a, **k)
+  File "<wt>/custom_components/heatpump_optimizer/thermal_model.py", line 3286, in simulate_dhw_only
+    return self.extend_dhw_temps(
+           ~~~~~~~~~~~~~~~~~~~~~^
+        temps,
+        ^^^^^^
+    ...<6 lines>...
+        **({} if beside_kw is None else {"beside_kw": beside_kw}),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<wt>/tests/features.py", line 45946, in _g2_extend_via_full_sim
+    new = self.simulate_dhw_only(
+        initial_temp=float(temps[0]),
+    ...<5 lines>...
+        exo_kw=exo_kw,
+    )
+  File "<wt>/tests/features.py", line 45894, in _g2_count_sim
+    return _g2_sim_orig(self, *a, **k)
+TypeError: ThermalModel.simulate_dhw_only() got an unexpected keyword argument 'exo_kw'

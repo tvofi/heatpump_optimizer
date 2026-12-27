@@ -1,0 +1,120 @@
+  ok   CMP_BOUND moves each ordering bound by one, one mutant per operator
+  ok   a comparison spanning more than one line yields no CMP_BOUND site (C7)
+  ok   and, priced and ruled in (tvofi 2026-10-02), it is in the ratcheted inventory
+  ok   --list counts a CMP_BOUND anchor unpinned until the ledger covers it
+  ok   EXCEPT_OFF mutates single-line headers (including bare except and non-trailing bare raise) and skips trailing sole bare raise (#4574)
+  ok   WHILE_OFF handles optimizer.py's walrus while header cleanly (dr-11)
+  ok   cap_problems refuses a cap that cannot fail, and passes a saturable one
+  ok   inventory() is deterministic and returns the full candidate set
+  ok   unpinned_sites counts a site unpinned until it carries a disposition
+  ok   ratchet_refusal refuses growth over the base count, and an unreadable base
+  ok   added_unpinned refuses a site traded in at an unchanged count, and keeps a re-indented or moved site the base's (#1646, #1748)
+  ok   added_unpinned charges a twin line to the def that gained it, not to the def that already had it (R9-RO-9a)
+  ok   added_keys gives a line with three comparison mutants one key carrying its multiplicity, and a single mutant a bare key (R9-RO-9a)
+  ok   the inventory sees elif, else-carrying, commented and numpy/math guard shapes, and not a multi-line test (R9 D14-s5-02)
+  ok   every operator cuts a non-ASCII line at the AST's byte offsets, and CONST doubles a hex or exponent literal whole (D3-s3-01)
+  ok   no mutant the operators generate over the package fails to parse (D3-s3-01)
+  ok   completeness_problems refuses a stale mark and an empty inventory
+  ok   a line shift keeps every disposition; an edit to the pinned text drops it
+  ok   the ledger's canonical form is enforced, and --normalize reaches it
+  ok   an anchor's ordinal counts identical lines within one def, and only there
+  ok   base_unpinned counts the base exactly, and ratchet_base leaves HEAD for its parent
+  ok   the mutation budget commits no unpinned-site count; the base supplies it
+  ok   the ledger pre-pass runs in the driver before the sampled pool (#1412)
+  ok   --pin-killed drives only the sites the diff added and records the measured kill
+  ok   two pins of one mutant are byte-identical whatever base measured them, and pins of different mutants differ (P-L)
+  ok   --pin-killed is wired: new sites from the base's own unpinned list, a pin only from a recorded kill run
+  ok   --pin-killed pins an anchor only when every site under it was killed, and exits 1 with any left
+  ok   --pin-killed refuses to write pins when HEAD moved under the run
+  ok   --pin-killed is scoped by default: under --scope changed its drivers are the scoped gate's selection
+  ok   mutation-autofix applies only a measured pin whose anchor, text and head this tree still has
+  ok   the row ledger: one path per anchor and ordinal, a clean layout passes, and a ref's rows are read
+  ok   the row ledger: a deleted row leaves the disk, and a misplaced or non-canonical row is refused
+  ok   the row ledger: --carry-rows refuses a row both sides changed differently, and carries one only the branch changed
+  ok   mutation's measure step grades a run by its own summary, not by the ledger diff
+  ok   mutation-autofix stays quiet exactly on a repair made or none owed
+  ok   mutation-autofix is red on an applied measurement that left a site alive, naming each; green on `0 left unpinned`; quiet on skip-head-moved
+  ok   the survivors are written by each pin shard, merged as a union, read by mutation-autofix and graded by its report step
+  ok   a pin drive whose baseline refused returns before its results are reported as survivors
+  ok   every status mutation-autofix's two functions return is classified
+  ok   mutation's measure step runs the base's tool, hidden, and grades by measurement()
+  ok   mutation-autofix runs only after a failed mutation lane on a same-repo pull request
+  ok   --drain drives whole drivable anchors under the cap, fixed per seed, moved by the seed
+  ok   --drain --shard K/N: the shards are disjoint whole-anchor slices whose union is the unsharded slice at N times the cap; the merge unions the survivors
+  ok   the unpinned total may only fall: the recorded cap holds at this head and refuses growth
+  ok   the drain plan deals whole anchors by their charged sweep under each shard's budget; a plan of another head or shard count is refused (the draw falls back to drain_pool)
+  ok   mutation-ledger-push applies a drained slice once, and on a moved main only the pins whose killer still reaches the mutated module
+  ok   mutation-ledger-push lands a drained slice on a main whose merges touched every killer's closure, and drops only the pins whose site or driver the head lost
+MUTATION LEDGER: changed -- nothing owed
+MUTATION LEDGER: skip-unchanged -- nothing owed
+MUTATION LEDGER: skip-nothing-killed -- nothing owed
+MUTATION LEDGER: skip-nothing-drivable -- nothing owed
+MUTATION LEDGER: (no status) -- a measured slice did not reach main
+MUTATION LEDGER: skip-no-measurement -- a measured slice did not reach main
+MUTATION LEDGER: skip-head-moved -- a measured slice did not reach main
+MUTATION LEDGER: skip-write-set -- a measured slice did not reach main
+MUTATION LEDGER: skip-push-refused -- a measured slice did not reach main
+MUTATION LEDGER: skip-fetch-failed -- a measured slice did not reach main
+MUTATION LEDGER: skip-apply-crashed -- a measured slice did not reach main
+MUTATION LEDGER: skip-commit-set -- a measured slice did not reach main
+MUTATION LEDGER: skip-no-writer -- a measured slice did not reach main
+MUTATION LEDGER: measured -- a measured slice did not reach main
+  ok   the ledger writer may only add killed_by rows, and its job reddens a slice that did not land
+  ok   --drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched
+  ok   mutation-ledger measures without a write grant and mutation-ledger-push writes only rows
+  ok   a branch-ref dispatch reaches neither mutation-ledger nor mutation-ledger-push; main's schedule and dispatch reach both
+  ok   one schedule cron, nightly.yml's; required lanes share that run (#1930 (d))
+  ok   nightly-ha runs on schedule, on dispatch, and on a pull request whose diff touches its driver's reads, and on nothing else
+  ok   every file nightly-ha's driver stages from outside the package is a path whose change runs nightly-ha on the pull request
+  ok   the ledger writer's secrets are read by mutation-ledger-push alone, in the ledger environment
+  ok   mutation-ledger-push sends one row commit on main's tip, and its diff of the measured head fails closed
+  ok   --drain draws every unmeasured anchor before a recorded survivor on unchanged line text
+  ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
+  ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
+  ok   the nightly drain reads the survivor record and the ledger push writes it
+  ok   every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly
+  ok   the nightly writer keeps a routed row's owner and since, and dates a new row unowned
+  ok   the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty
+  ok   the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date
+  ok   the nightly ledger push grades survivor routing on main after its report
+  ok   the ledger writer's token and auth header are masked before their first use
+  ok   a mutant is driven only by the scripts whose closure reaches its file
+  ok   the default driver list can reach tests/manual_plan.py's module (#1225)
+  ok   and the default list still drives nothing into a file no closure reaches
+  ok   the driver net is the recorded gate set minus named exclusions (#1211)
+  ok   the differential golden step is drivable as the gate drives it (#1211)
+  ok   the ref-driven pair skips by the gate's own rule, not a vacuous run (#1211)
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  ok   the typing ruler drives no mutant without the interpreter its census needs, and drives them with it (D3-s2-01)
+  ok   and ref-driven drivers get run.sh's own resolution (#1211)
+  ok   a survivor triaged equivalent is off the fraction; an unmarked one stays (#1217)
+  ok   survivor_gaps unpacks equivalent beside gaps (#1885)
+  ok   and only an `equivalent` verdict applies, pinned line text and all (#1217)
+  ok   a triage entry without a verdict, reason or line pin is refused (#1217)
+  ok   the recorded triage marks the D3-07 equivalent, verdict and reason (#1217)
+  ok   and every mark still names a mutant this tree generates, pin and all (#1217)
+  ok   both instruments are classified: NOT_A_TEST, and not on INERT
+  ok   the CI ratchet is classified: NOT_A_TEST, and not on INERT
+  ok   the host probe is classified: NOT_A_TEST, and not on INERT
+  ok   the host probe's work is the recorded work (one round's checksum)
+  ok   every heavy tests job runs the host probe once, named for the python it installs, with a reference the ratchet prices it by
+  ok   and the probe rule finds no step where none runs (ci-ratchet, its null control)
+  ok   the CI ratchet is wired into a push-to-main job that never --records
+  ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
+  ok   the CI ratchet's main() refuses a script-run count above its budget
+  ok   and main() passes the committed table at its own recorded count (the null control)
+  ok   a derived metric with no budget row is a growth, not a pass
+ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+  ok   the CI ratchet counts a lane's rows only from that lane's own artifact
+  ok   the CI ratchet's window parser refuses an empty artifacts response by naming the fetch (a failed fetch is not an empty window)
+  ok   and a good response still yields the same window (the null control)
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 2/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
+  ok   the CI ratchet retries the artifacts list and uses the retry's window
+ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has expired (HTTP 404)
+  ok   a 404 on one artifact's zip is skipped, and the rest of the window lives
+  ok   the ci-ratchet job runs the gather and its self-test from the module
+  ok   and the inline artifacts fetch that swallowed its own failure is gone
+  ok   every HPO_CI_METRICS emitter keeps the file from the children it runs
+  ok   derive_closures.sh writes its own metrics row and hands its child none
