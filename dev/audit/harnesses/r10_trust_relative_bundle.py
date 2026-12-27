@@ -41,7 +41,7 @@ import json
 
 import numpy as np
 
-from heatpump_optimizer import coordinator as coord_mod
+from heatpump_optimizer import fabric_learning
 from heatpump_optimizer.const import (
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
@@ -57,11 +57,11 @@ def walk(base_u, capacity, current, truth_u, noise, delta_t, dt_h, bounds, trust
     for n in noise:
         resid = (base_u * current - truth_u) * delta_t * dt_h / capacity + n
         err.append(abs(resid))
-        if abs(resid) <= coord_mod.HOUSE_LOSS_MAX_RESIDUAL:
+        if abs(resid) <= fabric_learning.HOUSE_LOSS_MAX_RESIDUAL:
             step = learner_newton_step(
                 current, base_u, capacity, resid, delta_t, dt_h,
                 trust_region=trust_region,
-                alpha=coord_mod.HOUSE_LOSS_ALPHA,
+                alpha=fabric_learning.HOUSE_LOSS_ALPHA,
             )
             if step is not None:
                 current = float(np.clip(step[1], *bounds))
@@ -105,7 +105,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=2252)
     ap.add_argument("--learned", type=float, default=None,
                     help="override both learned values (null control: 1.0)")
-    ap.add_argument("--trust-region", type=float, default=coord_mod._LEARNER_TRUST_REGION)
+    ap.add_argument("--trust-region", type=float, default=fabric_learning.LEARNER_TRUST_REGION)
     a = ap.parse_args()
     with open(a.bundle) as fh:
         data = json.load(fh)["data"]
@@ -117,7 +117,7 @@ def main() -> None:
           f"two_zone={p.two_zone_enabled} samples={a.samples} sigma={a.sigma}")
     rng = np.random.default_rng(a.seed)
     noise = rng.normal(0.0, a.sigma, a.samples)
-    base_u, capacity = coord_mod._house_loss_terms(p)
+    base_u, capacity = fabric_learning.house_loss_terms(p)
     arms("house", base_u, capacity, s,
          (HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX), noise, a)
     if p.two_zone_enabled:

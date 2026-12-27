@@ -370,7 +370,7 @@ def read_bundle(path):
         rp, stores = b["replay"], b["stores"]
         w0, w1 = (datetime.fromisoformat(rp["window"][k]) for k in ("start", "end"))
         raw_entry = rp["entry"]
-        entry = {**(raw_entry.get("data") or {}), **{k: v for k, v in (raw_entry.get("options") or {}).items() if v is not None}}
+        entry = {**(raw_entry.get("data") or {}), **(raw_entry.get("options") or {})}
     except Refuse:
         raise
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -405,7 +405,7 @@ def read_bundle(path):
             prom = promises[x]
             costs = prom["cost"]
             p_start, step_m = prom.get("start"), prom.get("step_minutes")
-            if p_start is not None and step_m:
+            if p_start is not None and step_m is not None:
                 t0 = datetime.fromisoformat(p_start)
                 step_s = float(step_m) * 60.0
                 if step_s <= 0:
@@ -577,6 +577,9 @@ SYNTH = (
     ("M9-1: sensors configured in options only",
      lambda b: b["replay"]["entry"].update(options=b["replay"]["entry"].pop("data"), data={}),
      (23.5, "energy store since 2026-01-14", 24.0, 20.0, "promises 2026-01-15")),
+    ("M9-1: options None overrides data unconditionally",
+     lambda b: b["replay"]["entry"].update(options={"heat_pump_power_entity": None}),
+     (23.5, "energy store since 2026-01-14", 0.0, 20.0, "promises 2026-01-15")),
     ("M9-2: 24 h window crossing midnight slices dated promises",
      lambda b: (b["replay"]["window"].update(start="2026-01-15T01:00:00+01:00", end="2026-01-16T01:00:00+01:00"),
                 b["stores"]["x_energy"].update(since="2026-01-15"),
@@ -787,6 +790,14 @@ def self_test():
             path = Path(tmp, f"synth-{name}.json")
             path.write_text(json.dumps(synth_bundle(edit)))
             arm(f"installs synthetic ({name})", read_bundle(path), want)
+        for bad_step in (0, -15):
+            bp = Path(tmp, f"bad-step-{bad_step}.json")
+            bp.write_text(json.dumps(synth_bundle(
+                lambda b, s=bad_step: b["stores"]["x_accuracy"]["accuracy"]["promises"]["2026-01-15"].update(
+                    start="2026-01-15T00:00:00+01:00", step_minutes=s, cost=[0.0, 20.0]
+                )
+            )))
+            arm(f"refuse: promise step_minutes={bad_step} raises Refuse", _raises(lambda p=bp: read_bundle(p)), True)
         arm("refuse: a --bundle naming no install", _exit("installs", "--repo", str(repo), "--bundle", "nope=x"), (2, False))
         arm("refuse: an unknown bundle schema", _raises(lambda: read_bundle(
             (lambda p: (p.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/9"})), p)[1])(Path(tmp, "bad-schema.json")))), True)

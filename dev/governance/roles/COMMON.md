@@ -49,7 +49,7 @@ A finding is a falsifiable claim about the baseline (naming the failed `owner_cr
 3. **A perturbation** (`dev/audit/README.md`, "The harness contract"). The judge
    runs it; a harness whose number does not move is voided.
    Key the count on the delivered value, never an input attribute an honest fix
-   cannot rewrite (e.g. #961 `D12/units.py` keyed on `unit_of_measurement`).
+   cannot rewrite (e.g. #961 `dev/audit/rounds/round4/D12/units.py` keyed on `unit_of_measurement`).
    State the key in the header so review re-derives under it.
 4. **A metric definition** in one line, so a verifier measuring the same
    thing can tell whether it measured the same thing.

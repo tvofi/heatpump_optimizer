@@ -51,6 +51,19 @@ def name_of(call):
     return f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
 
 
+def _target_names(node: ast.AST) -> set[str]:
+    if isinstance(node, ast.Name):
+        return {node.id}
+    if isinstance(node, (ast.Tuple, ast.List)):
+        out: set[str] = set()
+        for elt in node.elts:
+            out.update(_target_names(elt))
+        return out
+    if isinstance(node, ast.Starred):
+        return _target_names(node.value)
+    return set()
+
+
 def functions(tree):
     out = []
 
@@ -142,12 +155,30 @@ class Package:
         self.calls = {k: [n for n in nodes if isinstance(n, ast.Call)] for k, nodes in self.nodes.items()}
         self.assigns = {k: [n for n in nodes if isinstance(n, ast.Assign)] for k, nodes in self.nodes.items()}
         self.locals: dict = {}  # function -> local name -> every value it is assigned
-        for k, nodes in self.assigns.items():
+        self.shadowed: dict[tuple[str, str], set[str]] = {}
+        for k, nodes in self.nodes.items():
             held = self.locals.setdefault(k, {})
+            shad = self.shadowed.setdefault(k, set())
             for n in nodes:
-                for t in n.targets:
-                    if isinstance(t, ast.Name):
-                        held.setdefault(t.id, []).append(n.value)
+                if isinstance(n, ast.Assign):
+                    for t in n.targets:
+                        if isinstance(t, ast.Name):
+                            held.setdefault(t.id, []).append(n.value)
+                        shad.update(_target_names(t))
+                elif isinstance(n, ast.AnnAssign) and n.value is not None and isinstance(n.target, ast.Name):
+                    held.setdefault(n.target.id, []).append(n.value)
+                    shad.add(n.target.id)
+                elif isinstance(n, ast.NamedExpr) and isinstance(n.target, ast.Name):
+                    held.setdefault(n.target.id, []).append(n.value)
+                    shad.add(n.target.id)
+                elif isinstance(n, (ast.For, ast.AsyncFor)):
+                    shad.update(_target_names(n.target))
+                elif isinstance(n, (ast.With, ast.AsyncWith)):
+                    for item in n.items:
+                        if item.optional_vars is not None:
+                            shad.update(_target_names(item.optional_vars))
+                elif isinstance(n, ast.ExceptHandler) and n.name:
+                    shad.add(n.name)
         self.by_name: dict[str, set[tuple[str, str]]] = {}
         for f, q in self.fns:  # the methods an untyped receiver may carry
             owner, _, name = q.rpartition(".")
@@ -262,7 +293,7 @@ class Package:
             root = expr.func
             while isinstance(root, ast.Attribute):
                 root = root.value
-            if isinstance(root, ast.Name) and root.id in self.external[f] and root.id not in self._params(key):
+            if isinstance(root, ast.Name) and root.id in self.external[f] and root.id not in self._params(key) and root.id not in self.shadowed.get(key, ()):
                 return OUTSIDE
             if self._class_named(key, expr.func):
                 return self._class_named(key, expr.func)
@@ -285,7 +316,7 @@ class Package:
             values = [(key, v, None) for v in self.locals.get(key, {}).get(expr.id, ())]
             if values or self.globals.get((f, expr.id)):
                 return self._built(key, values or self.globals.get((f, expr.id), []))
-            if expr.id in self.external[f]:
+            if expr.id in self.external[f] and expr.id not in self.shadowed.get(key, ()):
                 return OUTSIDE
             return None
         if isinstance(expr, ast.Attribute):
@@ -334,7 +365,7 @@ class Package:
             if cls:
                 got = self._method(cls, f.attr)
                 return {got} if got else set()
-            if f.value.id in self.external[file]:
+            if f.value.id in self.external[file] and f.value.id not in self.shadowed.get(key, ()):
                 return set()
         if isinstance(f.value, ast.Call) and name_of(f.value) == "super":
             own_cls = self._symbol(file, q.rpartition(".")[0].split(".")[-1], self.classes)
@@ -833,7 +864,54 @@ def main():
     return 0
 
 
+def self_test() -> int:
+    """Offline regression checks for external-module aliasing and shadowed local bindings."""
+    with tempfile.TemporaryDirectory() as td:
+        pkg = Path(td)
+        (pkg / "a.py").write_text(
+            "import os\n"
+            "class Writer:\n"
+            "    async def send(self, hass):\n"
+            "        await hass.services.async_call('switch', 'turn_on', {})\n"
+            "        self.memo = True\n"
+            "    def pipe_direct(self, fd, data):\n"
+            "        os.write(fd, data)\n"
+            "    def pipe_alias(self, fd, data):\n"
+            "        p = os\n"
+            "        p.write(fd, data)\n"
+            "    def shadow_for(self, xs, fd, data):\n"
+            "        for os in xs:\n"
+            "            os.send(fd)\n"
+            "    def shadow_with(self, ctx, fd):\n"
+            "        with ctx as os:\n"
+            "            os.send(fd)\n"
+            "    def shadow_ann(self, w, fd):\n"
+            "        os: Writer = w\n"
+            "        os.send(fd)\n"
+            "    def shadow_walrus(self, w, fd):\n"
+            "        if (os := w):\n"
+            "            os.send(fd)\n"
+        )
+        p = Package(pkg)
+        checks = [
+            ("real writer included", ("a.py", "Writer.send") in p.writers),
+            ("os.write excluded", ("a.py", "Writer.pipe_direct") not in p.writers),
+            ("aliased p=os; p.write excluded", ("a.py", "Writer.pipe_alias") not in p.writers),
+            ("for os in xs shadows external", ("a.py", "Writer.shadow_for") in p.writers),
+            ("with ctx as os shadows external", ("a.py", "Writer.shadow_with") in p.writers),
+            ("os: Writer = w shadows external", ("a.py", "Writer.shadow_ann") in p.writers),
+            ("walrus (os := w) shadows external", ("a.py", "Writer.shadow_walrus") in p.writers),
+        ]
+        failed = [name for name, ok in checks if not ok]
+        for name, ok in checks:
+            print(f"{'ok' if ok else 'FAIL'} {name}")
+        print(f"p11_write_record self-test: {len(checks)} checks, {len(failed)} failed")
+        return 1 if failed else 0
+
+
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        sys.exit(self_test())
     if "--controls" in sys.argv:  # the class's null control and perturbation (ratchet.py)
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
         import ratchet
