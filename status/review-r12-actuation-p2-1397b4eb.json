@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-actuation-p2-1397b4eb",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T11:49:11Z",
-  "updated_at": "2026-12-27T11:49:11Z"
+  "verdict": "REVISE",
+  "commit": "463e5bf0e7c45d05f053e943cf527f2a2c0003e9",
+  "pushed_refs": {
+    "refs/heads/probe/pre-actuation-p2-1397b4eb-cloud": "463e5bf0e7c45d05f053e943cf527f2a2c0003e9"
+  },
+  "note": "Fix review: revise 1397b4ebcb (4 blockers: _FbCoord supply temp, merge conflict in features_actuation.py, 2 unkilled mutation gaps, _feedback_stopped pass 0 below low limit)",
+  "updated_at": "2026-12-27T12:13:07Z"
 }
