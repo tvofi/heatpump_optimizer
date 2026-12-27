@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:_unpumped BOOLOP d839783d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return REASON_SPACE_PUMP_STILL if facts.space_pump == PUMP_STILL and sample in _PUMPED_KINDS else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return REASON_SPACE_PUMP_STILL if facts.space_pump == PUMP_STILL or sample in _PUMPED_KINDS else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=13."
+}
