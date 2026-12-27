@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-owner-learned-edits",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-27T13:07:31Z"
+  "state": "done",
+  "updated_at": "2026-12-27T13:59:33Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-learned-edits-ready@c933d1ed11af7d19d9fa02c03f1c772567c0d284",
+    "refs/heads/handoff-body/r12-owner-learned-edits-ready@e9e0ae0a22abaec6c99a191d19e3bc2f471958fa"
+  ],
+  "note": "Part 1 (Part of #4926) ported onto origin/main 5058e9d1086f; #4927/#4928 wait on R12-MOVE-M8-LEARNER-STATE and R12-OWNER-EMITTER-CONDUCTANCE; body_push.sh rc=0; dS +0.0000 NULL; 9/9 mutants PROOF; ref_privacy/structure/ci_predict/prepr body-check rc=0"
 }
