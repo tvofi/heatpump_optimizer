@@ -1,0 +1,15 @@
+{
+  "id": "ciproxy-combi-layered-heavy",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-owner-combi-layered-ci",
+  "pr": null,
+  "head": "12331b7992d4ed6a182f8f968810c605e2ff4c9a",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ciproxy-combi-layered-heavy.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-combi-layered-ci",
+    "refs/heads/handoff-body/r12-owner-combi-layered-ci"
+  ],
+  "created_at": "2026-12-27T11:02:42Z"
+}
