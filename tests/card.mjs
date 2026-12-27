@@ -17596,6 +17596,34 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     for (const p of topo.plant.parts) if (!g.boxes[p.id]) bad.push(`no box ${p.id}`);
     return bad;
   };
+  const pvTextHits = (net, g, svg) => {
+    const hits = [];
+    const texts = [...svg.matchAll(/<text([^>]*)>([^<]+)</g)].map((m) => {
+      const attrs = m[1], txt = m[2];
+      const x = parseFloat((/x="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+      const y = parseFloat((/y="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+      const anc = (/text-anchor="(\w+)"/.exec(attrs) || [0, "start"])[1];
+      const central = /dominant-baseline="central"/.test(attrs);
+      const w = txt.length * 6.0, h = 11;
+      const x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x;
+      const y0 = central ? y - h / 2 : y - h;
+      return { txt, x0, y0, x1: x0 + w, y1: y0 + h };
+    });
+    for (const s of net.segments) {
+      const pts = g.paths[s.id] || [];
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        const isH = Math.abs(a[1] - b[1]) < 1e-6;
+        for (const t of texts) {
+          const hit = isH
+            ? a[1] > t.y0 - 2 && a[1] < t.y1 + 2 && Math.min(Math.max(a[0], b[0]), t.x1 + 2) > Math.max(Math.min(a[0], b[0]), t.x0 - 2)
+            : a[0] > t.x0 - 2 && a[0] < t.x1 + 2 && Math.min(Math.max(a[1], b[1]), t.y1 + 2) > Math.max(Math.min(a[1], b[1]), t.y0 - 2);
+          if (hit) hits.push({ txt: t.txt, from: s.from, to: s.to });
+        }
+      }
+    }
+    return hits;
+  };
   const c1Bad = [];
   const cutBad = [];
   const pvTaps = (lang) => vm.runInContext("STRINGS", ctx)[lang]["process.to_taps"];
@@ -17934,30 +17962,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const net = pvNet(c.setup_topology.plant);
       const g = pvGeom(c.setup_topology.plant, net);
       const svg = pvView(c.setup_topology, {}, {});
-      const texts = [...svg.matchAll(/<text([^>]*)>([^<]+)</g)].map((m) => {
-        const attrs = m[1], txt = m[2];
-        const x = parseFloat((/x="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
-        const y = parseFloat((/y="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
-        const anc = (/text-anchor="(\w+)"/.exec(attrs) || [0, "start"])[1];
-        const central = /dominant-baseline="central"/.test(attrs);
-        const w = txt.length * 6.0, h = 11;
-        const x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x;
-        const y0 = central ? y - h / 2 : y - h;
-        return { txt, x0, y0, x1: x0 + w, y1: y0 + h };
-      });
-      for (const s of net.segments) {
-        const pts = g.paths[s.id] || [];
-        for (let i = 1; i < pts.length; i++) {
-          const [a, b] = [pts[i - 1], pts[i]];
-          const isH = Math.abs(a[1] - b[1]) < 1e-6;
-          for (const t of texts) {
-            const hit = isH
-              ? a[1] > t.y0 - 2 && a[1] < t.y1 + 2 && Math.min(Math.max(a[0], b[0]), t.x1 + 2) > Math.max(Math.min(a[0], b[0]), t.x0 - 2)
-              : a[0] > t.x0 - 2 && a[0] < t.x1 + 2 && Math.min(Math.max(a[1], b[1]), t.y1 + 2) > Math.max(Math.min(a[1], b[1]), t.y0 - 2);
-            if (hit) tpBad.push(`${c.label}: "${t.txt}" x ${s.from}->${s.to}`);
-          }
-        }
-      }
+      for (const h of pvTextHits(net, g, svg)) tpBad.push(`${c.label}: "${h.txt}" x ${h.from}->${h.to}`);
     }
     check("process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells",
       tpBad.length === 0, tpBad.slice(0, 4).join(" | "));
