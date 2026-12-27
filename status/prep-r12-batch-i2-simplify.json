@@ -1,7 +1,12 @@
 {
   "job_id": "prep-r12-batch-i2-simplify",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T12:54:49Z",
-  "updated_at": "2026-12-27T12:54:49Z"
+  "commit": "f84eb1e956a6aaa160cb5fff9ff288b461b79b5b",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-batch-i2-simplify": "f84eb1e956a6aaa160cb5fff9ff288b461b79b5b",
+    "refs/heads/handoff-body/r12-batch-i2-simplify": "6c08d00196740aa7faebd05437a51c7f20995135"
+  },
+  "note": "Pre-staged Batch I-2 on 8493923983 combining P10, P11, P12, P14; dropped 8 stale pins, recorded structure reductions; ci_predict 0 reds, structure/freeze/privacy/body-check passed.",
+  "updated_at": "2026-12-27T14:04:40Z"
 }
