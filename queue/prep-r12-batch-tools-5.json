@@ -1,0 +1,15 @@
+{
+  "id": "prep-r12-batch-tools-5",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-batch-tools-5",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/prep-r12-batch-tools-5.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-batch-tools-5",
+    "refs/heads/handoff-body/r12-batch-tools-5"
+  ],
+  "created_at": "2026-12-27T12:53:48Z"
+}
