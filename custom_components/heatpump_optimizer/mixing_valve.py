@@ -138,11 +138,13 @@ def target_above_comfort(target: float, comfort_ceiling: float) -> bool:
 
 
 def audit_target(notices: Any, hass: Any, params: Any) -> None:
-    """Raise or clear the repair for a valve target above the comfort ceiling."""
+    """Raise or clear the repairs for a valve target above the comfort ceiling, and for a circuit that takes the water of a store
+    that also makes the hot water with no valve between. What is hot enough for the tap then heats that circuit's rooms too."""
     target, ceiling = params.mixing_valve_target, params.comfort_ceiling
     high = target_above_comfort(target, ceiling)
     notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,
                    {"target": f"{target:g}", "ceiling": f"{ceiling:g}"} if high else None)
+    notices.report(hass, "combi_store_direct_slab", True if params.dhw_store.combi and not params.combi_store_limited else None)
 
 
 def emitter_delivery(*, mix_temp: float, zone_temp: float, ua: float) -> float:

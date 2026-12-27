@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve CMP_BOUND 57610fe3",
+  "killed_by": "tests/features_model.py",
+  "old": "        if spread < JOINT_GAINS_MIN_DT_VAR:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if spread <= JOINT_GAINS_MIN_DT_VAR:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

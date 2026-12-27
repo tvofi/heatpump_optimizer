@@ -358,8 +358,9 @@ def comfort_terms(
 
     ``comfort`` is the target, the floor, the ceiling and the pull's band,
     ``[K, n]`` or one series for every row. ``prices`` is what a kelvin-step
-    outside the bounds and a full band off the target cost; ``width`` rounds the
-    bounds' corners (``batchmath.rounded_hinge``). The quadratic breach
+    under the floor, beside its square, and a full band off the target cost; ``width`` rounds the
+    bounds' corners (``batchmath.rounded_hinge``). A kelvin over the ceiling costs half the square of one
+    under the floor, and no linear price. The quadratic breach
     and the pull are averaged by the rows' cost weights. The linear price is
     not: a small cold room pays it whole. A row without an emitter is pulled up
     to its target and never down: only colder neighbours could cool it. The additions run left to right in
@@ -377,15 +378,13 @@ def comfort_terms(
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
-    under_sq, over_sq, under_l1, over_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, over, off_target ** 2))
+    under_sq, over_sq, under_l1, off = (
+        sums(series) for series in (under ** 2, over ** 2, under, off_target ** 2))
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
-        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 10.0
+        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0
         linear = linear + under_l1[:, k]
         near = near + zone.cost_weight * off[:, k]
-    for k in range(rows):
-        linear = linear + over_l1[:, k]
     return weight * quadratic + weight * linear * breach_price, pull * weight * near
 
 

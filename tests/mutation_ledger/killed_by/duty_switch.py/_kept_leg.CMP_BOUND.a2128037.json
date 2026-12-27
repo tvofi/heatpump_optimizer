@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_leg CMP_BOUND a2128037",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.0 < age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

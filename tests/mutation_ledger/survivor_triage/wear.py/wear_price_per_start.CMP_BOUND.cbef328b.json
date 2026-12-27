@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wear.py:wear_price_per_start CMP_BOUND cbef328b",
+  "old": "    if not np.isfinite(replacement_cost) or replacement_cost <= 0:",
+  "reason": "Equivalent (CMP_BOUND). At a cost of 0 the mutant divides 0 by at least 1, which is the same 0.0.",
+  "verdict": "equivalent"
+}

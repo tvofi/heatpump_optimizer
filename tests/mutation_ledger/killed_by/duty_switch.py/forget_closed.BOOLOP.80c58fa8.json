@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:forget_closed BOOLOP 80c58fa8",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`rec.dhw_run = rec.dhw_run if rec.dhw_run or rec.dhw_run[1] else None`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+}

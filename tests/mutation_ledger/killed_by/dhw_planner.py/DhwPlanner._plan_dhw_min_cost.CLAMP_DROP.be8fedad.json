@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP be8fedad",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        demand = np.zeros(n_steps) if space_demand is None else np.clip(np.asarray(space_demand, dtype=float), 0.0, None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`demand = np.zeros(n_steps) if space_demand is None else (np.asarray(space_demand, dtype=float))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

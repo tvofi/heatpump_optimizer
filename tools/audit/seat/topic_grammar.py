@@ -7,6 +7,7 @@
     python3 tools/audit/seat/topic_grammar.py ref-topic <group-id>
     python3 tools/audit/seat/topic_grammar.py case-twins <ref> < ls-remote-text
     python3 tools/audit/seat/topic_grammar.py census < ls-remote-text
+    python3 tools/audit/seat/topic_grammar.py topics < topic-list
     python3 tools/audit/seat/topic_grammar.py --self-test
 
 The topic is the join key between the dispatch ref (`dispatch/fixer-<topic>`), the return refs
@@ -40,6 +41,14 @@ group. A split adds `-p<N>` partway through the work, so a join keyed on the exa
               the PR number, group 2 the head branch (slashes kept, `fix/<t>` reads through pr_topic).
               merge_train.py's blast-replay and round_metrics.py's merge rows both read it here, one
               definition, so the two readers cannot diverge (agreement.mjs reads a copy as unregistered).
+  owes_pr     false only for a topic that fully matches a return family: an audit seat's
+              (`audit-r<N>-find|reverify|verify|judge|gaps|catchup|plan`, with any tail), the exact
+              `audit-r<N>-roster`, and a `prepr-r<N>-<x>` probe. `bus.sh orphans`, ledger.py's
+              handoff_level and dev/audit/harnesses/r12_d14_gh_inputs.py read it here. A topic beside
+              a family (`audit-r10-roster-land-2`, `audit-r11-register`) did head pull requests and owes one.
+  attempt_base  a further attempt `<t>-r<N>` less its suffix. The base's pull request merging after the
+              attempt's tip is no proof the attempt was delivered: `r11-carry-toolchain-r2` (#4083)
+              landed by its own pull request 5 h after its base's merged.
   case_twins  the held refs a name collides with ignoring case, ancestors counted (`fix/a` against
               `Fix/b`); `resolve` reads a name in either case until the old spelling is archived,
               and refuses when origin holds it in two. `census` lists every colliding set on origin;
@@ -47,7 +56,8 @@ group. A split adds `-p<N>` partway through the work, so a join keyed on the exa
 
 `case-twins` prints each twin and exits 1 when there is one, 0 when the name is free to push.
 
-`family-refs` prints `<sha> <ref>` per match, for the bash callers.
+`family-refs` prints `<sha> <ref>` per match, for the bash callers. `topics` prints `<topic>
+<owes|returns> <attempt base or ->` per topic it reads, a whole list in one process.
 """
 from __future__ import annotations
 
@@ -55,6 +65,8 @@ import re
 import sys
 
 PART = re.compile(r"(.+)-p\d+")
+ATTEMPT = re.compile(r"(.+)-r\d+")
+RETURNS = re.compile(r"(?:audit-r\d+-(?:(?:find|reverify|verify|judge|gaps|catchup|plan)(?:-.*)?|roster)|prepr-r\d+-.+)")
 TOPIC = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # bus.sh topic_ok, cloud_dispatch.dispatch_ref
 MERGE_SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
 
@@ -118,6 +130,17 @@ def census(held) -> "list[list[str]]":
     hit = sorted(k for k, v in spell.items() if len(v) > 1)
     top = [k for k in hit if not any(k.startswith(p + "/") for p in hit)]
     return [[f"{sp}: {' '.join(refs)}" for sp, refs in sorted(spell[k].items())] for k in top]
+
+
+def owes_pr(topic: str) -> bool:
+    """False for a topic whose return is a state or seat ref, never a pull request."""
+    return RETURNS.fullmatch(topic) is None
+
+
+def attempt_base(topic: str) -> "str | None":
+    """The topic `topic` is a further attempt at (one `-r<N>` off), None when it is no attempt."""
+    m = ATTEMPT.fullmatch(topic)
+    return m.group(1) if m else None
 
 
 def pr_topic(head: str) -> str:
@@ -261,6 +284,16 @@ def self_test() -> int:
         print(("  ok   " if cond else "  FAIL ") + name)
         bad += not cond
 
+    fams = ("find", "reverify", "verify", "judge", "gaps", "catchup", "plan")
+    ck("owes_pr: every return family, bare and with a tail, the exact roster and a probe owe no pull request",
+       [t for t in (*(f"audit-r12-{f}{x}" for f in fams for x in ("", "-x")), "audit-r12-find-d13-s1", "audit-r12-plan-late",
+                    "audit-r10-roster", "prepr-r12-x") if owes_pr(t)] == [])
+    ck("owes_pr null control: what did or could head a pull request stays owed",
+       [t for t in ("audit-r11-land-x", "r10-prepr-cap", "audit-r10-roster-land-2", "audit-r11-register", "audit-r12-finder",
+                    "prepr-r12", "x-audit-r12-find-y", "audit-find-x", "r12-gov-metrics", "a") if not owes_pr(t)] == [])
+    ck("attempt_base: one trailing -r<N> off; no attempt is None",
+       [attempt_base(t) for t in ("r11-carry-toolchain-r2", "a-r2-r3", "r12-x", "a-r2-pr", "a-2", "a-p2", "r2")]
+       == ["r11-carry-toolchain", "a-r2", None, None, None, None, None])
     ck("pr_topic strips fix/ and one -pr", [pr_topic(h) for h in ("fix/a-p1-pr", "fix/a", "a-pr-pr", "handoff/x")]
        == ["a-p1", "a", "a-pr", "handoff/x"])
     ck("handoff_topics: fix/<t>-pr reads <t>-pr then <t>, fix/<t> reads <t>, any other shape none",
@@ -333,6 +366,9 @@ def self_test() -> int:
            "Merge pull request #12 from o/fix/a-pr", "Merge pull request #3 from o/b extra", "Fix x (#12)",
            "Merge pull request #12 from fix", "Merge pull request #12 from o p/b", " Merge pull request #1 from o/b")]
        == [("12", "fix/a-pr"), ("3", "b"), None, None, None, None])
+    ck("topics CLI: per topic read, whether it owes a pull request and the base it is an attempt at; an empty list prints nothing",
+       cli_in(["topics"], "audit-r12-find-x\nr11-a-r2\nr11-a\n") == ("audit-r12-find-x returns -\nr11-a-r2 owes r11-a\nr11-a owes -\n", 0)
+       and cli_in(["topics"], "") == ("", 0))
     ck("ref-topic CLI prints the lower-case topic, rc 0", cli_in(["ref-topic", "R11-A"], "") == ("r11-a\n", 0))
     ck("census CLI: one line per colliding set and the count, rc 0; a free set counts 0",
        cli_in(["census"], "1\trefs/heads/a/X\n2\trefs/heads/a/x\n")
@@ -373,6 +409,10 @@ def main(argv) -> int:
         for spellings in sets:
             print("collide: " + "  |  ".join(spellings))
         print(f"census: {len(sets)} colliding set(s); a dry run, nothing archived")
+        return 0
+    if argv == ["topics"]:
+        for t in sys.stdin.read().split():
+            print(t, "owes" if owes_pr(t) else "returns", attempt_base(t) or "-")
         return 0
     print(__doc__, file=sys.stderr)
     return 2

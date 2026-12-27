@@ -6,11 +6,11 @@ policy read, against queue_pre_flight.py's own self-test.
     python3 dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py --list   # enumerate only
     python3 dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py P0 P3    # named
 
-Run from the branch's worktree, on a committed tree. queue_pre_flight.py imports
+Run from the branch's worktree, on a committed tree. Script queue_pre_flight.py imports
 merge_train.py as a module, so a `_mutant_*.py` copy beside it would never be
-imported: each mutant rewrites its one span IN PLACE (the span must occur
+imported. Each mutant rewrites its one span IN PLACE (the span must occur
 exactly once, else STALE, never skipped), runs the self-test, and is restored
-from HEAD -- under `mutant_guard`, which also restores on SIGTERM/SIGINT and
+from HEAD. This runs under `mutant_guard`, which also restores on SIGTERM/SIGINT and
 refuses to start on a dirty file. P0 is the unmutated tree and must pass;
 every other mutant must fail at least one check, else it SURVIVED (rc 1).
 """
@@ -92,7 +92,7 @@ def main(argv: list[str]) -> int:
         for mid, arm, rel, _o, _n in MUTANTS:
             print(f"{mid}  {rel}: {arm}")
         return 0
-    pick = [m for m in MUTANTS if not argv or m[0] in argv]
+    pick = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     mutant_guard.arm([MT, PF])
     bad = 0
     for m in pick:

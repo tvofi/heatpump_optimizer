@@ -30,14 +30,14 @@ Plants, one per refusal of the two ops and per round-trip property:
          in write_roster, and added_texts blind to appended carries.
   K1-K9  the carry ledger (#2733): mark-carry's refusals (K1 a carry already
          marked, K2 an unknown mark, K3 implemented without a sha, K4 the
-         whole moved arm, K5 a move to itself, K6 dismissed with no reason),
+         whole moved arm, K5 a move to itself, K6 dismissed with no reason). Then
          set-stage bypassing the shared closing rule (K7), the cut-over not
-         read (K8), and set-resume --field stage bypassing it (K9); a move
+         read (K8), and set-resume --field stage bypassing it (K9). Also a move
          to a closed group (K10), a value holding `]` (K11), and an
          unreadable cut-over read as no legacy by set-stage (K12).
   L1-L8  roster_lib's predicate, under roster_lib.py --self-test: marks
          ignored (L1), legacy ignored (L2), every group's carries legacy at
-         the cut-over (L3), absorbed not closed (L4), closing never
+         the cut-over (L3), absorbed not closed (L4). Also closing never
          downgrades (L5), a mark read anywhere in the text (L6), a carry
          routed to a carries-open or refuted group (L7) or a sink (L8).
   Y1-Y5  roster_sync: the merge bypassing the shared rule (Y1), an
@@ -54,7 +54,7 @@ Plants, one per refusal of the two ops and per round-trip property:
          unnamed (R4), pull requests read as issues (R5).
   S1-S7  the vocabulary barrier (R10-ORCH-ROSTER-SCHEMA): each of the three
          stage-writing ops losing its classification check (S1 set-stage, S2
-         set-resume --field stage, S3 append-group), append-group losing the
+         set-resume --field stage, S3 append-group). Also append-group losing the
          size check (S4), the registry itself letting any word through (S5
          stage, S6 size), and apply_op dropping the threaded vocabulary, so a
          legal size is refused (S7 -- the barrier becoming a blanket one).
@@ -62,34 +62,34 @@ Plants, one per refusal of the two ops and per round-trip property:
          though its group would orphan an open issue (H1), and the
          set-resume --field stage door left unheld (H2).
 
-    W1-W15 the write-sweep arms (R10-ROSTER-WRITE-SWEEP): the lettered
-           proposal label unmatched (W1), append-group's `@` strip dropped
-           (W2), the overlap test skipping the not-started stage (W3), the
-           --reason escape always open (W4), the index exemption dropped (W5),
-           append-carry's closing refusal (W6), the open-PR WARN (W7) and the
-           absorbed_into naming (W8) lost, set-resume's pr field (W9), a stale
-           note kept (W10), the privacy gate not called (W11), absorbed --into
+    W1-W15 the write-sweep arms (R10-ROSTER-WRITE-SWEEP). These are the lettered proposal label
+           unmatched (W1), append-group's `@` strip dropped (W2), the
+           overlap test skipping the not-started stage (W3), the --reason escape
+           always open (W4), the index exemption dropped (W5). Also append-carry's
+           closing refusal (W6), the open-PR WARN (W7) and the absorbed_into
+           naming (W8) lost, set-resume's pr field (W9), a stale note
+           kept (W10), the privacy gate not called (W11). Last, absorbed --into
            naming no live group (W12, W13) or needing none (W14), and a phase
            branch unresolved in roster_lib.group_for_branch (W15).
 
     W18 append-carry's refusal of text already ending in a mark.
     U1-U6 orchestrator_tick's roster_invariants never reads an unreadable
            tool as clean: the guard dropped (U1), its rc arm (U2) or its
-           summary arm (U3) alone, the OSError branch silent (U4) or not
+           summary arm (U3) alone. Also the OSError branch silent (U4) or not
            catching at all (U5), and a non-JSON issue list still passing
            --open-issues (U6).
     W16-W17 the lane marker on structural ops (carry 15): the guard dropped
            (W16) and set-stage wrongly made structural (W17); Q13 is the
            queue runner not setting it.
 
-    Q1-Q12 roster_queue.py's own self-test: the plain shlex.split line grammar
+    Q1-Q12 roster_queue.py's own self-test. These are the plain shlex.split line grammar
            (a trailing comment reaches the editor, Q1), the run-start snapshot
            written over a line appended since (Q2), a flag folded into the
-           value (Q3), a held line released with its batch file absent (Q4),
-           marking the wrong line (Q5), `all` run without --mark (Q6) and no
-           lint-clone self-heal in `loop` (Q7), the batch path resolving its
+           value (Q3). Also a held line released with its batch file absent (Q4). Also marking
+           the wrong line (Q5), `all` run without --mark (Q6) and no lint-clone
+           self-heal in `loop` (Q7). Also the batch path resolving its
            editor from the edit checkout, not the one `run` executes (Q8),
-           a file that is no roster_edit executed by the batch loader (Q9), and
+           a file that is no roster_edit executed by the batch loader (Q9). Last,
            the read-only `diff` blind to removed groups (Q10), to a replaced
            carry of equal count (Q11), and `show --stage` unfiltered (Q12).
 
@@ -98,10 +98,10 @@ Plants, one per refusal of the two ops and per round-trip property:
     python3 tools/audit/seat/r10_roster_ops_mutants.py --self-test
 
 Null control: `--null` runs the self-test with no plant, which must print
-rc=0 fails=0. `--self-test` does not run the plants -- one costs the target's
-own minute -- and pins instead the preconditions the sweep rests on: every
+rc=0 fails=0. `--self-test` does not run the plants, since one costs the
+target's own minute. It pins instead the preconditions the sweep rests on: every
 anchor occurs exactly once in the target as it stands, every mutant parses,
-and report()/select() keep their shapes.
+report() keeps its shape, and the shared selector refuses an unknown plant.
 """
 import contextlib
 import io
@@ -111,6 +111,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 TARGET = "tools/audit/seat/roster_edit.py"
 DROP = '    del g["carry"][_carry_index(g, index, match, "drop-carry")]\n'
 RQ = "tools/audit/seat/roster_queue.py"
@@ -371,12 +373,6 @@ def report(name, rc, fails, tail):
         print("    crash tail:", *tail, sep="\n      ")
 
 
-def select(names):
-    """The plants a run names, and any name the table does not hold."""
-    chosen = names or list(PLANTS)
-    return chosen, [n for n in chosen if n not in PLANTS]
-
-
 def self_test():
     passed = failed = 0
 
@@ -414,10 +410,17 @@ def self_test():
        rendered(0, [], ["x"]) == ["RESULT mutant=X rc=0 fails=0"])
     ck("an indented FAIL line is read; an ok line naming FAIL is not",
        fail_lines("  FAIL a\nFAIL b\n  ok   FAIL-free c\n") == ["FAIL a", "FAIL b"])
-    ck("no names selects every plant", select([]) == (list(PLANTS), []))
-    ck("a named plant is kept", select(["A1"]) == (["A1"], []))
-    ck("an unknown plant is returned for refusal",
-       select(["ZZ"]) == (["ZZ"], ["ZZ"]))
+    def refusal(names):
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                mutant_guard.select(PLANTS, names)
+            except SystemExit as err:
+                return err.code
+        return 0
+
+    ck("no names selects every plant", mutant_guard.select(PLANTS, []) == list(PLANTS))
+    ck("a named plant is kept", mutant_guard.select(PLANTS, ["A1"]) == ["A1"])
+    ck("an unknown plant is refused rc 2", refusal(["ZZ"]) == 2)
 
     print(f"r10_roster_ops_mutants self-test: {passed + failed} checks, "
           f"{failed} failed")
@@ -436,10 +439,8 @@ def main(argv):
         for target in targets:
             report(f"null {target}", *target_self_test(target))
         return 0
-    names, unknown = select(argv)
-    if unknown:
-        print(f"unknown plant(s): {unknown}", file=sys.stderr)
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
+    mutant_guard.arm(targets, root=ROOT)
     originals = {t: (ROOT / t).read_bytes() for t in targets}
     survivors = []
     try:

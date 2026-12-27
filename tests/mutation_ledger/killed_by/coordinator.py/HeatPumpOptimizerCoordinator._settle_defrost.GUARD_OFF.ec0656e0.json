@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._settle_defrost GUARD_OFF ec0656e0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if 0.25 * _interval_in_force(self) <= window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

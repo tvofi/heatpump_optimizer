@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_sweep_start_refusal RETURN_DEL 61291dcf",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return TOO_FEW_HOURS_REASONS[kind] if few else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

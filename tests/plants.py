@@ -6,9 +6,10 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows
+from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
 from heatpump_optimizer.accuracy import AccuracyTracker
 from heatpump_optimizer.pump_signals import PumpSignals
@@ -144,21 +145,6 @@ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
 _CT_PRICES = np.full(96, 1.5)
 
 
-# #924: the fixed first refresh really fetches, and a Tibber token has no
-# HTTP under the stub -- the token config only ever worked because the
-# counter stub ran nothing at setup. Every hass an entry is set up against
-# gets the matching sensor seeded via _seed_prices.
-_LC_DATA = {
-    "price_source": "entity",
-    "price_entity": "sensor.prices",
-    "weather_entity": "weather.home",
-    # No outdoor sensor and no forecast: the frost hold would keep every OFF
-    # back, so the switch tests built on this entry opt out; the frost hold's
-    # own tests opt in (R11-OWNER-FROST-HOLD).
-    "frost_hold": False,
-}
-
-
 _MR_MIN, _MR_PMAX = 0.6, 3.0
 
 
@@ -263,7 +249,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -378,6 +364,26 @@ def _r11ar_plan(duties, start=_R11AR_T0):
 
 
 _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+from homeassistant.util import dt as _sh_dt_util  # noqa: E402
+
+
+class _ShClock:
+    """``dt_util.now`` and ``utcnow`` at a minute of the day; the one patch."""
+
+    def __enter__(self):
+        self.real = _sh_dt_util.now, _sh_dt_util.utcnow
+        self.to(0)
+        return self
+
+    def to(self, minute):
+        self.at = _SA_T0 + timedelta(minutes=minute)
+        _sh_dt_util.now = lambda *a, **k: self.at
+        _sh_dt_util.utcnow = lambda: self.at
+
+    def __exit__(self, *_exc):
+        _sh_dt_util.now, _sh_dt_util.utcnow = self.real
 
 
 # Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,
@@ -564,7 +570,7 @@ class _FbCoord:
         self._thermal_model = _PaNS(
             params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
         self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
+            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
         self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
         # Weak-referenceable, as a real entry is: a space write arms off_restore.
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
@@ -1320,3 +1326,127 @@ def _m47_try(call):
         return call()
     except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
         return f"raised {type(err).__name__}: {err}"
+
+
+def _cg_rounds(solve, moving):
+    """The plans of each exchange of ``solve()``, the one it entered with first, and what each missed."""
+    runs, misses, inside = [], [], []
+    planner_class, real_build, real_x = _pl_dp.DhwPlanner, _pl_dp.DhwPlanner._build_dhw_requirements, _hsr_om._combi_flux_exchange
+    breach = _hsr_om._walked_breach
+
+    def build(self, *a, **k):
+        plan, req = real_build(self, *a, **k)
+        if runs and k.get("tank_exo_kw") is not None:
+            if moving:
+                plan = _pl_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1]))
+            runs[-1].append(np.array(plan.schedule))
+        return plan, req
+
+    def exchange(opt, h, planner, space, dhw, *a, **k):
+        runs.append([np.array(dhw)])
+        misses.append([])
+        inside.append(True)
+        try:
+            return real_x(opt, h, planner, space, dhw, *a, **k)
+        finally:
+            inside.pop()
+
+    def missed(*a):
+        got = breach(*a)
+        if inside:
+            misses[-1].append(got)
+        return got
+
+    planner_class._build_dhw_requirements = build
+    _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = exchange, missed
+    try:
+        solve()
+    finally:
+        planner_class._build_dhw_requirements = real_build
+        _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = real_x, breach
+    return runs, misses
+
+
+def _cg_settled(plans):
+    """The first build that repeats the plan before it, 0 where none does."""
+    return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
+# Batch C's small cases (tests/features_surface.py, features_plan.py, features_model.py): what a check asks
+# with, and the smallest house of two groups and of two floors.
+from heatpump_optimizer import sysid as _br_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _br_tm  # noqa: E402
+from heatpump_optimizer import zone_groups as _br_zg  # noqa: E402
+
+
+def _br_say(ask, *args, **kwargs):
+    """What ``ask`` answers, or the name of what stopped it."""
+    try:
+        return ask(*args, **kwargs)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return f"stopped: {type(err).__name__}: {err}"
+
+
+def _br_min(minutes):
+    return _R9F13_NOW + timedelta(minutes=minutes)
+
+
+def _br_tables(results):
+    """The ``_br_table`` of one script: a check of ``results`` over ``(arguments, wanted)`` rows."""
+    def _br_table(name, ask, *rows):
+        """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+        wrong = [(args, got, want) for args, want in rows
+                 for got in (_br_say(ask, *args),) if repr(got) != repr(want)]
+        results.check(name, not wrong, repr(wrong)[:300])
+    return _br_table
+
+
+class _BrSwap:
+    """``owner``'s attributes swapped for the width of a ``with``."""
+
+    def __init__(self, owner, **fields):
+        self.owner, self.fields = owner, fields
+
+    def __enter__(self):
+        self.real = {name: getattr(self.owner, name) for name in self.fields}
+        for name, value in self.fields.items():
+            setattr(self.owner, name, value)
+
+    def __exit__(self, *_exc):
+        for name, value in self.real.items():
+            setattr(self.owner, name, value)
+
+
+async def _br_answer(value):
+    return value
+
+
+_br_two = _br_tm.ThermalParameters(two_zone_enabled=True, lower_floor_heat_loss=0.07, lower_floor_thermal_mass=4.0)
+_br_probe, _br_none = SimpleNamespace(lower_floor_temp_entity="sensor.l"), SimpleNamespace(lower_floor_temp_entity=None)
+_br_slab = _br_zg.ZoneGroupSpec("s", "s", thermal_mass_kwh_per_k=3.0, emitter_kind="slab", slab_mass_kwh_per_k=4.0,
+                                slab_transfer_kw_per_k=0.4, area_share=3.0)
+_br_rads = _br_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=2.0)
+_br_start = _br_tm.ThermalState(room_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=-5.0)
+_br_cfg = _br_sysid.SysIdConfig()
+
+
+def _br_coord(name, extra=None, **fields):
+    coord = _r9f13_make(f"br_{name}", extra)[2]
+    for field, value in fields.items():
+        setattr(coord, field, value)
+    return coord
+
+
+def _br_at_noon(ask):
+    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
+    _r11ar_dt.freeze(_R9F13_NOW)
+    try:
+        got = ask()
+        return _pa_aio.run(got) if _pa_aio.iscoroutine(got) else got
+    finally:
+        _r11ar_dt.freeze(None)
+
+
+def _bb_later(value):
+    """A coroutine function that answers ``value`` whatever it is asked."""
+    async def answer(*_args, **_kw):
+        return value
+    return answer

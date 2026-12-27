@@ -8,28 +8,30 @@
     python3 dev/audit/harnesses/ci3885_light.py dup DAY
     python3 dev/audit/harnesses/ci3885_light.py stalepin DAY
 
-`mutants` reverts one production line of the fix at a time, in place, runs
-`tools/ci/prelude.py --self-test` and prints the checks that fail; the file is
-restored after each mutant. A site not found once is refused, never counted.
-`gaps` classifies main's first-parent commits with prelude.light's own
-predicate over each commit's first-parent diff and prints the longest run of
-light commits and the longest time between two that are not: the delay a wrong
-closure can now have before a full push reddens main. Its null control is the
-predicate with PRODUCTION_FILES emptied (`--prefixes-only`).
-`cost` sums runner minutes per job of a run, every attempt (`gh api`;
+Subcommand `mutants` reverts one production line of the fix at a time, in place,
+runs `tools/ci/prelude.py --self-test` and prints the checks that fail; the
+file is restored after each mutant. A site not found once is refused, never
+counted. Subcommand `gaps` classifies main's first-parent commits with
+prelude.light's own predicate over each commit's first-parent diff. It prints
+the longest run of light commits and the longest gap between non-light ones:
+how long a wrong closure stays hidden before a full push reddens main. Its
+null control is the predicate with PRODUCTION_FILES emptied (`--prefixes-only`).
+Subcommand `cost` sums runner minutes per job of a run, every attempt (`gh api`;
 started_at to completed_at, skipped jobs excluded), the job table a light run's
-cost is read from. `share` splits one day's runs of an event into light and full by
-prelude.light over the named PR's final file list (a push: its first-parent diff), with
-their runner minutes, and prices each light run's jobs against the lanes this tree's
-prelude would stand down for that list. `dup` counts the day's PR-naming dispatches
-that followed a pull_request run which had already graded the same head.
-`stalepin` attributes each of those duplicates to tools/ci/sweep.py's STALE-PIN arm
-when a job log prints the dispatch on its branch: a job of a gate-sweep.yml run
-created in the hour before it and last updated at most 5 minutes before it, or a
-`sweep-self` job that was running when it was created. It then replays this tree's `Sweep.code_red` over the
+cost is read from. Subcommand `share` splits one day's runs of an event into
+light and full by prelude.light over the named PR's final file list (for a
+push, its first-parent diff), with runner minutes. It prices each light run's
+jobs against the lanes this tree's prelude would stand down for that list.
+Subcommand `dup` counts the day's PR-naming dispatches that followed a
+pull_request run which had already graded the same head.
+Subcommand `stalepin` attributes each duplicate to tools/ci/sweep.py's STALE-PIN
+arm when a job log prints the dispatch on its branch. It matches a `gate-sweep.yml`
+job created in the prior hour and updated within 5 minutes, or a running
+`sweep-self` job. It then replays this tree's `Sweep.code_red` over the
 head's other ci.yml runs, as their latest jobs stood at the dispatch's creation.
-`left` is a dispatch the tree's sweep would not fire. A tree without `code_red`
-(main before #3885's second group) is the null control and leaves none.
+Field `left` is a dispatch the tree's sweep would not fire. A tree without
+`code_red` (main before #3885's second group) is the null control and leaves
+none.
 """
 from __future__ import annotations
 
@@ -60,6 +62,8 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 sys.path.insert(0, str(ROOT / "tools" / "ci"))
 import prelude  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 P = ROOT / "tools/ci/prelude.py"
 WF = ROOT / ".github/workflows"
@@ -128,6 +132,7 @@ def _selftest() -> tuple[int, list[str], str]:
 
 
 def mutants() -> int:
+    mutant_guard.arm(sorted({m[1] for m in MUTANTS}), root=ROOT)
     rc, fails, last = _selftest()
     print(f"baseline: rc={rc} {last}")
     if rc or fails:
@@ -222,7 +227,7 @@ def share(day: str, event: str) -> int:
     the PR the title names (its final list: a per-head list is not kept); a run naming no PR is
     full. Minutes as `cost` sums them (every attempt's latest jobs listing, filter=all). Each light
     run's jobs are then priced against what this tree's prelude would stand down for that list
-    (`stand_down` over tests/closures.json, plus the python leg): the minutes a job of a lane in
+    (`stand_down` over tests/closures.json, plus the python leg). The minutes a job of a lane in
     that set spent are the run's saving, per job name."""
     job_lane = {job: lane for (_wf, job), lane in prelude.LIGHT_GATE.items()}
     per, saved = collections.Counter(), collections.Counter()
@@ -268,10 +273,10 @@ def share(day: str, event: str) -> int:
 
 
 def dup(day: str) -> int:
-    """ci.yml workflow_dispatch runs created on `day` that name a PR, split by whether a
-    pull_request run at the same head had already COMPLETED with a conclusion other than
-    cancelled, action_required or skipped (a run that graded the head) before the dispatch was
-    created. Their unit sets are not compared: a duplicate here is an upper bound on what reusing
+    """Count `ci.yml` `workflow_dispatch` runs on `day` naming a PR, split by
+    prior `pull_request` status. A prior run at the same head must have
+    COMPLETED outside cancelled, action_required, or skipped before dispatch
+    creation. Their unit sets are not compared: a duplicate here is an upper bound on what reusing
     the earlier run's verdict could save. Minutes as `cost` sums them."""
     base = "repos/{owner}/{repo}/actions"
     runs = [r for page in api(f"{base}/workflows/ci.yml/runs?event=workflow_dispatch&created={day}&per_page=100")
@@ -392,7 +397,8 @@ def main(argv: list[str]) -> int:
     du.add_argument("day")
     sp = sub.add_parser("stalepin")
     sp.add_argument("day")
-    a = ap.parse_args(argv)
+    a, extra = ap.parse_known_args(argv)
+    mutant_guard.select([], extra)  # no subcommand takes a mutant name
     if a.cmd == "stalepin":
         return stalepin(a.day)
     if a.cmd == "dup":

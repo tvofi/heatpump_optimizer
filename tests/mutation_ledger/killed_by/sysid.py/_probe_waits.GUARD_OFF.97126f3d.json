@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_probe_waits GUARD_OFF 97126f3d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if days >= wait:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

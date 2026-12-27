@@ -194,24 +194,25 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
 
 
 def tank_charge_rate(
-    p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float,
-    crossed_kw: Any = None,
+    p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float, flow_c: float,
+    crossed_kw: Any = None, limits: StepLimits | None = None,
 ) -> tuple[Any, Any]:
     """The valved tank's rate under its two ceilings, K/h, and the heat they
     refuse, kW: the one clamp of every throttled step, scalar or batch.
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
-    stops at its maximum outlet; what warms the tank without it (a wood fire, a
-    combi store's hot-water side) does not. Of the pump's heat,
+    stops at ``pump_heat_stop_c``, ``flow_c`` the water the valve mixes this step, or at the store temperature ``limits`` ask of
+    it where that is higher. What warms the tank without it (a wood fire, a combi store's hot-water side) does not. Of the pump's heat,
     ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
     tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess
     never deleted."""
     per_hour = max(dt_hours, 1e-6)
     dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour
-    if p.pump_max_outlet_c is not None:
+    stop = p.pump_heat_stop_c(flow_c if limits is None else max(flow_c, limits.need_c))
+    if stop is not None:
         kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
-        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))
+        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (stop - T_buf) / per_hour))
     return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
 
 
@@ -224,7 +225,22 @@ def valve_ua(p: ThermalParameters) -> float:
     )
 
 
-def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> tuple[float, float, float]:
+class StepLimits(NamedTuple):
+    """What bounds one step's delivery: ``direct_limits``' three, and the temperature a disinfection cycle asks of a combi store
+    at the step (``WeatherSeries.store_need_c``), -inf without one. Read by name, so a further bound breaks no reader."""
+
+    ua: float
+    ceiling_c: float
+    sure: float
+    need_c: float
+
+
+def limits_at(limits: StepLimits | None, need_c: Any, i: int) -> StepLimits | None:
+    """A trajectory's ``limits`` at step ``i``, where a combi store's cycle may ask for a temperature of its own."""
+    return None if limits is None else limits._replace(need_c=float(need_c[i]))
+
+
+def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> StepLimits:
     """What bounds an unvalved plant's delivery, taken once per trajectory:
     the emitters' conductance, kW/K, the ceiling, degC, and the kW per kelvin
     under it that every circuit is sure to pass in ``dt_hours`` or less.
@@ -242,7 +258,7 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> t
     ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0
     sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
                p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
-    return ua, ceiling, sure * (1.0 - 1e-9)
+    return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
 def direct_excess_kw(
@@ -332,7 +348,7 @@ def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
-    room_heat_kw: tuple[float, float] | None = None, pump_kw: Any = None,
+    room_heat_kw: tuple[float, float] | None = None, pump_kw: Any = None, limits: StepLimits | None = None,
 ) -> tuple[Any, Any, Any, Any]:
     """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
@@ -344,7 +360,7 @@ def single_valve_rates(
     when colder), the draw is bounded by the energy the tank holds above
     the slab, and the ``buffer_max_temp`` clamp books what it refuses.
     ``pump_kw`` is the pump's part of ``thermal_power`` (all of it when not
-    given), which its maximum outlet limits too (:func:`tank_charge_rate`).
+    given), which its own limit stops too (:func:`tank_charge_rate`).
     """
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
@@ -368,7 +384,7 @@ def single_valve_rates(
         )
     dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
     dT_buf, refused = tank_charge_rate(
-        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours)
+        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
     # Off, the slab gets the store's draw exactly as before the source existed.
     q_emitted = q_slab + source_kw if lifted else q_slab
     return q_emitted, dT_buf, refused, source_kw
@@ -1215,11 +1231,11 @@ def two_tank_rates(
 
 
 def direct_two_zone_excess(
-    p: ThermalParameters, limits: tuple[float, float, float], pump_heat_kw: Any, upper_c: Any, slab_c: Any, dt_hours: float,
+    p: ThermalParameters, limits: StepLimits, pump_heat_kw: Any, upper_c: Any, slab_c: Any, dt_hours: float,
 ) -> tuple[Any, Any]:
     """What an unvalved two-zone plant's radiators and floor each cannot pass
     of their share of the pump's heat, kW (``direct_excess_kw`` at ``direct_limits``)."""
-    rad, (ua, ceiling_c, _) = p.radiator_power_fraction, limits
+    rad, ua, ceiling_c = p.radiator_power_fraction, limits.ua, limits.ceiling_c
     return (
         direct_excess_kw(rad * pump_heat_kw, upper_c, rad * ua, ceiling_c, p.upper_floor_thermal_mass, dt_hours),
         direct_excess_kw((1.0 - rad) * pump_heat_kw, slab_c, (1.0 - rad) * ua, ceiling_c, p.slab_thermal_mass, dt_hours),
@@ -1227,7 +1243,7 @@ def direct_two_zone_excess(
 
 
 def step_two_zone_excess(
-    p: ThermalParameters, limits: tuple[float, float, float] | None, metered: bool,
+    p: ThermalParameters, limits: StepLimits | None, metered: bool,
     pump_heat_kw: float, upper_c: float, slab_c: float, dt_hours: float,
 ) -> tuple[float, float]:
     """:func:`direct_two_zone_excess` for one scalar step: nothing on a
@@ -1236,7 +1252,7 @@ def step_two_zone_excess(
     if metered or not pump_heat_kw:
         return 0.0, 0.0
     limits = limits or direct_limits(p, dt_hours)
-    if pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):
+    if pump_heat_kw <= limits.sure * (limits.ceiling_c - (upper_c if upper_c > slab_c else slab_c)):
         return 0.0, 0.0
     return direct_two_zone_excess(p, limits, pump_heat_kw, upper_c, slab_c, dt_hours)
 

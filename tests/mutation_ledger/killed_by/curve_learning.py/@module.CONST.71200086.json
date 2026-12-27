@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/curve_learning.py:<module> CONST 71200086",
+  "killed_by": "tests/features_model.py",
+  "old": "MAX_DOWN_PER_WEEK = 0.5",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a day after a step the curve may fall by a seventh of 0.5 K`."
+}

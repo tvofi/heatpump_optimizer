@@ -65,11 +65,12 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, descend_quietened, known_build, repair_caps
-from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
+from .dhw_charges import ChargeRuns, PlanLimits, beside_series, combi_initial_state, cut_combi_dhw, padded as _padded, planned_tank, run_levels, tank_shared
+from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
+from .published_plan import dhw_plan_info
 from .entry_config import EntryConfig
 from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
 from .manual_plan import _pin_is_free
@@ -98,6 +99,7 @@ from .payload import (
     mark_cap_reasons,
 )
 from .wood_fuel import WOOD_SOURCE
+from .zone_physics import WalkTrail
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, demand_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
@@ -111,7 +113,7 @@ from .thermal_model import (
     WeatherSeries,
     mean_humidity,
     step_humidity,
-    channel_heating_draw,
+    channel_heating_draw, channel_heating_steps,
     refill_power_kwh,
     combi_dhw_net_series,
     combi_space_net_kw,
@@ -143,9 +145,9 @@ from .tariff import (
     realised_peak,
     window_factors,
 )
-from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
+from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import evaluations_in_order, ranked_starts, run_in_order
+from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -250,33 +252,18 @@ def _descent_pair(
     return partial(objective, descent=descent), partial(objective_batch, descent=descent)
 
 
-#: Finished descents of one hot-water solve by everything they read (#4590).
-_DescentMemo = dict[tuple[Any, ...], Any]
-
-
 def _descend(
     opt: HeatPumpOptimizer, scope: _Scope, starts: list[np.ndarray], dhw_plan: np.ndarray,
-    descent: str, memo: _DescentMemo | None,
+    descent: str,
 ) -> Any:
-    """One multi-start on ``descent``, or the finished one ``memo`` holds for the same inputs.
-
-    A branched first solve re-descends from the same start for each arm; the
-    descent is deterministic, so a hit is the result a second run would return.
-    """
-    bounds, objective, objective_batch, avail = scope
-    key = (descent, tuple(bounds), None if avail is None else avail.tobytes(),
-           dhw_plan.tobytes(), tuple(x.tobytes() for x in starts))
-    if memo is not None and key in memo:
-        return memo[key]
+    """One multi-start on ``descent``."""
+    bounds, objective, objective_batch, _ = scope
     pair = _descent_pair(opt, objective, objective_batch, descent)
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
         free_batch=partial(pair[1], held=False),
         **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
            if opt.model.params.nzone_active else {}))
-    opt._evaluations += res.evaluations
-    if memo is not None:
-        memo[key] = res
     return res
 
 
@@ -292,7 +279,7 @@ def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
 def _relaxed_plans(
     opt: HeatPumpOptimizer, rescope: Callable[[np.ndarray | None], tuple[np.ndarray, _Scope]],
     scope: _Scope, headroom: np.ndarray, starts: list[np.ndarray], dhw_plan: np.ndarray,
-    arm: str = _BOTH, memo: _DescentMemo | None = None, quieten: bool = False,
+    arm: str = _BOTH,
 ) -> tuple[Any, list[np.ndarray]]:
     """The multi-start's result for a space solve beside ``dhw_plan``, and the
     relaxed plans the candidate stage commits.
@@ -305,12 +292,9 @@ def _relaxed_plans(
     on R10-DUTY-SWITCH-PLANNER-PRICE's fixture). The true objective judges
     the candidates of both. ``arm`` drops one descent where a stop is priced
     (R11-SEAM-solver-coopt); the result is then that descent's own.
-    ``quieten`` sends each descent through ``descend_quietened``.
     """
     def descend(at: _Scope, begin: list[np.ndarray], descent: str) -> Any:
-        if not quieten:
-            return _descend(opt, at, begin, dhw_plan, descent, memo)
-        return descend_quietened(lambda x: _descend(opt, at, x, dhw_plan, descent, memo), begin, dhw_plan, _lower_bound_start(at[0]))
+        return _descend(opt, at, begin, dhw_plan, descent)
     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
     res, plans = None, []
     if arm != _UNPRICED or not priced:
@@ -388,29 +372,22 @@ def _with_stop_availability(
 
 
 def _at_exo(
-    exo: np.ndarray | None, serve: bool, requirement: np.ndarray | None,
+    exo: np.ndarray | None, short_price: float | None, requirement: np.ndarray | None,
     scalar: Callable[..., float], batch: Callable[..., np.ndarray],
 ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
     """An objective and its twin beside a combi store's exogenous flux, the store's shortfall under the hot-water
-    ``requirement`` priced where the solve is to ``serve`` it. As they stand without a flux."""
+    ``requirement`` priced at ``short_price`` a kelvin and step where the solve is to serve it. As they stand without a flux."""
     if exo is None:
         return scalar, batch
-    beside = {"buffer_exo_kw": exo, "store_requirement": requirement if serve else None}
+    beside = {"buffer_exo_kw": exo, "store_short": None if short_price is None else partial(_store_short, requirement, short_price)}
     return partial(scalar, **beside), partial(batch, **beside)
 
 
-def _beside_key(exo: np.ndarray | None, serve: bool, requirement: np.ndarray | None) -> tuple[bytes | None, ...]:
-    """What ``_at_exo`` binds, as a key."""
-    return tuple(None if bound is None else bound.tobytes() for bound in (exo, requirement if serve else None))
-
-
-def _store_short(requirement: np.ndarray | None, temps: np.ndarray, prices: np.ndarray) -> Any:
-    """A combi store's shortfall under the hot-water ``requirement`` at the ranking's price: one walk's, or each
-    row's of a batch; ``None`` where nothing is priced. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
-    if requirement is None:
-        return None
-    short = [float(np.sum(np.maximum(0.0, hot_water_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
-    return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))
+def _store_short(requirement: np.ndarray | None, price: float, temps: np.ndarray) -> Any:
+    """A combi store's shortfall under the hot-water ``requirement`` at ``price`` a kelvin and step: one walk's, or
+    each row's of a batch. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
+    short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
+    return price * (short[0] if temps.ndim == 1 else np.array(short))
 
 
 def _plus_term(total: Any, term: Any) -> Any:
@@ -583,7 +560,7 @@ def _avoid_priced_switches(
         ):
             kept = float(objective(space, dhw, None, kept_avail)), space, dhw, kept_requirement
             candidate_space, candidate_status, score = solve_space(plan.schedule, space)
-            if _hot_water_better(opt, h, plan.draw_rates, kept,
+            if not _failed(candidate_status) and _hot_water_better(opt, h, plan.draw_rates, kept,
                                  (score, candidate_space, plan.schedule, requirement)):
                 opt._dhw_requirement = requirement
                 return candidate_space, plan.schedule, candidate_status
@@ -865,26 +842,6 @@ def _holiday_flags_for(
     return np.array(
         [False] + [d.date() in holiday_dates for d in step_datetimes]
     )
-
-
-def _dhw_resolved_publish(params: ThermalParameters) -> dict[str, Any]:
-    """The resolved day-aware spec for ``predictive_info``, or nothing.
-
-    #1260: present ONLY when a per-day override is in force, so the payload
-    is byte-for-byte what it was before the feature otherwise and the card
-    keeps reading the configured spec. Holiday windows stay out -- they
-    resolve by date, this grammar by weekday, and the card's band reads the
-    weekday schedule today too.
-    """
-    if not params.dhw_day_windows:
-        return {}
-    return {
-        "dhw_windows_resolved": format_resolved_day_spec(
-            params.dhw_weekly_windows,
-            params.dhw_windows,
-            params.dhw_day_windows,
-        )
-    }
 
 
 def _baseline_power_list(baseline_power: np.ndarray | None) -> list[float]:
@@ -1357,15 +1314,8 @@ def _thermostat_demand(
     return need
 
 
-# The comfort penalty on breaching the user's minimum temperature is quadratic,
-# which means its gradient vanishes as the violation approaches zero: a 0.05 C
-# breach costs almost nothing while the electricity it saves is worth real
-# money, so the solver settles just under the bound. Adding a small linear term
-# gives the penalty a non-zero slope at the boundary, which is the standard
-# exact penalty construction and pins the trajectory to the floor instead of
-# just below it. Tuned to the smallest value that removes the residual
-# violations across the validation scenarios; larger values buy nothing and
-# start holding a wasteful margin above the floor.
+# Linear term on comfort-floor breaches so the gradient stays non-zero at the
+# bound instead of settling just below it.
 _COMFORT_FLOOR_L1 = 2.0
 
 #: The rounding of the bounds' corners in the run that moves a start, K.
@@ -1373,74 +1323,23 @@ _CONTINUATION_WIDTH_K = 0.1
 #: How many moved starts descend on the true objective, the lowest first.
 _CONTINUATION_KEPT = 2
 
-# Strength of the pull towards the comfort *target*, as distinct from the
-# penalty for breaching the user's *bounds*. Halved in v3.9.0 after measuring
-# what the old strength cost: on the winter scenario the plan spent 28.55 SEK
-# instead of 23.28 -- 18 % of the bill -- buying an average 0.32 K of warmth
-# above what the band required, while never coming near the floor. Below half
-# the saving plateaus (23.28 at every lower value tested), so this is the point
-# where the money stops improving and a real preference for the setpoint is
-# still expressed. Several zones average it by their cost weights.
+# Pull towards the comfort target (distinct from bound penalties); halved in
+# v3.9.0 (winter plan 28.55 -> 23.28 SEK; plateaus below half).
 _COMFORT_PULL = 0.025
 
-# The low-energy bang-bang seed (R1-D0-01): the historical candidates all
-# anchored to the same TOTAL energy (the baseline's), and on
-# arbitrage-structured prices all three refined into one basin -- measured
-# by the audit at a 0.52-0.55 energy-fraction cluster, leaving strictly
-# cheaper comfort-feasible plans unfound (1.1-1.6 % net on adversarial
-# shapes, with a different step-0 action so MPC re-planning does not mask
-# it). This seed buys only the cheapest ~35 % of that energy: a genuinely
-# different basin the solver can climb out of cheaply when comfort wants
-# more, but which wins outright when pre-heating less is the better plan.
+# Low-energy bang-bang seed (R1-D0-01): buys ~35% of baseline energy to reach
+# cheaper basins than the 1.0x cluster.
 _LOW_ENERGY_START_FRACTION = 0.35
 
-# The deep low-energy bang-bang seed (round 7 D0-01, #1447). The seed above
-# brackets the two-store shape; on the default two-zone winter cell it does
-# not bracket the OPTIMUM, which sits below both anchors: measured, the
-# objective's best point is at 0.20x the baseline energy (77.543533 against
-# production's 77.884228, 0.4374 % of the shipped objective, 1.060 SEK/day),
-# and the 0.35x seed is not merely unhelpful there -- refined it lands at
-# 79.12, a worse basin than the shipped plan, and the smooth/baseline/1.0x
-# seeds all refine into the ~77.88 basin. Pre-heating less and buying the
-# shortfall later is cheaper because the day's price curve is steeper than
-# the stores' round-trip loss. Under-heating is a priced decision, not a
-# comfort one: the anchor is climbed out of at no comfort cost (0.0
-# degree-steps of floor violation on both arms of the harness), and at flat
-# prices the same seed stops beating production (gap 0.0000 %), which is the
-# null control separating a price gap from a comfort or cycling artefact.
-# The 0.20 fraction is the ladder's measured winner, not a fitted value: the
-# 0.10 anchor does not beat it on the cell the harness drives.
-#
-# TWO-ZONE ONLY, and the reach is the point. The anchor is appended in
-# `_optimize_space_only` only under `two_zone_enabled`, because the
-# single-zone plan is the state the solve certificate's recorded claims are
-# calibrated on and this seed moves it to a different local optimum on some
-# runners and not others: measured, the certificate's own grid reads
-# `one|shoulder|winter_cold`'s ladder gap at 0.73 % here and closed on CI's
-# runner, which is a claim that can be neither kept nor withdrawn. Restricting
-# the reach leaves every single-zone solve byte-identical, so those claims keep
-# their calibration, and the finding's own fix scope asks for the two-zone
-# path. The two-zone cell carries the same portability limit and states it
-# where it is measured -- see `_CERT_BARS` in tests/optimality.py.
+# Deep low-energy seed (round 7 D0-01, #1447): 0.20x baseline energy, the
+# ladder's winner on the default two-zone winter cell. Two-zone only in
+# `_optimize_space_only` so single-zone certificate claims (`_CERT_BARS` in
+# tests/optimality.py) stay calibrated.
 _DEEP_LOW_ENERGY_START_FRACTION = 0.20
 
-# Resolved by name, not imported: threadpoolctl publishes no py.typed and no
-# stub distribution exists, so a static import is an `import-untyped` error
-# with no annotation that reaches it -- while the try/except below already
-# says this dependency is optional and looked up at runtime.
-#
-# ONE controller, built here, after numpy and scipy have loaded their BLAS.
-# ``threadpool_limits(limits=1)`` builds a fresh ``ThreadpoolController`` on
-# every call: a rescan of every shared library the process has loaded, CPU
-# paid on each of a solve's minimize calls, and fresh ``ctypes.CDLL`` handles
-# whose runtime-built symbol names (``f"{prefix}openblas_...{suffix}"``) are
-# interned on lookup and freed with the handle. That churn -- and, off Linux
-# on Python 3.14, the first call's ``ctypes.util`` import -- fills the
-# interpreter-wide interned-string table until it is rebuilt in one ~1.8 MiB
-# step, which the stress memory probe charged to whichever scenario's solve
-# crossed it (R10-HOTFIX-STRESS-MEM-PEAK). Built once, the scan and the
-# handles are paid at import, and ``limit`` per call only sets and restores
-# the thread counts through the handles it already holds.
+# Imported by name: threadpoolctl ships no stubs. Built once at import so
+# per-call `ThreadpoolController` scans and `ctypes.CDLL` handles do not churn
+# the interned-string table during solves (R10-HOTFIX-STRESS-MEM-PEAK).
 try:  # pragma: no cover - present via the manifest requirement
     _blas_threads: Any = importlib.import_module(
         "threadpoolctl"
@@ -1471,6 +1370,26 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
     """
     with _one_blas_thread():
         return minimize(*args, **kwargs)
+
+
+def _unit_stride_minimize(fun: Callable[..., Any], x0: np.ndarray, **settings: Any) -> Any:
+    """:func:`_scoped_minimize` on ``fun`` in the unit where its slope at ``x0`` has length one.
+
+    L-BFGS-B opens with a stride of one over the slope's length, but on bounded steps with the whole slope. A store's
+    priced shortfall slopes by thousands a kW, so that stride threw every hour of a nearly served day to its bound, and
+    the same day in another currency to other plans. A slope that only leaves the bounds moves nothing and counts nothing."""
+    args, (low, high) = settings["args"], np.array(settings["bounds"], dtype=float).T
+    start = np.clip(x0, low, high)
+    slope = fun(start, *args)[1]
+    unit = float(np.linalg.norm(slope[np.where(slope > 0.0, start > low, start < high)])) or 1.0
+
+    def scaled(x: np.ndarray, *a: Any) -> tuple[float, np.ndarray]:
+        value, grad = fun(x, *a)
+        return value / unit, grad / unit
+
+    res = _scoped_minimize(scaled, start, **settings)
+    res.fun *= unit
+    return res
 
 
 def _fused_value_and_gradient(
@@ -1553,8 +1472,10 @@ def _lbfgsb_run(
             batch_objective, bounds, _LBFGSB_FD_EPS, memo,
         )
         jac = True
+    # The unit stride is for any descent; here it serves the ones whose slope needs it, those that price a store's shortfall.
+    short = target.keywords.get("store_short") if isinstance(target := getattr(batch_objective, "asks", batch_objective), partial) else None
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
-        _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
+        _unit_stride_minimize if jac and short is not None else _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
     )
 
@@ -1782,7 +1703,9 @@ def _with_group_continuation(
     params = opt.model.params
     if not params.several_zones:
         return cands
-    batch = lambda *a, **k: pair[1](*a, **k)  # its own, or ``run_once`` answers the full price with these descents
+    law = partial(pair[1])
+    # Its own function, or ``run_once`` answers the full price with these descents.
+    batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
     opt._floor_l1_scale = 1.0 / len(zone_table(params))
     try:
         best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
@@ -1851,12 +1774,15 @@ def _multi_start_minimize(
     def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
         own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
         batch = own.batch
-        return own.run(starts[index]), law or own.batch is not batch
+        try:
+            return own.run(starts[index]), law or own.batch is not batch
+        finally:
+            own.memo.clear()
 
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
     with _one_blas_thread():  # runs that overlap would give back each other's count
-        outcomes = run_in_order(descend, len(starts))
+        outcomes = (run_sequentially if len(bounds) >= 64 else run_in_order)(descend, len(starts))
     for outcome in outcomes:
         if isinstance(outcome, Exception):
             last_error = outcome
@@ -1887,13 +1813,20 @@ def _multi_start_minimize(
 PRICE_MEAN_GUESS_EPS = 1e-3
 
 
+def _cycle_need(opt: HeatPumpOptimizer) -> np.ndarray | None:
+    """What the disinfection cycle of the plan in hand asks of a combi store (``PlanLimits.asked``), ``None`` without one."""
+    return None if opt._limits is None else PlanLimits.asked(opt._limits, opt._dhw_requirement, opt.model.params.dhw_store)
+
+
 def _with_buffer_exo(
-    weather: WeatherSeries, buffer_exo_kw: np.ndarray | None, dhw_power_kw: np.ndarray | None = None,
+    opt: HeatPumpOptimizer, weather: WeatherSeries, buffer_exo_kw: np.ndarray | None, dhw_power_kw: np.ndarray | None = None,
 ) -> WeatherSeries:
-    """``weather`` carrying the hot-water plan's draw and a combi store's flux, or as it is with neither."""
-    if buffer_exo_kw is None and dhw_power_kw is None:
+    """``weather`` carrying the hot-water plan's draw, a combi store's flux and what a disinfection cycle asks of it, or as
+    it is with none of them."""
+    need = _cycle_need(opt)
+    if buffer_exo_kw is None and dhw_power_kw is None and need is None:
         return weather
-    return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw)
+    return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw, store_need_c=need)
 
 
 def _combi_dhw_exo(
@@ -1914,18 +1847,40 @@ def _combi_dhw_exo(
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
     return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
-                                level_kw=None if space_kw is None else space_kw + schedule)
+                                level_kw=None if space_kw is None else space_kw + schedule,
+                                space_net_kw=np.zeros(len(schedule)) if tank_exo_kw is None else tank_exo_kw)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
 #: re-plans hot water against the space side's net flux under the previous
 #: round's plan (the `exchange` harness arm in
 #: dev/audit/harnesses/r10_combi_tank.py prints the rounds a plan takes).
-_COMBI_EXCHANGE_ROUNDS = 12
+#: Also the levels at which a descent prices the store's shortfall, each
+#: beside the flux of the plan before it. Measured on nine combi days: with
+#: two levels eight plans price higher than with four, with three seven;
+#: six lower four of them, one from 119 to 105 at eight times its seconds.
+_COMBI_EXCHANGE_ROUNDS = 4
 #: How much further under the requirement the committed plan's store may
 #: fall than the exchange's own plan and still ship, K: the planners'
 #: shortfall tolerance.
 _COMBI_COMMIT_SLACK_K = 0.05
+
+
+def _cycle_flux(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, p_max: float) -> np.ndarray | None:
+    """The space side's net flux into a combi store at the pump's most, hot water at a block's full power in every step and heating on
+    the rest: how soon a disinfection cycle can be hot. ``None`` off such a store: no room draws on a hot-water tank of its own."""
+    model, store = opt.model, opt.model.params.dhw_store
+    if not (store.limited and model.params.legionella_cycle_active):
+        return None
+    may, draw_rates = ~limits.hot_shut, model.dhw_draw_rates(np.mod(h.step_hours, 24.0))
+    dhw = may * run_levels(p_max, model.params.min_electrical_power, opt.config.clamp_planned_levels, h.power_caps_extra, h.off_steps)[0]
+    left = may * limits.beside(limits.top_kw, dhw)
+    tank = model.simulate_trajectory_with_dhw(
+        initial_state=h.initial_state, space_power_schedule=left, dhw_power_schedule=dhw, dt_hours=h.dt, step_hours=h.step_hours,
+        weather=replace(WeatherSeries.from_horizon(h), store_need_c=np.where(may, store.rating_max_temp, 0.0)),
+        dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)[5]
+    return combi_space_net_kw(store, tank, combi_dhw_net_series(
+        model, tank, dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=left + dhw), h.dt)
 
 
 def _combi_flux_exchange(
@@ -1956,53 +1911,61 @@ def _combi_flux_exchange(
     model, store = opt.model, opt.model.params.dhw_store
     weather = WeatherSeries.from_horizon(h)
 
+    def beside(schedule: np.ndarray) -> np.ndarray:
+        """The space plan ``schedule`` leaves the pump the power for."""
+        return opt._limits.beside(space_power, schedule) if opt._limits is not None and store.limited else space_power
+
     def net_under(schedule: np.ndarray, prior: np.ndarray | None) -> np.ndarray:
         """The space side's net flux into the store beside ``schedule``."""
-        dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior, space_kw=space_power)
+        dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior, space_kw=beside(schedule))
         buffer_temps = model.simulate_trajectory(
-            initial_state=h.initial_state, power_schedule=space_power,
-            weather=_with_buffer_exo(weather, dhw_exo, schedule), dt_hours=h.dt,
+            initial_state=h.initial_state, power_schedule=beside(schedule),
+            weather=_with_buffer_exo(opt, weather, dhw_exo, schedule), dt_hours=h.dt,
             valve_targets=h.valve_targets, step_hours=h.step_hours)[4]
         return combi_space_net_kw(store, buffer_temps, dhw_exo, h.dt)
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
-        opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
-        plan, opt._dhw_requirement = known_build(_dhw_build, by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
+        plan, opt._dhw_requirement = _dhw_build(
+            by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
     def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...]]:
         """A plan's priced shortfall beside the space plan, the plan and the state its build left."""
-        return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)
+        return _walked_breach(opt, h, draw_rates, beside(schedule), schedule, opt._dhw_requirement), schedule, _arm_state(opt)
 
-    levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
-    levels.builds = planner.builds
-    space_net, best = None, walked(dhw_power)
+    levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known, limits=planner.limits)
+    space_net: Any = None
+    best = walked(dhw_power)
     for _ in range(_COMBI_EXCHANGE_ROUNDS):
         space_net = net_under(dhw_power, space_net)
         plan = build(levels, space_net)
         settled = np.allclose(plan, dhw_power, atol=1e-4)
         dhw_power = dhw_power if settled else plan
-        best = min(walked(dhw_power), best, key=lambda taken: taken[0])
+        if store.limited:
+            best = min(walked(dhw_power), best, key=lambda taken: taken[0])
         if settled:
             break
-    if best[1] is not dhw_power:
-        dhw_power = best[1]
-        space_net = net_under(dhw_power, space_net)
-    _arm_state(opt, best[2])
-    if planner.charge_runs is None or space_net is None:
+    if space_net is None:
+        return dhw_power
+    if store.limited:
+        if best[1] is not dhw_power:
+            dhw_power = best[1]
+            space_net = net_under(dhw_power, space_net)
+        _arm_state(opt, best[2])
+    if planner.charge_runs is None:
         return dhw_power
     committed = build(planner, space_net)
 
     def short(schedule: np.ndarray, net: np.ndarray) -> float:
         """How far the store falls under the requirement at worst, K."""
-        sized = planner.beside(space_power if model.params.cop_partload_derate else None)
+        sized = planner.beside(beside_series(model.params.cop_partload_derate, space_power, h.n_steps))
         gaps = sized._dhw_shortfall(
             None, schedule, float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates,
             h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net)[1]
         return float(np.max(gaps))
 
     kept = short(committed, net_under(committed, space_net)) <= short(dhw_power, space_net) + _COMBI_COMMIT_SLACK_K
-    return committed if kept and walked(committed)[0] <= best[0] else dhw_power
+    return committed if kept and (not store.limited or walked(committed)[0] <= best[0]) else dhw_power
 
 
 def _price_guess_weights(prices: np.ndarray) -> np.ndarray:
@@ -2036,17 +1999,17 @@ def _cap_tighten_starts(
 
 
 def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
-    """What a descent arm leaves (``_lowest_arm``): the space availability, the hot-water
-    requirement and the combi hot-water fraction, set to ``state`` first where given."""
+    """What a descent arm leaves (``_lowest_arm``): the space availability and the hot-water
+    requirement, set to ``state`` first where given."""
     if state is not None:
-        opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction = state
-    return opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction
+        opt._space_avail, opt._dhw_requirement = state
+    return opt._space_avail, opt._dhw_requirement
 
 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: bool) -> Any:
     """Runs the all-off arm, then the both arm ``through`` every stage call and, on a ``branch``, each arm
     alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among them to the both
-    arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
+    arm. The all-off arm, "optimal" whatever broke, is ranked neither withdrawn nor against a failed solve (D0-s3-02)."""
     entry = _arm_state(opt)
     off = through(_OFF)
     _arm_state(opt, entry)
@@ -2054,35 +2017,8 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: b
     for arm in (_OPERAND, _UNPRICED) if branch else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm))
-    shipped = shipped if off is None else _better_objective(shipped, off)
+    shipped = shipped if off is None or _failed(shipped.status) else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
-    return shipped
-
-
-def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tuple[Any, ...], shipped: Any, served: bool = False) -> Any:
-    """``shipped``, or a lower arm that prices what it misses. On a combi store the space side fills the store
-    the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
-    from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
-    left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store.
-    A ``served`` plan came from the first of them, which is not run twice."""
-    for again in (False, True) if opt.model.params.combi_tank_active else ():
-        if shipped.dhw_breach_cost > 0.0 and (again or not served):
-            _arm_state(opt, entry)
-            shipped = _better_objective(shipped, through(_BOTH, serve=shipped.space, again=again))
-            _arm_state(opt, shipped.kept)
-    return shipped
-
-
-def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bool, serve_from: np.ndarray | None) -> Any:
-    """The arm that ships: ``_served_arm`` on the lowest arm, or on the serving arm alone from ``serve_from``.
-    A lowest arm it replaced leaves its space plan as ``unpriced``."""
-    entry = _arm_state(opt)
-    if serve_from is not None:
-        return _served_arm(opt, through, entry, through(_BOTH, serve=serve_from), True)
-    lowest = _lowest_arm(opt, through, branch)
-    shipped = _served_arm(opt, through, entry, lowest)
-    if shipped is not lowest:
-        shipped.unpriced = lowest.space
     return shipped
 
 
@@ -2090,11 +2026,7 @@ def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     """The priced hot-water shortfall under ``requirement`` of the tank walk ``space`` and ``dhw`` realize together."""
     p = opt.model.params
     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
-    tank = opt.model.simulate_trajectory_with_dhw(
-        initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
-        weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
-        valve_targets=h.valve_targets)[4]
-    return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight
+    return hot_water_breach_cost(requirement, _joint_walk(opt, h, draw_rates, space, dhw)[4], h.prices) * opt.config.price_weight
 
 
 def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:
@@ -2164,7 +2096,11 @@ def _self_priced_descent(
     objective: Callable[..., float], p_max: float, plan: tuple[np.ndarray, np.ndarray, str],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
     """A descended arm's self-priced walk on a coil, never withdrawn: loop A, switch candidate at W, loop B."""
+    entry = _arm_state(opt)
     kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None)
+    if _failed(kept.plan[2]) and not _failed(plan[2]):
+        _arm_state(opt, entry)
+        return (*_walk_inputs(opt, *plan[:2], p_max), plan[2])
     moved = _avoid_priced_switches(
         opt, h, planner, space_of, objective, p_max, kept.plan,
         wood_temps=planner._dhw_coil_wood_forecast(h, kept.walked[2], kept.walked[1]),
@@ -2175,11 +2111,129 @@ def _self_priced_descent(
         cand = _self_priced_rounds(opt, h, planner, space_of, p_max, moved, ban)
         kept_score = float(objective(*kept.plan[:2], None, kept.avail)) if kept.score is None else kept.score
         cand_score = float(objective(*cand.plan[:2], None, cand.avail)) if cand.score is None else cand.score
-        if _hot_water_better(opt, h, cand.draws, (kept_score, *kept.plan[:2], kept.requirement),
+        if not _failed(cand.plan[2]) and _hot_water_better(opt, h, cand.draws, (kept_score, *kept.plan[:2], kept.requirement),
                              (cand_score, *cand.plan[:2], cand.requirement)):
             return (*cand.walked, cand.plan[2])
     opt._space_avail, opt._dhw_requirement = kept.avail, kept.requirement
     return (*kept.walked, kept.plan[2])
+
+
+def _refused_heat(
+    opt: HeatPumpOptimizer, weather: WeatherSeries, initial_state: ThermalState,
+    result: OptimizationResult, dt: float, valve_targets: np.ndarray | None, step_hours: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, Any]:
+    """``(space, dhw, refused)`` of ``result`` replayed under the tank clamp."""
+    sched = np.asarray(result.power_schedule, dtype=float)
+    raw = getattr(result, "dhw_power_schedule", None)
+    dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
+    ref = opt.model.simulate_trajectory(
+        initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
+        weather=_with_buffer_exo(opt, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),
+        step_hours=step_hours)[5]
+    return sched, dhw, ref
+
+
+def _refused_kwh(refused: Any, dt: float) -> float:
+    """Thermal energy the tank clamp refused, kWh."""
+    arr = None if refused is None else np.asarray(refused, dtype=float)
+    return 0.0 if arr is None else float(np.sum(arr[arr > 1e-9]) * dt)
+
+
+def _taken_kw(model: ThermalModel, weather: WeatherSeries, i: int, level_kw: float, refused_kw: float, beside_kw: float) -> float:
+    """The draw at step ``i`` whose heat a full store takes, of ``level_kw`` beside ``beside_kw`` of hot water, where it
+    refused ``refused_kw``: at the marginal COP the terminal and deferred valuations also read."""
+    cop = max(model.marginal_cop(
+        float(weather.outdoor_temps[i]), "buffer", store_temp=model.params.buffer_store_max_c, humidity=step_humidity(weather.humidity, i)), 1e-6)
+    return level_kw + float(added_power_for_heat_per_cop_kw(model.params, level_kw, -refused_kw / cop, cop, beside_kw))
+
+
+def _shipped_cycle(opt: HeatPumpOptimizer, plan: Any, hours: np.ndarray) -> Any:
+    """The entry hot-water ``plan`` with the disinfection step and hour of the plan that ships: a combi store's cycle moves with
+    the flux exchange, and its last requirement holds it."""
+    need, store = _cycle_need(opt), opt.model.params.dhw_store
+    if need is None or float(np.max(need)) <= store.charge_max_temp:
+        moved = store.limited and store.rating_max_temp > store.charge_max_temp
+        return replace(plan, legionella_due=False, legionella_step=None, legionella_hour=None) if moved else plan
+    step = int(np.argmax(np.asarray(need) >= float(np.max(need)) - 1e-6))
+    return replace(plan, legionella_due=True, legionella_step=step, legionella_hour=float(hours[step] % 24.0))
+
+
+def _cycle_reasons(opt: HeatPumpOptimizer, reasons: list[str], dhw: np.ndarray | None) -> list[str]:
+    """``reasons`` with a combi store's disinfection on the charging steps that take it over the everyday limit, and on no other: what
+    a step's reason writes to the pump is the cycle's temperature, and a run may go on long after the cycle."""
+    need = _cycle_need(opt)
+    if need is None or dhw is None:
+        return reasons
+    limit = opt.model.params.dhw_store.charge_max_temp + 1e-6
+    return [REASON_LEGIONELLA if heats and asked > limit else reason
+            for reason, heats, asked in zip(reasons, channel_heating_steps(dhw), need, strict=False)]
+
+
+def _power_for(opt: HeatPumpOptimizer, h: _Horizon, i: int, kelvin: float, tank_c: float, dhw_kw: float, space_kw: float) -> float:
+    """The hot-water draw, kW, that ends step ``i`` with a combi store at ``tank_c`` warmer by ``kelvin`` beside the draws it has."""
+    p = opt.model.params
+    cop = max(opt.model.marginal_cop(float(h.outdoor_temps[i]), "dhw", tank_c, step_humidity(h.humidity, i)), 1e-6)
+    return float(added_power_for_heat_per_cop_kw(p, dhw_kw, kelvin * p.dhw_store.capacity_kwh_per_c / h.dt / cop, cop, space_kw))
+
+
+def _joint_walk(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any, trail: WalkTrail | None = None) -> Any:
+    """The day under both plans, a cycle's need of the store with them; on from an earlier walk of it where ``trail`` holds one."""
+    return opt.model.simulate_trajectory_with_dhw(
+        initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
+        weather=_with_buffer_exo(opt, WeatherSeries.from_horizon(h), None), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
+        valve_targets=h.valve_targets, trail=trail)
+
+
+def _joint_flux(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any) -> np.ndarray:
+    """The hot-water side's net flux into a combi store along the walk of both plans."""
+    return combi_dhw_net_series(
+        opt.model, _joint_walk(opt, h, draw_rates, space, dhw)[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
+        level_kw=space + dhw)
+
+
+def _heat_price(opt: HeatPumpOptimizer, h: _Horizon) -> float:
+    """What a kelvin of the store costs to heat at the day's dearest price: in the day's own unit of money, and nothing where every price is 0."""
+    store = opt.model.params.dhw_store
+    cop = opt.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
+    return float(np.max(np.abs(h.prices))) * store.capacity_kwh_per_c / cop
+
+
+def _within_limits(
+    opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, draw_rates: Any, space: np.ndarray, dhw: np.ndarray, p_max: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """What every plan of a combi store ships through: ``(space, hot water, heating as received)``.
+
+    It only takes away from total pump draw, so a second pass changes nothing. No hot water where none may run, no step over the most the pump draws, no
+    hot-water charge at a step the store ends over the user's limit, but for a disinfection cycle up to its last step, and no draw whose heat a full
+    store refuses. Each round cuts the first step over the limit, as those after it start cooler for it, and hands the freed pump headroom to space
+    heating (unless space is pinned off) where the emitters may still take it; one cut under the pump's lowest draw is off. At a step a cycle asks the
+    store over the limit, heating is booked as hot water: the heat is the store's either way, but only a hot-water step is written the cycle's temperature."""
+    store = opt.model.params.dhw_store
+    dhw = np.where(limits.hot_shut | limits.hot_held, 0.0, dhw)
+    space = limits.beside(space, dhw)
+    if not store.limited:
+        return _walk_inputs(opt, space, dhw, p_max)
+    need = _cycle_need(opt)
+    cycle = np.zeros(dhw.size, dtype=bool) if need is None else need > store.charge_max_temp + 1e-6
+    space, dhw, heat = _walk_inputs(opt, np.where(cycle, 0.0, space), np.where(cycle, dhw + space, dhw), p_max)
+    after, trail = np.cumsum(cycle[::-1])[::-1] == 0, WalkTrail()
+    space, dhw, heat = cut_combi_dhw(opt, h, limits, draw_rates, (space, dhw, heat), p_max, after, trail, (_joint_walk, _power_for, _walk_inputs))
+    floor = _duty_floor(opt) or 0.0
+    for _ in range(dhw.size):
+        space, dhw, heat = _walk_inputs(opt, space, dhw, p_max)
+        walk = _joint_walk(opt, h, draw_rates, heat, dhw, trail)
+        flux = combi_dhw_net_series(opt.model, walk[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=heat + dhw)
+        weather = _with_buffer_exo(opt, WeatherSeries.from_horizon(h), flux, dhw)
+        refused = np.asarray(opt.model.simulate_trajectory(
+            initial_state=h.initial_state, power_schedule=heat, weather=weather, dt_hours=h.dt, valve_targets=h.valve_targets,
+            step_hours=h.step_hours)[5])
+        taken = space.copy()
+        for i in np.flatnonzero(refused > 1e-9):
+            taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i), float(heat[i]), float(refused[i]), float(dhw[i]))))
+        if np.array_equal(taken, space):  # to the last 1e-9 kW: what is left has the cap repair solve the day again
+            break
+        space = taken  # cut at an estimate of the step's efficiency: what little is still refused comes off in the next round
+    return space, dhw, heat
 
 
 def _published_walk(
@@ -2209,14 +2263,51 @@ def _published_walk(
     return None
 
 
+def _failed(status: str) -> bool:
+    """Whether a solve ended without a plan of its own: what it hands back is its first guess, which replaces no plan that solved."""
+    return status.startswith("failed")
+
+
 def _better_objective(left: Any, right: Any) -> Any:
     """The plan with the lower finite ``objective_value`` plus ``dhw_breach_cost``; ties keep ``left``.
     A plan whose solve failed never displaces one that solved."""
-    lo, ro = (np.inf if plan.status.startswith("failed") else float(plan.objective_value) + plan.dhw_breach_cost
+    lo, ro = (np.inf if _failed(plan.status) else float(plan.objective_value) + plan.dhw_breach_cost
               for plan in (left, right))
     if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):
         return right
     return left
+
+
+def _better_arrived(left: Any, right: Any, ref_left: float, ref_right: float) -> Any:
+    """Solved plan with less refused store heat; ties use ``_better_objective``."""
+    lf, rf = _failed(left.status), _failed(right.status)
+    if lf != rf:
+        return left if rf else right
+    if abs(ref_right - ref_left) > 1e-9:
+        return right if ref_right < ref_left else left
+    return _better_objective(left, right)
+
+
+def _played_plan(
+    opt: HeatPumpOptimizer, h: _Horizon, objective: Callable[..., float], weather: WeatherSeries,
+    draw_rates: np.ndarray, space: np.ndarray, dhw: np.ndarray, heat: np.ndarray, whole: bool = True,
+) -> SimpleNamespace:
+    """A plan's score, and its published walk where played ``whole``."""
+    combi, trail, sky = opt.model.params.dhw_store.combi, WalkTrail(), _with_buffer_exo(opt, weather, None)
+    walk_of = partial(
+        opt.model.simulate_trajectory_with_dhw, initial_state=h.initial_state, space_power_schedule=heat,
+        dhw_power_schedule=dhw, weather=sky, step_hours=h.step_hours, dt_hours=h.dt,
+        dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)
+    walk: Any = walk_of(trail=trail) if whole else None
+    tank = planned_tank(opt.model, walk, walk_of, dhw, sky, h.initial_state.dhw_temperature, draw_rates, h.dt)
+    flux = combi_dhw_net_series(
+        opt.model, walk[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=heat + dhw
+    ) if combi and walk is not None else None
+    score = slot_drivers.scored(objective, space, dhw, flux, opt._space_avail)
+    breach = hot_water_breach_cost(opt._dhw_requirement, tank, h.prices) * opt.config.price_weight
+    return SimpleNamespace(
+        flux=flux, walk=walk, end=trail.states[-1] if whole else None, objective_value=float(score.total),
+        dhw_breach_cost=breach, score=score.with_hot_water(breach, tank, opt._dhw_requirement))
 
 
 def _lower_bound_start(bounds: list[tuple[float, float]]) -> np.ndarray:
@@ -2366,15 +2457,6 @@ def _power_fraction(power: float, params: ThermalParameters) -> float:
 # payload's vocabulary (``IDLE_REASONS``), because the settlement reads the
 # same grouping to decide whether a step's reason can explain a metered draw.
 # ---------------------------------------------------------------------------
-
-
-def _padded(values: np.ndarray | None, n: int) -> np.ndarray:
-    """``values`` as ``n`` floats, NaN past its end, so no comparison holds there."""
-    out = np.full(n, np.nan)
-    if values is not None:
-        m = min(n, len(values))
-        out[:m] = np.asarray(values[:m], dtype=float)
-    return out
 
 
 def idle_codes(
@@ -2758,9 +2840,8 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
-    # The space plan the ordinary arms shipped where ``_served_arm`` replaced it: the cap repair's start
-    # (``dhw_charges.cap_round``). ``None`` where they made this plan.
-    unpriced_space: np.ndarray | None = None
+    #: The hot water's net heat into a combi store along this plan's own walk, kW per step; ``None`` off a combi store.
+    store_flux: np.ndarray | None = None
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
@@ -2797,9 +2878,8 @@ class OptimizationResult:
     #: Per-step explanation of why the plan does what it does.
     space_reasons: list[str] = field(default_factory=list)
     dhw_reasons: list[str] = field(default_factory=list)
-    #: Driver code -> one signed weight per step, percent of that step's push
-    #: towards running (``slot_drivers.space_drivers``; R10-WHY-NOW-WIDGET).
-    space_drivers: dict[str, list[float]] = field(default_factory=dict)
+    #: Circuit -> what its first run is worth to the plan (``slot_drivers.judge_runs``).
+    run_why: dict[str, slot_drivers.RunWhy] = field(default_factory=dict)
 
     # --- Price provenance (item 7) -------------------------------------
     #: True where the price came from the published market data, False where
@@ -3231,10 +3311,10 @@ class _Horizon:
     #: Prepended ahead of the usual candidates so the solver can escape the
     #: kink at a lowered ceiling instead of re-descending onto it.
     extra_starts: tuple[np.ndarray, ...] | None = None
-    #: What ``slot_drivers`` reads and the solve does not (R10-WHY-NOW-WIDGET):
-    #: the comfort floor before the mold guard, the mold floor padded to the
-    #: horizon, and the floor the away setback and holiday profile took off.
-    #: ``room_lifts`` is the part of ``temp_min_bounds`` the room lift raised (#3616).
+    #: The comfort floor before the mold guard, the mold floor padded to the
+    #: horizon, and the floor the away setback and holiday profile took off
+    #: (read by ``zone_solver.binding_view``). ``room_lifts`` is the part of
+    #: ``temp_min_bounds`` the room lift raised (#3616); the solve does not read it.
     comfort_floors: np.ndarray | None = None
     mold_floors: np.ndarray | None = None
     away_floor_drops: np.ndarray | None = None
@@ -3254,8 +3334,6 @@ class _Horizon:
         return self.prices if self.raw_prices is None else self.raw_prices
     compressor_running: bool = False
     branch_descents: bool = False
-    #: The space plan a cap repair's round starts the serving arm alone from (``_shipped_arm``).
-    serve_from: np.ndarray | None = None
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -3325,8 +3403,7 @@ class SolveLimits:
     off_steps: np.ndarray | None = None
     quiet_actions: np.ndarray | None = None
     #: The configured floor less the one the away setback solves against, °C,
-    #: for the steps it is in force; None when it is in force at none. Read by the why-now drivers
-    #: only: the setback itself is already in the configuration's bounds.
+    #: for the steps it is in force; None when it is in force at none.
     away_floor_drop_c: float | None = None
     #: The room lift per step, °C (``rooms.floor_limits``); None when no step
     #: is lifted. Read for attribution only: the lift is already in
@@ -3692,8 +3769,6 @@ class HeatPumpOptimizer:
     #: A zone group's linear floor price, as a fraction of its own: 1.0, but for
     #: the run that moves the starts (``_with_group_continuation``).
     _floor_l1_scale = 1.0
-    #: Objective evaluations the current ``optimize``'s descents have taken.
-    _evaluations = 0
 
     def __init__(
         self,
@@ -3713,8 +3788,7 @@ class HeatPumpOptimizer:
         # loop: the tank temperature the plan must keep the DHW trajectory
         # above. Assigned at each build, so the last build of a solve wins.
         self._dhw_requirement: np.ndarray | None = None
-        #: ``heat_energy.combi_dhw_fraction`` on the combi flux exchange's settled space flux.
-        self._combi_dhw_fraction: float | None = None
+        self._limits: PlanLimits | None = None  #: of the solve in hand
         #: The ``duty_legs.availability`` vector the last space solve scored
         #: with, riding beside its plan; ``None`` when no stop is charged.
         self._space_avail: np.ndarray | None = None
@@ -3776,12 +3850,16 @@ class HeatPumpOptimizer:
         is the price of breaching the user's bounds, the second is a mild
         preference for sitting near the target inside them.
 
-        Two-zone overshoot, quadratic undershoot and pull are *averaged* over
-        the zones: summed, they set ``comfort_weight`` twice as high as
-        configured. A bound's linear price is not averaged: each zone's kelvin
-        under ``min_temp`` or over ``max_temp`` pays the full
-        ``_COMFORT_FLOOR_L1``, as a single-zone room's does. At half, the
-        solver bought the breach back (R9 D2-s2-81, #4450).
+        Two-zone overshoot and pull are *averaged* over the zones rather than
+        summed. Summing made a two-zone house behave as if ``comfort_weight``
+        were set twice as high as configured, so it hugged the setpoint and gave
+        up most of the available savings. The floor's linear price is not
+        averaged: each zone's kelvin under ``min_temp`` pays the full
+        ``_COMFORT_FLOOR_L1``, as a single-zone room's does. Averaged, it paid
+        half, and the solver bought the breach back where prices paid for it
+        (R9 D2-s2-81). The quadratic undershoot stays averaged: priced in full
+        too, it left more of the stock two-zone plans under the floor than the
+        linear term alone, measured on the goldens.
 
         **The pull is deliberately weak.** The user states a *band*, and the
         band is what the plan owes them; the target is a preference inside it.
@@ -3833,9 +3911,8 @@ class HeatPumpOptimizer:
         undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maximum(0, room_t - temp_max_bounds)
         penalty = weight * (
             row_sums(undershoot ** 2) * 10.0
-            + row_sums(overshoot ** 2) * 10.0
+            + row_sums(overshoot ** 2) * 5.0
             + row_sums(undershoot) * _COMFORT_FLOOR_L1
-            + row_sums(overshoot) * _COMFORT_FLOOR_L1
         )
         comfort_cost = (
             _COMFORT_PULL
@@ -3854,6 +3931,7 @@ class HeatPumpOptimizer:
         terminal_cost_batch: Callable[[Mapping[str, np.ndarray]], np.ndarray],
         comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
+        scored: list[slot_drivers.PlanScore] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
 
@@ -3879,15 +3957,16 @@ class HeatPumpOptimizer:
         energy = energy_cost_of(grid_power) * weight
         if fuel_cost_of is not None:  # per row, the scalar objective's own function (#4001)
             energy = energy + np.array([fuel_cost_of(row) for row in traj["source"]]) * weight
-        # ``np.asarray`` on the sum is a no-op view: it types the value
-        # without touching a bit of it.
-        return np.asarray(
-            energy
-            + penalty
-            + comfort_cost
-            + level_cost * weight
-            + terminal_cost_batch(named_tracks(self.model.params, traj))
-        )
+        grid, end = level_cost * weight, terminal_cost_batch(named_tracks(self.model.params, traj))
+        totals = np.asarray(energy + penalty + comfort_cost + grid + end)  # no-op view, keeps exact order
+        if scored is not None:
+            scored.append(slot_drivers.score_groups(
+                lambda rows, lo, hi: self._comfort_terms_batch(
+                    traj["room"], traj["upper"], traj["lower"], comfort[0], lo, hi, comfort[3], zone_air=rows),
+                self.model.params.zone_groups, traj["zone_air"][0], comfort[1], comfort[2],
+                {"energy": float(energy[0]), "grid": float(np.broadcast_to(grid, totals.shape)[0]), "end_heat": float(end[0])},
+                float(totals[0])))
+        return totals
 
     def _buffer_survival(
         self,
@@ -4129,6 +4208,7 @@ class HeatPumpOptimizer:
         dhw_floors: np.ndarray | None = None,
         source_kw: np.ndarray | None = None,
         zone_walk: tuple[np.ndarray, np.ndarray] | None = None,
+        run_why: dict[str, slot_drivers.RunWhy] | None = None,
     ) -> OptimizationResult:
         """Assemble the result both solve paths return, once, so the two cannot
         diverge; what is specific to hot water arrives through the optional
@@ -4197,7 +4277,7 @@ class HeatPumpOptimizer:
                 self.model, h.outdoor_temps, [step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
-                    mark_room_floor(mark_cap_reasons(classify_space_steps(
+                    mark_room_floor(mark_cap_reasons(slot_drivers.mark_later_floor(classify_space_steps(
                         space_power,
                         h.prices,
                         room,
@@ -4207,16 +4287,16 @@ class HeatPumpOptimizer:
                         h.n_steps,
                         idle=IdleContext(other=dhw_power, caps=idle_caps),
                         outlook=slot_drivers.WeatherOutlook(h.outdoor_temps, judged.comfort_targets, h.dt),
-                    ), h.power_caps_reasons), room, judged.temp_min_bounds, judged.room_lifts),
+                    ), (run_why or {}).get(slot_drivers.SPACE)), h.power_caps_reasons), room, judged.temp_min_bounds, judged.room_lifts),
                     h.space_pins,
                 ),
                 h.space_blocked,
             ),
-            space_drivers=slot_drivers.space_drivers(judged, room, params.max_electrical_power),
-            dhw_reasons=_dhw_reason_list(
+            run_why={} if run_why is None else run_why,
+            dhw_reasons=_cycle_reasons(self, _dhw_reason_list(
                 h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
-                dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
-            ),
+                None if _cycle_need(self) is not None else dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
+            ), dhw_power),
             price_known=self._price_known_list(h.n_steps),
             projected_peak_kw=grid["peak_kw"],
             peak_cost=grid["peak_cost"],
@@ -4269,8 +4349,10 @@ class HeatPumpOptimizer:
                 credited = planner._dhw_planner_draws(raw, wood_temps, h.dt)
                 coil_replan = not np.allclose(credited, raw, atol=1e-9)
             if draw_rates is not None and self.model.params.dhw_store.combi:
-                return space_power, _combi_flux_exchange(
-                    self, h, planner, space_power, dhw_power, draw_rates, p_max), status
+                dhw_power = _combi_flux_exchange(self, h, planner, space_power, dhw_power, draw_rates, p_max)
+                if self.model.params.dhw_store.limited and self._limits is not None:
+                    space_power = self._limits.beside(space_power, dhw_power)
+                return space_power, dhw_power, status
             # At a part-load derate a charge beside space heat is resized too.
             shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))
             if not bool(np.any(pinned)) and not coil_replan and not shared:
@@ -4287,16 +4369,13 @@ class HeatPumpOptimizer:
                 return space_power, dhw_power, status
 
             candidate_space, candidate_status, score = solve_space(replanned, space_power)
-            if not candidate_status.startswith("failed") and _hot_water_better(
+            if not _failed(candidate_status) and _hot_water_better(
                     self, h, draw_rates, (best_score, space_power, dhw_power, kept_requirement),
                     (score, candidate_space, replanned, self._dhw_requirement)):
                 return candidate_space, replanned, candidate_status
             self._space_avail, self._dhw_requirement = kept_avail, kept_requirement
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
-            # The plan returned is the pre-exchange one, so no exchange round's
-            # fraction describes its flux.
-            self._combi_dhw_fraction = None
 
         return space_power, dhw_power, status
 
@@ -4609,7 +4688,7 @@ class HeatPumpOptimizer:
         """
 
         t_start = _time_mod.monotonic()
-        initial_state, start_time = inputs.state, inputs.start_time
+        initial_state, start_time = combi_initial_state(self.model.params, inputs.state), inputs.start_time
         series, limits = inputs.forecast, inputs.limits
         prices, outdoor_temps = series.prices, series.outdoor_temps
         wind_speeds, precipitation = series.wind_speeds, series.precipitation
@@ -4698,7 +4777,7 @@ class HeatPumpOptimizer:
         # channel left ``None`` stays fully automatic and costs nothing.
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
-        self._dhw_requirement, self._evaluations = None, 0
+        self._dhw_requirement = None
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
@@ -4718,7 +4797,6 @@ class HeatPumpOptimizer:
         # re-solving with the offending pin freed does.
         def _solve(
             extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
-            serve_from: np.ndarray | None = None,
         ) -> OptimizationResult:
             horizon = _Horizon(
                 initial_state=initial_state,
@@ -4763,7 +4841,6 @@ class HeatPumpOptimizer:
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
-                serve_from=serve_from,
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -4906,7 +4983,7 @@ class HeatPumpOptimizer:
 
         The optimizer keeps no memory of its own solves, so this is an input:
         ``_prev_shipped_plan`` is set by the caller that knows the previous
-        plan -- in production ``coordinator._warm_seeded``, which rebuilds this
+        plan -- in production ``solve_pipeline.SolvePipeline._optimizer``, which rebuilds this
         optimizer every solve and so is the only seat that can carry the plan
         across an MPC cycle. L-BFGS-B is then restarted from that point, a lead
         no structural seed reproduces. It is the previous plan on its own
@@ -5119,7 +5196,6 @@ class HeatPumpOptimizer:
         objective: Callable[..., float],
         objective_batch: Callable[..., np.ndarray],
         arm: str = _BOTH,
-        memo: _DescentMemo | None = None,
     ) -> tuple[np.ndarray, str, float]:
         """Optimize space heating around a fixed DHW schedule, descending on ``arm``."""
         dt, prices = h.dt, h.prices
@@ -5137,7 +5213,7 @@ class HeatPumpOptimizer:
             guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones))]
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
-            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm, memo, h.serve_from is not None)
+            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
             power, shipped = _commit_runs(
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
@@ -5257,29 +5333,13 @@ class HeatPumpOptimizer:
         that is where the tank sits when it refuses). Mutates ``power_caps``
         in place and returns whether anything changed.
         """
-        outdoor_temps = weather.outdoor_temps
-        humidity = weather.humidity
-        schedule = np.asarray(result.power_schedule, dtype=float)
-        # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
-        dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
-        _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
-            initial_state=initial_state, power_schedule=schedule, weather=_with_buffer_exo(weather, None, dhw if dhw.any() else None), dt_hours=dt, valve_targets=valve_targets,
-            # The internal gains the objective was scored under (#53).
-            step_hours=step_hours,
-        )
+        schedule, dhw, refused = _refused_heat(
+            self, weather, initial_state, result, dt, valve_targets, step_hours)
         if refused is None:
             return False
         changed, floor = False, _duty_floor(self)
-        for i in np.nonzero(refused > 1e-9)[0]:
-            # The marginal COP the terminal and deferred valuations also read.
-            cop_i = self.model.marginal_cop(
-                float(outdoor_temps[i]),
-                "buffer",
-                store_temp=self.model.params.buffer_charge_max_c,
-                humidity=step_humidity(humidity, int(i)),
-            )
-            allowed = float(schedule[i]) + added_power_for_heat_per_cop_kw(
-                self.model.params, float(schedule[i]), -float(refused[i]) / max(cop_i, 1e-6), max(cop_i, 1e-6), float(dhw[i]))
+        for i in np.flatnonzero(refused > 1e-9):
+            allowed = _taken_kw(self.model, weather, int(i), float(schedule[i]), float(refused[i]), float(dhw[i]))
             # Slightly under, or float noise re-trips the same step and burns
             # a repair round confirming it.
             new_cap = max(0.0, allowed) * 0.999
@@ -5307,13 +5367,26 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat (``dhw_charges.repair_caps``)."""
-        return repair_caps(
-            result, _SAFETY_REPAIR_ROUNDS, partial(
-                self._tighten_buffer_caps, weather, initial_state, power_caps=power_caps, dt=dt, valve_targets=valve_targets, step_hours=step_hours),
-            lambda plan: _cap_tighten_starts(
-                np.asarray(plan.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power),
-            solve, _better_objective, lambda: self._evaluations)
+        """Re-solve after lowering ceilings where the tank clamp refused heat.
+
+        Plans are ranked by heat that arrives: a plan sending less refused heat
+        into a full store beats one whose lower score credits refused draw.
+        Equal refusals fall through to ``_better_objective``, and a failed
+        re-solve never leaves a solved plan behind."""
+        ref_cur = _refused_kwh(_refused_heat(self, weather, initial_state, result, dt, valve_targets, step_hours)[2], dt)
+        for _ in range(_SAFETY_REPAIR_ROUNDS):
+            if not self._tighten_buffer_caps(
+                    weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours):
+                break
+            state = _arm_state(self)
+            again = solve(_cap_tighten_starts(
+                np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power))
+            ref_next = _refused_kwh(_refused_heat(self, weather, initial_state, again, dt, valve_targets, step_hours)[2], dt)
+            if _better_arrived(result, again, ref_cur, ref_next) is result:
+                _arm_state(self, state)
+                break
+            result, ref_cur = again, ref_next
+        return result
 
     def _safety_release_steps(
         self,
@@ -5377,6 +5450,11 @@ class HeatPumpOptimizer:
                     release_space.append(j)
 
         release_dhw: list[int] = []
+        if dhw_pins is not None and (need := _cycle_need(self)) is not None:
+            # Held steps its cycle asks for are taken only where no stretch beside the pins is in time (``_dhw_legionella_plan``).
+            taken = (_padded(dhw_pins, need.size) < 0.5) & (need > self.model.params.dhw_store.charge_max_temp + 1e-6)
+            if np.any(taken):
+                return self._expand_off_blocks(space_pins, release_space), [int(i) for i in np.flatnonzero(taken)]
         if dhw_pins is not None and self._dhw_requirement is not None:
             traj = result.dhw_temp_trajectory
             req = self._dhw_requirement
@@ -5465,7 +5543,7 @@ class HeatPumpOptimizer:
             return self.model.simulate_trajectory(
                 initial_state=initial_state,
                 power_schedule=power_schedule,
-                weather=_with_buffer_exo(weather, buffer_exo_kw, dhw_kw),
+                weather=_with_buffer_exo(self, weather, buffer_exo_kw, dhw_kw),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5477,11 +5555,12 @@ class HeatPumpOptimizer:
             buffer_exo_kw: np.ndarray | None = None,
             avail: np.ndarray | None = None,
             descent: str | None = None,
-            store_requirement: np.ndarray | None = None,
+            store_short: Callable[[np.ndarray], Any] | None = None,
+            scored: list[slot_drivers.PlanScore] | None = None,
         ) -> float:
-            """Compute the total cost with predictive weather anticipation."""
+            """Compute the total cost with predictive weather anticipation; ``scored`` collects its terms."""
             if self.model.params.nzone_active:
-                return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent)[0])
+                return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent, scored=scored)[0])
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
@@ -5499,23 +5578,22 @@ class HeatPumpOptimizer:
             # terms re-stating it in invented currency double-counted, and
             # removing them made the shoulder season 4-6% cheaper.
 
-            return (
-                energy_cost + penalty + comfort_cost
-                # Currency terms scale with price_weight as the energy cost
-                # does, or a non-default weight silently re-prices starts and
-                # peaks relative to the electricity they trade against.
-                + float(_plus_term(_plus_term(
-                    _plus_term(capacity(combined, descent), start_cost(combined, descent)),
-                    switch_cost(space_power, dhw_plan_power, descent)), _store_short(store_requirement, buffer_temps, prices)))
-                * self.config.price_weight
-                + terminal_cost(
-                    room_temps,
-                    slab_temps,
-                    upper_temps,
-                    lower_temps,
-                    buffer_temps,
-                )
-            )
+            # Currency terms scale with price_weight as the energy cost
+            # does, or a non-default weight silently re-prices starts and
+            # peaks relative to the electricity they trade against.
+            grid_cost = float(_plus_term(_plus_term(
+                _plus_term(capacity(combined, descent), start_cost(combined, descent)),
+                switch_cost(space_power, dhw_plan_power, descent)), None if store_short is None else store_short(buffer_temps))) * self.config.price_weight
+            end_cost = terminal_cost(room_temps, slab_temps, upper_temps, lower_temps, buffer_temps)
+            total = energy_cost + penalty + comfort_cost + grid_cost + end_cost
+            if scored is not None:
+                scored.append(slot_drivers.zone_scores(
+                    lambda room, upper, lower, floors, ceilings: self._comfort_terms(
+                        room, upper, lower, comfort_targets, floors, ceilings, comfort[3]),
+                    {"house": room_temps, "upper": upper_temps, "lower": lower_temps},
+                    self.model.params.two_floors, temp_min_bounds, h.temp_max_bounds,
+                    {"energy": energy_cost, "grid": grid_cost, "end_heat": end_cost}, total))
+            return total
 
         def objective_batch(
             space_matrix: np.ndarray,
@@ -5524,7 +5602,8 @@ class HeatPumpOptimizer:
             avail: np.ndarray | None = None,
             descent: str | None = None,
             held: bool = True,
-            store_requirement: np.ndarray | None = None,
+            store_short: Callable[[np.ndarray], Any] | None = None,
+            scored: list[slot_drivers.PlanScore] | None = None,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5541,24 +5620,20 @@ class HeatPumpOptimizer:
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
-                weather=_with_buffer_exo(weather, buffer_exo_kw, dhw_plan_power),
+                weather=_with_buffer_exo(self, weather, buffer_exo_kw, dhw_plan_power),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
                 held=held,
             )
             return self._cost_terms_batch(
-                traj,
-                drawn,
+                traj, drawn,
                 level_cost=_plus_term(_plus_term(
                     _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
-                    _store_short(store_requirement, traj["buffer"], prices)),
-                energy_cost_of=energy_cost_of,
-                terminal_cost_batch=terminal_cost_batch,
-                comfort=comfort,
-                fuel_cost_of=fuel_cost_of,
-            )
+                    None if store_short is None else store_short(traj["buffer"])),
+                energy_cost_of=energy_cost_of, terminal_cost_batch=terminal_cost_batch,
+                comfort=comfort, fuel_cost_of=fuel_cost_of, scored=scored)
 
         return (
             _space_traj, objective, objective_batch,
@@ -5574,7 +5649,7 @@ class HeatPumpOptimizer:
         if not self.model.params.nzone_active:
             return None
         rows = self.model.simulate_trajectory_batch(
-            h.initial_state, heat_power[None], _with_buffer_exo(WeatherSeries.from_horizon(h), buffer_exo_kw, dhw_power),
+            h.initial_state, heat_power[None], _with_buffer_exo(self, WeatherSeries.from_horizon(h), buffer_exo_kw, dhw_power),
             dt_hours=h.dt, valve_targets=h.valve_targets, step_hours=h.step_hours)
         return rows["zone_air"][0], rows["zone_slab"][0]
 
@@ -5663,7 +5738,8 @@ class HeatPumpOptimizer:
         ) = _space_traj(heat_space)
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
-        achieved_objective = float(objective(optimal_power))
+        score = partial(slot_drivers.scored, objective)
+        achieved = score(optimal_power)
 
         # The savings reference is the plain thermostat at the comfort schedule
         # (#2255): a counterfactual that runs all along must not depend on where
@@ -5696,7 +5772,7 @@ class HeatPumpOptimizer:
             trajectories=(room_temps, slab_temps, upper_temps, lower_temps),
             buffer_temps=buffer_temps,
             wood_temps=wood_temps,
-            objective_value=achieved_objective,
+            objective_value=float(achieved.total),
             status=status,
             predicted_cost=predicted_cost,
             baseline_cost=baseline_cost,
@@ -5706,6 +5782,7 @@ class HeatPumpOptimizer:
             baseline_power=baseline_power,
             source_kw=source_kw,
             zone_walk=self._zone_walk(h, heat_space),
+            run_why=slot_drivers.judge_runs(score, achieved, optimal_power, None, h.timestamps, dt),
         )
 
     # ------------------------------------------------------------------
@@ -5746,9 +5823,7 @@ class HeatPumpOptimizer:
         return [bool(v) for v in self._price_known[:n_steps]]
 
     def _pv_surplus_list(self, n_steps: int) -> list[float]:
-        if self._pv_surplus is None:
-            return []
-        if not np.any(self._pv_surplus > 1e-6):
+        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):
             return []
         return [round(float(v), 3) for v in self._pv_surplus[:n_steps]]
 
@@ -5779,48 +5854,20 @@ class HeatPumpOptimizer:
 
         p_min = self.model.params.min_electrical_power
         p_max = self.model.params.max_electrical_power
-        dhw_min_temp = self.model.params.dhw_min_temp
         dhw_setpoint = self.model.params.dhw_setpoint
 
         anticipatory_weights = self._anticipatory_weights(n_steps, dt, h.solar_gains, h.heat_loss_factors)
 
-        # ----------------------------------------------------------------
-        # DHW demand model
-        # ----------------------------------------------------------------
-        # The DHW requirement is expressed as a per-step temperature floor
-        # rather than a target trajectory. Inside a configured demand window
-        # hot water must be available; outside it there is no requirement, so
-        # the only reason to run the pump is to be ready for the *next* window
-        # — and the energy-cost term then decides *when* that happens.
-        self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
+        # DHW floor and draw plan; space optimizes around the fixed blocks,
+        # then iterates where both loads compete for the compressor.
+        limits = PlanLimits.of(h, self.model.params, self.config.clamp_planned_levels)
+        limits = self._limits = planner.limits = replace(limits, cycle_exo_kw=_cycle_flux(self, h, limits, p_max))
         entry_wood = planner._dhw_coil_wood_forecast(h)
-        dhw_plan, self._dhw_requirement = known_build(_dhw_build, planner, h, p_max, wood_temps=entry_wood)
+        dhw_plan, self._dhw_requirement = _dhw_build(planner, h, p_max, wood_temps=entry_wood)
 
         dhw_floor_temps = dhw_plan.floor_temps
-        dhw_ready_temps = dhw_plan.ready_temps
         dhw_draw_rates = dhw_plan.draw_rates
-        in_demand_window = dhw_plan.in_window
         optimal_dhw = dhw_plan.schedule
-
-        # Kept for reporting/back-compat: which hours the learned profile still
-        # considers high-usage (restricted to the configured windows).
-        usage_intensity = np.array([
-            self.model.dhw_usage_intensity(h) for h in step_hours
-        ])
-        high_usage_mask = in_demand_window & (
-            usage_intensity >= max(1.0, float(np.percentile(usage_intensity, 70)))
-        )
-
-        # DHW is a deferrable, effectively on/off load, so it is scheduled by
-        # the min-cost planner above rather than by the gradient solver (which
-        # would smear it into an unrealizable trickle). Space heating is then
-        # optimized *around* the fixed DHW blocks: the pump's remaining
-        # capacity during a DHW block is what bounds space heating power.
-        #
-        # That decomposition is only exact when the two loads do not compete
-        # for the compressor. They do: both want the cheapest hours. So the
-        # split is iterated below, re-planning DHW against the space-heating
-        # profile it actually has to share the pump with.
 
         _, objective, objective_batch, paid_cost_of = (
             self._solve_objectives(h)
@@ -5834,22 +5881,20 @@ class HeatPumpOptimizer:
 
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
 
-        memos: dict[tuple[bytes | None, ...], _DescentMemo] = {}  # per ``_beside_key``, which the objective carries
-
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
-            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False,
+            arm: str = _BOTH, short_price: float | None = None,
         ) -> tuple[np.ndarray, str, float]:
-            exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates, tank_exo_kw)
+            exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates) if short_price is None or warm_start is None else _joint_flux(
+                self, h, dhw_draw_rates, warm_start, dhw_plan)
             return self._solve_space(
                 dhw_plan,
                 warm_start,
                 h,
                 p_max,
                 init_base, anchor_power,
-                *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
-                *((arm, memos.setdefault(_beside_key(exo, serve, self._dhw_requirement), {})) if h.branch_descents
-                  else () if arm == _BOTH else (arm,)),
+                *_at_exo(exo, short_price, self._dhw_requirement, objective, objective_batch),
+                *(() if arm == _BOTH else (arm,)),
             )
 
         # The seam between the DHW LP stage above and the gradient space
@@ -5858,50 +5903,47 @@ class HeatPumpOptimizer:
         # begins (see _multi_start_minimize). No effect on any result.
         _time_mod.sleep(0.002)
 
-        def arm_through(arm: str, serve: np.ndarray | None = None, again: bool = False) -> SimpleNamespace | None:
-            """One descent arm through every stage call, the hot-water re-plans and the published walk."""
-            space_of = partial(solve_space, arm=arm, serve=serve is not None)
-            space, status, best_score = space_of(optimal_dhw, serve)
+        played = partial(_played_plan, self, h, objective, weather, dhw_draw_rates)
+
+        def arm_through(arm: str) -> SimpleNamespace | None:
+            """One descent arm through stage calls, hot-water re-plans and published walk."""
+            heat, full = _heat_price(self, h) if arm != _OFF and self.model.params.dhw_store.limited else None, shortfall_price(prices)
+            space_of = partial(solve_space, arm=arm, short_price=heat)
+            space, status, best_score = space_of(optimal_dhw, None)
             dhw = optimal_dhw
             if _coopt_due(arm, entry_wood):
                 space, dhw, status = self._co_optimize(
                     h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                     solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
                 )
-            if again:
+            for price in () if heat is None else full * (heat / full) ** np.linspace(1.0, 0.0, _COMBI_EXCHANGE_ROUNDS):
+                space_of = partial(solve_space, arm=arm, short_price=float(price))
                 space, status, _ = space_of(dhw, space)
             if (published := _published_walk(
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
-            space, dhw, heat, status = published
-            end: list[ThermalState] = []
-            walk_of = partial(
-                self.model.simulate_trajectory_with_dhw, initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
-                weather=weather, step_hours=step_hours, dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets)
-            walk = walk_of(end_state=end)
-            # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
-            # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
-            tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
-            flux = combi_dhw_net_series(
-                self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt, level_kw=heat + dhw,
-            ) if self.model.params.dhw_store.combi else None
-            return SimpleNamespace(
-                flux=flux, space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self), unpriced=None,
-                objective_value=float(objective(
-                    space, dhw, flux, self._space_avail,
-                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
+            return publish(published)
 
-        shipped = _shipped_arm(self, arm_through, h.branch_descents, h.serve_from)
+        def publish(published: tuple[np.ndarray, np.ndarray, np.ndarray, str]) -> SimpleNamespace:
+            """The published walk of an arm's plans, and its price."""
+            space, dhw, heat, status = published
+            if self.model.params.dhw_store.combi:
+                space, dhw, heat = _within_limits(self, h, limits, dhw_draw_rates, space, dhw, p_max)
+            return SimpleNamespace(
+                space=space, dhw=dhw, status=status, heat=heat, kept=_arm_state(self), **vars(played(space, dhw, heat)))
+
+        shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
-        published_end, achieved_objective = shipped.end, shipped.objective_value
+        optimized_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
+        fraction = None if shipped.flux is None else heat_energy.combi_dhw_fraction(
+            dhw_draw_rates, combi_space_net_kw(self.model.params.dhw_store, buffer_temps, shipped.flux, dt), dt)
 
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
             planner._baseline_dhw_economics(
                 outdoor_temps, n_steps, dhw_setpoint,
                 paid_cost_of, baseline_power, heat_space, optimal_dhw, h.humidity,
-                self._combi_dhw_fraction,
+                fraction,
             )
         )
 
@@ -5911,7 +5953,6 @@ class HeatPumpOptimizer:
         # The plan's end is its published trajectory's last state; a space-only
         # replay skipped the coil's wood debit (R9 D2-s2-03).
         baseline_end.dhw_temperature = dhw_setpoint
-        optimized_end = published_end[0]
         # The tank only has to satisfy the requirement in force at the end of
         # the horizon. Outside a demand window that is the idle minimum, so a
         # cold tank at midnight is not treated as borrowed heat.
@@ -5927,6 +5968,7 @@ class HeatPumpOptimizer:
 
         t_elapsed = (_time_mod.monotonic() - t_start) * 1000
 
+        dhw_plan = _shipped_cycle(self, dhw_plan, step_hours)
         dhw_active_steps = int(np.sum(optimal_dhw > 0.1))
         _LOGGER.info(
             "DHW+Space optimization completed in %.0fms: cost=%.2f (DHW=%.2f in "
@@ -5953,51 +5995,20 @@ class HeatPumpOptimizer:
             dhw_power=optimal_dhw,
             dhw_temps=dhw_temps,
             dhw_cost=dhw_cost,
-            combi_dhw_fraction=self._combi_dhw_fraction,
-            dhw_in_window=in_demand_window,
-            dhw_ready=dhw_ready_temps,
+            combi_dhw_fraction=fraction,
+            dhw_in_window=dhw_plan.in_window,
+            dhw_ready=dhw_plan.ready_temps,
             dhw_legionella_step=dhw_plan.legionella_step,
             dhw_floors=dhw_floor_temps,
             source_kw=source_kw,
             zone_walk=self._zone_walk(h, heat_space, shipped.flux, optimal_dhw),
-            predictive_info={
-                "dhw_peak_usage_hours": (np.asarray(step_hours)[high_usage_mask][:24].astype(int) % 24).tolist(),
-                "dhw_preheat_lead_hours": round(dhw_plan.max_lead_hours, 2),
-                "dhw_min_temperature": float(dhw_min_temp),
-                "dhw_target_temperature": float(dhw_setpoint),
-                "dhw_usage_intensity_now": float(usage_intensity[0]) if len(usage_intensity) else 1.0,
-                "dhw_windows": dhw_plan.windows_text,
-                **_dhw_resolved_publish(self.model.params),
-                "dhw_in_demand_window": bool(in_demand_window[0]) if n_steps else False,
-                "dhw_next_window_in_hours": dhw_plan.next_window_in_hours,
-                "dhw_required_temperature_now": (
-                    float(max(dhw_floor_temps[0], dhw_ready_temps[0]))
-                    if n_steps
-                    else float(dhw_min_temp)
-                ),
-                "dhw_idle_min_temperature": float(
-                    self.model.params.dhw_idle_min_temp
-                ),
-                "dhw_legionella_due": dhw_plan.legionella_due,
-                "dhw_legionella_step_hour": dhw_plan.legionella_hour,
-                "dhw_planned_heating_hours": [
-                    round(float(step_hours[idx]), 2)
-                    for idx in np.where(optimal_dhw > 0.1)[0][:48].tolist()
-                ],
-                # Hours of planned heating that happen ahead of a demand
-                # window rather than inside it — the visible sign that the
-                # tank is being charged when electricity is cheap.
-                "dhw_preheat_hours": round(
-                    float(np.sum((optimal_dhw > 0.1) & ~in_demand_window) * dt), 2
-                ),
-                "dhw_cooling_rate": round(
-                    float(self.model.params.dhw_cooling_rate), 3
-                ),
-                "dhw_hold_hours": round(float(self.model.dhw_hold_hours()), 1),
-            },
+            run_why=slot_drivers.judge_runs(
+                lambda space, dhw: played(space, dhw, _shipped_and_received(self, space, dhw, self._space_avail)[2], tank_shared(self.model)).score,
+                shipped.score, optimal_space, optimal_dhw, h.timestamps, dt),
+            predictive_info=dhw_plan_info(self.model, dhw_plan, optimal_dhw, step_hours, dt),
         )
-        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
-        result.dhw_breach_cost, result.unpriced_space = shipped.dhw_breach_cost, shipped.unpriced
+        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, fraction)
+        result.dhw_breach_cost, result.store_flux = shipped.dhw_breach_cost, shipped.flux
         return result
 
     def _settlement_caps(

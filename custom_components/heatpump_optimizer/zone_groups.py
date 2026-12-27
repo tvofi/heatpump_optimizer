@@ -13,11 +13,10 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
-from functools import lru_cache, reduce
+from functools import lru_cache
 from itertools import combinations
-from operator import add
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -494,11 +493,6 @@ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: 
 Losses = tuple[float, Sequence[float]]
 
 
-def _in_order(values: Iterable[float]) -> float:
-    """The left-to-right sum, whose first term is itself: ``sum`` starts at 0 and may compensate."""
-    return reduce(add, values, 0.0)
-
-
 def zone_anchor_pair(
     stored: Losses, live: Losses, ratios: Sequence[float], *, void: bool, step: float,
 ) -> tuple[Losses, Losses] | None:
@@ -509,7 +503,7 @@ def zone_anchor_pair(
     multiplies its zone's configured loss. So the ratios are re-anchored only
     when a known zone's loss moved past ``step`` against the first zone's (or
     the evidence is ``void``). Otherwise the total is re-expressed as one zone,
-    the ratios kept: the law blends toward the configuration at partial
+    the ratios kept. The law blends toward the configuration at partial
     confidence, so re-anchoring an unmoved split would pull a zone off its
     measurement. ``None``: below ``step`` everywhere, or a total not positive
     on either side (a store with no anchor), keep the store: a small edit the learner closes on its own.
@@ -518,7 +512,7 @@ def zone_anchor_pair(
     if min(total_then, total_now) <= 1e-9:
         return None
     first_then, first_now = (
-        total - _in_order(loss * r for loss, r in zip(zones, ratios))
+        total - sum(loss * r for loss, r in zip(zones, ratios))
         for total, zones in ((total_then, zones_then), (total_now, zones_now)))
     if min(first_then, first_now) > 1e-9 and any(
         was > 1e-9 and now and (void or abs(now * first_then / (first_now * was) - 1.0) > step)
@@ -533,9 +527,9 @@ def zone_anchor_pair(
 
 def _reanchored_level(first: float, zones: Sequence[float], held: Sequence[float], total: float, a: float, phi: Sequence[float]) -> float:
     """The scale at which the house keeps ``total`` by the confidence ``a`` and each zone its ``held`` loss by its ``phi``."""
-    prior = first + _in_order((1.0 - b) * loss for b, loss in zip(phi, zones))
-    lin = _in_order(b * kw for b, kw in zip(phi, held)) - (1.0 - a) * prior - a * total
-    const = _in_order(-(1.0 - a) * b * kw for b, kw in zip(phi, held))
+    prior = first + sum((1.0 - b) * loss for b, loss in zip(phi, zones))
+    lin = sum(b * kw for b, kw in zip(phi, held)) - (1.0 - a) * prior - a * total
+    const = sum(-(1.0 - a) * b * kw for b, kw in zip(phi, held))
     root = math.sqrt(lin * lin - 4.0 * prior * const)
     # The cancellation-free form of the one non-negative root on either sign of ``lin``.
     return (root - lin) / (2.0 * prior) if lin <= 0 else -2.0 * const / (lin + root)
@@ -550,7 +544,7 @@ def reanchor_zone_losses(
     ``then`` and ``now`` are the losses the learners were fitted against and
     those configured now, the first zone's apart; ``confidence`` is the scale's
     and each ratio's ``house_loss_confidence``. The scale owns the level of all
-    zones and a ratio its own zone's share. A store of K ratios thus holds K + 1
+    zones and a ratio its own zone's share. So a store of K ratios holds K + 1
     measurements: the house total ``scale * (U + sum(L * ratio))`` and each
     zone's ``scale * L * ratio``. The law, from the recorded decisions (issue
     #86), held on all at once (#2239):
@@ -573,7 +567,7 @@ def reanchor_zone_losses(
     (first_then, zones_then), (first_now, zones_now) = then, now
     a, phi = confidence[0], list(confidence[1])
     held = [scale * loss * r for loss, r in zip(zones_then, ratios)]
-    total = scale * (first_then + _in_order(loss * r for loss, r in zip(zones_then, ratios)))
+    total = scale * (first_then + sum(loss * r for loss, r in zip(zones_then, ratios)))
     scale_reset = False
     voided: set[int] = set()
     while True:

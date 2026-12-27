@@ -4,49 +4,47 @@
 Reads every recorded replay fixture under ``tests/replay/`` (format: each
 ``states[entity]`` a list of ``[last_changed, state, attrs, last_updated]``)
 whose ``entry.options`` name a flow set-point and a power entity. A
-set-point step counts when it lies strictly inside the band,
-``pump_arbiter.FLOW_GATE_C + draw_range.GATE_TOLERANCE_K`` to the configured
-ceiling (``thermal_model.configured_flow_heat_c`` on the entry's options) less ``draw_range.CEILING_TOLERANCE_K``,
-and the mode entity reads space heat alone (``pump_mode.resolve`` is
-``MODE_HEAT``) for the whole step: a combined or hot-water mode's draw is
-not the space set-point's. Its draw is the last power reading inside the
-step (the settled one), and a step with no reading is not counted.
+set-point step counts when strictly inside the band from
+``pump_arbiter.FLOW_GATE_C + draw_range.GATE_TOLERANCE_K`` to configured ceiling
+(``thermal_model.configured_flow_heat_c``) less ``draw_range.CEILING_TOLERANCE_K``.
+The mode entity must read space heat alone (``pump_mode.resolve`` is
+``MODE_HEAT``) for the whole step, since combined or hot-water mode draws are
+not the space set-point's. Its draw is the last power reading inside the step
+(the settled one), and a step with no reading is not counted.
 
 Per fixture one ``RESULT`` line: ``steps`` (counted), ``distinct_c``
 (distinct set-points among them) and, where ``distinct_c >= 3``, the fitted
 ``gain_kw_per_k`` (least squares), ``max_resid_kw`` (the largest departure
 from that line), ``bound_kw`` and ``verdict``. The bound is #3106's decision
 rule: ``draw_range.AGREE_TOLERANCE`` times the line's draw at the configured
-ceiling; ``verdict=non-linear`` (a new design group) where the residual
-exceeds it, ``verdict=linear`` (a recorded refusal, with the number) where it
-does not. Fewer than three distinct set-points fit no line and its
-curvature: ``fit=none`` and no verdict, which is also what a flat-price
-recording, whose set-point never moves, must print.
+ceiling. Result is ``verdict=non-linear`` (a new design group) where residual
+exceeds it, or ``verdict=linear`` (a recorded refusal, with the number).
+Fewer than three distinct set-points fit no line and its curvature:
+``fit=none`` and no verdict, which is also what a flat-price recording, whose
+set-point never moves, must print.
 
     PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_cop_gate_band.py [--synthetic|--self-test] [FIXTURE.json ...]
 
 Each ``FIXTURE.json`` named is read beside the committed ones (an owner's
-recording kept out of the tree): a replay document as above, or a
-diagnostics download or bare debug bundle, whose replay half (the bundle's
-``replay``, unwrapped by ``tools/replay/debug_ingest.py``'s
-``unwrap_download``) is what is read. A wrapper with no readable replay half
-(none collected, or the bundle not inline) prints ``steps=0`` and
-``REFUSED=<reason>`` instead of a fit: before #3106's recut it read its own
-top level and printed ``steps=0 fit=none``, indistinguishable from a replay
-half with no in-band step.
+recording kept out of the tree). It may be a replay document, diagnostics
+download, or bare debug bundle whose ``replay`` half is unwrapped by
+``tools/replay/debug_ingest.py``'s ``unwrap_download``. A wrapper with no
+readable replay half (none collected, or bundle not inline) prints
+``steps=0`` and ``REFUSED=<reason>`` instead of a fit. Before #3106's recut
+it read its top level and printed ``steps=0 fit=none``, indistinguishable
+from a replay half with no in-band step.
 
 Null control: ``--synthetic`` adds a fixture made here, four in-band steps
-drawing exactly ``0.1 kW/K`` above the gate, through the same pairing; it
+drawing exactly ``0.1 kW/K`` above the gate, through the same pairing. It
 must read ``distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0``, so a fixture
 reading ``fit=none`` lacks the data rather than the instrument a fit. It also
 adds ``synthetic-download`` (that fixture as the replay half of a diagnostics
-download: the same line, the control that the wrapper is read through) and
-``synthetic-wrapper`` (a download whose bundle has no replay half: the null,
-``steps=0 REFUSED=no-replay-half``), ``synthetic-bowed`` (four in-band steps
-drawing more at both ends than in the middle, the shape the owner's
-2026-11-14 measurement saw: ``verdict=non-linear``) and ``synthetic-flat``
-(four steps at one set-point, the flat-price null: ``fit=none``).
-``--self-test`` runs the five and exits 1 on any other line or a missing one.
+download: the same line, proving the wrapper is read) and ``synthetic-wrapper``
+(no replay half: null ``steps=0 REFUSED=no-replay-half``). It also adds
+``synthetic-bowed`` (four steps bowed like the owner's 2026-11-14 data:
+``verdict=non-linear``) and ``synthetic-flat`` (four steps at one set-point,
+flat-price null: ``fit=none``). Option ``--self-test`` runs the five and exits
+1 on any other line or a missing one.
 """
 from __future__ import annotations
 

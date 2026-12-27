@@ -49,6 +49,7 @@ def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None
     from harness import FakeEntry, FakeHass, FakeState
 
     import heatpump_optimizer.coordinator as C
+    import solve_state  # noqa: F401  (setters for the pipeline's read-only names)
     from heatpump_optimizer import heat_energy
     from heatpump_optimizer.thermal_model import ThermalState
 

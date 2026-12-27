@@ -31,6 +31,7 @@ sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
@@ -185,7 +186,6 @@ def _runup_stops_at_the_ordinary_floor() -> bool:
             solar_gains=np.zeros(n_steps),
             heat_loss_factors=np.ones(n_steps), forecast={}, t_start=0.0,
         ),
-        params=params,
         draw_rates=np.zeros(n_steps),
         floor_temps=floor_temps,
         p_dhw_run=3.0,
@@ -448,7 +448,7 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -990,13 +990,12 @@ def _off_step_notice_pins() -> dict[str, bool]:
     """R10-DISINFECTION-STEP-NOTICE: a cycle write the entity's step leaves short of credit is named before it runs.
 
     The arbiter writes a cycle on the step at or below ``dhw_hard_max_temp``
-    (``pump_arbiter.cycle_write``); where that write is under the credit
-    threshold in force (target less 1.0, or less 0.5 under free
-    disinfection) the guard raises ``dhw_legionella_off_step`` with the
-    configured, written and on-step temperatures, in place of the
-    after-the-fact ``dhw_legionella_unreachable``. Counts are over the
-    slider grid of ``_slider_rows``: the product ruling's 201 (instant, all
-    at step 5) and 436 (hold) of 1750; the 1314 on-step rows raise none.
+    (``pump_arbiter.cycle_write``). Where that write is under the credit
+    threshold in force (target less 1.0, or less 0.5 under free disinfection),
+    the guard raises ``dhw_legionella_off_step`` with the configured, written
+    and on-step temperatures, replacing ``dhw_legionella_unreachable``. Counts are
+    over the slider grid of ``_slider_rows``: the product ruling's 201 (instant,
+    all at step 5) and 436 (hold) of 1750; the 1314 on-step rows raise none.
     """
     out: dict[str, bool] = {}
     case = _step_notice(55.0, 62.0, 5)
@@ -1097,12 +1096,11 @@ def _shortfall_standing(attrs, disinfection) -> set:
 def _range_census():
     """Every entity range against every disinfection target: (rows, raised, bad rows).
 
-    The notice is owed exactly where the step below the target is short of
-    credit and the step above it is writable (inside min and max, and at or
-    under the 70 C hard maximum a cycle never exceeds): a range cap or the
-    hard cap is the unreachable notice's. A raised notice must name a writable
-    step above the target and one below it (below < target <= above <= max,
-    above - below == step).
+    The notice is owed where the step below the target is short of credit and
+    the step above it is writable (within min/max, and at or under the 70 C
+    hard cap). Either a range cap or the hard cap produces the unreachable
+    notice. A raised notice must name a writable step above the target and one
+    below it (below < target <= above <= max, above - below == step).
     """
     rows = raised = 0
     bad = []
@@ -1698,7 +1696,8 @@ def _pin_b539d450():
 
 
 def _mts_cov(start, end, **rule):
-    return grid_fee_mod.FeeRule(rate=1.0, **rule).coverage(start, end)
+    return grid_fee_mod.GridFeeSchedule(
+        mode=grid_fee_mod.MODE_RULES, rules=[grid_fee_mod.FeeRule(rate=1.0, **rule)]).interval_fee(start, end)
 
 
 def _mts_near(got, want):
@@ -1711,7 +1710,7 @@ def _mts_pin_coverage_windows():
         def at(day, hour, minute=0):
             return datetime(2026, 3, day, hour, minute, tzinfo=tz)
         day = {"hours": ((6.0, 12.0),)}
-        night = {"hours": ((22.0, 6.0),)}
+        night = {"hours": ((0.0, 6.0), (22.0, 24.0))}  # as parse_rules stores a wrapped window
         got = [
             _mts_cov(at(2, 5, 30), at(2, 6, 30), **day), _mts_cov(at(2, 11, 30), at(2, 12, 30), **day),
             _mts_cov(at(2, 7), at(2, 8), **day), _mts_cov(at(2, 13), at(2, 14), **day),
@@ -1750,15 +1749,63 @@ def _mts_pin_coverage_dst():
 
 
 def _mts_pin_interval_fee():
-    """#4665: rules integrate over the interval; an entity fee is its value; no rules leave the fixed fee."""
+    """#4665: rules integrate over the interval; an entity fee is its value; no rules leave the fixed fee.
+
+    The plan's vector is the same mean per step, and the fixed fee where the entity cannot be read."""
     sched = grid_fee_mod.GridFeeSchedule
     span = (datetime(2026, 3, 2, 5, 30), datetime(2026, 3, 2, 6, 30))
     rules = grid_fee_mod.parse_rules("06-12 = 0.4; ; 00-24 = 0.1")
     return _mts_near(
         [sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=rules).interval_fee(*span),
          sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=[]).interval_fee(*span),
-         sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2, rules=rules).interval_fee(*span, entity_value=0.7)],
-        [0.5, 0.2, 0.9])
+         sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2, rules=rules).interval_fee(*span, entity_value=0.7),
+         *sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=rules).fee_vector([span[0]], step_minutes=60),
+         *sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2).fee_vector([span[0]], None)],
+        [0.5, 0.2, 0.9, 0.5, 0.2])
+
+
+def _mts_pin_interval_fee_seconds():
+    """R12-SIMPLIFY-P07: an interval weighs a rule by the seconds it covers, across both clock changes."""
+    def mean(rule, start, seconds):
+        sched = grid_fee_mod.GridFeeSchedule(
+            mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=grid_fee_mod.parse_rules(rule + " = 1"))
+        at = [(start + timedelta(seconds=s)).astimezone(ZoneInfo("Europe/Stockholm")) for s in (0, seconds)]
+        return sched.interval_fee(*at) - 0.2
+    def utc(*at):
+        return datetime(2026, *at, tzinfo=timezone.utc)
+    return _mts_near(
+        [mean("12:15-13:00", utc(1, 15, 11, 7, 23), 900),  # 7 min 37 s before the edge
+         mean("12:15-13:00", utc(1, 15, 11, 14, 30), 40), mean("12:15-13:00", utc(1, 15, 11, 15, 5), 20),
+         mean("03:00-04:00", utc(3, 29, 0, 59, 50), 40),  # 01:59:50 to 03:00:30
+         mean("02:30-03:00", utc(10, 25, 0, 59, 50), 40)],  # 02:59:50 to 02:00:30
+        [443 / 900, 10 / 40, 1.0, 30 / 40, 10 / 40])
+
+
+def _mts_pin_scenario_rows():
+    """#4502: a scenario entity's rows are read, then judged once, after the currency factor, under one latch."""
+    from heatpump_optimizer import scenario_savings
+    from heatpump_optimizer.entry_config import EntryConfig
+    class Owner:
+        pass
+    now = datetime(2026, 3, 2, 12, tzinfo=timezone.utc)
+    row = {"start": now.isoformat(), "value": 0.5}
+    def cfg(factor):
+        return EntryConfig.from_mapping({
+            "scenario_savings_enabled": True, "scenario_source": "template", "scenario_template": "price_entity",
+            "scenario_currency_factor": factor})
+    def priced(value, factor):
+        owner = Owner()
+        state = SimpleNamespace(state="1", attributes={"unit_of_measurement": "EUR/kWh", "raw_today": [{**row, "value": value}]})
+        got = scenario_savings.resolve_live_price(cfg(factor), "SEK", 1.0, state, 1.0, 0.0, now, owner=owner)
+        return (*got, sorted(log_latch_mod._HELD_CONDITIONS.get(owner, {})))
+    def checked(attrs):
+        return scenario_savings._entity_price_check({"unit_of_measurement": "EUR/kWh", **attrs}, None, "SEK", cfg(1.0))
+    refused = (None, "entity_unavailable", ["implausible_scenario_price_rows"])
+    odd = [7, "0.5", {"value": 0.5}, {"start": row["start"]}, row]
+    return ([priced(0.5, 11.0), priced(500.0, 11.0), priced(1e300, 11.0)] == [(5.5, "ok", []), refused, refused]
+            and [r["total"] for r in price_model_mod.entity_rows({"today": "0.5", "raw_today": odd})] == [0.5]
+            and checked({}) == (None, "entity_unavailable")
+            and checked({"raw_today": [row]}) == (None, "currency_mismatch"))
 
 
 def _mts_pin_price_bound():
@@ -1779,14 +1826,16 @@ def _mts_pin_price_bound():
 
 
 def _mts_pin_price_rows_logged():
-    """#4502: non-numbers are dropped, and the warning names the largest magnitude refused."""
+    """#4502: the warning counts the rows refused and names the largest magnitude; the ingress takes no other non-number."""
     class Owner:
         pass
     owner = Owner()
-    rows = [{"total": t} for t in (True, "5", None, float("nan"), 1.5, -7000.0, 3000.0)]
-    kept = price_model_mod._keep_plausible_rows(rows, 1000.0, owner=owner)
+    rows = [{"start": f"2026-03-02T{h:02d}:00:00+01:00", "value": v}
+            for h, v in enumerate((True, "x", None, float("nan"), 1.5, -7000.0, 3000.0))]
+    kept = price_model_mod.prices_from_entity_attributes(
+        {"unit_of_measurement": "SEK/kWh", "raw_today": rows}, currency="SEK", owner=owner)
     text = log_latch_mod._HELD_CONDITIONS[owner]["implausible_price_rows"]
-    return kept == [{"total": 1.5}] and "Dropped 6 " in text and "7e+03" in text
+    return [r["total"] for r in kept] == [1.5] and "Dropped 2 " in text and "7e+03" in text
 
 
 def _mts_pin_tracker():
@@ -1911,6 +1960,8 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "coverage by month and weekday": _money_safe(_mts_pin_coverage_calendar),
         "coverage across DST changes": _money_safe(_mts_pin_coverage_dst),
         "interval fee by mode": _money_safe(_mts_pin_interval_fee),
+        "interval fee to the second": _money_safe(_mts_pin_interval_fee_seconds),
+        "scenario rows judged once": _money_safe(_mts_pin_scenario_rows),
         "price plausibility bound": _money_safe(_mts_pin_price_bound),
         "refused price rows and their warning": _money_safe(_mts_pin_price_rows_logged),
         "peak threshold and today's peak": _money_safe(_mts_pin_tracker),
@@ -2091,8 +2142,10 @@ def _crp_pin_b028ad9d():
     """A previous plan is handed to the fresh optimizer; a cold start is not."""
     co = _crp_mod()
     plan = SimpleNamespace(power_schedule=[0.5, 1.5, 2.5, 0.0])
-    warm = co._warm_seeded(SimpleNamespace(_optimization_result=plan), SimpleNamespace())
-    cold = co._warm_seeded(SimpleNamespace(_optimization_result=None), SimpleNamespace())
+    pipe, record = co.SolvePipeline(SimpleNamespace(optimizer=lambda r: r.optimizer()), None), SimpleNamespace(optimizer=SimpleNamespace)
+    cold = pipe._optimizer(record)
+    pipe.hub.result = plan
+    warm = pipe._optimizer(record)
     seeded = getattr(warm, "_prev_shipped_plan", None)
     return (seeded is not None and [float(v) for v in seeded] == [0.5, 1.5, 2.5, 0.0]
             and not hasattr(cold, "_prev_shipped_plan"))
@@ -2366,7 +2419,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     me = _CrpOwner()  # weak-referenceable: the solve gate is keyed on its owner
     me.__dict__.update(
         hass=FakeHass({}), _config=cfg, effective_config=cfg, _ledger_store=None,
-        _fuse_advisor_at=None, _fuse_advisor=dict(prior or {}),
+        _fuse=co.FuseWatch(dict(prior or {})),
         _pump_signals=SimpleNamespace(space_blocked=False, dhw_blocked=False, mode=None),
         _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
     me._fuse_kw = lambda: cls._fuse_kw(me)
@@ -2378,7 +2431,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     with mock.patch.object(co.dt_util, "now", lambda: now), \
             mock.patch.object(co, "_stored_fuse_advisor", nothing_stored):
         asyncio.run(cls._maybe_run_fuse_advisor(me, SimpleNamespace()))
-    return me._fuse_advisor, len(calls)
+    return me._fuse.verdict, len(calls)
 
 
 def _crp_fuse_answer(breach, base=None, sim=None):
@@ -4806,7 +4859,7 @@ def _sve_due(tank, since, cheap, n=96, dt=0.25, p_run=4.0, **kw):
 def _sve_ceil(step, n=96, draw=None, floor=None, p_run=4.0, **kw):
     pl, p = _sve_planner(**kw)
     return pl._dhw_legionella_ceilings(
-        _sve_h(n, 48.0, 20.0), params=p, draw_rates=np.zeros(n) if draw is None else draw,
+        _sve_h(n, 48.0, 20.0), draw_rates=np.zeros(n) if draw is None else draw,
         floor_temps=np.full(n, 20.0) if floor is None else floor, p_dhw_run=p_run,
         legionella_due=True, legionella_hour=step * 0.25, legionella_step=step)
 
@@ -7317,7 +7370,7 @@ def _mpc_floor_hold(tank_c):
     host = SimpleNamespace(
         _thermal_params=ThermalParameters(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
         _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
-        _delivered_floor=lambda now: 19.0)
+        _floor_rails=lambda now: [(21.0, 19.0)])
     return _MPC._guard_floor_hold(host)
 
 
@@ -7431,7 +7484,7 @@ def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
         # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
         _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
         _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-        _thermal_params=SimpleNamespace(two_zone_enabled=two_zone),
+        _thermal_params=SimpleNamespace(two_floors=two_zone),
         _file_dhw_lead_predictions=lambda result, when, dt_h: None,
         _accuracy=SimpleNamespace(draw=None, note_promise=lambda *a: None,
                                   note_lead_prediction=lambda when, lead, v: filed.append((lead, v))))
@@ -7459,7 +7512,7 @@ def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-                           _thermal_params=SimpleNamespace(two_zone_enabled=False))
+                           _thermal_params=SimpleNamespace(two_floors=False))
     with mock.patch.object(coordinator_mod.boost, "space_boost_active", lambda coord: False):
         return _MPC._predicted_next_room_temp(host)
 

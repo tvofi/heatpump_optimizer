@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_closed_carrying_lower_zone BOOLOP f03fe348",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return cast(\"FabricInterval | None\", interval and interval._replace(replayed=end))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return cast(\"FabricInterval | None\", interval or interval._replace(replayed=end))`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

@@ -38,7 +38,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
-from .zone_solver import ZoneComfort, own_figures, widened_floor, with_house_band
+from .zone_solver import ZoneComfort, own_figures, widened_floor, with_house_band, zone_configs
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -217,7 +217,7 @@ def _away_of(entity_id: str, state: Any) -> bool:
 
 
 def watch_away_inputs(
-    hass: Any, entry: Any, config: EntryConfig, refresh: Callable[[], Coroutine[Any, Any, None]]
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, refresh: Callable[[], Coroutine[Any, Any, None]]
 ) -> None:
     """Replan as soon as the presence entity or the holiday calendar changes what it means.
 
@@ -374,13 +374,6 @@ def setback_floor_c(opt_config: _SetbackConfig, state: AwayState | None) -> floa
     return None if target is None else min(opt_config.min_temp, target)
 
 
-def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
-    """How far the setback lowers the configured floor, °C; None when no
-    setback is in force."""
-    floor = setback_floor_c(opt_config, state)
-    return None if floor is None else opt_config.min_temp - floor
-
-
 def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict[str, float]:
     """``solve_bands``' comfort fields before any widening: the configured ones, set back while away."""
     config = {
@@ -393,6 +386,18 @@ def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict
         "target_temp": min(config["target_temp"], target),
         "min_temp": min(config["min_temp"], target),
     }
+
+
+def delivered_floors_c(
+    opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
+    holidays: frozenset[date], outdoor_c: float | None,
+    mold_series: Callable[[np.ndarray], np.ndarray | None],
+) -> tuple[float, ...]:
+    """``delivered_floor_c`` for each zone group, on its own figures; the house's one without groups."""
+    if not opt_config.zones:
+        return (delivered_floor_c(opt_config, state, when, holidays, outdoor_c, mold_series),)
+    banded = replace(opt_config, zone_bands=tuple(own_figures(opt_config, zone, None, ()) for zone in opt_config.zones))
+    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(banded))
 
 
 def delivered_floor_c(

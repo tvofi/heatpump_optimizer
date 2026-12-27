@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.from_dict CMP_BOUND d0d7d8b0",
+  "killed_by": "tests/features_model.py",
+  "old": "        if stored_configured is None or abs(stored_configured - configured_weight) > 1e-6:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a stored weight is kept while the configured one moved by 1e-6 or less; null: at 2e-6 it is dropped`."
+}

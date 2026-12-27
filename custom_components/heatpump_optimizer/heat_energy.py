@@ -88,6 +88,11 @@ def _hours(newer: datetime, older: datetime) -> float:
     return utc_elapsed_seconds(newer, older) / 3600.0
 
 
+def _set_back(previous: datetime | None, at: datetime) -> bool:
+    """Whether ``at`` reads before ``previous``: the clock was set back between them."""
+    return previous is not None and _after(previous, at)
+
+
 @dataclass
 class CounterDelta:
     """One counter over the open span: where it opened, its latest read, its step.
@@ -103,9 +108,18 @@ class CounterDelta:
     quantum: float | None = None
     #: This cycle's step from the read before it, kWh; ``None`` unread, first or backwards.
     step: float | None = None
+    #: The last cycle's instant, read or not.
+    seen_at: datetime | None = None
 
     def observe(self, kwh: float | None, at: datetime) -> None:
-        """Fold one read; ``None`` (unread this cycle) leaves the counter as it was."""
+        """Fold one read; ``None`` (unread this cycle) leaves the counter as it was.
+
+        A cycle before the last one (the clock was set back) drops the open
+        span, which would mix two clocks; the next read opens one.
+        """
+        seen, self.seen_at = self.seen_at, at
+        if _set_back(seen, at):
+            self.start = self.start_at = None
         self.step = None if kwh is None or self.last is None or kwh < self.last else kwh - self.last
         if kwh is None:
             return
@@ -192,8 +206,11 @@ class ModeDwell:
     seen_at: datetime | None = None
 
     def observe(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
-        """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read."""
+        """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read.
+        A read before the last one drops the history."""
         seen, self.seen_at = self.seen_at, at
+        if _set_back(seen, at):
+            self.segments.clear()
         if changed_at is not None and _after(changed_at, at):
             changed_at = at
         if not self.segments or seen is None:
@@ -675,16 +692,26 @@ class HeatEnergyMeter:
 
         ``bounds_h`` is the interval learners' ``(min, max)`` sample length,
         ``max_heat_kw`` the thermal nameplate the rollover bound scales.
+
+        After a set-back the cycle has no previous instant and the open span,
+        its length unknowable, is refused. A set-back shorter than the cycle
+        leaves the instants in order and cannot be seen from them.
         """
         self.closed = self.refusal = None
-        self.counter, self.cycle = configured, (self.cycle[1], at)
+        previous = self.cycle[1]
+        set_back = _set_back(previous, at)
+        self.counter, self.cycle = configured, (None if set_back else previous, at)
         start, start_at = self.heat.start, self.heat.start_at
+        if set_back and start is not None:
+            self.refusal, start, start_at = SPAN_REFUSED_LONG, None, None
         self._fold_dhw_step(heat_kwh, at, start is not None)
         self.heat.observe(heat_kwh, at)
         self.elec.observe(elec_kwh, at)
         self._opened = start is None and self.heat.start is not None
         if heat_kwh is not None and start is not None and start_at is not None:
             self._close(at, start_at, heat_kwh - start, cadence_h, bounds_h, max_heat_kw)
+        if self._opened:
+            self._dhw_kwh, self._dhw_seen, self._unseen = 0.0, False, False
         # A span closed this cycle is read by ``settle`` after this prune, so
         # its own opening instant bounds the prune, not the next span's.
         keep, opened_at = self.cycle[0], self.heat.start_at if start_at is None else start_at
@@ -714,7 +741,7 @@ class HeatEnergyMeter:
                 self._unseen)
         self.heat.rebase()
         self.elec.rebase()
-        self._opened, self._dhw_kwh, self._dhw_seen, self._unseen = True, 0.0, False, False
+        self._opened = True
 
     def _fold_dhw_step(self, heat_kwh: float | None, at: datetime, open_span: bool) -> None:
         """Add this read's step, at its cycle's hot-water share, to the open span's hot water."""

@@ -1136,6 +1136,11 @@ def parse_bool(raw: Any, *, strict: bool = False) -> bool | None:
     return None if number is None else number != 0.0
 
 
+def switch_reads(hass: Any, entity_id: str) -> bool | None:
+    """An on/off target's own reading (:func:`reads_on`): on, off, or ``None`` unreadable or missing."""
+    return reads_on(getattr(hass.states.get(entity_id), "state", None), entity_id)
+
+
 def reads_on(raw: Any, entity_id: str | None) -> bool | None:
     """Whether an on/off target's state is on: ``None`` where it says neither.
 
@@ -1503,6 +1508,13 @@ def _begin_recorded(
     return reading, state
 
 
+def room_temperature_c(hass: Any, entity_id: str, state: Any) -> float | None:
+    """What one room thermometer's ``state`` reads, degC, by :func:`read_room`'s rule; no range and no age."""
+    if entity_id.startswith("climate."):
+        return temperature_c((getattr(state, "attributes", None) or {}).get("current_temperature"), _instance_unit(hass))
+    return temperature_c(getattr(state, "state", None), state_unit(state))
+
+
 def read_room(reader: InputReader, entity_id: str) -> RoomReading:
     """One room thermometer (#3616), through ``reader``'s entity and age stages.
 
@@ -1523,15 +1535,12 @@ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
         return RoomReading(entity_id, None, problem=reading.problem)
     attrs = getattr(state, "attributes", None) or {}
     target, calling, mode = None, None, None
+    value = room_temperature_c(reader.hass, entity_id, state)
     if entity_id.startswith("climate."):
-        unit = _instance_unit(reader.hass)
-        value = temperature_c(attrs.get("current_temperature"), unit)
-        target = temperature_c(attrs.get("temperature"), unit)
+        target = temperature_c(attrs.get("temperature"), _instance_unit(reader.hass))
         action = attrs.get("hvac_action")
         calling = None if action is None else action == "heating"
         mode = str(state.state)
-    else:
-        value = temperature_c(getattr(state, "state", None), state_unit(state))
     if value is None:
         reading.problem = "not_numeric"
     else:

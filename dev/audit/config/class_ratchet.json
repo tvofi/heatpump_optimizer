@@ -1,5 +1,5 @@
 {
- "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `reads` the scopes of tracked files that run reads (`_scope_matches` in tools/pr/ci_predict.py holds the vocabulary, and its `--class-reads` measures them), `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
+ "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `reads` the scopes of tracked files that run reads (`_scope_matches` in tools/pr/ci_predict.py holds the vocabulary, and its `--class-reads` measures them), `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to nightly's `slow` job, which runs `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
  "measured_at": "0607c41b14",
  "classes": {
   "I2": {
@@ -26,6 +26,14 @@
     ],
     "base": "null"
    },
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "tools/broken.py"
+    }
+   ],
    "gate_self_test": true,
    "count": 0
   },
@@ -57,7 +65,8 @@
    "enumerator": "tools/audit/classes/n_finally_return.py",
    "args": [],
    "reads": [
-    "any_py"
+    "any_py",
+    "any_js"
    ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
@@ -66,13 +75,29 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--reintroduce"
-    ],
-    "base": "tree"
-   },
-   "gate_self_test": false,
+   "perturb": [
+    {
+     "args": [
+      "--reintroduce"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--js"
+     ],
+     "expect": 14
+    }
+   ],
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.py"
+    }
+   ],
+   "gate_self_test": true,
    "count": 0
   },
   "N-instrument-locator": {
@@ -100,6 +125,14 @@
     ],
     "base": "null"
    },
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.js"
+    }
+   ],
    "gate_self_test": true,
    "count": 0
   },
@@ -694,6 +727,14 @@
       "D2"
      ],
      "base": "null"
+    }
+   ],
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.py"
     }
    ],
    "gate_self_test": true,
@@ -1782,7 +1823,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 19
+   "count": 20
   },
   "P2": {
    "issue": 3744,
@@ -1808,6 +1849,14 @@
     "key": "perturb_not_plus_one",
     "expect": 0
    },
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.py"
+    }
+   ],
    "gate_self_test": false,
    "count": 33
   },
