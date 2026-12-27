@@ -1,14 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T14:30:00Z",
+  "updated_at": "2026-12-27T14:31:01Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "ciproxy-d2-suite-form5",
-    "fix-r12-owner-night-minimum"
+    "ciproxy-d2-suite-form5"
   ],
-  "load_avg": "4.24",
-  "mem_free_mb": 13022,
-  "note": "completed fix-r12-prop-p849-oversized-closure-hint; 1 free slot"
+  "load_avg": "2.90",
+  "mem_free_mb": 13724,
+  "note": "fix-r12-owner-night-minimum blocked on structure headroom; 2 free slots"
 }
