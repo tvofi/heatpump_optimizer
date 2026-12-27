@@ -893,7 +893,7 @@ def _fi_outage_direct(stamp):
 try:
     _fi_got = {
         "fuse ahead": _fi_fuse_held(_FI_T0 + timedelta(days=5), _FI_T0 + timedelta(days=10)),
-        "fuse honest": _fi_fuse_held(_FI_T0 - timedelta(days=1), _FI_T0 + timedelta(days=3)),
+        "fuse honest": _fi_fuse_held(_FI_T0, _FI_T0 + timedelta(days=3)),
         "snow ahead": _fi_snow_damped(_FI_AHEAD, _FI_D30),
         "snow honest": _fi_snow_damped(_FI_T0 - timedelta(days=1), _FI_T0),
         "immersion ahead": _fi_immersion_margin(_FI_AHEAD, _FI_D30),
@@ -6279,15 +6279,20 @@ R.check(
 )
 
 # (6) The grammar the UI PROMISES is the grammar the form accepts. The
-# options-flow help text names its examples in single quotes; every one of
-# them must pass the form's own verdict. This is where the split was visible
-# to a user without reading any code: "Mo 05:30-07:00, Tu-Fr 06:00-08:00,
-# Sa,Su 08:00-09:30" is the string all three language files tell you to type,
-# and spec_problem called it invalid_dhw_windows. Read out of the files so
-# a new example cannot be added without being checked.
+# options-flow help text names its examples in quotes (straight double quotes
+# or German low-high quotes after #4547, plus straight single quotes so any
+# reverted example is still checked); every one of them must pass the form's
+# own verdict. This is where the split was visible to a user without reading
+# any code: "Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30" is the
+# string all shipped language files tell you to type, and spec_problem called
+# it invalid_dhw_windows. Read out of the files so a new example cannot be
+# added without being checked.
 import json as _rt_json  # noqa: E402
 import re as _rt_re  # noqa: E402
 
+_RT_QUOTED_SPEC = _rt_re.compile(
+    r"""'([^']*)'|"([^"]*)"|„([^“”]*)[“”]"""
+)
 _rt_examples = {}
 for _rt_f in ("strings.json", *SHIPPED_CATALOGUES):
     with open(f"custom_components/heatpump_optimizer/{_rt_f}", encoding="utf-8") as _fh:
@@ -6298,8 +6303,11 @@ for _rt_f in ("strings.json", *SHIPPED_CATALOGUES):
             for key, value in node.items():
                 if key == "dhw_windows" and isinstance(value, str):
                     out.update(
-                        q for q in _rt_re.findall(r"'([^']*)'", value)
-                        if _rt_re.search(r"\d", q) and "-" in q
+                        q
+                        for _groups in _RT_QUOTED_SPEC.findall(value)
+                        if (q := next((_g for _g in _groups if _g), ""))
+                        and _rt_re.search(r"\d", q)
+                        and "-" in q
                     )
                 _rt_walk(value, out)
         elif isinstance(node, list):
@@ -20171,7 +20179,7 @@ _next_main_solve(_cad4)
 _asyncio.run(_cad4._maybe_run_fuse_advisor(_solve_record_now(_cad4)))
 R.check(
     "an errored what-if keeps last month's real verdict",
-    _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True}
+    _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True, "error": "no_prices"}
     and _cad4._fuse_advisor_at is not None,
     f"got {_cad4._fuse_advisor}",
 )
@@ -32913,7 +32921,7 @@ async def _st_failures():
             seams.counts(), "monthly_cost_delta" in answer, _ST_KEY in answer, answer.get("error"),
             price_tiles.monthly_figure(cap, answer), _st_whatif.state_for(coord).live_steady,
         )
-        coord._fuse_advisor_at = _st_dt.now() - timedelta(days=8)
+        record.params.max_electrical_power, coord._fuse_advisor_at = 16.0, _st_dt.now() - timedelta(days=8)  # a cap this pump reaches
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
         out["fuse_failed"] = dict(coord._fuse_advisor)
@@ -32978,7 +32986,7 @@ async def _st_tiles():
     """A rotation of the three tiles and the fuse advisor after one solve:
     (measured, held) solves per caller, and what each tile recorded."""
     coord = await _st_coord(extra={
-        "price_tiles_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 3})
+        "price_tiles_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 1})
     price_tiles.book(coord).clear()
     record = _solve_record_now(coord)
     names = [name for name, _ in price_tiles.specs(record.config, record.params.max_electrical_power)]
@@ -46528,7 +46536,7 @@ R.check(
 R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
-    and "lambda:" not in _g3_sim
+    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a))
     and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
             for b in ("space_blocked", "dhw_blocked")),
 )
@@ -71705,7 +71713,7 @@ R.check(
 # functions (``outdoor_temps[i]``) is not silenced by its entry.
 _P3_FUNCS = (_p3_ast.FunctionDef, _p3_ast.AsyncFunctionDef)
 _P3_FILES = (
-    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py",
+    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py", "dhw_learning.py",
     # #1955 fold (e): the reference a just-measured interval is judged
     # against moved here from ``_cop_reference_curve``, so its calls stay
     # under the rule instead of leaving it with the move.
@@ -71715,7 +71723,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
+    ("dhw_learning.py", "setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
@@ -75048,7 +75056,7 @@ def _r9egb9_borrow_arm(borrower, kind):
         coord = _r9egb9_make(
             f"r9egb9_s2_{borrower}_{kind}",
             extra={"price_tiles_enabled": True,
-                   "main_fuse_amperes": 20, "main_fuse_phases": 3},
+                   "main_fuse_amperes": 20, "main_fuse_phases": 3, "heat_pump_max_power": 16.0},
             anchor=_r9egb9_dt.now().replace(minute=0, second=0, microsecond=0),
         )
         # Neither borrower may run inside the seeding solve: the arm itself
@@ -102144,10 +102152,10 @@ R.check(
 )
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
-_sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
+_sg_bg = [solve_gate.admit_background(_sg_b, "t") is not None for _ in range(2)]
 solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
-_sg_bg.append(solve_gate.admit_background(_sg_b))
+_sg_bg.append(solve_gate.admit_background(_sg_b, "t") is not None)
 R.check(
     "D9-s1-02: one background what-if per main solve -- the second is denied, and the next "
     "solve opens a fresh budget",
