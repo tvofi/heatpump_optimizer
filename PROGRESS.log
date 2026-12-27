@@ -15,3 +15,4 @@
 1798371383 CKPT 57/57 bit-equal null verified; features_surface 1327/1327 PASS; features_plan & features_model running; D12 rows 1,4,5,8,9 complete (3v) + 0,2,10 partial snapshot 217e37c7e433
 1798371395 HB alive
 1798371662 HB alive
+1798371823 HB parta base at 209/478; entities.py running (~19m)
