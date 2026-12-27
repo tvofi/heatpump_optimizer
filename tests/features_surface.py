@@ -13337,7 +13337,9 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 19.0, two_zone_enabled=True, buffer_tank_volume=500.0)
+# Starting at 18.3 C heats at step 0 (above 18.0 + 0.15 C) for the 17.5 C night floor;
+# from 19.0 C the #4952 solver finds a cheaper coasting plan (idle_coasting at step 0).
+_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 18.3, two_zone_enabled=True, buffer_tank_volume=500.0)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}
@@ -13345,7 +13347,7 @@ R.check("the reported house heats at the dearest price for a floor it is above n
         "names the upper zone, its minimum, and where and when it would be under it",
         _why_far.power_schedule[0] > 0.05 and _why_now["price"] == 3.0 and _why_far.upper_temp_trajectory[1] > 18.15
         and _why_now["space_reason"] == "later_floor" == _why_space["reason"] and _why_space["channel"] == "space"
-        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 18.0 and _why_floor["without_c"] < 18.0
+        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 17.5 and _why_floor["without_c"] < 17.5
         and datetime.fromisoformat(_why_floor["at"]) > _WHY_T0 + timedelta(hours=1), str(_why_now["why_now"]))
 _why_rows = _why_space["drivers"]
 R.check("its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to "

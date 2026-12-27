@@ -7095,11 +7095,12 @@ async def _zr_calls(groups):
     return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
 
 
-_zr_slots = tuple(_zr_replace(g, actuation_slot=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
+_zr_slots = tuple(_zr_replace(g, rooms=(f"climate.{g.group_id}",), sensor_entity=f"climate.{g.group_id}")
                   for g in _ZR_THREE)
 (_zr_reached, _zr_stored), (_zr_plain, _) = _lc_run(_zr_calls(_zr_slots)), _lc_run(_zr_calls(_ZR_THREE))
-R.check("a house whose groups store thermostats and valves writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
-        _zr_stored == _zr_slots and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
+R.check("a house whose groups name thermostats writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
+        _zr_stored == _zr_slots and not hasattr(_zr_zg, "ZoneActuationSlot")
+        and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
         and _zr_reached == _zr_plain, str(_zr_reached))
 
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
