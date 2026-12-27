@@ -1,0 +1,43 @@
+=== regret_oracle.py edge-case probes ===
+step_minutes=0: (23.5, 'energy store since 2026-01-15', 24.0, 48.0, 'promises 2026-01-15,2026-01-16')
+step_minutes=-60: RAISED Refuse: <tmp>.json: promise 2026-01-15 has non-positive step_minutes -60
+step_minutes=60: (23.5, 'energy store since 2026-01-15', 24.0, 24.0, 'promises 2026-01-15,2026-01-16')
+len(costs)==1: (23.5, 'energy store since 2026-01-14', 24.0, 0.0, 'promises 2026-01-15')
+options None override: (23.5, 'energy store since 2026-01-14', 24.0, 20.0, 'promises 2026-01-15')
+(Note: entry_config.py:504 documents "A stored None is no value (v4.0.0 T3) and is dropped".)
+
+=== harness_headers.py contract_defects probes ===
+kw_import_module_late: ()
+for_import_before_pin: ()
+try_import_late: ('pin',)
+pos_import_module_late: ('pin',)
+dunder_import_late: ('pin',)
+def_import_module_nopin: ('pin',)
+if_pin_then_num: ('pin',)
+contract_scan defects: []
+
+=== brief_lint.mjs PLAYBOOK_STATELESS_RULES probes ===
+round_12 => []
+round12 => [ 'playbook round: round12: stateless playbook: use round N' ]
+R12_DASH => [ 'playbook round: R12-TEST: stateless playbook: use round ' ]
+r12_bare => []
+subsec => [
+  'playbook round: round 12: stateless playbook: use round ',
+  'playbook version: v11.0.0: stateless playbook: cite decisi',
+  'playbook date: 2026-12-27: stateless playbook: cite pro',
+  'playbook issue: #4955: stateless playbook: refer to the '
+]
+round_start_sub => [ 'playbook round: audit-r12: stateless playbook: use round' ]
+
+=== D7.M9 registration check ===
+rotation D7 steps: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9']
+scopes D7 steps: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9']
+scopes D7 s3: [{'files': ['**'], 'steps': ['M5', 'M6', 'M8', 'M9']}]
+
+=== #2227 full-path citations in dev/governance ===
+dev/governance/dimensions/D13.md:35: 4. **DORA's four keys, by job.** `dev/audit/rounds/round4/D11/dora_keys.py` is
+dev/governance/roles/COMMON.md:52:    cannot rewrite (e.g. #961 `D12/units.py` keyed on `unit_of_measurement`).
+
+=== cloud_relay.sh placeholder check ===
+dev/governance/roles/fix-review.md:8:`verdict <pr> <head40>`, push `probe/rev-<pr>-<nonce first 8>`). Evidence names distinct
+tools/audit/seat/cloud_relay.sh:1326: | sed -e "s/<pr>/9/g" -e "s/<head40>/$h/g" -e "s/<nonce first 8>/${n:0:8}/g" -e "s/<nonce>/$n/g"; }

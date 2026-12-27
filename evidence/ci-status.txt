@@ -1,0 +1,42 @@
+=== Live CI snapshot for PR #4955 at e01f282811dec197be5ee1788e5ccb76dd4eeec1 ===
+Workflow runs:
+  52138794968  CI  pull_request         in_progress
+  52138795059  CI  pull_request         failure (gate: FAIL run(s) [52138794968] at this head are still being judged; their gate decides)
+  52138807554  CI  pull_request_review  failure (gate: FAIL run(s) [52138794968] at this head are still being judged; their gate decides)
+
+Run 52138794968 jobs:
+failure	tests / nightly-status	161223099354
+in_progress	governance / instrument-self-tests	161223099308
+in_progress	tests / closures	161224376354
+in_progress	tests / coverage	161224376422
+skipped	governance / record	161223101476
+skipped	kernel-points	161223101341
+skipped	tests / mutation-autofix	161224103304
+skipped	tests / mutation-pins	161224102580
+success	arch-score / arch-score	161223099512
+success	budget-raise-gate / budget-raise-gate	161223099517
+success	cancel-superseded	161222589786
+success	codeql / Analyze (actions)	161223099176
+success	codeql / Analyze (javascript-typescript)	161223099159
+success	codeql / Analyze (python)	161223099140
+success	governance / env-matrix	161223099156
+success	governance / policy-docs	161223099263
+success	governance / wave-script	161223099265
+success	hassfest / hassfest	161223099152
+success	prelude	161222589366
+success	tests / arch-instrument	161224376350
+success	tests / briefs	161223099380
+success	tests / browser	161224376352
+success	tests / closure-scope	161223099657
+success	tests / fast (3.14, 1/4)	161224376410
+success	tests / fast (3.14, 2/4)	161224376454
+success	tests / fast (3.14, 3/4)	161224376431
+success	tests / fast (3.14, 4/4)	161224376413
+success	tests / mutation	161223099329
+success	tests / typing	161224376404
+success	validate / validate-hacs	161223099331
+
+tests / nightly-status detail:
+  NIGHTLY FAILED: slow failed last night.
+  scheduled run 52033890447, 2026-12-27T00:49:32+00:00, head aa618b5, run conclusion 'failure'
+  failing job: slow (job 160887363455)

@@ -1,0 +1,45 @@
+=== Targeted mutation proofs at e01f282811dec197be5ee1788e5ccb76dd4eeec1 ===
+
+mut_ro_M9_1_options (tools/audit/regret_oracle.py:373 reverted to entry = raw_entry["data"]):
+  rc=1 AssertionError: expected 24.0 got 0.0
+
+mut_ro_M9_2_slice (tools/audit/regret_oracle.py:408 disabled with if False:):
+  rc=1 AssertionError: expected 24.0 got 48.0
+
+mut_ro_decode_row (tools/audit/regret_oracle.py:439 narrowed except to ZeroDivisionError):
+  ValueError: invalid issued forecast keys: ['bad']
+
+mut_cg_nul (tools/audit/seat/content_guard.py:135 removed "\x00" not in ln):
+  FAIL NUL-bearing matching line fails closed with path, not unreadable git grep: (True, True), expected (False, True)
+  FAIL name: a leaking name in a root commit: (False, True), expected (True, False)
+  SELF-TEST FAIL 2
+
+mut_cg_crlf (tools/audit/seat/content_guard.py:143 removed .rstrip(b"\r")):
+  FAIL unchanged CRLF line on main is not charged again: {'home-directory', 'account-name', 'host-path'}, expected set()
+  SELF-TEST FAIL 1
+
+mut_r10_hm_config (dev/audit/harnesses/r10_heat_meter.py:129 removed self._config = {}):
+  rc=1 AttributeError: 'Gate' object has no attribute '_config'
+
+mut_r10_hm_kwargs (dev/audit/harnesses/r10_heat_meter.py:133 removed **_kwargs from _learning_frozen):
+  rc=1 TypeError: Gate._learning_frozen() got an unexpected keyword argument 'sample'
+
+mut_hh_try_late (tests/harness_headers.py:966 reverted to Import/ImportFrom only):
+  rc=1 AssertionError (try_late no longer returns ('pin',))
+
+mut_hh_imp_late (tests/harness_headers.py:927 disabled ast.Call branch):
+  rc=1 AssertionError (imp_late no longer returns ('pin',))
+
+brief_lint.mjs (copied tools/policy tree):
+  section_off: errs=[]
+  drop_round: errs=["playbook version","playbook date","playbook issue"]
+  drop_version: errs=["playbook round","playbook round","playbook date","playbook issue"]
+  drop_date: errs=["playbook round","playbook round","playbook version","playbook issue"]
+  drop_issue: errs=["playbook round","playbook round","playbook version","playbook date"]
+
+p11_write_record.py (reverted external[f] -> OUTSIDE branch):
+  base_type_of_os= ('', '') (OUTSIDE)
+  mut_type_of_os= None
+
+review_packet.py (reverted .strip() on git rev-parse --git-common-dir):
+  newline_in_path: True 'ptimizer/.git\n/hpo-unread.json'

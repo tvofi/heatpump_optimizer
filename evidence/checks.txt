@@ -1,0 +1,28 @@
+=== Executed checks at e01f282811dec197be5ee1788e5ccb76dd4eeec1 ===
+
+- git merge-base origin/main HEAD: 5058e9d1086f91df5e33afec140ce3120f1197e2
+- origin/main: 4d5b96bb01332597d49d4138b425ee278c4b6766 (only tools/ci/selftest_closures.json changed since merge base; zero dev/governance/roles/ drift)
+- git merge-tree --write-tree origin/main HEAD: exit 0, tree 89a2cc71d18a622c858319574c98925044312904
+- git diff 5058e9d1086f..HEAD -- VERSION custom_components/ RELEASE_NOTES.md '*manifest.json': empty
+- node tools/policy/policy_lint.mjs: TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes
+- node tools/policy/policy_lint.mjs --budgets: fix-review.md 140/140 lines, ~2719/2775 tokens; always-loaded ~3581 (cap 3349+500=3849); corpus ~70496 (cap 71488+500=71988); role fixer ~6239 (cap 5852+500=6352); role record ~7208 (cap 7405+500=7905); role policy ~9935 (cap 9958+500=10458)
+- node tools/policy/brief_lint.mjs: TOTAL: 0 error(s) across 43 file(s); all fixtures ok
+- node tools/policy/check-wave-script.mjs: 329 passed, 0 failed
+- python3 tools/audit/check_scopes.py --repo .: ref=e01f282811dec197be5ee1788e5ccb76dd4eeec1 seats=81 unclassified=0; harness citations: 0 un-cited
+- python3 -I tools/policy/role_pack.py check: all 8 roles ok (fixer, fix-review, designer, design-review, root-cause, verifier, judge, finder)
+- python3 tools/audit/seat/ref_privacy.py --check: 38 file(s) with a push site, 14 guarded, 607 line(s) added since 5058e9d1086f judged, 0 refused
+- python3 tools/audit/seat/tmp_paths.py --check: 0 refused, 0 stale allow entries at HEAD
+- bash .claude/hooks/stop-selfcheck.sh --self-test: 42 passed, 0 failed
+- bash tools/audit/seat/cloud_relay.sh --self-test: cloud_relay self-test: 601 checks, 0 failed
+- python3 tools/audit/regret_oracle.py --self-test: SELF-TEST passed (80 arms)
+- python3 -u tools/audit/seat/content_guard.py --self-test </dev/null: SELF-TEST PASS (RC=0)
+- python3 tests/structure.py: STRUCTURE RATCHET PASSED (25/25)
+- harness_headers.contract_scan(None, LEGACY_CONTRACT_EXEMPT, Path('.')): []
+- python3 tools/audit/classes/p11_write_record.py --controls: RESULT controls_classes=1 failed=0
+- PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_heat_meter.py: exit 0 (5 arms)
+- PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_slot_floor_twins.py: exit 0, RESULT unclassified_seams=0 count (pre-existing pump_arbiter._observe AttributeError on 10 probes)
+- python3 tools/audit/carry_audit.py --repo . check --body <pr4955>: CARRY-AUDIT: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s)
+- node tools/policy/policy_lint.mjs --pr-body <pr4955>: PR-BODY: 0 error(s) (red-history skipped because --head not passed)
+- Note: review_packet.py --self-test ran prior to structure.py in the same chained shell command and exited 0 (output truncated past 369 lines by the runner).
+- Note: tests/harness_headers.py full script timed out / stalled in background shell without </dev/null; contract_scan + targeted contract_defects probes ran directly.
+- Note: check_scopes.py --self-test was canceled after check_scopes.py --repo . passed to free CPU.
