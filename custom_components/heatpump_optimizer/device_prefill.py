@@ -1,10 +1,10 @@
 """Option values read from a heat pump's own Home Assistant device (#1067).
 
 ``modbus_prefill`` reads a GCHV package's register sensors by entity-id
-prefix. A pump that is integrated rather than polled over Modbus has no such
-prefix: its entities belong to a *device* in Home Assistant's registries, and
-the user knows the device by name, not by the slug its entity ids happen to
-carry. This module is the other end of :func:`modbus_prefill.snapshot`'s
+prefix. A pump integrated rather than polled over Modbus has no such prefix.
+Its entities belong to a *device* in Home Assistant's registries, and the user
+knows the device by name, not by the slug its entity ids happen to carry.
+This module is the other end of :func:`modbus_prefill.snapshot`'s
 resolver input -- it turns one device's entity-registry records into the same
 ``role -> ResolvedRole`` map ``modbus_prefill.candidates`` returns, so
 :func:`modbus_prefill.infer` reads a device and a Modbus package identically.
@@ -17,11 +17,11 @@ Two rules are the contract, and ``tests/features.py`` pins each:
   table was derived from; an integration with no table resolves nothing
   here. ``localtuya`` has no table, and that is a decision rather than an
   omission: its records are a device id, a DP number and the user's own
-  names, and nothing in them names firmware. DP numbers are not identity --
+  names, and nothing in them names firmware. DP numbers are not identity:
   dp 105 is the outdoor probe in the config below and a select's option in
-  another of the same corpus, and dp 107 is a tank in one source and a wired
-  controller in the other -- so a DP-keyed table would be this repository's
-  Tuya meanings worn by a device of unknown firmware. What carries those
+  another of the same corpus. dp 107 is a tank in one source and a wired
+  controller in the other. A DP-keyed table would therefore wear this
+  repository's Tuya meanings on a device of unknown firmware. What carries those
   devices is ``name_match``, W1067-G7b-3's fallback, which
   :func:`resolve_with_fallback` applies to the roles
   :func:`resolve` left empty.
@@ -71,11 +71,10 @@ class Resolution(NamedTuple):
     ``roles`` is what ``modbus_prefill.snapshot`` reads. ``source`` is the
     page's account of itself, one label per role: a source table's own
     platform, or ``name_match.SOURCE`` where nothing but a name matched. It is
-    the plan's "Resolved plus the source name, carried for the disclaimer",
-    and it rides here rather than on ``ResolvedRole`` for one reason -- the
-    role map is the object the null control compares byte for byte against the
-    merge base, and a field added to it would be a difference in every
-    fixture. A label nothing displays costs a lookup; a field costs that.
+    the plan's "Resolved plus the source name, carried for the disclaimer".
+    It rides here rather than on ``ResolvedRole`` because the role map is
+    compared byte for byte against the merge base. A field added to it would
+    change every fixture; a label nothing displays costs a lookup.
     """
 
     roles: dict[str, ResolvedRole]
@@ -114,9 +113,9 @@ class EntityRecord(NamedTuple):
 #: field: ``fault_description`` carries ``code: fault``.
 #:
 #: Each role is paired with the register carrying the same meaning in the
-#: generated Modbus package, so the two sources agree on what is being read:
-#: T4 is register 1, temp_current_f (the tank, dp 26) is 206, temp_current
-#: (dp 10, Midea T1) is 4, Tin (dp 101, TW_in) is 3, and DHWSET (dp 104) is
+#: generated Modbus package, so both sources agree on what is read. T4 is
+#: register 1, temp_current_f (the tank, dp 26) is 206, and temp_current
+#: (dp 10, Midea T1) is 4. Tin (dp 101, TW_in) is 3, and DHWSET (dp 104) is
 #: register 404 -- **at scale 1.0, where the register is tenths**.
 #:
 #: ``Tout`` (dp 106) is the plate outlet, not T1, and is deliberately not
@@ -160,10 +159,10 @@ _TUYA_HEAT_PUMP_SIGNATURE = (
 #: prove, in ``devices/fisher_water_heatpump.yaml``: dp 105 is the sensor
 #: "Outdoor temperature" and dp 101 the sensor "Inlet temperature" (the plate
 #: heat exchanger inlet, register 3's TW_in). Its dp 106 sensor "Outlet
-#: temperature" is the plate outlet -- Tout, not the T1 supply -- and is
-#: deliberately not mapped. dp 10 and dp 26 are attributes of the config's
-#: ``climate`` entity and dp 104 and dp 107 of its ``water_heater``, so no
-#: entity slot can take them.
+#: temperature" is the plate outlet (Tout, not T1 supply) and is deliberately
+#: not mapped. Attributes dp 10 and dp 26 belong to the config's ``climate``
+#: entity, and dp 104 and dp 107 to its ``water_heater``, so no entity slot
+#: can take them.
 _TUYA_LOCAL: dict[tuple[str, str], tuple[str, float]] = {
     ("sensor", "sensor_outdoor_temperature"): (CONF_OUTDOOR_TEMP_ENTITY, 1.0),
     ("sensor", "sensor_inlet_temperature"): (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, 1.0),
@@ -221,11 +220,10 @@ def _matched_keys(
     matched: dict[tuple[str, str], str] = {}
     for record in records:
         unique_id = record.unique_id.lower()
-        # Keyed by the asked-for pair, not the record's domain. Keying by the
-        # record's domain would encode the domain a second time and quietly
-        # neutralise a wrong match: a select whose unique id ends in the
-        # night_mode switch's key would land under ("select", "night_mode"),
-        # which no source asks for, so the domain test below would look
+        # Keyed by the asked-for pair, not the record's domain. Encoding the
+        # record's domain would neutralise a wrong match: a select ending in
+        # the night_mode switch's key would land under ("select", "night_mode").
+        # No source asks for that pair, so the domain test would look
         # load-bearing while proving nothing.
         pairs = [
             (domain, key)
@@ -275,12 +273,12 @@ def resolve(records: Iterable[EntityRecord]) -> dict[str, ResolvedRole]:
 def _table_sources(
     records: Iterable[EntityRecord], roles: Mapping[str, ResolvedRole]
 ) -> dict[str, str]:
-    """``role -> the platform whose table resolved it``.
+    """``role -> platform`` from present tabled platforms naming that role.
 
     Read off the registered tables rather than carried through ``resolve()``,
     so that function's own answer stays exactly what it was. Platforms are
-    sorted, because a device whose records span two tabled integrations is
-    resolved deterministically rather than by set order.
+    sorted for determinism across multiple tabled integrations, last winning;
+    this does not verify which platform's signature matched (#4381).
     """
     present = sorted({record.platform for record in records if record.platform in _SOURCES})
     return {
@@ -323,14 +321,13 @@ def disclaimer(
     ``strings.json``.
 
     ``names`` (#1262) maps ``entity_id`` to the friendliest display name the
-    page could see -- the caller builds it from the state's
-    ``friendly_name`` and the registry record's ``original_name`` -- and a
-    named entity prints as ``name (entity_id)``: the name is what the user
-    recognises, the id is what makes the row checkable. Absent (or empty), the
-    pair degrades to the bare ``entity_id`` exactly as before, which is the
-    null control: a device with no names anywhere is still fully accounted
-    for. The module takes the mapping rather than reading it itself so it
-    stays free of Home Assistant imports.
+    page could see, built from the state's ``friendly_name`` and the registry
+    record's ``original_name``. A named entity prints as ``name (entity_id)``:
+    the name is recognisable, and the id makes the row checkable. Absent (or
+    empty), the pair degrades to the bare ``entity_id`` exactly as before,
+    which is the null control: a device with no names anywhere is still fully
+    accounted for. The module takes the mapping rather than reading it itself
+    so it stays free of Home Assistant imports.
     """
     roles = {} if resolution is None else resolution.roles
     source = {} if resolution is None else resolution.source

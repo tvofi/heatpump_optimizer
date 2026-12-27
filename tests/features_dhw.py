@@ -3,7 +3,7 @@
     PYTHONPATH=tests/hastub python tests/features_dhw.py
 
 This is the `dhw` seam's script. The frozen feature script takes no new span
-and no new line (dev/audit/harnesses/features_freeze.py); the legionella
+and no new line (dev/audit/harnesses/features_freeze.py). The legionella
 cycle's R11 checks run here instead, in their own process, over fixtures built
 below: a switch that reverts or refuses, a coordinator on a fake bus, and the
 planner's block of a cycle.
@@ -945,7 +945,7 @@ from homeassistant.helpers import storage as _al_disk  # noqa: E402
 from plants import _LC_DATA  # noqa: E402
 
 from heatpump_optimizer.const import DHW_DISINFECTION_LOST_MINUTES as _AL_LOST_M  # noqa: E402
-from heatpump_optimizer.store import off_domain as _al_off_domain  # noqa: E402
+from heatpump_optimizer.store_schema import off_domain as _al_off_domain  # noqa: E402
 
 _AL_OLD, _AL_NEW = "switch.al_old", "switch.al_new"
 _AL_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)

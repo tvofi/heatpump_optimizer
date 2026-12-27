@@ -90,12 +90,18 @@ def ablated() -> set[str]:
     return {c for c in os.environ.get("ARCHSCORE_ABLATE", "").split(",") if c}
 
 
-STDLIB_WALK = ast.walk
+STDLIB_WALK, STDLIB_CHILDREN = ast.walk, ast.iter_child_nodes
+_WALKED = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def _walk(node: ast.AST):
     """``ast.walk``, the same nodes in the same order, without its two inner generators: a measurement
-    walks millions of nodes and spends a quarter of its time there."""
+    walks millions of nodes and spends a quarter of its time there. A module, class or function of a parsed
+    tree is walked once, and its nodes are remembered."""
+    return iter(C.remembered(node, "walk", lambda: list(_nodes(node)))) if isinstance(node, _WALKED) else _nodes(node)
+
+
+def _nodes(node: ast.AST):
     todo = deque((node,))
     pop, add = todo.popleft, todo.append
     while todo:
@@ -111,7 +117,19 @@ def _walk(node: ast.AST):
         yield node
 
 
-ast.walk = _walk
+def _children(node: ast.AST):
+    """``ast.iter_child_nodes``, the same nodes in the same order, without its inner generator."""
+    out = []
+    for name in node._fields:
+        value = getattr(node, name, None)
+        if isinstance(value, ast.AST):
+            out.append(value)
+        elif isinstance(value, list):
+            out += [item for item in value if isinstance(item, ast.AST)]
+    return iter(out)
+
+
+ast.walk, ast.iter_child_nodes = _walk, _children
 
 
 def load_structure(root: Path):
@@ -133,7 +151,8 @@ def structure_rows(root: Path) -> dict:
     off = ablated()
     S = load_structure(root)
     S.seam_metrics = _stub_seams
-    S.in_function_copies = lambda trees: []  # not a score metric, and a tenth of the run
+    S.module_trees = lambda: [(p, C.parsed(p, root)) for p in sorted(S.PACKAGE_DIR.rglob("*.py"))]
+    S.in_function_copies = S.unloaded_package_imports = lambda trees: []  # neither is a score metric
     K.ANNOTATED_AS_PLAIN = "C26" not in off
     if "C3" not in off:
         S.duplicate_clones = lambda trees, *a, **kw: K.gapped_clones(S, trees)

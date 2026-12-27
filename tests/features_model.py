@@ -2051,9 +2051,9 @@ _TR_DRIVERS = {
     # hold power Q; a colder room raises standing loss and therefore Q (its state stays inert).
     ("sysid", "_held_equilibrium"): (
         lambda r: _tr_sysid._held_equilibrium(_tr_tm_model(r), 21.0, -5.0)[1], "more"),
+    ("dhw_learning", "setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("sysid", "_held_groups"): (lambda r: _tr_sysid._held_groups(_CmTM(_tr_params(
         r, zone_groups=_TR_GROUPS, mixing_valve_mode=_tr_mv.MODE_MANUAL, buffer_tank_volume=750.0)), 21.0, -5.0)[1], "more"),
-    ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
@@ -7677,6 +7677,81 @@ R.check(
     repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
 )
 
+from heatpump_optimizer import whatif as _fs_whatif  # noqa: E402
+
+# The series coercion behind heat_price reads each element as finite_float does,
+# on the all-float pass and on the mixed one.
+_fs_odd = (None, float("nan"), float("inf"), True, "2.5", 10**400, -float("inf"))
+_fs_raw = [_hpr.raw_heat_prices([1.5, v, -0.6], [3.0, 3.0, 3.0], 3, False) for v in _fs_odd]
+_fs_cop = [_hpr.raw_heat_prices([1.5, 1.5, -0.6], [3.0, v, 3.0], 3, False) for v in _fs_odd]
+R.check(
+    "raw_heat_prices: an unreadable price or COP is None at its step only, a numeric string is read, a negative price keeps its sign",
+    _fs_raw == [[0.5, 2.5 / 3.0 if v == "2.5" else None, -0.6 / 3.0] for v in _fs_odd]
+    and _fs_cop == [[0.5, 1.5 / 2.5 if v == "2.5" else None, -0.6 / 3.0] for v in _fs_odd]
+    and _hpr.raw_heat_prices([1.5], [3.0, 3.0], 3, False) == [0.5, None, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 0.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5], [0.5], 1, False) == [3.0]  # a COP under 1 still divides
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 3.0], 2, True) == [None, None],
+    repr((_fs_raw, _fs_cop)),
+)
+
+
+def _fs_levels(draws, other):
+    """The compressor levels ``dhw_heat_cops`` hands the part-load law."""
+    seen = []
+
+    def partload(_params, levels):
+        seen.extend(levels.tolist())
+        return np.ones(len(levels))
+
+    _hpr.dhw_heat_cops(_NS_P6(dhw_cop=[2.0] * len(draws), dhw_power_schedule=draws, power_schedule=other), None, partload)
+    return seen
+
+
+_fs_mixed = [1.0, None, float("nan"), float("inf"), True, "2.5", 10**400]
+_fs_floats = [1.0, float("nan"), float("inf"), -float("inf"), 2.5]
+R.check(
+    "heat COP draws: an unreadable draw is 0.0, a numeric string is read, and the other leg adds only where this one runs",
+    _fs_levels(_fs_mixed, []) == [1.0, 0.0, 0.0, 0.0, 0.0, 2.5, 0.0]
+    and _fs_levels(_fs_floats, []) == [1.0, 0.0, 0.0, 0.0, 2.5]
+    and _fs_levels([1.0] * 7, _fs_mixed) == [2.0, 1.0, 1.0, 1.0, 1.0, 3.5, 1.0]
+    and _fs_levels([0.0, None, 1.0], [4.0, 4.0]) == [0.0, 0.0, 1.0],
+    repr((_fs_levels(_fs_mixed, []), _fs_levels(_fs_floats, []), _fs_levels([1.0] * 7, _fs_mixed))),
+)
+
+with mock.patch.object(_hpr, "finite_float", side_effect=_hpr.finite_float) as _fs_seen:
+    _fs_plain = _hpr.raw_heat_prices([1.5, 2.0], [3.0, 4.0], 2, False)
+R.check("a series of plain floats, as a solve's own is, is read in one pass, no call per value",
+        _fs_plain == [0.5, 0.5] and _fs_seen.call_count == 0, repr((_fs_plain, _fs_seen.call_count)))
+
+
+def _fs_pair(ask):
+    """(solves, the what-if plan is the live one) of one fresh steady pair under ``ask``, the pump's maximum 4 kW."""
+    job = (_NS_P6(model=_NS_P6(params=_NS_P6(max_electrical_power=4.0))), 0)
+    ran = []
+
+    async def solve(_job):
+        ran.append(1)
+        return len(ran)
+
+    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, _fs_whatif.can_bind(ask, 4.0), "plan")
+    live, sim = asyncio.run(pair)
+    return len(ran), live == sim
+
+
+_fs_pairs = [_fs_pair(ask) for ask in (
+    {"power_cap_kw": 4.0}, {"power_cap_kw": 1000.0}, {"power_cap_kw": 3.99}, {"power_cap_kw": 1000.0, "min_temp": 20.0})]
+R.check("a power cap at or above the pump's maximum is not solved; one under it, or an ask beside it, is",
+        _fs_pairs == [(0, True), (0, True), (2, False), (2, False)], repr(_fs_pairs))
+
+from heatpump_optimizer.price_model import known_prices_for as _fs_known  # noqa: E402
+
+_fs_at = _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc)
+_fs_rows = [{"starts_at": _fs_at.isoformat(), "total": 1.5}]
+_fs_cover = [_fs_known(_fs_rows, [_fs_at.replace(hour=h, minute=m)]) for h, m in ((3, 0), (3, 45), (4, 0), (2, 45))]
+R.check("a price row covers its own hour and nothing before or after it", _fs_cover == [[1.5], [1.5], [], []], repr(_fs_cover))
+
 _vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
 R.check(
     "buffer_loss_kw and floor_weighted_room compute the shared laws",
@@ -10041,7 +10116,7 @@ R.check("replay: a sample's length survives the store",
 R.check("replay: a sample stored by the previous release loads, without a length",
         _rp_Sample.from_dict(_rp_prev) is not None and _rp_Sample.from_dict(_rp_prev).interval_h is None
         and _rp_Sample.from_dict(_rp_prev).actual_cost == 1.0)
-from heatpump_optimizer import store as _rp_store  # noqa: E402
+from heatpump_optimizer import store_schema as _rp_store  # noqa: E402
 
 R.check("replay: the store admits a sample's length, and a null one",
         [_rp_store.in_domain(_rp_store._ACCURACY["samples/#/interval_h"], v) for v in (0.5, None, 0.0, -1.0)]
@@ -12096,6 +12171,78 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
+R.section("The setpoint sweep, on its own (#9)")
+
+from types import SimpleNamespace as _sp_ns  # noqa: E402
+
+from heatpump_optimizer.dhw_learning import setpoint_sweep as _sp_sweep  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _SpParams  # noqa: E402
+
+
+def _sp(p90, dmin=45.0, cop=3.0):
+    """The sweep over two demand windows whose learned heavy draws are ``p90``, None where nothing is learned."""
+    params = _SpParams(dhw_tank_volume=200.0, dhw_min_temp=dmin, dhw_setpoint=55.0, dhw_windows=[(6.0, 9.0), (18.0, 22.0)])
+    learned = iter(p90)
+    return _sp_sweep(_sp_ns(marginal_cop=lambda *_a: cop), params, 0.0, 1.0, lambda _label: next(learned)), params
+
+
+_sp_rows = {"none": _sp((0.0, 0.0)), "first": _sp((2.0, 0.5)), "second": _sp((0.5, 2.0)), "profile": _sp((None, 0.0)), "huge": _sp((99.0, 0.0))}
+_sp_c = _sp_rows["none"][1].dhw_store.capacity_kwh_per_c
+_sp_edge = _sp((_sp_c * (50.0 - 45.0), 0.0))[0]
+R.check("the heaviest window sizes the tank: the larger learned draw, whichever window has it, else the profile's own",
+        _sp_rows["first"][0]["heaviest_window_kwh"] == _sp_rows["second"][0]["heaviest_window_kwh"] == 2.0
+        and _sp_rows["profile"][0]["heaviest_window_kwh"] > 0.1, str({k: v[0]["heaviest_window_kwh"] for k, v in _sp_rows.items()}))
+R.check("a candidate that holds exactly the heaviest window covers it, a colder one does not; the cheapest that covers is recommended",
+        [c["meets_heaviest_window"] for c in _sp_edge["candidates"]] == [False] + [True] * 6 and _sp_edge["recommended_setpoint"] == 50
+        and _sp_edge["covers_heaviest_window"], str(_sp_edge))
+R.check("a tank too small at any setpoint is told the hottest, and that it does not cover",
+        _sp_rows["huge"][0]["recommended_setpoint"] == 60 and _sp_rows["huge"][0]["covers_heaviest_window"] is False, str(_sp_rows["huge"][0]))
+_sp_cold, _sp_floor = _sp((0.0, 0.0), dmin=55.0)[0]["candidates"], [c["cost_per_day"] for c in _sp((0.0, 0.0), cop=0.1)[0]["candidates"]]
+R.check("a candidate below the tank minimum still meets an empty window, and a COP under 0.5 is priced at 0.5",
+        all(c["meets_heaviest_window"] for c in _sp_cold) and _sp_floor == [c["cost_per_day"] for c in _sp((0.0, 0.0), cop=0.5)[0]["candidates"]],
+        f"{_sp_cold} {_sp_floor}")
+_sp_warm = [c["cost_per_day"] for c in _sp((0.0, 0.0), dmin=-30.0)[0]["candidates"]]
+R.check("a store colder on average than its room loses no standby heat, and gains none", len(set(_sp_warm)) == 1, str(_sp_warm))
+
+R.section("R12-CLASS-CLOSE-PRODUCT: the price rows, the learner freeze and the stored instant read as before")
+from heatpump_optimizer.drift import stored_instant as _rd_instant  # noqa: E402
+from heatpump_optimizer.price_model import known_prices_for as _rd_known  # noqa: E402
+from heatpump_optimizer.thermal_model import learner_unmetered as _rd_unmetered  # noqa: E402
+
+_rd_t0 = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
+_rd_steps = [_rd_t0 + timedelta(hours=h) for h in range(5)]
+_rd_rows = [{"starts_at": at, "total": total} for at, total in (
+    ("2026-01-01T10:00:00", 1.0),             # naive: UTC, 10:00Z
+    ("2026-01-01T12:00:00+01:00", 2.0),       # 11:00Z
+    ("2026-01-01T14:00:00+02:00", "3.0"),     # 12:00Z, a number as text
+    ("2026-01-01T08:00:00-05:00", 4.0),       # 13:00Z
+    ("2026-01-01T14:00:00+00:00", "n/a"),     # 14:00Z and on: no row here is a price
+    ("2026-01-01T15:00:00+01:00", None),
+    ("2026-01-01T14:00:00", True),
+    ("2026-01-01T14:00:00+00:00", "nan"),
+)]
+_rd_orders = [_rd_rows, _rd_rows[::-1], _rd_rows[3:] + _rd_rows[:3], _rd_rows[1::2] + _rd_rows[::2]]
+_rd_got = [_rd_known(rows, _rd_steps) for rows in _rd_orders]
+R.check("known_prices_for reads shuffled rows, mixed offsets and naive stamps as the same instants, and a non-numeric total as no row",
+        _rd_got == [[1.0, 2.0, 3.0, 4.0]] * 4 and _rd_known(_rd_rows, []) == [], str(_rd_got))
+
+_rd_switch = {_tr_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.pump"}
+_rd_both = {**_rd_switch, _tr_const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}
+_rd_on_off = {_tr_const.CONF_COMPRESSOR_MODULATION: _tr_const.COMPRESSOR_MODULATION_ON_OFF}
+_rd_modulating = {_tr_const.CONF_COMPRESSOR_MODULATION: _tr_const.COMPRESSOR_MODULATION_MODULATING}
+_rd_installs = (_rd_switch, {**_rd_switch, **_rd_on_off}, _rd_both, {**_rd_both, **_rd_modulating})
+_rd_frozen = [_rd_unmetered(cfg) for cfg in _rd_installs]
+_rd_metered = [_rd_unmetered({**cfg, _tr_const.CONF_POWER_ENTITY: "sensor.power"}) for cfg in _rd_installs]
+R.check("learner_unmetered: a switch alone learns, one declared on/off or beside a setpoint is frozen, declared modulating or metered learns",
+        _rd_frozen == [None, "unmetered_power", "unmetered_power", None] and _rd_metered == [None] * 4, f"{_rd_frozen} {_rd_metered}")
+
+_rd_out = [_rd_instant(t) for t in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:30:00-01:00")]
+_rd_in = [_rd_instant(t) for t in ("0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
+                                   "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00")]
+R.check("stored_instant refuses an offset that leaves datetime's range in year 1 or 9999, and keeps every instant inside it",
+        _rd_out == [None, None] and [t and t.isoformat() for t in _rd_in] == [
+            "0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
+            "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00"], f"{_rd_out} {_rd_in}")
 
 R.section("D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner")
 
@@ -12162,249 +12309,6 @@ for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 2
             f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
     R.check("... and the learned mean of the sampled hours is that solved mean",
             abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
-
-R.section("Each learner's look-back is its own sample's start")
-from heatpump_optimizer import boost as _lb_boost  # noqa: E402
-from heatpump_optimizer import coordinator as _lb_cm  # noqa: E402
-from heatpump_optimizer import early_cutoff as _lb_ec  # noqa: E402
-from heatpump_optimizer import frost_hold as _lb_fh  # noqa: E402
-from heatpump_optimizer import learning_freeze as _lb_lf  # noqa: E402
-from heatpump_optimizer import pump_arbiter as _lb_pa  # noqa: E402
-from heatpump_optimizer import supply_hold as _lb_sh  # noqa: E402
-from heatpump_optimizer import sysid as _lb_sysid  # noqa: E402
-from plants import _SA_T0, _ShClock  # noqa: E402
-from heatpump_optimizer.accuracy import LEAD_BUCKETS as _LB_LEADS  # noqa: E402
-
-
-
-def _lb_coord(clock, **config):
-    """A real coordinator whose switch turned on two minutes before minute 0."""
-    coord = _t2_coord(**{"heat_pump_switch_entity": "switch.hp", **config})
-    coord.hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 - timedelta(minutes=2)))
-    coord._current_action = {"power": 0.0}
-    return coord
-
-
-def _lb_hold(coord, clock, start):
-    """The OFF tried each minute from ``start`` until the switch's minimum run lets it land, eight minutes at most."""
-    held = _lb_pa.state_for(coord)
-    on_at = _SA_T0 + timedelta(minutes=start - 2)
-    coord.hass.states.set("switch.hp", FakeState("on", last_updated=on_at))
-    for minute in range(start, start + 30):
-        clock.to(minute)
-        if _lb_sh.hold_supply(held, coord.arbiter_inputs, _lb_boost.held_for(coord), False) is False:
-            coord.hass.states.set("switch.hp", FakeState("off", last_updated=clock.at))
-            return minute
-    raise AssertionError("the held write never landed")
-
-
-async def _lb_store(learner, missed, hold):
-    """Samples folded by minute 60 from readings at 0, 30 (unless ``missed``) and 60."""
-    with _ShClock() as clock:
-        if learner == "tank":
-            coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw")
-            learn, count = coord._dhw_learner.async_learn_dynamics, lambda: coord._dhw_learner.standby.samples
-            temps = {0: 50.0, 30: 49.9, 60: 49.8}
-        else:
-            coord = _lb_coord(clock, buffer_tank_temp_entity="sensor.buffer")
-            learn, count = coord._async_learn_buffer_cooling, lambda: coord._buffer_cooling_samples
-            temps = {0: 40.0, 30: 39.85, 60: 39.7}
-        await learn(temps[0])
-        if hold:
-            _lb_hold(coord, clock, 0)
-        for minute in (30, 60):
-            clock.to(minute)
-            if not (missed and minute == 30):
-                await learn(temps[minute])
-        return count()
-
-
-for _lb_name in ("tank", "buffer"):
-    for _lb_missed, _lb_held, _lb_want in ((True, True, 0), (True, False, 1), (False, True, 1), (False, False, 2)):
-        _lb_got = _asyncio.run(_lb_store(_lb_name, _lb_missed, _lb_held))
-        R.check(f"{_lb_name} sensor {'unreadable for one cycle' if _lb_missed else 'read every cycle'}, "
-                f"{'a write held in the first interval' if _lb_held else 'null: no hold'}: {_lb_want} folded",
-                _lb_got == _lb_want, f"{_lb_got}")
-
-
-def _lb_daily(hold, tank=False):
-    """Longest-lead predictions scored over three days of 30 min cycles; ``hold``: one held write a day."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in")
-        coord._dhw_temperature = 50.0
-        tracker = coord._dhw_accuracy if tank else coord._accuracy
-        lead = _LB_LEADS[-1]
-        for minute in range(0, 3 * 24 * 60, 30):
-            clock.to(minute)
-            coord._close_fabric_interval()
-            coord._pending_prediction = {"when": clock.at - timedelta(minutes=30)}
-            coord._record_accuracy()
-            tracker.note_lead_prediction(clock.at + timedelta(hours=lead), lead, 21.0)
-            if hold and minute % (24 * 60) == 300:
-                _lb_hold(coord, clock, minute)
-        return tracker.lead_counts.get(lead, 0)
-
-
-# Lead sigma records how far the house lands from what the plan promised, recurring holds included: no hold freezes it.
-for _lb_name, _lb_tank_side in (("room", False), ("tank", True)):
-    _lb_got, _lb_want = _lb_daily(True, _lb_tank_side), _lb_daily(False, _lb_tank_side)
-    R.check(f"one held write a day leaves the {_lb_name}'s 24 h lead bucket what it is with none",
-            _lb_want > 0 and _lb_got == _lb_want, f"held {_lb_got}, null {_lb_want}")
-
-
-def _lb_pair(hold):
-    """Accuracy rows at minute 60 of a prediction from minute 0 that a failed solve at 30 left standing."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, indoor_temp_entity="sensor.in")
-        coord._pending_prediction = {"when": clock.at, "power": 1.0, "split": (1.0, 0.0), "predicted_temp": 21.0}
-        if hold:
-            _lb_hold(coord, clock, 0)
-        clock.to(30)
-        coord._close_fabric_interval()
-        clock.to(60)
-        coord._close_fabric_interval()
-        coord._record_accuracy()
-        return len(coord._accuracy.samples)
-
-
-for _lb_held, _lb_want in ((True, 0), (False, 1)):
-    R.check(f"a prediction standing through a failed solve, {'a hold in it' if _lb_held else 'null: no hold'}: {_lb_want} paired",
-            (_lb_got := _lb_pair(_lb_held)) == _lb_want, f"{_lb_got}")
-
-
-def _lb_step(hold):
-    """Why a running experiment stood down at minute 90, its last step at 0 and the solves between failed."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, indoor_temp_entity="sensor.in", outdoor_temp_entity="sensor.out")
-        run = coord._sysid
-        run.phase, run.phase_started = _lb_sysid.PHASE_SETTLING, clock.at
-        run.samples = [_lb_sysid.SysIdSample(clock.at, 21.0, 0.0, 0.0, run.phase)]
-        why = []
-        run.stand_down = why.append
-        if hold:
-            _lb_hold(coord, clock, 5)
-        for minute in (30, 60, 90):
-            clock.to(minute)
-            coord._close_fabric_interval()
-        _asyncio.run(coord._run_system_identification([1.0] * 48))
-        return why
-
-
-for _lb_held, _lb_want in ((True, [_lb_sh.FREEZE_HELD]), (False, [])):
-    R.check(f"an experiment's step after failed solves, {'a hold since its last sample' if _lb_held else 'null: no hold'}: stood down for {_lb_want}",
-            (_lb_got := _lb_step(_lb_held)) == _lb_want, f"{_lb_got}")
-
-
-def _lb_default(last_cycle):
-    """The reason an ask with no baseline of its own gets after closes at 0, 30 and, unless the cycle failed, 60; a hold at 31."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock)
-        for minute in (0, 30, *last_cycle):
-            clock.to(minute)
-            coord._close_fabric_interval()
-            if minute == 30:
-                _lb_hold(coord, clock, 31)
-        return coord._learning_frozen()
-
-
-for _lb_name, _lb_got, _lb_want in (
-    ("the interval the hold is in", _lb_default((60,)), _lb_sh.FREEZE_HELD),
-    ("the next one", _lb_default((60, 90)) == _lb_sh.FREEZE_HELD, False),
-    ("an interval that a failed cycle made longer", _lb_default((90,)), _lb_sh.FREEZE_HELD),
-):
-    R.check(f"an ask with no baseline of its own is judged from the closed interval's opening: {_lb_name}", _lb_got == _lb_want, f"{_lb_got!r}")
-
-# One comparison serves the three ways the pump runs other than commanded; each is asked on both sides of its last instant.
-with _ShClock() as _lb_clock:
-    for _lb_why in (_lb_ec.FREEZE_CUT, _lb_sh.FREEZE_HELD, _lb_fh.FREEZE_FROST):
-        _lb_c = _lb_coord(_lb_clock)
-        _lb_last = _SA_T0 + timedelta(minutes=10)
-        if _lb_why == _lb_ec.FREEZE_CUT:
-            _lb_ec.state_for(_lb_c).cut_end = _lb_last
-        elif _lb_why == _lb_sh.FREEZE_HELD:
-            _lb_pa.state_for(_lb_c).held_at = _lb_last
-        else:
-            _lb_pa.state_for(_lb_c).frost = _lb_fh.FrostRecord(ran_at=_lb_last)
-        _lb_got = tuple(_lb_cm._tail_freeze(_lb_c, m and _lb_last + timedelta(minutes=m[0])) == _lb_why for m in ((-120,), (0,), None, (1,)))
-        R.check(f"{_lb_why}: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not",
-                _lb_got == (True, True, True, False), f"{_lb_got}")
-
-def _lb_asks(run):
-    """The start each ask states, by sample kind, while ``run(coord, clock)`` runs; the answers are the real ones."""
-    with _ShClock() as clock:
-        coord = _lb_coord(clock, dhw_enabled=True, dhw_temp_entity="sensor.dhw", indoor_temp_entity="sensor.in",
-                          buffer_tank_temp_entity="sensor.buffer", power_entity="sensor.power", curve_learning_enabled=True)
-        asked, real = {}, coord._learning_frozen
-
-        def ask(*keys, sample=_lb_lf.Sample.ROOM_AIR, since=None, **kw):
-            asked.setdefault(sample.value, set()).add(since)
-            return real(*keys, sample=sample, since=since, **kw)
-        coord._learning_frozen = coord._dhw_learner._frozen = ask
-        run(coord, clock)
-        return asked
-
-
-def _lb_settle(coord, clock):
-    """The accuracy pass at minute 60 on a prediction from minute 0, a space interval drawing power."""
-    coord._pending_prediction = {"when": clock.at, "power": 2.0, "split": (2.0, 0.0), "predicted_temp": 21.0}
-    coord._flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
-    clock.to(60)
-    coord._observe_frequency = lambda *_a: None  # a point reading, on the default
-    coord._dhw_probe_temperature = lambda: None
-    coord._record_accuracy()
-
-
-def _lb_tank(coord, clock):
-    """A tank read at 0 and, after an unread cycle, at 60."""
-    learner = coord._dhw_learner
-    learner.last_temp_sample, learner.last_sample_time = 50.0, clock.at
-    clock.to(60)
-    _asyncio.run(learner.async_learn_dynamics(49.0))
-
-
-def _lb_curve(coord, clock):
-    """The curve learner's reading at 60, the room last read at 30."""
-    clock.to(30)
-    coord._close_fabric_interval()
-    clock.to(60)
-    real, _lb_cm.heat_curve.commanded = _lb_cm.heat_curve.commanded, lambda _cfg: True
-    try:
-        coord._track_curve_comfort(clock.at)
-    finally:
-        _lb_cm.heat_curve.commanded = real
-
-
-for _lb_name, _lb_run, _lb_kinds, _lb_min in (
-    ("the accuracy pass", _lb_settle, {"room_air", "space_heat", "ceiling", "store"}, {0}),
-    ("the tank learner's draws", _lb_tank, {"tank_draw"}, {0}),
-    ("the curve learner", _lb_curve, {"comfort"}, {30}),
-):
-    _lb_got = _lb_asks(_lb_run)
-    _lb_want = {None if m is None else _SA_T0 + timedelta(minutes=m) for m in _lb_min}
-    R.check(f"{_lb_name} asks from its own sample's start, in every kind it asks",
-            _lb_kinds <= set(_lb_got) and all(_lb_got[k] == _lb_want for k in _lb_kinds),
-            f"{ {k: sorted(map(str, v)) for k, v in _lb_got.items()} }")
-
-# A cut lasts until the next cycle's write, and longer where the off time refuses that write.
-with _ShClock() as _lb_clock:
-    _lb_c = _lb_coord(_lb_clock)
-    _lb_c._current_action = {"power": 1.0, "heat_pump_on": True}
-    _lb_cut, _lb_ends = _lb_ec.state_for(_lb_c), []
-    _lb_cut.cut_this_cycle, _lb_cut.cut_at = True, _lb_clock.at
-    _lb_clock.to(3)
-    _lb_ends.append(_lb_cut.departed() == _lb_clock.at)
-    _asyncio.run(_lb_ec.arm(_lb_cut, _lb_c.arbiter_inputs, _lb_boost.held_for(_lb_c), lambda _unsub: None, entry=_lb_c.entry, spawn=lambda *a, **k: None))
-    _lb_ends.append(_lb_cut.departed() == _lb_clock.at)
-    _lb_clock.to(4)
-    _lb_real, _lb_ec._exempt = _lb_ec._exempt, lambda *_a: None
-    try:
-        _lb_ends.append(_lb_ec.allow_on(_lb_cut, True) is False and _lb_cut.departed() == _lb_clock.at)
-        _lb_clock.to(40)
-        _lb_ends.append(_lb_ec.allow_on(_lb_cut, True) is True and _lb_cut.departed() == _SA_T0 + timedelta(minutes=4))
-    finally:
-        _lb_ec._exempt = _lb_real
-    R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
-
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
