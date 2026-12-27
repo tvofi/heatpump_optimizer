@@ -61,3 +61,4 @@
 1798380135 HB alive
 1798380227 HB parta head at 230/478 (0 diffs in 205)
 1798380262 CKPT DONE handoff/r12-one-engine-p2=c1b23d70c2e056d54659f9024a1732db96e6c177; body_push.sh refused PREDICTOR (32 inherited reds vs origin/main, 0 vs f6ffcce2a12c), kept BODY.md+REFUSAL at handoff-wip/r12-one-engine-p2-body=09c29875801b19540e72bac2d506c7562bc916ba; D12 25/25 12b/13e/0w, follow 3b/1w(loss 1.1 unlearned), 57/57 bit-equal, archscore dS +0.0000 NULL snapshot 2b0f766fe72d
+1798380265 DONE finished
