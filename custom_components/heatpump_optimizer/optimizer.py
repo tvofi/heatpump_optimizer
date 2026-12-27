@@ -388,7 +388,7 @@ def _store_short(requirement: np.ndarray | None, temps: np.ndarray, prices: np.n
     row's of a batch; ``None`` where nothing is priced. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
     if requirement is None:
         return None
-    short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
+    short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row, dead_band=0.0)))) for row in np.atleast_2d(temps)]
     return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))
 
 
@@ -2042,8 +2042,8 @@ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_m
 
 
 def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
-    """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
-    under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
+    """The worst shortfall, K, of a DHW trajectory under its requirement beyond ``SHORTFALL_K``; 0.0 where it holds
+    or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
     return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
@@ -5977,7 +5977,7 @@ class HeatPumpOptimizer:
             predictive_info=dhw_plan_info(self.model, dhw_plan, optimal_dhw, step_hours, dt),
         )
         result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, fraction)
-        result.dhw_breach_cost = shipped.dhw_breach_cost
+        result.dhw_breach_cost = hot_water_breach_cost(self._dhw_requirement, dhw_temps, prices) * self.config.price_weight
         return result
 
     def _settlement_caps(

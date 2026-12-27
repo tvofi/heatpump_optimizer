@@ -150,13 +150,13 @@ def shortfall_price(prices: np.ndarray) -> float:
     return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
 
 
-def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
+def hot_water_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
     """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
-    initial tank temperature, which is not a planned one and is dropped."""
+    initial tank temperature, which is not a planned one and is dropped; gaps within ``dead_band`` read 0.0."""
     req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
     planned = planned[1:] if planned.size > req.size else planned
     steps = min(planned.size, req.size)
-    return req[:steps] - planned[:steps]
+    return np.where(((g := req[:steps] - planned[:steps]) <= dead_band) & (g > 0.0), 0.0, g)
 
 
 class Requirement(np.ndarray):
@@ -166,17 +166,16 @@ class Requirement(np.ndarray):
     owed: np.ndarray
 
 
-def owed_gaps(requirement: Any, temps: Any) -> np.ndarray:
+def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
     """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
-    return hot_water_gaps(getattr(requirement, "owed", requirement), temps)
+    return hot_water_gaps(getattr(requirement, "owed", requirement), temps, dead_band=dead_band)
 
 
 def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
     """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
     ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
     gaps = owed_gaps(requirement, temps)
-    short = gaps[gaps > SHORTFALL_K]
-    return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
+    return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0
 
 
 class _DhwLegionellaPlan(NamedTuple):
@@ -1549,7 +1548,7 @@ class DhwPlanner:
         when there is none). The greedy planner and the floor repair share it."""
         if temps is None:
             temps = self._dhw_plan_temps(plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw)
-        gaps = requirement - temps[1 : plan.size + 1]
+        gaps = hot_water_gaps(requirement, temps, dead_band=0.0)
         for i in np.where(gaps > SHORTFALL_K)[0]:
             if int(i) not in unreachable:
                 return temps, gaps, int(i)
@@ -2075,7 +2074,7 @@ class DhwPlanner:
         for _ in range(400):
             self._dhw_extend_temps(
                 temps, walk_from, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
-            short = np.flatnonzero(requirement - temps[1:] > SHORTFALL_K)
+            short = np.flatnonzero(hot_water_gaps(requirement, temps) > 0.0)
             k = next((int(i) for i in short if int(i) not in unreachable), None)
             if k is None:
                 break

@@ -7225,6 +7225,79 @@ R.check(
     f"{_bp_report([45.0, 40.0], [50.0, 44.6, 40.0])} {_bp_report([45.0, 40.0], [50.0, 46.0, 41.0])}",
 )
 
+# P09: hot_water_gaps owns the SHORTFALL_K dead band; dead_band=0.0 keeps raw gaps for the combi arm.
+_bp_db_req = np.array([50.0, 0.05, 50.0, 45.0]).view(_bp_dp.Requirement)
+_bp_db_req.owed = np.array([50.0, 0.05, 50.0, 45.0])
+_bp_db_tk = np.array([99.0, 49.96, 0.0, 49.94, 50.0])
+_bp_db_band = _bp_dp.hot_water_gaps(_bp_db_req, _bp_db_tk)
+_bp_db_raw = _bp_dp.hot_water_gaps(_bp_db_req, _bp_db_tk, dead_band=0.0)
+_bp_db_owed_raw = _bp_dp.owed_gaps(_bp_db_req, _bp_db_tk, dead_band=0.0)
+R.check(
+    "hot_water_gaps applies SHORTFALL_K by default, keeps negative gaps, and dead_band=0.0 preserves raw gaps",
+    _bp_db_band[0] == 0.0 and _bp_db_band[1] == 0.0 and abs(_bp_db_band[2] - 0.06) < 1e-9 and _bp_db_band[3] == -5.0
+    and abs(_bp_db_raw[0] - 0.04) < 1e-9 and _bp_db_raw[1] == 0.05 and abs(_bp_db_owed_raw[0] - 0.04) < 1e-9
+    and _bp_dp.hot_water_breach_cost([], [], np.array([])) == 0.0,
+    repr((_bp_db_band.tolist(), _bp_db_raw.tolist(), _bp_db_owed_raw.tolist())),
+)
+
+# Both writers of dhw_floor_breach_c (_publish_breach_reports and plan_breach.publish_causes) share SHORTFALL_K.
+def _bp_cause_info(requirement, trajectory):
+    gaps = _bp_dp.hot_water_gaps(requirement, trajectory)
+    res = SimpleNamespace(predictive_info={}, power_schedule=[1.0] * len(requirement), dhw_power_schedule=[0.0] * len(requirement))
+    _dsp_om.plan_breach.publish_causes(res, None, gaps, _dsp_om.plan_breach.Limits(np.ones(len(requirement)), None, None, 3.0, None))
+    return res.predictive_info
+
+
+R.check(
+    "dhw_floor_breach_c uses the SHORTFALL_K dead band on both _publish_breach_reports and publish_causes",
+    _bp_report([50.0, 0.05], [99.0, 49.96, 0.0]) == 0.0
+    and _bp_report([50.0, 50.0], [99.0, 49.94, 50.0]) == 0.06
+    and _bp_cause_info([50.0, 0.05], [99.0, 49.96, 0.0]) == {}
+    and _bp_cause_info([50.0, 50.0], [99.0, 49.94, 50.0]) == {"dhw_floor_breach_c": 0.06, "dhw_floor_breach_causes": ["idle_fuse"]},
+    repr((_bp_report([50.0, 0.05], [99.0, 49.96, 0.0]), _bp_cause_info([50.0, 0.05], [99.0, 49.96, 0.0]))),
+)
+
+# On a part-load derate solve, arm ranking still reads dhw_alone (M09), while result.dhw_breach_cost books the published walk.
+def _bp_derate_booked():
+    cfg = dict(_cc_golden.SCENARIOS["extreme_prices"])
+    cfg["param_overrides"] = {**(cfg.get("param_overrides") or {}), "cop_partload_derate": 0.3}
+    cfg["opt_overrides"] = {**(cfg.get("opt_overrides") or {}), "price_weight": 2.0}
+    seen_arms = []
+    real_lo = _dsp_om._lowest_arm
+
+    def spy_lo(opt, through, branch):
+        def keep_arm(arm):
+            got = through(arm)
+            seen_arms.append(got)
+            return got
+        return real_lo(opt, keep_arm, branch)
+
+    kept_opt = {}
+    real_opt = _dsp_om.HeatPumpOptimizer.optimize
+
+    def cap_opt(self, *a, **k):
+        res = real_opt(self, *a, **k)
+        kept_opt["opt"], kept_opt["res"] = self, res
+        return res
+
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", spy_lo), _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "optimize", cap_opt):
+        try:
+            _cc_golden.capture("extreme_prices", cfg)
+        except SystemExit:
+            pass
+    o, res = kept_opt["opt"], kept_opt["res"]
+    walk_cost = _bp_dp.hot_water_breach_cost(o._dhw_requirement, res.dhw_temp_trajectory, res.prices) * o.config.price_weight
+    return res.dhw_breach_cost, walk_cost, seen_arms[1].dhw_breach_cost
+
+
+_bp_db_booked, _bp_db_walk, _bp_db_ranked = _bp_derate_booked()
+R.check(
+    "part-load derate: result.dhw_breach_cost books the published walk (scaled by price_weight) while ranking keeps dhw_alone",
+    _bp_db_walk > 0.0 and _bp_db_ranked == 0.0 and _bp_db_booked == _bp_db_walk,
+    repr((_bp_db_booked, _bp_db_walk, _bp_db_ranked)),
+)
+
+
 def _bp_solve(plant, priced=True, serve=True, late=False):
     """``plant`` at 0 C, every descent arm forced: per ``_served_arm`` call the shipped arm's tank walk and
     its hot-water shortfall as priced, and the published tank trajectory. ``priced=False`` zeroes the price,
