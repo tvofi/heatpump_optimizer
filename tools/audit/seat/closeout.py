@@ -10,7 +10,7 @@
 
 WHY THIS EXISTS (owner request, tvofi 2026-10-24). The programme must contain a
 group that cleans up after itself and drives the open branches to the owner's
-1-3 target: main plus at most two development branches, remote and local,
+1-4 target: main plus at most three development branches, remote and local,
 every other ref archived as a tag first. A session-local loop does this once
 in a scratch directory and no later session can test it (decision 0013), so
 this is the loop, with its ordering written as code. It COMPOSES the existing
@@ -88,7 +88,7 @@ import prune_refs  # noqa: E402
 import roster_lib  # noqa: E402
 
 SELF_SUFFIX = "CLOSEOUT-CLEANUP"
-MAX_BRANCHES = 2
+MAX_BRANCHES = 3
 ROOT = HERE.parents[2]
 #: Where a bare citation of a ref about to go would break a reader (fixtures under
 #: tools/ and tests/ name refs as data; `brief_lint` is their arbiter).
@@ -506,7 +506,8 @@ def self_test() -> int:
     check("null control: a run naming the root passes that refusal",
           "--orch-root is required" not in err.getvalue())
     check("self_group_for names the round's own closeout group",
-          self_group_for("x/wave-r11-groups.json") == "R11-CLOSEOUT-CLEANUP"
+          self_group_for("x/wave-r12-groups.json") == "R12-CLOSEOUT-CLEANUP"
+          and self_group_for("x/wave-r11-groups.json") == "R11-CLOSEOUT-CLEANUP"
           and self_group_for("wave-r10-groups.json") == "R10-CLOSEOUT-CLEANUP")
     r11 = {"groups": [{"group": "R11-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
                       {"group": "R10-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
@@ -514,6 +515,12 @@ def self_test() -> int:
     check("a round-11 roster proceeds past its own group and names R10's as a blocker",
           roster_blockers(r11, self_group_for("wave-r11-groups.json"))
           == ["R10-CLOSEOUT-CLEANUP"])
+    r12 = {"groups": [{"group": "R12-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
+                      {"group": "R11-CLOSEOUT-CLEANUP", "resume": {"stage": "not-started"}},
+                      {"group": "R12-A", "resume": {"stage": "done"}}]}
+    check("a round-12 roster proceeds past its own group and names R11's as a blocker",
+          roster_blockers(r12, self_group_for("wave-r12-groups.json"))
+          == ["R11-CLOSEOUT-CLEANUP"])
     # The live readers go over REST (a cloud seat's proxy refuses GraphQL): an
     # issue page's pull requests are dropped; a refused read is None, never [].
     check("the live reader is prune_refs' REST runner",
