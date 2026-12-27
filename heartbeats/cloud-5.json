@@ -1,15 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T14:33:12Z",
+  "updated_at": "2026-12-27T14:33:50Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
     "ciproxy-d2-suite-form5",
-    "fix-r12-owner-night-minimum",
-    "fix-r12-prop-p849-oversized-closure-hint"
+    "fix-r12-owner-disinfection-cycle-clean",
+    "prep-r12-text-product-strings"
   ],
-  "load_avg": "1.27",
-  "mem_free_mb": 14003,
-  "note": "polling; 3 active"
+  "load_avg": "1.36",
+  "mem_free_mb": 13984,
+  "note": "claimed fix-r12-owner-disinfection-cycle-clean, prep-r12-text-product-strings; 3 active"
 }
