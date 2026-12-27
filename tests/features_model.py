@@ -12209,11 +12209,8 @@ import heatpump_optimizer.thermal_model as _cl_tm  # noqa: E402
 import heatpump_optimizer.valve_store as _cl_vs  # noqa: E402
 import heatpump_optimizer.optimizer as _cl_opt  # noqa: E402
 import heatpump_optimizer.coordinator as _cl_coord  # noqa: E402
-import heatpump_optimizer.topology as _cl_topo  # noqa: E402
-import heatpump_optimizer.assistant as _cl_asst  # noqa: E402
 import heatpump_optimizer.sysid as _cl_sysid  # noqa: E402
 import heatpump_optimizer.zone_groups as _cl_zg  # noqa: E402
-import heatpump_optimizer.repairs as _cl_rep  # noqa: E402
 from heatpump_optimizer.inputs import InputReading as _cl_IR  # noqa: E402
 from plants import _SA_T0  # noqa: E402
 
@@ -12452,18 +12449,6 @@ else:
         f"on={_cl_amb_on.dhw_store.ambient_c} off={_cl_amb_off.dhw_store.ambient_c}",
     )
 
-    # F4e: topology and assistant read combi_store / one_store
-    _cl_desc = _cl_topo.describe_setup({**_cl_mig, "buffer_tank_temp_entity": "sensor.buf"}, "en")
-    _cl_rg = _cl_asst.build_row_gates()["combi_dhw_effectiveness"]
-    R.check(
-        "topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e)",
-        _cl_desc["dhw_source"] == "combi"
-        and _cl_topo._combi_store_probed({**_cl_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True
-        and _cl_rg(_cl_mig) is True and _cl_rg({}) is False
-        and _cl_const.COMBI_STORE_SEPARATE in _cl_asst._FALLBACK_SELECT_OPTIONS[_cl_const.CONF_COMBI_STORE],
-        f"src={_cl_desc['dhw_source']} probed={_cl_topo._combi_store_probed({**_cl_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
-    )
-
     # F10: replay isolation (_replay_step and _valve_drive ignore dhw_charge_below)
     _cl_p0 = _cl_tm.ThermalParameters.from_config({**_cl_mig, "combi_store": "layered", "combi_charge_below": 0.0})
     _cl_p7 = _cl_tm.ThermalParameters.from_config({**_cl_mig, "combi_store": "uniform", "combi_charge_below": 0.7})
@@ -12491,50 +12476,10 @@ else:
 
 
 
-# R12-OWNER-COMBI-LAYERED: CombiStoreRepairFlow + F5 matrix checks
+# R12-OWNER-COMBI-LAYERED: F5 matrix and r2 checks (repair/topology/assistant live in features_surface.py)
 import asyncio as _clr_aio
 from unittest import mock as _clr_mock
-from heatpump_optimizer import repairs as _clr_rep, const as _clr_c, issues as _clr_iss
-
-_clr_entries = {}
-for _clr_choice in ("layered", "uniform", "tank_in_tank"):
-    _clr_entry = SimpleNamespace(entry_id=f"e_{_clr_choice}", data={_clr_c.CONF_COMBI_STORE: "unasked"}, options={})
-    _clr_reloaded = []
-    _clr_cleared = []
-    _clr_flow = _clr_rep.CombiStoreRepairFlow()
-    _clr_flow.hass = SimpleNamespace(
-        config_entries=SimpleNamespace(
-            async_get_entry=lambda eid, _e=_clr_entry: _e if eid == _e.entry_id else None,
-            async_entries=lambda domain=None, _e=_clr_entry: [_e],
-            async_update_entry=lambda e, options: setattr(e, "options", dict(options)),
-            async_reload=lambda eid, _r=_clr_reloaded: _clr_aio.sleep(0) if not _r.append(eid) else _clr_aio.sleep(0),
-        ),
-        data={},
-    )
-    _clr_flow.data = {"entry_id": _clr_entry.entry_id}
-    _clr_flow.async_show_form = lambda **kw: {"type": "form", **kw}
-    _clr_flow.async_create_entry = lambda **kw: {"type": "create_entry", **kw}
-    _clr_form = _clr_aio.run(_clr_flow.async_step_init(None))
-    with _clr_mock.patch.object(_clr_rep, "clear_issue", lambda hass, iid, eid=None, _c=_clr_cleared: _c.append((iid, eid))):
-        _clr_done = _clr_aio.run(_clr_flow.async_step_confirm({_clr_c.CONF_COMBI_STORE: _clr_choice}))
-    _clr_entries[_clr_choice] = (
-        _clr_form["type"],
-        _clr_done["type"],
-        _clr_entry.options.get(_clr_c.CONF_COMBI_STORE),
-        _clr_entry.options.get(_clr_c.CONF_COMBI_CHARGE_BELOW),
-        _clr_reloaded,
-        _clr_cleared,
-    )
-R.check(
-    "CombiStoreRepairFlow prompts, writes combi_store + share (0.7 uniform, 0.0 layered/tank_in_tank), reloads and clears issue",
-    all(
-        v[0] == "form" and v[1] == "create_entry" and v[2] == k
-        and v[3] == (0.7 if k == "uniform" else 0.0)
-        and v[4] == [f"e_{k}"] and v[5] == [(_clr_c.ISSUE_COMBI_STORE_LAYERED, f"e_{k}")]
-        for k, v in _clr_entries.items()
-    ),
-    repr(_clr_entries),
-)
+from heatpump_optimizer import const as _clr_c
 
 # F5 matrix: hybrid_source_enabled, dhw_disinfection_switch_entity, vvc_pump_entity, cooling mode with one_store=True
 _clr_f5_bad = []
@@ -12683,6 +12628,90 @@ R.check(
         "uniform": [], "tank_in_tank": [], "direct_below": [],
     },
     repr(_clr_b4_calls),
+)
+
+
+R.section("R12-OWNER-COMBI-LAYERED: combi store runs as two ordinary tanks with no recount")
+from plants import _ct_params as _cr_ct_params, _t2_coord as _cr_t2_coord  # noqa: E402
+from profiles import solve_inputs as _cr_solve_inputs  # noqa: E402
+from heatpump_optimizer import heat_energy as _cr_he  # noqa: E402
+from heatpump_optimizer.accuracy import AccuracySample as _cr_AccuracySample  # noqa: E402
+from heatpump_optimizer.heat_energy import Segment as _cr_Segment  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _cr_Opt, OptimizationConfig as _cr_Cfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _cr_TM, ThermalState as _cr_TS  # noqa: E402
+
+_CR_CFG = dict(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0)
+_CR_PRICES = np.full(96, 1.5)
+_CR_PRICES[:20] = 0.8
+_CR_PRICES[64:80] = 4.0
+
+
+def _cr_solve(combi=True):
+    """The store day solved as two ordinary tanks (layered combi or separate)."""
+    p = _cr_ct_params(combi=combi)
+    opt = _cr_Opt(_cr_TM(p), _cr_Cfg(**_CR_CFG))
+    return opt, opt.optimize(inputs=_cr_solve_inputs(
+        initial_state=_cr_TS(room_temperature=21.0, slab_temperature=23.0,
+                             buffer_tank_temperature=50.0, dhw_temperature=50.0,
+                             outdoor_temperature=0.0),
+        prices=_CR_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
+        precipitation=np.zeros(96), solar_radiation=np.zeros(96),
+        start_time=datetime(2026, 1, 15)))
+
+
+_cr_opt, _cr_x = _cr_solve(combi=True)
+_cr_act = _cr_opt.get_current_action(_cr_x, _cr_x.timestamps[0])
+R.check(
+    "R12-OWNER-COMBI-LAYERED: heat_energy, OptimizationResult and current action drop combi_dhw_fraction/recount_dhw",
+    not hasattr(_cr_he, "combi_dhw_fraction")
+    and not hasattr(_cr_he, "recount_dhw")
+    and not hasattr(_cr_x, "combi_dhw_fraction")
+    and "combi_dhw_fraction" not in _cr_act
+    and "dhw_power" in _cr_act,
+    f"{sorted(_cr_act)[:6]}",
+)
+_cr_bare = _cr_opt.get_current_action(
+    replace(_cr_x, predictive_info={"dhw_target_temperature": 55.0}), _cr_x.timestamps[0])
+R.check(
+    "the current action's predictive factors: absent from the solve's insight they read "
+    "1.0, 1.0 and 0.0, and the combi day's action carries all three",
+    (_cr_bare.get("solar_reduction_factor"), _cr_bare.get("wind_anticipation_factor"),
+     _cr_bare.get("pre_heat_urgency")) == (1.0, 1.0, 0.0)
+    and {"solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency"} <= set(_cr_act),
+    f"{[ _cr_bare.get(k) for k in ('solar_reduction_factor', 'wind_anticipation_factor', 'pre_heat_urgency')]}",
+)
+
+# Settlement books the duty split directly (planned, observed dwell, unplanned charge).
+_CR_T = datetime(2026, 3, 28, 12, 0, tzinfo=UTC)
+_CR_PENDING = {"price": 2.5, "spot_price": 2.0, "grid_fee": 0.5, "when": _CR_T,
+               "space_reason": "cheap_price", "dhw_reason": "dhw_preheat"}
+
+
+def _cr_book(*, space=1.5, dhw=0.5, dwell=False, rise=False):
+    c = _cr_t2_coord()
+    m = _cr_he.meter_of(c)
+    if dwell:
+        m.cycle = (_CR_T - timedelta(hours=1), _CR_T)
+        m.dwell.segments = [_cr_Segment(_CR_T - timedelta(hours=2), "space"),
+                            _cr_Segment(_CR_T - timedelta(minutes=30), "dhw")]
+    if rise:
+        m.tank_c = (45.0, 50.0)
+    pending = dict(_CR_PENDING, space_power=space, dhw_power=dhw)
+    c._accumulate_energy(_cr_AccuracySample(when=_CR_T, actual_power_kw=2.0), 1.0, pending)
+    return dict(c._energy_totals), c._ledger.month_summary("2026-03"), m.booked_dhw_share((space, dhw))
+
+
+_CR_CASES = {"planned": ({}, 0.25), "dwell": ({"dwell": True}, 0.5),
+             "unplanned": ({"space": 2.0, "dhw": 0.0, "rise": True}, 1.0)}
+_cr_b = {k: _cr_book(**kw) for k, (kw, _) in _CR_CASES.items()}
+R.check(
+    "settled ledger books the duty split directly on planned, dwell and unplanned intervals",
+    all(_cr_b[k][0]["dhw_energy_kwh"] == 2.0 * share
+        and _cr_b[k][0]["space_energy_kwh"] == 2.0 - 2.0 * share
+        and _cr_b[k][1]["dhw"]["kwh"] == 2.0 * share
+        and _cr_b[k][1]["space"]["kwh"] == 2.0 - 2.0 * share
+        for k, (_, share) in _CR_CASES.items()),
+    repr({k: (v[0]["dhw_energy_kwh"], v[1]["space"]) for k, v in _cr_b.items()}),
 )
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

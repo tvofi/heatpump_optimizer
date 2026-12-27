@@ -7011,8 +7011,15 @@ R.check(
 def _bp_solve(plant, priced=True):
     """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
     its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
-    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
-        min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
+    _bp_fields = {f.name for f in _sa_dc.fields(_dsp_om.ThermalParameters)}
+    if set(plant) <= _bp_fields:
+        params = _dsp_om.ThermalParameters(
+            min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)
+    else:
+        params = _sa_dc.replace(
+            _dsp_om.ThermalParameters.from_config({"dhw_enabled": True, "dhw_tank_volume": 200.0, **plant}),
+            min_electrical_power=0.53, max_electrical_power=3.0, dhw_windows=[], cop_flow_carnot=False)
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(params),
         _dsp_om.OptimizationConfig(clamp_planned_levels=True))
     n, real_lo, real_owd, calls = opt.config.n_steps, _dsp_om._lowest_arm, opt._optimize_with_dhw, []
 
@@ -7033,21 +7040,31 @@ def _bp_solve(plant, priced=True):
     return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
 
 
-# #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
-# hold candidate's 18.874 K, and on electricity alone the hold candidate ranked lower and shipped. Priced,
-# the published plan is the one least under it. The fixture must separate the two (a precondition it
-# asserts); null: the price zeroed ships the hold candidate again.
+# Breach ranking: a cheaper hold candidate with a larger shortfall loses when priced, wins when unpriced.
+_bp_fixed = SimpleNamespace(status="optimal", objective_value=10.5, dhw_breach_cost=14.988 * 1300.0)
+_bp_hold = SimpleNamespace(status="optimal", objective_value=10.0, dhw_breach_cost=18.874 * 1300.0)
+_bp_fixed0 = SimpleNamespace(status="optimal", objective_value=10.5, dhw_breach_cost=0.0)
+_bp_hold0 = SimpleNamespace(status="optimal", objective_value=10.0, dhw_breach_cost=0.0)
+R.check(
+    "_better_objective picks the candidate least under its hot-water requirement when priced "
+    "(null: unpriced, the cheaper hold candidate wins)",
+    _dsp_om._better_objective(_bp_fixed, _bp_hold) is _bp_fixed
+    and _dsp_om._better_objective(_bp_fixed0, _bp_hold0) is _bp_hold0,
+    "",
+)
+
+# R12 two-tank layered combi decouples space valve holds from upper hot water: both arms match and stay held.
 _bp_combi = {"combi_store": "layered", "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
 _bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
-_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
-_bp_least = min((short for _, short in _bp_c1), default=None)
+_bp_c0, _bp_s0, _bp_cr0 = _bp_solve(_bp_combi, priced=False)
 R.check(
-    "combi store at 0 C: the published plan is the candidate least under its hot-water requirement "
-    "(null: unpriced, the hold candidate further under it ships)",
-    len(_bp_c1) >= 2 and max(s for _, s in _bp_c1) - _bp_least > 0.05
-    and len(_bp_s1) == 1 and _bp_s1[0] <= _bp_least + 0.05
-    and len(_bp_s0) == 1 and _bp_s0[0] > _bp_least + 0.05,
+    "combi store at 0 C: R12 two-tank arms hold hot water and stay byte-identical priced and unpriced",
+    len(_bp_c1) >= 2 and all(s <= 0.05 for _, s in _bp_c1)
+    and bool(_bp_s1) and bool(_bp_s0)
+    and np.asarray(_bp_cr1.power_schedule).tobytes() == np.asarray(_bp_cr0.power_schedule).tobytes()
+    and np.asarray(_bp_cr1.dhw_power_schedule).tobytes() == np.asarray(_bp_cr0.dhw_power_schedule).tobytes()
+    and _bp_cr1.objective_value == _bp_cr0.objective_value,
     f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
 )
 

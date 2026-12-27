@@ -53523,10 +53523,3 @@ R.check(
 )
 
 sys.exit(R.close("ENTITY CHECKS"))
-ck(
-    "climate entity keeps TURN_ON and TURN_OFF supported features",
-    bool(_r12ds_features & _r12ds_cef.TURN_ON) and bool(_r12ds_features & _r12ds_cef.TURN_OFF),
-    f"supported_features={_r12ds_features!r}",
-)
-
-sys.exit(R.close("ENTITY CHECKS"))

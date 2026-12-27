@@ -166,8 +166,8 @@ def classify_cell(
     stored_key = str(stored_layout) if stored_layout else None
     catalog_valid = {item["key"]: bool(item["valid"]) for item in st["catalog"]}
     layout_valid = True if stored_key is None else catalog_valid.get(stored_key, False)
-    combi_requested = bool(cfg.get(c.CONF_DHW_COMBI_TANK_ENABLED))
-    combi_invalid = combi_requested and not p.combi_tank_active
+    combi_requested = cfg.get(c.CONF_COMBI_STORE) in c.COMBI_STORE_VALUES
+    combi_invalid = combi_requested and not p.one_store
     invalid_reasons = [
         *(["layout_invalid_for_plant"] if not layout_valid else []),
         *(["combi_needs_store"] if combi_invalid else []),
@@ -198,11 +198,11 @@ def classify_cell(
             tags.add("inlet_joining_pipe")
     if p.dhw_enabled:
         tags.add("dhw")
-        if cfg.get(process_plant.CONF_DHW_EXCHANGER) == "jacket" and not p.combi_tank_active:
+        if cfg.get(process_plant.CONF_DHW_EXCHANGER) == "jacket" and not p.one_store:
             tags.add("dhw_jacket")
     if combi_requested:
         tags.add("combi_requested")
-    if p.combi_tank_active:
+    if p.one_store:
         tags.add("combi_active")
     if p.dhw_wood_coil_enabled:
         tags.add("dhw_wood_coil_requested")

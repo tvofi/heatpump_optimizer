@@ -10011,7 +10011,7 @@ for _lbl, _cfg, _st in _pv_cell_setups:
     _stored_key = str(_stored) if _stored else None
     _cat = {item["key"]: bool(item["valid"]) for item in _st["catalog"]}
     _exp_layout_ok = True if _stored_key is None else _cat.get(_stored_key, False)
-    _exp_combi_bad = bool(_cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED)) and not _p.combi_tank_active
+    _exp_combi_bad = (_cfg.get(_pv_c.CONF_COMBI_STORE) in _pv_c.COMBI_STORE_VALUES) and not _p.one_store
     _exp_reasons = (["layout_invalid_for_plant"] if not _exp_layout_ok else []) + (["combi_needs_store"] if _exp_combi_bad else [])
     if _cl["stored_layout"] != _stored_key or _cl["invalid_reasons"] != _exp_reasons or _cl["valid"] != (not _exp_reasons):
         _pv_cls_bad.append(f"{_lbl}: validity={_cl}")
@@ -10041,11 +10041,11 @@ for _lbl, _cfg, _st in _pv_cell_setups:
             _exp_tags.add("inlet_joining_pipe")
     if _p.dhw_enabled:
         _exp_tags.add("dhw")
-        if _cfg.get(_pv_plant.CONF_DHW_EXCHANGER) == "jacket" and not _p.combi_tank_active:
+        if _cfg.get(_pv_plant.CONF_DHW_EXCHANGER) == "jacket" and not _p.one_store:
             _exp_tags.add("dhw_jacket")
-    if _cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED):
+    if _cfg.get(_pv_c.CONF_COMBI_STORE) in _pv_c.COMBI_STORE_VALUES:
         _exp_tags.add("combi_requested")
-    if _p.combi_tank_active:
+    if _p.one_store:
         _exp_tags.add("combi_active")
     if _p.dhw_wood_coil_enabled:
         _exp_tags.add("dhw_wood_coil_requested")
@@ -10144,7 +10144,7 @@ R.check(
 # Null control: perturbing a valid cell (dropping wood furnace on two tank, enabling combi without store, or dropping room-source probe) flips validity.
 _pv_null_base = dict(_pv_cell_list)["two tank"]
 _pv_null_stale = _pv_classify({**_pv_null_base, _pv_c.CONF_WOOD_FURNACE_ENABLED: False})
-_pv_null_combi = _pv_classify({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+_pv_null_combi = _pv_classify({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED})
 _pv_rs_ok_cfg = dict(_pv_cell_list)["minimal + masonry heater"]
 _pv_rs_ok = _pv_classify(_pv_rs_ok_cfg)
 _pv_rs_bad = _pv_classify({k: v for k, v in _pv_rs_ok_cfg.items() if k != _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY})
@@ -10180,9 +10180,9 @@ _pv_two_refusals = _pv_classify({
 })
 _pv_unknown_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: "no_such_layout"})
 _pv_combi_jacket = _pv_classify({
-    **_pv_pcm.TWO_TANK, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
+    **_pv_pcm.TWO_TANK, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
 _pv_no_cool = _pv_classify({_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: True})
-_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED})
 with _pv_mock.patch.object(_pv_pcm, "cells", lambda: iter([("minimal", {})])), _pv_ctx.redirect_stdout(_pv_io.StringIO()) as _pv_out:
     _pv_pcm.main()
 _pv_main_cls = _pv_json.loads(_pv_out.getvalue())[0]["classification"]
@@ -13794,5 +13794,77 @@ R.check("the penalty is split into each zone's own minimum and what is over the 
         _why_zs[0].terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "upper"): 1.0, ("floor", "lower"): 2.0, ("ceiling", ""): 1.0}
         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
         == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
+
+
+R.section("R12-OWNER-COMBI-LAYERED: combi repair flow, topology and assistant")
+import asyncio as _cls_aio  # noqa: E402
+from unittest import mock as _cls_mock  # noqa: E402
+from heatpump_optimizer import assistant as _cls_asst, const as _cls_c, repairs as _cls_rep  # noqa: E402
+from heatpump_optimizer import thermal_model as _cls_tm, topology as _cls_topo  # noqa: E402
+
+_cls_active_cfg = {
+    "dhw_enabled": True,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 500.0,
+    "dhw_tank_volume": 200.0,
+    "dhw_combi_tank_enabled": True,
+    "dhw_combi_tank_type": "internal_coil",
+    "combi_dhw_effectiveness": 0.85,
+    "combi_potable_volume_l": 30.0,
+    "dhw_setpoint": 45.0,
+    "dhw_min_temperature": 40.0,
+    "buffer_max_temperature": 60.0,
+}
+_cls_mig = _cls_tm.store_as_two_tanks(_cls_active_cfg)
+_cls_desc = _cls_topo.describe_setup({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}, "en")
+_cls_rg = _cls_asst.build_row_gates()["combi_dhw_effectiveness"]
+R.check(
+    "topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e)",
+    _cls_desc["dhw_source"] == "combi"
+    and _cls_topo._combi_store_probed({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True
+    and _cls_rg(_cls_mig) is True and _cls_rg({}) is False
+    and _cls_c.COMBI_STORE_SEPARATE in _cls_asst._FALLBACK_SELECT_OPTIONS[_cls_c.CONF_COMBI_STORE],
+    f"src={_cls_desc['dhw_source']} probed={_cls_topo._combi_store_probed({**_cls_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
+)
+
+_cls_entries = {}
+for _cls_choice in ("layered", "uniform", "tank_in_tank"):
+    _cls_entry = SimpleNamespace(entry_id=f"e_{_cls_choice}", data={_cls_c.CONF_COMBI_STORE: "unasked"}, options={})
+    _cls_reloaded = []
+    _cls_cleared = []
+    _cls_flow = _cls_rep.CombiStoreRepairFlow()
+    _cls_flow.hass = SimpleNamespace(
+        config_entries=SimpleNamespace(
+            async_get_entry=lambda eid, _e=_cls_entry: _e if eid == _e.entry_id else None,
+            async_entries=lambda domain=None, _e=_cls_entry: [_e],
+            async_update_entry=lambda e, options: setattr(e, "options", dict(options)),
+            async_reload=lambda eid, _r=_cls_reloaded: _cls_aio.sleep(0) if not _r.append(eid) else _cls_aio.sleep(0),
+        ),
+        data={},
+    )
+    _cls_flow.data = {"entry_id": _cls_entry.entry_id}
+    _cls_flow.async_show_form = lambda **kw: {"type": "form", **kw}
+    _cls_flow.async_create_entry = lambda **kw: {"type": "create_entry", **kw}
+    _cls_form = _cls_aio.run(_cls_flow.async_step_init(None))
+    with _cls_mock.patch.object(_cls_rep, "clear_issue", lambda hass, iid, eid=None, _c=_cls_cleared: _c.append((iid, eid))):
+        _cls_done = _cls_aio.run(_cls_flow.async_step_confirm({_cls_c.CONF_COMBI_STORE: _cls_choice}))
+    _cls_entries[_cls_choice] = (
+        _cls_form["type"],
+        _cls_done["type"],
+        _cls_entry.options.get(_cls_c.CONF_COMBI_STORE),
+        _cls_entry.options.get(_cls_c.CONF_COMBI_CHARGE_BELOW),
+        _cls_reloaded,
+        _cls_cleared,
+    )
+R.check(
+    "CombiStoreRepairFlow prompts, writes combi_store + share (0.7 uniform, 0.0 layered/tank_in_tank), reloads and clears issue",
+    all(
+        v[0] == "form" and v[1] == "create_entry" and v[2] == k
+        and v[3] == (0.7 if k == "uniform" else 0.0)
+        and v[4] == [f"e_{k}"] and v[5] == [(_cls_c.ISSUE_COMBI_STORE_LAYERED, f"e_{k}")]
+        for k, v in _cls_entries.items()
+    ),
+    repr(_cls_entries),
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

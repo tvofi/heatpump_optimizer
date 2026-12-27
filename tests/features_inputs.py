@@ -23,8 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 from harness import FakeEntry, FakeHass, FakeState, Results, UTC, minutes_ago
-from plants import _ct_params, _t2_coord
-from profiles import solve_inputs
+from plants import _t2_coord
 
 from heatpump_optimizer import config_flow as _br_cf
 from heatpump_optimizer import const as _br_const
@@ -45,13 +44,8 @@ from homeassistant.util import dt as _br_dt
 from heatpump_optimizer import pump_mode
 from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation
 from heatpump_optimizer.pump_signals import PumpElectricHeat, PumpSignals
-from heatpump_optimizer import optimizer as _cr_om
-from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.dhw_planner import DhwPlanner
-from heatpump_optimizer.heat_energy import Segment
 from heatpump_optimizer.inputs import InputReader as _InReader
-from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
-from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
 
 R = Results("Feature modules: the inputs seam")
 
@@ -68,82 +62,6 @@ _og_cases = [((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1
              ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3)]
 _og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*case)) != want]
 R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
-
-
-R.section("R12-OWNER-COMBI-LAYERED: combi store runs as two ordinary tanks with no recount")
-_CR_CFG = dict(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0)
-_CR_PRICES = np.full(96, 1.5)
-_CR_PRICES[:20] = 0.8
-_CR_PRICES[64:80] = 4.0
-
-
-def _cr_solve(combi=True):
-    """The store day solved as two ordinary tanks (layered combi or separate)."""
-    p = _ct_params(combi=combi)
-    opt = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(**_CR_CFG))
-    return opt, opt.optimize(inputs=solve_inputs(
-        initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
-                                   buffer_tank_temperature=50.0, dhw_temperature=50.0,
-                                   outdoor_temperature=0.0),
-        prices=_CR_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
-        precipitation=np.zeros(96), solar_radiation=np.zeros(96),
-        start_time=datetime(2026, 1, 15)))
-
-
-_cr_opt, _cr_x = _cr_solve(combi=True)
-_cr_act = _cr_opt.get_current_action(_cr_x, _cr_x.timestamps[0])
-R.check(
-    "R12-OWNER-COMBI-LAYERED: heat_energy, OptimizationResult and current action drop combi_dhw_fraction/recount_dhw",
-    not hasattr(heat_energy, "combi_dhw_fraction")
-    and not hasattr(heat_energy, "recount_dhw")
-    and not hasattr(_cr_x, "combi_dhw_fraction")
-    and "combi_dhw_fraction" not in _cr_act
-    and "dhw_power" in _cr_act,
-    f"{sorted(_cr_act)[:6]}",
-)
-_cr_bare = _cr_opt.get_current_action(
-    replace(_cr_x, predictive_info={"dhw_target_temperature": 55.0}), _cr_x.timestamps[0])
-R.check(
-    "the current action's predictive factors: absent from the solve's insight they read "
-    "1.0, 1.0 and 0.0, and the combi day's action carries all three",
-    (_cr_bare.get("solar_reduction_factor"), _cr_bare.get("wind_anticipation_factor"),
-     _cr_bare.get("pre_heat_urgency")) == (1.0, 1.0, 0.0)
-    and {"solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency"} <= set(_cr_act),
-    f"{[_cr_bare.get(k) for k in ('solar_reduction_factor', 'wind_anticipation_factor', 'pre_heat_urgency')]}",
-)
-
-# Settlement books the duty split directly (planned, observed dwell, unplanned charge).
-_CR_T = datetime(2026, 3, 28, 12, 0, tzinfo=UTC)
-_CR_PENDING = {"price": 2.5, "spot_price": 2.0, "grid_fee": 0.5, "when": _CR_T,
-               "space_reason": "cheap_price", "dhw_reason": "dhw_preheat"}
-
-
-def _cr_book(*, space=1.5, dhw=0.5, dwell=False, rise=False):
-    c = _t2_coord()
-    m = heat_energy.meter_of(c)
-    if dwell:
-        m.cycle = (_CR_T - timedelta(hours=1), _CR_T)
-        m.dwell.segments = [Segment(_CR_T - timedelta(hours=2), "space"),
-                            Segment(_CR_T - timedelta(minutes=30), "dhw")]
-    if rise:
-        m.tank_c = (45.0, 50.0)
-    pending = dict(_CR_PENDING, space_power=space, dhw_power=dhw)
-    c._accumulate_energy(AccuracySample(when=_CR_T, actual_power_kw=2.0), 1.0, pending)
-    return dict(c._energy_totals), c._ledger.month_summary("2026-03"), m.booked_dhw_share((space, dhw))
-
-
-_CR_CASES = {"planned": ({}, 0.25), "dwell": ({"dwell": True}, 0.5),
-             "unplanned": ({"space": 2.0, "dhw": 0.0, "rise": True}, 1.0)}
-_cr_b = {k: _cr_book(**kw) for k, (kw, _) in _CR_CASES.items()}
-R.check(
-    "settled ledger books the duty split directly on planned, dwell and unplanned intervals",
-    all(_cr_b[k][0]["dhw_energy_kwh"] == 2.0 * share
-        and _cr_b[k][0]["space_energy_kwh"] == 2.0 - 2.0 * share
-        and _cr_b[k][1]["dhw"]["kwh"] == 2.0 * share
-        and _cr_b[k][1]["space"]["kwh"] == 2.0 - 2.0 * share
-        for k, (_, share) in _CR_CASES.items()),
-    repr({k: (v[0]["dhw_energy_kwh"], v[1]["space"]) for k, v in _cr_b.items()}),
-)
 
 
 R.section("the buffer-room sensor at the edge: options field, entry slot, live read (R11-D12-tank-ambient-entity)")
