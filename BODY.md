@@ -104,6 +104,8 @@ Earlier local verification at `7d6dc550be84eec6fe2f36aca590bad8a2506009`:
 - Full multi-script `features_*.py`, `generality_matrix.py`, `entities.py`, `stress.py`, `mutation_table.py`, and full `prepr.sh` are deferred to GitHub Actions CI (`fast 1-4/4`, `closures`/`closures-autofix`, `coverage`, `replay`, `mutation-pins`/`mutation-autofix`).
 
 ## Red checks
+- `governance / wave-script` (historical commit in branch lineage): cheaper detector is `node tools/policy/agreement.mjs --only discovery` (~60s local; passes at head `5642c5968896`).
+- `tests / briefs` (historical commit in branch lineage): cheaper detector is `node tools/policy/brief_lint.mjs` (~2s local; passes at head `5642c5968896`).
 
 - `tests / mutation` at 5642c5968896: red by construction on the 502 site(s) under `## Unpinned sites`; `mutation-autofix` pins killed sites after the push (cheaper detector: `tools/pr/ci_predict.py --only mutation` / `tests/mutation_table.py` enumerates all 502 added unpinned sites locally; full mutant killing is deferred to CI `mutation` / `mutation-autofix` per `ci-autofix.md`).
 
