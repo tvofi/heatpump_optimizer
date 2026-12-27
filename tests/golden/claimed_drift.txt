@@ -65,11 +65,12 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.3.1
+# claims-for: 11.3.2
 #
-# v11.3.1: Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed. The stamp empties the list; the
+# v11.3.2: Faster planning on slower machines. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+config_flow  # R12-OWNER-NIGHT-MINIMUM: adds night_min_offset to setup, options, and find_setting
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -907,4 +908,3 @@
 # _initial.temperature, comfort.band.fields, _seeded.comfort.band.fields,
 # and find_setting.setting.config.options (bare and seeded, 227 -> 228).
 # Every other fixture is untouched.
-config_flow  # R12-OWNER-NIGHT-MINIMUM: adds night_min_offset to setup, options, and find_setting
