@@ -17,8 +17,10 @@
   --branch-only` (`unchanged` when that ref already holds it on that tip); rc 4
   `RECORD-OWED` when absorb adds nothing and a refusal remains or the tip's
   own run is red, which only `selftest_scope.py record` (Linux) repairs; rc 2
-  `UNREADABLE`. `verify --head SHA` is the standing pull request's review
-  (`dev/governance/roles/fix-review.md`): the head changes the table alone, a
+  `UNREADABLE`; a failed `gh run download` reports exit status and stderr
+  instead of `no selftest-closures artifact`. `verify --head SHA` is the
+  standing pull request's mechanical check run by `land`
+  (`.github/workflows/selftest-absorb.yml`): the head changes the table alone, a
   re-run at the head's parent over its commit message's `--run` ids is
   byte-identical, and the parent's `selftest_scope.py grows` finds no read
   dropped. `land --author-header F [--approver-header F]` (owner ruling

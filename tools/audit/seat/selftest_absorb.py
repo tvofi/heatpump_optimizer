@@ -50,8 +50,8 @@ no trap, and an untrapped TERM orphans the push. The scratch clone carries
 `maintenance.auto=false` (tests/throwaway_git.py's local layer), so no detached
 repack outlives the pass in --work.
 
-THE REVIEW of the standing pull request is mechanical
-(dev/governance/roles/fix-review.md), and `verify` is it: the head changes
+THE CHECK of the standing pull request is mechanical (run by
+.github/workflows/selftest-absorb.yml's `land`), and `verify` is it: the head changes
 only the table; the commit message's `--at` is the head's parent; a pass
 re-run there over the message's `--run` ids writes a table byte-identical to
 the head's (`cmp`); and the parent's own `selftest_scope.py grows` finds no
@@ -97,6 +97,7 @@ SCOPE = "tools/ci/selftest_scope.py"
 ADDED = re.compile(r"^selftest_scope absorb: (\d+) read\(s\) added to (\d+) step\(s\)$", re.M)
 REMAIN = re.compile(r"^selftest_scope absorb: (\d+) refusal\(s\) remain over the sources' own steps$", re.M)
 RUNS = "actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30"
+NO_ARTIFACT = re.compile(r"^(?:no (?:valid )?artifacts? found\b|no artifact$)", re.I)
 
 
 class Unreadable(Exception):
@@ -220,14 +221,20 @@ def absorb(p: Pass, take: list, tip: str) -> tuple[int, int, int | None, Path, P
     """Each run's artifact absorbed by the tip's own selftest_scope.py: (reads, steps, remaining, table, clone)."""
     if p.work.exists():
         shutil.rmtree(p.work)
-    arts = []
+    arts, errs = [], []
     for rid, _, _ in take:
         d = p.work / "art" / str(rid)
-        p.run(["gh", "run", "download", str(rid), "-R", p.repo, "-n", MEASURED, "-D", str(d)])
-        if (d / "selftest_closures.json").is_file():
+        rc, _, err = p.run(["gh", "run", "download", str(rid), "-R", p.repo, "-n", MEASURED, "-D", str(d)])
+        if rc == 0 and (d / "selftest_closures.json").is_file():
             arts.append(d / "selftest_closures.json")
+        elif rc != 0:
+            errs.append((rid, rc, last(err)))
     if not arts:
-        raise Unreadable(f"no {MEASURED} artifact in run(s) {','.join(str(r) for r, _, _ in take)}")
+        ids = ",".join(str(r) for r, _, _ in take)
+        detail = "; ".join(f"{r} rc={c}: {e}" if e else f"{r} rc={c}" for r, c, e in errs)
+        if errs and not all(NO_ARTIFACT.search(e) for _, _, e in errs):
+            raise Unreadable(f"{MEASURED} artifact download failed in run(s) {ids} ({detail})")
+        raise Unreadable(f"no {MEASURED} artifact in run(s) {ids}" + (f" ({detail})" if detail else ""))
     clone = p.work / "clone"
     out = p.work / "selftest_closures.json"
     for argv, cwd in ((["clone", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-q", "--shared", "--no-checkout", str(p.repo_dir), str(clone)], None),
@@ -261,7 +268,7 @@ def push(p: Pass, clone: Path, tip: str, table: Path, ids: str, n: int, m: int) 
     shutil.copyfile(table, clone / TABLE)
     msg = (f"selftest-absorb: main's measured self-test reads at {tip[:12]}\n\n"
            f"{n} read(s) added to {m} step(s), absorbed from run(s) {ids} by the tip's own selftest_scope.py.\n"
-           "Regenerate (fix-review.md, the standing absorb pull request): python3 -I "
+           "Regenerate (selftest-absorb.yml): python3 -I "
            f"tools/audit/seat/selftest_absorb.py beat --repo-dir . --at {tip} "
            + " ".join(f"--run {r}" for r in ids.split(",")) + "\n")
     for argv in (["checkout", "-q", "-B", STANDING, tip], ["add", TABLE], ["commit", "-q", "-m", msg]):
@@ -1055,6 +1062,38 @@ def cases(mod) -> dict[str, bool]:
     rc, out = go(nodl)
     res["a red run with no artifact is UNREADABLE, and nothing is absorbed"] = (
         rc == 2 and f"no {MEASURED} artifact in run(s) {DEFECT[0]}" in out[0] and f.ran(" absorb ") == 0)
+    def dl403(argv, cwd=None):
+        return (1, "", "error downloading selftest-closures: Get \"https://x\": 403 Forbidden") if argv[:3] == ["gh", "run", "download"] else orig(argv, cwd)
+    rc, out = go(dl403)
+    res["a red run whose artifact download fails HTTP 403 reports download failed with rc and stderr, not no artifact"] = (
+        rc == 2 and f"{MEASURED} artifact download failed in run(s) {DEFECT[0]}" in out[0]
+        and f"{DEFECT[0]} rc=1: error downloading selftest-closures:" in out[0] and "403 Forbidden" in out[0]
+        and f"no {MEASURED} artifact" not in out[0] and f.ran(" absorb ") == 0)
+    f_mix = Fake({"1": ("failure", False), "2": ("failure", False)}, [("1", "1" * 40), ("2", "2" * 40)])
+    orig_mix = f_mix.__call__
+    def dlmix(argv, cwd=None):
+        if argv[:3] == ["gh", "run", "download"]:
+            return (1, "", "no artifact") if argv[3] == "1" else (1, "", "HTTP 403 Forbidden")
+        return orig_mix(argv, cwd)
+    rc, out = go(dlmix)
+    res["mixed no-artifact and HTTP 403 runs report download failed naming both runs"] = (
+        rc == 2 and f"{MEASURED} artifact download failed in run(s) 1,2" in out[0]
+        and "1 rc=1: no artifact; 2 rc=1: HTTP 403 Forbidden" in out[0] and f_mix.ran(" absorb ") == 0)
+    def dlempty(argv, cwd=None):
+        return (1, "", "") if argv[:3] == ["gh", "run", "download"] else orig(argv, cwd)
+    rc, out = go(dlempty)
+    res["a failed artifact download with empty stderr reports download failed with rc and no trailing colon"] = (
+        rc == 2 and out[0] == f"SELFTEST-ABSORB UNREADABLE {MEASURED} artifact download failed in run(s) {DEFECT[0]} ({DEFECT[0]} rc=1)")
+    def dlpartial(argv, cwd=None):
+        if argv[:3] == ["gh", "run", "download"]:
+            d = Path(argv[argv.index("-D") + 1])
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "selftest_closures.json").write_text('{"steps": {}}')
+            return (1, "", "HTTP 403 Forbidden")
+        return orig(argv, cwd)
+    rc, out = go(dlpartial)
+    res["a non-zero artifact download carrying a partial file is refused, never absorbed"] = (
+        rc == 2 and f"{MEASURED} artifact download failed in run(s) {DEFECT[0]}" in out[0] and f.ran(" absorb ") == 0)
     f = Fake(defect, [DEFECT, GREEN])
     rc, out = go(f, runs=[DEFECT[0]], at=FIXED)
     res["--run and --at: those runs, that commit; main's run list is not read"] = (
@@ -1255,6 +1294,16 @@ MUTANTS = {
                             "approver"),
     "record_owed_opens": ("    if brc != 1:", "    if brc not in (1, 4):",
                           "land: a refusal absorb cannot repair is RECORD-OWED, rc 4, and opens nothing"),
+    "download_rc_ignored": ('        if rc == 0 and (d / "selftest_closures.json").is_file():',
+                            '        if (d / "selftest_closures.json").is_file():',
+                            "a non-zero artifact download carrying a partial file is refused, never absorbed"),
+    "download_err_swallowed": ("        if errs and not all(NO_ARTIFACT.search(e) for _, _, e in errs):",
+                               "        if False:",
+                               "a red run whose artifact download fails HTTP 403 reports download failed with rc and "
+                               "stderr, not no artifact"),
+    "download_mixed_any": ("not all(NO_ARTIFACT.search(e) for _, _, e in errs):",
+                           "not any(NO_ARTIFACT.search(e) for _, _, e in errs):",
+                           "mixed no-artifact and HTTP 403 runs report download failed naming both runs"),
 }
 
 

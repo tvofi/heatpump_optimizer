@@ -17,7 +17,13 @@
   `reviewer-fire <pr> <head>` in the ledger (`$HPO_BUS_LEDGER`, else
   `ledger.py`'s default log), `--nonce` re-records a relay-minted nonce for the
   seat fired with it, and from a fourth round it needs the body's `## Re-cut`
-  note or `--past-three <reason>` (logged in `past-three`). `confirm` grades
+  note or `--past-three <reason>` (logged in `past-three`). `dispatch`
+  refuses (mints no nonce, records nothing) an open same-repo
+  `handoff/selftest-absorb` -> `main` pull request authored by
+  `hpo-author[bot]` (id `331381602`) at the dispatched head changing only
+  `tools/ci/selftest_closures.json` in place, reusing `selftest_absorb.py`'s
+  `automerge_refusals`; any API error or mismatch fails closed to full review
+  (P850). `confirm` grades
   card C8 at the pull request's live head when `review_carry.py` answers CARRY
   from the verdict's head to it (a main merge, a bot commit inside its paths),
   so a red that commit cured no longer refuses and a head still red does;
