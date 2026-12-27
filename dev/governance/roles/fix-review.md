@@ -1,10 +1,13 @@
 # The fix reviewer's contract
 
-You review one fix PR adversarially, fresh, from a worktree at
-its head SHA.
-**This copy is frozen with the tree, so can be old**; start from the dispatch's `review-packet:`, whose check digest is as rendered: re-read live checks before a verdict.
-Before step 1: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/`; empty is current.
-Before the handoff freezes the branch (`fixer.md`), prepare against the merge base only: steps 2, 12 govern after. Publish with `bus.sh push-verdict <pr> <verdict file> <evidence dir>` (a file there names the head) and report its output to be confirmed; a cloud seat, with no `push-verdict`, commits `cloud_relay.sh`'s verdict file and `ev/` in one commit, subject `verdict <pr> <head40>`, to a fresh repository and pushes `probe/rev-<pr>-<nonce first 8>`. Evidence names differ beyond case. First line: `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <reason>`, class `[a-z-]+`, then your brief's `bus-nonce: <nonce>`.
+Review one fix PR adversarially from a detached worktree at head.
+**Frozen copy:** start from `review-packet:` (re-read live checks before verdict).
+First check `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/`.
+Before handoff, prep vs merge base only (steps 2, 12 govern after). Publish via
+`bus.sh push-verdict <pr> <verdict> <ev>` (cloud: commit verdict + `ev/`, subject
+`verdict <pr> <head40>`, push `probe/rev-<pr>-<nonce8>`). Evidence names distinct
+case-insensitively. Line 1: `Fix review: merge <head40>` or `Fix review: blocked
+<head40> <class>: <reason>`, then `bus-nonce: <nonce>`.
 **Block only on code, tests and harness** (C5): paperwork (a stale body, a carry route, a figure, a root-cause answer) is a `Note: <class>: <text>` line under `merge`; one on `custom_components/` blocks. `bus.sh post` refuses `merge` at a red (C8).
 Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: between rounds, never mid-review, by ~150 k tokens.
 
@@ -123,6 +126,9 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     the reviewer (or head CI artifacts) in `evidence/` (`ev/` for cloud/fork).
     Missing screenshots or a mismatch:
     `blocked <sha> harness: visual-check <artifact or mismatch>`.
+
+18. **Simplicity/matrix** (`designer.md` s4, `D7.md` s9, `D12.md`): unreasoned
+    special case, missing ablation/archscore pair, or setup regression blocks.
 
 Return your verdict with RESULT lines, first line and `bus-nonce:` line
 in the grammar above (one that does not parse is refused), only once the packet's closing self-audit (`carry_audit.py check`) exits 0.

@@ -76,9 +76,19 @@ def expected_from(path: Path) -> dict[str, str]:
     return found
 
 
+LIVE_HEADER_RE = re.compile(r"^(?:#\s*)?live-header:", re.MULTILINE)
+
+
+def _live_candidates() -> list[Path]:
+    return sorted(
+        list((ROOT / "dev" / "audit" / "rounds").glob("round*/D*/*.py"))
+        + list((ROOT / "dev" / "audit" / "harnesses").glob("*.py"))
+    )
+
+
 def _discover() -> tuple[str, ...]:
     # A harness header is executed only when the harness declares itself a
-    # live instrument: a `live-header` line in the header. The corpus holds
+    # live instrument: a `live-header:` line in the header. The corpus holds
     # two kinds of harness and executing both was measured wrong (#987's
     # review found the drift; extending execution to every header found
     # 30-of-145 red on round 4 alone): finder harnesses are FROZEN EVIDENCE
@@ -110,9 +120,9 @@ def _discover() -> tuple[str, ...]:
     marked = tuple(
         sorted(
             str(p.relative_to(ROOT))
-            for p in (ROOT / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
+            for p in _live_candidates()
             if p.name != "__init__.py"
-            and "live-header" in p.read_text()
+            and LIVE_HEADER_RE.search(p.read_text())
             and p.relative_to(ROOT).as_posix() not in live
         )
     )
@@ -151,7 +161,7 @@ def dirty_registers() -> tuple[bool, str]:
 
 
 def declared_live() -> list[str]:
-    """Every harness in the corpus that declares ``live-header`` ANYWHERE.
+    """Every harness in the corpus that declares ``live-header:`` on its own line.
 
     Written as an independent re-derivation of the corpus, deliberately not by
     calling the predicate ``_discover()`` uses: the discovery carried a 4000-byte
@@ -161,10 +171,14 @@ def declared_live() -> list[str]:
     so the check silently stopped executing claims.py between the two, on a
     commit that never touched the marker).
     """
+    pat = re.compile(r"^(?:#\s*)?live-header:", re.MULTILINE)
+    paths = list((ROOT / "dev" / "audit" / "rounds").glob("round*/D*/*.py")) + list(
+        (ROOT / "dev" / "audit" / "harnesses").glob("*.py")
+    )
     return sorted(
         str(p.relative_to(ROOT))
-        for p in (ROOT / "dev" / "audit" / "rounds").glob("round*/D*/*.py")
-        if p.name != "__init__.py" and "live-header" in p.read_text()
+        for p in paths
+        if p.name != "__init__.py" and pat.search(p.read_text())
     )
 
 
@@ -673,6 +687,7 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
     'dev/audit/rounds/round10/catchup/arch-b/v2_s4_notifier_realha.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s2/probe_coercion_reach.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s2/probe_rerender.py': ('pin',),
+    'dev/audit/rounds/round10/catchup/arch-s2/probe_scrub_mixin.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s6/cross.py': ('pin',),
     'dev/audit/rounds/round10/catchup/arch-s6/realha_climate.py': ('pin',),
     'dev/audit/rounds/round10/catchup/leads/l1_valve_unit.py': ('pin',),
@@ -923,7 +938,119 @@ def _numeric_mod_hits(node) -> list[str]:
     if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
         head = node.module.split(".")[0]
         return [head] if head in NUMERIC_MODULES else []
+    if isinstance(node, ast.Call):
+        fn = node.func
+        is_dyn = (
+            (isinstance(fn, ast.Name) and fn.id in ("__import__", "import_module"))
+            or (isinstance(fn, ast.Attribute) and fn.attr == "import_module")
+        )
+        if is_dyn:
+            arg0 = node.args[0] if node.args else next((kw.value for kw in node.keywords if kw.arg == "name"), None)
+            if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
+                head = arg0.value.split(".")[0]
+                if head in NUMERIC_MODULES:
+                    return [head]
     return []
+
+
+def _first_num_in_node(node) -> bool:
+    import ast
+    for sub in ast.walk(node):
+        if _numeric_mod_hits(sub):
+            return True
+    return False
+
+
+def _scan_stmts(stmts, pinned: set[str], const_seqs: dict[str, list[str]]) -> tuple[bool, bool]:
+    import ast
+    try_types: tuple[type, ...] = (ast.Try, ast.TryStar) if hasattr(ast, "TryStar") else (ast.Try,)
+    for stmt in stmts:
+        _scan_pin_stmt(stmt, pinned, const_seqs)
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(stmt, try_types):
+            body_pinned, body_seqs = set(pinned), dict(const_seqs)
+            found, bad = _scan_stmts(stmt.body, body_pinned, body_seqs)
+            if bad:
+                return True, True
+            if not found:
+                e_found, e_bad = _scan_stmts(stmt.orelse, body_pinned, body_seqs)
+                if e_bad:
+                    return True, True
+                found = found or e_found
+            for h in stmt.handlers:
+                h_found, h_bad = _scan_stmts(h.body, set(pinned), dict(const_seqs))
+                if h_bad:
+                    return True, True
+                found = found or h_found
+            if stmt.finalbody:
+                f_found, f_bad = _scan_stmts(stmt.finalbody, set(pinned), dict(const_seqs))
+                if f_bad:
+                    return True, True
+                found = found or f_found
+            if found:
+                return True, False
+            continue
+        if isinstance(stmt, ast.If):
+            if _first_num_in_node(stmt.test):
+                return True, not (set(THREAD_PINS) <= pinned)
+            t_found, t_bad = _scan_stmts(stmt.body, set(pinned), dict(const_seqs))
+            if t_bad:
+                return True, True
+            e_found, e_bad = _scan_stmts(stmt.orelse, set(pinned), dict(const_seqs))
+            if e_bad:
+                return True, True
+            if t_found or e_found:
+                return True, False
+            continue
+        if isinstance(stmt, (ast.With, ast.AsyncWith)):
+            if any(_first_num_in_node(item.context_expr) for item in stmt.items):
+                return True, not (set(THREAD_PINS) <= pinned)
+            w_found, w_bad = _scan_stmts(stmt.body, set(pinned), dict(const_seqs))
+            if w_found or w_bad:
+                return True, w_bad
+            continue
+        if isinstance(stmt, (ast.For, ast.AsyncFor)):
+            if _first_num_in_node(stmt.iter):
+                return True, not (set(THREAD_PINS) <= pinned)
+            f_found, f_bad = _scan_stmts(stmt.body, set(pinned), dict(const_seqs))
+            if f_bad:
+                return True, True
+            e_found, e_bad = _scan_stmts(stmt.orelse, set(pinned), dict(const_seqs))
+            if e_bad:
+                return True, True
+            if f_found or e_found:
+                return True, False
+            continue
+        if isinstance(stmt, ast.While):
+            if _first_num_in_node(stmt.test):
+                return True, not (set(THREAD_PINS) <= pinned)
+            w_found, w_bad = _scan_stmts(stmt.body, set(pinned), dict(const_seqs))
+            if w_bad:
+                return True, True
+            e_found, e_bad = _scan_stmts(stmt.orelse, set(pinned), dict(const_seqs))
+            if e_bad:
+                return True, True
+            if w_found or e_found:
+                return True, False
+            continue
+        if hasattr(ast, "Match") and isinstance(stmt, ast.Match):
+            if _first_num_in_node(stmt.subject):
+                return True, not (set(THREAD_PINS) <= pinned)
+            m_found = False
+            for case in stmt.cases:
+                if case.guard and _first_num_in_node(case.guard):
+                    return True, not (set(THREAD_PINS) <= pinned)
+                c_found, c_bad = _scan_stmts(case.body, set(pinned), dict(const_seqs))
+                if c_bad:
+                    return True, True
+                m_found = m_found or c_found
+            if m_found:
+                return True, False
+            continue
+        if _first_num_in_node(stmt):
+            return True, not (set(THREAD_PINS) <= pinned)
+    return False, False
 
 
 def contract_defects(text: str) -> tuple[str, ...]:
@@ -940,18 +1067,10 @@ def contract_defects(text: str) -> tuple[str, ...]:
         return ("syntax",)
     pinned: set[str] = set()
     const_seqs: dict[str, list[str]] = {}
-    pin_bad = False
-    has_num = False
-    for stmt in tree.body:
-        _scan_pin_stmt(stmt, pinned, const_seqs)
-        if isinstance(stmt, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(stmt):
-            has_num = True
-            if not set(THREAD_PINS) <= pinned:
-                pin_bad = True
-            break
+    has_num, pin_bad = _scan_stmts(tree.body, pinned, const_seqs)
     if not has_num:
         for node in ast.walk(tree):
-            if isinstance(node, (ast.Import, ast.ImportFrom)) and _numeric_mod_hits(node):
+            if _numeric_mod_hits(node):
                 if not set(THREAD_PINS) <= pinned:
                     pin_bad = True
                 break
@@ -1224,9 +1343,38 @@ def main() -> int:
     pure_helper = "import json\ndef load(p):\n    return json.load(open(p))\n"
     R.check("harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor",
             contract_defects(plant_src) == ("pin", "thread_factor"), repr(contract_defects(plant_src)))
+    try_late = "try:\n    import numpy as np\nexcept ImportError:\n    pass\n" + good_ind
+    try_pins_first = (
+        "try:\n"
+        "    import os\n"
+        + "".join(f'    os.environ.setdefault("{k}", "1")\n' for k in THREAD_PINS)
+        + "    import numpy as np\n"
+        "except ImportError:\n"
+        "    pass\n"
+    )
+    try_deferred = "try:\n    def _helper():\n        import numpy as np\n        return np\nexcept Exception:\n    pass\n" + good_ind.replace("import numpy as np\n", "")
+    imp_late = "import importlib\nnp = importlib.import_module('numpy')\n" + good_ind
+    imp_kw_late = "import importlib\nnp = importlib.import_module(name='numpy')\n" + good_ind
+    imp_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module('numpy')")
+    imp_kw_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module(name='numpy')")
     R.check("harness contract refuses a harness missing one pin or importing numpy before pins",
-            contract_defects(miss_one) == ("pin",) and contract_defects(late_pin) == ("pin",),
-            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r}")
+            contract_defects(miss_one) == ("pin",)
+            and contract_defects(late_pin) == ("pin",)
+            and contract_defects(try_late) == ("pin",)
+            and contract_defects(imp_late) == ("pin",)
+            and contract_defects(imp_kw_late) == ("pin",)
+            and contract_defects(imp_good) == ()
+            and contract_defects(imp_kw_good) == ()
+            and contract_defects(try_pins_first) == ()
+            and contract_defects(try_deferred) == (),
+            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r} / {contract_defects(try_late)!r} / "
+            f"{contract_defects(imp_late)!r} / {contract_defects(imp_kw_late)!r} / {contract_defects(imp_good)!r} / "
+            f"{contract_defects(imp_kw_good)!r} / {contract_defects(try_pins_first)!r} / {contract_defects(try_deferred)!r}")
+    R.check("live-header regex matches line-anchored markers and ignores prose",
+            bool(LIVE_HEADER_RE.search("live-header: maintained\n"))
+            and bool(LIVE_HEADER_RE.search("# live-header: maintained\n"))
+            and not LIVE_HEADER_RE.search("Not a live-header harness\n"),
+            "LIVE_HEADER_RE")
     R.check("harness contract refuses comment-only thread_factor/RESULT",
             contract_defects(comment_tf) == ("thread_factor",), repr(contract_defects(comment_tf)))
     R.check("harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)",
