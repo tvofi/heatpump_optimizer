@@ -8220,12 +8220,18 @@ def _sidM_night_hold_tie():
     with mock.patch.object(s, "_simulate_slab_path", spy_sim):
         hw = s._declared_night_halfwidth(
             s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
+        n_cold = len(seen_powers)
+        hw_warm = s._declared_night_halfwidth(
+            s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, 22.0, 0.5), 2, 1.0)
     expected_hold = max(0.2 * (20.0 - (-2.0)) - s.SysIdConfig().gains_prior_kw, 0.0)
     return (
         math.isfinite(hw)
-        and bool(seen_powers)
+        and math.isfinite(hw_warm)
+        and n_cold > 0
+        and len(seen_powers) > n_cold
         and math.isclose(seen_powers[0][0], expected_hold)
         and seen_powers[0][0] > 0.0
+        and seen_powers[n_cold][0] == 0.0
     )
 
 

@@ -8703,6 +8703,8 @@ def _r11_scen_ext_placeholder_cov():
         _flow.data = None
         _form_res = _aio.run(_flow.async_step_confirm(None))
         _conn_res = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, "SEK"))
+        _conn_min = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 0.001}, "SEK"))
+        _conn_max = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1000.0}, "SEK"))
         _step_res = _aio.run(_flow.async_step_confirm({"offer_action": "connect", _FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}))
     finally:
         _ha_storage._DISK.clear()
@@ -8722,8 +8724,10 @@ def _r11_scen_ext_placeholder_cov():
         and not _offer_text
         and _form_res.get("type") == "form"
         and _conn_res == {}
+        and _conn_min == {}
+        and _conn_max == {}
         and _step_res.get("type") == "create_entry",
-        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} step={_step_res!r}",
+        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} min={_conn_min!r} max={_conn_max!r} step={_step_res!r}",
     )
 
 

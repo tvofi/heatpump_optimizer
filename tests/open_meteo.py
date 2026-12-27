@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import logging
 import os
 import sys
 import types
@@ -773,16 +774,39 @@ def _patch_session(fake):
 good_body = {"hourly": hourly_body}
 now_refresh = datetime(2026, 8, 21, 12, 0, tzinfo=UTC)
 
+class _LogTap(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(logging.INFO)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
 # Both endpoints succeed: last_success is set and a pre-existing failure
 # streak clears (the "recovered" log branch needs _failures already nonzero).
 _patch_session(_FakeSession([_FakeResponse(200, good_body), _FakeResponse(200, good_body)]))
 refresh_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
 refresh_client._failures = 2
-ok = run(refresh_client.async_refresh(now_refresh, force=True))
+_tap = _LogTap()
+_prev_level = om._LOGGER.level
+om._LOGGER.addHandler(_tap)
+om._LOGGER.setLevel(logging.INFO)
+try:
+    ok = run(refresh_client.async_refresh(now_refresh, force=True))
+    _patch_session(_FakeSession([_FakeResponse(200, good_body), _FakeResponse(200, good_body)]))
+    ok_clean = run(refresh_client.async_refresh(now_refresh + timedelta(minutes=25), force=True))
+finally:
+    om._LOGGER.removeHandler(_tap)
+    om._LOGGER.setLevel(_prev_level)
 check(
-    "a successful refresh reports available and clears a prior failure streak",
-    ok is True and refresh_client._failures == 0 and refresh_client._last_success == now_refresh,
-    f"available={ok} failures={refresh_client._failures} last_success={refresh_client._last_success}",
+    "a successful refresh reports available, logs recovery only after failures, and clears a prior failure streak",
+    ok is True
+    and ok_clean is True
+    and refresh_client._failures == 0
+    and refresh_client._last_success == now_refresh + timedelta(minutes=25)
+    and _tap.messages == ["Open-Meteo solar irradiance recovered after 2 failure(s)"],
+    f"available={ok}/{ok_clean} failures={refresh_client._failures} last_success={refresh_client._last_success} messages={_tap.messages!r}",
 )
 
 # Both endpoints fail, twice in a row: never raises, the previous series

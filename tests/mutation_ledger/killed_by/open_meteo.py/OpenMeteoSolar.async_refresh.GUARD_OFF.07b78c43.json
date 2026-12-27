@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF 07b78c43",
+  "killed_by": "tests/open_meteo.py",
+  "old": "            if self._failures:",
+  "reason": "Measured on aa618b5ad146: GUARD_OFF (`if False:`) took tests/open_meteo.py from rc=0 failed=0 to rc=1 failed=1 (the recovery INFO log is omitted after a failure streak)."
+}
