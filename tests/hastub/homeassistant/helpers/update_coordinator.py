@@ -14,7 +14,7 @@ the authority): the loop-driven interval scheduler -- the fakes carry no
 ``hass.loop`` and no test may grow a background poller mid-run. Also
 absent: ``update_method``/``setup_method``, the manual-push setters, and the
 wrong-state warning ``async_config_entry_first_refresh`` logs upstream (at
-the 2025.2.0 floor it warns and continues, so skipping it changes nothing).
+the 2025.6.0 ``hacs.json`` floor it warns and continues, so skipping it changes nothing).
 """
 
 import asyncio
@@ -317,7 +317,7 @@ class DataUpdateCoordinator(Generic[_DataT]):
 class UpdateFailed(HomeAssistantError):
     """Raised when an update has failed.
 
-    Upstream (2025.2.0, the manifest floor) subclasses HomeAssistantError, so
+    Upstream (2025.6.0, the ``hacs.json`` floor; ``manifest.json`` carries none) subclasses HomeAssistantError, so
     a raise may carry the three translation kwargs (#1546). A bare
     ``Exception`` here refused them with a TypeError the real class never
     raises.
