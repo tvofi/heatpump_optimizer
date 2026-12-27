@@ -1,7 +1,8 @@
 {
-  "id": "fix-r12-one-engine-p2-r3",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T11:23:50Z",
-  "note": "retired superseded 15h+ stale claim from cloud-1 to free cloud slots"
+  "worker": "cloud-1",
+  "worker_conv": "becfc06ee8f7a3e23153b94b0fabab8a",
+  "pushed_refs": [],
+  "updated_at": "2026-12-27T14:04:56Z",
+  "note": "done handoff=c1b23d70c2 wip-body=09c2987580 (D12 12 better/13 equal/0 worse, 57/57 null equal)"
 }
