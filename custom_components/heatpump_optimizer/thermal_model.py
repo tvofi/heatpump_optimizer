@@ -4052,7 +4052,7 @@ class ThermalModel:
             refused_acc: Any = 0.0
             if p.two_zone_enabled and throttled:  # the curve's inputs are per step
                 flow_set = valve_flow_set(p, vt, out_i, u_first, house.curve_ua, u_second, room_i, house)
-                flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower), p.mixing_valve_target or p.comfort_ceiling)
+                flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower))
             for _sub in range(n_sub):
                 dt = dt_hours / n_sub
                 exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)

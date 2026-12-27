@@ -265,6 +265,7 @@
     "_init_learned": "core",
     "coordinator._event_memory": "core",
     "coordinator._load_event_memory": "core",
+    "coordinator._advance_rooms": "learning",
     "coordinator._learning_ports": "learning",
     "coordinator._note_cop_watch": "learning"
   }

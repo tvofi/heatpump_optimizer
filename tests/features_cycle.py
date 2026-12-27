@@ -144,7 +144,7 @@ def _bb_slab(params, lower=None):
 
     with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), \
             _BrSwap(LEARNERS_CODE, _replay_interval=replay, _space_interval=lambda _coord, opening, at: LEARNERS_CODE.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
-        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed)["slab_temperature"])
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))["slab_temperature"]
 
 
 _br_table("the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups",
@@ -243,7 +243,7 @@ def _bb_seeded(unsensed, params):
     house = _bb_ns(_last_house_sample_time=None, _last_house_sample=_bb_air, _async_learn_house_heat_loss=_bb_later(True), _cop_samples=0,
                    _learn_measured_cop=lambda _draw: None, _accuracy=_bb_ns(draw=None), _measured_cop=_bb_ns(refusal=None), effective_config=None,
                    _ctx=_bb_ns(_thermal_params=params))
-    async def slabs_c(_prior, _prior_at, _interval, unsensed):
+    async def slabs_c(_self, _prior, _prior_at, _interval, unsensed):
         return {"slab_temperature": 25.0} if unsensed else {}
 
     with _BrSwap(_br_co, _observe_hybrid_interval=_bb_later(None)), \
@@ -312,7 +312,7 @@ def _bb_curve(mode, several):
                    target_temperature=21.0, _ctx=_bb_ns(_thermal_params=_bb_ns(mixing_valve_mode=mode, several_zones=several),
                                                         _current_state=_bb_ns(outdoor_temperature=0.0), _config=None))
     with _BrSwap(_br_co, _cop_fold_blocked=lambda _coord: False), \
-            _BrSwap(LEARNERS_CODE, _store_admitted=lambda *_args: False, space_evidence=lambda *_args, **_kw: None, curve_supply_temp=lambda *_args: 35.0), _BrSwap(_br_co.draw_range, power_floor_kw=lambda *_args: 0.0), \
+            _BrSwap(LEARNERS_CODE, _store_admitted=lambda *_args, **_kw: False, space_evidence=lambda *_args, **_kw: None, curve_supply_temp=lambda *_args: 35.0), _BrSwap(_br_co.draw_range, power_floor_kw=lambda *_args: 0.0), \
             _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: _bb_ns(attribution=lambda _split: _bb_ns(space=1.0, dhw=0.0)), dhw_share=lambda _a: 0.0):
         learners_of(coord).fold_flow_lift((1.0, 0.0))
     return pairs
@@ -2119,8 +2119,9 @@ def _ek_cycle(state):
     coord = _br_co.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
         **_LC_DATA, _br_const.CONF_TWO_ZONE_MODE: "on", _br_const.CONF_UPPER_EMITTER: "radiators", _br_const.CONF_LOWER_EMITTER: "floor",
         _br_const.CONF_ZONE_EMITTERS: {"upper": [{"kind": "fan_convectors"}]}, "mixing_valve_mode": "manual", **fan}, entry_id=f"ek-{state}"))
-    seen, observe = [], _br_co.emitter_evidence.EmitterEvidence.observe
-    with _ek_mock.patch.object(_br_co.emitter_evidence.EmitterEvidence, "observe", lambda self, p, r: seen.append(r.refused) or observe(self, p, r)):
+    _ek_el = _br_co.thermal_learning.emitter_learning
+    seen, observe = [], _ek_el.EmitterLearner.observe
+    with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
         _asyncio.run(coord._update_current_state())
     return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
 

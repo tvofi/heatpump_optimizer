@@ -20,20 +20,20 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
-from .const import (
+from heatpump_optimizer.const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
-from .emitters import (
+from heatpump_optimizer.emitters import (
     LAWS, SERIES_CAP, buffer_capacity, configured_loss, emitter_circuits, emitter_ends, evidence_stay, heat_shares,
     house_emitters, slabs, steepening,
 )
-from .external_heat import wood_surplus_k
-from .valve_store import buffer_loss_kw
+from heatpump_optimizer.external_heat import wood_surplus_k
+from heatpump_optimizer.valve_store import buffer_loss_kw
 
 if TYPE_CHECKING:
-    from .heat_energy import Attribution
-    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
+    from heatpump_optimizer.heat_energy import Attribution
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 #: The positions scored, 0 to 1.
 GRID = np.linspace(0.0, 1.0, 11)

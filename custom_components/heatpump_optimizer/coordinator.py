@@ -217,7 +217,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters, valve_store
+from . import draw_range, emitters
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -285,7 +285,7 @@ from .dhw_learning import DhwProfileLearner
 from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
-from .emitters import read_fields, slab_estimates, slab_fields, slab_reading_flags, slabs
+from .emitters import read_fields, slab_fields, slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
@@ -2695,6 +2695,11 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
     )
 
 
+def _advance_rooms(coord: Any, two_floors: bool) -> None:
+    pump_arbiter.state_for(coord).interval_from = coord._learned.interval_from
+    rooms.advance(coord, two_floors)
+
+
 def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
     """What the learners ask of ``coord``, each looked up when they ask: a fold publishes what the next one reads."""
     return thermal_learning.LearningPorts(
@@ -2714,7 +2719,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         planned_slab=lambda: _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", dt_util.now()),
         planned_value=lambda key: _open_loop_plan_value(coord._optimization_result, key, dt_util.now()),
         rooms_whole_since=lambda two_floors: rooms.whole_since(coord, two_floors),
-        advance_rooms=lambda two_floors: rooms.advance(coord, two_floors),
+        advance_rooms=lambda two_floors: _advance_rooms(coord, two_floors),
         room_sources=lambda: room_source.states_for(coord), room_report=lambda: room_record.report_of(coord),
         replay=lambda label, step: async_call_held(coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
             lambda: _await_off_loop(coord.hass, thermal_learning.replay_step, *step())),
@@ -2973,7 +2978,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The live thermal model and the configuration; each solve builds its own optimizer."""
         thermal_params = ThermalParameters.from_config(config)
         self._thermal_model = ThermalModel(thermal_params)
-        self._valve_shift = valve_store.ValveCurveShift()
         return thermal_params, OptimizationConfig.from_mapping(config)
 
     def _init_runtime_state(
@@ -4319,6 +4323,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 dhw_blocked=self._pump_signals.dhw_blocked,
                 off_steps=quiet.off_steps,
                 quiet_actions=quiet.actions,
+                away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, self._away_state),
             ),
         ), band)
 
@@ -4657,7 +4662,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
         _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
-                        valve_curve_shift_k=valve_store.observe_valve_shift(self._valve_shift, reader, self._thermal_model, _ctx_of(self)._current_state, _ctx_of(self)._thermal_params.mixing_valve_target or _ctx_of(self)._thermal_params.comfort_ceiling, dt_util.now().timestamp() / 3600.0))
+                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0))
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)

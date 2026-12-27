@@ -19,15 +19,22 @@ and publishes the learned factors into ``ThermalParameters``.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, NamedTuple
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 
 import numpy as np
 
-from .emitters import (
-    EMITTER_FAN_CONVECTORS, EMITTER_FLOOR, LAWS, buffer_capacity, configured_loss,
-    emitter_ends, floor_slabs, heat_shares, house_emitters, steepening, zone_entries, zone_ids,
+from . import mixing_valve, slab_seed
+from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_SPACE_PUMP_ENTITY,
+    CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
+from .emitters import (
+    DESIGN_LIFT_K, EMITTER_FLOOR, LAWS, SERIES_CAP, buffer_capacity,
+    emitter_ends, floor_slabs, heat_shares, steepening, zone_entries, zone_ids,
+)
+from .external_heat import wood_surplus_k
 from .valve_store import buffer_loss_kw
 
 if TYPE_CHECKING:
@@ -88,7 +95,7 @@ class ZoneSpec(NamedTuple):
         return sum(ua for _, ua, _ in self.first_values)
 
     @property
-    def fingerprint(self) -> tuple[float, ...]:
+    def ua_fingerprint(self) -> tuple[float, ...]:
         return tuple(round(ua, 8) for _, ua, _ in self.first_values)
 
 
@@ -170,39 +177,29 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
     """Build per-zone static specs in zone order from ``ThermalParameters``."""
     if p.nzone_active:
         return _nzone_specs(p)
-    ids = zone_ids(p.two_zone_enabled)
-    floors = floor_slabs(p)
-    shares = heat_shares(p)
-    entries = zone_entries(p)
-    _, first_all = emitter_ends(p)
-    first_tail = list(first_all[-sum(len(e) for e in entries):])
+    ids, floors, shares, entries = zone_ids(p.two_zone_enabled), floor_slabs(p), heat_shares(p), zone_entries(p)
+    first_tail = list(emitter_ends(p)[1][-sum(len(e) for e in entries):])
     air_masses = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
     losses = (p.upper_floor_heat_loss, p.lower_floor_heat_loss) if p.two_zone_enabled else (p.heat_loss_coefficient,)
     idx = 0
     out: list[ZoneSpec] = []
     for k, (zid, z_entries, share, slab) in enumerate(zip(ids, entries, shares, floors)):
-        circuits: list[tuple[str, float, float]] = []
-        sized = any(one.size is not None for one in z_entries)
-        for one in z_entries:
-            circuits.append((one.kind, float(first_tail[idx]), LAWS[one.kind].bend))
-            idx += 1
+        circuits = tuple((one.kind, float(first_tail[idx + j]), LAWS[one.kind].bend) for j, one in enumerate(z_entries))
+        idx += len(z_entries)
         out.append(ZoneSpec(
-            zone_id=zid,
-            first_values=tuple(circuits),
+            zone_id=zid, first_values=circuits,
             air_mass_kwh_per_k=float(air_masses[k]),
             configured_loss_kw_per_k=float(losses[k]),
             internal_gain_kw=float(p.internal_gains * share),
             slab_mass_kwh_per_k=float(slab.mass) if slab is not None else 0.0,
             slab_transfer_kw_per_k=float(slab.transfer) if slab is not None else 0.0,
             direct_to_tank=bool(p.slab_fed_direct and slab is not None),
-            sized=sized,
+            sized=any(one.size is not None for one in z_entries),
         ))
     return tuple(out)
 
 
 def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
-    """Per-zone specs for zone-group installs, sized on configured loss shares."""
-    from .emitters import DESIGN_LIFT_K, SERIES_CAP
     groups = p.zone_groups
     total_loss = sum(g.ua_share for g in groups) or 1.0
     total_area = sum(g.area_share for g in groups) or float(len(groups) or 1)
@@ -211,22 +208,22 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
         is_slab = g.emitter_kind == "slab"
         law = LAWS[EMITTER_FLOOR if is_slab else "radiators"]
         want = g.ua_share * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
-        if is_slab and g.slab_transfer_kw_per_k > 0.0:
-            ua1 = min(want * g.slab_transfer_kw_per_k / (g.slab_transfer_kw_per_k - want) if g.slab_transfer_kw_per_k > want else math.inf, SERIES_CAP * want)
-        else:
-            ua1 = want
+        ua1 = _series_first(want, g.slab_transfer_kw_per_k) if is_slab and g.slab_transfer_kw_per_k > 0.0 else want
         out.append(ZoneSpec(
             zone_id=g.group_id,
             first_values=((EMITTER_FLOOR if is_slab else "radiators", float(ua1), law.bend),),
             air_mass_kwh_per_k=float(g.thermal_mass_kwh_per_k),
-            configured_loss_kw_per_k=float(p.heat_loss_coefficient * g.ua_share / total_loss) if total_loss > 0.0 else float(g.ua_share),
+            configured_loss_kw_per_k=float(p.heat_loss_coefficient * g.ua_share / total_loss),
             internal_gain_kw=float(p.internal_gains * g.area_share / total_area),
             slab_mass_kwh_per_k=float(g.slab_mass_kwh_per_k) if is_slab else 0.0,
             slab_transfer_kw_per_k=float(g.slab_transfer_kw_per_k) if is_slab else 0.0,
             direct_to_tank=bool(g.bypasses_valve),
-            sized=False,
         ))
     return tuple(out)
+
+
+def _series_first(want: float, transfer: float) -> float:
+    return min(want * transfer / (transfer - want) if transfer > want else math.inf, SERIES_CAP * want)
 
 
 def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[str, float] | None:
@@ -240,23 +237,17 @@ def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[s
     if not math.isfinite(pos) or pos <= 0.0:
         return None
     pos = min(1.0, pos)
-    specs = zone_specs(p)
-    today_all, first_all = emitter_ends(p)
-    entries = zone_entries(p)
+    specs, (today_all, first_all), entries = zone_specs(p), emitter_ends(p), zone_entries(p)
     n_tot = sum(len(e) for e in entries)
     if len(today_all) < n_tot or len(first_all) < n_tot:
         return None
-    today_tail = today_all[-n_tot:]
-    first_tail = first_all[-n_tot:]
+    today_tail, first_tail = today_all[-n_tot:], first_all[-n_tot:]
     out: dict[str, float] = {}
     idx = 0
     for spec, z_entries in zip(specs, entries):
-        num = den = 0.0
-        for _ in z_entries:
-            t_ua, f_ua = max(float(today_tail[idx]), 1e-9), max(float(first_tail[idx]), 1e-9)
-            num += (t_ua ** (1.0 - pos)) * (f_ua ** pos)
-            den += f_ua
-            idx += 1
+        num = sum((max(float(today_tail[idx + j]), 1e-9) ** (1.0 - pos)) * (max(float(first_tail[idx + j]), 1e-9) ** pos) for j in range(len(z_entries)))
+        den = sum(max(float(first_tail[idx + j]), 1e-9) for j in range(len(z_entries)))
+        idx += len(z_entries)
         if den > 0.0:
             out[spec.zone_id] = float(np.clip(num / den, SCALE_MIN, SCALE_MAX))
     return out or None
@@ -283,7 +274,6 @@ def _zone_unit_draw(
 
 
 def _exchange_matrix(p: ThermalParameters) -> tuple[tuple[float, ...], ...]:
-    """Configured inter-zone exchange matrix, kW/K."""
     if p.nzone_active:
         ids = {g.group_id: i for i, g in enumerate(p.zone_groups)}
         n = len(p.zone_groups)
@@ -294,45 +284,24 @@ def _exchange_matrix(p: ThermalParameters) -> tuple[tuple[float, ...], ...]:
                 if j is not None and j != i:
                     mat[i][j] = mat[j][i] = float(cond)
         return tuple(tuple(row) for row in mat)
-    if p.two_zone_enabled:
-        ex = float(p.inter_zone_transfer)
-        return ((0.0, ex), (ex, 0.0))
-    return ((0.0,),)
+    return ((0.0, float(p.inter_zone_transfer)), (float(p.inter_zone_transfer), 0.0)) if p.two_zone_enabled else ((0.0,),)
 
 
 def make_sample(
-    p: ThermalParameters,
-    hour: float,
-    *,
-    tank_c: float | None,
-    outlet_c: float | None,
-    rooms_c: tuple[float | None, ...],
-    outdoor_c: float,
-    pump_heat_kw: float | None,
-    pump_on: bool,
-    has_heat_meter: bool,
-    has_outlet: bool,
+    p: ThermalParameters, hour: float, *, tank_c: float | None, outlet_c: float | None,
+    rooms_c: tuple[float | None, ...], outdoor_c: float, pump_heat_kw: float | None,
+    pump_on: bool, has_heat_meter: bool, has_outlet: bool,
     water_moves: tuple[bool, ...] | None = None,
     thermostat_open: tuple[float | None, ...] | None = None,
     separable: tuple[bool, ...] | None = None,
-    refused: bool = False,
-    room_frozen: bool = False,
-    reading_valid: bool = True,
-    unmetered_heat: bool = False,
-    store_stopped_reason: str | None = None,
+    refused: bool = False, room_frozen: bool = False, reading_valid: bool = True,
+    unmetered_heat: bool = False, store_stopped_reason: str | None = None,
 ) -> Sample:
     """Build a :class:`Sample` using ``p``'s tank capacity, standing loss, and exchange."""
     k = len(zone_specs(p))
     return Sample(
-        hour=hour,
-        tank_c=tank_c,
-        outlet_c=outlet_c,
-        rooms_c=rooms_c,
-        outdoor_c=outdoor_c,
-        pump_heat_kw=pump_heat_kw,
-        pump_on=pump_on,
-        has_heat_meter=has_heat_meter,
-        has_outlet=has_outlet,
+        hour=hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=outdoor_c,
+        pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=has_heat_meter, has_outlet=has_outlet,
         tank_capacity_kwh_per_k=buffer_capacity(p),
         tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
         house_loss_scale=float(p.house_heat_loss_scale),
@@ -340,12 +309,459 @@ def make_sample(
         water_moves=(True,) * k if water_moves is None else water_moves,
         thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
         separable=(True,) * k if separable is None else separable,
-        refused=refused,
-        room_frozen=room_frozen,
-        reading_valid=reading_valid,
-        unmetered_heat=unmetered_heat,
-        store_stopped_reason=store_stopped_reason,
+        refused=refused, room_frozen=room_frozen, reading_valid=reading_valid,
+        unmetered_heat=unmetered_heat, store_stopped_reason=store_stopped_reason,
     )
+
+
+def _nzone_vectors(params: ThermalParameters, state: Any, watch: Any) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
+    rooms = tuple(t if ok else None for t, ok in zip(state.zone_temperatures or (), watch.read))
+    calls: tuple[float | None, ...] = watch.calls or (None,) * len(params.zone_groups)
+    moves = tuple((c is None or c > 0.0) and g.group_id not in params.still_fans for g, c in zip(params.zone_groups, calls))
+    return rooms, calls, moves
+
+
+def _read_zone_vectors(
+    params: ThermalParameters, state: Any, reader: Any, cfg: Any, watch: Any,
+) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
+    if params.nzone_active:
+        rooms, calls, moves = _nzone_vectors(params, state, watch)
+    elif params.two_zone_enabled:
+        rooms = (
+            state.upper_floor_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,
+            state.lower_floor_temperature if reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok else None,
+        )
+        calls, moves = (None, None), ("upper" not in params.still_fans, "lower" not in params.still_fans)
+    else:
+        rooms = (state.room_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,)
+        calls, moves = (None,), ("house" not in params.still_fans,)
+    pump_read = reader.read_bool(CONF_SPACE_PUMP_ENTITY) if cfg.space_circulation_pump_entity else None
+    stopped = slab_seed.loop_stopped(reader) or (pump_read is not None and pump_read.ok and pump_read.flag is False)
+    return rooms, calls, tuple(False for _ in moves) if stopped else moves
+
+
+def _read_outlet(reader: Any) -> tuple[Any, bool]:
+    outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
+    if outlet.problem == "not_configured":
+        outlet = reader.read(CONF_HOUSE_SUPPLY_TEMP_ENTITY)
+    return outlet, outlet.problem != "not_configured" and outlet.ok_value is not None
+
+
+def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False) -> tuple[str | None, bool]:
+    stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
+    mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
+    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire)
+
+
+def build_cycle_sample(
+    params: ThermalParameters, state: Any, cfg: Any, reader: Any, *,
+    hour: float, heat_kw: float | None, has_meter: bool, pump_on: bool,
+    served: Any, immersion: bool, defrost: bool, room_frozen: bool,
+    watch: Any, separable: tuple[bool, ...], fire: bool = False,
+) -> Sample:
+    """Assemble one coordinator cycle's :class:`Sample` outside ``ThermalLearning``."""
+    tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
+    outlet, has_outlet = _read_outlet(reader)
+    if heat_kw is not None and served.space <= 0.0 < served.dhw:
+        heat_kw = 0.0
+    wood = (wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c) or 0.0) > 0.0
+    stop_reason, refused = _cycle_stop_and_refused(params, has_outlet, served, immersion, defrost, wood, fire)
+    rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
+    return make_sample(
+        params, hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
+        pump_heat_kw=heat_kw, pump_on=pump_on, has_heat_meter=has_meter, has_outlet=has_outlet,
+        water_moves=water_moves, thermostat_open=calls, separable=separable,
+        refused=refused, room_frozen=room_frozen,
+        reading_valid=tank_c is not None and outlet.ok_value is not None,
+        unmetered_heat=immersion or wood or fire, store_stopped_reason=stop_reason,
+    )
+
+
+def _prior_mats(prior_scales: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    inv_var = np.full(len(prior_scales), 1.0 / (PRIOR_REL_SD ** 2), dtype=float)
+    return np.diag(inv_var), inv_var * prior_scales
+
+
+def _fade(lr: EmitterLearner, now_h: float) -> None:
+    if lr._last_h is not None and now_h > lr._last_h:
+        w = 0.5 ** ((now_h - lr._last_h) / HALF_LIFE_H)
+        a0, b0 = _prior_mats(lr._prior_scales)
+        lr.A = a0 + w * (lr.A - a0)
+        lr.B = b0 + w * (lr.B - b0)
+    lr._last_h = now_h
+
+
+def _sync_specs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], prior_override: dict[str, float] | None = None) -> None:
+    ids = tuple(s.zone_id for s in specs)
+    if ids != lr.zone_ids:
+        lr.zone_ids, lr._specs = ids, specs
+        lr._fingerprints = {s.zone_id: s.ua_fingerprint for s in specs}
+        lr._prior_scales = np.array([
+            float(np.clip(prior_override[z], SCALE_MIN, SCALE_MAX)) if prior_override and z in prior_override else 1.0
+            for z in ids
+        ], dtype=float)
+        lr.scales = lr._prior_scales.copy()
+        lr.A, lr.B = _prior_mats(lr._prior_scales)
+        lr.count, lr.zone_counts = 0, [0] * len(ids)
+        lr.excess_sum = lr.excess_weight = lr.excess_max = 0.0
+        lr.on_residuals.clear()
+        lr.off_residuals.clear()
+        lr.states_disagree = False
+        lr._slabs_c.clear()
+        lr._store_win = lr._day_win = lr._last_h = lr._draw_kw = None
+        return
+    lr._specs = specs
+    changed = [i for i, s in enumerate(specs) if lr._fingerprints.get(s.zone_id) != s.ua_fingerprint]
+    if changed:
+        _reset_changed_zones(lr, specs, changed)
+
+
+def _reset_changed_zones(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], changed: list[int]) -> None:
+    for i in changed:
+        lr._fingerprints[specs[i].zone_id] = specs[i].ua_fingerprint
+        lr._prior_scales[i] = 1.0
+        lr.A[i, :] = lr.A[:, i] = 0.0
+        lr.A[i, i] = 1.0 / (PRIOR_REL_SD ** 2)
+        lr.B[i] = lr.A[i, i]
+        lr.zone_counts[i] = 0
+        lr._slabs_c.pop(i, None)
+    lr.scales = solve_bounded(lr.A, lr.B)
+    lr._store_win = lr._day_win = None
+
+
+def _open_parts(specs: tuple[ZoneSpec, ...], s: Sample) -> list[float]:
+    return [
+        0.0 if not s.water_moves[k] else (CLOSED_THERMOSTAT_PART if s.thermostat_open[k] is not None and s.thermostat_open[k] <= CLOSED_THERMOSTAT_PART else 1.0)
+        for k in range(len(specs))
+    ]
+
+
+def _carry_slabs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, open_parts: list[float]) -> list[float]:
+    """Advance each slab using the measured draw times its modelled share, never the learned value."""
+    assert s.outlet_c is not None and s.tank_c is not None
+    rooms = [s.rooms_c[k] if s.rooms_c[k] is not None else PUBLISH_ROOM_C for k in range(len(specs))]
+    nodes = [lr._slabs_c.get(k, rooms[k] + 1.5) for k in range(len(specs))]
+    draws = [
+        _zone_unit_draw(sp, s.tank_c if sp.direct_to_tank else s.outlet_c, rooms[k], nodes[k] if sp.has_slab else None, open_parts[k])
+        for k, sp in enumerate(specs)
+    ]
+    tot_kw = sum(float(lr.scales[k]) * draws[k][0] for k in range(len(specs)))
+    for k, sp in enumerate(specs):
+        if not sp.has_slab:
+            continue
+        if dt_h > 0.0:
+            q_in = (lr._draw_kw * (float(lr.scales[k]) * draws[k][1] / tot_kw if tot_kw > 1e-6 else 0.0)
+                    if lr._draw_kw is not None else sp.configured_loss_kw_per_k * s.house_loss_scale * max(0.0, rooms[k] - s.outdoor_c))
+            settled = rooms[k] + q_in / sp.slab_transfer_kw_per_k
+            nodes[k] = float(settled + (nodes[k] - settled) * math.exp(-sp.slab_transfer_kw_per_k * dt_h / sp.slab_mass_kwh_per_k))
+        lr._slabs_c[k] = nodes[k]
+    return nodes
+
+
+def _step_units(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open_parts: list[float]) -> tuple[np.ndarray, float, float]:
+    assert s.tank_c is not None and s.outlet_c is not None
+    unit = np.zeros(len(specs), dtype=float)
+    rad_xw = rad_kw = 0.0
+    for k, sp in enumerate(specs):
+        room = s.rooms_c[k] if s.rooms_c[k] is not None else PUBLISH_ROOM_C
+        q1, _, rk, xw = _zone_unit_draw(sp, s.tank_c if sp.direct_to_tank else s.outlet_c, room, nodes[k] if sp.has_slab else None, open_parts[k])
+        unit[k] = q1
+        rad_kw += rk
+        rad_xw += xw
+    return unit, rad_xw, rad_kw
+
+
+def _void_learner(lr: EmitterLearner, why: str) -> bool:
+    lr._store_win = lr._day_win = None
+    lr.reason = "states_disagree" if lr.states_disagree else why
+    return False
+
+
+def _gate_reason(lr: EmitterLearner, s: Sample, dt_h: float, prev_tank: float | None, prev_pump: bool) -> tuple[bool, str | None]:
+    if not s.has_outlet:
+        return True, "no_outlet"
+    if s.store_stopped_reason is not None:
+        return True, s.store_stopped_reason
+    if not s.reading_valid or s.tank_c is None or s.outlet_c is None or not 0.0 <= dt_h <= MAX_GAP_H:
+        lr._resume_h = s.hour + SETTLE_H
+        return True, "collecting"
+    unmetered = s.unmetered_heat or (not prev_pump and not s.pump_on and prev_tank is not None and s.tank_c > prev_tank + UNMETERED_RISE_K)
+    if s.refused or not any(s.water_moves) or unmetered or s.hour < lr._resume_h:
+        return True, "collecting"
+    return False, None
+
+
+def _record_state_residual(lr: EmitterLearner, w: _StoreWindow, drawn: float) -> None:
+    if drawn <= 0.0:
+        return
+    rel = (drawn - float(w.unit_kwh @ lr.scales)) / drawn
+    if w.on_kwh > 0.25 * drawn and not w.off_seen:
+        lr.on_residuals = (lr.on_residuals + [rel])[-50:]
+    elif w.on_kwh <= 1e-6 and w.off_seen:
+        lr.off_residuals = (lr.off_residuals + [rel])[-50:]
+    if len(lr.on_residuals) >= DISAGREE_MIN_WINDOWS and len(lr.off_residuals) >= DISAGREE_MIN_WINDOWS:
+        lr.states_disagree = abs(sum(lr.on_residuals) / len(lr.on_residuals) - sum(lr.off_residuals) / len(lr.off_residuals)) > DISAGREE_MAX_GAP
+
+
+def _update_window_excess(specs: tuple[ZoneSpec, ...], s: Sample, w: _StoreWindow) -> None:
+    if s.outlet_c is None or s.tank_c is None:
+        return
+    for k, sp in enumerate(specs):
+        if any(b > 0.0 for _, _, b in sp.first_values):
+            room = s.rooms_c[k] if s.rooms_c[k] is not None else PUBLISH_ROOM_C
+            w.excess_max = max(w.excess_max, max(0.0, (s.tank_c if sp.direct_to_tank else s.outlet_c) - room))
+
+
+def _step_store(lr: EmitterLearner, s: Sample, dt_h: float, unit_kw: np.ndarray, rad_xw: float, rad_kw: float) -> bool:
+    assert s.tank_c is not None
+    w = lr._store_win
+    if w is None:
+        lr._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(unit_kw), dtype=float))
+        return False
+    heat = float(s.pump_heat_kw or 0.0)
+    w.unit_kwh += unit_kw * dt_h
+    w.heat_kwh += heat * dt_h
+    w.loss_kwh += s.tank_loss_kw * dt_h
+    w.rad_excess_num += rad_xw * dt_h
+    w.rad_excess_den += rad_kw * dt_h
+    w.on_kwh += heat * dt_h if s.pump_on else 0.0
+    w.off_seen |= not s.pump_on
+    _update_window_excess(lr._specs, s, w)
+    el = s.hour - w.start_h
+    drawn = w.heat_kwh - w.loss_kwh - s.tank_capacity_kwh_per_k * (s.tank_c - w.start_tank_c)
+    if el < WINDOW_MIN_H or drawn <= max(s.tank_capacity_kwh_per_k, WINDOW_MIN_KWH):
+        if el >= WINDOW_MAX_H:
+            lr._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(unit_kw), dtype=float))
+        return False
+    return _commit_store_window(lr, s, w, el, drawn)
+
+
+def _commit_store_window(lr: EmitterLearner, s: Sample, w: _StoreWindow, el: float, drawn: float) -> bool:
+    assert s.tank_c is not None
+    lr._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(w.unit_kwh), dtype=float))
+    _record_state_residual(lr, w, drawn)
+    if lr.states_disagree:
+        return False
+    _fade(lr, s.hour)
+    h_vec = w.unit_kwh
+    var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn) ** 2)
+    lr.A = lr.A + np.outer(h_vec, h_vec) / var
+    lr.B = lr.B + h_vec * drawn / var
+    lr.scales = solve_bounded(lr.A, lr.B)
+    lr.count += 1
+    lr._draw_kw = drawn / el
+    lr.excess_sum += w.rad_excess_num
+    lr.excess_weight += w.rad_excess_den
+    lr.excess_max = max(lr.excess_max, w.excess_max)
+    return True
+
+
+def _new_day_win(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float]) -> _DayWindow:
+    n = len(specs)
+    return _DayWindow(
+        s.hour, list(s.rooms_c), [nodes[k] if specs[k].has_slab else None for k in range(n)],
+        np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n),
+    )
+
+
+def _accumulate_day(specs: tuple[ZoneSpec, ...], s: Sample, w: _DayWindow, dt_h: float, unit_kw: np.ndarray) -> None:
+    w.unit_kwh += unit_kw * dt_h
+    for k, sp in enumerate(specs):
+        tk = s.rooms_c[k]
+        if tk is None:
+            w.start_rooms[k] = None
+            continue
+        w.loss_kwh[k] += sp.configured_loss_kw_per_k * s.house_loss_scale * (tk - s.outdoor_c) * dt_h
+        w.ex_kwh[k] += sum(c * (tk - s.rooms_c[j]) for j, c in enumerate(s.exchange_kw_per_k[k]) if c and s.rooms_c[j] is not None) * dt_h
+        w.gains_kwh[k] += sp.internal_gain_kw * dt_h
+
+
+def _commit_day(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, w: _DayWindow, nodes: list[float]) -> bool:
+    if lr.states_disagree:
+        return False
+    updated = False
+    _fade(lr, s.hour)
+    for k, sp in enumerate(specs):
+        t_start, t_end = w.start_rooms[k], s.rooms_c[k]
+        if t_start is None or t_end is None or not s.separable[k] or w.unit_kwh[k] <= 0.0:
+            continue
+        slab_delta = sp.slab_mass_kwh_per_k * (nodes[k] - w.start_slabs[k]) if sp.has_slab and w.start_slabs[k] is not None else 0.0
+        used = w.loss_kwh[k] + w.ex_kwh[k] - w.gains_kwh[k] + sp.air_mass_kwh_per_k * (t_end - t_start) + slab_delta
+        if used <= 0.0:
+            continue
+        step_kwh = HALF_STEP_K * math.sqrt(2.0) * sp.air_mass_kwh_per_k
+        var = ((LOSS_ERR_FRAC * w.loss_kwh[k]) ** 2 + (EXCHANGE_ERR_FRAC * w.ex_kwh[k]) ** 2 + step_kwh ** 2) * DAY_CORR_FACTOR
+        h_k = float(w.unit_kwh[k])
+        lr.A[k, k] += (h_k * h_k) / var
+        lr.B[k] += (h_k * used) / var
+        lr.zone_counts[k] += 1
+        updated = True
+    if updated:
+        lr.scales = solve_bounded(lr.A, lr.B)
+    return updated
+
+
+def _step_day(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, unit_kw: np.ndarray, nodes: list[float]) -> bool:
+    if lr._day_win is None:
+        lr._day_win = _new_day_win(specs, s, nodes)
+        return False
+    w = lr._day_win
+    _accumulate_day(specs, s, w, dt_h, unit_kw)
+    if s.hour - w.start_h < DAY_WINDOW_H - 1e-6:
+        return False
+    lr._day_win = _new_day_win(specs, s, nodes)
+    return _commit_day(lr, specs, s, w, nodes)
+
+
+def _update_reason(lr: EmitterLearner) -> None:
+    if lr.states_disagree:
+        lr.reason = "states_disagree"
+    elif lr.count == 0 and not any(lr.zone_counts):
+        lr.reason = "collecting"
+    else:
+        lr.reason = "total_only" if any(sd > TOTAL_ONLY_SD for sd in lr.rel_uncertainties()) else None
+
+
+def _observe_sample(lr: EmitterLearner, p: ThermalParameters, s: Sample) -> bool:
+    specs = zone_specs(p)
+    _sync_specs(lr, specs)
+    lr._last_separable, lr._last_rooms_read = s.separable, tuple(r is not None for r in s.rooms_c)
+    lr._last_calling_known = tuple(t is not None for t in s.thermostat_open)
+    dt_h = 0.0 if lr._last_obs_h is None else s.hour - lr._last_obs_h
+    prev_tank, prev_pump = lr._last_tank_c, lr._last_pump_on
+    lr._last_obs_h, lr._last_tank_c, lr._last_pump_on = s.hour, s.tank_c, s.pump_on
+    blocked, why = _gate_reason(lr, s, dt_h, prev_tank, prev_pump)
+    if blocked:
+        return _void_learner(lr, why or "collecting")
+    open_parts = _open_parts(specs, s)
+    nodes = _carry_slabs(lr, specs, s, dt_h, open_parts)
+    unit_kw, rad_xw, rad_kw = _step_units(specs, s, nodes, open_parts)
+    closed = _step_day(lr, specs, s, dt_h, unit_kw, nodes) if not s.room_frozen else _drop_day(lr)
+    if (s.pump_on and not s.has_heat_meter) or (s.pump_heat_kw is None and s.pump_on):
+        lr._store_win = None
+        if lr.count == 0 and not any(lr.zone_counts):
+            lr.reason = "collecting"
+        return closed
+    closed |= _step_store(lr, s, dt_h, unit_kw, rad_xw, rad_kw)
+    _update_reason(lr)
+    return closed
+
+
+def _drop_day(lr: EmitterLearner) -> bool:
+    lr._day_win = None
+    return False
+
+
+def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
+    if not lr.zone_ids:
+        return {}
+    zones = {
+        zid: {
+            "value": round(float(lr.scales[k]), 6),
+            "first_value": round(float(lr._specs[k].first_total), 6),
+            "count": int(lr.zone_counts[k]),
+            "excess_max": round(float(lr.excess_max), 3),
+            "fingerprint": list(lr._fingerprints.get(zid, ())),
+        }
+        for k, zid in enumerate(lr.zone_ids)
+    }
+    return {
+        "zones": zones, "count": int(lr.count),
+        "prior_scales": [round(float(x), 6) for x in lr._prior_scales],
+        "precision": [[round(float(v), 6) for v in row] for row in lr.A],
+        "rhs": [round(float(v), 6) for v in lr.B],
+        "excess_sum": round(float(lr.excess_sum), 4),
+        "excess_weight": round(float(lr.excess_weight), 4),
+        "excess_max": round(float(lr.excess_max), 3),
+        "states_disagree": bool(lr.states_disagree),
+        "on_residuals": [round(float(x), 4) for x in lr.on_residuals[-50:]],
+        "off_residuals": [round(float(x), 4) for x in lr.off_residuals[-50:]],
+        "seeded_from_evidence": bool(lr.seeded_from_evidence),
+    }
+
+
+def _parse_matrices(raw: dict[str, Any], n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    a_mat = np.array(raw["precision"], dtype=float)
+    b_vec = np.array(raw["rhs"], dtype=float)
+    prior = np.array(raw["prior_scales"], dtype=float)
+    if a_mat.shape != (n, n) or b_vec.shape != (n,) or prior.shape != (n,):
+        raise ValueError("shape mismatch")
+    if not (np.isfinite(a_mat).all() and np.isfinite(b_vec).all() and np.isfinite(prior).all()):
+        raise ValueError("non-finite")
+    return a_mat, b_vec, prior
+
+
+def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
+    specs = zone_specs(p)
+    if not isinstance(raw, dict) or not raw.get("zones"):
+        _sync_specs(lr, specs)
+        lr.seed_from_evidence(raw_evidence, p)
+        return
+    ids, zones = tuple(s.zone_id for s in specs), raw.get("zones")
+    if not isinstance(zones, dict) or set(zones) != set(ids):
+        _sync_specs(lr, specs)
+        return
+    try:
+        a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
+        lr.zone_ids, lr._specs = ids, specs
+        lr._fingerprints = {zid: tuple(float(x) for x in zones[zid].get("fingerprint", ())) for zid in ids}
+        lr._prior_scales = np.clip(prior, SCALE_MIN, SCALE_MAX)
+        lr.A, lr.B = a_mat, b_vec
+        lr.scales = solve_bounded(a_mat, b_vec)
+        lr.count = max(0, int(raw.get("count", 0)))
+        lr.zone_counts = [max(0, int(zones[zid].get("count", 0))) for zid in ids]
+        lr.excess_sum = max(0.0, float(raw.get("excess_sum", 0.0)))
+        lr.excess_weight = max(0.0, float(raw.get("excess_weight", 0.0)))
+        lr.excess_max = max(0.0, float(raw.get("excess_max", 0.0)))
+        lr.states_disagree = bool(raw.get("states_disagree", False))
+        lr.on_residuals = [float(x) for x in raw.get("on_residuals", ()) if math.isfinite(float(x))][-50:]
+        lr.off_residuals = [float(x) for x in raw.get("off_residuals", ()) if math.isfinite(float(x))][-50:]
+        lr.seeded_from_evidence = bool(raw.get("seeded_from_evidence", False))
+        _sync_specs(lr, specs)
+        _update_reason(lr)
+    except (KeyError, TypeError, ValueError, OverflowError):
+        _sync_specs(lr, specs)
+
+
+def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dict[str, Any]:
+    has_learned = lr.count > 0 or lr.zone_counts[k] > 0
+    help_hint: str | None = None
+    if lr.states_disagree:
+        why: str | None = "states_disagree"
+    elif lr.reason == "no_outlet":
+        why = "no_outlet"
+    elif sd > TOTAL_ONLY_SD and has_learned:
+        why = "total_only"
+        help_hint = (
+            "no_sensor" if k < len(lr._last_rooms_read) and not lr._last_rooms_read[k]
+            else ("calling_unknown" if k < len(lr._last_calling_known) and not lr._last_calling_known[k] else None)
+        )
+    else:
+        why = None if has_learned else lr.reason
+    return {
+        "zone_id": spec.zone_id, "scale": round(float(lr.scales[k]), 4),
+        "value": round(float(lr.scales[k]) * spec.first_total, 4),
+        "first_value": round(float(spec.first_total), 4), "uncertainty": round(float(sd), 4),
+        "source": "learned" if has_learned else ("size" if spec.sized else "first_value"),
+        "count": int(lr.count), "zone_count": int(lr.zone_counts[k]), "reason": why, "help": help_hint,
+        "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
+    }
+
+
+def _diagnostics_view(lr: EmitterLearner, p: ThermalParameters) -> dict[str, Any]:
+    lr.ensure_specs(p)
+    rows = [_zone_diag_row(lr, k, sp, sd) for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))]
+    outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w),)}
+    disagree = (
+        {"on_mean": round(sum(lr.on_residuals) / len(lr.on_residuals), 4), "off_mean": round(sum(lr.off_residuals) / len(lr.off_residuals), 4)}
+        if lr.states_disagree and lr.on_residuals and lr.off_residuals else None
+    )
+    return {
+        "zones": rows, "stands_still": lr.reason, "windows": int(lr.count),
+        "excess_avg_k": round(lr.excess_avg_k, 2), "excess_max_k": round(lr.excess_max, 2),
+        "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
+        "outputs_at_c": outputs, "states_disagree": disagree,
+    }
 
 
 class EmitterLearner:
@@ -382,52 +798,8 @@ class EmitterLearner:
         self._last_rooms_read: tuple[bool, ...] = ()
         self._last_calling_known: tuple[bool, ...] = ()
 
-    def _prior_mats(self) -> tuple[np.ndarray, np.ndarray]:
-        inv_var = np.full(len(self._prior_scales), 1.0 / (PRIOR_REL_SD ** 2), dtype=float)
-        return np.diag(inv_var), inv_var * self._prior_scales
-
-    def _sync_specs(self, specs: tuple[ZoneSpec, ...], prior_override: dict[str, float] | None = None) -> None:
-        ids = tuple(s.zone_id for s in specs)
-        if ids != self.zone_ids:
-            self.zone_ids = ids
-            self._specs = specs
-            self._fingerprints = {s.zone_id: s.fingerprint for s in specs}
-            self._prior_scales = np.array([
-                float(np.clip(prior_override[z], SCALE_MIN, SCALE_MAX)) if prior_override and z in prior_override else 1.0
-                for z in ids
-            ], dtype=float)
-            self.scales = self._prior_scales.copy()
-            self.A, self.B = self._prior_mats()
-            self.count = 0
-            self.zone_counts = [0] * len(ids)
-            self.excess_sum = self.excess_weight = self.excess_max = 0.0
-            self.on_residuals.clear()
-            self.off_residuals.clear()
-            self.states_disagree = False
-            self._slabs_c.clear()
-            self._store_win = None
-            self._day_win = None
-            self._last_h = None
-            self._draw_kw = None
-            return
-        self._specs = specs
-        changed = [i for i, s in enumerate(specs) if self._fingerprints.get(s.zone_id) != s.fingerprint]
-        if changed:
-            for i in changed:
-                self._fingerprints[specs[i].zone_id] = specs[i].fingerprint
-                self._prior_scales[i] = 1.0
-                self.A[i, :] = 0.0
-                self.A[:, i] = 0.0
-                self.A[i, i] = 1.0 / (PRIOR_REL_SD ** 2)
-                self.B[i] = self.A[i, i] * self._prior_scales[i]
-                self.zone_counts[i] = 0
-                self._slabs_c.pop(i, None)
-            self.scales = solve_bounded(self.A, self.B)
-            self._store_win = None
-            self._day_win = None
-
     def ensure_specs(self, p: ThermalParameters) -> None:
-        self._sync_specs(zone_specs(p))
+        _sync_specs(self, zone_specs(p))
 
     def seed_from_evidence(self, raw_evidence: Any, p: ThermalParameters) -> bool:
         """Read Part 1's stored position once when ``emitter_output`` is not yet stored."""
@@ -437,247 +809,18 @@ class EmitterLearner:
         if not seeded:
             return False
         self.zone_ids = ()
-        self._sync_specs(zone_specs(p), prior_override=seeded)
+        _sync_specs(self, zone_specs(p), prior_override=seeded)
         self.seeded_from_evidence = True
         return True
 
     def strengths(self, p: ThermalParameters) -> tuple[tuple[str, float], ...]:
-        """Current learned strength multipliers in ``p``'s zone order."""
         self.ensure_specs(p)
         return tuple((zid, float(sc)) for zid, sc in zip(self.zone_ids, self.scales))
 
-    def _fade(self, now_h: float) -> None:
-        if self._last_h is not None and now_h > self._last_h:
-            w = 0.5 ** ((now_h - self._last_h) / HALF_LIFE_H)
-            a0, b0 = self._prior_mats()
-            self.A = a0 + w * (self.A - a0)
-            self.B = b0 + w * (self.B - b0)
-        self._last_h = now_h
-
-    def _carry_slabs(
-        self, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, open_parts: list[float],
-    ) -> list[float]:
-        """Advance each slab using the measured draw times its modelled share, never the learned value."""
-        assert s.outlet_c is not None and s.tank_c is not None
-        rooms = [s.rooms_c[k] if s.rooms_c[k] is not None else 21.0 for k in range(len(specs))]
-        nodes: list[float] = [self._slabs_c.get(k, rooms[k] + 1.5) for k in range(len(specs))]
-        slab_kws: list[float] = []
-        tot_kw = 0.0
-        for k, spec in enumerate(specs):
-            water = s.tank_c if spec.direct_to_tank else s.outlet_c
-            q1, sq1, _, _ = _zone_unit_draw(spec, water, rooms[k], nodes[k] if spec.has_slab else None, open_parts[k])
-            sc = float(self.scales[k])
-            tot_kw += sc * q1
-            slab_kws.append(sc * sq1)
-        for k, spec in enumerate(specs):
-            if not spec.has_slab:
-                continue
-            if k not in self._slabs_c:
-                # Open at room + 1.5 K (or equilibrium from configured loss if draw known).
-                nodes[k] = rooms[k] + 1.5
-            if dt_h > 0.0:
-                if self._draw_kw is not None:
-                    q_in = self._draw_kw * (slab_kws[k] / tot_kw if tot_kw > 1e-6 else 0.0)
-                else:
-                    q_in = spec.configured_loss_kw_per_k * s.house_loss_scale * max(0.0, rooms[k] - s.outdoor_c)
-                settled = rooms[k] + q_in / spec.slab_transfer_kw_per_k
-                nodes[k] = float(settled + (nodes[k] - settled) * math.exp(-spec.slab_transfer_kw_per_k * dt_h / spec.slab_mass_kwh_per_k))
-            self._slabs_c[k] = nodes[k]
-        return nodes
-
     def observe(self, p: ThermalParameters, s: Sample) -> bool:
-        """Process one cycle's readings; True when a store or daily window closed and persisted state changed."""
-        specs = zone_specs(p)
-        self._sync_specs(specs)
-        self._last_separable = s.separable
-        self._last_rooms_read = tuple(r is not None for r in s.rooms_c)
-        self._last_calling_known = tuple(t is not None for t in s.thermostat_open)
-
-        prev_h = self._last_obs_h
-        dt_h = 0.0 if prev_h is None else s.hour - prev_h
-        prev_tank, prev_pump = self._last_tank_c, self._last_pump_on
-        self._last_obs_h, self._last_tank_c, self._last_pump_on = s.hour, s.tank_c, s.pump_on
-
-        if not s.has_outlet:
-            return self._void("no_outlet")
-        if s.store_stopped_reason is not None:
-            return self._void(s.store_stopped_reason)
-        if not s.reading_valid or s.tank_c is None or s.outlet_c is None or not 0.0 <= dt_h <= MAX_GAP_H:
-            self._resume_h = s.hour + SETTLE_H
-            return self._void("collecting")
-        if s.pump_on and not s.has_heat_meter:
-            self._store_win = None
-            self.reason = "collecting"
-        unmetered = s.unmetered_heat or (
-            not prev_pump and not s.pump_on and prev_tank is not None and s.tank_c > prev_tank + UNMETERED_RISE_K
-        )
-        if s.refused or not any(s.water_moves) or unmetered or s.hour < self._resume_h:
-            return self._void("collecting")
-
-        open_parts = [
-            0.0 if not s.water_moves[k] else (CLOSED_THERMOSTAT_PART if s.thermostat_open[k] is not None and s.thermostat_open[k] <= CLOSED_THERMOSTAT_PART else 1.0)
-            for k in range(len(specs))
-        ]
-        nodes = self._carry_slabs(specs, s, dt_h, open_parts)
-        unit_kw, rad_xw, rad_kw = self._step_units(specs, s, nodes, open_parts)
-
-        closed = False
-        if not s.room_frozen:
-            closed |= self._step_day(specs, s, dt_h, unit_kw, nodes)
-        else:
-            self._day_win = None
-        if s.pump_on and not s.has_heat_meter:
-            self._store_win = None
-            return closed
-        if s.pump_heat_kw is None and s.pump_on:
-            self._store_win = None
-            return closed
-        closed |= self._step_store(s, dt_h, unit_kw, rad_xw, rad_kw)
-        self._update_reason()
-        return closed
-
-    def _step_units(
-        self, specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open_parts: list[float],
-    ) -> tuple[np.ndarray, float, float]:
-        assert s.tank_c is not None and s.outlet_c is not None
-        unit = np.zeros(len(specs), dtype=float)
-        rad_xw = rad_kw = 0.0
-        for k, spec in enumerate(specs):
-            room = s.rooms_c[k] if s.rooms_c[k] is not None else 21.0
-            water = s.tank_c if spec.direct_to_tank else s.outlet_c
-            q1, _, rk, xw = _zone_unit_draw(spec, water, room, nodes[k] if spec.has_slab else None, open_parts[k])
-            unit[k] = q1
-            rad_kw += rk
-            rad_xw += xw
-        return unit, rad_xw, rad_kw
-
-    def _void(self, why: str) -> bool:
-        self._store_win = None
-        self._day_win = None
-        self.reason = "states_disagree" if self.states_disagree else why
-        return False
-
-    def _step_store(
-        self, s: Sample, dt_h: float, unit_kw: np.ndarray, rad_xw: float, rad_kw: float,
-    ) -> bool:
-        assert s.tank_c is not None
-        w = self._store_win
-        if w is None:
-            self._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(unit_kw), dtype=float))
-            return False
-        heat = float(s.pump_heat_kw or 0.0)
-        w.unit_kwh += unit_kw * dt_h
-        w.heat_kwh += heat * dt_h
-        w.loss_kwh += s.tank_loss_kw * dt_h
-        w.rad_excess_num += rad_xw * dt_h
-        w.rad_excess_den += rad_kw * dt_h
-        if s.pump_on:
-            w.on_kwh += heat * dt_h
-        else:
-            w.off_seen = True
-        if s.outlet_c is not None:
-            for k, spec in enumerate(self._specs):
-                if any(b > 0.0 for _, _, b in spec.first_values):
-                    room = s.rooms_c[k] if s.rooms_c[k] is not None else 21.0
-                    w.excess_max = max(w.excess_max, max(0.0, (s.tank_c if spec.direct_to_tank else s.outlet_c) - room))
-        el = s.hour - w.start_h
-        drawn = w.heat_kwh - w.loss_kwh - s.tank_capacity_kwh_per_k * (s.tank_c - w.start_tank_c)
-        if el < WINDOW_MIN_H or drawn <= max(s.tank_capacity_kwh_per_k, WINDOW_MIN_KWH):
-            if el >= WINDOW_MAX_H:
-                self._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(unit_kw), dtype=float))
-            return False
-        self._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(unit_kw), dtype=float))
-        self._record_state_residual(w, drawn)
-        if self.states_disagree:
-            return False
-        self._fade(s.hour)
-        h_vec = w.unit_kwh
-        var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn) ** 2)
-        self.A = self.A + np.outer(h_vec, h_vec) / var
-        self.B = self.B + h_vec * drawn / var
-        self.scales = solve_bounded(self.A, self.B)
-        self.count += 1
-        self._draw_kw = drawn / el
-        self.excess_sum += w.rad_excess_num
-        self.excess_weight += w.rad_excess_den
-        self.excess_max = max(self.excess_max, w.excess_max)
-        return True
-
-    def _record_state_residual(self, w: _StoreWindow, drawn: float) -> None:
-        if drawn <= 0.0:
-            return
-        pred = float(w.unit_kwh @ self.scales)
-        rel = (drawn - pred) / drawn
-        if w.on_kwh > 0.25 * drawn and not w.off_seen:
-            self.on_residuals = (self.on_residuals + [rel])[-50:]
-        elif w.on_kwh <= 1e-6 and w.off_seen:
-            self.off_residuals = (self.off_residuals + [rel])[-50:]
-        if len(self.on_residuals) >= DISAGREE_MIN_WINDOWS and len(self.off_residuals) >= DISAGREE_MIN_WINDOWS:
-            on_m = sum(self.on_residuals) / len(self.on_residuals)
-            off_m = sum(self.off_residuals) / len(self.off_residuals)
-            self.states_disagree = abs(on_m - off_m) > DISAGREE_MAX_GAP
-
-    def _step_day(
-        self, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, unit_kw: np.ndarray, nodes: list[float],
-    ) -> bool:
-        n = len(specs)
-        w = self._day_win
-        if w is None:
-            self._day_win = _DayWindow(
-                s.hour,
-                list(s.rooms_c),
-                [nodes[k] if specs[k].has_slab else None for k in range(n)],
-                np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n),
-            )
-            return False
-        w.unit_kwh += unit_kw * dt_h
-        for k, spec in enumerate(specs):
-            tk = s.rooms_c[k]
-            if tk is None:
-                w.start_rooms[k] = None
-                continue
-            w.loss_kwh[k] += spec.configured_loss_kw_per_k * s.house_loss_scale * (tk - s.outdoor_c) * dt_h
-            ex_net = 0.0
-            for j, cond in enumerate(s.exchange_kw_per_k[k]):
-                if cond and s.rooms_c[j] is not None:
-                    ex_net += cond * (tk - s.rooms_c[j])
-            w.ex_kwh[k] += ex_net * dt_h
-            w.gains_kwh[k] += spec.internal_gain_kw * dt_h
-        if s.hour - w.start_h < DAY_WINDOW_H - 1e-6:
-            return False
-        self._day_win = _DayWindow(
-            s.hour,
-            list(s.rooms_c),
-            [nodes[k] if specs[k].has_slab else None for k in range(n)],
-            np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n),
-        )
-        if self.states_disagree:
-            return False
-        updated = False
-        self._fade(s.hour)
-        for k, spec in enumerate(specs):
-            t_start, t_end = w.start_rooms[k], s.rooms_c[k]
-            if t_start is None or t_end is None or not s.separable[k] or w.unit_kwh[k] <= 0.0:
-                continue
-            slab_delta = 0.0
-            if spec.has_slab and w.start_slabs[k] is not None:
-                slab_delta = spec.slab_mass_kwh_per_k * (nodes[k] - w.start_slabs[k])
-            used = w.loss_kwh[k] + w.ex_kwh[k] - w.gains_kwh[k] + spec.air_mass_kwh_per_k * (t_end - t_start) + slab_delta
-            if used <= 0.0:
-                continue
-            step_kwh = HALF_STEP_K * math.sqrt(2.0) * spec.air_mass_kwh_per_k
-            var = ((LOSS_ERR_FRAC * w.loss_kwh[k]) ** 2 + (EXCHANGE_ERR_FRAC * w.ex_kwh[k]) ** 2 + step_kwh ** 2) * DAY_CORR_FACTOR
-            h_k = float(w.unit_kwh[k])
-            self.A[k, k] += (h_k * h_k) / var
-            self.B[k] += (h_k * used) / var
-            self.zone_counts[k] += 1
-            updated = True
-        if updated:
-            self.scales = solve_bounded(self.A, self.B)
-        return updated
+        return _observe_sample(self, p, s)
 
     def covariance(self) -> np.ndarray:
-        """Inverse precision matrix for current learned zone factors."""
         if len(self.A) == 0:
             return np.zeros((0, 0))
         try:
@@ -687,173 +830,32 @@ class EmitterLearner:
 
     def rel_uncertainties(self) -> list[float]:
         cov = self.covariance()
-        return [
-            float(math.sqrt(max(0.0, cov[k, k])) / max(float(self.scales[k]), 1e-6))
-            for k in range(len(self.scales))
-        ]
+        return [float(math.sqrt(max(0.0, cov[k, k])) / max(float(self.scales[k]), 1e-6)) for k in range(len(self.scales))]
 
     @property
     def excess_avg_k(self) -> float:
         return self.excess_sum / self.excess_weight if self.excess_weight > 0.0 else 0.0
 
     def output_at(self, water_c: float, room_c: float = PUBLISH_ROOM_C) -> tuple[float, float]:
-        """Expected total emitter output (kW) and relative uncertainty at ``water_c``."""
         if not self._specs:
             return 0.0, 0.0
-        h_vec = np.zeros(len(self._specs), dtype=float)
-        q_rad = 0.0
-        for k, spec in enumerate(self._specs):
-            slab_c = room_c + 2.0 if spec.has_slab else None
-            q1, _, rk, _ = _zone_unit_draw(spec, water_c, room_c, slab_c, 1.0)
-            h_vec[k] = q1
-            q_rad += float(self.scales[k]) * rk
+        draws = [_zone_unit_draw(sp, water_c, room_c, room_c + 2.0 if sp.has_slab else None, 1.0) for sp in self._specs]
+        h_vec = np.array([d[0] for d in draws], dtype=float)
+        q_rad = sum(float(self.scales[k]) * draws[k][2] for k in range(len(self._specs)))
         total = float(h_vec @ self.scales)
         if total <= 1e-9:
             return 0.0, 0.0
-        cov = self.covariance()
-        var = max(0.0, float(h_vec @ cov @ h_vec))
+        var = max(0.0, float(h_vec @ self.covariance() @ h_vec))
         if self.excess_weight > 0.0 and q_rad > 0.0:
-            excess = max(water_c - room_c, 1e-3)
-            exp_term = q_rad * EXPONENT_SD * abs(math.log(excess / max(self.excess_avg_k, 1.0)))
+            exp_term = q_rad * EXPONENT_SD * abs(math.log(max(water_c - room_c, 1e-3) / max(self.excess_avg_k, 1.0)))
             var += exp_term * exp_term
         return total, float(math.sqrt(var) / total)
 
-    def _update_reason(self) -> None:
-        if self.states_disagree:
-            self.reason = "states_disagree"
-            return
-        if self.count == 0 and not any(self.zone_counts):
-            self.reason = "collecting"
-            return
-        sds = self.rel_uncertainties()
-        if any(sd > TOTAL_ONLY_SD for sd in sds):
-            self.reason = "total_only"
-        else:
-            self.reason = None
-
     def as_dict(self) -> dict[str, Any]:
-        """Serialized payload under ``emitter_output``."""
-        if not self.zone_ids:
-            return {}
-        zones = {
-            zid: {
-                "value": round(float(self.scales[k]), 6),
-                "first_value": round(float(self._specs[k].first_total), 6),
-                "count": int(self.zone_counts[k]),
-                "excess_max": round(float(self.excess_max), 3),
-                "fingerprint": list(self._fingerprints.get(zid, ())),
-            }
-            for k, zid in enumerate(self.zone_ids)
-        }
-        return {
-            "zones": zones,
-            "count": int(self.count),
-            "prior_scales": [round(float(x), 6) for x in self._prior_scales],
-            "precision": [[round(float(v), 6) for v in row] for row in self.A],
-            "rhs": [round(float(v), 6) for v in self.B],
-            "excess_sum": round(float(self.excess_sum), 4),
-            "excess_weight": round(float(self.excess_weight), 4),
-            "excess_max": round(float(self.excess_max), 3),
-            "states_disagree": bool(self.states_disagree),
-            "on_residuals": [round(float(x), 4) for x in self.on_residuals[-50:]],
-            "off_residuals": [round(float(x), 4) for x in self.off_residuals[-50:]],
-            "seeded_from_evidence": bool(self.seeded_from_evidence),
-        }
+        return _learner_as_dict(self)
 
     def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
-        """Load persisted ``emitter_output`` or seed once from Part 1's ``emitter_evidence``."""
-        specs = zone_specs(p)
-        if not isinstance(raw, dict) or not raw.get("zones"):
-            self._sync_specs(specs)
-            self.seed_from_evidence(raw_evidence, p)
-            return
-        ids = tuple(s.zone_id for s in specs)
-        zones = raw.get("zones")
-        if not isinstance(zones, dict) or set(zones) != set(ids):
-            self._sync_specs(specs)
-            return
-        try:
-            n = len(ids)
-            a_mat = np.array(raw["precision"], dtype=float)
-            b_vec = np.array(raw["rhs"], dtype=float)
-            prior = np.array(raw["prior_scales"], dtype=float)
-            if a_mat.shape != (n, n) or b_vec.shape != (n,) or prior.shape != (n,):
-                raise ValueError("shape mismatch")
-            if not (np.isfinite(a_mat).all() and np.isfinite(b_vec).all() and np.isfinite(prior).all()):
-                raise ValueError("non-finite")
-            self.zone_ids = ids
-            self._specs = specs
-            self._fingerprints = {
-                zid: tuple(float(x) for x in zones[zid].get("fingerprint", ())) for zid in ids
-            }
-            self._prior_scales = np.clip(prior, SCALE_MIN, SCALE_MAX)
-            self.A, self.B = a_mat, b_vec
-            self.scales = solve_bounded(self.A, self.B)
-            self.count = max(0, int(raw.get("count", 0)))
-            self.zone_counts = [max(0, int(zones[zid].get("count", 0))) for zid in ids]
-            self.excess_sum = max(0.0, float(raw.get("excess_sum", 0.0)))
-            self.excess_weight = max(0.0, float(raw.get("excess_weight", 0.0)))
-            self.excess_max = max(0.0, float(raw.get("excess_max", 0.0)))
-            self.states_disagree = bool(raw.get("states_disagree", False))
-            self.on_residuals = [float(x) for x in raw.get("on_residuals", ()) if math.isfinite(float(x))][-50:]
-            self.off_residuals = [float(x) for x in raw.get("off_residuals", ()) if math.isfinite(float(x))][-50:]
-            self.seeded_from_evidence = bool(raw.get("seeded_from_evidence", False))
-            self._sync_specs(specs)
-            self._update_reason()
-        except (KeyError, TypeError, ValueError, OverflowError):
-            self._sync_specs(specs)
+        _load_learner(self, raw, p, raw_evidence)
 
     def diagnostics_view(self, p: ThermalParameters) -> dict[str, Any]:
-        """Published diagnostics view: per-zone value, uncertainty, source, water temps, and reason."""
-        self.ensure_specs(p)
-        sds = self.rel_uncertainties()
-        rows: list[dict[str, Any]] = []
-        for k, spec in enumerate(self._specs):
-            has_learned = self.count > 0 or self.zone_counts[k] > 0
-            source = "learned" if has_learned else ("size" if spec.sized else "first_value")
-            why: str | None = None
-            if self.states_disagree:
-                why = "states_disagree"
-            elif self.reason == "no_outlet":
-                why = "no_outlet"
-            elif sds[k] > TOTAL_ONLY_SD and has_learned:
-                why = "total_only"
-                if k < len(self._last_rooms_read) and not self._last_rooms_read[k]:
-                    why = "no_sensor"
-                elif k < len(self._last_calling_known) and not self._last_calling_known[k]:
-                    why = "calling_unknown"
-            elif not has_learned:
-                why = self.reason
-            rows.append({
-                "zone_id": spec.zone_id,
-                "scale": round(float(self.scales[k]), 4),
-                "value": round(float(self.scales[k]) * spec.first_total, 4),
-                "first_value": round(float(spec.first_total), 4),
-                "uncertainty": round(float(sds[k]), 4),
-                "source": source,
-                "count": int(self.count),
-                "zone_count": int(self.zone_counts[k]),
-                "reason": why,
-                "learned_up_to_c": round(PUBLISH_ROOM_C + self.excess_max, 1) if self.excess_max > 0.0 else None,
-            })
-        outputs = {
-            f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)}
-            for w in PUBLISH_WATER_C
-            for kw, sd in (self.output_at(w),)
-        }
-        disagree = None
-        if self.states_disagree and self.on_residuals and self.off_residuals:
-            disagree = {
-                "on_mean": round(sum(self.on_residuals) / len(self.on_residuals), 4),
-                "off_mean": round(sum(self.off_residuals) / len(self.off_residuals), 4),
-            }
-        return {
-            "zones": rows,
-            "stands_still": self.reason,
-            "windows": int(self.count),
-            "excess_avg_k": round(self.excess_avg_k, 2),
-            "excess_max_k": round(self.excess_max, 2),
-            "learned_up_to_c": round(PUBLISH_ROOM_C + self.excess_max, 1) if self.excess_max > 0.0 else None,
-            "outputs_at_c": outputs,
-            "states_disagree": disagree,
-        }
+        return _diagnostics_view(self, p)

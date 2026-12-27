@@ -555,6 +555,73 @@ def valve_top_draw(
 
 
 
+def _two_zone_nodes(held: Sequence[Any], x: Any) -> tuple[Any, Any]:
+    """Each floor's slab, or its air without one."""
+    slot = {0: x[0], 1: x[1], **{slab.zone: value for slab, value in zip(held, x[2:])}}
+    return slot[0], slot[1]
+
+
+def _two_zone_state(
+    p: ThermalParameters, state: ThermalState, floors: Any, x: np.ndarray, fallback_slab: float,
+) -> ThermalState:
+    slab, upper_slab = kept_slabs(floors, _two_zone_nodes(slabs(p), x.tolist()), fallback_slab)
+    upper, lower = float(x[0]), float(x[1])
+    return replace(
+        state,
+        room_temperature=float(floor_weighted_room(upper, lower, p.upper_floor_area_ratio)),
+        upper_floor_temperature=upper, lower_floor_temperature=lower,
+        slab_temperature=slab, upper_slab_temperature=upper_slab,
+    )
+
+
+def _two_zone_x0(floors: Any, held: Sequence[Any], state: ThermalState) -> tuple[list[Any], np.ndarray]:
+    """Each circuit's current node and the equilibrium vector ``[upper, lower, *slabs]``."""
+    at_nodes = circuit_nodes(floors, state)
+    return at_nodes, np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(at_nodes[s.zone] for s in held)])
+
+
+def _two_zone_balance(
+    model: "ThermalModel", house: Any, held: Sequence[Any], x: np.ndarray,
+    outdoor: float, heats: Sequence[float], loss: Any, solar: float,
+) -> np.ndarray:
+    """``_two_zone_rates`` projected onto ``[upper, lower, *slabs]``."""
+    heat, beside = zone_heat(house, list(heats))
+    rate = model._two_zone_rates(
+        house.floors, (x[0], x[1]), _two_zone_nodes(held, x), outdoor, heat, loss, solar, None, beside=beside)
+    return np.array([*rate[:2], *(rate[2 + s.zone] for s in held)])
+
+
+def _settled_two_zone(
+    model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
+    circuits: list[DrawingCircuit] | None, level: float,
+) -> tuple[ThermalState, float]:
+    """``settled_floors``' steady state for a two-zone house at ``level``, and the heat its emitters get."""
+    p = model.params
+    outdoor, wind, rain, solar = weather0
+    loss, house, held = model._zone_loss(wind, rain), house_emitters(p), slabs(p)
+
+    def heats(x: np.ndarray) -> list[float]:
+        if circuits is None:
+            return [c.share * level for c in house.circuits]
+        return [
+            bent(c.ua * max(0.0, min(level, c.top_c) - nd), max(min(level, c.top_c) - nd, BENT_MIN_K), c.bend)
+            for c, nd in zip(circuits, heated_by(house, (x[0], x[1]), _two_zone_nodes(held, x)))
+        ]
+
+    def rates(x: np.ndarray) -> np.ndarray:
+        return _two_zone_balance(model, house, held, x, outdoor, heats(x), loss, solar)
+
+    # Newton: the rates are affine but for the circuits that draw nothing,
+    # so each pass drops or adds one and the last is exact.
+    at_nodes, x = _two_zone_x0(house.floors, held, state)
+    for _ in range(4):
+        here = rates(x)
+        x = x + np.linalg.solve(
+            np.column_stack([rates(x + e) - here for e in 1e-3 * np.eye(len(x))]), -1e-3 * here)
+    fallback_slab = at_nodes[1] if len(at_nodes) > 1 else at_nodes[0]
+    return _two_zone_state(p, state, house.floors, x, fallback_slab), float(sum(heats(x)))
+
+
 def valve_top_equilibrium(
     model: "ThermalModel", state: ThermalState, outdoor_temp: float,
     wind_speed: float, precipitation: float, solar_radiation: float,
@@ -577,37 +644,23 @@ def valve_top_equilibrium(
             model, state, circuits, outdoor_temp, zone_loss(model, [wind_speed], [precipitation])[0], solar_radiation)
     top = [min(circuit.top_c, p.buffer_charge_max_c) for circuit in circuits]
     loss, house, held = model._zone_loss(wind_speed, precipitation), house_emitters(p), slabs(p)
-    floors = house.floors
-
-    def nodes(x: np.ndarray) -> tuple[Any, Any]:
-        """Each floor's slab, or its air without one."""
-        heated = {0: x[0], 1: x[1], **{slab.zone: value for slab, value in zip(held, x[2:])}}
-        return heated[0], heated[1]
-
-    def rates(x: np.ndarray) -> np.ndarray:
-        heat, beside = zone_heat(house, [ua * (t - node) for ua, t, node in zip(uas, top, heated(x))])
-        rate = model._two_zone_rates(floors, (x[0], x[1]), nodes(x), outdoor_temp, heat, loss, solar_radiation, None, beside=beside)
-        return np.array([*rate[:2], *(rate[2 + slab.zone] for slab in held)])
 
     def heated(x: np.ndarray) -> list[Any]:
-        return heated_by(house, (x[0], x[1]), nodes(x))
+        return heated_by(house, (x[0], x[1]), _two_zone_nodes(held, x))
 
-    at_nodes = circuit_nodes(floors, state)
-    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(at_nodes[slab.zone] for slab in held)])
+    _, x0 = _two_zone_x0(house.floors, held, state)
     settled = x0
     for _ in range(BENT_REPEATS if house.bend else 1):
         uas = [bent(c.ua, max(t - node, BENT_MIN_K), c.bend) for c, t, node in zip(circuits, top, heated(settled))]
-        at_x0 = rates(x0)
-        settled = x0 + np.linalg.solve(np.column_stack([rates(x0 + e) - at_x0 for e in np.eye(len(x0))]), -at_x0)
+        at_x0 = _two_zone_balance(model, house, held, x0, outdoor_temp, [ua * (t - node) for ua, t, node in zip(uas, top, heated(x0))], loss, solar_radiation)
+        cols = [
+            _two_zone_balance(model, house, held, x0 + e, outdoor_temp, [ua * (t - node) for ua, t, node in zip(uas, top, heated(x0 + e))], loss, solar_radiation) - at_x0
+            for e in np.eye(len(x0))
+        ]
+        settled = x0 + np.linalg.solve(np.column_stack(cols), -at_x0)
     if any(node >= t for circuit, node, t in zip(circuits, heated(settled), top) if circuit.ua > 0.0):
         return None
-    slab, upper_slab = kept_slabs(floors, nodes(settled.tolist()), state.slab_temperature)
-    return replace(
-        state,
-        room_temperature=float(floor_weighted_room(settled[0], settled[1], p.upper_floor_area_ratio)),
-        upper_floor_temperature=float(settled[0]), lower_floor_temperature=float(settled[1]),
-        slab_temperature=slab, upper_slab_temperature=upper_slab,
-    )
+    return _two_zone_state(p, state, house.floors, settled, state.slab_temperature)
 
 
 def settled_floors(
@@ -624,36 +677,12 @@ def settled_floors(
     it. Both stop once as the house warms, so a bisection finds the last.
     """
     p = model.params
-    outdoor, wind, rain, solar = weather0
+    outdoor, wind, rain, _ = weather0
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
     circuits = _valve_draw_circuits(model, state, outdoor, wind, rain)
-    loss = model._zone_loss(wind, rain)
-
-    def feeds(level: float, x: np.ndarray) -> tuple[float, float]:
-        if not valved:
-            return p.radiator_power_fraction * level, (1.0 - p.radiator_power_fraction) * level
-        rad, floor = (ua * max(0.0, min(level, top) - zone)
-                      for (ua, top, _), zone in zip(circuits, (x[0], x[2])))
-        return rad, floor
-
-    def rates(level: float, x: np.ndarray) -> np.ndarray:
-        return np.array(model._two_zone_rates(x[0], x[1], x[2], outdoor, *feeds(level, x), loss, solar, None))
-
-    def floors_at(level: float) -> tuple[ThermalState, float]:
-        # Newton: the rates are affine but for the circuits that draw nothing,
-        # so each pass drops or adds one and the last is exact.
-        x = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
-        for _ in range(4):
-            here = rates(level, x)
-            x = x + np.linalg.solve(
-                np.column_stack([rates(level, x + e) - here for e in 1e-3 * np.eye(3)]), -1e-3 * here)
-        upper, lower, slab = map(float, x)
-        held = replace(
-            state, upper_floor_temperature=upper, lower_floor_temperature=lower, slab_temperature=slab,
-            room_temperature=upper * p.upper_floor_area_ratio + lower * (1.0 - p.upper_floor_area_ratio))
-        return held, sum(feeds(level, x))
-
-    steady = partial(_settled_groups, model, state, weather0, circuits if valved else None) if p.nzone_active else floors_at
+    steady = partial(
+        _settled_groups if p.nzone_active else _settled_two_zone,
+        model, state, weather0, circuits if valved else None)
 
     def held_at(level: float) -> tuple[ThermalState, float]:
         held, fed_kw = steady(level)
@@ -663,10 +692,7 @@ def settled_floors(
         # A steady draw: the tank at its goal, charged over no finite step.
         return held, valve_charge_demand(model, held, fed_kw, outdoor, wind, rain, math.inf)
 
-    if valved:
-        low, high = outdoor, max(min(top, p.buffer_charge_max_c) for _, top, _ in circuits)
-    else:
-        low, high = 0.0, rated_kw
+    low, high = (outdoor, max(min(c.top_c, p.buffer_charge_max_c) for c in circuits)) if valved else (0.0, rated_kw)
     for _ in range(HELD_BISECTIONS):
         mid = 0.5 * (low + high)
         low, high = (mid, high) if keeps(*held_at(mid)) else (low, mid)
@@ -1408,7 +1434,7 @@ def _settled_groups(
     if circuits is None:
         return with_zone_temperatures(model.params, state, *steady(
             np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
-    ua, water = np.array([ua for ua, _, _ in circuits]), np.array([min(level, top) for _, top, _ in circuits])
+    ua, water = np.array([c.ua for c in circuits]), np.array([min(level, c.top_c) for c in circuits])
     open_ua = ua
     for _ in circuits:
         air, slab = steady(open_ua, water)
@@ -1533,27 +1559,29 @@ class ValveCurveShift:
         return self.shift_k
 
 
-def shifted_flow_set(flow: Any, p: ThermalParameters, rooms: Sequence[Any], target: float) -> Any:
+def shifted_flow_set(flow: Any, p: ThermalParameters, rooms: Sequence[Any], target: float | None = None) -> Any:
     """Apply ``p.valve_curve_shift_k`` only on steps where every room is below ``target``."""
     shift = p.valve_curve_shift_k
     if shift == 0.0 or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
         return flow
+    goal = (p.mixing_valve_target or p.comfort_ceiling) if target is None else target
     cap = p.buffer_max_temp
     if any(isinstance(r, np.ndarray) for r in rooms):
-        under = np.logical_and.reduce([np.asarray(r) < target for r in rooms])
+        under = np.logical_and.reduce([np.asarray(r) < goal for r in rooms])
         return np.where(under, np.minimum(cap, flow + shift), flow)
-    if rooms and all(r < target for r in rooms):
+    if rooms and all(r < goal for r in rooms):
         return min(cap, flow + shift)
     return flow
 
 
 def observe_valve_shift(
-    shift: ValveCurveShift, reader: Any, model: ThermalModel, state: ThermalState, target: float, now_h: float,
+    shift: ValveCurveShift, reader: Any, model: ThermalModel, state: ThermalState, now_h: float,
 ) -> float:
     """Read the cycle's outlet/tank/rooms into ``shift`` and return the active shift, K."""
     p = model.params
     if p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
         return 0.0
+    target = p.mixing_valve_target or p.comfort_ceiling
     outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
     if outlet.problem == "not_configured":
         outlet = reader.read(CONF_HOUSE_SUPPLY_TEMP_ENTITY)
