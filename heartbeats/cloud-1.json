@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T17:22:06Z",
-  "state": "busy",
+  "updated_at": "2026-12-27T17:23:35Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "rev-4963-tools6",
     "fix-pr4964-ungame",
     "fix-pr4966-rebase"
   ],
-  "load_avg": "2.74",
-  "mem_free_mb": 14467,
-  "note": "3 active subagent(s); last fix-pr4966-rebase -> claimed"
+  "load_avg": "3.30",
+  "mem_free_mb": 13791,
+  "note": "2 active subagent(s); last rev-4963-tools6 -> done"
 }

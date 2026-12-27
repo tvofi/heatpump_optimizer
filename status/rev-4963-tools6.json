@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "5489af9654336edd347830ea61f8f0ad",
-  "updated_at": "2026-12-27T16:57:33Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-27T17:23:35Z",
+  "note": "blocked (code-defect: fix-review.md:8 <nonce8> breaks cloud_relay.sh self-test step 66) ref=dd0072316898dab2c78d002da460a1c2da26c2f8"
 }
