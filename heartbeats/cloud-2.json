@@ -2,11 +2,10 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "fix-r12-move-m6-solve-frame-ready",
     "fix-r12-move-m8-learner-state",
     "prep-r12-text-docs-mechanics"
   ],
-  "updated_at": "2026-12-27T15:23:56Z"
+  "updated_at": "2026-12-27T15:26:58Z"
 }
