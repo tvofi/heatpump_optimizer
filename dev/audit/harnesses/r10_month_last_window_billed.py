@@ -6,7 +6,7 @@ period aggregate; the bill is what the coordinator books into the ledger.
 This drives the real coordinator: a meter fold every 5 minutes through
 ``PeakTracker.observe`` and a settlement (``_roll_month``) every 15, over a
 month of a constant 1.0 kW house with a 5.0 kW load in the month's final
-metering window only, then reads the closed month's frozen receipt.
+metering window only. It then reads the closed month's frozen receipt.
 
 Metric: the closed month's receipt ``capacity_peak_kw`` (k = 1, so it is the
 single billed peak). 5.0 means the last window reached the bill, 1.0 that it

@@ -4,8 +4,8 @@
         python3 dev/audit/harnesses/r11_outside_3849_unlatched_price.py
 
 Synthetic; no private data. The finding is outside issue 3849 (Bankaifan),
-which has no finder harness; this one reproduces its cases 2, 3 and 03:00 on
-the tree it runs in, and runs on a tree before the fix (it reads only
+which has no finder harness. This harness reproduces its cases 2, 3 and 03:00 on
+the tree it runs in. It runs on a tree before the fix too (it reads only
 ``DutySwitchLearner.planner_pairs``, ``optimizer._switch_cost_fn`` and
 ``optimizer._leg_rule``, and sets ``duty_switch_unlatched`` only where the
 configuration has it).
@@ -13,8 +13,8 @@ configuration has it).
 The record is the issue's: hot water to heating stopped 3, kept 0, n = 2,
 unlatched; heating to hot water never seen. The plans are the issue's ledger
 around 03:00, one hot-water charge split by a single heating step
-(``split``), against the same steps with the charge whole (``whole``): hot
-water 2.0 kW, heating 1.0 kW, a 3.0 kW pump with a 0.53 kW floor, one start
+(``split``), against the same steps with the charge whole (``whole``). Both use hot
+water 2.0 kW, heating 1.0 kW, a 3.0 kW pump with a 0.53 kW floor, and one start
 priced 1.0. The combined draw of both is on at every step, so the start term
 sees neither switch; the switch term is all that separates them.
 

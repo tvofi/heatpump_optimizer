@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """R10-ADVISOR-RESIDUE (#2257): the three seams R10-ADVISOR (#2572) left open, sized.
 
-WHY IT EXISTS. #2572 recorded three monthly figures it did not fix, each with
+WHY IT EXISTS. Issue #2572 recorded three monthly figures it did not fix, each with
 a cause it named but never moved: (a) the what-if's ``monthly_cost_delta``,
-(b) the Advisor inbox's sensor-gap and hot-water rows, (c) the held figure's
+and (b) the Advisor inbox's sensor-gap and hot-water rows. Item (c) is the held figure's
 asymmetry between a degree cooler and a degree warmer. The brief sizes each
 under its own perturbation before any change, beside the null of
 ``r10_sav_null_terms.py`` (a flat price and a constant outdoor temperature,
@@ -14,22 +14,20 @@ Arms (each prints RESULT lines, then the arm's VERDICT):
 
   whatif  (a) Perturbation: where the live house starts (``r10_advisor_degree.STARTS``:
           at the target, coasted, pre-heated), at three instants. Per start,
-          the scratch solve ``async_simulate`` builds (``_shadow``) against
-          the live one, for the two degree tiles (``price_tiles.specs``), the
-          cap tile (75 %) and a fuse-sized cap (50 %): the plan's figure
-          (``monthly_cost_delta``, what the what-if summary and the fuse
-          advisor's ``cost_delta_sek_month`` read before #2257's residue), the
-          held one, and the settled one (each plan's spend plus its
-          ``deferred_energy_cost``: what the fuse advisor and the cap tile
-          read after it). A month figure that moves with the house's start
+          the scratch solve ``async_simulate`` builds (``_shadow``) compares
+          with the live one for both degree tiles (``price_tiles.specs``), the
+          cap tile (75 %), and a fuse cap (50 %). It prints the plan's figure
+          (``monthly_cost_delta``), held figure, and settled figure (spend plus
+          ``deferred_energy_cost`` read after #2257's residue). A month figure
           prices a one-off; a cap can cost, never save. Null control: the
           held figure, which starts held at its own target. On a tree with
           the steady-start estimator a fourth figure, the steady one: both
           plans solved again from held starts (``SolveInputs.held_start``),
-          each on an optimizer that has not solved, read from
-          ``price_tiles.monthly_deltas`` as the panel, the cap tile and the
-          fuse advisor read it. It must not move with the start, a degree
+          each on an optimizer that has not solved. Results come from
+          ``price_tiles.monthly_deltas`` as the panel, cap tile, and fuse
+          advisor read it. It must not move with the start, a degree
           warmer must cost and a degree cooler save, and no cap may save.
+
   inbox   (b) Perturbation: the instant the row is read, every hour of the
           suite's seven price days (``r10_advisor_degree.PRICE_DAYS``). The
           sensor-gap row is ``topology.rank_sensor_gaps`` fed by the sensor's
@@ -38,17 +36,19 @@ Arms (each prints RESULT lines, then the arm's VERDICT):
           fixed. The hot-water row is the card's
           (cost_per_day(from) - cost_per_day(to)) x 30 on the coordinator's
           own ``_dhw_setpoint_sweep``, run on that day's price window and the
-          hour's outdoor temperature, from 60 degC (a swept candidate, so the
-          card's interpolation is the identity), for a household drawing 80 L a
-          day (so the sweep recommends below 60). Both are handed what
+          hour's outdoor temperature. It starts from 60 degC (a swept
+          candidate, so card interpolation is the identity) for a household
+          drawing 80 L a day (recommending below 60). Both are handed what
           production hands them: a ``MonthlyLedger`` settling every interval
           (seeded with the month before) and its ``recent_kwh_price``, which a
           tree without it (the merge base) neither publishes nor reads. Null
           control: the flat price and a constant outdoor temperature.
+
   asym    (c) Perturbation: the solve's start hour, every two hours of a day,
           on the null series and on the varying one. The held pair's gap
           (warmer + cooler) against its mean magnitude. Whether anything
           reads the two tiles together is a grep, not this arm.
+
   mixing  The 30-day mean folds days priced at different schedules (after a
           target change, or under an away setback). Perturbation: the whole
           schedule moved -2..+2 K; per shift, the held degree (half of warmer
@@ -206,7 +206,7 @@ def arm_steadysign() -> bool:
 
     ``whatif`` reads three instants. Priced as two plans from held starts, a
     degree turned sign at an instant ``whatif`` does not read (1 of these 48
-    rows, and 6 of 24 on the coordinator fixture): two plans that ride the
+    rows, and 6 of 24 on the coordinator fixture). Two plans that ride the
     comfort floor differ mainly by the stored heat each starts with. The
     figure is now the schedule estimate (``_steady``). Null control: the held
     figure's sign, which never turns.

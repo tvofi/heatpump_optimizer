@@ -3,8 +3,8 @@
 
 The round-6 stale-prose class (CONDENSED.md section 6): a reader doc asserts a
 fact about shipped code that the code no longer makes, and the only
-doc-vs-code machinery is keyed to claims someone hand-enumerated -- so a newly
-written sentence escapes until a later round names it. This check derives BOTH
+doc-vs-code machinery is keyed to claims someone hand-enumerated. A newly
+written sentence thus escapes until a later round names it. This check derives BOTH
 sides for seven claim shapes, and fails closed on a contradiction:
 
   * generated-figure freshness    -- D5-01 #1389 (marginal-cop.svg predates the
@@ -20,16 +20,16 @@ sides for seven claim shapes, and fails closed on a contradiction:
   * quality_scale exception-translation census -- R8-D10-s1-02 #1546 (the
     yaml marks every raise site translated while four UpdateFailed raises
     carried no translation_domain / translation_key)
-  * product page pin -- R9-WEB-1 (docs/index.html: every data-src claim is in
-    its section of the README or a reader doc, the page's features and docs
-    cards equal the README's "What it does" leads and Documentation table, and
-    it refuses a stray number, a version, a dead link or image and any
-    third-party request)
+  * product page pin -- R9-WEB-1 (`docs/index.html`: every `data-src` claim
+    is in its section of the README or a reader doc). The page's features
+    and docs cards equal the README's "What it does" leads and Documentation
+    table, and it refuses a stray number, a version, a dead link or image,
+    and any third-party request.
   * docs sub-pages build -- R9-WEB-3 (tools/site/build_docs.mjs renders the
     README and every README Documentation row into one page each over the
-    vendored markdown-it; the arm runs it over the working tree and fails on
+    vendored markdown-it). The arm runs it over the working tree and fails on
     every FAIL line: a dead anchor, a missing image, a link to an untracked
-    file, a row whose file does not exist, a stale EXCLUDE entry. It also
+    file, a row whose file does not exist, or a stale EXCLUDE entry. It also
     refuses a link from the product page to a page the build does not
     produce, and a third-party icon, preload or iframe on any page)
 
@@ -275,8 +275,8 @@ def check_ecl110_defaults() -> None:
 
 # The whitespace between words is ``\s+``: YAML folded scalars wrap a long
 # sentence across lines, and the same claim wrapped differently must still be
-# caught (#1393's own round named two blueprints and missed the third, whose
-# "prefix\n        follows" split the two words across a fold).
+# caught. For instance, #1393's own round named two blueprints and missed the
+# third, whose "prefix\n        follows" split the two words across a fold.
 _PREFIX_FOLLOWS_NAME = re.compile(
     r"(?:entity\s+)?prefix\s+follows\s+the\s+name", re.IGNORECASE
 )
@@ -349,10 +349,10 @@ def check_requirements_claim() -> None:
 # ---------------------------------------------------------------------------
 
 # #1535 round 1 shifted four prose headings down by one to agree with the
-# diagram's own numbered nodes, without noticing that the diagram's *menu*
-# node (unnumbered by construction, since it has no matching prose-side
-# label the finder's harness compares against) collided with the shifted
-# "Temperatures" heading -- both read "3 ·" at that PR's head. The finder's
+# diagram's own numbered nodes. However, the diagram's *menu* node (unnumbered
+# by construction, since it has no matching prose-side label the finder's
+# harness compares against) collided with the shifted "Temperatures" heading,
+# and both read "3 ·" at that PR's head. The finder's
 # own harness (s1_stepnum.py) cannot see this: it only compares a label that
 # is numbered on BOTH sides, and "the finish menu" has no diagram-side
 # numbered counterpart to compare against by construction. This arm adds the
@@ -372,8 +372,8 @@ def _qs_extract(text: str) -> tuple[dict[str, int], dict[str, int], list[int]]:
     """(diagram label->number, prose label->number, prose numbers in order).
 
     The third element carries every prose heading's number, duplicates and
-    all -- the first two dicts collapse repeats under `setdefault`, which is
-    exactly the shape that hid #1535 round 1's duplicate "3 ·": two distinct
+    all. The first two dicts collapse repeats under `setdefault`, which is
+    exactly the shape that hid #1535 round 1's duplicate "3 ·". Two distinct
     labels sharing a number look like one entry per dict, so uniqueness has
     to be checked over the list, not the dicts.
     """
@@ -405,7 +405,7 @@ def check_quickstart_numbering() -> None:
     R.section("Quick start step numbering is distinct and diagram-agreed (#1535)")
     diagram, prose, prose_numbers = _qs_extract(README)
     # Anchor: the section still exists and still has several numbered
-    # headings on both sides -- the absence of the claim's subject (an empty
+    # headings on both sides. The absence of the claim's subject (an empty
     # section, or a Quick start rewritten with no numbered steps at all)
     # would otherwise read as a vacuous pass.
     R.check(
@@ -456,7 +456,7 @@ def check_quickstart_numbering() -> None:
     )
     # And the same synthetic section is clean once renumbered the way this
     # PR's round 2 fix renumbers the real README (menu keeps 3, the shifted
-    # heading moves to 4 instead of colliding) -- the check must not flag a
+    # heading moves to 4 instead of colliding). The check must not flag a
     # section that is actually fine.
     _good_section = _bad_section.replace("**3 \xb7 Temperatures.**", "**4 \xb7 Temperatures.**")
     _, _, _good_numbers = _qs_extract(_good_section)
@@ -615,9 +615,9 @@ def check_simulate_plan_fields() -> None:
     )
     # Null control: re-run the SAME extraction regex on a mutated copy of the
     # actual doc text with one real, currently-documented field's backtick
-    # literal deleted from the simulate_plan sentence, and confirm the
-    # missing-field check fires on that mutation -- not on set algebra that
-    # cannot fail regardless of whether the regex extraction works at all.
+    # literal deleted from the simulate_plan sentence. Confirm the missing-field
+    # check fires on that mutation, not on set algebra that cannot fail
+    # regardless of whether the regex extraction works at all.
     if not schema_fields & documented:
         return
     _dropped = sorted(schema_fields & documented)[0]
@@ -724,7 +724,7 @@ def check_two_zone_field_labels_and_placement() -> None:
 
     # Page placement (D6-s1-02): derive each field's real options step from
     # config_flow._OPTION_FIELDS, the same artifact the finder's claims.py
-    # reads, and check README's placement paragraph names that step for the
+    # reads. Check that README's placement paragraph names that step for the
     # two-zone split and the orientation factor rather than Thermal model
     # (expert) or Building type and emitters.
     from heatpump_optimizer import config_flow, const
@@ -940,11 +940,12 @@ def _row(page: str, label: str) -> str:
 def _late_delta_facts() -> dict[str, object]:
     """What the code decides for each sentence the late user-docs pass corrected.
 
-    Read by driving the deciding symbol, never a comment: the disinfection
-    write on a 5 degC step, the wood tank's one-probe means, the flow-bias
-    bounds, the both-step leg order with only hot water to heating stopping
-    the compressor, the fixed transfer fee with no fee mode, and the price of
-    a switch that stopped the compressor three times in three, unlatched.
+    Read by driving the deciding symbol, never a comment. The facts cover the
+    disinfection write on a 5 degC step, the wood tank's one-probe means, the
+    flow-bias bounds, and the both-step leg order with only hot water to
+    heating stopping the compressor. They also cover the fixed transfer fee
+    with no fee mode, and the price of a switch that stopped the compressor
+    three times in three, unlatched.
     """
     from heatpump_optimizer import const, duty_legs, duty_switch, external_heat, flow_lift, grid_fee
     from heatpump_optimizer.inputs import SetpointGrid
@@ -1212,23 +1213,23 @@ def check_multistart_starting_points() -> None:
 #
 # What the arms above cannot see. Each of them is keyed to a sentence: C32
 # reads architecture.md's opening line, entities.py's #939 block reads five
-# named sentences in that one document, check_service_fields reads
-# configuration.md's service paragraphs, the arm above reads one how-it-works
+# named sentences in that one document, and check_service_fields reads
+# configuration.md's service paragraphs. The arm above reads one how-it-works
 # sentence and then the whole corpus for one noun. Two seats cut from one tip
-# made the BYTE-IDENTICAL prose edits to architecture.md -- 74 modules to 75,
-# 27 of the 74 to 27 of the 75, the other 46 to 47 -- and put the new
-# module-map row on different lines; git merged them rc 0, conflicted on
+# made the BYTE-IDENTICAL prose edits to architecture.md (74 modules to 75,
+# 27 of the 74 to 27 of the 75, the other 46 to 47) and put the new
+# module-map row on different lines. Git merged them rc 0, conflicted on
 # nothing, and the merged tree held 76 modules, so the sentence that landed
-# was false. Seven stale counts planted across the reader corpus (a README
-# field total, its editable-page count, two option-page counts, a setup-page
-# one, the card's page count, an ECL110 settings count) left entities.py at
-# 29 reds before and 29 after, claims.py at zero false, and this script's 160
-# checks and harness_headers' 109 all passing.
+# was false. Seven stale counts were planted across the reader corpus (a
+# README field total, its editable-page count, two option-page counts, a
+# setup-page one, the card's page count, an ECL110 settings count). They left
+# entities.py at 29 reds before and 29 after, claims.py at zero false, and
+# this script's 160 checks and harness_headers' 109 all passing.
 #
 # The unit is the SHAPE, not the sentence. The multistart arm above already
-# states the promise for one noun -- "every count of starting points anywhere
+# states the promise for one noun: every count of starting points anywhere
 # in the reader docs is the count the optimizer runs, not only the sentence
-# above" -- and this arm is that same unit extended to every count of a
+# above. This arm is that same unit extended to every count of a
 # tree-measurable set the corpus states. A new sentence of a pinned shape
 # enters the check the moment it lands, wherever it lands.
 #
@@ -1237,12 +1238,12 @@ def check_multistart_starting_points() -> None:
 # in the corpus and names its reader, and the PR that landed this arm carries
 # that enumeration against a disposition for each. The two limits worth
 # naming here: a count spelled as a word ("five pages", "twelve files") is
-# not read by any shape, and the ~60 `steps` cells in configuration.md's
+# not read by any shape. Also, the ~60 `steps` cells in configuration.md's
 # tables are compared only as C30's Default and C31's min/max -- planting
 # 0.5 steps to 0.7 steps leaves every instrument green.
 
 # (name, regex, ((group, quantity template), ...)). Narrow shapes first:
-# a span a shape has already claimed is not read again, which is what makes
+# a span a shape has already claimed is not read again. That is what makes
 # "The other 47 modules" the HA-free count and not also a module total, and
 # "27 of the 75 modules" yield both the importer count and the total.
 _PROSE_COUNT_SHAPES: tuple[tuple[str, re.Pattern[str], tuple[tuple[str, str], ...]], ...] = (
@@ -1322,9 +1323,9 @@ def _module_level(body):
 
     This predicate is the one entities.py's #939 derived figures use, and the
     copy is deliberate: entities.py runs its 2000-plus checks at import, so
-    its definition cannot be imported from here, and lifting both into a
-    third module would add a file to two scripts' measured closures, which
-    cannot be re-recorded off Linux (gate-scoping.md).
+    its definition cannot be imported from here. Lifting both into a third
+    module would add a file to two scripts' measured closures, which cannot be
+    re-recorded off Linux (gate-scoping.md).
     """
     for node in body:
         yield node
@@ -1342,12 +1343,12 @@ def tree_count_facts() -> dict[str, int]:
     """Every quantity a prose-count shape names, derived from the tree.
 
     Nothing here is carried: the module totals come from the package glob
-    this script already parses, the boundary from an AST walk of those same
-    trees, the services and their field counts from the registered
-    voluptuous schemas (the helper the F8.3 arm above uses, never a second
-    reading of services.yaml), and the page counts from the registered
-    ``_OPTION_PAGES`` table with the pages the translation catalog actually
-    renders a field on.
+    this script already parses, and the boundary comes from an AST walk of
+    those same trees. The services and their field counts come from the
+    registered voluptuous schemas (the helper the F8.3 arm above uses, never a
+    second reading of services.yaml). Finally, the page counts come from the
+    registered ``_OPTION_PAGES`` table with the pages the translation catalog
+    actually renders a field on.
     """
     from heatpump_optimizer import config_flow, store_schema
 
@@ -1381,12 +1382,12 @@ def prose_count_scan(
     """(rows, unread) for every count of a tree-measurable set the corpus states.
 
     A row is (document, line, span start, span end, quantity, stated,
-    measured), the span being the digits a shape claimed -- what
+    measured), where the span is the digits a shape claimed. That span is what
     ``tools/audit/prose_counts_census.py`` reads back to tell a count this
     arm reads from one it does not, so the two cannot disagree about which
-    claim a shape took. ``measured`` is None where the quantity template
+    claim a shape took. Field ``measured`` is None where the quantity template
     named nothing the tree measures: a ``fields of `x`` claim for an
-    unregistered ``x`` is refused rather than compared. ``unread`` names each
+    unregistered ``x`` is refused rather than compared. Field ``unread`` names each
     shape the corpus states nowhere, which is the anchor -- the absence of
     the claim's subject -- so the census cannot go green by reading less than
     it was written to read.
@@ -1508,8 +1509,8 @@ def check_prose_tree_counts() -> None:
     )
     # Null control: the stale count the class is named for, planted in both
     # documents that state it. Keyed on the planted quantity, because the
-    # corpus this control runs over may be stale for some *other* reason --
-    # the arm was first run at the merge tree below, where architecture.md's
+    # corpus this control runs over may be stale for some *other* reason. This
+    # arm was first run at the merge tree below, where architecture.md's
     # module counts are the false ones and this control's assertion is not
     # about them.
     stale = {
@@ -1711,9 +1712,9 @@ def exception_raise_census(
     """(exception sites, the untranslated ones, the translation keys they name).
 
     A site is every construction of a family exception outside a helper,
-    every call of a helper, and every ``raise`` of a bare family class --
-    construction rather than ``raise``, so an error built into a variable
-    first, or returned by a factory, is still counted.
+    every call of a helper, and every ``raise`` of a bare family class.
+    Counting construction rather than ``raise`` ensures an error built into a
+    variable first, or returned by a factory, is still counted.
     """
     trees = _PKG_TREES if trees is None else trees
     helpers = exception_helpers(trees)
@@ -1770,7 +1771,7 @@ def _absent_keys(keys: set[str], catalogue: set[str]) -> list[str]:
 # must see, and a clean module they must pass. A census that matched nothing,
 # or read every raise as translated, would leave the real tree's arms green
 # (the #1590 review measured both), so each census is held to exact results
-# on these every run. _RAISE_BAD's two extra helpers pin the helper rule: a
+# on these every run. Helper probes in _RAISE_BAD pin the helper rule: a
 # key-forwarding helper that omits the domain is not a helper (its own raise
 # is refused), and a helper's key may be any positional parameter.
 _TYPING_BAD = """
@@ -1979,10 +1980,10 @@ def check_quality_scale() -> None:
 
 # ---------------------------------------------------------------------------
 # Round 9 F8.3: quick-setup storage promises vs the answers (D5-s1-02),
-# the card-version banner vs the stamp (D5-s1-03), the curve-bias weekly
-# bound (D6-s2-03), the currency fallback claim (D6-s1-81), and the Services
-# paragraphs vs the registered schemas (the I5 barrier arm, landed early per
-# F8.1's carry). Each arm derives both sides and carries an anchor.
+# the card-version banner vs the stamp (D5-s1-03), and the curve-bias weekly
+# bound (D6-s2-03). It also checks the currency fallback claim (D6-s1-81),
+# and the Services paragraphs vs the registered schemas (the I5 barrier arm,
+# landed early per F8.1's carry). Each arm derives both sides and carries an anchor.
 # ---------------------------------------------------------------------------
 
 _STORAGE_PROMISE = re.compile(r"stores cheap heat|two-tank physics")
@@ -2245,8 +2246,8 @@ def check_readme_currency_claim() -> None:
     # Null control over the corpus's real shape: restore the base's WRAPPED
     # sentence into the committed README text. At the merge base the committed
     # text already carries the wrapped claim, so the restore is a no-op there
-    # and the scan check above is the red demonstration; at the head the
-    # restore is real, and an inline-only scan would pass it -- so the control
+    # and the scan check above is the red demonstration. At the head the
+    # restore is real, and an inline-only scan would pass it, so the control
     # pins the whitespace-insensitivity too.
     anchor = "`CUR` is your Home Assistant instance currency."
     mutated = README.replace(anchor, _CURRENCY_BASE_SENTENCE, 1)
@@ -2564,10 +2565,11 @@ def page_placement_problems(corpus: dict[str, str], titles: dict[str, str],
                             pages: dict[str, set[str]]) -> tuple[int, list[str]]:
     """(claims, wrong): italic field labels in a sentence naming a bold options page.
 
-    A sentence that names one or more options pages in bold (``**Hot water**``,
-    ``**Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**``) and the word "page"
-    places every italic field label in it on one of those pages; the field's
-    real page is the step whose form renders the label.
+    A sentence names options pages in bold (like ``**Hot water**`` or
+    ``**Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**``)
+    with the word "page". Every italic field label in that sentence is placed on
+    one of those pages. The field's real page is the step whose form renders the
+    label.
     """
     by_title = {_label(t): step for step, t in titles.items()}
     claims, wrong = 0, []
@@ -2653,14 +2655,14 @@ def check_py_typed_claim() -> None:
 # docs/index.html persuades, so it is where stale prose would live longest. Its
 # claim set is derived from the page (every element carrying data-src="<doc>#<
 # GitHub heading slug>") and its fact set from the reader documents in the
-# working tree, never a hand list or a git ref. Two claim modes: verbatim (the
-# default -- every text node, whole, with no ellipsis, must be in the section's
-# reader text) and key phrase (data-q: the phrase must be there and every number
-# in the element a number the section states). data-copy marks page copy that
-# states no fact. Refused: a digit outside any claim, an image that does not
-# resolve or has no alt text, a repository link whose path or slug does not
-# resolve, a third-party script, stylesheet, url() or image, the stamped VERSION
-# or a version literal. Two-sided: README "What it does" bold leads == the
+# working tree, never a hand list or a git ref. Two claim modes exist: verbatim
+# (the default -- every text node, whole, with no ellipsis, must be in the
+# section's reader text) and key phrase. Under key phrase (data-q), the phrase
+# must be there and every number in the element a number the section states. Data-copy marks page copy that
+# states no fact. Refused items are a digit outside any claim, an image that
+# does not resolve or has no alt text, or a repository link whose path or
+# slug does not resolve. Also refused are a third-party script, stylesheet,
+# url() or image, the stamped VERSION, or a version literal. Two-sided: README "What it does" bold leads == the
 # page's data-feature headings; the page's data-doc set == the README
 # Documentation table's link targets. Anchor: no page, or zero claims, features
 # or docs rows, is red.
@@ -2672,10 +2674,10 @@ SITE_PAGE = ROOT / "docs" / "index.html"
 _SITE_REPO = "https://github.com/tvofi/heatpump_optimizer/blob/main/"
 # The Pages URL the deploy serves the product page at, derived from the owner/repo
 # _SITE_REPO already names: pages.yml stages docs/index.html at the site root
-# (`cp docs/index.html _site/` -- the step tests/entities.py runs by name), and
-# GitHub Pages serves a project site at https://<owner>.github.io/<repo>/.
+# (`cp docs/index.html _site/` -- the step tests/entities.py runs by name). GitHub
+# Pages serves a project site at https://<owner>.github.io/<repo>/.
 # A README link must use this form: repo-relative docs/index.html opens the raw
-# file on github.com, and the published URL also works from the site itself,
+# file on github.com. The published URL also works from the site itself,
 # where the docs build renders README links verbatim (build_docs.mjs resolveHref
 # keeps every absolute URL).
 SITE_PUBLISHED = "https://" + _SITE_REPO[len("https://github.com/"):].split("/blob/")[0].replace("/", ".github.io/", 1) + "/"
@@ -2770,9 +2772,9 @@ def _site_external(u: str) -> bool:
 def _site_requests(tags: list[tuple]) -> list[tuple[str, str]]:
     """(label, message) for every tag that asks another origin for something a page may not fetch from one.
 
-    Labels: script, stylesheet, icon, preload, iframe. R9-WEB-1's arm named script and stylesheet only; the design's
-    self-hosting rule names fonts and images too, so a <link rel=icon>, a <link rel=preload> font and an <iframe> are
-    refused here, on the product page and on every page the docs build produces (R9-WEB-3).
+    Labels: script, stylesheet, icon, preload, iframe. R9-WEB-1's arm named script and stylesheet only, while the
+    design's self-hosting rule names fonts and images too. Thus a <link rel=icon>, a <link rel=preload> font and an
+    <iframe> are refused here, on the product page and on every page the docs build produces (R9-WEB-3).
     """
     out: list[tuple[str, str]] = []
     for t, a in tags:
@@ -3750,12 +3752,14 @@ _M_KIND = {"([": "seat", "[(": "store", "[": "script"}
 def machinery_edge_findings(text: str, read) -> list[str]:
     """What the machinery figure draws against the code its table cites. `read(path)` is a tracked file's text or None.
 
-    An arrow means the actor runs or writes its target, so: every arrow is one labelled line with a verb of
-    MACHINERY_VERBS; none starts at a store, `writes` ends at a store and `runs` does not; the arrows and the
-    table's rows are the same set, which is what refuses a reversed arrow; a row's quoted text is in the file it
-    cites; a script node names one script and its row cites that script's file, which refuses a row reversed with
-    its arrow and an edge that only a second file grouped into the node performs; and the figure has one entry, a
-    seat nothing points at. A node is named by its label's first line, and a script's file is that line's first
+    An arrow means the actor runs or writes its target, so every arrow is one
+    labelled line with a verb of MACHINERY_VERBS. None starts at a store;
+    `writes` ends at a store and `runs` does not. The arrows and the table's
+    rows are the same set, which is what refuses a reversed arrow, and a row's
+    quoted text is in the file it cites. A script node names one script and
+    its row cites that script's file, which refuses a row reversed with its
+    arrow and an edge that only a second file grouped into the node performs.
+    Finally, the figure has one entry, a seat nothing points at. A node is named by its label's first line, and a script's file is that line's first
     word."""
     at = text.find(MACHINERY_HEADING + "\n")
     if at < 0:
@@ -3808,7 +3812,7 @@ def machinery_edge_findings(text: str, read) -> list[str]:
 
 
 # (f)-(i): what the architecture page and the onboarding name beyond a path -- a command's arguments, a module's
-# symbols, a workflow job, a ledger kind, a diagram node -- each resolved in the artifact that defines it (fixer.md
+# symbols, a workflow job, a ledger kind, a diagram node. Each is resolved in the artifact that defines it (fixer.md
 # step 11), never in a list kept here. Read from these two only: README.md names the user's own files
 # (`configuration.yaml`), which no tree resolves.
 NAMED_DOCS = ("docs/architecture.md", "dev/README.md")
@@ -3866,8 +3870,9 @@ def named_element_findings(docs: dict[str, str], tree: set[str], read
                            ) -> tuple[list[str], list[tuple], collections.Counter]:
     """(findings, pending, checked) for every element the documents name; `checked` counts them by class. `read(path)` is a tracked file's text or None.
 
-    An element that does not resolve is a finding, unless a marker covers it -- its unit, a heading above it, its
-    diagram label, or (a kind a diagram note names) the marked line that lists it -- when it is `pending`
+    An element that does not resolve is a finding, unless a marker covers it
+    (its unit, a heading above it, its diagram label, or, for a kind a diagram
+    note names, the marked line that lists it). When covered, it is `pending`
     (doc, groups, element), the delta R10-ARCH-DOCS resolves once those groups land. A command's argument resolves
     when the script's text holds it as a word: a renamed subcommand or flag is caught, a reworded help text is not.
     """
@@ -4351,9 +4356,9 @@ def print_marker_census(argv: list[str]) -> int:
     return 1 if due else 0
 
 
-# P40: the committed pictures of the card's pages are of the card this tree ships. tests/card_browser.mjs takes the
-# pages and compares each one's size and element structure to docs/img/card/pages.json, which it writes beside the
-# pictures (HPO_PAGES_OUT); this arm ties that record to the committed files, so neither moves without the other.
+# P40: the committed pictures of the card's pages are of the card this tree ships. Script tests/card_browser.mjs takes
+# the pages and compares each one's size and element structure to docs/img/card/pages.json, which it writes beside the
+# pictures (HPO_PAGES_OUT). This arm ties that record to the committed files, so neither moves without the other.
 CARD_FIGURES = ROOT / "docs" / "img" / "card"
 
 
@@ -4423,13 +4428,13 @@ def check_coffee_button() -> None:
 # ---------------------------------------------------------------------------
 #
 # The Marketplace renders README.md through the frontend's markdown worker: marked, then js-xss, whose safeAttrValue
-# blanks every `src` and `href` that is not absolute, `#`, `/`, `./` or `../` -- BEFORE the URL rewriter that would pin a
-# relative target to the installed ref runs -- and which has no mermaid at all. Both are invisible on GitHub. The
+# blanks every `src` and `href` that is not absolute, `#`, `/`, `./` or `../`. That happens BEFORE the URL rewriter
+# that would pin a relative target to the installed ref runs, and the worker has no mermaid at all. Both are invisible on GitHub. The
 # finder's replica of that pipeline is dev/audit/harnesses/r10_readme_marketplace_pipeline.mjs; this arm is the barrier.
 #
 # Design choice, said here so the next seat does not read it as a bug: the figure check compares SOURCES, not pixels. A
-# PNG's bytes do not reproduce across machines (fonts, rasteriser: the reason value-bearing goldens are claimed), so the
-# manifest the generator writes (docs/img/readme/render_mermaid.mjs) records the sha256 of each mermaid block's text and of
+# PNG's bytes do not reproduce across machines (fonts, rasteriser: the reason value-bearing goldens are claimed). Instead,
+# the manifest the generator writes (docs/img/readme/render_mermaid.mjs) records the sha256 of each mermaid block's text and of
 # each PNG, and the arm refuses a block or a PNG that moved without the other. Regenerate to repair.
 
 FIGURES_MANIFEST = "docs/img/readme/mermaid_figures.json"
@@ -4972,14 +4977,14 @@ def check_surface_coverage() -> None:
 # matches "Refused together" (carry udf-used-to-boundary). The bare word "now" is not in the lexicon: its hits are
 # "right now" and a UI label ("Finish setup now"), not history. The second line is the round-2 widening (fix review of
 # #3048): "earlier/older versions", "versions older than", "upgraded from", "the upgrade", "is now X rather than Y",
-# "breaking change", and a bare three-part version number, which states a release, not a behaviour. "now ... rather
-# than" needs the "is/are" before it, so "snaps back to now rather than show a past" stays a statement; its gap
-# admits a decimal point ("now 1.0 rather than") and a wrapped line, never a sentence end. A literal
-# version (a minimum Home Assistant release, the fork's attribution) goes in STATELESS_EXEMPT with its reason.
+# and "breaking change". It also catches a bare three-part version number, which states a release, not a behaviour.
+# The "now ... rather than" pattern needs the "is/are" before it, so "snaps back to now rather than show a past"
+# stays a statement. Its gap admits a decimal point ("now 1.0 rather than") and a wrapped line, never a sentence end. A
+# literal version (a minimum Home Assistant release, the fork's attribution) goes in STATELESS_EXEMPT with its reason.
 # Round 3 (fix review of #3048 at 6d24f3ac6): "previous/old" + a thing that changes between releases (behaviour,
 # default, version, form, layout, formula, name, id, suffix), "older" + an install or integration, and "silently" + a
-# past-tense verb; then "historical default/form" and "before this/that/it was", the opening of a recounted change
-# ("Before this was shared, the simulation charged ..."). Bare "previous" and "old" stay out: "the previous day",
+# past-tense verb. It also adds "historical default/form" and "before this/that/it was", the opening of a recounted
+# change ("Before this was shared, the simulation charged ..."). Bare "previous" and "old" stay out: "the previous day",
 # "the previous answer" and "the old plan stands" state what happens now, and "an older Home Assistant" / "older than
 # three solve cycles" compare, not recount. A past-tense counterfactual ("Sizing it from the whole house inflated the
 # cap") has no word-level shape; the round-3 census read every was/were/had hit for it instead.
@@ -5396,9 +5401,9 @@ def check_combi_dhw_split() -> None:
 # R10-CONFIG-FLOW-TEXT-VERIFY: the flow help text that quotes a number the
 # code owns, and the flow help text on a slot the pump arbiter writes. Each pin
 # reads the shipped English (strings.json, which en.json copies leaf for leaf)
-# and the production symbol, so a constant moved without its sentence, or a
-# sentence promising "never writes" on a written slot, goes red here instead of
-# reaching a user. The record of every flow string's verdict, and which claims
+# and the production symbol. That way, a constant moved without its sentence,
+# or a sentence promising "never writes" on a written slot, goes red here
+# instead of reaching a user. The record of every flow string's verdict, and which claims
 # stay prose-only, is dev/audit/rounds/round10/D6/flow-claims.md.
 _FLOW_DD = "options.step.entities_pump.data_description.pump_duty_mode"
 
