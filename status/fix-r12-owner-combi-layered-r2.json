@@ -1,7 +1,11 @@
 {
-  "id": "fix-r12-owner-combi-layered-r2",
+  "job_id": "fix-r12-owner-combi-layered-r2",
+  "worker": "cloud-3",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T11:23:50Z",
-  "note": "retired superseded 15h+ stale claim from cloud-3 to free cloud slots"
+  "updated_at": "2026-12-27T16:59:47Z",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-owner-combi-layered-cloud-3-r2@7f355e5111fe1f40e06c43b1d713e81fc4824b9c",
+    "refs/heads/handoff-wip/r12-owner-combi-layered-cloud-3-r2-body@07230e0d09c85be90f51ffabca8204c29834baad"
+  ],
+  "note": "pushed to non-colliding handoff-wip refs because handoff/r12-owner-combi-layered@12331b7992 and handoff/r12-owner-combi-layered-ready@1ebc27f29e already exist on origin (no force-push); 7f355e5111fe includes buffer_max_temp cap on dhw_hard_max_temp and dhw_cycle_temp when one_store is True; 6449 features, 1381 surface, 731 model, 366 inputs, 484 doc_claims, 97 optimality, 11/11 mutants PROOF, dS +0.0000 NULL, 16/16 null control BYTE_IDENTICAL, 57 env_drift clean"
 }
