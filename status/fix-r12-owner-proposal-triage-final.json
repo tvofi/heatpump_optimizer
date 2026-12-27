@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-owner-proposal-triage-final",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T12:54:45Z",
-  "updated_at": "2026-12-27T12:54:45Z"
+  "commit": "81a6fb7a10ad02f272dd26f6e4248f1d13116002",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-owner-proposal-triage": "81a6fb7a10ad02f272dd26f6e4248f1d13116002",
+    "refs/heads/handoff-body/r12-owner-proposal-triage": "5e49e178330d6629c5138da65a883ed68a68b503"
+  },
+  "note": "Committed canonical dev/programme/triage/r12-roundend.md (P849-P868, 20 entries: 4 ACCEPT, 1 DUPLICATE/REJECT, 15 REFUSE); structure, policy_lint, ref_privacy, prepr --body-check, body_push.sh exit 0.",
+  "updated_at": "2026-12-27T13:27:35Z"
 }
