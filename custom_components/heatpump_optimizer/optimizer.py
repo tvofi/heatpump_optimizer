@@ -4801,8 +4801,7 @@ class HeatPumpOptimizer:
         # from manual pins: the pin-safety loop above has finished, and a hand-pinned day is not the day
         # to get clever with the valve.
         if (
-            self.model.params.mixing_valve_mode == mixing_valve.MODE_SMART_WRITE
-            and self.model.params.valve_write_configured
+            mixing_valve.smart_write_active(self.model.params.mixing_valve_mode, self.model.params.valve_write_configured)
             and self.model.params.buffer_is_store
             and space_pins is None
             and dhw_pins is None

@@ -84,6 +84,11 @@ def buffer_modelled(two_zone: bool, mode: str | None) -> bool:
     return bool(two_zone) or is_throttling(mode)
 
 
+def smart_write_active(mode: str | None, write_configured: bool) -> bool:
+    """Whether smart-write mode is active with a write entity configured."""
+    return mode == MODE_SMART_WRITE and bool(write_configured)
+
+
 def flow_setpoint(
     *,
     target_temp: float,
