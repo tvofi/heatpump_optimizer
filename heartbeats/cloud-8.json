@@ -1,11 +1,15 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T13:17:03Z",
-  "state": "polling",
+  "updated_at": "2026-12-27T13:17:16Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": 0.79,
-  "mem_free_mb": 15387,
-  "note": "all cloud-8 jobs done; polling"
+  "free_slots": 0,
+  "active_jobs": [
+    "prep-r12-one-engine-final",
+    "fix-r12-pr4953-clean-r4",
+    "fix-r12-class-close-gov-p2-r2"
+  ],
+  "load_avg": 0.67,
+  "mem_free_mb": 15372,
+  "note": "claimed prep-r12-one-engine-final, fix-r12-pr4953-clean-r4, fix-r12-class-close-gov-p2-r2"
 }
