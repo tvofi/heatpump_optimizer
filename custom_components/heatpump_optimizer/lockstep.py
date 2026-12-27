@@ -241,8 +241,5 @@ def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: 
     """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
     outcomes: list[Any] = []
     for index in range(count):
-        try:
-            outcomes.append(work(index, _turned(outcomes), lambda batch: batch))
-        except Exception as err:  # noqa: BLE001 - matches run_together contract
-            outcomes.append(err)
+        outcomes += run_together([partial(work, index, _turned(outcomes))])
     return outcomes
