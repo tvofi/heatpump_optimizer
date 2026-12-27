@@ -6,8 +6,8 @@
 # block. This chains those blocks through tools/audit/seat/features_block.py, which runs one block of
 # the script instead of the tens of minutes the whole of it takes. A block reads names that earlier
 # parts of features.py define, so each call carries the --prelude lines that bind them (the
-# --emit-prelude derivation costs 7-22 s a block, too slow to repeat per mutant; block 8's derived
-# prelude is embedded below). The command exits 0 only when every block passes, so a mutant is
+# --emit-prelude derivation costs 7-22 s a block, too slow to repeat per mutant). Block 8's derived
+# prelude is embedded below. The command exits 0 only when every block passes, so a mutant is
 # KILLED when any block fails.
 #
 #     bash dev/audit/harnesses/r11_dead_state_mutants.sh
@@ -170,7 +170,7 @@ def _fm_plant(coord, flow="15.0", unit="L/min", age_min=1):
     )
     # The outranked arm configures the pump's power meter, and its learner has
     # to reach the replay for that arm's refusal to mean something other than
-    # "the learner never ran": the fixture builds no cycle, so the meter's
+    # "the learner never ran". The fixture builds no cycle, so the meter's
     # value is planted the way `_update_current_state` would have left it.
     coord.hass.states.set(
         "sensor.hp_power",

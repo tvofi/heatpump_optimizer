@@ -31,8 +31,9 @@ __all__ = ["House", "async_flush", "async_note_and_refresh", "async_note_cycle",
 _LOGGER = logging.getLogger(__name__)
 
 ROOM_HISTORY_STORE_VERSION = 1
-#: Saved every 12th closed period (6 h at half-hour periods): a crash loses at most that much of a
-#: 14-day record, and the Pi's card is written four times a day, not 48.
+#: Saved every 12th closed period (gap null rows are not counted). At a
+#: 30-minute interval that is 6 h (four writes a day, not 48); at 60 or
+#: 120 minutes it is 12 h or 24 h, and a crash loses at most that span.
 SAVE_EVERY_ROWS = 12
 
 
