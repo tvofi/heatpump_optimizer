@@ -33,6 +33,7 @@ it judged were asked by a plan priced on the old figures.
 """
 from __future__ import annotations
 
+import math
 from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -391,12 +392,13 @@ def sweep_yield(draw: "DrawRange") -> dict[str, Any] | None:
     return {"started_s": run.start_s, "metered_kwh": round(run.kwh, 3), "levels": levels}
 
 
-def _stored_map(data: Any) -> MapRows:
+def _stored_map(data: Any, now_min: float) -> MapRows:
     """A stored record's map rows; a record without them reads empty.
 
     Every column is split, an empty string being one unread cell (the record
     is written only with rows). Columns of unequal length cannot be aligned
-    and are all dropped; a row with an unreadable number is dropped alone.
+    and are all dropped; a row with an unreadable number is dropped alone,
+    as is one starting after ``now_min``: a clock ahead stamped it (#4482).
     """
     out = MapRows()
     out.sweep = _stored_sweep(data.get("sweep")) if isinstance(data, dict) else None
@@ -409,9 +411,11 @@ def _stored_map(data: Any) -> MapRows:
         return out
     for cells in zip(*split):
         try:
-            out.rows.append(tuple(_map_cell(name, cell) for name, cell in zip(MAP_COLUMNS, cells)))
+            row = tuple(_map_cell(name, cell) for name, cell in zip(MAP_COLUMNS, cells))
         except (ValueError, OverflowError):
             continue
+        if row[0] <= now_min:
+            out.rows.append(row)
     return out
 
 
@@ -709,7 +713,7 @@ class DrawRange:
         }
 
     @classmethod
-    def from_dict(cls, data: Any) -> "DrawRange":
+    def from_dict(cls, data: Any, now_min: float = math.inf) -> "DrawRange":
         """A stored range; an unreadable sample is dropped, not the record.
 
         The configuration is the window's key: samples and latch are judged
@@ -721,7 +725,7 @@ class DrawRange:
         out = cls()
         out.ceiling.extend(_stored_ceiling(data))
         out.overdraws = _stored_overdraws(data)
-        out.map = _stored_map(data)
+        out.map = _stored_map(data, now_min)
         out.approach = ApproachProfile.of_record(data)
         config = stored_config(data)
         if config is None:
