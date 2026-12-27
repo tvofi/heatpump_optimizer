@@ -40,7 +40,7 @@ reports as a bot. Excluding every bot would count nothing, so a bot is an author
 GitHub flags as one other than AUTHOR_APP: the merge-main, autofix and
 dependency bots.
 
-Lines (one per call, on stderr; exit 0 to pass, 1 to refuse, 2 for usage):
+Lines (one per gate the call runs, on stderr; exit 0 to pass, 1 to refuse, 2 for usage):
   dispatch: WIP 5/6: may dispatch a new group (G1, G2, ...)
   dispatch: REFUSE: WIP cap: 6/6 at the cap (G1, ...); finish or merge a group,
       or --over-cap <reason>

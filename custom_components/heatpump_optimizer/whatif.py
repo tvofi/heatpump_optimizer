@@ -54,9 +54,9 @@ import hashlib
 import logging
 import pickle
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, NoReturn
 from weakref import WeakKeyDictionary
 
 import numpy as np
@@ -69,7 +69,7 @@ from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
 from .plan_slots import plan_slots
 from .quiet_windows import state_snapshot
-from .thermal_model import mold_safe_room_floor
+from .thermal_model import WeatherSeries, mold_safe_room_floor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -194,6 +194,37 @@ def slot_counts(simulated: Any, dt_hours: float) -> dict[str, int]:
     }
 
 
+def cap_breach(overrides: Mapping[str, Any], simulated: Any) -> dict[str, float]:
+    """T2: the worst comfort-floor shortfall a what-if's power cap forced, 0.0 when feasible; no key where none was asked."""
+    info = simulated.predictive_info
+    return {"power_cap_breach_c": info.get("power_cap_breach_c", 0.0)} if "power_cap_kw" in overrides and info else {}
+
+
+class _ReferencePriced(Exception):
+    """Carries the reference's cost out of ``optimize``."""
+
+
+def _price_reference(optimizer: Any, h: Any, planner: Any) -> NoReturn:
+    """The thermostat's cost over the horizon ``h``, as both of the solve's paths price it; ``planner`` None where the house heats no water."""
+    power, _end = optimizer._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
+    paid, none = optimizer._solve_objectives(h)[3], np.zeros(h.n_steps)
+    raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
+        h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
+
+
+def reference_cost(optimizer: Any, inputs: Any) -> float:
+    """``optimize(inputs=inputs).baseline_cost``, without the solve: all a degree tile reads of one.
+
+    The descent is all but a hundredth of that solve, and can be several plans long
+    (``dev/audit/harnesses/r12_whatif_fit.py``), so a slow machine asks this.
+    """
+    try:
+        optimizer.optimize(inputs=replace(inputs, instead=_price_reference))
+    except _ReferencePriced as priced:
+        return float(priced.args[0])
+    raise RuntimeError("the solve ended before its reference was priced")
+
+
 def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, Any]:
     """Each side's ``reference_day``: its setpoints over the week ahead and its day energy.
 
@@ -234,9 +265,14 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
     return hashlib.sha256(blob).digest()
 
 
+def can_bind(overrides: Mapping[str, Any], pump_max_kw: float) -> dict[str, Any]:
+    """``overrides`` without a power cap the pump cannot reach: the solver's bound is the lower of the two, so its problem is the one without it."""
+    return {k: v for k, v in overrides.items() if k != "power_cap_kw" or float(v) < pump_max_kw}
+
+
 async def steady_pair(
     held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
-    solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],
+    solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any], plan: Any,
 ) -> tuple[Any, Any] | None:
     """The live and the what-if plan from held starts, live first; None when either fails.
 
@@ -245,8 +281,11 @@ async def steady_pair(
     the kept one was solved against this very ``anchor`` (the plan object, or
     the background caller's record: identity, never equality, a re-solve hands
     out a new one) from a job of equal ``job_key``. A job without a key is
-    never kept, and nothing is kept from a pair that failed.
+    never kept, and nothing is kept from a pair that failed. Empty ``overrides``
+    ask for no change, so both sides are the ``plan`` in hand and nothing is solved.
     """
+    if not overrides:
+        return plan, plan
     kept = held.live_steady
     try:
         job = make_job({})
@@ -295,6 +334,8 @@ class WhatIfSnapshot:
     configured_c: float
     #: The target of the solve a background ask moves its own from; None for the card, whose ask is the target itself.
     moved_from_c: float | None
+    #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant. None: at its own.
+    taken_at: datetime | None = None
 
     def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
         return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))

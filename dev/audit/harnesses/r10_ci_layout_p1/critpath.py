@@ -3,15 +3,16 @@
     python3 -I dev/audit/harnesses/r10_ci_layout_p1/critpath.py RAW CASES [--case SCOPED|FULL] [--n 20]
 
 The method is DESIGN-P1/P2's `measure/p2/critpath.py` at archive/probe/design-ci-rev4,
-unchanged in its model: holding every job's duration fixed, `closures` starts the
-queue it actually waited after `closure-scope` instead of after `coverage` (W1 deletes
-the coverage->closures edge), `composed-proof` (deleted with it) adds no tail, and the
-run ends at the latest remaining job. RAW holds `tests_runs_pull_request*.json` (the
+unchanged in its model. Holding every job's duration fixed, `closures` starts
+the queue it actually waited after `closure-scope` instead of `coverage` (W1
+deletes coverage->closures), `composed-proof` adds no tail, and the run ends
+at the latest remaining job. RAW holds `tests_runs_pull_request*.json` (the
 `actions/workflows/tests.yml/runs?event=pull_request&status=completed` pages) and
-`tests_jobs_<run>.json` (`actions/runs/<run>/jobs?filter=latest`); CASES is a TSV of
-`run_id job_id CASE line`, the CASE word read from that run's closure-scope log
-("CASE: SCOPED -- ..."). The newest N runs of the asked case are taken, in the
-listing's order. `--self-test` checks the model on two synthetic runs.
+`tests_jobs_<run>.json` (`actions/runs/<run>/jobs?filter=latest`). File CASES
+is a TSV of `run_id job_id CASE line`, with CASE read from that run's
+closure-scope log ("CASE: SCOPED -- ..."). The newest N runs of the asked
+case are taken, in the listing's order. Option `--self-test` checks the model
+on two synthetic runs.
 """
 import json
 import statistics
