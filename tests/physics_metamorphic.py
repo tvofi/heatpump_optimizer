@@ -175,16 +175,9 @@ def _step_energy_residual(
 
     if p.two_zone_enabled:
         u_eff = zg_mod.zone_loss(model, [wind_speed], [precipitation])[0]
-        u_u, u_l = u_eff
         zones = zg_mod.zone_arrays(p.zones)
-        c_buf = valve_store.buffer_capacity(p)
         q_buf_loss_pre = p.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - p.buffer_room_temp)
         if throttled:
-            emit_tot = (q_pump + q_ext + q_src + q_buf_exo - q_buf_loss_pre - q_buf_ref - q_wood_ref
-                        - c_buf * (nxt.buffer_tank_temperature - state.buffer_tank_temperature) / dt_hours)
-            if two_tank and state.wood_tank_temperature is not None and nxt.wood_tank_temperature is not None:
-                q_wood_loss_pre = p.wood_tank_heat_loss_coefficient * (state.wood_tank_temperature - p.tank_room_temp)
-                emit_tot -= q_wood_loss_pre + p.wood_tank_thermal_mass * (nxt.wood_tank_temperature - state.wood_tank_temperature) / dt_hours
             # Infer actual emitter delivery per circuit from tank draw (exact mean requires emitter heat)
             flow_set = valve_store.nzone_flow_set(p, u_eff[None], [outdoor_temp], None)[0]
             circ = valve_store.zone_circuits(p)

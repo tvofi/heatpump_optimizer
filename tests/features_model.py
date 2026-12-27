@@ -7618,8 +7618,8 @@ for _hc_up, _hc_sl in ((54.0, 25.0), (25.0, 54.0)):
     _hc_got[_hc_up] = (float(_hc_b["refused"][0, 0]) > 0.0, np.array_equal(_hc_b["upper"][0], _hc_r[2]), np.array_equal(_hc_b["slab"][0], _hc_r[1]))
 R.check("the batch's certificate reads the hotter circuit, upper floor or slab", set(_hc_got.values()) == {(True, True, True)}, repr(_hc_got))
 
-# A step called on its own, as the experiment calls it: a pump at rest reads no
-# limit, and a subdivided step reads them once for all its sub-steps.
+# A step called on its own, as the experiment calls it, reads the ceiling's
+# limits once for all its sub-steps when measured_heat_kw is None.
 for _tz_on in (False, True):
     _rl_m = _hm_tm.ThermalModel(replace(
         _hm_tm.ThermalParameters(), mixing_valve_mode="none", two_zone_enabled=_tz_on, slab_heat_transfer=60.0))
@@ -7629,7 +7629,7 @@ for _tz_on in (False, True):
             _rl_m.simulate_step(_hm_tm.ThermalState(), _rl_kw, 0.0, external_heat_kw=3.0)
         _rl_n.append(_rl_seen.call_count)
     R.check(
-        f"a lone step takes the ceiling's limits once however it subdivides, and never at rest (two_zone={_tz_on})",
+        f"a lone step takes the ceiling's limits once however it subdivides (two_zone={_tz_on})",
         _rl_n == [1, 1],
         repr(_rl_n),
     )
@@ -12613,5 +12613,101 @@ R.check("a two-floor store loads, publishes the ratio it learned to the model, a
         and _oe_again == _oe_saved and '"lower_floor_loss_samples": 9' in _oe_saved,
         f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
 
+# B1 regression: slab_heat_transfer=0.0 flows through legacy_zone_groups using
+# ThermalParameters.slab_heat_transfer_floored, and k_slab == 0 guards in
+# _held_groups, _zone_balance, and _nzone_steady keep direct ZoneGroupSpec inputs finite.
+import warnings as _b1_warnings  # noqa: E402
+from heatpump_optimizer import valve_store as _b1_vs  # noqa: E402
+from heatpump_optimizer import zone_groups as _b1_zg  # noqa: E402
+
+_b1_bad: list[str] = []
+_b1_s0 = _hm_tm.ThermalState(
+    room_temperature=21.0, slab_temperature=24.0,
+    upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=0.0,
+)
+with _b1_warnings.catch_warnings(record=True) as _b1_warns:
+    _b1_warnings.simplefilter("always", RuntimeWarning)
+    for _b1_tz in (False, True):
+        for _b1_mode in ("none", "manual"):
+            _b1_p0 = replace(
+                _hm_tm.ThermalParameters.from_config({"mixing_valve_mode": _b1_mode, "slab_heat_transfer": 0.0}),
+                two_zone_enabled=_b1_tz,
+            )
+            _b1_pf = replace(_b1_p0, slab_heat_transfer=_b1_p0.slab_heat_transfer_floored)
+            _b1_m0, _b1_mf = _hm_tm.ThermalModel(_b1_p0), _hm_tm.ThermalModel(_b1_pf)
+            _b1_tag = f"tz={_b1_tz},mode={_b1_mode}"
+            _b1_lg = _b1_zg.legacy_zone_groups(_b1_p0)
+            if len(_b1_lg) != (2 if _b1_tz else 1) or any(
+                g.emitter_kind == "slab" and g.slab_transfer_kw_per_k != _b1_p0.slab_heat_transfer_floored for g in _b1_lg
+            ):
+                _b1_bad.append(f"legacy_k:{_b1_tag}")
+            _b1_st0, _b1_q0 = _tr_sysid._held_equilibrium(_b1_m0, 21.0, 0.0)
+            _b1_stf, _b1_qf = _tr_sysid._held_equilibrium(_b1_mf, 21.0, 0.0)
+            _b1_vals0 = (
+                _b1_st0.room_temperature, _b1_st0.slab_temperature, _b1_st0.upper_floor_temperature,
+                _b1_st0.lower_floor_temperature, _b1_st0.buffer_tank_temperature, _b1_q0,
+            )
+            _b1_valsf = (
+                _b1_stf.room_temperature, _b1_stf.slab_temperature, _b1_stf.upper_floor_temperature,
+                _b1_stf.lower_floor_temperature, _b1_stf.buffer_tank_temperature, _b1_qf,
+            )
+            if not all(math.isfinite(v) for v in _b1_vals0) or _b1_vals0 != _b1_valsf:
+                _b1_bad.append(f"held:{_b1_tag}:{_b1_vals0}!={_b1_valsf}")
+            _b1_sf0 = _b1_vs.settled_floors(_b1_m0, _b1_s0, (0.0, 0.0, 0.0, 0.0), 5.0, lambda h, _m: h.room_temperature < 21.0)
+            _b1_sff = _b1_vs.settled_floors(_b1_mf, _b1_s0, (0.0, 0.0, 0.0, 0.0), 5.0, lambda h, _m: h.room_temperature < 21.0)
+            _b1_sf_v0 = (_b1_sf0.room_temperature, _b1_sf0.slab_temperature, _b1_sf0.upper_floor_temperature, _b1_sf0.lower_floor_temperature)
+            _b1_sf_vf = (_b1_sff.room_temperature, _b1_sff.slab_temperature, _b1_sff.upper_floor_temperature, _b1_sff.lower_floor_temperature)
+            if not all(math.isfinite(v) for v in _b1_sf_v0) or _b1_sf_v0 != _b1_sf_vf:
+                _b1_bad.append(f"settled:{_b1_tag}:{_b1_sf_v0}!={_b1_sf_vf}")
+            _b1_ft0 = _b1_m0.flow_target_for_indoor(21.0, 0.0)
+            _b1_ftf = _b1_mf.flow_target_for_indoor(21.0, 0.0)
+            if not math.isfinite(_b1_ft0) or _b1_ft0 != _b1_ftf:
+                _b1_bad.append(f"flow:{_b1_tag}:{_b1_ft0}!={_b1_ftf}")
+    _b1_g1 = (_b1_zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.0),)
+    _b1_z1 = _b1_zg.zone_arrays(_b1_g1)
+    for _b1_ua in (0.0, 1.0):
+        _b1_mat, _b1_ser = _b1_vs._zone_balance(_b1_z1, np.array([[0.15]]), np.array([_b1_ua]))
+        if not (np.all(np.isfinite(_b1_mat)) and np.all(_b1_ser == 0.0)):
+            _b1_bad.append(f"balance:ua={_b1_ua}:{_b1_mat},{_b1_ser}")
+    _b1_mg1 = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters(mixing_valve_mode="none"), zone_groups=_b1_g1))
+    _b1_air0, _b1_sl0 = _b1_vs._nzone_steady(_b1_mg1, _b1_s0, np.array([0.15]), 0.0, 0.0, np.array([0.0]), np.array([30.0]), 0.0)
+    _b1_air1, _b1_sl1 = _b1_vs._nzone_steady(_b1_mg1, _b1_s0, np.array([0.15]), 0.0, 0.0, np.array([1.0]), np.array([30.0]), 0.0)
+    if not (np.all(np.isfinite(_b1_air0)) and np.all(_b1_sl0 == _b1_s0.slab_temperature)):
+        _b1_bad.append(f"steady:ua=0:{_b1_air0},{_b1_sl0}")
+    if not (np.all(np.isfinite(_b1_air1)) and np.all(_b1_sl1 == 30.0)):
+        _b1_bad.append(f"steady:ua=1:{_b1_air1},{_b1_sl1}")
+    _b1_hg1, _b1_hq1 = _tr_sysid._held_groups(_b1_mg1, 21.0, 0.0)
+    if not (math.isfinite(_b1_hg1.slab_temperature) and math.isfinite(_b1_hq1)):
+        _b1_bad.append(f"held_groups_1z:{_b1_hg1.slab_temperature},{_b1_hq1}")
+    for _b1_eu, _b1_el in ((0.5, 0.5), (1.0, 0.0)):
+        _b1_g2 = (
+            _b1_zg.ZoneGroupSpec("upper", "upper", emitter_share=_b1_eu, ua_share=0.5, area_share=0.5, solar_share=0.5, adjacency=(("lower", 0.1),)),
+            _b1_zg.ZoneGroupSpec("lower", "lower", emitter_share=_b1_el, ua_share=0.5, area_share=0.5, solar_share=0.5,
+                                 emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.0),
+        )
+        _b1_mg2 = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters(mixing_valve_mode="manual"), zone_groups=_b1_g2))
+        _b1_hg2, _b1_hq2 = _tr_sysid._held_groups(_b1_mg2, 21.0, 0.0)
+        if not (math.isfinite(_b1_hg2.slab_temperature) and math.isfinite(_b1_hg2.buffer_tank_temperature) and math.isfinite(_b1_hq2)):
+            _b1_bad.append(f"held_groups_2z:{_b1_el}:{_b1_hg2.slab_temperature},{_b1_hg2.buffer_tank_temperature},{_b1_hq2}")
+    _b1_z_pos = _b1_zg.zone_arrays((_b1_zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.5),))
+    _, _b1_ser_pos = _b1_vs._zone_balance(_b1_z_pos, np.array([[0.15]]), np.array([1.0]))
+    if abs(float(_b1_ser_pos[0]) - 0.5 / 1.5) > 1e-12:
+        _b1_bad.append(f"balance_pos:{_b1_ser_pos}")
+    for _b1_mode in ("none", "manual"):
+        _b1_mp = _hm_tm.ThermalModel(_hm_tm.ThermalParameters.from_config({"mixing_valve_mode": _b1_mode, "slab_heat_transfer": 0.5}))
+        _b1_sp, _b1_qp = _tr_sysid._held_equilibrium(_b1_mp, 21.0, 0.0)
+        _b1_ua_p = _b1_vs.valve_ua(_b1_mp.params)
+        _b1_ser_p = _b1_ua_p * 0.5 / (_b1_ua_p + 0.5)
+        if not (math.isfinite(_b1_qp) and _b1_sp.slab_temperature > _b1_sp.room_temperature + 1.0):
+            _b1_bad.append(f"held_pos_slab:{_b1_mode}:{_b1_sp.slab_temperature}")
+        if _b1_mode == "manual" and abs(_b1_sp.buffer_tank_temperature - (_b1_sp.room_temperature + (_b1_qp - _b1_mp.params.buffer_tank_heat_loss_coefficient * (_b1_sp.buffer_tank_temperature - _b1_mp.params.buffer_room_temp)) / _b1_ser_p)) > 1e-9:
+            _b1_bad.append(f"held_pos_tank:{_b1_sp.buffer_tank_temperature}")
+R.check(
+    "slab_heat_transfer=0.0 uses slab_heat_transfer_floored across 1z/2z equilibrium, settled_floors, and flow_target_for_indoor; direct k_slab=0 stays finite",
+    not _b1_bad and not _b1_warns,
+    f"bad={_b1_bad} warns={[str(w.message) for w in _b1_warns]}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+
 

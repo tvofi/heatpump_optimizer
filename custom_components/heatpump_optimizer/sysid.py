@@ -238,13 +238,13 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     gives = zones.emitter_share
     if valved:
         ua = gives * valve_ua(p)
-        gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
+        gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
         balance = balance + np.diag(gives)
     rest, per_unit = np.linalg.solve(balance, np.stack([free, gives], axis=1)).T
     driver = (observed - rest[0]) / per_unit[0]
     air = rest + per_unit * driver
     heat = gives * (driver - air) if valved else gives * driver
-    slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab)
+    slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))
     tank = driver if valved else ThermalState.buffer_tank_temperature
     stood = p.buffer_tank_heat_loss_coefficient * (driver - p.buffer_room_temp) if valved else 0.0
     state = ThermalState(outdoor_temperature=outdoor, buffer_tank_temperature=float(tank))

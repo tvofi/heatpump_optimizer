@@ -285,7 +285,8 @@ def validate_zone_groups_payload(
 def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
     """The zones of a house that stores no groups: its single zone, or its two floors.
 
-    Every figure is the parameter itself, unclamped and not normalised, so
+    Every figure is the parameter itself, unclamped and not normalised (except
+    ``slab_transfer_kw_per_k``, which uses ``slab_heat_transfer_floored``), so
     nothing is lost: a loss coefficient is its own weight, in kW/K. The learned
     corrections are not here; they apply to these as to configured groups.
     """
@@ -293,7 +294,7 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
         return (ZoneGroupSpec(
             group_id="house", label="house", thermal_mass_kwh_per_k=p.room_thermal_mass,
             ua_share=p.heat_loss_coefficient, emitter_kind="slab",
-            slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer,
+            slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer_floored,
         ),)
     upper = ZoneGroupSpec(
         group_id="upper", label="upper", thermal_mass_kwh_per_k=p.upper_floor_thermal_mass,
@@ -304,7 +305,7 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
     lower = ZoneGroupSpec(
         group_id="lower", label="lower", thermal_mass_kwh_per_k=p.lower_floor_thermal_mass,
         ua_share=p.lower_floor_heat_loss, emitter_share=1.0 - p.radiator_power_fraction, emitter_kind="slab",
-        slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer,
+        slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer_floored,
         bypasses_valve=p.slab_fed_direct, solar_share=1.0 - p.solar_upper_fraction,
         area_share=1.0 - p.upper_floor_area_ratio,
         exposure_factor=0.5,  # partly underground: half the wind and rain

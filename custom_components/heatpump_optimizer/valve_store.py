@@ -787,8 +787,7 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
     ``zone_loss_kw_k`` times the outdoor one, plus ``series`` times the flow, plus
     the free heat. ``series`` is each circuit's conductance from flow to air,
     through its slab where it has one. ``zone_loss_kw_k`` is ``[..., K]``."""
-    k_slab = np.where(zones.is_slab, zones.k_slab, 1.0)
-    series = np.where(zones.is_slab, ua * k_slab / (ua + k_slab), ua)
+    series = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
     own = zone_loss_kw_k + series + zones.conductance.sum(axis=1)
     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
 
@@ -844,8 +843,8 @@ def _nzone_steady(
     air = np.linalg.solve(matrix, zone_loss_kw_k * outdoor_temp + series * water
                           + zones.solar_share * model.compute_solar_gain(solar_radiation)
                           + zones.area_share * p.internal_gains + fed_kw)
-    slab = np.where(zones.is_slab, (ua * water + zones.k_slab * air + fed_kw) / np.where(zones.is_slab, ua + zones.k_slab, 1.0),
-                    zone_temperatures(p, state)[1])
+    slab = np.divide(ua * water + zones.k_slab * air + fed_kw, ua + zones.k_slab,
+                     out=zone_temperatures(p, state)[1], where=zones.is_slab & (ua + zones.k_slab > 0.0))
     return air, slab
 
 
