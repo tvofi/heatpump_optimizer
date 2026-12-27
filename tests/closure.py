@@ -384,7 +384,6 @@ INERT = (
     # read inside it: `_is_header_corpus` (R9-RO-8, #1921) takes them out of
     # this claim, as it took tools/audit/round*/ out of the tools/audit/ one.
     "dev/archive/",
-    "dev/audit/config/setup_curated.json",
     "dev/audit/",
     ".claude/",
     # R9-RO-6: policy, PR, coverage and device instruments left the

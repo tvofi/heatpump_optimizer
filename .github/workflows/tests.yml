@@ -1563,12 +1563,12 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/replay.py
 
-  # Whole-house setup outcomes PR selector (R12-OWNER-SETUP-TESTS, p1): reads
-  # the nightly `setup-outcomes-reach` artifact via the Actions API (job-level
+  # Whole-house setup outcomes PR selector (R12-OWNER-SETUP-TESTS, p2): reads
+  # the nightly `setup-outcomes-reach` v2 artifact via the Actions API (job-level
   # `actions: read` only; `fast` keeps the workflow's `contents: read` floor),
-  # selects diff-reached houses rarest-first/cheapest-first within 5 minutes
-  # (module-constant edits and objective.json reach all houses), and falls back
-  # to cheapest plant-axis coverage when no artifact is readable yet.
+  # runs Pass 0 probes and the 4-pass selector (curated realistic, Axis A/B
+  # cover, breadth rows, budget fill) within 5 minutes, and falls back directly
+  # to curated houses + Pass 0 probes when no valid artifact is readable.
   setup-outcomes:
     needs: [closure-scope]
     if: >-

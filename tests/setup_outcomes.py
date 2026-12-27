@@ -132,6 +132,13 @@ REALISTIC_COMMON = "realistic:common"
 REALISTIC_EDGE = "realistic:edge-case"
 REALISTIC_TIERS: tuple[str, ...] = (REALISTIC_COMMON, REALISTIC_EDGE)
 REFUSED_TIER = "refused"
+GENERIC_AXIS_B_TAGS: frozenset[str] = frozenset({
+    "climate:winter_cold",
+    "day:ordinary",
+    "grid_fee:none",
+    "pump_mod:inverter",
+    "pump_duty:off",
+})
 WATCHED_DATA_FILES = (
     "dev/audit/config/objective.json",
     CURATED_REL,
@@ -183,6 +190,25 @@ SKIP_OC_RUNTIME = {
 # Known-red registry: (label, open_issue). An entry without an issue fails,
 # and an entry whose check passes fails as stale.
 KNOWN_RED: dict[str, int] = {}
+
+# Pre-D2 combi defects (#4938 over_max, #4939/#4941 dhw_floor_violation) isolated
+# strictly to combi_tank_active houses when --allow-known-d2-red is passed.
+KNOWN_D2_COMBI_ERR_PREFIXES: tuple[str, ...] = (
+    "over_max=",
+    "dhw_floor_violation=",
+)
+
+
+def _is_known_d2_combi_only(entry: Mapping[str, Any], errs: list[str]) -> bool:
+    """Return True only for a combi house failing solely on pre-D2 combi defects."""
+    if not errs:
+        return False
+    cfg = entry.get("config")
+    if not isinstance(cfg, Mapping):
+        return False
+    if not TM.ThermalParameters.from_config(cfg).combi_tank_active:
+        return False
+    return all(e.startswith(KNOWN_D2_COMBI_ERR_PREFIXES) for e in errs)
 
 # Switches whose plan effect requires seeded learner history or trigger events
 # (printed explicitly as "config exercised; solver/plan effect not covered").
@@ -1146,6 +1172,7 @@ def _run_coordinator_cycles(
                 r,
                 opt=last_opt,
                 away_active=away_active,
+                initial_state=getattr(last_inputs, "state", None),
             )
 
     ents = _extract_entities(cfg)
@@ -1446,7 +1473,18 @@ def compute_owner_one_number(
         distinct_days=bool(opt.config.peak_distinct_days),
     )
     peak_sek = float(peak_cost(tot, baseline_load, bill_spec))
-    bill = grid_energy_cost + pv_opp_cost + peak_sek
+    raw_fuel = getattr(result, "fuel_cost", None)
+    fuel_by_source = (
+        {str(k): float(v) for k, v in raw_fuel.items() if v is not None}
+        if isinstance(raw_fuel, Mapping)
+        else {}
+    )
+    src_fuel_raw = getattr(result, "source_fuel_cost", None)
+    if src_fuel_raw is not None:
+        fuel_by_source[C.HYBRID_SOURCE] = float(src_fuel_raw)
+    source_fuel_cost = float(fuel_by_source.get(C.HYBRID_SOURCE, 0.0))
+    fuel_cost_total = float(sum(fuel_by_source.values()))
+    bill = grid_energy_cost + pv_opp_cost + peak_sek + fuel_cost_total
 
     room_t = np.asarray(result.room_temp_trajectory, dtype=float)
     if len(room_t) < n_steps + 1:
@@ -1463,7 +1501,7 @@ def compute_owner_one_number(
         inputs.limits.min_temp_floors,
         step_times=timestamps[:n_steps],
     )
-    c_band = np.maximum(0.25, c_targets - t_mins)
+    c_band = np.maximum(c_targets - t_mins, 1.0)
     c_pen, c_pull = opt._comfort_terms_batch(
         room_t[: n_steps + 1][None, :],
         upper_t[None, :],
@@ -1483,12 +1521,48 @@ def compute_owner_one_number(
         "grid_fee_share": round(grid_fee_share, 6),
         "pv_opp_cost": round(pv_opp_cost, 6),
         "peak_cost": round(peak_sek, 6),
+        "source_fuel_cost": round(source_fuel_cost, 6),
+        "fuel_cost": round(fuel_cost_total, 6),
+        "fuel_cost_by_source": {k: round(v, 6) for k, v in sorted(fuel_by_source.items())},
         "comfort_penalty": round(float(c_pen[0]), 6),
         "comfort_pull": round(float(c_pull[0]), 6),
         "comfort_terms": round(comfort_terms, 6),
         "end_heat_value": round(end_heat_value, 6),
-        "finite": bool(all(np.isfinite([total, bill, comfort_terms, end_heat_value, peak_sek]))),
+        "finite": bool(all(np.isfinite([total, bill, comfort_terms, end_heat_value, peak_sek, fuel_cost_total]))),
     }
+
+
+def _align_house_to_state(
+    s: house_plant.House,
+    st: TM.ThermalState,
+    tank0: float,
+) -> None:
+    """Align jittered ``house_plant.House`` starting temperatures to ``st``."""
+    room_t = float(st.room_temperature)
+    if s.two:
+        up_t = float(st.upper_floor_temperature if st.upper_floor_temperature is not None else room_t)
+        lo_t = float(st.lower_floor_temperature if st.lower_floor_temperature is not None else room_t)
+        s.T = [up_t, lo_t]
+    else:
+        s.T = [room_t]
+    if st.slab_temperature is not None:
+        s.slab = float(st.slab_temperature)
+    buf_t = float(st.buffer_tank_temperature if st.buffer_tank_temperature is not None else tank0)
+    if s.combi:
+        dhw_t = float(st.dhw_temperature if st.dhw_temperature is not None else buf_t)
+        s.dhw = dhw_t
+        if dhw_t > buf_t:
+            s.S[0] = [dhw_t, max(18.0, 2.0 * buf_t - dhw_t)]
+        else:
+            s.S[0] = [buf_t, buf_t]
+    else:
+        if st.dhw_temperature is not None:
+            s.dhw = float(st.dhw_temperature)
+        if s.store:
+            s.S[0] = [buf_t, buf_t]
+    if len(s.S) > 1 and st.wood_tank_temperature is not None:
+        w_t = float(st.wood_tank_temperature)
+        s.S[1] = [w_t, w_t]
 
 
 def check_plant_and_dhw_floor(
@@ -1499,41 +1573,91 @@ def check_plant_and_dhw_floor(
     *,
     opt: HeatPumpOptimizer | None = None,
     away_active: bool = False,
+    initial_state: TM.ThermalState | None = None,
     seed: int = 1,
 ) -> dict[str, Any]:
     """Replay planned schedules through ``house_plant.House`` and inspect DHW/buffer limits."""
     ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, house_plant.DEFAULT_START_DATE))
     target = float(cfg.get(C.CONF_TARGET_TEMP, 21.0))
+    if away_active:
+        away_t = float(cfg.get(C.CONF_AWAY_TEMPERATURE, C.DEFAULT_AWAY_TEMPERATURE))
+        target = min(target, away_t)
     tank0 = float(min(max(38.0, 21.0 + 0.8 * max(0.0, target - ot[0])), p.buffer_max_temp - 5.0))
     s = house_plant.House(cfg, p, seed, tank0)
-    p_max = float(p.max_electrical_power)
-    for q in range(96):
-        h = (q / 4.0) % 24.0
-        o = float(ot[q % len(ot)])
-        sol = float(so[q % len(so)])
-        q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
-        q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
-        if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
-            q_el = max(q_el, min(p_max, 2.0))
-        if s.store and s.S[0][1] > s.top_max:
-            q_el = 0.0
-        for mn in range(15):
-            s.minute(q_el, q_dhw, 0.0, o, sol, h + mn / 60.0, target)
+    if away_active:
+        s.draw = np.zeros_like(s.draw)
+        s.wants = s.draw > 0
+    if initial_state is not None:
+        _align_house_to_state(s, initial_state, tank0)
+    else:
+        p_max = float(p.max_electrical_power)
+        for q in range(96):
+            h = (q / 4.0) % 24.0
+            o = float(ot[q % len(ot)])
+            sol = float(so[q % len(so)])
+            q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
+            q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
+            if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
+                q_el = max(q_el, min(p_max, 2.0))
+            for mn in range(15):
+                q_el_m = 0.0 if (s.store and max(x[0] for x in s.S) >= s.top_max) else q_el
+                s.minute(q_el_m, q_dhw, 0.0, o, sol, h + mn / 60.0, target)
 
-    # Reset missed counter before evaluating the planned horizon (settled warmup is pre-cycle-0).
+    # Reset missed counter before evaluating the planned horizon.
     s.missed = 0.0
     pw = np.asarray(result.power_schedule, dtype=float)
+    n_steps = len(pw)
     dhw_raw = getattr(result, "dhw_power_schedule", None)
-    dq = np.asarray(dhw_raw, dtype=float) if dhw_raw is not None and len(dhw_raw) else np.zeros_like(pw)
-    max_buf = max(x[0] for x in s.S)
+    if dhw_raw is not None and len(dhw_raw):
+        dq = np.asarray(dhw_raw, dtype=float)[:n_steps]
+        if len(dq) < n_steps:
+            dq = np.pad(dq, (0, n_steps - len(dq)))
+    else:
+        dq = np.zeros(n_steps, dtype=float)
+    src_raw = getattr(result, "source_kw_schedule", None)
+    if src_raw is not None and len(src_raw):
+        sq = np.asarray(src_raw, dtype=float)[:n_steps]
+        if len(sq) < n_steps:
+            sq = np.pad(sq, (0, n_steps - len(sq)))
+    else:
+        sq = np.zeros(n_steps, dtype=float)
+
     timestamps = list(getattr(result, "timestamps", ()))
-    for i in range(len(pw)):
-        ts = timestamps[i] if i < len(timestamps) else NOW + timedelta(minutes=15 * i)
+    if opt is not None:
+        default_step_min = max(1, int(round(float(opt.config.time_step_minutes))))
+    elif len(timestamps) >= 2:
+        default_step_min = max(1, int(round((timestamps[1] - timestamps[0]).total_seconds() / 60.0)))
+    else:
+        default_step_min = 15
+
+    max_buf = max(x[0] for x in s.S)
+    for i in range(n_steps):
+        ts = timestamps[i] if i < len(timestamps) else NOW + timedelta(minutes=default_step_min * i)
+        if i + 1 < len(timestamps):
+            step_min = max(1, int(round((timestamps[i + 1] - timestamps[i]).total_seconds() / 60.0)))
+        else:
+            step_min = default_step_min
         h = ts.hour + ts.minute / 60.0
-        o = float(ot[int(h * 4) % len(ot)])
-        sol = float(so[int(h * 4) % len(so)])
-        for mn in range(15):
-            s.minute(float(pw[i]), float(dq[i]), 0.0, o, sol, h + mn / 60.0, target)
+        # Plant.step ignores q_dhw on combi stores; both channels charge the same tank.
+        q_el = float(pw[i] + dq[i]) if s.combi else float(pw[i])
+        q_dhw = 0.0 if s.combi else float(dq[i])
+        extra = float(sq[i])
+        for mn in range(step_min):
+            cur_h = h + mn / 60.0
+            o = float(ot[int(cur_h * 4) % len(ot)])
+            sol = float(so[int(cur_h * 4) % len(so)])
+            # Priced second source runs in series on the emitter flow (valve_store.single_valve_rates),
+            # not poured directly into the buffer tank top node.
+            if s.store and extra != 0.0:
+                extra_kwh = extra * (1.0 / 60.0)
+                if s.two:
+                    s.T[0] += s.share * extra_kwh / s.c_air[0]
+                    s.slab += (1.0 - s.share) * extra_kwh / s.c_slab
+                else:
+                    s.slab += extra_kwh / s.c_slab
+                s.minute(q_el, q_dhw, 0.0, o, sol, cur_h, target)
+            else:
+                s.minute(q_el, q_dhw, extra, o, sol, cur_h, target)
         max_buf = max(max_buf, max(x[0] for x in s.S))
 
     buf_traj = getattr(result, "buffer_temp_trajectory", None) or []
@@ -1573,6 +1697,10 @@ def check_plant_and_dhw_floor(
         "dhw_req_max_gap_k": round(dhw_req_max_gap, 4) if dhw_req_max_gap is not None else None,
         "dhw_breach_cost": round(dhw_breach_cost, 6),
         "dhw_floor_violated": dhw_floor_violated,
+        "source_kw_sum": round(float(np.nansum(sq)), 4),
+        "step_minutes": default_step_min,
+        "aligned_start": initial_state is not None,
+        "target_c": round(target, 4),
     }
 
 
@@ -1674,6 +1802,11 @@ def _realistic_failure_reasons(out: Mapping[str, Any]) -> list[str]:
         reconciled = owner["bill"] + owner["comfort_terms"] - owner["end_heat_value"]
         if abs(reconciled - owner["total"]) > 1e-4:
             errs.append(f"owner_score_unreconciled={owner['total']} vs {reconciled:.6f}")
+        bill_keys = ("grid_energy_cost", "pv_opp_cost", "peak_cost", "fuel_cost")
+        if all(k in owner for k in bill_keys):
+            bill_reconciled = sum(float(owner[k]) for k in bill_keys)
+            if abs(bill_reconciled - owner["bill"]) > 1e-4:
+                errs.append(f"owner_bill_unreconciled={owner['bill']} vs {bill_reconciled:.6f}")
 
     pc = out.get("plant_check")
     if not isinstance(pc, Mapping):
@@ -2241,8 +2374,16 @@ def diff_changed_symbols(base_ref: str, repo: Path = ROOT) -> tuple[bool, set[st
 
     Returns ``(reaches_all, changed_funcs, reasons)``.
     """
+    mb_proc = subprocess.run(
+        ["git", "merge-base", base_ref, "HEAD"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    merge_base = mb_proc.stdout.strip()
     proc = subprocess.run(
-        ["git", "diff", "--no-renames", "--name-only", f"{base_ref}...HEAD"],
+        ["git", "diff", "--no-renames", "--name-only", f"{merge_base}..HEAD"],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -2256,7 +2397,7 @@ def diff_changed_symbols(base_ref: str, repo: Path = ROOT) -> tuple[bool, set[st
             return True, set(), [f"setup-outcomes input changed: {path}"]
         if not path.startswith(REPO_PREFIX) or not path.endswith(".py"):
             continue
-        old_p = subprocess.run(["git", "show", f"{base_ref}:{path}"], cwd=repo, capture_output=True, text=True)
+        old_p = subprocess.run(["git", "show", f"{merge_base}:{path}"], cwd=repo, capture_output=True, text=True)
         new_path = repo / path
         if old_p.returncode != 0 or not new_path.is_file():
             return True, set(), [f"added or deleted module: {path}"]
@@ -2280,7 +2421,20 @@ def compute_catalog_hash(
         "schema_version": REACH_SCHEMA_VERSION,
         "breadth_rows": list(breadth_rows),
         "curated_houses": [
-            {"id": h["id"], "tier": h["tier"], "config": h["config"]}
+            {
+                "id": h["id"],
+                "tier": h["tier"],
+                "climate": h.get("climate"),
+                "price_shape": h.get("price_shape"),
+                "day": h.get("day"),
+                "house_size": h.get("house_size"),
+                "stress_axes": (
+                    list(h["stress_axes"])
+                    if isinstance(h.get("stress_axes"), (list, tuple))
+                    else h.get("stress_axes")
+                ),
+                "config": h["config"],
+            }
             for h in curated_houses
         ],
     }
@@ -2317,7 +2471,16 @@ def load_reach_artifact(
         data = json.loads(path.read_text())
     except (OSError, ValueError):
         return None, "unreadable"
-    if not isinstance(data, dict) or not isinstance(data.get("houses"), list):
+    schema_v = data.get("schema_version") if isinstance(data, dict) else None
+    curated = data.get("curated") if isinstance(data, dict) else None
+    if (
+        not isinstance(data, dict)
+        or type(schema_v) is not int
+        or schema_v != REACH_SCHEMA_VERSION
+        or not isinstance(data.get("houses"), list)
+        or not isinstance(curated, list)
+        or not curated
+    ):
         return None, "invalid_schema"
     mat_rows = data.get("materialized_houses")
     got_hash = data.get("catalog_hash")
@@ -2474,7 +2637,12 @@ def select_pr_jobs(
             if str(e.get("id")) in cur_by_id and str(e.get("id")) not in seen_cur
         ]
         target_a = {str(e.get("axis_a", "")) for e in (reached_cur + reached_br) if e.get("axis_a")}
-        target_b = {str(t) for e in (reached_cur + reached_br) for t in e.get("axis_b", ())}
+        target_b = {
+            str(t)
+            for e in (reached_cur + reached_br)
+            for t in e.get("axis_b", ())
+            if str(t) not in GENERIC_AXIS_B_TAGS
+        }
         for e in cover_pool:
             ea = str(e.get("axis_a", ""))
             eb = set(e.get("axis_b", ()))
@@ -2894,6 +3062,23 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         subprocess.run(["git", "commit", "-q", "-am", "edit-cls"], cwd=td_p, check=True)
         ra_cls, _, _ = diff_changed_symbols("HEAD~2", td_p)
         arm("diff_changed_symbols treats setup_outcomes.py and class constant edits as reaches_all", ra_so and ra_cls)
+        # Moving base_ref editing module constant X must not make a branch editing only f() return reaches_all.
+        (td_p / "custom_components" / "heatpump_optimizer" / "mod.py").write_text("X = 1\ndef f():\n    return 1\n")
+        subprocess.run(["git", "commit", "-q", "-am", "mb"], cwd=td_p, check=True)
+        subprocess.run(["git", "branch", "-f", "moved_base"], cwd=td_p, check=True)
+        subprocess.run(["git", "checkout", "-q", "-b", "feat"], cwd=td_p, check=True)
+        (td_p / "custom_components" / "heatpump_optimizer" / "mod.py").write_text("X = 1\ndef f():\n    return 2\n")
+        subprocess.run(["git", "commit", "-q", "-am", "feat-f"], cwd=td_p, check=True)
+        subprocess.run(["git", "checkout", "-q", "moved_base"], cwd=td_p, check=True)
+        (td_p / "custom_components" / "heatpump_optimizer" / "mod.py").write_text("X = 2\ndef f():\n    return 1\n")
+        subprocess.run(["git", "commit", "-q", "-am", "base-x"], cwd=td_p, check=True)
+        subprocess.run(["git", "checkout", "-q", "feat"], cwd=td_p, check=True)
+        ra_mb, fn_mb, _ = diff_changed_symbols("moved_base", td_p)
+        arm(
+            "diff_changed_symbols uses merge-base when base_ref moves ahead",
+            not ra_mb and fn_mb == {f"{REPO_PREFIX}mod.py:f"},
+            f"ra={ra_mb} fn={sorted(fn_mb)}",
+        )
 
     # 10. Known-red guard + #4942 / #4939 / #4941 D2 detector check.
     arm("known-red guard clean", not _verify_known_red({}))
@@ -2925,7 +3110,9 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         "refused": False, "finite": True, "over_max": 0.0, "over_cap": -0.5,
         "form_errors": [], "settle_src": "plant",
         "owner_one_number": {
-            "total": 10.0, "bill": 9.0, "comfort_terms": 2.0, "end_heat_value": 1.0, "finite": True,
+            "total": 10.0, "bill": 9.0, "grid_energy_cost": 9.0, "pv_opp_cost": 0.0,
+            "peak_cost": 0.0, "source_fuel_cost": 0.0, "fuel_cost": 0.0,
+            "comfort_terms": 2.0, "end_heat_value": 1.0, "finite": True,
         },
         "plant_check": {
             "missed_hw_h": 0.0, "plan_max_buf_c": 55.0, "plant_max_buf_c": 55.0, "buffer_max_temp": 70.0,
@@ -2958,6 +3145,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         ("buf_over_max", {"plant_check": {**clean_out["plant_check"], "plan_max_buf_c": 75.0}}),
         ("owner_nonfinite", {"owner_one_number": {**clean_out["owner_one_number"], "finite": False}}),
         ("owner_unreconciled", {"owner_one_number": {**clean_out["owner_one_number"], "total": 99.0}}),
+        ("owner_bill_unreconciled", {"owner_one_number": {**clean_out["owner_one_number"], "fuel_cost": 5.0}}),
         ("common_learner_on", {"config_exercised_only": ["CONF_SYSID_ENABLED"]}),
         ("edge_zero_stress", {"tier": REALISTIC_EDGE, "stress_axes": []}),
         ("edge_three_stress", {"tier": REALISTIC_EDGE, "stress_axes": ["a", "b", "c"]}),
@@ -2965,11 +3153,89 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     ):
         arm(f"_realistic_failure_reasons catches {bad_label}", bool(_realistic_failure_reasons({**clean_out, **bad_patch})))
 
+    # 12b. Deterministic unit arms for compute_owner_one_number fuel cost & check_plant_and_dhw_floor fidelity.
+    from types import SimpleNamespace
+    u_cfg = {
+        **min_cfg,
+        C.CONF_TOPOLOGY_LAYOUT: C.TOPOLOGY_SINGLE_TANK_VALVE,
+        C.CONF_MIXING_VALVE_MODE: "manual",
+        C.CONF_BUFFER_TANK_VOLUME: 500.0,
+        C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.u_buf",
+        C.CONF_DHW_ENABLED: True,
+        C.CONF_DHW_TANK_VOLUME: 200.0,
+        C.CONF_DHW_TEMP_ENTITY: "sensor.u_dhw",
+        C.CONF_AWAY_TEMPERATURE: 16.5,
+    }
+    from dataclasses import replace as dc_replace
+    u_p = TM.ThermalParameters.from_config(u_cfg)
+    u_oc = dc_replace(OptimizationConfig.from_mapping(u_cfg), time_step_minutes=30)
+    u_opt = HeatPumpOptimizer(TM.ThermalModel(u_p), u_oc)
+    u_ts = [NOW + timedelta(minutes=30 * i) for i in range(4)]
+    u_inp = SimpleNamespace(limits=SimpleNamespace(min_temp_margins=None, min_temp_floors=None))
+    u_px = np.full(96, 1.0, dtype=float)
+    u_base_res = SimpleNamespace(
+        power_schedule=[1.0, 1.0, 1.0, 1.0],
+        dhw_power_schedule=[0.0, 0.0, 0.0, 0.0],
+        source_kw_schedule=None,
+        timestamps=u_ts,
+        room_temp_trajectory=[21.0, 21.0, 21.0, 21.0, 21.0],
+        upper_temp_trajectory=None,
+        lower_temp_trajectory=None,
+        buffer_temp_trajectory=[45.0, 45.0, 45.0, 45.0, 45.0],
+        dhw_temp_trajectory=[50.0, 50.0, 50.0, 50.0, 50.0],
+        deferred_energy_cost=0.0,
+        dhw_breach_cost=0.0,
+        pv_surplus=None,
+        fuel_cost={},
+        source_fuel_cost=None,
+    )
+    u_src_res = SimpleNamespace(**{**u_base_res.__dict__, "source_fuel_cost": 50.0, "fuel_cost": {}})
+    u_both_res = SimpleNamespace(**{**u_base_res.__dict__, "source_fuel_cost": 50.0, "fuel_cost": {C.HYBRID_SOURCE: 50.0, "wood": 12.0}})
+    sc_none = compute_owner_one_number(u_cfg, u_opt, u_inp, u_base_res, u_px)
+    sc_src = compute_owner_one_number(u_cfg, u_opt, u_inp, u_src_res, u_px)
+    sc_both = compute_owner_one_number(u_cfg, u_opt, u_inp, u_both_res, u_px)
+    arm(
+        "compute_owner_one_number includes source_fuel_cost without double-counting",
+        sc_none is not None and sc_src is not None and sc_both is not None
+        and sc_none["fuel_cost"] == 0.0 and sc_none["source_fuel_cost"] == 0.0
+        and abs((sc_src["bill"] - sc_none["bill"]) - 50.0) < 1e-6
+        and abs((sc_src["total"] - sc_none["total"]) - 50.0) < 1e-6
+        and sc_both["source_fuel_cost"] == 50.0 and sc_both["fuel_cost"] == 62.0,
+        f"none={sc_none and sc_none['bill']} src={sc_src and sc_src['bill']} both={sc_both and sc_both['fuel_cost']}",
+    )
+    u_init = TM.ThermalState(
+        room_temperature=18.5, slab_temperature=21.0, outdoor_temperature=-5.0,
+        dhw_temperature=50.0, dhw_hours_since_legionella=10.0,
+        upper_floor_temperature=18.5, lower_floor_temperature=18.5, buffer_tank_temperature=42.0,
+    )
+    u_plant_res = SimpleNamespace(**{**u_base_res.__dict__, "source_kw_schedule": [4.0, 4.0, 4.0, 4.0]})
+    pc_unit = check_plant_and_dhw_floor(
+        u_cfg, u_p, "winter_cold", u_plant_res, opt=u_opt, away_active=True, initial_state=u_init,
+    )
+    arm(
+        "check_plant_and_dhw_floor wires source_kw, step_minutes, away target, and aligned initial_state",
+        pc_unit["source_kw_sum"] == 16.0
+        and pc_unit["step_minutes"] == 30
+        and pc_unit["aligned_start"] is True
+        and pc_unit["target_c"] == 16.5
+        and pc_unit["plant_max_buf_c"] <= 70.0,
+        json.dumps(pc_unit),
+    )
+
     # 13. Curated fixture schema, taxonomy strict partition, and refused tier never starts coordinator.
     curated_data = load_curated_fixtures(ROOT)
     cur_houses = curated_data["houses"]
     cur_refused = curated_data["refused"]
     arm("setup_curated.json carries 24-36 realistic houses", 24 <= len(cur_houses) <= 36, f"n={len(cur_houses)}")
+    cur_ids = [h["id"] for h in cur_houses]
+    cur_unknown = sorted({k for h in cur_houses for k in h["config"]} - KNOWN)
+    cur_form_errs = {h["id"]: asyncio.run(M.run_config_validators(dict(h["config"]))) for h in cur_houses}
+    cur_form_bad = {k: v for k, v in cur_form_errs.items() if v}
+    arm(
+        "all curated fixtures have unique ids, known keys, and zero form errors",
+        len(cur_ids) == len(set(cur_ids)) and not cur_unknown and not cur_form_bad,
+        f"dups={len(cur_ids) - len(set(cur_ids))} unknown={cur_unknown} form_bad={cur_form_bad}",
+    )
     common_ok = all(
         all(not h["config"].get(getattr(C, sw), False) for sw in LEARNER_OR_TRIGGER_SWITCHES)
         for h in cur_houses if h["tier"] == REALISTIC_COMMON
@@ -3001,7 +3267,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     finally:
         globals()["make_hass_and_coord"] = real_mk
 
-    # 14. Cross-run SUSPECT_IDENTICAL detector (collision caught, identical-config null control ignored).
+    # 14. Cross-run SUSPECT_IDENTICAL detector (collision caught, identical-config null control ignored, REFUSED_TIER skipped).
     sig_same = outcome_signature({"kwh": 5.0, "dhw_kwh": 2.0, "max_tot": 3.0, "cycles": [(0.1, 1, 2)], "status": "ok"})
     suspects_hit = detect_suspect_identical([
         {"id": "a", "config_hash": "cfg1", "outcome_sig": sig_same},
@@ -3011,8 +3277,13 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         {"id": "a1", "config_hash": "cfg1", "outcome_sig": sig_same},
         {"id": "a2", "config_hash": "cfg1", "outcome_sig": sig_same},
     ])
+    suspects_refused = detect_suspect_identical([
+        {"id": "r1", "tier": REFUSED_TIER, "config_hash": "cfg_r1", "outcome_sig": sig_same},
+        {"id": "r2", "tier": REFUSED_TIER, "config_hash": "cfg_r2", "outcome_sig": sig_same},
+    ])
     arm("SUSPECT_IDENTICAL catches distinct configs with same outcome signature", len(suspects_hit) == 1 and suspects_hit[0]["ids"] == ["a", "b"])
     arm("SUSPECT_IDENTICAL null control ignores identical config duplicates", suspects_null == [])
+    arm("SUSPECT_IDENTICAL skips REFUSED_TIER records", suspects_refused == [])
 
     # 15. AST diff strips docstrings and TYPE_CHECKING blocks while keeping runtime imports/constants reaches_all.
     _, _, doc_a = _top_level_symbol_map('"""old doc"""\nX = 1\ndef f():\n    """old"""\n    return 1\n')
@@ -3076,6 +3347,22 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         json.dumps(plan4["passes"]),
     )
     arm("missing reach artifact falls back directly to curated houses", len(plan_fb["jobs"]) == len(mini_cur) and all(j["kind"] == "curated" for j in plan_fb["jobs"]))
+    art_gen = build_reach_artifact(
+        [row0],
+        [{"i": 0, "cpu_s": 1.0, "axis_a": "no_valve", "axis_b": sorted(GENERIC_AXIS_B_TAGS), "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}],
+        mini_cur,
+        [
+            {"id": mini_cur[0]["id"], "tier": mini_cur[0]["tier"], "axis_a": "no_valve", "axis_b": sorted(GENERIC_AXIS_B_TAGS), "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
+            {"id": mini_cur[1]["id"], "tier": mini_cur[1]["tier"], "axis_a": "single_tank_valve_store", "axis_b": sorted(GENERIC_AXIS_B_TAGS | {"dhw_tank"}), "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
+        ],
+    )
+    plan_gen = select_pr_jobs(art_gen, mini_cur, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300.0)
+    arm(
+        "Pass 2 skips generic Axis B tags so breadth-only hit does not pull unrelated curated houses",
+        plan_gen["passes"]["pass1"] == 0 and plan_gen["passes"]["pass2"] == 1 and plan_gen["passes"]["pass3"] == 1
+        and all(j["id"] != mini_cur[1]["id"] for j in plan_gen["jobs"]),
+        json.dumps({"passes": plan_gen["passes"], "ids": [j["id"] for j in plan_gen["jobs"]]}),
+    )
 
     real_m_houses = M.houses
     real_m_load_pop = M.load_population
@@ -3096,6 +3383,39 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
             loaded_ok, err_ok = load_reach_artifact(rm_path, mini_cur)
             _, err_stale = load_reach_artifact(rm_path, cur_houses[:1])
             arm("load_reach_artifact validates catalog_hash and flags stale hash", loaded_ok is not None and err_ok is None and err_stale == "catalog_hash_mismatch")
+
+            base_hash = compute_catalog_hash([row0], mini_cur)
+            for field_name, bad_val in (
+                ("climate", "summer_warm"),
+                ("price_shape", "winter_extreme"),
+                ("day", "away"),
+                ("house_size", "max"),
+                ("stress_axes", ["mutated_axis"]),
+            ):
+                mut_cur = [{**mini_cur[0], field_name: bad_val}, *mini_cur[1:]]
+                mut_hash = compute_catalog_hash([row0], mut_cur)
+                _, err_mut = load_reach_artifact(rm_path, mut_cur)
+                arm(
+                    f"catalog_hash rejects curated {field_name} mutation",
+                    mut_hash != base_hash and err_mut == "catalog_hash_mismatch",
+                    f"err={err_mut}",
+                )
+
+            for bad_label, bad_art in (
+                ("schema_version_999", {**art_v2, "schema_version": 999}),
+                ("schema_version_str", {**art_v2, "schema_version": str(REACH_SCHEMA_VERSION)}),
+                ("missing_curated", {k: v for k, v in art_v2.items() if k != "curated"}),
+                ("non_list_curated", {**art_v2, "curated": {}}),
+                ("empty_curated", {**art_v2, "curated": []}),
+            ):
+                bad_path = Path(td) / f"bad_{bad_label}.json"
+                bad_path.write_text(json.dumps(bad_art))
+                loaded_bad, err_bad = load_reach_artifact(bad_path, mini_cur)
+                arm(
+                    f"load_reach_artifact rejects {bad_label}",
+                    loaded_bad is None and err_bad == "invalid_schema",
+                    f"err={err_bad}",
+                )
 
             seen_sel: list[str] = []
 
@@ -3156,19 +3476,61 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         globals()["check_combi_step_size_4939_4941"] = real_c39
         globals()["check_cooling_all"] = real_cool
 
-    # 18. Smoke-check bounded ProcessPoolExecutor execution path across 2 real workers.
-    par_res = execute_jobs_parallel(
-        [
-            {"kind": "curated", "id": cur_houses[0]["id"], "entry": cur_houses[0]},
-            {"kind": "curated", "id": cur_houses[1]["id"], "entry": cur_houses[1]},
-        ],
-        spec_p,
-        max_workers=2,
+    # 18. Smoke-check bounded ProcessPoolExecutor across all 5 Axis A cells + hybrid + combi + away.
+    cur_by_id = {h["id"]: h for h in cur_houses}
+    smoke_ids = (
+        "nv_direct_nordic_winter",
+        "nv_dhw_away_mild",
+        "stv_small_dhw_tank",
+        "stv_store_hybrid_dhw_tank",
+        "stv_store_combi_hybrid",
+        "two_tank_wood_store",
+        "vuds_two_zone_dhw_tank",
+    )
+    smoke_jobs = [{"kind": "curated", "id": sid, "entry": cur_by_id[sid]} for sid in smoke_ids]
+    smoke_axis_a = {classify_house(j["entry"]["config"])["axis_a"] for j in smoke_jobs}
+    arm("_is_known_d2_combi_only allows only pre-D2 combi errors on combi houses",
+        _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "dhw_floor_violation=33.0<45.0"])
+        and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "missed_hot_water=0.5"])
+        and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["owner_bill_unreconciled=1.0 vs 2.0"])
+        and not _is_known_d2_combi_only(cur_by_id["stv_store_hybrid_dhw_tank"], ["over_max=1.2"]))
+    arm("section 18 curated smoke covers all 5 Axis A cells", smoke_axis_a == set(AXIS_A_CELLS), f"seen={sorted(smoke_axis_a)}")
+    par_res = execute_jobs_parallel(smoke_jobs, spec_p, max_workers=MAX_PR_WORKERS)
+    par_bad: list[dict[str, Any]] = []
+    for r in par_res:
+        errs = r["errs"]
+        if errs:
+            if allow_known_d2_red and _is_known_d2_combi_only(cur_by_id[r["job_id"]], errs):
+                print(f"EXPECTED_RED_D2 curated={r['job_id']} errs={json.dumps(errs)}")
+            else:
+                par_bad.append({"id": r["job_id"], "errs": errs})
+    par_by_id = {r["job_id"]: r["out"] for r in par_res}
+    hyb_out = par_by_id["stv_store_hybrid_dhw_tank"]
+    cmbh_out = par_by_id["stv_store_combi_hybrid"]
+    away_out = par_by_id["nv_dhw_away_mild"]
+    arm(
+        "ProcessPoolExecutor curated smoke passes across all 5 Axis A cells",
+        len(par_res) == len(smoke_ids) and not par_bad,
+        json.dumps(par_bad),
     )
     arm(
-        "ProcessPoolExecutor executes curated jobs across 2 workers",
-        len(par_res) == 2 and all(r["kind"] == "curated" and "owner_one_number" in r["out"] for r in par_res),
-        json.dumps([{"id": r["job_id"], "errs": r["errs"]} for r in par_res]),
+        "hybrid curated houses include positive source_fuel_cost and source_kw_sum",
+        (hyb_out["owner_one_number"]["source_fuel_cost"] > 0.0)
+        and (hyb_out["plant_check"]["source_kw_sum"] > 0.0)
+        and (cmbh_out["owner_one_number"]["source_fuel_cost"] > 0.0)
+        and (cmbh_out["plant_check"]["source_kw_sum"] > 0.0)
+        and (cmbh_out["plant_check"]["missed_hw_h"] == 0.0)
+        and (cmbh_out["plant_check"]["aligned_start"] is True),
+        json.dumps({
+            "hyb": (hyb_out["owner_one_number"]["source_fuel_cost"], hyb_out["plant_check"]["source_kw_sum"]),
+            "cmbh": (cmbh_out["owner_one_number"]["source_fuel_cost"], cmbh_out["plant_check"]["source_kw_sum"], cmbh_out["plant_check"]["missed_hw_h"], cmbh_out["plant_check"]["aligned_start"]),
+        }),
+    )
+    arm(
+        "away curated house aligns target_c and keeps comfort_pull bounded",
+        away_out["plant_check"]["target_c"] == 17.0
+        and away_out["owner_one_number"]["comfort_pull"] < 100.0,
+        json.dumps({"target_c": away_out["plant_check"]["target_c"], "comfort_pull": away_out["owner_one_number"]["comfort_pull"]}),
     )
 
     if fails:
@@ -3183,7 +3545,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Whole-house setup outcome checks and PR reach selector.")
     parser.add_argument("--self-test", action="store_true", help="Run fast deterministic self-tests.")
-    parser.add_argument("--allow-known-d2-red", action="store_true", help="Document pre-D2 combi #4942/#4938 red instead of failing self-test.")
+    parser.add_argument("--allow-known-d2-red", action="store_true", help="Document pre-D2 combi #4942/#4938/#4939/#4941 red instead of failing.")
     parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (curated + 163 breadth + 55 combi + cooling).")
     parser.add_argument("--curated-only", action="store_true", help="Run Pass 0 refused fixtures and curated realistic houses only.")
     parser.add_argument("--emit-reach", type=Path, help="Write v2 sys.monitoring reach map JSON (with catalog_hash + materialized_houses).")
@@ -3215,8 +3577,11 @@ def main(argv: list[str] | None = None) -> int:
             outs.append(out)
             errs = _realistic_failure_reasons(out)
             if errs:
-                failed += 1
-                print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
+                if args.allow_known_d2_red and _is_known_d2_combi_only(entry, errs):
+                    print(f"EXPECTED_RED_D2 curated={entry['id']} errs={json.dumps(errs)}")
+                else:
+                    failed += 1
+                    print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
         suspects = detect_suspect_identical(outs)
         for s in suspects:
             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
@@ -3229,6 +3594,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.select:
         curated = load_curated_fixtures(ROOT)
+        cur_by_id = {str(h["id"]): h for h in curated["houses"]}
         _described, desc_status = load_described_installs(ROOT)
         if desc_status:
             print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
@@ -3258,8 +3624,12 @@ def main(argv: list[str] | None = None) -> int:
         results = execute_jobs_parallel(jobs, spec, max_workers=args.workers)
         for res_item in results:
             if res_item["errs"]:
-                failed += 1
-                print(f"FAIL setup_outcomes {res_item['kind']}={res_item['job_id']}: {', '.join(res_item['errs'])}", file=sys.stderr)
+                entry = cur_by_id.get(res_item["job_id"]) if res_item["kind"] == "curated" else None
+                if args.allow_known_d2_red and entry is not None and _is_known_d2_combi_only(entry, res_item["errs"]):
+                    print(f"EXPECTED_RED_D2 curated={res_item['job_id']} errs={json.dumps(res_item['errs'])}")
+                else:
+                    failed += 1
+                    print(f"FAIL setup_outcomes {res_item['kind']}={res_item['job_id']}: {', '.join(res_item['errs'])}", file=sys.stderr)
         suspects = detect_suspect_identical([r["out"] for r in results])
         for s in suspects:
             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
@@ -3301,8 +3671,11 @@ def main(argv: list[str] | None = None) -> int:
             all_outs.append(out)
             errs = _realistic_failure_reasons(out)
             if errs:
-                failed += 1
-                print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
+                if args.allow_known_d2_red and _is_known_d2_combi_only(entry, errs):
+                    print(f"EXPECTED_RED_D2 curated={entry['id']} errs={json.dumps(errs)}")
+                else:
+                    failed += 1
+                    print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
 
         built = M.houses()
         rows = built["houses"]

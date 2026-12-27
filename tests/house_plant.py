@@ -360,10 +360,9 @@ def settled_states(
             q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
             if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
                 q_el = max(q_el, min(p_max, 2.0))
-            if s.S[0][1] > s.top_max:
-                q_el = 0.0
             for mn in range(15):
-                s.step(True, q_el, q_dhw, o, sol, h + mn / 60.0, target, 1.0 / 60.0)
+                q_el_m = 0.0 if max(x[0] for x in s.S) >= s.top_max else q_el
+                s.step(True, q_el_m, q_dhw, o, sol, h + mn / 60.0, target, 1.0 / 60.0)
         states = {
             C.CONF_INDOOR_TEMP_ENTITY: f"{float(np.mean(s.T) if not s.two else s.T[0]):.2f}",
             C.CONF_LOWER_FLOOR_TEMP_ENTITY: f"{float(s.T[-1]):.2f}",
