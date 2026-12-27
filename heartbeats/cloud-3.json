@@ -6,7 +6,7 @@
   "active_jobs": [
     "fix-r12-owner-combi-layered-r2"
   ],
-  "updated_at": "2026-12-27T16:04:18Z",
-  "load_avg": 2.09,
-  "mem_free_mb": 13714
+  "updated_at": "2026-12-27T16:08:30Z",
+  "load_avg": 1.99,
+  "mem_free_mb": 14237
 }
