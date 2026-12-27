@@ -4,7 +4,7 @@
 Metric: every BoolOp `and` in custom_components/heatpump_optimizer with an
 operand `<x> < len(<seq>)` (the sweep's LEN family, the rule of
 dev/audit/rounds/round10/D14/sweep-I1/enumerate_i1.py) is flipped to `or` in a
-copy of the package, one site per arm, and the block of tests/features.py
+copy of the package, one site per arm. The block of tests/features.py
 headed "R10 I1 sweep" -- which builds every fixture it reads -- runs against
 that copy in a fresh interpreter. A site is KILLED when the block has a failing
 check or raises. get_current_action's twelve sites are a separate block's

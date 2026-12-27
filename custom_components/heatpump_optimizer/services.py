@@ -148,8 +148,10 @@ def _option_numbers(*keys: str) -> dict[Any, Any]:
     return {vol.Optional(key): _option_number(key) for key in keys}
 
 
-# What-if simulator (item 21). Every field is optional: the card sends only the
-# one the user is dragging, and anything absent keeps its configured value.
+# What-if simulator (item 21). Every field is optional, and anything absent
+# keeps its configured value. The card sends only the fields the user changed
+# (plus ``target_temp`` alongside ``comfort_temp_day``, and any valid
+# ``wood_slots``).
 SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
     {
         vol.Optional("target_temp"): _option_number(CONF_TARGET_TEMP),
@@ -223,11 +225,13 @@ SERVICE_SCHEMA_SET_BOOST = vol.Schema(
 
 # Assign one optional sensor from the card's setup diagram (item 32).
 #
-# One of two services that write to the config entry, and deliberately the
-# narrower: one key, one entity, both checked against the same slot table the
-# diagram is drawn from. ``entity_id`` may be an empty string, which clears
-# the slot -- unassigning has to be possible from the same place assigning is,
-# or the diagram becomes a one-way door.
+# One of three services in this module that write to the config entry (with
+# ``apply_topology`` and ``apply_schedule``; other modules write it too).
+# Deliberately narrow: one slot key and entity (plus ``mixing_valve_target``
+# when ``manual_setpoint`` is given), checked against the same slot table the
+# diagram draws from. ``entity_id`` may be an empty string, which clears the
+# slot -- unassigning has to be possible from the same place assigning is, or
+# the diagram becomes a one-way door.
 SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
     {
         vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)),
@@ -241,12 +245,11 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
 
 # Store the layout the card's editor snapped to (v3.16.0). The schema only
 # admits selectable catalog keys — an unmodelled layout (slab_shunt) is
-# impossible by construction, not by handler vigilance. Positions are
-# cosmetic box coordinates, {place: [x, y]}, keyed by the places the diagram
-# can draw a box for — `topology.POSITION_PLACES`, derived from the slot
-# table, because keying them off a label map is what made a dragged Outside
-# box unsaveable (#546). Free-form edges are never accepted anywhere, which
-# is the whole design.
+# impossible by construction, not by handler vigilance. Positions are cosmetic
+# box coordinates, {place: [x, y]}, keyed by `topology.POSITION_PLACES`. That
+# set comes from the slot table, because keying off a label map once made a
+# dragged Outside box unsaveable (#546). Free-form edges are never accepted
+# anywhere, which is the whole design.
 _PLUMBING_ANSWERS = {**valve_store.PLUMBING_ANSWERS, **process_plant.DHW_ANSWERS}
 _PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in _PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
@@ -321,8 +324,8 @@ def _entry_id_schema() -> vol.Schema:
 
 SERVICE_SCHEMA_CLEAR_MANUAL_PLAN = _entry_id_schema()
 
-# Same shape, own name: reusing the clear-manual-plan constant for the
-# snapshot restore read as if the two services were related.
+# Kept separate from ``SERVICE_SCHEMA_CLEAR_MANUAL_PLAN`` (which only takes
+# ``entry_id``): this schema also accepts ``source``.
 SERVICE_SCHEMA_RESTORE_SNAPSHOT = vol.Schema(
     {
         vol.Optional("entry_id"): cv.string,
@@ -377,7 +380,8 @@ def _canonical_quiet_spec(raw: str) -> str:
 
     Weekly specs keep their day selectors through their own round trip; the
     flat formatter would silently drop them -- the same reason the hot-water
-    canonicalisation above branches the way it does.
+    canonicalisation below (in :func:`handle_apply_schedule`) branches the way
+    it does.
     """
     weekly = parse_weekly_windows(raw)
     if weekly is not None:
@@ -414,8 +418,11 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
 
 
 #: The English exception catalogue Home Assistant itself translates from,
-#: read once at import (outside the event loop): the untranslated fallback of
-#: a refusal whose key is chosen at run time is its catalogue message.
+#: read once at import (outside the event loop). Used as the untranslated
+#: fallback by :func:`_windows_refused`, :func:`_refused` and
+#: :func:`handle_apply_manual_plan` (other run-time-keyed refusals such as
+#: :func:`_refuse_quiet` and :func:`_refuse_hot_water_without_tank` format
+#: their own strings).
 _ENGLISH_EXCEPTIONS: dict[str, dict[str, str]] = json.loads(
     (Path(__file__).parent / "translations" / "en.json").read_text(encoding="utf-8")
 )["exceptions"]
@@ -603,12 +610,10 @@ async def handle_run_optimization(hass: HomeAssistant, call: ServiceCall) -> Non
 
     One refresh per entry, the Optimize Now button's path: prices and weather
     are fetched, then the plan is solved, actuated and published (D17-s3-01).
-    The coordinator reports a reason code when the solve could not run
-    rather than raising — its own ``except Exception`` fence (which feeds
-    the repair issue) would swallow one — so a run that quietly did not
-    happen is refused here instead of being acknowledged as success
-    (#294, action-exceptions: an automation calling this used to see its
-    call succeed behind a dead price feed).
+    The coordinator returns a reason code when the solve could not run rather
+    than raising (its ``except Exception`` fence feeds the repair issue). A run
+    that did not happen is refused here instead of succeeding silently (#294,
+    action-exceptions: an automation used to succeed behind a dead price feed).
     """
     _LOGGER.info("Manual optimization triggered via service call")
     not_run: dict[str, str] = {}
@@ -817,17 +822,13 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
     targets = _loaded_coordinators(hass, params.pop("entry_id", None))
 
     # The hot water windows are parsed before anything is written. The
-    # coordinator used to log a WARNING and silently drop an unparseable
-    # spec while the call reported success — the same swallow class as
-    # #294, found by the handler sweep — and apply_schedule already
-    # refuses the identical input, so this service now does too.
-    # Both parsers, flat one first: that is exactly the pair, in that
-    # order, the write path (async_update_thermal_params) runs, and it
-    # drops the whole write when either raises. Gating a weekly spec on
-    # the weekly parser alone let "Sa,Su 08:00-09:30" through — the
-    # weekly chunker reassembles a selector's comma, the flat parser
-    # splits on it — so the call was acknowledged and the write dropped
-    # with a WARNING (#321).
+    # coordinator used to log a WARNING and silently drop an unparseable spec
+    # while the call succeeded (the same swallow class as #294). Because
+    # ``apply_schedule`` already refuses that input, this service does too.
+    # Both parsers run (flat first), matching ``_thermal_param_changes``, which
+    # ignores invalid windows with a warning while keeping other fields. Both
+    # parsers now share ``dhw_schedule._segments``, so selector commas such as
+    # "Sa,Su 08:00-09:30" stay intact (#321).
     if params.get(CONF_DHW_WINDOWS) is not None:
         raw_windows = params[CONF_DHW_WINDOWS]
         try:
@@ -847,11 +848,10 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
         _refuse_quiet(params, coord.effective_config)
     params = {**params, **_canonical_quiet_updates(params)}
 
-    # Same deadband rule apply_schedule enforces, checked against the
-    # *effective* pair per coordinator before anything is written — the
-    # schema cannot express a cross-field rule, and a minimum at or above
-    # the setpoint is the one configuration the solver silently cannot
-    # satisfy.
+    # Same deadband rule apply_schedule enforces, checked against each
+    # coordinator's *effective* pair before writing. The schema cannot express
+    # a cross-field rule, and a minimum at or above the setpoint is the one
+    # configuration the solver silently cannot satisfy.
     wanted_min = params.get("dhw_min_temperature")
     wanted_set = params.get("dhw_setpoint")
     if wanted_min is not None or wanted_set is not None:
@@ -900,14 +900,13 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     coordinator rate-limits the underlying solve so that dragging a slider
     cannot trigger one solve per pixel.
 
-    ``async_simulate`` reports a what-if that could not run as an
-    ``{"error": ...}`` entry in its response — a contract its internal
-    callers (the fuse advisor, the price tiles) consume — so the raise
-    the action-exceptions rule wants (#294) happens here, where the only
-    consumer is a user. Every answer carrying an ``error`` key is refused,
-    an empty text too, so the card renders the refusal's translation from
-    its except branch and never the coordinator's English (#3798); Home
-    Assistant surfaces the failed call as a toast.
+    ``async_simulate`` returns ``{"error": ...}`` when a what-if cannot run, a
+    contract internal callers (the fuse advisor, the price tiles) consume. The
+    action-exceptions rule (#294) raises here instead, where the caller is a
+    user. Every answer carrying an ``error`` key is refused, an empty text too,
+    so the card renders the refusal's translation from its except branch and
+    never the coordinator's English (#3798); Home Assistant surfaces the failed
+    call as a toast.
     """
     # ``None`` means "not supplied"; an empty string is a real value that
     # simulates removing the hot water demand windows entirely.
@@ -1084,12 +1083,11 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
     """Store the layout the card's editor snapped to (v3.16.0).
 
     Mirrors assign_entity's discipline: server-side validation, an
-    options write, the ordinary reload. The schema already restricts
-    the key to selectable catalog entries; what it cannot know is
-    whether THIS configuration can honor it — a two-tank layout needs
-    a wood probe, a valved layout needs a valve — so that is checked
-    per entry here, and the rejection names the requirement so the
-    editor can show it verbatim.
+    options write, the ordinary reload. The schema restricts the key to
+    selectable catalog entries, but cannot tell whether THIS configuration can
+    honor it (a two-tank layout needs a wood probe; a valved layout needs a
+    valve). Each entry is checked here, and the rejection names the
+    requirement so the editor can show it verbatim.
 
     A call that names no layout leaves the stored choice alone: the model
     falls back while a tank it needs is off, and returns to it afterwards.
@@ -1186,24 +1184,22 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
         return {"updated": {}, "reason": "nothing to apply"}
 
     # The comfort band's cross-field rules, the same ones the config flow
-    # runs. This service writes `comfort_temp_day` and the day window
-    # straight into the entry options, and the only thing standing between
-    # a call and stored configuration was the schema's own range: a
-    # daytime temperature below the stored night one, or a day window that
-    # never opens, went in unremarked and left the plan in a contradiction
-    # nothing downstream reports.
+    # runs. This service writes `comfort_temp_day` and the day window straight
+    # into the entry options, where only the schema's own range stood guard.
+    # A daytime temperature below the night one, or a day window that never
+    # opens, went in unremarked and left a contradiction nothing downstream
+    # reports.
     #
-    # Only violations this call INTRODUCES may refuse it. Judging the
-    # merged result outright would make the service fail on a
-    # contradiction already sitting in the entry's options and untouched
-    # by the call -- and one is genuinely out there, because until v5.1.7
-    # the thermostat slider ran to `max_temp + 1` and wrote it unchecked,
-    # so a single tap on its top notch stored `target 24` against a
-    # `max 23` ceiling. A nightly `dhw_windows` automation would then have
-    # started throwing at 03:00 about a ceiling it never mentioned. The
-    # stored contradiction is real and worth telling the user about, but
-    # a repair issue is where that belongs (`_audit_comfort_band` in the
-    # coordinator), not an unrelated service call's exception.
+    # Only violations this call INTRODUCES may refuse it. Judging the merged
+    # result outright would fail on an untouched contradiction already stored
+    # in the entry's options. One is genuinely out there: until v5.1.7 the
+    # thermostat slider ran to `max_temp + 1` unchecked, so tapping its top
+    # notch stored `target 24` against a `max 23` ceiling. A nightly
+    # `dhw_windows` automation would then have started throwing at 03:00 about
+    # a ceiling it never mentioned. The stored contradiction is real and worth
+    # telling the user about, but a repair issue is where that belongs
+    # (`_audit_comfort_band` in the coordinator), not an unrelated service
+    # call's exception.
     #
     # The call may still update one half of a pair and collide with the
     # stored other half, so both sides are evaluated against the

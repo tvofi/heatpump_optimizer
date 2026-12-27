@@ -9,18 +9,24 @@ and M2; dev/audit/rca/ratelimit-recur.md, M4 and O-1).
         --rest-per-min <R> --limit <L>
 
 record   Governance's `record` job, under four shapes:
+
   before   one run per push, three window walks each:      3W + 6P per run
+
   M1       one run per push, one shared walk:                W + 3P per run
+
   M1+M2    one walk, and the job's fixed concurrency group (`cancel-in-progress:
            false`): one run going, one pending, a newer push replaces the pending
            one, and a run that starts measures main's tip at its start.
+
   O-1      M1+M2, with the push arm reading `--record` alone:       W per run
            (`--stats`, `--sunset` and the filer on the schedule, a dispatch and
            the stamp; a stamp push inside the burst is not modelled).
+
 enumerate  Nightly record-autofix's "Enumerate the window's merges", on every
            push: Nightly's concurrency group is the run id, so no push is
            dropped. Counted by enumerate_api_calls.count at each push's tip,
            the production `record_row.enumerate_merges` under a logging stub.
+
 rest       every other reader together, which M0's lines cannot split: R calls
            a minute over the replayed interval. R and the bucket's limit L are
            read from the `RATE_LIMIT before:`/`after:` lines of the hour being
@@ -34,7 +40,7 @@ the first-parent commit count of `<since>..<tip>` and P the distinct `Merge pull
 request #N` subjects in it, the population record_api_calls.sh's stub resolves,
 so W + 3P here equals that harness's total at the same tip. A run lasts
 `overhead + per_call * calls` seconds: the 0.42 s per call is the RCA's reading
-of run 39755501453's step times; the overhead (checkout, node, filer) is not
+of run 39755501453's step times. The overhead (checkout, node, filer) is not
 measured offline, so it is swept rather than chosen.
 """
 import argparse

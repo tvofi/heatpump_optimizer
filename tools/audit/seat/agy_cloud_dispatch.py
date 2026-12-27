@@ -843,6 +843,50 @@ def run_self_test() -> int:
             )
             chk(f"enqueue --payload refuses {label}", r_bp.returncode != 0 and "REFUSE no prompt text found in payload" in r_bp.stderr, r_bp.stderr)
 
+        def refuse_exit(fn, *fn_args, **fn_kwargs):
+            try:
+                fn(*fn_args, **fn_kwargs)
+            except SystemExit as exc:
+                return str(exc.code)
+            return ""
+
+        chk("resolve_model refuses unknown model tier", "REFUSE unknown model tier" in refuse_exit(resolve_model, "bogus"))
+        chk("expected_return_refs refuses reviewer without --pr", "REFUSE reviewer requires --pr" in refuse_exit(expected_return_refs, "reviewer", "t", None))
+        chk(
+            "expected_return_refs refuses ci-runner without --pr or 40-hex --head",
+            "REFUSE ci-runner requires --pr and 40-hex --head" in refuse_exit(expected_return_refs, "ci-runner", "t", None, head="a" * 40)
+            and "REFUSE ci-runner requires --pr and 40-hex --head" in refuse_exit(expected_return_refs, "ci-runner", "t", 1, head="short"),
+        )
+        chk("expected_return_refs refuses unknown role", "REFUSE unknown role" in refuse_exit(expected_return_refs, "bogus", "t", None))
+
+        bad_fire_args = argparse.Namespace(
+            config=cfg_path, model="flash", prompt_file=prompt_path, payload=None,
+            role="fixer", topic="t-nocid", pr=None, head=None, dry_run=False, state_dir=state_dir,
+        )
+        chk(
+            "cmd_fire refuses empty conversation.id",
+            "REFUSE CreateConversation returned no conversation.id" in refuse_exit(cmd_fire, bad_fire_args, rpc_fn=lambda *a, **kw: {"conversation": {}}),
+        )
+
+        saved_env = {k: os.environ.get(k) for k in ("HPO_REPO", "HPO_REPO_DIR")}
+        try:
+            for k in saved_env:
+                os.environ.pop(k, None)
+            chk(
+                "resolve_repo_dir refuses missing --repo-dir and beatd.tools",
+                "REFUSE --repo-dir omitted" in refuse_exit(resolve_repo_dir, None, tmp / "no-state"),
+            )
+        finally:
+            for k, v in saved_env.items():
+                if v is not None:
+                    os.environ[k] = v
+
+        bad_id_args = argparse.Namespace(
+            job_id="../bad", model="flash", prompt_file=prompt_path, payload=None,
+            role="fixer", topic="t-badid", pr=None, head=None, config=cfg_path, dry_run=True, state_dir=state_dir,
+        )
+        chk("cmd_enqueue refuses invalid --id", "REFUSE invalid --id" in refuse_exit(cmd_enqueue, bad_id_args))
+
     print(f"agy_cloud_dispatch self-test: {passed + failures} checks, {failures} failed")
     return 1 if failures else 0
 

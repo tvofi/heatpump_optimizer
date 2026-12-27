@@ -2,18 +2,18 @@
 """The COP scale's heat-ask probe over its domain (R11-OUTSIDE-SELF-SETTING-PUMP, #3662).
 
 Written by the #3662 fixers (the repair seat's ``sweep.py``, then the round-3
-design's build), not by a finder: fix review 1 blocked the pull request on a
+design's build), not by a finder. Fix review 1 blocked the pull request on a
 class, a self-setting pump whose draw swings on its own, and a class is
 answered over its domain. Drives ``cop_duty_floor.py``'s ``run`` (the real
 coordinator's ``_learn_measured_cop`` under flat 1.5 kW asks on a 4 kW
 nameplate, open loop) over two kinds of row, 672 intervals each:
 
   * ``selfset`` -- a pump drawing ``kw`` x (1 + amp sin(2 pi t / per + phase))
-    +-3 % whatever is asked: 1.6, 2.2 and 3.0 kW; periods of 2 to 240 cycles
-    (2, 3 and 4 are the length of the probe's own pairs); amplitudes +-15,
-    30 and 40 %; seeds 1-5; four phases; and 2.2 kW +-30 % from a persisted
-    scale of 0.5 and 0.7. The right verdict is does_not_follow and the right
-    scale the configured 1.000; ``follows`` is the defect.
+    +-3 % whatever is asked (1.6, 2.2, and 3.0 kW). Periods run 2 to 240
+    cycles (2, 3, and 4 match the probe's pairs), amplitudes +-15, 30, and
+    40 %, seeds 1-5, four phases, plus 2.2 kW +-30 % from persisted scale 0.5
+    and 0.7. The right verdict is does_not_follow and the right scale is the
+    configured 1.000; ``follows`` is the defect.
   * ``heatled`` -- a heat-led pump whose true scale ``kw`` (0.45 to 1.3)
     swings +-``amp`` over ``per`` cycles (the weather moving its COP), its
     meter +-``noise``; from 1.0 and from a persisted 0.5. The right verdict
@@ -27,13 +27,13 @@ Run it from a worktree root, at each end, then summarize:
 
 Each line: ``SWEEP kind kw amp per seed phase scale0 noise verdict scale
 lowest highest probes band`` (the last four as ``cop_duty_floor.run``'s
-``stats``; ``-`` at a tree that has no probe). ``--null`` is null control 1 of
-the round-3 design note: the dither's amplitude forced to zero, under which no
-row of either kind may latch follows. ``--sum`` counts, per kind and starting
-scale, the rows with the wrong verdict, the pending ones by cell, the latched
-self-setting rows off the configured scale, the widest band and the most
-probes any row started. A tree before the probe prints ``-`` for a verdict
-and counts as wrong only what it latched.
+``stats``; ``-`` at a tree that has no probe). Option ``--null`` is null
+control 1 of the round-3 design note: the dither's amplitude forced to zero,
+under which no row of either kind may latch follows. Option ``--sum`` counts,
+per kind and starting scale, the rows with the wrong verdict, the pending ones
+by cell, the latched self-setting rows off the configured scale, the widest
+band and the most probes any row started. A tree before the probe prints
+``-`` for a verdict and counts as wrong only what it latched.
 """
 from __future__ import annotations
 

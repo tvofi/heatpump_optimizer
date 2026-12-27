@@ -110,9 +110,8 @@ def always_on(optimizer, state, outdoor, wind, rain, solar, comfort_targets):
 
     ``comfort_targets`` is not optional. Since v3.8.0 the optimizer reports its
     savings against a thermostat that follows the configured day/night
-    schedule, so replaying a *flat* one here compares two different references
-    and the reconciliation check below fails for a reason that has nothing to
-    do with the plan.
+    schedule. Replaying a *flat* one here compares two different references, so
+    the reconciliation check below fails for a reason unrelated to the plan.
     """
     power, _ = optimizer._compute_baseline_power(
         WeatherSeries(outdoor_temps=outdoor, wind_speeds=wind,
@@ -283,10 +282,9 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
 # ===========================================================================
 #
 # The empirical check the item deferred to "after implementation". Two arms
-# under identical valve physics -- a 750 L accumulator against a tank just
-# below the store threshold -- each planned AND scored under its own model,
-# with the end state valued symmetrically against the start at the refill
-# reference.
+# use identical valve physics: a 750 L accumulator against a tank just below
+# the store threshold. Each is planned AND scored under its own model, with the
+# end state valued symmetrically against the start at the refill reference.
 #
 # Measurement design, learned the hard way (three failed designs are recorded
 # in the item, and two more fell in this session):

@@ -1,11 +1,10 @@
 """R10-ARCH-SHAPES census (D8-s1-01): every site one tree's ``channel_active_kw`` P2 rule returns in another tree.
 
 Applies ``tests/entities.py::_p2_match_channel_line`` as written at RULE_TREE
-to the package under TARGET_TREE and prints one line per hit, as
-``module::qualname :line source``, so the head's rule (which follows
-``CHANNEL_ACTIVE_KW`` by name, a second module-level 0.05 kW constant, and the
-literal) can be read against the base, where the renamed sites were invisible
-to the literal-only rule.
+to the package under TARGET_TREE, printing one ``module::qualname :line source``
+per hit. The head's rule (following ``CHANNEL_ACTIVE_KW``, a second 0.05 kW
+constant, and the literal) can then be read against the base, where renamed
+sites were invisible to the literal-only rule.
 
     python3 dev/audit/harnesses/r10_channel_line_reach.py RULE_TREE TARGET_TREE
 
