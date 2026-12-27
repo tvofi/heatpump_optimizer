@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-closeout-cleanup-dryrun",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-closeout-cleanup-dryrun",
+  "pr": null,
+  "head": "5611498b4ebc778f4cd4d701c5237d5a0f93e474",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-closeout-cleanup-dryrun.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-closeout-cleanup-dryrun",
+    "refs/heads/handoff-body/r12-closeout-cleanup-dryrun"
+  ],
+  "created_at": "2026-12-27T11:02:00Z"
+}
