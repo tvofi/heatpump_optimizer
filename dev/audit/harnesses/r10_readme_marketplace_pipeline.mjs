@@ -16,15 +16,17 @@
 //
 // Metric: every image and link README.md writes as repository-relative must end at <base>/<its own path>; every mermaid
 // fence arrives as a plain <pre><code> because stage 2 drops its language class (no mermaid exists in the frontend).
-//   RESULT relative_images=<n> resolved=<k>      -- red when k < n
-//   RESULT relative_links=<n> resolved=<k>       -- red when k < n
-//   RESULT absolute_images=<n> resolved=<k>      -- the null control: an absolute URL passes at every ref
-//   RESULT picture_sources=<n> resolved=<k>      -- each <source srcset> (the dark PNG) ends at <base>/<its own path>
-//   RESULT mermaid_fences=<n> plain_code=<k>     -- informational; fences are why the figures are committed PNGs
-//   RESULT control bare=<blank|ok> dot=<blank|ok> absolute=<blank|ok>   -- the harness can go red: bare blank, dot and absolute ok
-//   RESULT control srcset_bare=<stripped|kept> srcset_dot=<stripped|kept> light_img=<ok|blank>
-//                                  -- a bare srcset is dropped while the light <img> of the same <picture> still resolves;
-//                                     a ./ srcset is kept and resolved
+//
+//     RESULT relative_images=<n> resolved=<k>      -- red when k < n
+//     RESULT relative_links=<n> resolved=<k>       -- red when k < n
+//     RESULT absolute_images=<n> resolved=<k>      -- the null control: an absolute URL passes at every ref
+//     RESULT picture_sources=<n> resolved=<k>      -- each <source srcset> (the dark PNG) ends at <base>/<its own path>
+//     RESULT mermaid_fences=<n> plain_code=<k>     -- informational; fences are why the figures are committed PNGs
+//     RESULT control bare=<blank|ok> dot=<blank|ok> absolute=<blank|ok>   -- the harness can go red: bare blank, dot and absolute ok
+//     RESULT control srcset_bare=<stripped|kept> srcset_dot=<stripped|kept> light_img=<ok|blank>
+//                                    -- a bare srcset is dropped while the light <img> of the same <picture> still resolves;
+//                                       a ./ srcset is kept and resolved
+//
 // GitHub's own switching is not replicated here (it is GitHub's renderer): README.md's <picture> is the form GitHub documents.
 // Exit 1 when any relative image, link or source is blank, or a control reads wrong; 0 otherwise. Red at the merge base, green at
 // the head. --readme FILE reads another README (e.g. `git show origin/main:README.md > FILE`).

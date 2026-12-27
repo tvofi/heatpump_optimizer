@@ -1,20 +1,25 @@
 // R11-REINTAKE-card-slot-floor: the null control over the plan editor's slot
 // targets, one probe in four arms (design/r11-reintake-card-slot-floor
 // 1d44d8e6, "Null control"). Per `.slot-hit` in every render m1_browser.mjs
-// draws, it counts
+// draws, it counts:
+//
 //   (a) under_floor: a border box under 23.95 px, or 43.95 px under a coarse
 //       pointer (pointer=coarse or the coarse_pointer state), D4-criteria F1
 //       as m1_slots.mjs counts it;
+//
 //   (b) foreign_cover: an ink rect in the target's lane that the target
 //       overlaps and that is not one of its runs (`data-members`, else
 //       `data-index`; a run's ink is found by its start handle's x);
+//
 //   (c) route_mismatch: a tap (pointerdown + pointerup), a right-click or a
 //       Delete dispatched on the target at its centre whose remove rows are
-//       not its runs, or that removes without a menu on a shared target, or
-//       that does not remove a single slot on Delete;
+//       not its runs. It also flags a shared target that removes without a
+//       menu, or one that does not remove a single slot on Delete;
+//
 //   handles_outside: a `.slot-handle` (no tabindex, no role: the resize grip
 //       on a run's ink edge) not lying wholly inside the target of its run,
 //       so a press on it could not be read as a sub-region of that target.
+//
 // The draft is restored after every press.
 //
 //   HPO_PLANDATA=<plan_view.py payload> node dev/audit/harnesses/r11_slot_floor_null.mjs \

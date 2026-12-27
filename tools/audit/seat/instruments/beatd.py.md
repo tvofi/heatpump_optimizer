@@ -16,8 +16,8 @@
   rc 0, 1 alarm, 2 unreadable. `held` is `beatd.lock`'s one reader for other
   scripts: rc 0 held, 1 free. A job's env carries `HPO_BEATD_JOB`, the real git
   as `HPO_REAL_GIT`, `HPO_GIT_SHIM_LOG` and `beatd_shims` first on `PATH`.
-  When: arm (b) lands the job table (`beatd.jobs.json`, absent until then)
-  and the rows; until a supervisor unit is applied it runs under
+  When: it reads its job table from `beatd.jobs.json` beside the script;
+  until a supervisor unit is applied it runs under
   `daemonize.py` and records `supervisor=none`. Refusal (rc 2, `beatd:
   REFUSE`, zero jobs run): an unknown or missing key, a watch job under 60 s,
   an unreadable table; a first `git` on `PATH` that is absent, a shim, or does

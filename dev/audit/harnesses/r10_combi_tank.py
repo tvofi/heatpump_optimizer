@@ -17,10 +17,11 @@ one probe) against the combi store: the workaround counts the water twice.
 ``off_identity``: the store view with the option off, field for field
 against the separate tank's own properties (1 when bitwise equal).
 
-``balance`` / ``ua_zero`` / ``eps_null``: ``store_step`` over a 48-step day;
-the kWh residual of ``C * dT`` against its booked terms, the same with UA 0,
-and the end temperatures at eps 0.6 and 1.0 of a store cooling from 64.5 degC
-with the tap kept above 40 degC (a 65 degC setpoint keeps the rating above it).
+``balance`` / ``ua_zero`` / ``eps_null``: ``store_step`` over a 48-step day.
+It checks the kWh residual of ``C * dT`` against its booked terms, and the same
+with UA 0. It also checks the end temperatures at eps 0.6 and 1.0 of a store cooling
+from 64.5 degC with the tap kept above 40 degC (a 65 degC setpoint keeps the
+rating above it).
 
 ``legionella_eps``: the cycle's (due, step, hour) at eps 0.6 and 1.0.
 
@@ -29,46 +30,42 @@ valve draw over the four hours before a 19-21 window, combi and separate.
 
 ``exchange``: a joint solve at a two-tier price day: the rounds the flux
 exchange took, the worst shortfall below the hot-water requirement, and the
-same solve with zero exchange rounds (the null), plus the solve's seconds,
-the published ``dhw_heating_cost`` and the tap's draw on the same day. The
+same solve with zero exchange rounds (the null). It also prints the solve's
+seconds, the published ``dhw_heating_cost`` and the tap's draw on the same day. The
 rounds are the hot-water builds of any planner but the one handed in: the
 rounds build on a planner of their own, the handed one only commits. The
 same four figures again on the separate tank (``separate_*``), and per row
-the recount's (R11-SEAM-combi-split): the space heat the settled series
-draws from the store, the result's ``combi_dhw_fraction``, the fraction the
-shipped plan's own flux would give, the recounted hot-water kWh, and the
-bitwise ``repr`` of ``dhw_heating_cost``, ``predicted_savings`` and
-``predicted_cost`` the null controls compare across trees.
+the recount's (R11-SEAM-combi-split): space heat drawn from the store, the
+result's ``combi_dhw_fraction``, and the shipped plan's flux fraction. It also
+prints recounted hot-water kWh and bitwise ``repr`` of ``dhw_heating_cost``,
+``predicted_savings``, and ``predicted_cost`` for null controls across trees.
 
 ``refused`` (R11-DHW-CANDIDATE-STAGE carry 20, the settle of outside pull
-request 3529, Bankaifan's): on ``r11_honest_dhw_runs.py combi``'s three
-solves (a start priced, cannot duty-cycle, and unengaged), each at the
-exchange's rounds and at zero rounds (the null), the kWh the store refuses
-at its rating, from the buffer node's ledger (``_step_buffer_refused``, the
-node a combi store is) over a replay of the solver's last
-``simulate_trajectory_with_dhw`` call on the published pair. Beside it the
-combined steps under the floor by ``r11_honest_dhw_runs.low()`` (floor 1.0
-kW, the running rule ``MIN_RUNNING_DRAW_KW``, slack 1e-9), how many carry hot
-water, and each counted step's index, levels and shortfall, so a solver
-tolerance residue at the floor does not read as double heating. Control:
-the same replay with hot water at ``max_electrical_power`` on every step,
-which must refuse heat; exits 1 when a control refuses none or no call
-matches the published pair.
+request 3529, Bankaifan's): runs ``r11_honest_dhw_runs.py combi``'s three
+solves (start priced, cannot duty-cycle, unengaged) at the exchange's rounds
+and at zero rounds (null). Each reports refused kWh from the buffer ledger
+(``_step_buffer_refused``, the combi node) over the solver's last
+``simulate_trajectory_with_dhw`` replay on the published pair. Beside it are
+combined steps under the floor by ``r11_honest_dhw_runs.low()`` (floor 1.0 kW,
+``MIN_RUNNING_DRAW_KW``, slack 1e-9). It counts hot-water steps and lists each
+step's index, levels, and shortfall, so solver tolerance residue does not read
+as double heating. Control: the same replay with hot water at
+``max_electrical_power`` on every step, which must refuse heat; exits 1 when a
+control refuses none or no call matches the published pair.
 
 ``split_attrs``: the four hot-water readers a user sees (DHW Heating Cost,
 DHW Energy and DHW Cost sensors, the climate's ``dhw_heating_cost``) and one
-space reader, on the issue's store with combi on and off: 1 where the reader
-publishes ``dhw_split`` (Carry 10; Home Assistant's default of None stands in
-for a class with no attributes).
+space reader, on the issue's store with combi on and off. It prints 1 where the
+reader publishes ``dhw_split`` (Carry 10; Home Assistant's default of None
+stands in for a class with no attributes).
 
 ``equiv``: the two comparison mutants the mutation ledger triages as
-equivalent, each the operator's own text compiled over the head's function
-(``dhw_store_of``'s ``eps >=`` to ``>``, ``store_step``'s ``d_temp >`` to
-``>=`` and ``new_temp <`` to ``<=``), against the head over a grid holding
-each comparison's tie; the
-cases that differ, the ties the grid reaches, and a tie-only control that
-moves only the tied result (it must differ on every tie, or the grid does not
-reach one).
+equivalent, each compiled over the head's function (``dhw_store_of``'s
+``eps >=`` to ``>``, ``store_step``'s ``d_temp >`` to ``>=`` and ``new_temp <``
+to ``<=``). It compares against the head over a grid holding each comparison's
+tie. It prints the cases that differ, the ties the grid reaches, and a
+tie-only control moving only the tied result (must differ on every tie or the
+grid misses one).
 """
 from __future__ import annotations
 
@@ -277,8 +274,8 @@ def arm_exchange():
         print(f"RESULT {label}_tap_draw_kwh_th={float(np.sum(draws)) * 0.25:.3f}")
         print(f"RESULT {label}_solve_s={secs:.2f}")
         # The recount (R11-SEAM-combi-split): the space heat the settled
-        # series draws from the store, the fraction the result carries, the
-        # fraction the shipped plan's own flux would give, and the bitwise
+        # series draws from the store, the fraction the result carries, and the
+        # fraction the shipped plan's own flux gives. It also computes bitwise
         # figures the null controls compare (repr, so a last-bit move shows).
         settled = seen.get("settled")
         drawn = None if settled is None else float(np.sum(np.maximum(-np.asarray(settled), 0.0))) * 0.25
@@ -295,12 +292,11 @@ def arm_exchange():
 
 
 def _refused_kwh(model, kw: dict, dhw=None) -> float:
-    """kWh the combi store refuses at its rating over one replayed
-    ``simulate_trajectory_with_dhw`` call: the buffer node's ledger
-    (``_step_buffer_refused``, kW) times dt, summed over the steps (the
-    combi store is the buffer node, so ``store_step``'s refused term is not
-    the one it books). ``kw`` is the call's bound arguments; ``dhw``
-    replaces its hot-water schedule."""
+    """Return kWh the combi store refuses at its rating over one replayed
+    ``simulate_trajectory_with_dhw`` call. Sums the buffer node's ledger
+    (``_step_buffer_refused``, kW) times dt over the steps (the combi store is
+    the buffer node, not ``store_step``'s refused term). Mapping ``kw`` holds
+    bound call arguments; ``dhw`` replaces its hot-water schedule."""
     kw = dict(kw, **({} if dhw is None else {"dhw_power_schedule": dhw}))
     dt, seen, step = kw.get("dt_hours", 0.25), [], tm.ThermalModel.simulate_step
 

@@ -4,8 +4,8 @@
 The design's harness (design/R11-OWNER-STEP-KICK 09fecb1b, section 4). No
 finder harness exists: the owner's live report is the evidence. Reads one
 ``hpo-debug/1`` bundle (HA's ``data``/``debug`` wrappers unwrapped; its
-``replay`` half: the entry's config and the entities' recorded states; its
-``cycle_rows``: the action's level) and prints counts only: no entity id,
+``replay`` half has the entry's config and the entities' recorded states; its
+``cycle_rows`` has the action's level). It prints counts only: no entity id,
 text or value of a bundle is printed, and a bundle is never committed.
 
 Definitions (section 4):
@@ -13,40 +13,44 @@ Definitions (section 4):
 * a swap: a mode write to Heating after a hot-water mode, or a space write
   rising off the gate within 15 minutes of one (a gate transport), within
   90 s of a step boundary;
-* its class, by the start's first space write: ``hot_inlet`` (at least the
-  ceiling less 0.5 K, the pump-loop return within the lift of the ceiling),
-  ``other`` (at least that, a cool return), ``both_internal`` (the mode was
-  Heating + DHW throughout the 15 minutes before), ``none``.
+* its class, by the start's first space write. Classes are ``hot_inlet`` (at
+  least the ceiling less 0.5 K, the pump-loop return within the lift of the
+  ceiling), and ``other`` (at least that, a cool return). Remaining classes are
+  ``both_internal`` (the mode was Heating + DHW throughout the 15 minutes
+  before), and ``none``.
 
 Arms:
 
   (none)      the self-test: a synthetic bundle of ``--days`` (default 4) drawn
               from ``--seed`` (default 3881), through every arm below, with the
               perturbations and nulls the design names; the EXPECTED lines.
-  --bundle B  leg R (pre-merge replay): the classes; each swap's first write
+
+  --bundle B  leg R (pre-merge replay): the classes, and each swap's first write
               recomputed from the bundle's own series through
               ``thermal_model.modulation_floor_flow_c`` and
               ``flow_setpoint_for_level``, once with today's inlet and once
-              with ``flow_anchor``'s settled anchor (``Served.anchor_c``);
-              fidelity (before within one entity step of the recorded write on
-              90 % of replayable swaps, else the leg is void); hot_inlet after,
-              I1 (after never above before), I2 (the first write past the
-              settle unchanged); and leg S's and H1's counts for that bundle.
-              A cycle row's level at or below zero is no replay: it is the
+              with ``flow_anchor``'s settled anchor (``Served.anchor_c``).
+              Next come fidelity (before within one entity step of the recorded
+              write on 90 % of replayable swaps, else the leg is void), hot_inlet
+              after, I1 (after never above before), and I2 (the first write past
+              the settle unchanged). It also prints leg S's and H1's counts for
+              that bundle. A cycle row's level at or below zero is no replay: it is the
               previous step's hot-water row, which the cycle writes minutes
-              after the swap, and a non-positive level maps the ceiling
+              after the swap. Any non-positive level maps the ceiling
               whatever the floor, so a match to a kick there is no fidelity.
               Where the bundle's diagnostics carry the arbiter's swap log
               (``swap_passes``, ``flow_anchor.SwapLog``), leg R also replays
-              it, the ``log_`` lines: each swap's first logged pass, mapped
-              from the level, band, ceiling, gate and live inlet the arbiter
-              mapped and the space inlet it remembered, once with today's
-              floor and once with the settled one; fidelity is the settled
+              it in the ``log_`` lines. Each ``log_`` line records a swap's
+              first logged pass, mapped from the level, band, ceiling, gate and
+              live inlet the arbiter mapped and the space inlet it remembered.
+              Maps run once with today's
+              floor and once with the settled one. Fidelity is the settled
               write against the logged one (the install runs the settle), on
               passes whose write is the level map (origin plan or loop start
-              hold); I2 on the first logged pass past the settle span. The
-              lift is the configured one; a read start hysteresis above it
+              hold). Check I2 runs on the first logged pass past the settle span.
+              The lift is the configured one; a read start hysteresis above it
               shows as missed fidelity.
+
   --soak BEFORE AFTER  leg S's pass rule (H2) over two bundles.
 
 A bundle downloaded before the swap log carries no ``log_`` lines, and its
@@ -97,7 +101,7 @@ Perturbation: raise the first write of 5 ``none`` starts to the ceiling with the
     writes by 2 K: log_fidelity_hits falls by exactly 5.
 Null control: the bundle against itself passes leg S; ``none_after_moved``,
     the ``none`` swaps (a cool return) whose settled write differs from
-    today's, reads 0, the anchor moving only a hot return's floor; H1's
+    today's, reads 0, the anchor moving only a hot return's floor. Check H1's
     windows shifted +7.5 min, and space starts with no hot-water leg in the
     15 minutes before.
 Instrumented symbols: flow_anchor:Served, flow_anchor:FLOW_INLET_KEYS,

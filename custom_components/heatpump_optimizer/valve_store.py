@@ -192,7 +192,7 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
     return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k, 0.0)
 
 
-def _bounds(rows: Any) -> tuple[Callable[..., Any], Callable[..., Any]]:
+def _min_max(rows: Any) -> tuple[Callable[..., Any], Callable[..., Any]]:
     """``(minimum, maximum)`` for a batch's rows, or for a float, where numpy's own cost a scalar step ten times the builtins."""
     return (np.minimum, np.maximum) if isinstance(rows, np.ndarray) else (min, max)
 
@@ -212,7 +212,7 @@ def tank_charge_rate(
     clamped: a tank read above a ceiling cools at its physical rate, its excess
     never deleted."""
     per_hour = max(dt_hours, 1e-6)
-    least, most = _bounds(dT_buf)
+    least, most = _min_max(dT_buf)
     dT_cap = most(0.0, p.buffer_max_temp - T_buf) / per_hour
     stop = p.pump_heat_stop_c(flow_c)
     if stop is not None:
@@ -385,7 +385,7 @@ def tank_bounded_draw(
     """What the emitters receive of ``drawn``: no more than this step's
     input less standing loss plus the heat the tank holds above the coldest
     store it feeds (the energy bound, never a temperature clip)."""
-    least, most = _bounds(drawn)
+    least, most = _min_max(drawn)
     available = (
         thermal_power
         - q_buf_loss
@@ -433,7 +433,7 @@ def single_valve_rates(
         q_store, source_kw = circuit_total(stores), circuit_total(sources)
         heats = [store + lifted for store, lifted in zip(stores, sources)]
     else:
-        inlet = _bounds(T_buf)[0](T_buf, flow_set)
+        inlet = _min_max(T_buf)[0](T_buf, flow_set)
         heats = [_drawn(c, inlet - node) * emitter_factor for c, node in zip(house.circuits, heated)]
         drawn = circuit_total(heats)
         q_store = tank_bounded_draw(drawn, thermal_power, q_buf_loss, c_buf, T_buf, coldest, dt_hours)
@@ -451,7 +451,7 @@ def single_valve_rates(
 
 def _drawn(c: Circuit, excess: Any) -> Any:
     """What ``c`` draws at ``excess`` kelvin over what it heats, floats or a batch's rows; nothing below it."""
-    kw = _bounds(excess)[1](0.0, c.ua * excess)
+    kw = _min_max(excess)[1](0.0, c.ua * excess)
     return bent(kw, excess, c.bend) if c.bend else kw
 
 

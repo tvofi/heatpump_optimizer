@@ -1,19 +1,18 @@
 // R10-CARD-VOICE (#2506): the harmony study's own harness
 // (probe/card-harmony-design 6aea0d10, docs/design/harmony/harness) driven in
 // Chromium at 375 / 768 / 1280 px over the card at one git ref, light and dark,
-// on every page -- the measurement the roster's H1-H4 carries name as control.
+// on every page. This is the measurement the roster's H1-H4 carries name as control.
 //
 //    node dev/audit/harnesses/r10_card_harmony.mjs <ref> > <out.json>
 //
 // The ref's card and the study's harness are written to a fresh temporary
 // tree with `git show` (the harness loads the card by relative path), so a base
 // and a head are measured by the same driver. Per page and width it prints the
-// dialog's base px, the HTML text nodes under the ramp's 12 px step, each named
-// caption role's px, the setup drawing's disc px and glyph / box / pipe strokes,
-// the savings replay's rendered label px, the health / advisor row's contrast
-// (with and without a theme's --secondary-background-color), the health
-// heading's weight, and on the card face every text node's px (the null arm).
-// Needs Playwright's Chromium; no network.
+// dialog's base px, HTML text nodes under the 12 px step, named caption role
+// px, setup drawing disc px, and glyph / box / pipe strokes. It also logs the
+// savings replay's label px, health / advisor contrast (with and without
+// --secondary-background-color), health heading weight, and every card-face text
+// node's px (the null arm). Needs Playwright's Chromium; no network.
 
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";

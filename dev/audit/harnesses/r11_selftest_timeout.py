@@ -5,17 +5,17 @@
 
 Run from the repository root, with `gh` authenticated. Lists main's ci.yml
 push runs started in [SINCE, UNTIL) (ISO dates or times, UTC), and keeps each
-whose `governance / instrument-self-tests` job ran every step: as many steps
-as the job's largest step count in the window, every one but the last
-`success` (a job cancelled at its timeout leaves only its last step
+whose `governance / instrument-self-tests` job ran every step. A full run has
+as many steps as the job's largest step count in the window, every one but the
+last `success` (a job cancelled at its timeout leaves only its last step
 unfinished). Prints one line per kept run: start, head, conclusion, the job's
 minutes (completed_at - started_at), and the drift step's seconds (the trace
-fold); then `RESULT finished=<n> min=<m> max=<m> cancelled=<n>` over the runs
-that concluded `success`, and `RESULT drift_s min=<s> max=<s>`.
+fold). It then prints `RESULT finished=<n> min=<m> max=<m> cancelled=<n>` over
+the runs that concluded `success`, and `RESULT drift_s min=<s> max=<s>`.
 
 With a second window it also prints, per window, the sum over steps of each
 step's median seconds across the kept runs that concluded `success`
-(`RESULT step_median_sum window=<i> minutes=<m> runs=<n>`), and the three
+(`RESULT step_median_sum window=<i> minutes=<m> runs=<n>`). It also prints the three
 steps whose median grew most from the second window to the first. A flat sum
 with a wide min..max is host spread, not a step that grew.
 
@@ -24,7 +24,7 @@ with a wide min..max is host spread, not a step that grew.
 folds TRACE_DIR (step-<id>.trace files, as tools/ci/selftest_step.sh writes
 them with SELFTEST_TRACE set) for the steps it holds, with BASE's
 tools/ci/selftest_scope.py and with this tree's at JOBS workers (default every
-CPU), both over this tree's workflow and root; prints each one's seconds,
+CPU), both over this tree's workflow and root. It prints each one's seconds,
 then `RESULT fold IDENTICAL` or `RESULT fold DIFFER` over the two results.
 """
 import importlib.util

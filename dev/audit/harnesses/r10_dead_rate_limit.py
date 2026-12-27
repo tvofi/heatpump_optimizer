@@ -6,16 +6,15 @@ in a rate limit, ``clip(updated, current +- current * max_step_fraction)``,
 fed ``HOUSE_LOSS_MAX_STEP`` at both call sites. Once the trust region is a
 fraction of the current estimate (#2252), the EWMA moves a sample by
 ``alpha * (target - current)`` with ``|target - current| <= trust_region *
-current``, so no sample can move the estimate further than ``alpha *
+current``. Thus no sample can move the estimate further than ``alpha *
 trust_region`` of it, inside the limit.
 
 This drives the production step over a grid of every input the two call
-sites can reach -- ``current`` across the ``_apply_*`` clamps (the same
-[0.3, 3.0] for the scale and the ratio), residuals across the accepted
-range and far past it, every gated delta-T and interval length -- and per
-point compares the step to the same step with the limit applied on top of
-it (at a tree whose step still takes ``max_step_fraction``, the step with
-an unbounded fraction). It prints:
+sites can reach. It sweeps ``current`` across ``_apply_*`` clamps ([0.3, 3.0] for
+both scale and ratio), residuals across and past the accepted range, and every
+gated delta-T and interval length. For each point it compares the step with
+the limit applied on top (or the unbounded-fraction step where the tree still
+takes ``max_step_fraction``). It prints:
 
   * ``points``      -- grid points evaluated, and ``none`` those with no step;
   * ``binds``       -- points where the limit changes the step (rule: the
@@ -28,11 +27,11 @@ an unbounded fraction). It prints:
 
 Expected at the shipped constants: binds=0 at the pre-#2252 base, the
 #2252 merge and the fix head alike, max_moved_fraction == bound after #2252.
-Null controls, each reading binds > 0 at any tree where the limit is a
-fraction of the estimate: ``--alpha 1.0`` (an EWMA that outruns it), and
-``--current-min 0.05 --current-max 0.2`` at the pre-#2252 base (a fixed
-trust-region offset is a larger fraction of a small estimate; unreachable
-under the clamps). Run from a worktree root:
+Null controls reading binds > 0 where the limit is a fraction of the estimate
+include ``--alpha 1.0`` (an EWMA outrunning it). Option
+``--current-min 0.05 --current-max 0.2`` tests the pre-#2252 base (fixed
+trust-region offset is larger on small estimates, unreachable under clamps).
+Run from a worktree root:
 
     PYTHONPATH=tests/hastub:custom_components \\
         python3 dev/audit/harnesses/r10_dead_rate_limit.py

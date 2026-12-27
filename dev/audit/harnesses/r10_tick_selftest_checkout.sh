@@ -13,44 +13,77 @@
 #
 # Shape arms -- <rev>'s self-test run from a throwaway clone, its nested rows
 # skipped (the clone is the nesting); each prints
+#
 #   <arm> behind=<n>: <the self-test's tally line> HEAD-MOVED|HEAD-UNMOVED
+#
 # and the failing rows:
+#
 #   branch    a branch clone one commit behind origin/main on tick_loop.sh
+#
 #   detached  the same clone, detached
+#
 #   gitdir    a detached clone behind, named by GIT_DIR and GIT_WORK_TREE (a git hook's environment)
+#
 #   shim      a branch clone at origin/main, the state dir's bin holding a gh with the seat shim's marker (a live seat's)
+#
 #   level     a branch clone at origin/main: the null control
+#
 # Every arm but shim runs under a scratch HPO_STATE_DIR whose bin holds a plain gh, so the
 # caller's own gh, shim or not, decides nothing.
+#
 # Mutant arms -- <rev>'s whole self-test from a scratch copy that is no checkout,
 # one guard taken back out; each prints `<arm>: <tally line> rc=<n>` and the failing rows:
+#
 #   whole       no mutation: the control every mutant is read against
+#
 #   nocheckout  the HPO_TICK_CODE_DIR export back below the TICK-GH rows
+#
 #   gitenv      throwaway_git_env back below the heartbeat rows
+#
 #   plaingh     the no-shim row's own plain gh taken off its PATH
+#
 #   envscrub    the line dropping the caller's HPO_TICK_* and HPO_SWEEP_MANDATE deleted (a rev before envi)
+#
 #   envi        the re-exec under env -i dropped: --self-test runs the rows in the caller's environment
+#
 #   carry       the re-exec copies one caller variable through (SPY_REAL_GIT, round 3's first channel)
+#
 #   pathfirst   the seat-bin PATH computed above the re-exec and carried by it (round 3's second channel)
+#
 #   allowlist   the rows' entry point lets a name off the allowlist through (a rev before the re-cut)
+#
 #   pipefail    the self-test's `set +o pipefail` deleted
+#
 #   failopen    the refusal after the re-exec replaced by a run of the rows: a --self-test whose re-exec a
 #               caller's function named exec skipped runs every row in the caller's environment (round 4)
+#
 #   bound       pr_args.sh's self-test bound (main's 38aee2235a) deleted from the rows' entry
+#
 # Channel arm -- <rev>'s whole self-test from a scratch copy, once per channel a caller has into the
-# process before line 1 and at the re-exec, every run beside a scratch bare repository named as
-# HPO_HEARTBEAT_REMOTE and TICK_RC=1 (either acts if a row runs in the caller's environment); each prints
+# process before line 1 and at the re-exec. Every run sits beside a scratch bare repository named as
+# HPO_HEARTBEAT_REMOTE and TICK_RC=1 (either acts if a row runs in the caller's environment); each prints:
+#
 #   channels <channel>: <the run's last line> rc=<n> fn-calls=<n> victim-refs=<n>
+#
 #   fn-all      an exported function for every bash builtin but exec and every command the script runs,
 #               each touching a file when called (a bare redirection, so it looks up no command itself)
+#
 #   bashenv-all the same functions defined by a BASH_ENV file
+#
 #   fn-exec     an exported exec that skips the /usr/bin/env call (the round-4 attack)
+#
 #   posix       fn-exec under POSIXLY_CORRECT, and under SHELLOPTS=posix: exec is a special builtin there
+#
 #   noexec      SHELLOPTS=noexec: bash runs no line of any script
+#
 #   opts        SHELLOPTS=errexit:nounset:xtrace and BASHOPTS=execfail:extglob
+#
 #   env         ENV naming a file that touches one when sourced
+#
 #   path        PATH led by a directory whose bash, env, git and python3 touch a file
+#
 #   ifs         IFS=/ in the caller
+#
 # A mutant arm needs the `# mut:selftest-*` markers and says so on a <rev> without them.
 # No arm named runs the five shapes.
 set -uo pipefail
