@@ -18968,14 +18968,15 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
       move(group, j.id, `${j.id}${suffix}`, { side: j.side, lane, port }, j.side === "return" ? ins < group.length : ins === 0);
     };
     let all = peers();
+    const splits = (pick) => pick.length > 1 && all.length - pick.length > 1;
     const low = all.filter((p) => p.low);
-    if (low.length > 1 && all.length - low.length > 1) {
+    if (splits(low)) {
       divide(low, "_s", PROCESS_LANE.south, low.reduce((a, b) => (b.x < a.x ? b : a)).ref);
       all = peers();
     }
     const right = all.filter((p) => p.x > x);
     const upAndDown = right.some((p) => p.low) && right.some((p) => !p.low);
-    if (right.length > 1 && all.length - right.length > 1 && (upAndDown || all.length > 4)) divide(right, "_e", j.lane);
+    if (splits(right) && (upAndDown || all.length > 4)) divide(right, "_e", j.lane);
   }
 }
 
