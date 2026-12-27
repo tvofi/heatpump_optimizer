@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-pr4952-solver-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T12:14:51Z",
-  "updated_at": "2026-12-27T12:14:51Z"
+  "commit": "1dbb4e6b42e0e4d64508e270ec91a3b7f9795d7d",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-d2-combi-v1133-r3": "1dbb4e6b42e0e4d64508e270ec91a3b7f9795d7d",
+    "refs/heads/handoff-body/r12-d2-combi-v1133-r3": "e3399abd8c480ac77056a2f0e67b982fdb7bbb59"
+  },
+  "note": "All 6 PR #4952 blockers cleared; structure, archscore (+3.7071), body_push.sh (0 reds, 0 missing carries) passed; loop_cpu_ratio -23.1%.",
+  "updated_at": "2026-12-27T16:02:08Z"
 }
