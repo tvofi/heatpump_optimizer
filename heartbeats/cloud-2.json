@@ -2,10 +2,11 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-text-comments-tooling-r2",
-    "fix-r12-text-verify-strings-pre"
+    "fix-r12-text-verify-strings-pre",
+    "fix-r12-nzone-card-docs-r2"
   ],
-  "updated_at": "2026-12-27T17:22:36Z"
+  "updated_at": "2026-12-27T17:22:54Z"
 }
