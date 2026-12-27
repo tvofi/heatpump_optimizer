@@ -1,0 +1,18 @@
+python3 -I tools/audit/seat/r10_deeplink_mutants.py --self-test:
+  r10_deeplink_mutants self-test: 626 checks, 0 failed
+  (every GREEN name is a plant; every X_CLOSES_RED name is a plant; RD8 no longer in GREEN; every paired X plant matches X_CLOSES_PAT)
+Static check on RD8_insert_adjacent_html_built_href_driven_residual:
+  RD8 inserts d.insertAdjacentHTML("afterend", ...) in heatpump-optimizer-card.js.
+  tests/card.mjs:19673 matches /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|createElement(?:NS)?)\b/
+  and tests/card.mjs:19717 fails "every place that builds markup is listed".
+  (Live node --max-old-space-size=4096 tests/card.mjs execution via r10_deeplink_mutants.py was cancelled after 5m07s CPU in NULL_no_plant on this shared 4-core VM; CI fast 3/4 passed ALL CARD CHECKS PASSED.)
+python3 -I tools/audit/seat/round_metrics_selftest.py tests tools/audit:
+  round_metrics self-test: ok (without mutants)
+python3 -I tools/audit/seat/round_metrics.py --self-test:
+  round_metrics self-test: ok (with mutants)
+Direct tools/ci/selftest_scope.py fork_map checks (fold_jobs()=4):
+  empty list -> []
+  jobs=1, jobs=3, jobs=0 -> ["x2", "x0", "x1"]
+  worker raising ValueError -> ValueError: raise
+  worker calling os._exit(1) -> BrokenProcessPool
+  local closure -> ["prefix:a", "prefix:b"]

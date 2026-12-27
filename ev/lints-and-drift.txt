@@ -1,0 +1,22 @@
+node tools/policy/policy_lint.mjs:
+  KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+  TOTAL: 0 error(s) across 58 policy file(s)
+  FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+node tools/policy/brief_lint.mjs:
+  CARRY: 42 carry file(s)
+  TOTAL: 0 error(s) across 43 file(s)
+  FIXTURE ok: 13 error(s) pin the 931dffe acceptance (9 required)
+  FIXTURE ok: 10 error(s) pin the shape-defects acceptance (10 required)
+python3 -I tools/audit/seat/ref_privacy.py --check:
+  ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 6585 line(s) added since 5058e9d1086f judged, 0 refused
+python3 -I tools/audit/seat/tmp_paths.py --check:
+  tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 5058e9d1086f
+PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only 5058e9d1086f91df5e33afec140ce3120f1197e2:
+  claims hygiene: 5058e9d1086f91df5e33afec140ce3120f1197e2 ok
+  (local env_drift.py --all timed out at 60s; CI fast 2/4 passed env_drift.py --all in 640s)
+node tools/policy/policy_lint.mjs --pr-body <pr4954-body.md> --pr 4954 --base 5058e9d1086f91df5e33afec140ce3120f1197e2 --head 80da23ecb1be77824064c731c1a42341a4bee3ec:
+  PR-BODY: 0 error(s) (red-history skipped without GITHUB_TOKEN)
+python3 -I tools/audit/carry_audit.py check --body <pr4954-body.md> --branch fix/r12-batch-tools-3:
+  CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+tests/golden/ diff (5058e9d1...80da23ec): empty
+bash -n on all .sh plants in tools/audit/seat/selftest_mutants.py: 0 syntax errors

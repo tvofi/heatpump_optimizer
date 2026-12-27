@@ -1,0 +1,52 @@
+PYTHONPATH=tests/hastub:tests python3 dev/audit/rca/R12-released-heat-defects/held_freeze.py (at 80da23ec):
+  cycle 30 min,  0 holds, all readings  , samples 48, touched  0, learned although touched  0, refused although clean  0
+  cycle 30 min,  0 holds, reading missed, samples 40, touched  0, learned although touched  0, refused although clean  0
+  cycle 30 min,  4 holds, all readings  , samples 48, touched  4, learned although touched  0, refused although clean  0
+  cycle 30 min,  4 holds, reading missed, samples 44, touched  4, learned although touched  0, refused although clean  0
+  cycle 30 min,  8 holds, all readings  , samples 48, touched  8, learned although touched  0, refused although clean  0
+  cycle 30 min,  8 holds, reading missed, samples 40, touched  8, learned although touched  0, refused although clean  0
+  cycle 30 min, 12 holds, all readings  , samples 48, touched 12, learned although touched  0, refused although clean  0
+  cycle 30 min, 12 holds, reading missed, samples 36, touched 12, learned although touched  0, refused although clean  0
+  cycle 30 min, 16 holds, all readings  , samples 48, touched 16, learned although touched  0, refused although clean  0
+  cycle 30 min, 16 holds, reading missed, samples 32, touched 16, learned although touched  0, refused although clean  0
+  cycle 60 min,  0 holds, all readings  , samples 24, touched  0, learned although touched  0, refused although clean  0
+  cycle 60 min,  0 holds, reading missed, samples 16, touched  0, learned although touched  0, refused although clean  8
+  cycle 60 min,  4 holds, all readings  , samples 24, touched  4, learned although touched  0, refused although clean  0
+  cycle 60 min,  4 holds, reading missed, samples 20, touched  4, learned although touched  0, refused although clean  0
+  cycle 60 min,  8 holds, all readings  , samples 24, touched  8, learned although touched  0, refused although clean  0
+  cycle 60 min,  8 holds, reading missed, samples 16, touched  8, learned although touched  0, refused although clean  0
+  cycle 60 min, 12 holds, all readings  , samples 24, touched 12, learned although touched  0, refused although clean  0
+  cycle 60 min, 12 holds, reading missed, samples 12, touched 12, learned although touched  0, refused although clean  0
+  cycle 60 min, 16 holds, all readings  , samples 24, touched 16, learned although touched  0, refused although clean  0
+  cycle 60 min, 16 holds, reading missed, samples  8, touched  8, learned although touched  0, refused although clean  0
+  2.58 s
+
+PYTHONPATH=tests/hastub:tests python3 dev/audit/rca/R12-released-heat-defects/held_freeze.py --perturb (at 80da23ec):
+  cycle 30 min,  0 holds, all readings  , samples 48, touched  0, learned although touched  0, refused although clean  0
+  cycle 30 min,  0 holds, reading missed, samples 40, touched  0, learned although touched  0, refused although clean  0
+  cycle 30 min,  4 holds, all readings  , samples 48, touched  4, learned although touched  4, refused although clean  0
+  cycle 30 min,  4 holds, reading missed, samples 44, touched  4, learned although touched  4, refused although clean  0
+  cycle 30 min,  8 holds, all readings  , samples 48, touched  8, learned although touched  8, refused although clean  0
+  cycle 30 min,  8 holds, reading missed, samples 40, touched  8, learned although touched  8, refused although clean  0
+  cycle 30 min, 12 holds, all readings  , samples 48, touched 12, learned although touched 12, refused although clean  0
+  cycle 30 min, 12 holds, reading missed, samples 36, touched 12, learned although touched 12, refused although clean  0
+  cycle 30 min, 16 holds, all readings  , samples 48, touched 16, learned although touched 16, refused although clean  0
+  cycle 30 min, 16 holds, reading missed, samples 32, touched 16, learned although touched 16, refused although clean  0
+  cycle 60 min,  0 holds, all readings  , samples 24, touched  0, learned although touched  0, refused although clean  0
+  cycle 60 min,  0 holds, reading missed, samples 16, touched  0, learned although touched  0, refused although clean  8
+  cycle 60 min,  4 holds, all readings  , samples 24, touched  4, learned although touched  4, refused although clean  0
+  cycle 60 min,  4 holds, reading missed, samples 20, touched  4, learned although touched  0, refused although clean  0
+  cycle 60 min,  8 holds, all readings  , samples 24, touched  8, learned although touched  8, refused although clean  0
+  cycle 60 min,  8 holds, reading missed, samples 16, touched  8, learned although touched  0, refused although clean  0
+  cycle 60 min, 12 holds, all readings  , samples 24, touched 12, learned although touched 12, refused although clean  0
+  cycle 60 min, 12 holds, reading missed, samples 12, touched 12, learned although touched  0, refused although clean  0
+  cycle 60 min, 16 holds, all readings  , samples 24, touched 16, learned although touched 16, refused although clean  0
+  cycle 60 min, 16 holds, reading missed, samples  8, touched  8, learned although touched  0, refused although clean  0
+  2.48 s
+
+Cause of 60 min missed-reading difference vs R12-released-heat-defects.md (which pins 659aa761a9d8 / 72f45c779084):
+  At 659aa761a9d8 and 72f45c779084, BUFFER_COOLING_MAX_SAMPLE_HOURS = 3.0.
+  Commit 9198a1839e on main (prior to merge-base 5058e9d1086f) changed coordinator.py fold_buffer_cooling() to pass longest_h=_longest_h(self) = 1.5.
+  A 2.0 h sample (60 min cycle, one missed reading) is therefore rejected by dt_h <= longest_h even with 0 holds or --perturb.
+  All 8 cited commits in R12-released-heat-defects.md resolve locally:
+    4a615bccaa, 6f34b3a778, c2cb6262d4, 659aa761a9d8, 72f45c779084, 9a1f74428cbc, a9b977959cc3, a31ceba5b731

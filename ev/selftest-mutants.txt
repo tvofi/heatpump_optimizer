@@ -1,0 +1,58 @@
+python3 -I tools/audit/seat/selftest_mutants.py --self-test:
+  selftest_mutants self-test: 103 checks, 0 failed
+python3 -I tools/audit/seat/selftest_mutants.py --null:
+  RESULT mutant=NULL_merge_pr rc=0 fails=0
+  RESULT mutant=NULL_fold_ledger rc=0 fails=0
+  RESULT mutant=NULL_agy_dispatch_brief rc=0 fails=0
+  RESULT mutant=NULL_agy_compact_done rc=0 fails=0
+  RESULT mutant=NULL_ci_pause rc=0 fails=0
+  RESULT mutant=NULL_ci_probe rc=0 fails=0
+  RESULT mutant=NULL_agy_cloud_dispatch rc=0 fails=0
+  RESULT mutant=NULL_text_ledger rc=0 fails=0
+  RESULT mutant=NULL_plan_audit rc=0 fails=0
+  RESULT mutant=NULL_worktree_gc rc=0 fails=0
+  RESULT mutant=NULL_scorecard rc=0 fails=0
+python3 -I tools/audit/seat/selftest_mutants.py <all 35 plants>:
+  RESULT mutant=merge_pr_head_moved rc=1 fails=1
+  RESULT mutant=fold_wrong_round rc=1 fails=1
+  RESULT mutant=fold_missing_nearest rc=1 fails=1
+  RESULT mutant=fold_empty_mechanism rc=1 fails=1
+  RESULT mutant=fold_sweep_unknown_class rc=1 fails=1
+  RESULT mutant=fold_missing_beyond_finding rc=1 fails=1
+  RESULT mutant=fold_inline_unresolved_ref rc=1 fails=1
+  RESULT mutant=fold_class_enum_missing rc=1 fails=1
+  RESULT mutant=fold_class_enum_bad_char rc=1 fails=1
+  RESULT mutant=dispatch_brief_unread_prompt rc=1 fails=1
+  RESULT mutant=compact_done_missing_corpus rc=1 fails=4
+  RESULT mutant=compact_done_missing_hooks rc=1 fails=3
+  RESULT mutant=compact_done_dead_daemon rc=1 fails=2
+  RESULT mutant=ci_pause_skip_fork rc=1 fails=1
+  RESULT mutant=ci_pause_unreadable_comments rc=1 fails=1
+  RESULT mutant=ci_probe_push_unreadable rc=1 fails=2
+  RESULT mutant=ci_probe_push_failed rc=1 fails=1
+  RESULT mutant=ci_probe_dispatch_bad_workflow rc=1 fails=1
+  RESULT mutant=ci_probe_bad_f_flag rc=1 fails=1
+  RESULT mutant=cloud_dispatch_unknown_model rc=1 fails=1
+  RESULT mutant=cloud_dispatch_reviewer_no_pr rc=1 fails=1
+  RESULT mutant=cloud_dispatch_cirunner_bad_args rc=1 fails=1
+  RESULT mutant=cloud_dispatch_unknown_role rc=1 fails=1
+  RESULT mutant=cloud_dispatch_empty_cid rc=1 fails=1
+  RESULT mutant=cloud_dispatch_no_repo_dir rc=1 fails=1
+  RESULT mutant=cloud_dispatch_bad_id rc=1 fails=1
+  RESULT mutant=text_ledger_plant_refusal rc=1 fails=1
+  RESULT mutant=text_ledger_short_row rc=1 fails=1
+  RESULT mutant=text_ledger_noclaim_verdict rc=1 fails=1
+  RESULT mutant=text_ledger_unknown_kind rc=1 fails=1
+  RESULT mutant=plan_audit_ablate rc=1 fails=1
+  RESULT mutant=plan_audit_stale_fork rc=1 fails=1
+  RESULT mutant=plan_audit_instrument_mismatch rc=1 fails=0
+  RESULT mutant=worktree_gc_class_c_unpushed rc=1 fails=3
+  RESULT mutant=scorecard_window_cancel rc=1 fails=1
+  SUMMARY: 35/35 killed; survivors/err=[]
+
+Detail on plan_audit_instrument_mismatch (rc=1 fails=0):
+  tools/audit/seat/plan_audit.py self_test creates p_fork={"instrument":"aaaa1111aaaa"} and
+  p_stamp={"instrument":"bbbb2222bbbb"} without structure/tripwires/behaviour/mutation/coupling.
+  With `if fork["instrument"] != stamp["instrument"]:` mutated to `if False:`, main(["compare", ...])
+  raises KeyError: 'structure' at compare_snapshots (line 343) before reaching t("main compare refuses mismatched instrument", ...).
+  selftest_mutants.py line 370 treats rc != 0 (even with fails=0) as killed, matching its docstring ("requires the self-test to go red (rc != 0)").

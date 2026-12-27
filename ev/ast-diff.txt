@@ -1,0 +1,35 @@
+merge-base: 5058e9d1086f91df5e33afec140ce3120f1197e2
+origin/main: 4d5b96bb01332597d49d4138b425ee278c4b6766
+head: 80da23ecb1be77824064c731c1a42341a4bee3ec
+role diff on origin/main (dev/governance/roles/): empty
+git merge-tree --write-tree origin/main HEAD: exit 0 (no conflicts)
+total changed files (5058e9d1...80da23ec): 471 (7205 insertions, 5696 deletions)
+sensitive paths touched: .github/workflows/governance.yml (2 lines added), tools/policy/agreement.mjs (comment-only)
+custom_components/, VERSION, manifest.json, RELEASE_NOTES.md, tests/golden/, *_budgets.json: untouched
+AST diff over 392 .py files: 379 doc/comment-only, 13 code-changed, 0 errors:
+  ADDED: dev/audit/rca/R12-released-heat-defects/held_freeze.py
+  ADDED: tools/audit/seat/selftest_mutants.py
+  CODE: tools/audit/fold_ledger.py
+  CODE: tools/audit/seat/agy_cloud_dispatch.py
+  CODE: tools/audit/seat/agy_dispatch_brief.py
+  CODE: tools/audit/seat/ci_pause.py
+  CODE: tools/audit/seat/ci_probe.py
+  CODE: tools/audit/seat/plan_audit.py
+  CODE: tools/audit/seat/r10_deeplink_mutants.py
+  CODE: tools/audit/seat/round_metrics_selftest.py
+  CODE: tools/audit/seat/scorecard_selftest.py
+  CODE: tools/audit/text_ledger.py
+  CODE: tools/ci/selftest_scope.py
+Non-Python .sh/.mjs/.js check (64 files): 61 comment-only, 3 code-changed:
+  tools/audit/seat/agy_compact_done.sh
+  tools/audit/seat/merge_pr.sh
+  tools/audit/worktree_gc.sh
+Merge commit 80da23ec combined resolutions:
+  tests/doc_claims.py: kept PR docstring rewrite + main store_schema import
+  tests/finite_boundary.py: kept PR docstring rewrite + main _store_schema.Domain
+Other files:
+  tests/closures.json (+held_freeze.py, +selftest_mutants.py, +row_position.py, +run_twins.py)
+  tests/closures_recorded/tests/*.json (10 recorded timings from closures-autofix 2457760039)
+  tools/ci/selftest_closures.json (+mutant-driver-anchors entries, +selftest_scope.py)
+  dev/audit/rca/R12-released-heat-defects.md
+  dev/programme/delivery/4954.md

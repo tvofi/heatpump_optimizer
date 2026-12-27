@@ -1,0 +1,42 @@
+Head: 80da23ecb1be77824064c731c1a42341a4bee3ec
+Run 52105798080 (CI code):
+  gate: success (job 161235370131)
+  pr-contract / pr-contract: success (job 161232687315)
+    PR-BODY: 0 error(s) in /tmp/pr-body.md
+    FIGURES: 0 resolved, 0 not verified, 0 refused
+    CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+  tests / graders-head-copy: success (job 161226689217)
+  governance / instrument-self-tests: success (job 161203578653)
+  governance / policy-docs: success (job 161203580170)
+    RESULT read=58 ignored=29 declared_none=40 blind=0 dead=0 refused=0 runs=162 seconds=432.0
+    TOTAL: 0 error(s) across 58 policy file(s)
+  governance / wave-script: success
+  governance / env-matrix: success
+  tests / closures: success (job 161203541749)
+  tests / mutation: success (job 161203592720)
+    MUTATION TABLE -- scope changed: no production code line added or modified against the base
+    MUTATION TABLE PASSED (empty scope)
+  arch-score / arch-score: success (job 161203541594)
+    Architecture score: dS +0.0000 NULL
+    PASS: dS +0.0000 NULL, no gate metric rose
+  tests / fast (3.14, 1/4): success (11 test scripts)
+  tests / fast (3.14, 2/4): success (8 test scripts; env_drift.py --claims-only 1s, --all 640s)
+  tests / fast (3.14, 3/4): success (13 test scripts; ALL CARD CHECKS PASSED)
+  tests / fast (3.14, 4/4): success (11 test scripts; doc_claims.py 255s)
+  tests / nightly-status: failure (job 161203539085)
+    NIGHTLY FAILED: slow failed last night.
+    scheduled run 52033890447, 2026-12-27T00:49:32+00:00, head aa618b5, run conclusion 'failure'
+    failing jobs: slow failure (job 160887363455)
+    Note: REPORTER_INPUTS touched (.github/workflows/governance.yml, tests/delivery_status.py), so exemption is void; unanswered in PR body ## Red checks.
+Run 52105797703 (CI edit): gate failure: "FAIL run(s) [52105798080] at this head are still being judged; their gate decides"
+Run 52105804043 (CI review): gate failure: "FAIL run(s) [52105798080] at this head are still being judged; their gate decides"
+Prior head failures in range:
+  e9baed6a4a9820c3db0bba2b71298ea6caf20d4f: []
+  47dc4d687bfac64a198c6a2bcf8f760b76634591: gate, pr-contract / pr-contract, tests / closures, tests / fast (3.14, 1/4), tests / nightly-status (governance / instrument-self-tests was cancelled)
+  ea5cff29450ff07ccc96f33d9562d48e66c886cb: tests / nightly-status (others cancelled)
+  24577600396957320f4ee8c00bdc6c3d5ec64cab: gate, pr-contract / pr-contract, tests / fast (3.14, 1/4), tests / nightly-status
+  ceb0be114a5c7f3bb9721054276f210c92d97266: []
+PR metadata check:
+  mergeable: MERGEABLE, mergeStateStatus: BLOCKED
+  title: ci(r12): tools batch 3 — install-replay, finder-pairs, setup-tests P1, text-tests-readme, comments-tooling-tests
+  (diff omits install-replay, finder-pairs, setup-tests P1, text-tests-readme; actually carries 76bdc70197, fe39ece684, 7eb934e193, 81e323646d, 07761b5142, e9baed6a4a, 47dc4d687b, 2457760039, ceb0be114a)
