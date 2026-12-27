@@ -17908,7 +17908,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
   }
-  // R12 r2 pins. Zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells.
+  // R12 r2 pins. Zero <text>-vs-pipe stroke (+2 px) collisions across all cells.
   // Jacket + wood_coil draws no internal coil inside dhw_tank (M15).
   // 3-way mixing_valve and slab_shunt match processPlace port triangles and labels.
   // Non-diverter installs with meter_leg === "a" read flow_meter_entity as measured (M01/M24).
@@ -17943,7 +17943,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         }
       }
     }
-    check("process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells",
+    check(`process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all ${pvCells.length} cells`,
       tpBad.length === 0, tpBad.slice(0, 4).join(" | "));
     const m15 = JSON.parse(execFileSync("python3", ["-c",
       "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from plant_cells import TWO_TANK;"
