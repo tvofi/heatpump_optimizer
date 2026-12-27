@@ -414,8 +414,7 @@ class LegionellaGuard:
         # A boost still younger than its bound resumes; an older one is dropped.
         started, now = record.cycle_started, dt_util.now()
         if started is not None and 0 <= utc_elapsed_seconds(now, started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0:
-            self._open(started, now, record.programme_on, record.programme_off)
-            cast(RunningCycle, self.cycle).shown = True
+            self._open(started, now, record.programme_on, record.programme_off, shown=True)
             self._note_peak(record.cycle_peak, now)
 
     def _snapshot(self) -> CycleRecord:
@@ -569,10 +568,10 @@ class LegionellaGuard:
                 and not predates(self._action().get("plan_start"), self.last_cycle) and self._interrupted(now) is None)
 
     def _open(self, started: datetime, now: datetime, programme_on: bool = False,
-              programme_off: bool = False) -> None:
+              programme_off: bool = False, shown: bool = False) -> None:
         """Begin following a boost that started at ``started``."""
         self.cycle = RunningCycle(
-            started, now, programme_on or self.disinfect.observed is True, programme_off)
+            started, now, programme_on or self.disinfect.observed is True, programme_off, shown=shown)
 
     def _note_peak(self, tank_c: float | None, now: datetime) -> None:
         """Feed a reading to the followed cycle."""

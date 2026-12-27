@@ -50,11 +50,11 @@ class RunningCycle:
     """A boost followed from its start: its peak and the programme switch."""
 
     def __init__(self, started: datetime | None, now: datetime | None = None, programme_on: bool = False,
-                 programme_off: bool = False) -> None:
+                 programme_off: bool = False, shown: bool = False) -> None:
         self.started = started
         #: The plan has shown the tank reaching the temperature and holding it:
         #: only such a cycle is held, any other ends as the plan moves on.
-        self.shown = False
+        self.shown = shown
         self.peak: float | None = None
         #: The lowest reading since the tank last climbed, and when it did.
         self._low = 0.0

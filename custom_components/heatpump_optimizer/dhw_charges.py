@@ -222,7 +222,7 @@ def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt:
     return False
 
 
-def _forced_off_with(
+def forced_off_with(
     forced_off: np.ndarray | None, off_steps: Any, n_steps: int
 ) -> np.ndarray:
     """``forced_off`` with the quiet Off window's steps OR'd in (#1910).
@@ -242,7 +242,7 @@ def _forced_off_with(
     return forced_off | mask
 
 
-def _with_placement_ban(
+def with_placement_ban(
     forced_off: np.ndarray | None, ban: np.ndarray | None, n_steps: int
 ) -> np.ndarray | None:
     """``forced_off`` with a caller's placement ban OR'd in; unchanged with none.
@@ -251,17 +251,17 @@ def _with_placement_ban(
     ``off_steps`` a ban moves no disinfection step, and a manual force-on pin
     inside it still wins, because the pins are overlaid after the placement.
     """
-    return forced_off if ban is None else _forced_off_with(forced_off, ban, n_steps)
+    return forced_off if ban is None else forced_off_with(forced_off, ban, n_steps)
 
 
-def _legionella_off_mask(off_steps: Any, n_steps: int) -> np.ndarray | None:
+def legionella_off_mask(off_steps: Any, n_steps: int) -> np.ndarray | None:
     """The Off window as a horizon mask, or None when there is no window."""
     if off_steps is None:
         return None
-    return _forced_off_with(None, off_steps, n_steps)
+    return forced_off_with(None, off_steps, n_steps)
 
 
-def _legionella_charge(
+def legionella_charge(
     n_steps: int, p_dhw_run: float, off: np.ndarray | None
 ) -> np.ndarray:
     """Flat-out DHW power for the reach simulation, zero on Off steps.
@@ -280,7 +280,7 @@ def _legionella_charge(
     return np.where(off, 0.0, power)
 
 
-def _place_legionella_step(
+def place_legionella_step(
     prices: np.ndarray, first: int, limit: int, off: np.ndarray | None
 ) -> int | None:
     """Cheapest step in ``[first, limit)`` the Off window leaves runnable.
