@@ -1193,6 +1193,7 @@ def _is_header_corpus(rel: str) -> bool:
     """The live-header harness corpus tests/harness_headers.py DISCOVERY opens.
 
     Function ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and
+    ``dev/audit/harnesses/*.py``, and
     reads each match's head for the ``live-header`` marker. Every matching file
     is a read the recorder sees, whether executed or marked or not. A change
     to any of them can flip the executed set itself. Issue #817 moved the first
@@ -1219,6 +1220,10 @@ def _is_header_corpus(rel: str) -> bool:
         and parts[0] == "dev" and parts[1] == "audit" and parts[2] == "rounds"
         and parts[3].startswith("round") and parts[4].startswith("D")
         and parts[5].endswith(".py") and parts[5] != "__init__.py"
+    ) or (
+        len(parts) == 4
+        and parts[0] == "dev" and parts[1] == "audit" and parts[2] == "harnesses"
+        and parts[3].endswith(".py") and parts[3] != "__init__.py"
     )
 
 
@@ -4510,7 +4515,11 @@ def selftest() -> int:
         and not _is_header_corpus("tools/audit/round3/D2/dst_window_factors.py")
         and not _is_header_corpus("dev/audit/rounds/round3/D2/__init__.py")
         and not _is_header_corpus("dev/audit/rounds/round3/D2/sub/x.py")
-        and not _is_header_corpus("dev/audit/rounds/round3/notD/x.py"),
+        and not _is_header_corpus("dev/audit/rounds/round3/notD/x.py")
+        and _is_header_corpus("dev/audit/harnesses/x.py")
+        and not _is_header_corpus("dev/audit/harnesses/__init__.py")
+        and not _is_header_corpus("dev/audit/harnesses/sub/x.py")
+        and not _is_header_corpus("dev/audit/harnesses/x.json"),
         "the path-length arm did not move with the corpus",
     )
 

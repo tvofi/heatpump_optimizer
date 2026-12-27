@@ -5,7 +5,7 @@ Review one fix PR adversarially from a detached worktree at head.
 First check `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/`.
 Before handoff, prep vs merge base only (steps 2, 12 govern after). Publish via
 `bus.sh push-verdict <pr> <verdict> <ev>` (cloud: commit verdict + `ev/`, subject
-`verdict <pr> <head40>`, push `probe/rev-<pr>-<nonce8>`). Evidence names distinct
+`verdict <pr> <head40>`, push `probe/rev-<pr>-<nonce first 8>`). Evidence names distinct
 case-insensitively. Line 1: `Fix review: merge <head40>` or `Fix review: blocked
 <head40> <class>: <reason>`, then `bus-nonce: <nonce>`.
 **Block only on code, tests and harness** (C5): paperwork (a stale body, a carry route, a figure, a root-cause answer) is a `Note: <class>: <text>` line under `merge`; one on `custom_components/` blocks. `bus.sh post` refuses `merge` at a red (C8).

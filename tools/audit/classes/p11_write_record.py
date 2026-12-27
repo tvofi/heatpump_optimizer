@@ -891,6 +891,17 @@ def alias_controls() -> int:
             "    def shadow_walrus(self, w, fd):\n"
             "        if (os := w):\n"
             "            os.send(fd)\n"
+            "    def make(self) -> 'Writer':\n"
+            "        return self\n"
+            "    def shadow_except(self, fd):\n"
+            "        try:\n"
+            "            pass\n"
+            "        except Exception as os:\n"
+            "            os.send(fd)\n"
+            "    def shadow_call(self, xs, fd):\n"
+            "        for os in xs:\n"
+            "            r = os.make()\n"
+            "            r.send(fd)\n"
         )
         p = Package(pkg)
         checks = [
@@ -901,6 +912,9 @@ def alias_controls() -> int:
             ("with ctx as os shadows external", ("a.py", "Writer.shadow_with") in p.writers),
             ("os: Writer = w shadows external", ("a.py", "Writer.shadow_ann") in p.writers),
             ("walrus (os := w) shadows external", ("a.py", "Writer.shadow_walrus") in p.writers),
+            ("except Exception as os shadows external", ("a.py", "Writer.shadow_except") in p.writers),
+            ("shadowed call-return os.make().send", ("a.py", "Writer.shadow_call") in p.writers),
+            ("null: Writer.make itself is not a writer", ("a.py", "Writer.make") not in p.writers),
         ]
         failed = [name for name, ok in checks if not ok]
         for name, ok in checks:
