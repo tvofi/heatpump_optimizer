@@ -1,7 +1,10 @@
 {
   "job_id": "ciproxy-combi-layered-heavy",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T11:24:18Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ciproxy-combi-layered-12331b79"
+  ],
+  "updated_at": "2026-12-27T13:00:58Z",
+  "note": "done: backtest 25/25, features_dhw 81/81, features_model 726/726 PASS; stress 138/139 FAIL; structure rc=2 (2 gains)"
 }

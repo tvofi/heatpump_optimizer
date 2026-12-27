@@ -1,14 +1,13 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T11:45:00Z",
+  "updated_at": "2026-12-27T13:00:58Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "ciproxy-combi-layered-heavy",
     "fix-r12-class-close-gov-p2"
   ],
-  "load_avg": 11.62,
-  "mem_free_mb": 2044,
-  "note": "fix-r12-closeout-cleanup-dryrun done; 2 active"
+  "load_avg": 2.61,
+  "mem_free_mb": 1546,
+  "note": "ciproxy-combi-layered-heavy done; 1 active"
 }
