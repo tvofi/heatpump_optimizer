@@ -209,7 +209,7 @@ def _price_reference(optimizer: Any, h: Any, planner: Any) -> NoReturn:
     power, _end = optimizer._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
     paid, none = optimizer._solve_objectives(h)[3], np.zeros(h.n_steps)
     raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
-        h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_setpoint, paid, power, none, none, h.humidity)[1])
+        h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_tank_setpoint, paid, power, none, none, h.humidity)[1])
 
 
 def reference_cost(optimizer: Any, inputs: Any) -> float:

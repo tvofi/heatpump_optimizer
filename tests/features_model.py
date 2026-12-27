@@ -12400,7 +12400,7 @@ else:
         ("thermal_model.py", "dhw_tank_setpoint"),
         ("thermal_model.py", "apply_dhw_coil"),
         ("dhw_planner.py", "_dhw_planner_draws"),
-        ("coordinator.py", "_dhw_setpoint_sweep"),
+        ("dhw_learning.py", "setpoint_sweep"),
         ("coordinator.py", "_dhw_payload"),
         ("coordinator.py", "_dhw_view"),
         ("config_flow.py", "_plumbing_errors"),
