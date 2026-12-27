@@ -1,0 +1,15 @@
+{
+  "id": "fix-pr4958-rebase",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-pr4958-r3",
+  "pr": 4958,
+  "head": "74bb3f4484a4",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-pr4958-rebase.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pr4958-r3",
+    "refs/heads/handoff-body/r12-pr4958-r3"
+  ],
+  "created_at": "2026-12-27T17:46:46Z"
+}
