@@ -1,0 +1,51 @@
+# n_objective_as_money.py
+RESULT seams=0
+perturb=frame-hands-on:
+SEAM fixture.py:41 _Reference paid_cost_of=objective
+RESULT seams=1
+perturb=frame-books:
+SEAM fixture.py:40 baseline_cost=float(objective(baseline_power))
+RESULT seams=1
+perturb=path-economics:
+SEAM fixture.py:34 _baseline_dhw_economics cost_fn=ref.objective
+RESULT seams=1
+perturb=path-inline-predicted:
+SEAM fixture.py:31 _Solved predicted_cost=float(ref.objective(heat_space))
+RESULT seams=1
+perturb=path-inline-baseline:
+SEAM fixture.py:31 _Solved baseline_cost=float(ref.objective(baseline_power))
+RESULT seams=1
+
+# comfort_band.py in-memory mutations
+baseline: SURVIVED []
+199 BOOLOP: KILLED [1, 2, 4, 5, 6, 7, 8, 10]
+199 CMP_BOUND day<=min: KILLED [1, 7, 8]
+199 CMP_BOUND day>=max: KILLED [2, 10]
+199 GUARD_OFF: KILLED [0, 3, 9]
+210 BOOLOP: KILLED [0, 1, 2, 3, '4:TypeError', 6, 8, 9, 10]
+210 CMP_BOUND night<=limit: KILLED [0, 6]
+210 CMP_BOUND limit<SEL_MAX: KILLED [7]
+210 GUARD_OFF: KILLED [5, 7]
+220 CMP_BOUND night>=max: KILLED [10]
+220 GUARD_OFF: KILLED [9]
+
+# get_temp_bounds / solve_bands / holiday_setback
+floors: [(18.5, 19.0), (19.0, 19.0), (18.0, 19.0), (16.0, 19.0)]
+wide: [15.0, 15.5, 14.5, 15.0, 13.0]
+holiday night: 14.0 normal night: 16.0
+solve_bands m=15.5 o=1.0 -> night_floor=14.5
+solve_bands m=17.0 o=1.0 -> night_floor=15.0
+solve_bands m=19.0 o=0.0 -> night_floor=17.5
+solve_bands m=16.0 o=3.0 -> night_floor=13.0
+
+# merge-tree, protected files, translations, harness install count
+merge-tree origin/main HEAD: 7ba78779b2e2d5fc706b008aef8f3f62b4e905be (rc=0)
+protected files diff lines: 0
+dev/governance/roles diff lines: 0
+custom_components/heatpump_optimizer/translations/da.json missing= 0 extra= 0
+custom_components/heatpump_optimizer/translations/de.json missing= 0 extra= 0
+custom_components/heatpump_optimizer/translations/en.json missing= 0 extra= 0
+custom_components/heatpump_optimizer/translations/fi.json missing= 0 extra= 0
+custom_components/heatpump_optimizer/translations/nb.json missing= 0 extra= 0
+custom_components/heatpump_optimizer/translations/sv.json missing= 0 extra= 0
+r12_solve_frame_ab installs: 86

@@ -1,0 +1,90 @@
+# Live CI check-runs at d0eadbba678e4ec26eb88795badd408e18e085e0
+arch-score / arch-score	completed	success
+arch-score / arch-score	completed	success
+arch-score	completed	skipped
+budget-raise-gate / budget-raise-gate	completed	success
+budget-raise-gate / budget-raise-gate	completed	success
+budget-raise-gate / budget-raise-gate	completed	success
+cancel-superseded	completed	success
+cancel-superseded	completed	success
+cancel-superseded	completed	success
+codeql / Analyze (actions)	completed	success
+codeql / Analyze (javascript-typescript)	completed	success
+codeql / Analyze (python)	completed	success
+codeql	completed	skipped
+codeql	completed	skipped
+CodeQL	completed	success
+gate	completed	failure
+gate	completed	failure
+governance	completed	skipped
+governance	completed	skipped
+governance / env-matrix	completed	success
+governance / instrument-self-tests	in_progress	
+governance / policy-docs	completed	success
+governance / record	completed	skipped
+governance / wave-script	completed	success
+hassfest	completed	skipped
+hassfest	completed	skipped
+hassfest / hassfest	completed	success
+kernel-points	completed	skipped
+kernel-points	completed	skipped
+kernel-points	completed	skipped
+pr-contract	completed	skipped
+pr-contract	completed	skipped
+prelude	completed	success
+prelude	completed	success
+prelude	completed	success
+sweep-self	completed	skipped
+sweep-self	completed	skipped
+tests / arch-instrument	completed	success
+tests / briefs	completed	success
+tests / browser	in_progress	
+tests / closure-scope	completed	success
+tests / closures	in_progress	
+tests	completed	skipped
+tests	completed	skipped
+tests / coverage	in_progress	
+tests / fast (3.14, 1/4)	in_progress	
+tests / fast (3.14, 2/4)	in_progress	
+tests / fast (3.14, 3/4)	in_progress	
+tests / fast (3.14, 4/4)	in_progress	
+tests / mutation	completed	failure
+tests / mutation-pins (1)	in_progress	
+tests / mutation-pins (2)	completed	success
+tests / mutation-pins (3)	in_progress	
+tests / nightly-ha (floor)	completed	success
+tests / nightly-ha (stable)	completed	success
+tests / nightly-status	completed	failure
+tests / replay	in_progress	
+tests / typing	completed	success
+validate	completed	skipped
+validate	completed	skipped
+validate / validate-hacs	completed	success
+
+# tests / mutation (161226851116)
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:199 BOOLOP: if (night_limit is not None and day < minimum) or day > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:199 CMP_BOUND*2: if (night_limit is not None and day < minimum) or day > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:199 GUARD_OFF: if (night_limit is not None and day < minimum) or day > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:210 BOOLOP: if night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:210 CMP_BOUND*2: if night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:210 GUARD_OFF: if night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:220 CMP_BOUND: elif night > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:220 GUARD_OFF: elif night > maximum:
+    ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:453 BOOLOP: for f in fields(cls) if f.metadata and f.name in merged}
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3070 CLAMP_DROP*2: floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp -
+MUTATION TABLE REFUSED -- 267 unpinned site(s) against 254 at the ratchet base 4d5b96bb01332597d49d4138b425ee278c4b6766, 13 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+
+# tests / nightly-status (161226851164)
+NIGHTLY FAILED: slow failed last night.
+  scheduled run 52033890447, 2026-12-27T00:49:32+00:00, head aa618b5, run conclusion 'failure'
+  failing jobs:
+    slow  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/52033890447/job/160887363455
+
+# arch-score / arch-score (161226851243)
+merge base 4d5b96bb0133, head d0eadbba678e
+Architecture score: dS +3.7054 IMPROVES
+  duplication_copies 3 -> 2  +3.7054
+PASS: dS +3.7054 IMPROVES, no gate metric rose
+
+# gate jobs 161231084560 and 161231285907
+FAIL run(s) [52139482939] at this head are still being judged; their gate decides

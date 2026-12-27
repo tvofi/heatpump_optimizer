@@ -1,0 +1,83 @@
+# AST equivalence proof: 618ba99df8 -> 65915c84f67f
+origin/main:
+  config_flow.py: (4032, {'HeatPumpOptimizerConfigFlow': 685, 'HeatPumpOptimizerOptionsFlow': 549})
+  const.py: (2087, {})
+  entry_config.py: (686, {'EntryConfig': 312})
+  optimizer.py: (6813, {'OptimizationConfig': 220, 'HeatPumpOptimizer': 3119})
+  comfort_band.py: (310, {})
+618ba99df8:
+  config_flow.py: (4034, {'HeatPumpOptimizerConfigFlow': 686, 'HeatPumpOptimizerOptionsFlow': 549})
+  const.py: (2089, {})
+  entry_config.py: (687, {'EntryConfig': 313})
+  optimizer.py: (6816, {'OptimizationConfig': 223, 'HeatPumpOptimizer': 3119})
+  comfort_band.py: (324, {})
+65915c84f67f:
+  config_flow.py: (4030, {'HeatPumpOptimizerConfigFlow': 684, 'HeatPumpOptimizerOptionsFlow': 549})
+  const.py: (2087, {})
+  entry_config.py: (684, {'EntryConfig': 310})
+  optimizer.py: (6812, {'OptimizationConfig': 223, 'HeatPumpOptimizer': 3119})
+  comfort_band.py: (324, {})
+9ef9a47957:
+  config_flow.py: (4032, {'HeatPumpOptimizerConfigFlow': 685, 'HeatPumpOptimizerOptionsFlow': 549})
+  const.py: (2087, {})
+  entry_config.py: (686, {'EntryConfig': 312})
+  optimizer.py: (6810, {'OptimizationConfig': 220, 'HeatPumpOptimizer': 3021})
+  comfort_band.py: (310, {})
+HEAD:
+  config_flow.py: (4030, {'HeatPumpOptimizerConfigFlow': 684, 'HeatPumpOptimizerOptionsFlow': 549})
+  const.py: (2087, {})
+  entry_config.py: (684, {'EntryConfig': 310})
+  optimizer.py: (6809, {'OptimizationConfig': 223, 'HeatPumpOptimizer': 3021})
+  comfort_band.py: (324, {})
+
+AST identical ignoring formatting (config_flow.py): True
+AST identical ignoring formatting (const.py): True
+AST identical ignoring formatting (entry_config.py): True
+AST identical ignoring formatting (optimizer.py): True
+
+# Budget arithmetic (MODULE_LOC_LIMIT=2000, GOD_CLASS_LOC_LIMIT=300)
+origin/main tests/structure_budgets.json: module_excess_loc=19719, class_excess_loc=15400, duplication_copies=1
+618ba99df8 vs origin/main: module_excess_loc +7 (config_flow +2, const +2, optimizer +3); class_excess_loc +2 (HeatPumpOptimizerConfigFlow +1, EntryConfig +1)
+65915c84f67f vs 618ba99df8 (AST identical): module_excess_loc -10 (config_flow -4, const -2, optimizer -4); class_excess_loc -5 (HeatPumpOptimizerConfigFlow -2, EntryConfig -3)
+9ef9a47957 vs origin/main (_framed refactor): module_excess_loc -3 (optimizer -3); class_excess_loc -98 (HeatPumpOptimizer -98); duplication_copies -1
+HEAD without 65915c84f67f formatting: module_excess_loc = 19719 + 7 - 3 = 19723 (+4 over origin/main budget 19719)
+HEAD with 65915c84f67f formatting: module_excess_loc = 19713 (-6 vs origin/main); class_excess_loc = 15299 (-101 vs origin/main)
+
+# Planted move on tests/structure.py:module_excess()
+AST identical: True
+module_excess multi: 6 packed: 3 delta: -3
+
+# Collateral pin break: 62fecd61d359 deleted EntryConfig.from_mapping.BOOLOP.576e32d5.json
+Cause: 65915c84f67f folded parsed dict comprehension in entry_config.py from 5 lines to 2 lines
+EntryConfig.from_mapping BOOLOP (or): KILLED KeyError: 'away_presence_entity'
+
+# git show --stat 65915c84f67f
+commit 65915c84f67f2ae80e7391d7568ed12ae9401b5a
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 27 15:13:43 2026 +0000
+
+    refactor(r12): pay down structure LOC breaches for night_min_offset
+    
+    Cleanly unwrap and fold neighboring lines in the four modules that pushed
+    R12-OWNER-NIGHT-MINIMUM past tests/structure_budgets.json:
+    - config_flow.py: pack four neighboring DEFAULT_* imports onto one line
+      and fold outer Schema/_wizard_fields parentheses in async_step_temperature
+      (4034 -> 4030, HeatPumpOptimizerConfigFlow 686 -> 684)
+    - const.py: unwrap parenthesized CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY
+      constant string (2089 -> 2087)
+    - entry_config.py: tighten parsed dict comprehension in
+      EntryConfig.from_mapping (EntryConfig 313 -> 310)
+    - optimizer.py: pack six neighboring REASON_* imports onto two lines
+      (6816 -> 6812)
+    
+    Behavior is unchanged. Record the two improved structure budgets downward
+    (recorded_at 5058e9d1086f91df5e33afec140ce3120f1197e2):
+    - class_excess_loc: 15400 -> 15397 (-3)
+    - module_excess_loc: 19719 -> 19716 (-3)
+
+ .../heatpump_optimizer/config_flow.py              | 34 ++++++++++------------
+ custom_components/heatpump_optimizer/const.py      |  4 +--
+ .../heatpump_optimizer/entry_config.py             |  7 ++---
+ custom_components/heatpump_optimizer/optimizer.py  |  8 ++---
+ tests/structure_budgets.json                       |  6 ++--
+ 5 files changed, 23 insertions(+), 36 deletions(-)

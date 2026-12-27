@@ -1,0 +1,71 @@
+# tests/structure.py (head d0eadbba678e4ec26eb88795badd408e18e085e0)
+  class_excess_loc = 15299 (every class's span past 300, summed; the coordinator's 779 helper lines count in its span)
+  seam_cut_total = 400
+RESULT class_excess_loc=15299 count
+RESULT duplication_copies=0 count
+RESULT functions_cc_over_15=24 count
+RESULT functions_cc_over_25=6 count
+RESULT module_excess_loc=19713 count
+RESULT seam_cut_total=400 count
+RESULT unloaded_package_imports=0 count
+  ok   class_excess_loc 15299 <= 15299
+  ok   duplication_copies 0 <= 0
+  ok   functions_cc_over_15 24 <= 24
+  ok   functions_cc_over_25 6 <= 6
+  ok   module_excess_loc 19713 <= 19713
+  ok   seam_cut_total 400 <= 400
+  ok   unloaded_package_imports 0 <= 0
+STRUCTURE RATCHET PASSED
+
+# tests/closure.py no-copies
+=== CLOSURE NO-COPIES ===
+closure: no test file defines a symbol production also defines
+
+# tests/env_drift.py --claims-only origin/main
+=== ENV DRIFT CLAIMS ===
+claims hygiene: origin/main ok
+
+# tests/guard_pins.py
+
+ALL 659 GUARD PIN CHECKS PASSED
+
+# tools/pr/ci_predict.py --base origin/main --only mutation
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:199 BOOLOP: if (night_limit is not None and day < minimum) or day > maxi
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:199 CMP_BOUND*2: if (night_limit is not None and day < minimum) or day > maxi
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:199 GUARD_OFF: if (night_limit is not None and day < minimum) or day > maxi
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:210 BOOLOP: if night_limit is not None and night < night_limit <= COMFOR
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:210 CMP_BOUND*2: if night_limit is not None and night < night_limit <= COMFOR
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:210 GUARD_OFF: if night_limit is not None and night < night_limit <= COMFOR
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:220 CMP_BOUND: elif night > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:220 GUARD_OFF: elif night > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:453 BOOLOP: for f in fields(cls) if f.metadata and f.name in merged}
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3070 CLAMP_DROP*2: floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidene
+CI PREDICT: 10 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: no closures, fast, governance or instrument red predicted against 4d5b96bb0133 (a data-file read is not seen)
+RC=0
+=== REF PRIVACY ===
+RC=0
+
+# dev/audit/rounds/round4/D6/claims.py
+RESULT claims_extracted=125 claims
+RESULT claims_checked=125 claims
+RESULT claims_true=123 claims
+RESULT claims_false=0 claims
+RESULT claims_stale=0 claims
+RESULT claims_unverifiable=2 claims
+RESULT arch_modules_on_disk=145 modules
+RESULT arch_map_listed=145 modules
+RESULT arch_map_missing=0 modules
+RESULT arch_map_phantom=0 modules
+RESULT ha_importers_unnamed=0 modules
+RESULT ha_module_level_importers=46 modules
+RESULT config_defaults_compared=106 rows
+RESULT config_ranges_compared=112 rows
+RESULT thread_factor=1.0
+RESULT load1=10.08
+RESULT swapins=0
+  UNVERIFIABLE   C109  README.md + docs/how-it-works.md: the links to docs/audit-2026-08.md, docs/audit-2026-09.md and docs/backlog.md re
+  UNVERIFIABLE   C111  README.md + docs/*.md: every external link answers 200 to a HEAD request (23 links)
+
+# merge-tree against updated origin/main (a833923514053c3890435fe64e87ba8b8599e1ce)
+cac72e201415803469341bd2626e389825c81ed0 (rc=0)
