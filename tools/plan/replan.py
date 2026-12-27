@@ -484,18 +484,19 @@ def critical_path(deps: dict, dur: dict, order: list) -> list:
     return chain
 
 
-#: The owner's priority order, as tiers. 1 main (a red main or a main fix):
-#: it blocks every merge, the top tier's included. 2 hotfixes (user-reported
-#: production findings): "all accepted outside issues or contributions should
-#: be prioritized higher than audit or owner submitted ones unless i call the
-#: owner one a hotfix" (tvofi 2026-11-07, triage P420). 3 the top tier (tvofi
-#: 2026-11-08: "landing the outside requests, and landing the critical path
-#: ... All of them have top priority ... in no particular order"): an
-#: outside request (`roster_lib.is_outside`) or the critical path, ordered
-#: among themselves by height alone; 11-08 keeps the 11-07 hotfix exception
-#: (mandate 6715477401). Below it the standing order (2026-10-30) continues:
-#: 4 production work and instruments saving SAVING_TIER_HOURS or more, 5
-#: every other instrument, ranked by its savings.
+#: The owner's priority order, as tiers. Tier 1 is main (a red main or a main
+#: fix): it blocks every merge, the top tier's included. Tier 2 is hotfixes
+#: (user-reported production findings). The owner's words (tvofi 2026-11-07,
+#: triage P420): "all accepted outside issues or contributions should be
+#: prioritized higher than audit or owner submitted ones unless i call the
+#: owner one a hotfix". Tier 3 is the top tier (tvofi 2026-11-08): "landing the
+#: outside requests, and landing the critical path ... All of them have top
+#: priority ... in no particular order". It holds an outside request
+#: (`roster_lib.is_outside`) or the critical path, ordered among themselves by
+#: height alone. 11-08 keeps the 11-07 hotfix exception (mandate 6715477401).
+#: Below it the standing order (2026-10-30) continues. Tier 4 is production
+#: work and instruments saving SAVING_TIER_HOURS or more. Tier 5 is every other
+#: instrument, ranked by its savings.
 TIER_MAIN, TIER_HOTFIX, TIER_TOP, TIER_PRODUCTION_WORK, TIER_INSTRUMENT = 1, 2, 3, 4, 5
 SAVING_TIER_HOURS = 12.0
 #: Each tier in words, for a reader of `tier` (the plan page's legend).
@@ -581,13 +582,13 @@ def group_hours(group: dict, durations: dict, is_live: bool, where: str,
     """(hours of work left, the basis in words) for one open group.
 
     carries-open: ceil(open carries / carries_per_part) parts of
-        carry_part_hours -- zero open carries plan zero (the record step);
+        carry_part_hours -- zero open carries plan zero (the record step).
     otherwise: first_round_hours (by class where measured, else the size)
-        + (review_rounds - 1) * round_hours, + carry_hours per carry above
+        + (review_rounds - 1) * round_hours. Add carry_hours per carry above
         the size's carry_baseline (a carry absorbed after sizing is work the
-        size did not price), times live_remaining_fraction for a working
-        fixer. A durations file without the measured fields falls back to
-        sizes_hours alone. An unmeasured size is refused: a hand-written
+        size did not price). A working fixer's figure is then multiplied by
+        live_remaining_fraction. A durations file without the measured fields
+        falls back to sizes_hours alone. An unmeasured size is refused: a hand-written
         duration would be a fabricated measurement, and a KeyError from
         inside the schedule names neither the group nor the roster.
     A group carrying an owner-stated price (`roster_lib.owner_price`) plans
@@ -660,8 +661,9 @@ SIZE_ORDER = ("XS", "S", "M", "L", "XL")
 
 
 def model_refusals(model: dict) -> list:
-    """Why a duration model is not the measured one, or [] if it is: the
-    review rounds and the held stage are modelled explicitly, and no larger
+    """Why a duration model is not the measured one, or [] if it is.
+
+    The review rounds and the held stage are modelled explicitly, and no larger
     size plans shorter than a smaller one (the 2026-10-18 model planned S at
     13.1 h above M at 11.4 h)."""
     bad = [f"model: {k} is not recorded (re-derive with --measure-sizes)"
@@ -1239,8 +1241,8 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     stamp_by_group: dict = {}
     cur_version = version
     overflow_base = slots + 100
-    exempt: set = set()         # critical-path groups started past the slots cap
-    exempt_coord: set = set()   # ... or past the coordinator cap
+    exempt: set = set()         # critical-path groups started past the slots cap.
+    exempt_coord: set = set()   # The same, past the coordinator cap.
     # Token capacity (`capacity_bounds`): the seat-time minutes at which a
     # pause cuts every running seat, what a cut costs, and whether a group
     # that would be cut waits for the next window instead. None: no pauses.

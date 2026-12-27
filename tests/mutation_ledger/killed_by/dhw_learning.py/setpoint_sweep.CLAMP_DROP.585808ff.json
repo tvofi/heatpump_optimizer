@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:setpoint_sweep CLAMP_DROP 585808ff",
+  "killed_by": "tests/features_model.py",
+  "old": "        heaviest = max(heaviest, p90)",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_model.py, its header and the setpoint sweep section): CLAMP_DROP (`heaviest = (heaviest)`) took it from rc=0 to rc=1."
+}

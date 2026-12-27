@@ -2,8 +2,8 @@
 `X and i < len(X)` guard of HeatPumpOptimizer.get_current_action?
 
 Metric: each guard is flipped to `or`, in memory (the method re-compiled from
-its source, patched onto the class), and the R10 D3-s1-02 block of
-tests/features.py is executed against it. killed counts the flips under which
+its source, patched onto the class). The R10 D3-s1-02 block of
+tests/features.py is executed against it. Function killed counts the flips under which
 that block has a failing check.
 Null: --null re-runs every arm with no flip (killed 0).
 

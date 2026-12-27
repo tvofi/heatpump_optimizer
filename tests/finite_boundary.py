@@ -16,45 +16,45 @@ set is every ``QuarantiningStore(...)`` construction in the package, found by
 AST walk (the command below is the enumeration, not a list). Two assertions
 make a new seam unable to escape silently:
 
-* no raw ``Store(...)`` is constructed anywhere in the package — every store
-  funnels through the boundary, so a store added on the raw class is refused;
-* the number of loaders the reach arm drives equals the number of boundaries —
+* No raw ``Store(...)`` is constructed anywhere in the package — every store
+  funnels through the boundary, so a store added on the raw class is refused.
+* The number of loaders the reach arm drives equals the number of boundaries —
   a store added with no loader in this sweep leaves the counts unequal and the
   sweep refuses.
 
 **Arm 2 — the reach sweep.** For every store, the healthy payload's numeric
 leaves are substituted one at a time with each of the nine non-finite spellings
 (``nan``/``+-inf``, the strings ``"NaN"``/``"Infinity"``/``"-Infinity"`` that
-``float()`` turns into them, and the overflow/underflow floats), driven through
-the **real** loader, and nothing non-finite may be reachable from
+``float()`` turns into them, and the overflow/underflow floats). These are driven
+through the **real** loader, and nothing non-finite may be reachable from
 ``_thermal_params`` (what the solver reads) or the published payload.
 
 Null controls: the healthy payload through the same loaders reaches nothing
 non-finite (the count is a property of the corrupt input, not of the load
-path), and a finite leaf below ``store.ABSURD`` is *not* scrubbed — the
-boundary refuses only what is non-finite or of a magnitude no writer produces.
+path). A finite leaf below ``store.ABSURD`` is *not* scrubbed, so the boundary
+refuses only what is non-finite or of a magnitude no writer produces.
 
 **Arm 4 -- the class sweep (round 9, class P1).** Every leaf kind, every
-container, every int-like dict key, every store populated through its real
-saver at an aware clock with a configured zone (Home Assistant's state; the
-hastub's default is neither), and after the real loaders and consumers an
-oracle over everything the coordinator owns: no raise, and nothing new that is
-non-finite, naive, of absurd magnitude, or text/container where the healthy
-load held a number. The substitution and seeding rules are the round-9 P1
-RCA's, measured over the eleven judged instances its narrower predecessors
-were green on.
+container, and every int-like dict key is covered. Every store is populated
+through its real saver at an aware clock with a configured zone (Home
+Assistant's state; the hastub's default is neither). After the real loaders and
+consumers run, an oracle checks everything the coordinator owns: no raise, and
+nothing new that is non-finite, naive, of absurd magnitude, or text/container
+where the healthy load held a number. The substitution and seeding rules are the
+round-9 P1 RCA's, measured over the eleven judged instances its narrower
+predecessors were green on.
 
-**Arm 5 -- the store version seam (#1740).** Over Arm 1's construction set:
-every store names its own version constant (no literal, none shared); every
-store, seeded at its own version (the control), one below it (a bump: the
-migration hook) and one above it (a downgrade), and read through its real
-loader, surfaces each mismatch as a WARNING and a ``store_version`` repair
-issue; and a store read at a version above 1 overrides the default migration
-hook, so a bump without a migration fails here.
+**Arm 5 -- the store version seam (#1740).** Over Arm 1's construction set,
+every store names its own version constant (no literal, none shared). Each
+store is seeded at its own version (the control), one below it (a bump: the
+migration hook), and one above it (a downgrade). Read through its real loader,
+it surfaces each mismatch as a WARNING and a ``store_version`` repair issue. A
+store read at a version above 1 overrides the default migration hook, so a
+bump without a migration fails here.
 
-**I1 pins (round 9, F9.1).** Five guards outside the boundary above, each
-correct already and each invisible to every closure script if deleted: a
-direct call of the production symbol, not a store sweep, because I1 is
+**I1 pins (round 9, F9.1).** Five guards live outside the boundary above, each
+correct already and each invisible to every closure script if deleted. They make
+a direct call of the production symbol, not a store sweep, because I1 is
 mutation-invisibility rather than a boundary defect.
 
 Run (from the repository root):
@@ -142,9 +142,9 @@ def _boundary_sites(pkg: Path | None = None, root: Path | None = None) -> tuple[
     store-load boundary. ``store.py`` alone may name Home Assistant's ``Store``,
     and only to import it unaliased and to base a top-level quarantine class on
     it. Any other mention is raw, whatever the code does with it, so no alias
-    has to be followed: a name, an attribute, an import, or a string with
-    ``Store`` as one of its dotted parts, and outside ``store.py`` any import
-    or string of its module. A comment or a docstring's prose is neither.
+    has to be followed. That includes a name, an attribute, an import, or a
+    string with ``Store`` as one of its dotted parts, and outside ``store.py``
+    any import or string of its module. A comment or a docstring's prose is neither.
     Residue: reflection that writes neither the class's name nor its module's
     (``__mro__``, a name joined at run time, source text handed to ``exec``).
     """
@@ -867,8 +867,8 @@ def _kinds_arm() -> None:
 
     Each row is the smallest input on which one conjunct decides the answer
     alone, so replacing an ``and`` by an ``or`` (or dropping a return or a
-    guard) flips a row: a value the parse accepts but the shape refuses, and
-    a value of the right shape the parse refuses.
+    guard) flips a row. Rows test a value the parse accepts but the shape
+    refuses, and a value of the right shape the parse refuses.
     """
     dom = _store_schema.Domain
     rows = [
@@ -1086,12 +1086,13 @@ def _no_rewrap_check() -> None:
 def _scrub_mro_check() -> None:
     """The scrub covers the property Home Assistant resolves (D7-s2-51).
 
-    Three placements of the same NaN-returning ``native_value``: on a mixin
-    whose runtime base is ``object`` (the sensor platform's ``_SensorMixinBase``)
-    that a package entity inherits; on an entity subclass defined outside the
-    package (this module -- the case a package-only rule exempted, #2238's
-    catch-up note); and on the entity class itself, the null control the
-    old ``__dict__`` rule already scrubbed. Home Assistant's own default is
+    Three placements test the same NaN-returning ``native_value``. First is on
+    a mixin whose runtime base is ``object`` (the sensor platform's
+    ``_SensorMixinBase``) that a package entity inherits. Second is on an
+    entity subclass defined outside the package (this module -- the case a
+    package-only rule exempted, #2238's catch-up note). Third is on the entity
+    class itself, the null control the old ``__dict__`` rule already scrubbed.
+    Home Assistant's own default is
     the fourth arm: inherited, it is left unwrapped."""
     from homeassistant.components.sensor import SensorEntity
     from heatpump_optimizer import sensor
@@ -1137,13 +1138,13 @@ def _native_alias_check() -> None:
 
     Home Assistant 2026.11 moved the climate temperature API to the native
     names and made the old ones deprecated wrappers, which log for every
-    class still defining them; the floor hacs.json declares has no native
-    names and reads only the old ones. One stub entity, defining only the
-    native members, is built against a base class of each shape: without
-    the native names the three old names must be the scrubbed native
-    members (a NaN reads None through the old name); with them the class
-    must carry none of the old names, so the core's deprecation scan finds
-    nothing to report."""
+    class still defining them. Meanwhile, the floor hacs.json declares has no
+    native names and reads only the old ones. One stub entity, defining only
+    the native members, is built against a base class of each shape. Without
+    the native names, the three old names must be the scrubbed native members
+    (a NaN reads None through the old name). With them, the class must carry
+    none of the old names, so the core's deprecation scan finds nothing to
+    report."""
     from homeassistant.helpers.entity import Entity
     from heatpump_optimizer import climate
     from heatpump_optimizer.entity import HeatPumpOptimizerEntity
@@ -1259,18 +1260,20 @@ def _seeded(healthy: dict, entities: list) -> dict:
 def _number_state_arm() -> None:
     """Every entity whose state is a number publishes None, or the number it
     published before, when every number in the payload is a bool or a numeric
-    string (D7-s2-60, #2242): never the bool, never the text, never the text
-    or the bool read as a number (``True`` as 1, ``'21.5'`` as 21.5), never a
-    raise. "The number it published before" is a state that does not read
-    the substituted leaf; a seeded value that happens to equal the probe's
-    reading (1) is the one coincidence this oracle cannot see, so no seed is 1.
+    string (D7-s2-60, #2242). It publishes never the bool, never the text,
+    never either read as a number (``True`` as 1, ``'21.5'`` as 21.5), and
+    never a raise. "The number it published before" is a state that does not
+    read the substituted leaf; a seeded value that happens to equal the
+    probe's reading (1) is the one coincidence this oracle cannot see, so no
+    seed is 1.
 
     The same input drives every sibling: the payload the publish sweep builds,
     seeded where no solve has run, each int and float leaf replaced, on every
     entity of every platform. Its preconditions are asserted, not assumed: a
     sensor whose state class or unit says it publishes a number and whose
     seeded state is still not one is refused, unless _NUMBER_STATE_COMPUTED
-    names why it has no leaf; an entry there that the census reaches is stale."""
+    names why it has no leaf. An entry there that the census reaches is
+    stale."""
     coord, healthy, _opt = _publish_setup()
     import importlib
     import heatpump_optimizer as integration
@@ -1404,19 +1407,20 @@ def _owner_pins() -> None:
 # ---------------------------------------------------------------------------
 #
 # Arm 2 holds one sub-property closed: nothing NON-FINITE reaches live state.
-# The class is wider -- "a non-finite OR MALFORMED value crosses a persisted-
-# store boundary with no guard" -- and at 1936d5ca Arm 2 was green over eleven
-# instances of it, because (measured by the round-9 P1 RCA seat): it
-# substituted numeric leaves only; its seeding left the snapshot ring, the
+# The class is wider: "a non-finite OR MALFORMED value crosses a
+# persisted-store boundary with no guard". At 1936d5ca Arm 2 was green over
+# eleven instances of it, as measured by the round-9 P1 RCA seat. It
+# substituted numeric leaves only, and its seeding left the snapshot ring, the
 # frequency map, the capacity envelope, boost, away and the manual plan with
-# no leaf to substitute; and it read only ``_thermal_params`` and the publish
-# dict, so a wrong type, a naive instant or an absurd magnitude installed on
-# any other learner was invisible. This arm measures the class property:
+# no leaf to substitute. Moreover, it read only ``_thermal_params`` and the
+# publish dict, so a wrong type, a naive instant or an absurd magnitude
+# installed on any other learner was invisible. This arm measures the class
+# property:
 #
 #   * seeding: every store written by its real saver after its sections are
 #     populated, at an AWARE clock with a CONFIGURED zone -- Home
 #     Assistant's state (its ``dt_util.now()`` is always aware and its
-#     ``DEFAULT_TIME_ZONE`` is never None); the hastub's default is neither,
+#     ``DEFAULT_TIME_ZONE`` is never None). The hastub's default is neither,
 #     and under it a loader that resolved a naive stamp into a zone would
 #     break the stub's own naive round trips (F3.1's recorded control), so
 #     the arm sets both, and only for its own duration;
@@ -1425,18 +1429,17 @@ def _owner_pins() -> None:
 #     aware instant get the same instant naive; every int-like dict key gets
 #     an absurd one;
 #   * oracle, after the real loaders and the real consumers (publish, the
-#     snapshot restore path): no raise; and over EVERY object the
-#     coordinator owns (its attributes, and the per-coordinator registries
-#     the package keeps at module level) nothing new that is non-finite,
-#     naive, of absurd magnitude, or text/container where the healthy load
-#     held a number.
+#     snapshot restore path): no raise. Over EVERY object the coordinator owns
+#     (its attributes, and the per-coordinator registries the package keeps at
+#     module level), nothing new is non-finite, naive, of absurd magnitude, or
+#     text/container where the healthy load held a number.
 #
 # Its limits, stated so nobody reads more into a zero: a finite value inside
 # the representable range but outside a field's physical domain (duty 1.5,
-# a decile of 12) is not refused -- the magnitude oracle refuses only what
-# no writer can produce (>= 1e15); and a loader that discards more than the
-# corrupt leaf (a whole grid for one bad cell) is data loss, not a crash or
-# a poison, and is not measured here. Both stay per-seam in their instance
+# a decile of 12) is not refused. The magnitude oracle refuses only what
+# no writer can produce (>= 1e15). Likewise, a loader that discards more than
+# the corrupt leaf (a whole grid for one bad cell) is data loss, not a crash
+# or a poison, and is not measured here. Both stay per-seam in their instance
 # PRs; a declared-domain barrier is card C1 (F9.3).
 
 _A4_NOW = _dt.datetime(2026, 1, 15, 12, 0, 0, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))
@@ -1868,7 +1871,7 @@ def _with_instants(payload, when, zone):
 
     ``when`` is aware; each naive leaf is written as its wall time in
     ``zone``, the zone the store's loader reads a naive instant in
-    (``QuarantiningStore``'s ``naive_zone``), so the leaf names the same
+    (``QuarantiningStore``'s ``naive_zone``). The leaf thus names the same
     instant whatever zone the host or Home Assistant is configured in.
     """
     naive = when.astimezone(zone).replace(tzinfo=None).isoformat()
@@ -1908,7 +1911,7 @@ def _instant_arm(by_name) -> None:
     Every store, through its real loader: each instant leaf -- and a probe leaf,
     so a store with none is still driven -- written 400 days ahead of the clock
     that reads it back. What ``QuarantiningStore.async_load`` hands the loader
-    is recorded, and none of its instants may lie beyond now plus that store's
+    is recorded. None of its instants may lie beyond now plus that store's
     declared lead, or past it by the field's own declared ``ahead_h`` -- in
     every store holding the field, an embedding one included (D1-s2-01). A
     lead of ``None`` is an opt-out, printed. Null controls: an honest payload
@@ -2077,7 +2080,7 @@ def _store_rules_arm(by_name) -> None:
     print(f"RESULT store_non_mapping_raises={len(raised)} count")
 
     # A stored key spelled like a trie declaration ("" holds a leaf's Domain,
-    # "~" a map key's) is data: one corrupt leaf so keyed must not raise out
+    # "~" a map key's) is data. One corrupt leaf so keyed must not raise out
     # of the load and drop the whole store, here or in a store embedding it
     # (#2375's review). store_fuzz never generates the shape.
     iso = "2026-01-01T12:00:00+00:00"
@@ -2177,19 +2180,19 @@ def _store_rules_arm(by_name) -> None:
 # ---------------------------------------------------------------------------
 
 # Arm 4 refuses poison and magnitude; it cannot refuse a finite value outside
-# the domain only the field's writer knows (a duty of 1.5, a decile of 12),
-# nor a loader that drops a whole valid grid for one bad cell. This arm reads
-# each stored field's domain from ``store.DOMAINS`` and measures, through the
-# real loaders and the real savers (what a store holds after a load is what
-# its saver writes from the live model):
+# the domain only the field's writer knows (a duty of 1.5, a decile of 12). It
+# also misses a loader that drops a whole valid grid for one bad cell. This arm
+# reads each stored field's domain from ``store.DOMAINS`` and measures, through
+# the real loaders and the real savers (what a store holds after a load is what
+# its saver writes from the live model).
 #
 #   * coverage: every leaf and map key the rich seed's savers write has a
 #     declared domain (no allow-list: an undeclared field is refused), and
 #     the seed itself lies in its declarations;
 #   * out/in: every bounded field (and bounded key) substituted just outside
-#     its domain comes back inside it, and substituted with a fresh value
-#     inside it comes back as that value (the probe reaches live state, so a
-#     green out-probe is not a field the loader never read);
+#     its domain comes back inside it. Substituted with a fresh value inside
+#     its domain, it comes back as that value (the probe reaches live state, so
+#     a green out-probe is not a field the loader never read);
 #   * blast radius: one bad cell in a grid costs that cell, not its
 #     neighbours, unless the declaration names the grid ``whole`` and why;
 #   * null control: the healthy seed round-trips unchanged.
@@ -3135,10 +3138,11 @@ _FINITE_FLOAT_PROBES = (
 def _finite_float_coercers(sources: dict[str, str]) -> set[str]:
     """Every module-level function that coerces one value to a float itself.
 
-    The seam rule (D7-s2-58): at most two positional parameters, a return of
-    ``float`` or ``float | None``, and a builtin ``float()`` call either
-    inside a ``try`` that catches ``ValueError`` or ``TypeError`` or under
-    an ``isinstance`` test -- the two shapes the nine pre-owner coercers took.
+    The seam rule (D7-s2-58): at most two positional parameters, and a return
+    of ``float`` or ``float | None``. The builtin ``float()`` call sits
+    either inside a ``try`` catching ``ValueError`` or ``TypeError`` or under
+    an ``isinstance`` test, matching the two shapes the nine pre-owner
+    coercers took.
     """
     found = set()
     for name, text in sources.items():
@@ -4140,7 +4144,8 @@ def _version_arm(by_name) -> None:
     is invisible. Each store is seeded with its healthy payload stamped at its
     own version (the control: nothing surfaced), one below (what a bump leaves
     on disk: the migration hook) and one above (a downgrade: Home Assistant's
-    UnsupportedStorageVersionError), and read through its real loader.
+    UnsupportedStorageVersionError). Each seeded store is then read through
+    its real loader.
     """
     names = _version_names()
     literal = [site for site, name in names if name is None]
@@ -4342,10 +4347,10 @@ def _version_arm(by_name) -> None:
         f"saves after the hook saw a newer major={floor_saves}; after a "
         f"minor-only mismatch={minor_saves} (want 1)",
     )
-    # The ledger's own hook migrates a v1 document alone: any other major --
-    # a newer one the declared floor hands it on a downgrade -- or a v1
-    # document that is not a mapping falls through to the default's refusal,
-    # never into migrate_ledger_v1 and never to a silent None.
+    # The ledger's own hook migrates a v1 document alone. Any other major (a
+    # newer one the declared floor hands it on a downgrade) or a v1 document
+    # that is not a mapping falls through to the default's refusal. It never
+    # enters migrate_ledger_v1 and never yields a silent None.
     ledger_verdicts = []
     for major, data in ((3, {}), (1, []), (1, {})):
         probe = _store.LedgerStore(FakeHass(), 2, f"{const.DOMAIN}_{ENTRY_ID}_ledger_hook_probe")

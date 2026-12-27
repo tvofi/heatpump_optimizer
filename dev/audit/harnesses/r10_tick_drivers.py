@@ -11,12 +11,17 @@ of `--evidence` (a checkout carrying them; main since the round-10 register).
                   draft-07) that the finder's return schema, the one the
                   driver hands the runtime, accepts: what reaches intake to be
                   rejected on form rather than being refused at return (g);
+
   form_file_rej   the first term alone: box findings the file rejects;
+
   gather_max_kb   the largest single gather reply a `from: "intake"` run asks
                   for, in KiB of JSON: one reply for every box, or one per box (e);
+
   gather_missing  seats intake reads as not reported once the replies are read;
+
   text_read       findings reaching the judge when the register read returns
                   them as one JSON string (h); -1 when the driver throws;
+
   text_gather     gather_missing when every box reply is JSON text (e, h).
 
 Perturbation (`--perturb`): drop the expected_direction enum from the
