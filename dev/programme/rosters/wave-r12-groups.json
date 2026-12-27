@@ -9522,7 +9522,9 @@
     "Design review notes (approve 75477dff): (spike-faults) spike.patch on the design branch still has the three faults the note names; take the note where they differ. (part2-files) the group file list needs optimizer.py, for part 2 alone.",
     "No check reads the rows of DHWScheduleSensor's dhw_schedule attribute; one assertion on the entity's rows closes it.",
     "Tidy in the card\u2019s layout editor takes 3.3 s with 5 zone groups and gives no answer in 40 s with 8, on main too; it must be bounded before any form stores zone groups (from the card-modules fix review, probe/pre-owner-card-modules-390da1ca-local).",
-    "Owner order 25 December for the zone-group learner (from the #4923 carry audit): add zone-group rows to the D12 matrix and compare hours under minimum, overshoot, priced cost, starts and hot water per row against the base, with the null control."
+    "Owner order 25 December for the zone-group learner (from the #4923 carry audit): add zone-group rows to the D12 matrix and compare hours under minimum, overshoot, priced cost, starts and hot water per row against the base, with the null control.",
+    "From r12-nzone-card-docs-r3, body item 12892095: The sentences under Duty 2 and the two shape assumptions; and part 3's own test should give the shape check rows its real builder made, since the fixture's are put into the payload by hand. `docs/dashboard-card.md` Carry: R12-NZONE-CYCLE-SURFACE (items 12892095)",
+    "From r12-nzone-card-docs-r3, body item e1d52411: The process view draws a pipe with no flow to a zone without an emitter, because `layout_edges` lists an edge to every group. `custom_components/heatpump_optimizer/topology.py` Carry: R12-NZONE-CYCLE-SURFACE (items e1d52411)"
    ],
    "wave": 12,
    "resume": {
@@ -9601,7 +9603,8 @@
     "Special-case judge (b752a0e03207, Zone groups): before the setup flow is released, one test runs groups saved by the flow through the coordinator to one published plan and one written cycle.",
     "Release line (25 December): no stamp carries the zone set-up flow (R12-NZONE-CONFIG-FLOW) before this is solved. This is the small group fed straight from the store missing hot water in winter (R12-OWNER-COMBI-LAYERED).",
     "Release condition, decided 2026-12-25 21:55 local: no release opens the zone setup flow before the simplification plan's P08 (shared continuation for floors and zone groups) is in and the slowest zone-group house (39 s on the Mac, 33 to 43 s on the box) solves within 30 s on the box. So P08 lands before or with the zone setup flow.",
-    "Coordinator ruling 26 December on the assistant design's second review (87cb601305, 1b3b06b944): the tuning path's zone proposals (the R12-NZONE-CONFIG-FLOW half) are dropped by that group. Pre-filling of the first set-up is still tvofi's to decide."
+    "Coordinator ruling 26 December on the assistant design's second review (87cb601305, 1b3b06b944): the tuning path's zone proposals (the R12-NZONE-CONFIG-FLOW half) are dropped by that group. Pre-filling of the first set-up is still tvofi's to decide.",
+    "From r12-nzone-card-docs-r3, body item 39839af6: A group box's Configure button names the group, because no options page owns groups yet. `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` Carry: R12-NZONE-CONFIG-FLOW (items 39839af6)"
    ],
    "wave": 12,
    "resume": {
@@ -9674,7 +9677,8 @@
    "carry": [
     "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3783 N-step-grid: the card's number inputs (step grid minimum and default). Run its enumerator at your base; the pump_arbiter part is carried to R12-SEAM-actuation-step.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-11, D5-s4-12, D5-s4-16, D5-s4-18, D5-s4-20, D6-s4-01, D6-s5-14, D6-s9-02, #4532, #4432, #4455, #4376, #4375, #4519, #4576, #4523, #4521, #4367, #4368, #4373, #4475, #4369, #4370, #4371, #4372, #4526, #4525, #4377, #4378, #4379, #4387, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
-    "Also yours, you have the file open: CodeQL reports js/incomplete-multi-character-sanitization at tests/card.mjs:1189 (a test's own string, no product code; on #4920). Repair the replace so that it strips repeatedly or matches the whole tag."
+    "Also yours, you have the file open: CodeQL reports js/incomplete-multi-character-sanitization at tests/card.mjs:1189 (a test's own string, no product code; on #4920). Repair the replace so that it strips repeatedly or matches the whole tag.",
+    "From r12-nzone-card-docs-r3, body item 579819a2: What-if slider step grid (`#3783`, commit `6bf1fbbee7`): omitted from r3 to keep `tests/golden/card_claimed_drift.txt` untouched at the v11.3.2 stamp; re-apply with its 20 claimed states in a follow-up. `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` Carry: R12-NZONE-CARD-DOCS (items 579819a2)"
    ],
    "wave": 12,
    "resume": {
@@ -12949,7 +12953,8 @@
     "combi store ships a plan with an avoidable hot-water breach (main and 1a9285d3: dhw_breach_cost 6827 at a 23 C ceiling, prices 0.5/1.5; 0 for the same plant and start at 0.1/6.0); failing test first, general repair, nulls: no hot water, separate tank, no ceiling. The review checks those cells; the next stamp's notes name it as known if it has not landed by then.",
     "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2).",
     "Release condition (tvofi, 25 December, the same condition as R12-OWNER-COMBI-LAYERED): no release for combi houses before reviewer 2 has compared the one known live combi installation (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) on a layered plant that matches its CSV, not worse than v11.2.0.",
-    "Owner ruling, 2026-12-26, on batch D2, quoted for what it decides, to be recorded in dev/programme/RULINGS.md by the next records branch: \"maybe go with the version that works the best for the largest number of/most realistic houses and keep an open issue for the house that is not optimal?\" Reading: D2 ships the best version for the realistic houses; a rare house that stays worse is an open issue with an owner group; the general rule of 2026-12-24 stands for everything else."
+    "Owner ruling, 2026-12-26, on batch D2, quoted for what it decides, to be recorded in dev/programme/RULINGS.md by the next records branch: \"maybe go with the version that works the best for the largest number of/most realistic houses and keep an open issue for the house that is not optimal?\" Reading: D2 ships the best version for the realistic houses; a rare house that stays worse is an open issue with an owner group; the general rule of 2026-12-24 stands for everything else.",
+    "From r12-one-engine-final-r6, body item e2093339: `heat_price.tank_refill_per_cop` raises `IndexError` in `_per_cop_curve`'s `at(temp)` on a negative deficit (e.g. `tank_refill_per_cop(lambda t: 3.0, 50.0, 1.0)(-1.0)`), because `i` is clamped below at `0` but not above at `len(rate) - 2`. `optimizer.py:3982` passes `max(0.0, cap - ends[name])`, so no current production caller passes a negative deficit; left untouched in r6 to avoid adding a `heat_price.py` production diff and unpinned mutation site outside `R12-ONE-ENGINE`. Carry: R12-SEAM-solver-tank-credit (items e2093339)"
    ],
    "wave": 12,
    "resume": {
