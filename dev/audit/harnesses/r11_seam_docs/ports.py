@@ -7,10 +7,14 @@ given after the name. A replacement that no longer matches refuses, so a port ca
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_seam_docs/ports.py <name> [harness args ...]
 
   defaults      D5/s2/defaults.py: TANK_RISE_C moved from pump_arbiter to duty_ledger.
+
   cycling       D5/s2/cycling.py: the optimizer's config field cycling_cost is now start_price.
+
   dhw_enable    D5/s2/dhw_enable.py: thermal_model._dhw_enabled_from_config is now public.
+
   contributing  D6/s7/contributing.py: its push null control passes push_range=None, the unreadable-run answer,
                 so the prelude grades the push in full without asking the API.
+
   claims        D6/s1/claims.py: a unit anchor whose text the docs no longer carry is skipped, not asserted; the
                 rows it writes go to --out (pass one outside the tree).
 """

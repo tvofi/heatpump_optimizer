@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_tiles.py:begin RETURN_DEL 9242dbde",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return turn",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): RETURN_DEL (`pass`) took it from rc=0 to rc=1."
+}

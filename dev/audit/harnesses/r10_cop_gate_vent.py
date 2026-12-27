@@ -207,8 +207,8 @@ DESIGN_DT = 31.0                     # steady room-outdoor dT at OUT_C
 def window_excess(k_vent: float, days: int = 30) -> list[float]:
     """Per 30-min interval, the fractional rise of the emitters' heat at a FIXED
     flow temperature: a first-order room (default UA, C) whose emitter UA is
-    backed out of the steady load at ``emitter_design_delta_t``; an open window
-    adds ``k_vent`` kW/K from 19:00 for 3 h every second day and the room then
+    backed out of the steady load at ``emitter_design_delta_t``. An open window
+    adds ``k_vent`` kW/K from 19:00 for 3 h every second day, and the room
     recovers on the same emitters. 0.0 everywhere for k_vent=0 (the null)."""
     q0 = UA * DESIGN_DT
     u_em = q0 / P.emitter_design_delta_t_floored
@@ -251,6 +251,7 @@ def run_cop(path: str, k_vent: float, seed: int, evidence: str) -> tuple[float, 
     path: inferred   _fold_measured_cop, no heat reading (cop_evidence's inference)
           flow       _fold_measured_cop with a measured flow heat (_flow_bias.heat_output_kw)
           span       _fold_cop_evidence on counter deltas, as _async_learn_heat_span calls it
+
     The pump's true COP never changes: at a fixed flow the emitters take (1+d)
     times the heat and the compressor draws (1+d) times the power. Returns
     (final cop_scale, folds, folds inside a window-perturbed interval)."""
@@ -355,7 +356,7 @@ async def arm_buffer_window() -> list[str]:
     return out
 
 
-# --- round 3: the window through _fold_flow_lift (coordinator.py:878) ---
+# --- round 3: the window through _fold_flow_lift (coordinator._fold_flow_lift) ---
 SPREAD_K = 5.0      # flow-return design spread; supply = mean water + spread/2
 
 
@@ -363,10 +364,12 @@ def room_series(k_vent: float, law: str, days: int = 30) -> list[tuple[float, fl
     """Per 30-min interval, (room degC, emitter heat kW) under a plant law.
 
     a   commanded heat: the emitters deliver the nominal hold heat q0 whatever
-        the room does (the reviewer's law); a window cools the room and the
+        the room does (the reviewer's law). A window cools the room and the
         room recovers only on the house's own constant.
+
     a2  sensitivity, not the rule: the plan replans each interval, asking q0
         plus C*(target-room)/6 h, capped at the nameplate heat.
+
     b   the curve held (round 2's model): the flow temperature is fixed, so
         supply is room-independent by construction (the null by construction).
     Same window as round 2: +k_vent kW/K from 19:00 for 3 h every second day."""

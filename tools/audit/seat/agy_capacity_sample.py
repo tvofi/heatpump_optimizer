@@ -3,12 +3,11 @@
 
 Scans Antigravity conversation transcripts (`*/.system_generated/logs/transcript.jsonl`
 under `--brain-dir` / `$HPO_AGY_BRAIN_DIR`) for `PLANNER_RESPONSE` token
-counts within Account C's current week, converts weighted token units
+counts within Account C's current week. It converts weighted token units
 (`input_tokens + 0.1 * cache_read_tokens + 5.0 * output_tokens`) into `weekly_used_pct`
 (calibrated from any `"source": "owner"` C anchor in the current week, else
-`HPO_AGY_WEEKLY_TOKEN_BUDGET` defaulting to `1_000_000_000`), and appends Account C
-samples to `usage-samples.jsonl` so `capacity_refresh.py` and `replan.py` fit a live
-least-squares burn rate and exhaustion timestamp on every replan.
+`HPO_AGY_WEEKLY_TOKEN_BUDGET` defaulting to `1_000_000_000`). It appends Account C
+samples to `usage-samples.jsonl`; no other tracked script reads that file.
 """
 from __future__ import annotations
 
