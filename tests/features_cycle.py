@@ -1389,7 +1389,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
         with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
-                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate: admit):
+                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
@@ -1407,9 +1407,9 @@ _FA_FAILED = {"candidate_fuse_a": 20, "error": "boom", "month": "2026-01"}
 _FA_CASES = [  # name, arguments, (verdict, instant in days from now, caps asked)
     ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 0, [3.6])),
     ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 0, [3.6])),
-    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, -6, [3.6])),
-    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
-    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
+    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, 0, [3.6])),
+    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, ({**_FA_OLD, "error": "boom"}, 0, [3.6])),
+    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, ({**_FA_OLD, "error": "rate_limited"}, 0, [3.6])),
     ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, -2, [])),
     ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 0, [3.6])),
     ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 0, [3.6])),
@@ -1439,25 +1439,28 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
     async def load():
         return None
 
-    async def simulate(cap):
+    async def simulate(cap, _turn):
         asked.append(cap)
         return {"overrides": {"power_cap_kw": cap}, **answer}
 
     _asyncio.run(watch.review(FuseQuestion(
-        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, may_solve=lambda: True,
+        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
         baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
     return watch, asked
 
 
 _fa_w = _fa_run({"error": "boom"}, _FA_OLD, timedelta(days=8))[0]
-R.check("a failed what-if keeps the verdict in hand and moves only the instant, to six days back",
-        _fa_w.verdict == _FA_OLD and _fa_w.at == _R9F13_NOW - timedelta(days=6), f"{_fa_w.verdict} {_fa_w.at}")
+R.check("a failed what-if keeps the verdict in hand beside the error at the ask's instant",
+        _fa_w.verdict == {**_FA_OLD, "error": "boom"} and _fa_w.at == _R9F13_NOW, f"{_fa_w.verdict} {_fa_w.at}")
 _fa_w = _fa_run({"error": "again"}, _FA_FAILED, timedelta(days=8))[0]
 R.check("a stored failure is no verdict: the next failure replaces it",
         _fa_w.verdict == {**_FA_FAILED, "error": "again"}, repr(_fa_w.verdict))
-_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(days=7), timedelta(days=7, seconds=-1))]
-R.check("a verdict of this month is fresh one second short of seven days and due at seven", _fa_asks == [1, 0],
-        f"asks at 7 d and 7 d less 1 s: {_fa_asks}")
+_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(0), timedelta(days=7), timedelta(days=7, seconds=-1), timedelta(seconds=-1))]
+R.check("a verdict of this month is fresh at age 0 and one second short of seven days, due at seven, and due when stamped ahead of now", _fa_asks == [0, 1, 0, 1],
+        f"asks at 0, 7 d, 7 d less 1 s, and 1 s ahead: {_fa_asks}")
+_fa_fail_asks = [len(_fa_run(verdict={**_FA_THIS, "error": "boom"}, age=a)[1]) for a in (timedelta(days=1), timedelta(days=1, seconds=-1))]
+R.check("a failed verdict retries at one day and stands one second short of it", _fa_fail_asks == [1, 0],
+        f"asks at 1 d and 1 d less 1 s: {_fa_fail_asks}")
 _fa_feasible = [_fa_run({"power_cap_breach_c": b})[0].verdict["feasible"] for b in (0.05, 0.0501)]
 R.check("a breach of exactly 0.05 C is feasible, above it is not", _fa_feasible == [True, False], repr(_fa_feasible))
 _fa_caps = _fa_run(baseline=6.0)[1]

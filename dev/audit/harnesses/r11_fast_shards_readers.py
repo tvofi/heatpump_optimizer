@@ -3,7 +3,7 @@
 
     python3 dev/audit/harnesses/r11_fast_shards_readers.py WORKTREE
 
-WORKTREE is a scratch checkout of the head under test, which this harness edits: each mutant puts
+WORKTREE is a scratch checkout of the head under test, which this harness edits. Each mutant puts
 back one reader's pre-#3902 reading of the job name (or plants the review's run.sh mutant), runs
 that reader's own self-test, and restores the file. EXPECTED RESULT: the baseline line reads green
 for every self-test, and every mutant line reads KILLED: the check the fix added goes red without
