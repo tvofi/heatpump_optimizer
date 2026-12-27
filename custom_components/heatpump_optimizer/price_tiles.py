@@ -339,7 +339,8 @@ def restore(out: dict[str, dict[str, Any]], raw: Any, admit: Callable[[str, Any]
     for name, tile in raw.items():
         if not isinstance(tile, Mapping) or not isinstance(tile.get("days"), list):
             continue
-        days = [d for d in tile["days"] if isinstance(d, dict) and admit(name, {"days": [d]})]
+        days = [d for d in tile["days"]
+                if isinstance(d, dict) and d.keys() >= {"day", "sum", "count"} and admit(name, {"days": [d]})]
         kept = {k: v for k, v in tile.items() if k not in ("days", "overrides") and admit(name, {k: v})}
         kept.update(_overrides(name, tile.get("overrides"), admit))
         if not _aware(kept.get("computed_at")):
