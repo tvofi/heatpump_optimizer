@@ -31,3 +31,4 @@
 1798374689 HB alive
 1798374843 CKPT D12 25/25 rows assembled (sum 6958.8->6957.5, 0 worse on >=3v rows, adding v=1,2 to 7 single-v positive rows); timing 4 & 16 groups snapshot 690b16fc392c
 1798374872 HB parta base at 357/478; features.py timed out rc=124 at 1500s (2475 ok)
+1798375026 HB alive
