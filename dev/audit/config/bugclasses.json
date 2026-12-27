@@ -7751,8 +7751,8 @@
     "total": 1,
     "max_per_round": 1,
     "detector": null,
-    "barrier": null,
-    "status": "open",
+    "barrier": "tests/features_inputs.py section 'N-missing-unit-scale barrier: table-driven normaliser checks' drives every declared entry in const.py's PRICE_MINOR_UNITS, PRICE_ENERGY_TO_KWH, PRICE_MAJOR_SYMBOLS (plus ISO codes SEK/EUR/NOK), POWER_UNIT_TO_KW, FLOW_UNIT_TO_KG_S, TEMPERATURE_UNIT_TO_C and ENERGY_UNIT_TO_KWH, plus coordinator.py's _WIND_UNIT_TO_MS and _PRECIPITATION_UNIT_TO_MM, through normalize_price_per_kwh, normalize_power_kw, normalize_flow_kg_s, normalize_temperature_c, normalize_energy_kwh, temperature_from_c, read_temperature_delta_k and _forecast_in_model_units (with non-triviality preconditions, case-folded minor units including 3-letter codes, and unknown-unit None refusal). Residue outside the barrier: _value_in_model_units leaves power raw by design (read_power_kw owns power slots), and major currencies are never converted into another currency.",
+    "status": "barriered",
     "nearest_existing": "P8",
     "mechanism_difference": "one surface and one resolution: the conversion is missing, not resolved differently elsewhere",
     "minted": "R11",
@@ -7765,7 +7765,7 @@
     "trigger": {
       "per_round": true,
       "cross_round": true,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": true
     }
   },
