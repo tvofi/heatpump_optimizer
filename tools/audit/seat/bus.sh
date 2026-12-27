@@ -866,6 +866,47 @@ autofix_inflight() { # head -> prints the autofix bot jobs of the head that are 
 # names it only once `check` reads that head in it. --harness/--harness-file is the finder's;
 # --reviewed-head makes a later round's packet its delta and the verdict there (fix-review.md 12).
 # HPO_BUS_PACKER replaces the renderer (the self-test's stub).
+# P850 (R12-PROP-RETIRE-ABSORB-REVIEW): .github/workflows/selftest-absorb.yml runs
+# selftest_absorb.py's automerge_refusals and verify on a runner with artifact access and approves
+# the head. Reusing selftest_absorb.py's constants and automerge_refusals keeps one rule for both
+# seats; any API error, invalid JSON, head mismatch, non-matching author/ref/repo/state, conflict,
+# changed_files != 1, or extra/non-modified file fails closed (rc 1) to full review.
+selftest_absorb_exempt() { # pr head -> rc 0 when PR is an exempt table-only handoff/selftest-absorb PR; else 1
+  local pr=$1 head=$2 pf ff rc=1
+  pf=$(mktemp "${TMPDIR:-/tmp}/bus-absorb-pr.XXXXXX") || return 1
+  ff=$(mktemp "${TMPDIR:-/tmp}/bus-absorb-files.XXXXXX") || { rm -f "$pf"; return 1; }
+  if ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr" >"$pf" 2>/dev/null \
+     && python3 -I -c 'import json, sys
+sys.path.insert(0, sys.argv[1]); import selftest_absorb as sa
+try:
+    with open(sys.argv[2], encoding="utf-8") as fh:
+        pr = json.load(fh)
+    if not isinstance(pr, dict):
+        raise ValueError
+    cf = pr.get("changed_files")
+    ok = ((pr.get("head") or {}).get("sha") == sys.argv[4]
+          and (cf is None or (type(cf) is int and cf == 1))
+          and not sa.automerge_refusals(pr, [{"filename": sa.TABLE, "status": "modified"}], sys.argv[3]))
+    sys.exit(0 if ok else 1)
+except Exception:
+    sys.exit(1)' "$ROOT/tools/audit/seat" "$pf" "$REPO" "$head" 2>/dev/null \
+     && ${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr/files?per_page=100" >"$ff" 2>/dev/null; then
+    python3 -I -c 'import json, sys
+sys.path.insert(0, sys.argv[1]); import selftest_absorb as sa
+try:
+    with open(sys.argv[2], encoding="utf-8") as fh:
+        pr = json.load(fh)
+    with open(sys.argv[3], encoding="utf-8") as fh:
+        files = json.load(fh)
+    ok = (isinstance(pr, dict) and isinstance(files, list) and all(isinstance(f, dict) for f in files)
+          and not sa.automerge_refusals(pr, files, sys.argv[4]))
+    sys.exit(0 if ok else 1)
+except Exception:
+    sys.exit(1)' "$ROOT/tools/audit/seat" "$pf" "$ff" "$REPO" 2>/dev/null && rc=0
+  fi
+  rm -f "$pf" "$ff"
+  return "$rc"
+}
 dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] [--past-three <reason>] [--harness P|--harness-file F] -> records, closes, prints the packet and nonce lines
   if [ -n "${HPO_SEAT_GEN:-}" ]; then  # a superseded seat's lingering job dispatches nothing
     local gmsg; gmsg=$(python3 -I "$ROOT/tools/audit/seat/seat_gen.py" check-env) || { printf '%s\n' "$gmsg" >&2; return 1; }
@@ -892,6 +933,11 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   git cat-file -e "$h^{commit}" 2>/dev/null || git fetch -q "$REMOTE" "$h" 2>/dev/null
   git cat-file -e "$h^{commit}" 2>/dev/null \
     || die "dispatch: the head $h is not readable in this checkout; fetch it, then dispatch"
+  # P850: table-only handoff/selftest-absorb PRs authored by hpo-author[bot] are checked by
+  # selftest-absorb.yml; refuse to mint a duplicate reviewer (fail-closed to full review).
+  if [ -z "$n" ] && selftest_absorb_exempt "$pr" "$h"; then  # mut:absorbexempt
+    die "dispatch: #$pr at $h is a table-only handoff/selftest-absorb PR by hpo-author[bot]; selftest-absorb.yml runs verify -- no second reviewer is dispatched (P850)"
+  fi
   # THE CARRY LANDING (CARRY 0, P310): a body item routed `Carry: <GROUP>` whose group's brief
   # and carries hold neither its id nor this pull request is refused here, before a reviewer
   # blocks on it (14 of 21 carry-missing blocks after #2838), with the roster ops that land it.
@@ -2886,6 +2932,101 @@ sys.exit(0 if not re.fullmatch(r.GROUP_NAME, sys.argv[2]) and re.fullmatch(r.GRO
   expect "a body ending in a literal x is read whole, not cut by the sentinel strip (CARRY-LANDED-SENTINEL)" $?
   printf '## Summary\nround four, repaired\n' > "$W/body31"
   git -C "$W/seat" push -q -f origin "$m0:refs/heads/main"; git -C "$W/seat" fetch -q origin main
+  # P850 (R12-PROP-RETIRE-ABSORB-REVIEW): bus.sh dispatch refuses (mints no nonce, records nothing)
+  # for an open same-repo handoff/selftest-absorb -> main PR authored by hpo-author[bot] (id 331381602)
+  # at the dispatched head changing only tools/ci/selftest_closures.json in place. Any API error,
+  # invalid JSON, head/author/ref/repo/state mismatch, conflict, changed_files != 1, or second/non-modified
+  # path fails closed to normal dispatch.
+  cat > "$W/ghabsorb" <<'G'
+#!/bin/bash
+printf '%s|' "$@" >> "$ABS_LOG"; echo >> "$ABS_LOG"
+has_jq=; for a in "$@"; do [ "$a" = --jq ] && has_jq=1; done
+if [ -n "$has_jq" ]; then
+  printf 'HEADREF:fix/non-absorb\n'
+  exit 0
+fi
+case "$*" in
+  *"/files?per_page=100")
+    [ -n "${ABS_FILES_RC:-}" ] && exit "$ABS_FILES_RC"
+    printf '%s' "$ABS_FILES"
+    ;;
+  *"repos/o/r/pulls/"*)
+    [ -n "${ABS_PR_RC:-}" ] && exit "$ABS_PR_RC"
+    printf '%s' "$ABS_PR"
+    ;;
+esac
+G
+  abs_pr() {
+    python3 -I -c 'import json, sys
+h, uid, login, utype, href, hrepo, bref, brepo, state, mergeable, cf = sys.argv[1:12]
+pr = {"number": 7, "state": state, "mergeable": {"true": True, "false": False, "none": None}[mergeable],
+      "user": {"login": login, "type": utype, "id": int(uid)},
+      "head": {"ref": href, "sha": h, "repo": {"full_name": hrepo}},
+      "base": {"ref": bref, "repo": {"full_name": brepo}}}
+if cf != "omit":
+    pr["changed_files"] = True if cf == "true" else int(cf)
+print(json.dumps(pr))' "$@"
+  }
+  abs_one='[{"filename":"tools/ci/selftest_closures.json","status":"modified"}]'
+  abs_two='[{"filename":"tools/ci/selftest_closures.json","status":"modified"},{"filename":"tools/ci/gate.py","status":"modified"}]'
+  abs_ren='[{"filename":"tools/ci/selftest_closures.json","status":"renamed","previous_filename":"tools/ci/x.json"}]'
+  abs_del='[{"filename":"tools/ci/selftest_closures.json","status":"removed"}]'
+  abs_run() { : > "$W/ghabsorb.log"; ABS_LOG="$W/ghabsorb.log" BUS_GH="bash $W/ghabsorb" run dispatch 7 "$h1" "$@"; }
+  nd=$(grep -c . "$W/state/dispatched")
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)" \
+        ABS_FILES="$abs_one" abs_run cmsg_ABS0 2>&1); rc=$?
+  [ $rc != 0 ] && outhas -q "table-only handoff/selftest-absorb" && ! outhas -q '^bus-nonce: ' \
+    && [ "$(grep -c . "$W/state/dispatched")" = "$nd" ]
+  expect "P850: table-only handoff/selftest-absorb PR by hpo-author[bot] dispatches no reviewer and records nothing" $?
+  for spec in \
+    "wrong-id|$(abs_pr "$h1" 1 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "wrong-login|$(abs_pr "$h1" 331381602 other Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "wrong-type|$(abs_pr "$h1" 331381602 'hpo-author[bot]' User handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "wrong-head-ref|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot fix/other o/r main o/r open true 1)|$abs_one|1" \
+    "fork-repo|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb fork/r main o/r open true 1)|$abs_one|1" \
+    "wrong-base|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r dev o/r open true 1)|$abs_one|1" \
+    "head-sha-mismatch|$(abs_pr "$h2" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_one|1" \
+    "closed-pr|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r closed true 1)|$abs_one|1" \
+    "conflict-pr|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open false 1)|$abs_one|1" \
+    "changed-files-2|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 2)|$abs_one|1" \
+    "changed-files-bool|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true true)|$abs_one|1" \
+    "second-path|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_two|0" \
+    "renamed-table|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_ren|0" \
+    "deleted-table|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|$abs_del|0" \
+    "empty-files|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|[]|0" \
+    "bad-pr-json|not-json|$abs_one|1" \
+    "list-pr-json|[]|$abs_one|1" \
+    "bad-files-json|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|not-json|0" \
+    "dict-files-json|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|{\"message\":\"err\"}|0" \
+    "null-file-entry|$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)|[null]|0"
+  do
+    IFS='|' read -r aname apr afiles afast <<< "$spec"
+    nd=$(grep -c . "$W/state/dispatched")
+    out=$(ABS_PR="$apr" ABS_FILES="$afiles" abs_run "cmsg_A_$aname" 2>&1); rc=$?
+    [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((nd + 1))" ] \
+      && { [ "$afast" != 1 ] || ! grep -q '/files?per_page=100' "$W/ghabsorb.log"; }
+    expect "P850 fail-closed ($aname): dispatches full review" $?
+  done
+  nd=$(grep -c . "$W/state/dispatched")
+  out=$(ABS_PR_RC=1 ABS_PR="" ABS_FILES="$abs_one" abs_run cmsg_A_prerr 2>&1); rc=$?
+  [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((nd + 1))" ]
+  expect "P850 fail-closed (pulls API error): dispatches full review" $?
+  nd=$(grep -c . "$W/state/dispatched")
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)" \
+        ABS_FILES_RC=1 ABS_FILES="" abs_run cmsg_A_fileserr 2>&1); rc=$?
+  [ $rc = 0 ] && outhas -q '^bus-nonce: ' && [ "$(grep -c . "$W/state/dispatched")" = "$((nd + 1))" ]
+  expect "P850 fail-closed (files API error): dispatches full review" $?
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open none omit)" \
+        ABS_FILES="$abs_one" abs_run cmsg_ABS1 2>&1); rc=$?
+  [ $rc != 0 ] && outhas -q "table-only handoff/selftest-absorb" && ! outhas -q '^bus-nonce: '
+  expect "P850: omitted changed_files and mergeable=null stay exempt when /files holds only the modified table" $?
+  # --nonce re-record is left alone even on an exempt PR
+  N_abs=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot fix/other o/r main o/r open true 1)" \
+          ABS_FILES="$abs_one" abs_run cmsg_A_mint | sed -n 's/^bus-nonce: //p')
+  out=$(ABS_PR="$(abs_pr "$h1" 331381602 'hpo-author[bot]' Bot handoff/selftest-absorb o/r main o/r open true 1)" \
+        ABS_FILES="$abs_one" abs_run cmsg_A_re --nonce "$N_abs" 2>&1); rc=$?
+  [ $rc = 0 ] && outhas -qx "bus-nonce: $N_abs"
+  expect "P850: --nonce re-record is left alone on an exempt PR" $?
   # P102: a second watcher over the same state directory refuses, naming the holder; a dead
   # holder's lock is taken over; the lock is gone once a watcher exits.
   sleep 30 & wl=$!; mkdir -p "$W/state/watch.lock"; echo "$wl" > "$W/state/watch.lock/pid"
