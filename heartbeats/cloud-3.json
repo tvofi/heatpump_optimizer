@@ -2,12 +2,13 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-owner-combi-layered-r2",
-    "fix-r12-prop-p850-retire-absorb-review"
+    "fix-r12-prop-p850-retire-absorb-review",
+    "fix-r12-simplify-p09-shortfall-r2"
   ],
-  "updated_at": "2026-12-27T14:32:44Z",
-  "load_avg": 4.02,
-  "mem_free_mb": 13674
+  "updated_at": "2026-12-27T14:33:04Z",
+  "load_avg": 3.78,
+  "mem_free_mb": 13698
 }
