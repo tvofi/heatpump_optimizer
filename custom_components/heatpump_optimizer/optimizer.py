@@ -1827,12 +1827,12 @@ def _multi_start_minimize(
 
     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
 
-    kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
+    kept: dict[int, SimpleNamespace] = {}  # by start: one that runs again takes the place of its first run
 
     def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
-        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
-        batch = own.batch
-        return own.run(starts[index]), law or own.batch is not batch
+        own = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
+        batch, res = own.batch, own.run(starts[index])
+        kept[index] = SimpleNamespace(lifted=own.lifted, lawful=own.lawful, batch=own.batch is own.law, law=True); return res, law or own.batch is not batch
 
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None

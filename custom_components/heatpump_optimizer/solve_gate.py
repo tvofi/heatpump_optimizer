@@ -226,6 +226,34 @@ async def async_what_if(
     return time.monotonic() - began
 
 
+async def async_what_if_cycle(
+    coord: Any, extras: Steps, build: Callable[[], Awaitable[Payload]],
+    publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
+    interval_min: float, schedule: Callable[[float], None],
+    next_at_fn: Callable[[], datetime], hub_schedule: Callable[[datetime], None],
+) -> Payload:
+    """Run :func:`async_what_if`, schedule next cycle, and reuse the pre-what-if payload when no extra changed state."""
+    published: list[Payload] = []
+    seen: list[Any] = []
+
+    async def _publish_once() -> None:
+        raw = await build()
+        published.append(raw)
+        await publish(keep_first_solve_marker(coord.data or {}, raw))
+
+    async def _track(run: Callable[[], Any], skipped: str) -> Any:
+        result = await step(run, skipped)
+        seen.append(result)
+        return result
+
+    schedule(await async_what_if(gate_for(coord), extras, _publish_once, _track, interval_min))
+    next_at = next_at_fn()
+    hub_schedule(next_at)
+    if published and seen and all(r is True for r in seen):
+        return {**published[0], "next_optimization": next_at}
+    return await build()
+
+
 async def async_warn_unplanned(gate: SolveGate, mode: Callable[[], str], minutes: float, _now: Any) -> None:
     """Say so in the log where no plan is out ``minutes`` after a start: a long first solve is silent otherwise."""
     if not gate.landed and mode() in (MODE_AUTO, MODE_ECONOMY):

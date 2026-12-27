@@ -2442,10 +2442,10 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     the scalar step share it: 1 at every draw of a fixed-speed pump."""
     band = params.max_electrical_power - params.min_electrical_power
     if band <= 0.0:
-        return np.ones_like(electrical_power, dtype=float)[()]
+        return 1.0 if type(electrical_power) is float else np.ones_like(electrical_power, dtype=float)[()]
     x = (electrical_power - params.min_electrical_power) / band
-    # min/max keep a scalar a float; np.clip is the same IEEE op per row.
-    x = min(max(x, 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0)
+    x = (0.0 if x < 0.0 else (1.0 if x > 1.0 else x)) if type(electrical_power) is float else (
+        min(max(x, 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0))
     return 1.0 - params.cop_partload_derate * x
 
 

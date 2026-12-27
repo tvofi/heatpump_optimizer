@@ -123,7 +123,11 @@ def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
     """``cops`` times each step's part-load factor, floored at the resistive
     bound 1.0 wherever ``cops[i] >= 1.0``; a step past ``partload`` (and every
     step, when it is empty) keeps its COP."""
-    return [float(derated_cop(c, f)) for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
+    n = min(len(cops), len(partload))
+    if not n:
+        return list(cops)
+    scaled: list[float] = derated_cop(np.asarray(cops[:n], dtype=float), np.asarray(partload[:n], dtype=float)).tolist()
+    return scaled + cops[n:]
 
 
 def _heat_cops(
@@ -136,8 +140,8 @@ def _heat_cops(
     other = list(other_draws or ())
     levels = []
     for i, p in enumerate(draws or ()):
-        own = finite_float(p, 0.0)
-        both = own + finite_float(other[i], 0.0) if own > 0.0 and i < len(other) else own
+        own = p if isinstance(p, float) and math.isfinite(p) else finite_float(p, 0.0)
+        both = own + (q if isinstance((q := other[i]), float) and math.isfinite(q) else finite_float(q, 0.0)) if own > 0.0 and i < len(other) else own
         levels.append(float(partload_at(thermal_params, both)))
     return derated_cops(out, levels)
 
@@ -169,6 +173,13 @@ def dhw_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[fl
     )
 
 
+def _finite_at(seq: Sequence[Any], i: int) -> float | None:
+    if i >= len(seq):
+        return None
+    v = seq[i]
+    return v if type(v) is float and math.isfinite(v) else finite_float(v)
+
+
 def raw_heat_prices(
     prices: Sequence[Any], cops: Sequence[Any], n: int, cooling: bool,
 ) -> list[float | None]:
@@ -177,14 +188,12 @@ def raw_heat_prices(
     ``None`` where cooling, the price or COP is missing or non-finite, or the
     COP is not positive. A zero or negative price divides as is, its sign kept.
     """
+    if cooling:
+        return [None] * n
     out: list[float | None] = []
     for i in range(n):
-        price = finite_float(prices[i]) if i < len(prices) else None
-        cop = finite_float(cops[i]) if i < len(cops) else None
-        if cooling or price is None or cop is None or cop <= 0.0:
-            out.append(None)
-        else:
-            out.append(price / cop)
+        price, cop = _finite_at(prices, i), _finite_at(cops, i)
+        out.append(None if price is None or cop is None or cop <= 0.0 else price / cop)
     return out
 
 

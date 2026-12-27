@@ -282,18 +282,19 @@ def fold(days: list[TileDay], today: date, value: float) -> list[TileDay]:
 def record(
     tiles: dict[str, dict[str, Any]], name: str, overrides: dict[str, float],
     answer: Mapping[str, Any], now: datetime,
-) -> None:
+) -> bool:
     """Fold one what-if answer into tile ``name``; an answer without the
     figure the tile reads changes nothing."""
     value = monthly_figure(overrides, answer)
     if value is None:
-        return
+        return False
     tiles[name] = {
         "overrides": overrides,
         "days": fold(list(tiles.get(name, {}).get("days", [])), now.date(), value),
         "min_room_temperature": answer.get("min_room_temperature"),
         "computed_at": now.isoformat(timespec="seconds"),
     }
+    return True
 
 
 def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, PriceTile]:

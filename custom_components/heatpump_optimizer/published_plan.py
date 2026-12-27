@@ -31,15 +31,20 @@ if TYPE_CHECKING:  # annotations alone: a plan is drawn without loading the solv
     from .optimizer import OptimizationResult
 
 
+_PLAIN_SCALARS = (float, int, str, bool, type(None))
+
+
 def plain_types(value: Any) -> Any:
     """Recursively convert numpy scalars/arrays into plain Python types.
 
     Entity attributes have to survive Home Assistant's JSON serialization, and
     orjson rejects numpy types such as ``float32``, ``int64`` and ``ndarray``.
     """
-    if isinstance(value, dict):
+    if type(value) in _PLAIN_SCALARS:
+        return value
+    if type(value) is dict or isinstance(value, dict):
         return {k: plain_types(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
+    if type(value) in (list, tuple) or isinstance(value, (list, tuple)):
         return [plain_types(v) for v in value]
     if isinstance(value, np.ndarray):
         return [plain_types(v) for v in value.tolist()]

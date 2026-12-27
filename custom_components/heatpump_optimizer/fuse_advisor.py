@@ -39,18 +39,19 @@ class FuseWatch:
     verdict: FuseAdvisor = field(default_factory=lambda: FuseAdvisor())
     at: datetime | None = None
 
-    async def review(self, ask: FuseQuestion, *, blocked: str | None) -> None:
-        if self.at is None and (loaded := await ask.stored()) is not None:
-            self.verdict, self.at = loaded
+    async def review(self, ask: FuseQuestion, *, blocked: str | None) -> bool:
+        loaded = False
+        if self.at is None and (saved := await ask.stored()) is not None:
+            self.verdict, self.at, loaded = saved[0], saved[1], True
         if blocked is not None:  # a suppressed channel is not evidence about the house's demand
             _LOGGER.debug("Skipping the fuse advisor: the heat pump's mode (%s) is suppressing a channel, so this "
                           "horizon is not evidence about the house's demand", blocked)
-            return
+            return loaded
         month = month_key(ask.now)
         fresh = (self.at is not None and utc_elapsed_seconds(ask.now, self.at) < EVERY_S
                  and self.verdict.get("month") == month)
         if fresh or not ask.may_solve():  # D9-s1-02
-            return
+            return loaded
         cap_kw = max(0.0, ask.candidate_kw - ask.baseline_kw())
         answer = await ask.simulate(cap_kw)
         if "error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw:
@@ -58,7 +59,7 @@ class FuseWatch:
             self.at = ask.now - RETRY
             if "candidate_kw" not in self.verdict:
                 self.verdict = {"month": month, "candidate_fuse_a": int(ask.smaller), "error": answer.get("error", "rate_limited")}
-            return
+            return True
         self.at = ask.now
         breach = float(answer.get("power_cap_breach_c") or 0.0)
         base_cold, sim_cold = answer.get("baseline_min_room_temperature"), answer.get("min_room_temperature")
@@ -74,3 +75,4 @@ class FuseWatch:
             "worst_margin_kw": round(ask.candidate_kw - float(answer.get("projected_peak_kw") or 0.0), 2),
             "cost_delta_sek_month": answer.get(ask.steady_key),
         }
+        return True

@@ -97,21 +97,44 @@ class _Shared:
         return self.lanes[self.index].ask(self.asks, rows, args)
 
 
-def _evaluate(lanes: Sequence[_Lane]) -> None:
+#: Upper bound on rows passed in one batched objective call so concurrent
+#: starts do not multiply transient trajectory array allocations by lane count.
+_MAX_BATCH_ROWS = 97
+
+
+def _evaluate_chunk(lanes: Sequence[_Lane]) -> None:
     """Answer lanes that ask the same batch of the same arguments: together, or each alone where together raises."""
     batch, _, args = lanes[0].asked
     rows = [lane.asked[1] for lane in lanes]
     try:
-        values = np.split(batch(np.concatenate(rows), *args), np.cumsum([len(r) for r in rows])[:-1])
+        if len(rows) == 1:
+            values: Sequence[np.ndarray] = (batch(rows[0], *args),)
+        else:
+            values = np.split(batch(np.concatenate(rows), *args), np.cumsum([len(r) for r in rows])[:-1])
     except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
         if len(lanes) == 1:
             lanes[0].answer = err
             return
         for lane in lanes:
-            _evaluate([lane])
+            _evaluate_chunk([lane])
         return
     for lane, own in zip(lanes, values):
         lane.answer = own
+
+
+def _evaluate(lanes: Sequence[_Lane]) -> None:
+    """Answer lanes in row-bounded chunks so multi-start memory stays single-batch sized."""
+    chunk: list[_Lane] = []
+    size = 0
+    for lane in lanes:
+        n = len(lane.asked[1])
+        if chunk and size + n > _MAX_BATCH_ROWS:
+            _evaluate_chunk(chunk)
+            chunk, size = [], 0
+        chunk.append(lane)
+        size += n
+    if chunk:
+        _evaluate_chunk(chunk)
 
 
 def _drive(lanes: list[_Lane]) -> None:
@@ -189,13 +212,16 @@ def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int)
     behind a later turn runs again.
     """
     ran: list[Any] = []
-    for part in (range(1), range(1, count)):
+    parts = (range(1), *(range(i, min(i + 2, count)) for i in range(1, count, 2)))
+    for part in parts:
         if part.start and part:
             time.sleep(PAUSE_S)
         ran += run_together([partial(work, i, _turned(ran)) for i in part])
     overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
-    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
-        ran[i] = again
+    for j in range(0, len(overtaken), 2):
+        sub = overtaken[j:j + 2]
+        for i, again in zip(sub, run_together([partial(work, i, True) for i in sub])):
+            ran[i] = again
     return ran
 
 

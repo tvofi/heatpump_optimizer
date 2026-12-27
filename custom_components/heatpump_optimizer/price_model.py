@@ -29,8 +29,10 @@ is built on real prices is a plan nobody can audit.
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from typing import Any, Iterable, Mapping
 
 import aiohttp
@@ -807,19 +809,37 @@ def _keep_plausible_rows(
     return out
 
 
+_AWARE_REF_SENTINEL = datetime(2000, 1, 1, tzinfo=timezone.utc)
+
+
+@lru_cache(maxsize=512)
+def _parse_price_ts(raw: str) -> datetime | None:
+    """``comparable_ts`` for a string stamp against any aware reference."""
+    return comparable_ts(raw, _AWARE_REF_SENTINEL)
+
+
+def _parse_known_row(
+    entry: dict[str, Any], ref: datetime, aware: bool, local_fn: Any,
+) -> tuple[datetime, float] | None:
+    raw_ts = entry.get("starts_at")
+    ts = _parse_price_ts(raw_ts) if aware and type(raw_ts) is str else comparable_ts(raw_ts, ref, local_fn=local_fn)
+    if ts is None:
+        return None
+    raw_val = entry.get("total")
+    value = raw_val if type(raw_val) is float and math.isfinite(raw_val) else finite_float(raw_val)
+    return None if value is None else (ts, value)
+
+
 def known_prices_for(
     entries: list[dict[str, Any]],
     step_starts: list[datetime],
     local_fn: Any = None,
 ) -> list[float]:
     """Published prices covering a leading run of ``step_starts`` (#2236, #4489), each ingress's own ``total`` (#4687)."""
-    parsed = sorted((
-        (ts, value)
-        for entry in entries
-        if step_starts
-        and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
-        and (value := finite_float(entry.get("total"))) is not None
-    ), key=lambda item: item[0])
+    if not step_starts:
+        return []
+    ref, aware = step_starts[0], step_starts[0].tzinfo is not None
+    parsed = sorted((row for e in entries if (row := _parse_known_row(e, ref, aware, local_fn)) is not None), key=lambda item: item[0])
     starts = [ts for ts, _ in parsed]
     known: list[float] = []
     for step_start in step_starts:

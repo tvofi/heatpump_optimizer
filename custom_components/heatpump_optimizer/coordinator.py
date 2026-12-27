@@ -5258,10 +5258,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
-            self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
-
-            return await _with_sensor_advisor(self, self._build_data_dict())
+            return await solve_gate.async_what_if_cycle(
+                self, extras, lambda: _with_sensor_advisor(self, self._build_data_dict()),
+                functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self),
+                lambda used: _schedule_next_cycle(self, used), lambda: utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))), self._pipeline.hub.schedule_next)
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -7766,14 +7766,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ]
         return out
 
-    async def _maybe_run_fuse_advisor(self, record: solve_record.SolveRecord) -> None:
-        """Ask :class:`FuseWatch` about the next fuse down, against the inputs ``record`` was solved with (#3)."""
+    async def _maybe_run_fuse_advisor(self, record: solve_record.SolveRecord) -> bool:
+        """Ask :class:`FuseWatch` about the next fuse down; True when state is unchanged (#3)."""
         amps = _ctx_of(self)._config.main_fuse_amperes
         smaller = max((a for a in FUSE_LADDER_A if a < amps), default=None)
         if self._fuse_kw() is None or smaller is None:
-            return
+            return True
         signals = self._pump_signals
-        await self._fuse.review(FuseQuestion(
+        return not await self._fuse.review(FuseQuestion(
             now=dt_util.now(), amps=amps, smaller=smaller, candidate_kw=self.effective_config.fuse_kw_at(smaller),
             stored=lambda: _stored_fuse_advisor(self._ledger_store),
             may_solve=lambda: solve_gate.admit_background(solve_gate.gate_for(self)),
@@ -9271,7 +9271,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _publish_uncycled(self, {**self.data, "insight": self._insight_view()})
         return report
 
-    async def _maybe_refresh_price_tile(self, record: solve_record.SolveRecord) -> None:
+    async def _maybe_refresh_price_tile(self, record: solve_record.SolveRecord) -> bool:
         """#39 (gated): refresh at most ONE tile after a scheduled solve.
 
         Rotating: one extra solve for a degree tile, three for the cap tile,
@@ -9282,12 +9282,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not getattr(self, "_ctx", self)._config.price_tiles_enabled:
             # Gate off means gone: stale what-if money left published
             # would outlive the user's decision to stop paying for it.
-            price_tiles.book(self).clear()
-            return
+            empty = not price_tiles.book(self); price_tiles.book(self).clear()
+            return empty
         specs = price_tiles.specs(record.config, record.params.max_electrical_power)
         if not solve_gate.admit_background(solve_gate.gate_for(self)) or (
                 spec := price_tiles.take(price_tiles.rotation(self), specs, dt_util.now())) is None:
-            return
+            return True
         name, overrides = spec
         try:
             answer = await self.async_simulate(
@@ -9295,9 +9295,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
         except Exception as err:  # noqa: BLE001 - tiles are decoration
             _LOGGER.debug("Price tile %s failed: %s", name, err)
-            return
+            return True
         # An error answer carries no figure, so the tile records nothing.
-        price_tiles.record(price_tiles.book(self), name, overrides, answer, dt_util.now())
+        return not price_tiles.record(price_tiles.book(self), name, overrides, answer, dt_util.now())
 
     def _insight_view(self) -> Insight:
         """Everything T6 publishes, in one additive block."""
