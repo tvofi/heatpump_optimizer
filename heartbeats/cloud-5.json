@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T13:48:25Z",
+  "updated_at": "2026-12-27T13:52:37Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-owner-night-minimum",
     "fix-r12-prop-p849-oversized-closure-hint"
   ],
-  "load_avg": "0.76",
-  "mem_free_mb": 14026,
-  "note": "claimed fix-r12-owner-night-minimum, fix-r12-prop-p849-oversized-closure-hint; 3 active"
+  "load_avg": "1.77",
+  "mem_free_mb": 13765,
+  "note": "polling; 3 active"
 }
