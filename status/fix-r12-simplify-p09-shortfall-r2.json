@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-simplify-p09-shortfall-r2",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-27T14:33:04Z"
+  "state": "done",
+  "updated_at": "2026-12-27T15:36:04Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-simplify-p09-shortfall-r2@a0043a2753906462065ee0d798c45212ae59ec54",
+    "refs/heads/handoff-body/r12-simplify-p09-shortfall-r2@7b9cad11774c9cd2e098cf2c5ccf9ddcc60e2aac"
+  ],
+  "note": "cleanly rebased onto origin/main 5058e9d1086f; fixed derate _better_objective regression via _ranked_dhw_breach_cost; mutation_table --scope changed --max 0 rc=0 (254/254); structure/ref_privacy/features_cycle/finite_boundary/manual_plan/ci_predict/body_push.sh rc=0"
 }
