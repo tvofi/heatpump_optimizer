@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-pr4955-tools4",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-batch-tools-4-r2",
+  "pr": 4955,
+  "head": "1e82db41f3890c74b3da463d870fb13e95ae399d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-pr4955-tools4.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-batch-tools-4-r2",
+    "refs/heads/handoff-body/r12-batch-tools-4-r2"
+  ],
+  "created_at": "2026-12-27T10:59:14Z"
+}
