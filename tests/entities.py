@@ -1735,7 +1735,7 @@ _walked_suffixes |= {
 # coordinator binds or a factory builds (13 of 21: it let the README omit 8).
 # The walk stays as the registry's null control: every key it does build is
 # registered. scenario_offer, when registered, is integration-wide: no entry id.
-from heatpump_optimizer import store as _store_mod
+from heatpump_optimizer import store_schema as _store_mod
 _store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
@@ -21447,6 +21447,7 @@ sys.path.insert(0, str(_closure.ROOT / "tools" / "replay"))
 import debug_ingest as _dbg_ingest  # noqa: E402
 import debug_replay as _dbg_replay  # noqa: E402
 import dbg_bundle_gen as _dbg_gen  # noqa: E402
+import release_speed as _release_speed  # noqa: E402
 
 # The scoped gate refuses to skip anything when a changed file is in no
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
@@ -48769,6 +48770,7 @@ for _dbg_name, _dbg_ok, _dbg_detail in (
     _dbg_ingest.gate_checks() + _dbg_replay.gate_checks() + _dbg_gen.gate_checks()
 ):
     R.check(_dbg_name, _dbg_ok, _dbg_detail)
+R.check("release_speed: its self-test passes", _release_speed.self_test() == 0)
 
 
 # --- round 9's judge re-runner (PLAN R3) ---

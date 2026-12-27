@@ -31,7 +31,8 @@ from datetime import datetime, timedelta
 from typing import Any, Protocol
 from weakref import WeakKeyDictionary
 
-from .store import QuarantiningStore, admitted, load_mapping, save_held
+from .store import QuarantiningStore, load_mapping, save_held
+from .store_schema import admitted
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
