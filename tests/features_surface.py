@@ -9984,6 +9984,219 @@ R.check(
     and {("radiators", "floor"), ("floor", "radiators"), ("floor", "floor"), ("radiators", "radiators")}.issubset(_pv_emitter_pairs),
     f"jacket={_pv_has_jacket} modes={_pv_valve_modes!r} vvc={_pv_has_vvc} cop={_pv_has_cop} emitters={_pv_emitter_pairs!r}",
 )
+# R12-PLANT-CELLS-TAGGING: mechanical two-axis tags, validity partition, and stale-stored-layout fallback.
+from plant_cells import REGIMES as _PV_REGIMES, classify_cell as _pv_classify  # noqa: E402
+from heatpump_optimizer import hybrid_source as _pv_hy, mixing_valve as _pv_mv  # noqa: E402
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _pv_wood_on  # noqa: E402
+
+_pv_cls_bad = []
+_pv_stale_bad = []
+_pv_stale_non_cart = []
+_pv_regimes_seen = set()
+_pv_tags_seen = set()
+_pv_valid_n = 0
+_pv_invalid_n = 0
+_pv_opt_valid_n = 0
+_pv_opt_invalid_n = 0
+for _lbl, _cfg, _st in _pv_cell_setups:
+    _cl = _pv_classify(_cfg, setup=_st)
+    _p = _pv_topo.ThermalParameters.from_config(_cfg)
+    _pv_regimes_seen.add(_cl["regime"])
+    if _cl["regime"] not in _PV_REGIMES or _cl["regime"] != _p.topology_layout:
+        _pv_cls_bad.append(f"{_lbl}: regime={_cl['regime']} want={_p.topology_layout}")
+    _tags = _cl["tags"]
+    if _tags != sorted(set(_tags)) or not _tags:
+        _pv_cls_bad.append(f"{_lbl}: bad tags ordering/emptiness")
+    _stored = _cfg.get(_pv_c.CONF_TOPOLOGY_LAYOUT)
+    _stored_key = str(_stored) if _stored else None
+    _cat = {item["key"]: bool(item["valid"]) for item in _st["catalog"]}
+    _exp_layout_ok = True if _stored_key is None else _cat.get(_stored_key, False)
+    _exp_combi_bad = bool(_cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED)) and not _p.combi_tank_active
+    _exp_reasons = (["layout_invalid_for_plant"] if not _exp_layout_ok else []) + (["combi_needs_store"] if _exp_combi_bad else [])
+    if _cl["stored_layout"] != _stored_key or _cl["invalid_reasons"] != _exp_reasons or _cl["valid"] != (not _exp_reasons):
+        _pv_cls_bad.append(f"{_lbl}: validity={_cl}")
+    _exp_hy = _pv_hy.refusal(_cfg)
+    _exp_rs = _pv_room_source.refusal(_cfg)
+    _exp_opt_reasons = _exp_reasons + ([_exp_hy] if _exp_hy is not None else []) + sorted(_exp_rs.values())
+    if _cl["hybrid_refusal"] != _exp_hy or _cl["options_invalid_reasons"] != _exp_opt_reasons or _cl["options_valid"] != (not _exp_opt_reasons):
+        _pv_cls_bad.append(f"{_lbl}: options_validity={_cl}")
+    _tag_set = set(_tags)
+    _pv_tags_seen.update(_tag_set)
+    _exp_tags = {
+        "two_zone" if _p.two_zone_enabled else "single_zone",
+        f"buffer_{_pv_plant.buffer_presence(_cfg, _p)}",
+        f"valve_{_p.mixing_valve_mode}",
+    }
+    if _pv_mv.is_throttling(_p.mixing_valve_mode):
+        _exp_tags.add("throttling_valve")
+    if _pv_wood_on(_cfg):
+        _exp_tags.add("wood_furnace")
+    if _p.wood_tank_configured:
+        _exp_tags.add("wood_probe")
+    if _p.two_tank_modelled:
+        _exp_tags.add("two_tank_modelled")
+        if _p.tank_coupling == _pv_c.TANK_COUPLING_JOINED:
+            _exp_tags.add("tanks_joined")
+        if _p.pump_inlet == _pv_c.PUMP_INLET_JOINING_PIPE:
+            _exp_tags.add("inlet_joining_pipe")
+    if _p.dhw_enabled:
+        _exp_tags.add("dhw")
+        if _cfg.get(_pv_plant.CONF_DHW_EXCHANGER) == "jacket" and not _p.combi_tank_active:
+            _exp_tags.add("dhw_jacket")
+    if _cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED):
+        _exp_tags.add("combi_requested")
+    if _p.combi_tank_active:
+        _exp_tags.add("combi_active")
+    if _p.dhw_wood_coil_enabled:
+        _exp_tags.add("dhw_wood_coil_requested")
+    if _p.dhw_coil_active:
+        _exp_tags.add("dhw_wood_coil")
+    if _cfg.get(_pv_c.CONF_VVC_PUMP_ENTITY):
+        _exp_tags.add("vvc_pump")
+    if _cfg.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED):
+        _exp_tags.add("hybrid_source")
+    if _cfg.get(_pv_c.CONF_PV_ENABLED):
+        _exp_tags.add("pv")
+    if _cfg.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY) and not _cfg.get(_pv_c.CONF_NO_COOLING_CIRCUIT):
+        _exp_tags.add("cooling")
+    if any(pt["id"] == "room_heat_source" for pt in _st["plant"]["parts"]):
+        _exp_tags.add("room_heat")
+    if _cfg.get(_pv_c.CONF_HEAT_METER_SEES_DHW):
+        _exp_tags.add("meter_sees_dhw")
+    if _st["plant"]["rooms"]:
+        _exp_tags.add("rooms")
+    if _cfg.get(_pv_c.CONF_COP_ENTITY):
+        _exp_tags.add("cop_sensor")
+    if _p.pump_max_outlet_c is not None:
+        _exp_tags.add("pump_max_outlet")
+    for _place, _emitter in (_st.get("zone_emitters") or {}).items():
+        if _emitter:
+            _exp_tags.add(f"{_place}_{_emitter}")
+    if not _exp_layout_ok:
+        _exp_tags.add("stale_stored_layout")
+    if _exp_combi_bad:
+        _exp_tags.add("combi_needs_store")
+    if _exp_hy is not None:
+        _exp_tags.add("hybrid_refused")
+    if _exp_rs:
+        _exp_tags.add("room_source_refused")
+    _zone_tags = [_t for _t in _tags if _t in ("single_zone", "two_zone")]
+    _buf_tags = [_t for _t in _tags if _t.startswith("buffer_")]
+    _valve_tags = [_t for _t in _tags if _t.startswith("valve_")]
+    if len(_zone_tags) != 1 or len(_buf_tags) != 1 or len(_valve_tags) != 1:
+        _pv_cls_bad.append(f"{_lbl}: non-exclusive zone={_zone_tags} buf={_buf_tags} valve={_valve_tags}")
+    if _tag_set != _exp_tags:
+        _pv_cls_bad.append(f"{_lbl}: tags extra={sorted(_tag_set - _exp_tags)} missing={sorted(_exp_tags - _tag_set)}")
+    if _cl["valid"]:
+        _pv_valid_n += 1
+    else:
+        _pv_invalid_n += 1
+    if _cl["options_valid"]:
+        _pv_opt_valid_n += 1
+    else:
+        _pv_opt_invalid_n += 1
+    if "stale_stored_layout" in _tag_set:
+        _stripped = _pv_topo.describe_setup({k: v for k, v in _cfg.items() if k != _pv_c.CONF_TOPOLOGY_LAYOUT})
+        if _cl["stored_layout"] == _cl["regime"] or any(
+            _st[k] != _stripped[k] for k in ("layout", "two_tank_modelled", "edges", "plant")
+        ):
+            _pv_stale_bad.append(_lbl)
+        if "/zones=" not in _lbl:
+            _pv_stale_non_cart.append(_lbl)
+    elif _stored_key is not None and _cl["stored_layout"] != _cl["regime"]:
+        _pv_stale_bad.append(f"unflagged:{_lbl}")
+_pv_expected_population_tags = {
+    "single_zone", "two_zone",
+    "buffer_absent", "buffer_small", "buffer_pass_through", "buffer_store",
+    "valve_none", "valve_manual", "valve_smart_read", "valve_smart_write",
+    "throttling_valve", "wood_furnace", "wood_probe",
+    "two_tank_modelled", "tanks_joined", "inlet_joining_pipe",
+    "dhw", "dhw_jacket", "combi_requested", "combi_active",
+    "dhw_wood_coil_requested", "dhw_wood_coil",
+    "vvc_pump", "hybrid_source", "pv", "cooling", "room_heat",
+    "meter_sees_dhw", "rooms", "cop_sensor", "pump_max_outlet",
+    "upper_zone_radiators", "upper_zone_floor",
+    "lower_zone_radiators", "lower_zone_floor",
+    "stale_stored_layout", "combi_needs_store", "hybrid_refused",
+}
+R.check(
+    f"R12-PLANT-CELLS-TAGGING: two-axis tags and validity match production predicates across {len(_pv_cell_setups)} cells "
+    f"({_pv_valid_n} valid / {_pv_invalid_n} invalid; options {_pv_opt_valid_n}/{_pv_opt_invalid_n})",
+    not _pv_cls_bad and _pv_regimes_seen == set(_PV_REGIMES)
+    and _pv_expected_population_tags.issubset(_pv_tags_seen)
+    and _pv_valid_n + _pv_invalid_n == len(_pv_cell_setups)
+    and _pv_valid_n > 0 and _pv_invalid_n > 0 and _pv_opt_valid_n <= _pv_valid_n,
+    f"bad={_pv_cls_bad[:4]} missing_pop={sorted(_pv_expected_population_tags - _pv_tags_seen)}",
+)
+_pv_tt_rh = dict(_pv_cell_list)["two tank + room heat"]
+_pv_tt_rh_cls = _pv_classify(_pv_tt_rh)
+R.check(
+    "R12-PLANT-CELLS-TAGGING: two tank + room heat is the sole non-cartesian stale_stored_layout cell and falls back cleanly",
+    not _pv_stale_bad and _pv_stale_non_cart == ["two tank + room heat"]
+    and _pv_tt_rh_cls["stored_layout"] == "two_tank_4way"
+    and _pv_tt_rh_cls["regime"] == "single_tank_valve"
+    and _pv_tt_rh_cls["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and {"stale_stored_layout", "room_heat"}.issubset(_pv_tt_rh_cls["tags"])
+    and "wood_probe" not in _pv_tt_rh_cls["tags"]
+    and "two_tank_modelled" not in _pv_tt_rh_cls["tags"],
+    f"stale_bad={_pv_stale_bad[:3]} non_cart={_pv_stale_non_cart} cls={_pv_tt_rh_cls}",
+)
+# Null control: perturbing a valid cell (dropping wood furnace on two tank, enabling combi without store, or dropping room-source probe) flips validity.
+_pv_null_base = dict(_pv_cell_list)["two tank"]
+_pv_null_stale = _pv_classify({**_pv_null_base, _pv_c.CONF_WOOD_FURNACE_ENABLED: False})
+_pv_null_combi = _pv_classify({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+_pv_rs_ok_cfg = dict(_pv_cell_list)["minimal + masonry heater"]
+_pv_rs_ok = _pv_classify(_pv_rs_ok_cfg)
+_pv_rs_bad = _pv_classify({k: v for k, v in _pv_rs_ok_cfg.items() if k != _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY})
+_pv_empty_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: ""})
+_pv_rooms_scalar = _pv_classify({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: "sensor.r1"})
+_pv_rooms_list = _pv_classify({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1"]})
+R.check(
+    "R12-PLANT-CELLS-TAGGING null control: wood/combi/hybrid/room_source perturbations flip validity; empty layout and scalar rooms match production",
+    _pv_classify(_pv_null_base)["valid"] is True
+    and _pv_null_stale["valid"] is False and _pv_null_stale["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and _pv_null_combi["valid"] is False and _pv_null_combi["invalid_reasons"] == ["combi_needs_store"]
+    and _pv_classify({**_pv_null_base, _pv_c.CONF_HYBRID_SOURCE_ENABLED: True})["options_valid"] is False
+    and _pv_classify({**_pv_null_base, _pv_c.CONF_HYBRID_SOURCE_ENABLED: True})["valid"] is True
+    and _pv_rs_ok["valid"] is True and _pv_rs_ok["options_valid"] is True
+    and _pv_rs_ok["options_invalid_reasons"] == [] and "room_source_refused" not in _pv_rs_ok["tags"]
+    and _pv_rs_bad["valid"] is True and _pv_rs_bad["invalid_reasons"] == []
+    and _pv_rs_bad["options_valid"] is False
+    and _pv_rs_bad["options_invalid_reasons"] == ["room_source_needs_input"]
+    and "room_source_refused" in _pv_rs_bad["tags"]
+    and _pv_empty_layout["stored_layout"] is None and _pv_empty_layout["valid"] is True
+    and _pv_empty_layout["invalid_reasons"] == [] and "stale_stored_layout" not in _pv_empty_layout["tags"]
+    and "rooms" not in _pv_rooms_scalar["tags"] and "rooms" in _pv_rooms_list["tags"],
+    f"stale={_pv_null_stale} combi={_pv_null_combi} rs_bad={_pv_rs_bad} empty={_pv_empty_layout} rooms_scalar={_pv_rooms_scalar['tags']}",
+)
+# Mutation kills (PR #4959 review): synthetic cells the census population never reaches.
+import contextlib as _pv_ctx, io as _pv_io, json as _pv_json  # noqa: E402
+from unittest import mock as _pv_mock  # noqa: E402
+import plant_cells as _pv_pcm  # noqa: E402
+
+_pv_two_refusals = _pv_classify({
+    _pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_B_KIND: "masonry",
+    _pv_c.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "sensor.w", _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w",
+})
+_pv_unknown_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: "no_such_layout"})
+_pv_combi_jacket = _pv_classify({
+    **_pv_pcm.TWO_TANK, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
+_pv_no_cool = _pv_classify({_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: True})
+_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+with _pv_mock.patch.object(_pv_pcm, "cells", lambda: iter([("minimal", {})])), _pv_ctx.redirect_stdout(_pv_io.StringIO()) as _pv_out:
+    _pv_pcm.main()
+_pv_main_cls = _pv_json.loads(_pv_out.getvalue())[0]["classification"]
+R.check(
+    "R12-PLANT-CELLS-TAGGING mutation kills: unknown layout is stale, refusals sorted and complete, jacket/cooling/combi tags and main() classification",
+    _pv_unknown_layout["valid"] is False and "stale_stored_layout" in _pv_unknown_layout["tags"]
+    and _pv_unknown_layout["invalid_reasons"] == ["layout_invalid_for_plant"]
+    and _pv_two_refusals["options_invalid_reasons"] == ["room_source_entity_shared", "room_source_needs_input"]
+    and "combi_active" in _pv_combi_jacket["tags"] and "dhw_jacket" not in _pv_combi_jacket["tags"]
+    and "cooling" not in _pv_no_cool["tags"]
+    and "combi_requested" in _pv_combi_no_dhw["tags"] and "dhw" not in _pv_combi_no_dhw["tags"]
+    and _pv_main_cls.get("regime") == "no_valve" and _pv_main_cls.get("valid") is True and bool(_pv_main_cls.get("tags")),
+    f"unknown={_pv_unknown_layout} refusals={_pv_two_refusals['options_invalid_reasons']} combi_jacket={_pv_combi_jacket['tags']} main={_pv_main_cls}",
+)
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
     for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", ["sensor.r1"]), ("no list", "sensor.r1"), ("none", None))
