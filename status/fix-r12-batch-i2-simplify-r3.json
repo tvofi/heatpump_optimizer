@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "cloud-9",
-  "updated_at": "2026-12-27T16:55:55Z",
-  "note": "claimed by cloud-9"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-i2-simplify-r3"
+  ],
+  "updated_at": "2026-12-27T17:17:29Z",
+  "note": "partial: handoff/r12-batch-i2-simplify-r3 pushed at 6380c93d47; handoff-body NOT pushed (body_push.sh CI PREDICT refused: 1 predicted red on governance/wave-script). mutation_table REFUSED (813 unpinned sites vs 254 at base, needs --pin-killed in CI venv); entities.py not completed (no homeassistant); targeted pytest not run"
 }
