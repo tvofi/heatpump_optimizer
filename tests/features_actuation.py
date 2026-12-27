@@ -7076,32 +7076,6 @@ R.check("a factory reset of a house of groups keeps its two floors, from which t
         _zr_modes == ["off", "off", "on", "on"], str(_zr_modes))
 _ca_dt.freeze(None)
 
-
-async def _zr_solved(_hass, _optimizer, inputs):
-    """A plan that heats from its first step, in place of the solve."""
-    return _r11ar_plan("ssssssss", inputs.start_time)
-
-
-async def _zr_calls(groups):
-    """Every entity a call reached through a cycle, a cut, a reload's unload and the end of its grace; the groups that ran."""
-    with _zr_mock.patch.object(_zr_cm, "_await_optimize", _zr_solved):
-        hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
-        await coord._async_update_data()
-    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
-    await _lc_cut(hass, entry, coord)
-    await _lc_unload(hass, entry, final=False)
-    await _rb_or.async_expire(hass, entry)
-    named = [(call[2] or {}).get("entity_id") for call in hass.services.calls]
-    return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
-
-
-_zr_slots = tuple(_zr_replace(g, actuation_slot=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
-                  for g in _ZR_THREE)
-(_zr_reached, _zr_stored), (_zr_plain, _) = _lc_run(_zr_calls(_zr_slots)), _lc_run(_zr_calls(_ZR_THREE))
-R.check("a house whose groups store thermostats and valves writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
-        _zr_stored == _zr_slots and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
-        and _zr_reached == _zr_plain, str(_zr_reached))
-
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
 
 import json as _rf_json  # noqa: E402

@@ -32,9 +32,9 @@ from scipy.optimize import linprog
 from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, _legionella_charge, _legionella_off_mask,
-    off_for_a_cycle, _place_legionella_step, PlanLimits, refill_premium, run_levels, SHORTFALL_K, walk_beside,
-    walk_to_shortfall, whole_charges, _with_placement_ban,
+    beside_series, ChargeRuns, commit_charges, forced_off_with, hold_steps, legionella_charge, legionella_off_mask,
+    off_for_a_cycle, place_legionella_step, PlanLimits, refill_premium, run_levels, SHORTFALL_K, walk_beside,
+    walk_to_shortfall, whole_charges, with_placement_ban,
 )
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
@@ -512,9 +512,9 @@ class DhwPlanner:
             # action, and the shortfall was never observed, never reported
             # and never retried. This is the same simulation every later
             # stage runs, so the two cannot disagree about what is reachable.
-            off = _legionella_off_mask(off_steps, n_steps)
+            off = legionella_off_mask(off_steps, n_steps)
             ramp = self._dhw_plan_temps(
-                _legionella_charge(n_steps, p_dhw_run, off),
+                legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is
             off = off_for_a_cycle(
@@ -547,11 +547,11 @@ class DhwPlanner:
                     # warmer, `reach_step` shrinks, and if it never does, the
                     # shortfall is observed and reported. An Off window on
                     # step 0 moves that start to the next free step.
-                    place_idx = _place_legionella_step(dhw_prices, 0, 1, off)
+                    place_idx = place_legionella_step(dhw_prices, 0, 1, off)
                 else:
                     first = min(max(reach_step, 0), n_steps - 1)
                     limit = max(first + 1, min(deadline_step + 1, n_steps))
-                    place_idx = _place_legionella_step(
+                    place_idx = place_legionella_step(
                         dhw_prices, first, limit, off
                     )
             elif (
@@ -643,7 +643,7 @@ class DhwPlanner:
                 # The heating draws a combi store down within the hour: the
                 # charge stays on for the hold a cycle is credited on.
                 held = np.arange(n_steps)[legionella_step + 1:legionella_step + 1 + hold_steps(store, dt)]
-                off = _legionella_off_mask(off_steps, n_steps)
+                off = legionella_off_mask(off_steps, n_steps)
                 held = held if off is None else held[~off[held].astype(bool)]
                 max_temp[held] = runup_temps[held] = boost_top
 
@@ -1133,8 +1133,8 @@ class DhwPlanner:
             # other unusable step, buying their energy in the steps that
             # remain. Not a pin: the window is a scheduled decision, so the
             # pin-safety release loop in ``optimize`` never frees these.
-            forced_off = _forced_off_with(forced_off, off_steps, n_steps)
-        forced_off = _with_placement_ban(forced_off, placement_ban, n_steps)
+            forced_off = forced_off_with(forced_off, off_steps, n_steps)
+        forced_off = with_placement_ban(forced_off, placement_ban, n_steps)
 
         # Pre-heating is allowed anywhere in the horizon: the planners price the
         # standby losses of storing heat, so an early cheap hour wins only when
@@ -1293,7 +1293,7 @@ class DhwPlanner:
             # must not reopen what the schedule refuses to plan (D1: the
             # window means no slots there, nothing else).
             schedule = np.where(
-                _forced_off_with(None, off_steps, n_steps), 0.0, schedule
+                forced_off_with(None, off_steps, n_steps), 0.0, schedule
             )
         return DhwPlan(
             floor_temps=floor_temps,

@@ -1473,7 +1473,7 @@ def _lbfgsb_run(
         )
         jac = True
     # The unit stride is for any descent; here it serves the ones whose slope needs it, those that price a store's shortfall.
-    short = getattr(getattr(batch_objective, "asks", batch_objective), "keywords", {}).get("store_short")
+    short = target.keywords.get("store_short") if isinstance(target := getattr(batch_objective, "asks", batch_objective), partial) else None
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
         _unit_stride_minimize if jac and short is not None else _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
@@ -2122,7 +2122,7 @@ def _refused_heat(
     """``(space, dhw, refused)`` of ``result`` replayed under the tank clamp."""
     sched = np.asarray(result.power_schedule, dtype=float)
     raw = getattr(result, "dhw_power_schedule", None)
-    dhw = np.zeros_like(sched) if raw is None else np.asarray(raw, dtype=float)
+    dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
     ref = opt.model.simulate_trajectory(
         initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
         weather=_with_buffer_exo(opt, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),

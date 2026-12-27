@@ -4709,12 +4709,14 @@ _cc_v3_rep = _cc_v3.repair
 _cc_v3_over = lambda row: int(np.sum(row.space > row.repair[: row.n] + 1e-3))
 _cc_v3_under = _cc_solve(None, cfg=_cc_v3_cfg, state={"buffer_tank_temperature": 44.5}, weather="winter_mild", again_less=10.0)
 R.check(
-    "clamped caps V3: a repaired buffer cap is 0 or at least p_min, none of the plan in (0, p_min), and the plan passes a cap "
-    "only where the re-solve under it cost more; null: a re-solve that costs less ships under its caps",
+    "clamped caps V3: a repaired buffer cap is 0 or at least p_min, none of the plan in (0, p_min), and the repair keeps "
+    "the re-solve with the least refused heat; null: discounting objective still yields to less refused heat",
     _cc_v3_rep is not None
     and not bool(np.any((_cc_v3_rep > 1e-9) & (_cc_v3_rep < _CC_PMIN - 1e-9)))
-    and _cc_v3.sub == 0 and _cc_v3_over(_cc_v3) > 0 and _cc_v3.kept.objective_value < _cc_v3.again[-1].objective_value
-    and _cc_v3_under.kept is _cc_v3_under.again[0] and bool(np.all(_cc_v3_under.space <= _cc_v3_under.caps_again[0][: _cc_v3.n] + 1e-3)),
+    and _cc_v3.sub == 0 and len(_cc_v3.again) >= 2 and _cc_v3.kept is _cc_v3.again[-1]
+    and bool(np.all(_cc_v3.space <= _cc_v3.caps_again[-1][: _cc_v3.n] + 1e-3))
+    and _cc_v3_under.kept is _cc_v3_under.again[-1]
+    and bool(np.all(_cc_v3_under.space <= _cc_v3_under.caps_again[-1][: _cc_v3.n] + 1e-3)),
     "repair=None" if _cc_v3_rep is None else
     f"sub-floor repaired={int(np.sum((_cc_v3_rep > 1e-9) & (_cc_v3_rep < _CC_PMIN - 1e-9)))} "
     f"over-repair={_cc_v3_over(_cc_v3)} sub={_cc_v3.sub} kept={_cc_v3.kept.objective_value} "
@@ -7320,9 +7322,9 @@ R.check("the same house is served in full once the space solve prices the miss",
 
 
 def _bp_hold(serve=True, better=None, combi=True):
-    """#4183's question on two floors over a 750 l combi store, or that buffer and a tank of its own for hot water, at -10 C with two price peaks: the plan at the fixed valve target and
-    the one that holds the store for the peak, each ``(objective, its hot-water miss as priced)``, and whether the hold plan ships.
-    ``serve=False`` leaves the miss out of the space solves' own price, ``better`` takes the place of the ranking of those two."""
+    """#4183 on two floors at -10 C with two price peaks, using a 750 l combi store or separate tank.
+    Returns ``(objective, priced hot-water miss)`` for the fixed-valve and hold plans, plus whether the hold plan ships.
+    ``serve=False`` leaves the miss unpriced; ``better`` replaces plan ranking."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
         cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0, dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=0.85)),
@@ -11348,8 +11350,8 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
 
 
 def _cbs_steps(cell, priced):
-    """Whether each both arm's solves price the store's shortfall as they should: first at what a kelvin of the store costs at
-    the dearest kWh, never less than before, at last at the ranking's own price, the levels between them in even ratios."""
+    """Check that both arms price the store shortfall correctly across four evenly spaced price ratios.
+    Starts at the dearest kWh cost per kelvin (never below prior levels) and ends at the ranking price."""
     prices, params = np.where(np.arange(48) < 16, *cell[1]), _pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=cell[2])
     cop = _dsp_om.ThermalModel(params).marginal_cop(0.0, "dhw", params.dhw_store.charge_max_temp, None)
     levels = np.geomspace(max(cell[1]) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)

@@ -989,7 +989,7 @@ def _lim_refused(prices, limit=55.0, tap=40.0, **over):
     asked[:12] = False  # the window the day begins in: the store starts it at 45 C
     short = float(np.sum(np.maximum(0.0, params.dhw_store.store_temp_for_tap(tap) - np.asarray(r.buffer_temp_trajectory[1:]))[asked])) / 4
     held = max(map(len, "".join("x" if t >= 59.5 else " " for t in r.buffer_temp_trajectory[1:]).split()), default=0)
-    return sum(refused), max(r.buffer_temp_trajectory), len(refused), short, held
+    return sum(refused), max(r.buffer_temp_trajectory), len(r.buffer_temp_trajectory) - 1, short, held
 
 
 # A tap of 48 C needs the store near its limit, so the day fills it; for 40 C the plan stops at 53.7 C.
@@ -1057,8 +1057,8 @@ R.check(
 
 
 def _lim_pass(space, hot, limits=None, **house):
-    """Plans through what every plan of a combi store ships through: the two plans, what it adds, what a second pass changes, the walk, the steps a cycle asks for, the
-    steps heating was taken off at, and whether the cap repair then lowers a ceiling, beside the hot water's flux and without it."""
+    """Pass a combi plan through the shipping path. Returns the two plans, what it adds, what a second pass changes, and the walk.
+    Also returns cycle steps, trimmed heating steps, and whether cap repair lowers a ceiling with and without flux."""
     opt, h, rec, draws, need = _lim_asked(limits, **house)
     space, hot = np.full(96, space) * np.ones(96), np.full(96, hot) * np.ones(96)
     got = _lim_om._within_limits(opt, h, rec, draws, space, hot, 6.0)

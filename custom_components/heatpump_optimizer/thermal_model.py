@@ -2334,11 +2334,11 @@ def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> flo
 def combi_dhw_net_kw(
     model: ThermalModel, store: DhwStore, temp: float, dhw_power_kw: float,
     draw_nominal_kw: float, outdoor_temp: float, humidity: float | None = None,
-    *, dt_hours: float, level_kw: float | None = None, space_kw: float = 0.0, reads: Any = None,
+    *, dt_hours: float, level_kw: float | None = None, reads: Any = None,
 ) -> float:
     """The hot-water side's net flux into a combi store at ``temp``, kW."""
     if reads is None:
-        reads = charge_reads(store, temp, draw_nominal_kw, space_kw, dt_hours)
+        reads = charge_reads(store, temp, draw_nominal_kw, 0.0, dt_hours)
     charge = dhw_charge_kw(model, temp, dhw_power_kw, outdoor_temp, humidity, level_kw, reads)
     return _combi_net_kw(store, temp, draw_nominal_kw, dt_hours, charge)
 
