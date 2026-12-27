@@ -16,9 +16,9 @@
 # finders need. Idempotent: refuses to overwrite an existing export.
 set -euo pipefail
 # What a finder tree takes from the checkout over the baseline's own copy, so a
-# baseline older than a brief edit still hands every seat the current text: the
-# instruments, the contracts and briefs, the harness contract, the schema, the
-# scopes and the ledgers. audit-find.js's CURRENT is the same list; a seat that
+# baseline older than a brief edit still hands every seat the current text. Those are
+# the instruments, the contracts and briefs, the harness contract, the schema, the
+# scopes and the ledgers. Its twin is audit-find.js's CURRENT list; a seat that
 # edits one edits both. Before R9-RO-5 all of it lived under tools/audit/, and
 # copying that directory alone left every brief at the baseline's version.
 CURRENT_PATHS="tools/audit dev/governance/roles dev/governance/dimensions dev/audit/README.md dev/audit/config"
@@ -111,8 +111,8 @@ strip_earlier_rounds() {
   keep_earlier_rounds "$1" strip
 }
 # `prepare_baseline.sh --strip <export-dir> <round>` applies the finder wall and
-# the earlier-round strip to an export or a worktree some other path made:
-# audit-find.js's Prepare (and the leads seat's own export) run it, so the
+# the earlier-round strip to an export or a worktree some other path made.
+# It is run by audit-find.js's Prepare (and the leads seat's own export), so the
 # driver and this script cannot disagree on what the wall leaves in (R9 box B1's
 # wall breach: the driver copied tools/audit/ whole and nothing stripped it).
 # R9-RO-10: --strip ran only the earlier-round strip while the prompts listed
@@ -286,11 +286,11 @@ fi
 mkdir -p "$EXPORT"
 git archive "$FULL" | tar -x -C "$EXPORT"
 # RELEASE_NOTES.md IS NOT DELETED, and the reason is a defect this line used to
-# carry: tests/entities.py:12140 reads it with Path(...).read_text() at import,
-# outside any guard, so an export without it ran 0 of its 1360 entity checks and
-# died with FileNotFoundError before a finder's first measurement. COMMON.md and
-# audit-find.js both say to keep it. The `finders_can_start` refusal below is the
-# general form of that lesson and fires on any other file a test opens this way.
+# carry. tests/entities.py reads it with Path(...).read_text() at import (its
+# RELEASE_NOTES heading check), outside any guard. So an export without it ran 0 of
+# its entity checks and died with FileNotFoundError before a finder's first
+# measurement. COMMON.md and audit-find.js both say to keep it. The `finders_can_start` refusal
+# below is the general form of that lesson and fires on any other file a test opens this way.
 finder_wall "$EXPORT"
 copy_current "$SRC" "$EXPORT"
 mkdir -p "$EXPORT/dev/audit/rounds"
@@ -308,7 +308,7 @@ mkdir -p "$EXPORT/dev/audit/rounds/round${ROUND}"
 # BUT THE GATE READS SOME OF THEM, so the wall stops at what a test reads
 # (round 8, F1). Stripping every earlier round made finders_can_start below
 # refuse this script's own output (tests/entities.py opens
-# round4/D11/governance_cost.py and round4/D6/claims.json unguarded), and past
+# round4/D11/governance_cost.py and round4/D6/claims.json unguarded). Past
 # that, tests/entities.py failed checks in a stripped tree that pass in an
 # unstripped one: d11lib.py, dora_keys.py, the round-5 D13 harness and
 # fixtures, the round-6 D13 fixtures, and the PHANTOM check that every file a
@@ -327,7 +327,7 @@ mkdir -p "$EXPORT/dev/audit/rounds/round${ROUND}"
 # are kept.
 strip_earlier_rounds "$EXPORT"
 
-# One list, read three times below. audit-find.js's ISOLATED must agree with it;
+# One list, read four times below. audit-find.js's ISOLATED must agree with it;
 # they are separate files and a seat that edits one edits both. D13 joined it
 # with R7-INSTR-01 (#1477): the round driver's DIMS/WAVES/ISOLATED stopped at
 # D12, and D13 reads `main`'s history and the API just as D11 does, so it needs

@@ -19,8 +19,8 @@ import { fileURLToPath } from "node:url";
 /* The illustrative day and the toy planner behind every chart on this page.
    Not the integration's solver: a 24-step dynamic programme over a house that
    gains three units of stored heat in a heating hour and loses one in an idle
-   hour, with one hot-water run owed before each of two demand windows and one
-   compressor shared between the two. Prices are unitless. */
+   hour. One hot-water run is owed before each of two demand windows, and one
+   compressor is shared between heating and hot water. Prices are unitless. */
 const HPO = (() => {
   const PRESETS = {
     peaks: [3.0, 2.6, 2.3, 2.1, 2.0, 2.5, 4.2, 6.6, 8.6, 8.0, 6.9, 5.9, 5.4, 5.1, 5.6, 6.7, 8.8, 9.6, 9.1, 7.6, 6.2, 5.0, 4.4, 3.8],
@@ -193,7 +193,7 @@ function selfTest() {
   ok(plan.cost <= base.cost + 1e-9, "the plan costs no more than the unoptimized schedule on the drawn day");
   const flat = HPO.solve(Array(24).fill(5));
   ok(Math.abs(flat.plan.cost - flat.base.cost) < 1e-9, "a flat price gives equal cost for both");
-  // The drawn day, as the design note states it for the reviewer.
+  // The drawn day, pinned hour by hour.
   ok(eq(hours(plan.space), [3, 4, 5, 12, 13, 23]), "space heating sits in the hours the design note names");
   ok(eq(hours(plan.dhw), [2, 14]), "hot water sits in the hours the design note names");
   ok(eq(plan.temp, [3, 2, 1, 0, 3, 6, 9, 8, 7, 6, 5, 4, 3, 6, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 3]), "stored heat by hour is the design note's");

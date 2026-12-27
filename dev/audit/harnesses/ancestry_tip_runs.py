@@ -11,9 +11,11 @@ runs settle; this prints the two numbers that rule rests on, over the last N
       each merged branch): the widest wait from the latest completion of a
       run that finished before a run started to that run's start, with that
       run's name. A wait past the settle window defeats a time-only rule.
+
   LATE <sha> ...              each branch commit with a descendant on its
       branch whose github-actions check suites include one created after the
       first suite on any descendant (the moment a later push superseded it).
+
   RESULT tip_gap_s=<max over merged heads> ancestor_gap_s=<max over the rest>
       superseded=<commits with a suited descendant> late=<LATE count>
 
@@ -23,7 +25,7 @@ origin/main 0f18cf2491 (2026-12-05): tip_gap_s=26980, ancestor_gap_s=16615,
 superseded=79, late=0.
 
 Perturbation: name a merged head as a SHA argument with --merges 0 and its
-GAP line prints the head's wait (26980 s on the widest); a superseded commit
+GAP line prints the head's wait (26980 s on the widest). A superseded commit
 whose suites are re-run through the Actions UI after the next push gains a
 suite past its supersession and prints a LATE line.
 """

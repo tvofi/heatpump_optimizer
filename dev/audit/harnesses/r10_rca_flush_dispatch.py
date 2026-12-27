@@ -7,7 +7,7 @@ of completed-minus-started over its jobs, so a cancelled job counts to its
 cancel. `lost` is the runner-minutes of `mutation-ledger` shards that concluded
 `success` in a run whose slice did not reach main: finished ledger work that
 never landed. Whether it landed is the conclusion of the `mutation-ledger-push`
-job's step `Report whether the slice reached main`, not the job's own: a red
+job's step `Report whether the slice reached main`, not the job's own. A red
 survivor routing after the push reds the job with the kills on main, and the
 recording step before it stays green on a refused push. A job without that step
 reads `unknown`, counted in `unknown_landing` and in no sum.

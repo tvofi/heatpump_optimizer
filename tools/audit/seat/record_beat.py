@@ -6,9 +6,9 @@
 
 For each merged pull request it resolves the FULL merge sha from git (the oid
 GitHub names, then `git rev-parse --verify <oid>^{commit}`; a sha is never
-typed), renders one line from `TEMPLATE`, writes it to a body file under the
+typed). Then it renders one line from `TEMPLATE`, writes it to a body file under the
 state directory (`gh_comment.py` refuses a shared root) and posts it with
-`tools/pr/gh_comment.py post`, which exits non-zero unless the comment read
+`tools/pr/gh_comment.py post`. That exits non-zero unless the comment read
 back off the API is byte-identical. It posts to
 `budget_raise_gate.RECORD_ISSUE`, the one definition of the record issue
 (#201 until its 2,500-comment cap; its continuation since). The orchestrator tick finds a merge's
@@ -19,12 +19,12 @@ merges once read unrecorded because their comments cited a short sha.
 `resolve_group` is the one place a merge's roster group is named, for this
 comment and for `postmerge.py`'s `set-stage owed` line: the group whose
 `resume.branch` or id equals the head branch (`roster_lib.group_for_branch`,
-equality and never a prefix), else the group whose `resume.pr` is the merged
+equality and never a prefix). Else it is the group whose `resume.pr` is the merged
 number, else `no-group`. It never guesses a near match.
 
 Before any post, and again before a refused post is raised, `record` reads the
-record issue's thread (`thread_holds`): a comment starting `Merged #<pr> ` and
-holding the 40-character sha is the record, so the merge is recorded, nothing is
+record issue's thread (`thread_holds`). A comment starting `Merged #<pr> ` and
+holding the 40-character sha is the record. So the merge is recorded, nothing is
 posted and a `--retry` posts nothing either (the 2026-11-11 gh-shim refusal came
 after three posts landed, and the retries left three duplicates). An unreadable
 thread is no evidence either way: the post goes as before.

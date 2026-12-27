@@ -4,8 +4,8 @@
 Input: every `Fix review: blocked <sha> ... (ci-red|root-cause-unanswered)` line in an
 issue comment created on or after 2026-11-15 (the literal below). A cited red is a failed check run at the
 blocked head whose name (or its part after the last ` / `) the verdict line names.
-Each is PR-CONTRACT (pr-contract itself), RED-AT-EARLIER (the same name failed on an
-earlier commit of the pull request, so prepr's step 7c could read it) or HEAD-ONLY
+Each is PR-CONTRACT (pr-contract itself) or RED-AT-EARLIER (the same name failed on an
+earlier commit of the pull request, so prepr's step 7c could read it). Otherwise it is HEAD-ONLY
 (failed only at the blocked head: no reading arm sees it, only a predicting one).
 
   <pr> <sha> <check> <class>                 one line per cited red

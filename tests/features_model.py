@@ -2051,9 +2051,9 @@ _TR_DRIVERS = {
     # hold power Q; a colder room raises standing loss and therefore Q (its state stays inert).
     ("sysid", "_held_equilibrium"): (
         lambda r: _tr_sysid._held_equilibrium(_tr_tm_model(r), 21.0, -5.0)[1], "more"),
+    ("dhw_learning", "setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("sysid", "_held_groups"): (lambda r: _tr_sysid._held_groups(_CmTM(_tr_params(
         r, zone_groups=_TR_GROUPS, mixing_valve_mode=_tr_mv.MODE_MANUAL, buffer_tank_volume=750.0)), 21.0, -5.0)[1], "more"),
-    ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
@@ -7701,6 +7701,81 @@ R.check(
     repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
 )
 
+from heatpump_optimizer import whatif as _fs_whatif  # noqa: E402
+
+# The series coercion behind heat_price reads each element as finite_float does,
+# on the all-float pass and on the mixed one.
+_fs_odd = (None, float("nan"), float("inf"), True, "2.5", 10**400, -float("inf"))
+_fs_raw = [_hpr.raw_heat_prices([1.5, v, -0.6], [3.0, 3.0, 3.0], 3, False) for v in _fs_odd]
+_fs_cop = [_hpr.raw_heat_prices([1.5, 1.5, -0.6], [3.0, v, 3.0], 3, False) for v in _fs_odd]
+R.check(
+    "raw_heat_prices: an unreadable price or COP is None at its step only, a numeric string is read, a negative price keeps its sign",
+    _fs_raw == [[0.5, 2.5 / 3.0 if v == "2.5" else None, -0.6 / 3.0] for v in _fs_odd]
+    and _fs_cop == [[0.5, 1.5 / 2.5 if v == "2.5" else None, -0.6 / 3.0] for v in _fs_odd]
+    and _hpr.raw_heat_prices([1.5], [3.0, 3.0], 3, False) == [0.5, None, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 0.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5], [0.5], 1, False) == [3.0]  # a COP under 1 still divides
+    and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 3.0], 2, True) == [None, None],
+    repr((_fs_raw, _fs_cop)),
+)
+
+
+def _fs_levels(draws, other):
+    """The compressor levels ``dhw_heat_cops`` hands the part-load law."""
+    seen = []
+
+    def partload(_params, levels):
+        seen.extend(levels.tolist())
+        return np.ones(len(levels))
+
+    _hpr.dhw_heat_cops(_NS_P6(dhw_cop=[2.0] * len(draws), dhw_power_schedule=draws, power_schedule=other), None, partload)
+    return seen
+
+
+_fs_mixed = [1.0, None, float("nan"), float("inf"), True, "2.5", 10**400]
+_fs_floats = [1.0, float("nan"), float("inf"), -float("inf"), 2.5]
+R.check(
+    "heat COP draws: an unreadable draw is 0.0, a numeric string is read, and the other leg adds only where this one runs",
+    _fs_levels(_fs_mixed, []) == [1.0, 0.0, 0.0, 0.0, 0.0, 2.5, 0.0]
+    and _fs_levels(_fs_floats, []) == [1.0, 0.0, 0.0, 0.0, 2.5]
+    and _fs_levels([1.0] * 7, _fs_mixed) == [2.0, 1.0, 1.0, 1.0, 1.0, 3.5, 1.0]
+    and _fs_levels([0.0, None, 1.0], [4.0, 4.0]) == [0.0, 0.0, 1.0],
+    repr((_fs_levels(_fs_mixed, []), _fs_levels(_fs_floats, []), _fs_levels([1.0] * 7, _fs_mixed))),
+)
+
+with mock.patch.object(_hpr, "finite_float", side_effect=_hpr.finite_float) as _fs_seen:
+    _fs_plain = _hpr.raw_heat_prices([1.5, 2.0], [3.0, 4.0], 2, False)
+R.check("a series of plain floats, as a solve's own is, is read in one pass, no call per value",
+        _fs_plain == [0.5, 0.5] and _fs_seen.call_count == 0, repr((_fs_plain, _fs_seen.call_count)))
+
+
+def _fs_pair(ask):
+    """(solves, the what-if plan is the live one) of one fresh steady pair under ``ask``, the pump's maximum 4 kW."""
+    job = (_NS_P6(model=_NS_P6(params=_NS_P6(max_electrical_power=4.0))), 0)
+    ran = []
+
+    async def solve(_job):
+        ran.append(1)
+        return len(ran)
+
+    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, _fs_whatif.can_bind(ask, 4.0), "plan")
+    live, sim = asyncio.run(pair)
+    return len(ran), live == sim
+
+
+_fs_pairs = [_fs_pair(ask) for ask in (
+    {"power_cap_kw": 4.0}, {"power_cap_kw": 1000.0}, {"power_cap_kw": 3.99}, {"power_cap_kw": 1000.0, "min_temp": 20.0})]
+R.check("a power cap at or above the pump's maximum is not solved; one under it, or an ask beside it, is",
+        _fs_pairs == [(0, True), (0, True), (2, False), (2, False)], repr(_fs_pairs))
+
+from heatpump_optimizer.price_model import known_prices_for as _fs_known  # noqa: E402
+
+_fs_at = _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc)
+_fs_rows = [{"starts_at": _fs_at.isoformat(), "total": 1.5}]
+_fs_cover = [_fs_known(_fs_rows, [_fs_at.replace(hour=h, minute=m)]) for h, m in ((3, 0), (3, 45), (4, 0), (2, 45))]
+R.check("a price row covers its own hour and nothing before or after it", _fs_cover == [[1.5], [1.5], [], []], repr(_fs_cover))
+
 _vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
 R.check(
     "buffer_loss_kw and floor_weighted_room compute the shared laws",
@@ -12120,6 +12195,78 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
+R.section("The setpoint sweep, on its own (#9)")
+
+from types import SimpleNamespace as _sp_ns  # noqa: E402
+
+from heatpump_optimizer.dhw_learning import setpoint_sweep as _sp_sweep  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _SpParams  # noqa: E402
+
+
+def _sp(p90, dmin=45.0, cop=3.0):
+    """The sweep over two demand windows whose learned heavy draws are ``p90``, None where nothing is learned."""
+    params = _SpParams(dhw_tank_volume=200.0, dhw_min_temp=dmin, dhw_setpoint=55.0, dhw_windows=[(6.0, 9.0), (18.0, 22.0)])
+    learned = iter(p90)
+    return _sp_sweep(_sp_ns(marginal_cop=lambda *_a: cop), params, 0.0, 1.0, lambda _label: next(learned)), params
+
+
+_sp_rows = {"none": _sp((0.0, 0.0)), "first": _sp((2.0, 0.5)), "second": _sp((0.5, 2.0)), "profile": _sp((None, 0.0)), "huge": _sp((99.0, 0.0))}
+_sp_c = _sp_rows["none"][1].dhw_store.capacity_kwh_per_c
+_sp_edge = _sp((_sp_c * (50.0 - 45.0), 0.0))[0]
+R.check("the heaviest window sizes the tank: the larger learned draw, whichever window has it, else the profile's own",
+        _sp_rows["first"][0]["heaviest_window_kwh"] == _sp_rows["second"][0]["heaviest_window_kwh"] == 2.0
+        and _sp_rows["profile"][0]["heaviest_window_kwh"] > 0.1, str({k: v[0]["heaviest_window_kwh"] for k, v in _sp_rows.items()}))
+R.check("a candidate that holds exactly the heaviest window covers it, a colder one does not; the cheapest that covers is recommended",
+        [c["meets_heaviest_window"] for c in _sp_edge["candidates"]] == [False] + [True] * 6 and _sp_edge["recommended_setpoint"] == 50
+        and _sp_edge["covers_heaviest_window"], str(_sp_edge))
+R.check("a tank too small at any setpoint is told the hottest, and that it does not cover",
+        _sp_rows["huge"][0]["recommended_setpoint"] == 60 and _sp_rows["huge"][0]["covers_heaviest_window"] is False, str(_sp_rows["huge"][0]))
+_sp_cold, _sp_floor = _sp((0.0, 0.0), dmin=55.0)[0]["candidates"], [c["cost_per_day"] for c in _sp((0.0, 0.0), cop=0.1)[0]["candidates"]]
+R.check("a candidate below the tank minimum still meets an empty window, and a COP under 0.5 is priced at 0.5",
+        all(c["meets_heaviest_window"] for c in _sp_cold) and _sp_floor == [c["cost_per_day"] for c in _sp((0.0, 0.0), cop=0.5)[0]["candidates"]],
+        f"{_sp_cold} {_sp_floor}")
+_sp_warm = [c["cost_per_day"] for c in _sp((0.0, 0.0), dmin=-30.0)[0]["candidates"]]
+R.check("a store colder on average than its room loses no standby heat, and gains none", len(set(_sp_warm)) == 1, str(_sp_warm))
+
+R.section("R12-CLASS-CLOSE-PRODUCT: the price rows, the learner freeze and the stored instant read as before")
+from heatpump_optimizer.drift import stored_instant as _rd_instant  # noqa: E402
+from heatpump_optimizer.price_model import known_prices_for as _rd_known  # noqa: E402
+from heatpump_optimizer.thermal_model import learner_unmetered as _rd_unmetered  # noqa: E402
+
+_rd_t0 = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
+_rd_steps = [_rd_t0 + timedelta(hours=h) for h in range(5)]
+_rd_rows = [{"starts_at": at, "total": total} for at, total in (
+    ("2026-01-01T10:00:00", 1.0),             # naive: UTC, 10:00Z
+    ("2026-01-01T12:00:00+01:00", 2.0),       # 11:00Z
+    ("2026-01-01T14:00:00+02:00", "3.0"),     # 12:00Z, a number as text
+    ("2026-01-01T08:00:00-05:00", 4.0),       # 13:00Z
+    ("2026-01-01T14:00:00+00:00", "n/a"),     # 14:00Z and on: no row here is a price
+    ("2026-01-01T15:00:00+01:00", None),
+    ("2026-01-01T14:00:00", True),
+    ("2026-01-01T14:00:00+00:00", "nan"),
+)]
+_rd_orders = [_rd_rows, _rd_rows[::-1], _rd_rows[3:] + _rd_rows[:3], _rd_rows[1::2] + _rd_rows[::2]]
+_rd_got = [_rd_known(rows, _rd_steps) for rows in _rd_orders]
+R.check("known_prices_for reads shuffled rows, mixed offsets and naive stamps as the same instants, and a non-numeric total as no row",
+        _rd_got == [[1.0, 2.0, 3.0, 4.0]] * 4 and _rd_known(_rd_rows, []) == [], str(_rd_got))
+
+_rd_switch = {_tr_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.pump"}
+_rd_both = {**_rd_switch, _tr_const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}
+_rd_on_off = {_tr_const.CONF_COMPRESSOR_MODULATION: _tr_const.COMPRESSOR_MODULATION_ON_OFF}
+_rd_modulating = {_tr_const.CONF_COMPRESSOR_MODULATION: _tr_const.COMPRESSOR_MODULATION_MODULATING}
+_rd_installs = (_rd_switch, {**_rd_switch, **_rd_on_off}, _rd_both, {**_rd_both, **_rd_modulating})
+_rd_frozen = [_rd_unmetered(cfg) for cfg in _rd_installs]
+_rd_metered = [_rd_unmetered({**cfg, _tr_const.CONF_POWER_ENTITY: "sensor.power"}) for cfg in _rd_installs]
+R.check("learner_unmetered: a switch alone learns, one declared on/off or beside a setpoint is frozen, declared modulating or metered learns",
+        _rd_frozen == [None, "unmetered_power", "unmetered_power", None] and _rd_metered == [None] * 4, f"{_rd_frozen} {_rd_metered}")
+
+_rd_out = [_rd_instant(t) for t in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:30:00-01:00")]
+_rd_in = [_rd_instant(t) for t in ("0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
+                                   "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00")]
+R.check("stored_instant refuses an offset that leaves datetime's range in year 1 or 9999, and keeps every instant inside it",
+        _rd_out == [None, None] and [t and t.isoformat() for t in _rd_in] == [
+            "0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
+            "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00"], f"{_rd_out} {_rd_in}")
 
 R.section("D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner")
 

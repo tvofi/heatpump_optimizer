@@ -3,22 +3,22 @@
 
 What the group landed. ``heat_energy.HeatEnergyMeter`` reads a configured
 ``total_increasing`` heat counter per span, the span closing on elapsed time
-inside the interval learners' sample bounds; ``flow_meter.read_heat_output_kw``
-yields to it (counter, then thermal power, then flow); on a counter install the
+inside the interval learners' sample bounds. Helper ``flow_meter.read_heat_output_kw``
+yields to it (counter, then thermal power, then flow). On a counter install the
 per-cycle COP fold stops at the span (``COP_REFUSED_SPAN_OPEN``) and
 ``coordinator._async_learn_heat_span`` folds heat over electricity on the two
 counters' deltas through ``_fold_cop_evidence``. The defect it closes is the
-owner's report on #2261: a point thermal power reading, sampled once a refresh,
+owner's report on #2261. A point thermal power reading, sampled once a refresh,
 reads a cycling pump as either its full output or nothing, so short compressor
 runs are lost and the COP it implies is wrong by the duty. Re-run this probe
 when ``_fold_measured_cop``, ``_fold_cop_evidence``, ``_cop_reference_curve``,
 ``_async_learn_heat_span`` or ``heat_energy`` changes.
 
-The input, identical at both trees: the #2753 harness's direct plant (supply on
-a ``50 - 0.8 x outdoor`` degC weather curve, true COP ``TRUE_K`` times the
-model's own law at that supply), now cycling: the compressor runs ``DUTY`` of
+The input is identical at both trees. It uses the #2753 harness's direct plant
+(supply on a ``50 - 0.8 x outdoor`` degC weather curve, true COP ``TRUE_K`` times
+the model's own law at that supply), now cycling. The compressor runs ``DUTY`` of
 each 30 min refresh at ``RUN_KW`` of heat, so the interval average is
-``DUTY x RUN_KW``, the electric draw that over the true COP, and the plan asks
+``DUTY x RUN_KW``. The electric draw is that over the true COP, and the plan asks
 the average at the model's COP. The thermal power meter is read at the refresh
 instant, on in a deterministic ``DUTY`` share of them. Each outdoor point runs
 ``CYCLES`` refreshes on a stub carrying only the attributes these methods read.
@@ -42,13 +42,13 @@ bitwise:
 One more line per tree, ``CLAMP``: the #2698 carry, "clamp means reset" kept.
 The void path runs the re-anchoring law at zero confidence on both learners,
 so over a grid of stored values far outside their bounds it resets nothing and
-returns the configuration (every value 1); its null, the same grid at a
+returns the configuration (every value 1). Its null, the same grid at a
 converged learner's confidence, resets some. Expected identical at both trees.
 
 At the head only, ``EPS`` lines: an integer-kWh counter at 0.6, 1.5, 2.2 and
 3.0 kW on the 30 min cadence, under the shipped resolution bound and under the
-design's 0.5 (the dr3-eps-at-span re-measure): the spans it closes, the spans
-the bound keeps, their mean and spread in kW, and the span lengths.
+design's 0.5 (the dr3-eps-at-span re-measure). It prints the spans it closes,
+the spans the bound keeps, their mean and spread in kW, and the span lengths.
 
 Expected: at the head ``counter``, ``reset`` and ``integer`` each scale within
 the step bound of ``TRUE_K`` with spread near zero, ``point`` and ``commanded``
