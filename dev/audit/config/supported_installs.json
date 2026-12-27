@@ -83,7 +83,7 @@
     {"id": "wood", "label": "Wood furnace planning and cheaper-window advice", "gate": {"kind": "k1", "call": "wood_fuel.wood_furnace_on"},
      "owner": "coordinator.py"},
     {"id": "wood-saving", "label": "Savings figure counts wood's heat", "gate": {"kind": "k5", "call": "wood_fuel.saving_includes_wood", "producer": "wood_fuel.build_wood_fuel_view", "payload": "wood_fuel", "reads": ["show_whatif"]},
-     "owner": "sensor.py", "note": "Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost."},
+     "owner": "sensor.py", "note": "Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when the firewood price is known (`saving_wood_cost` is `estimated` when priced, `not_counted` when unpriced)."},
     {"id": "hybrid", "label": "Second heat source (boiler) planned against its fuel price", "gate": {"kind": "k1", "call": "hybrid_source.offered"},
      "also_needs": {"key": "CONF_HYBRID_SOURCE_ENABLED", "present": true, "label": "the second heat source turned on"},
      "owner": "hybrid_source.py", "note": "A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it."},
