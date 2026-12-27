@@ -1,11 +1,15 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T10:50:49Z",
-  "state": "polling",
+  "updated_at": "2026-12-27T11:24:18Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": 3.22,
-  "mem_free_mb": 5659,
-  "note": "ciproxy-57c-r4-t2-s1 and s2 done; fix-r12-one-engine-p3-r2 failed/requeued (quota exhausted)"
+  "free_slots": 0,
+  "active_jobs": [
+    "ciproxy-combi-layered-heavy",
+    "fix-r12-class-close-gov-p2",
+    "fix-r12-closeout-cleanup-dryrun"
+  ],
+  "load_avg": 2.21,
+  "mem_free_mb": 3661,
+  "note": "claimed ciproxy-combi-layered-heavy, fix-r12-class-close-gov-p2, fix-r12-closeout-cleanup-dryrun"
 }

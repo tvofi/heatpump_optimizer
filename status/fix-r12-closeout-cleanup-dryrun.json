@@ -1,0 +1,7 @@
+{
+  "job_id": "fix-r12-closeout-cleanup-dryrun",
+  "state": "claimed",
+  "worker": "cloud-8",
+  "updated_at": "2026-12-27T11:24:18Z",
+  "note": "claimed"
+}
