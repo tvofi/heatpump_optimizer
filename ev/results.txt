@@ -1,0 +1,52 @@
+base: 5611498b4ebc778f4cd4d701c5237d5a0f93e474
+head: d537e8007593dd859190944229cfba15c05a5b47
+body: 3371ab4e26f06608b89716eabe30456f18d94631
+diff_stat: 61 files changed (tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/open_meteo.py, tests/mutation_survivors.json, 56 new JSONs under tests/mutation_ledger/)
+forbidden_paths: NONE (0 production files, 0 VERSION, manifest.json, RELEASE_NOTES.md, *_budgets.json, tests/features.py)
+survivors_removed: 56 (218 -> 162; added 0); open_meteo=19, accuracy=13, tariff=14, inputs=10
+remaining_in_4_modules: 0 open rows, 0 unpinned inventory sites
+ledger_1to1_schema: 56/56 match removed survivor keys 1-to-1 (32 killed_by, 24 survivor_triage verdict=equivalent)
+closure_units: ['tests/features_inputs.py', 'tests/features_model.py', 'tests/features_plan.py', 'tests/mutation_ledger/', 'tests/mutation_survivors.json', 'tests/open_meteo.py']
+merge_tree_origin_main: b56c4ed13318c9bcbf2942e322a625191a66d677 (exit 0)
+features_freeze: FEATURES FREEZE: HOLDS (0 refusal(s))
+structure: STRUCTURE RATCHET PASSED
+open_meteo: ALL OPEN-METEO CHECKS PASSED
+features_inputs: ALL 383 FEATURE CHECKS (inputs) PASSED
+features_model: ALL 747 FEATURE CHECKS (MODEL SEAM) PASSED
+features_plan_slice: py_compile clean; standalone R12-SURV-b3-tariff ALL 1 FEATURE CHECKS (PLAN SEAM) PASSED
+mutation_table: 195 unpinned site(s) of 11746 candidate sites (254 at 5611498b4ebc); 0 in the 4 target modules; ledger_form_problems=0
+mutation_routing: 162 open, 154 routed, 8 unrouted (0 past 3 d), 61 gap, 0 gap unowned, 0 gap past due
+ref_privacy: 0 refused (5611498b4ebc..d537e8007593)
+tmp_paths: 0 refused, 0 stale allow entries
+sterbenz_check: Fraction(1e-6) = 4722366482869645 / 2**72 (odd numerator), spacing >= 2**-53 in [k/2, 2k] for integer k >= 1
+stored_instant_falsy: None, '', 0, 0.0, False, [], {} all return None
+mutated_copy_probes:
+  tariff.py (R12-SURV-b3-tariff slice):
+    BASELINE rc=0
+    6bee434a CMP_BOUND rc=1 (neg_zero=-4.37825538134826e-26)
+    0dfd48b8 CMP_BOUND rc=1 (k0=array([1.92414182]))
+    fcbb72fb CMP_BOUND rc=1 (wf0=array([], dtype=float64))
+    2a84495f EQUIV check rc=0
+  accuracy.py (R12-SURV-b3-accuracy slice):
+    BASELINE rc=0
+    a52926e2 CMP_BOUND rc=1 (eq=None)
+    19359fcf CMP_BOUND rc=1 (lo=2.0)
+    bf74f254#0 CMP_BOUND rc=1 (hi=1.0)
+    bf74f254#1 sibling EQUIV check rc=0
+    ba96e49d#0 pred<0.05 rc=1
+    ba96e49d#1 act<0.05 rc=1
+  inputs.py (R12-SURV-b3-inputs slice):
+    BASELINE rc=0
+    52401ac6 CMP_BOUND rc=1 (eq=(False,stale))
+    7f8163c5 BOOLOP rc=1 (debug log emitted for 'W')
+    7f8163c5 GUARD_OFF rc=1 (debug log suppressed for 'bogus')
+    4ad3ceeb CMP_BOUND rc=1 (zero=None)
+  open_meteo.py (full tests/open_meteo.py):
+    BASELINE rc=0
+    bc617fb2 CONST rc=1 (got (100.0, 1500.0, 200.0))
+    0081425f#0 t<when rc=1 (eq=None)
+    0081425f#1 t>=best[0] rc=1 (eq=900.0)
+    3a77091d CMP_BOUND rc=1 (got 3600s)
+    0b1721c6 GUARD_OFF rc=1 (w1=[])
+    756e886c RETURN_DEL rc=1 (got None)
+    b0012fc0 EQUIV check rc=0
