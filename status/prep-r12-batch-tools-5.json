@@ -1,6 +1,13 @@
 {
   "job_id": "prep-r12-batch-tools-5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T12:54:53Z"
+  "updated_at": "2026-12-27T13:34:24Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-tools-5",
+    "refs/heads/handoff-body/r12-batch-tools-5",
+    "refs/heads/handoff/prep-r12-batch-tools-5",
+    "refs/heads/handoff-body/prep-r12-batch-tools-5"
+  ],
+  "note": "bfbaa7e6a2fd52b7aa2cf52fa2bbbf24825e14ad (body b1367d8dd69a39c00cf603584251ee7533f1bd90 / 51a6aa39d575427da41bd60a4e0659d831a2262c)"
 }
