@@ -1,7 +1,10 @@
 {
   "job_id": "prepr-r12-gov-policy-dedup-v2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T10:53:01Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/prepr-receipts/6d3bbb1beb3bb2f91b1e75809bb9208bdd7536a7"
+  ],
+  "updated_at": "2026-12-27T11:05:40Z",
+  "note": "PASS: pushed 1a018aeb9389c4aa33a43a36e2c2d31bf37a5fe0 to refs/prepr-receipts/6d3bbb1beb3bb2f91b1e75809bb9208bdd7536a7"
 }
