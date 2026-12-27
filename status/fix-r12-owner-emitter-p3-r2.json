@@ -1,7 +1,7 @@
 {
-  "state": "claimed",
-  "worker": "cloud-1",
-  "worker_conv": "9ada88d38e0409e61358bf3d72c7326f",
-  "updated_at": "2026-12-27T11:44:27Z",
-  "note": "dispatched to cloud-1"
+  "job_id": "fix-r12-owner-emitter-p3-r2",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T12:53:07Z",
+  "note": "delivered handoff/r12-owner-emitter-p3 (0a1ca9ee17), now in local delta review"
 }

@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-5",
-  "updated_at": "2026-12-27T11:00:29Z",
-  "note": "claimed by cloud-5"
+  "job_id": "fix-r12-pr4953-r3",
+  "state": "done",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-27T12:53:07Z",
+  "note": "delivered handoff/r12-owner-circulation-planning-p1-r3 (8c3a0b8268), now in local delta review"
 }
