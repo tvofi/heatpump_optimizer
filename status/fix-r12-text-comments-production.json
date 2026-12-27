@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-text-comments-production",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T12:15:13Z",
-  "note": "delivered handoff/r12-text-comments-production-p1 (e5d4bf2ac1)"
+  "worker": "cloud-4",
+  "commit": "e5d4bf2ac11ee0f94a73c254337ddfad4731f2af",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-text-comments-production-p1": "e5d4bf2ac11ee0f94a73c254337ddfad4731f2af",
+    "refs/heads/handoff-body/r12-text-comments-production-p1": "452aca22beb5304d63edbd417322fdf73262e12f"
+  },
+  "note": "Comment/docstring-only cleanup on 8 disjoint production modules; long_units 2216 -> 2186 (30 -> 0 in scope); structure, archscore, body_push.sh passed.",
+  "updated_at": "2026-12-27T12:23:45Z"
 }
