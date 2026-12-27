@@ -11217,7 +11217,7 @@ try:
     _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
     _sm_reader = _np_cm.entry_reader
     with mock.patch.object(_np_cm, "entry_reader", lambda *a, **k: (_sm_nows.append(k["now"]()), _sm_reader(*a, **k))[1]):
-        _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, snapshot=_sm_snap)
+        _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, _sm_snap)
     _sa_dt.freeze(_NP_NOW)
     R.check("a solve built 48 minutes after its snapshot judges the captured readings at the snapshot's instant",
             _sm_nows == [_NP_NOW], str(_sm_nows))

@@ -18974,9 +18974,10 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
     add(outward ? ref : teeId, outward ? teeId : ref, tee.side, group[0].edge);
   };
   const isPort = (ref) => ref.includes(".");
+  const portEnds = (list) => list.flatMap((s) => [s.from, s.to]).filter(isPort);
   // No buffer has a supply and a return for its top and bottom; without a valve its supply tee stands on the way to the pump.
   const same = { return: "bottom", ...(parts.has("mixing_valve") ? { supply: "top" } : {}) };
-  for (const ref of new Set(segs.flatMap((s) => [s.from, s.to]).filter(isPort))) {
+  for (const ref of new Set(portEnds(segs))) {
     const [id, port] = ref.split(".");
     if ((processPlace(parts.get(id) || {}, plant) || {}).through) continue;
     const group = touching(ref);
@@ -18990,7 +18991,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
       const own = junctions.find((j) => j.id === ref);
       if (!own) return { x: NaN, low: false };
       if (own.port) return { ...spot(own.port), low: own.lane === PROCESS_LANE.south };
-      const at = touching(ref).flatMap((s) => [s.from, s.to]).filter(isPort).map((r) => spot(r).x);
+      const at = portEnds(touching(ref)).map((r) => spot(r).x);
       return { x: at.reduce((a, b) => a + b, 0) / at.length, low: false };
     }
     const [id, port] = ref.split(".");
