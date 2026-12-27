@@ -1,7 +1,8 @@
 {
   "job_id": "fix-r12-one-engine-p3-r2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-8",
-  "updated_at": "2026-12-26T19:17:42Z",
-  "note": "claimed"
+  "updated_at": "2026-12-27T10:50:49Z",
+  "note": "BLOCKED: sandbox quota exhausted before features.py, full r12_direct_slab_curve.py, and body_push.sh; structure/typing/class_ratchet/env_drift/features_model passed, archscore dS +0.0000"
 }
