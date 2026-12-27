@@ -838,6 +838,32 @@ def self_test() -> int:
               "(COMPLETE)" in rep and "`fix/open-pr`" in rep and "keep" in rep
               and "unpushed" in rep and "Merged cloud sessions" in rep)
 
+        # MAX_BRANCHES=3 boundary: 3 branches beside main is within target, 4 is OVER
+        cur_extra = [n for n in mk(all_done).heads() if n != "main"]
+        added = []
+        try:
+            for k in range(3 - len(cur_extra)):
+                nm = f"fix/open-cap-{k}"
+                g("push", "-q", "origin", f"{base}:refs/heads/{nm}")
+                added.append(nm)
+            cap_prs = [{"number": 1, "state": "OPEN", "headRefName": "fix/open-pr", "baseRefName": "main", "body": ""}]
+            cap_prs += [{"number": 20 + k, "state": "OPEN", "headRefName": nm, "baseRefName": "main", "body": ""} for k, nm in enumerate(added)]
+            lines3 = []
+            rc3 = run(mk(all_done, prs=cap_prs), True, lines3.append)
+            check("MAX_BRANCHES boundary: 3 branches beside main is not reported over target",
+                  rc3 == 0 and any("3 branch(es) beside main" in x and "OVER the target" not in x for x in lines3))
+            nm4 = "fix/open-cap-over"
+            g("push", "-q", "origin", f"{base}:refs/heads/{nm4}")
+            added.append(nm4)
+            cap_prs.append({"number": 30, "state": "OPEN", "headRefName": nm4, "baseRefName": "main", "body": ""})
+            lines4 = []
+            rc4 = run(mk(all_done, prs=cap_prs), True, lines4.append)
+            check("MAX_BRANCHES boundary: 4 branches beside main is reported OVER the target of 3",
+                  rc4 == 0 and any("4 branch(es) beside main -- OVER the target of 3" in x for x in lines4))
+        finally:
+            if added:
+                g("push", "-q", "origin", "--delete", *added)
+
         # step 4 refuses while an issue beyond the successor is open
         lines = []
         rc = run(mk(all_done, issues=[{"number": 7, "title": "s"}, {"number": 9, "title": "x"}]),
