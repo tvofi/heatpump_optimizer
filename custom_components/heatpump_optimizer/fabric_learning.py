@@ -10,10 +10,10 @@ and saves what a fold returns.
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
-from typing import Any, NamedTuple
+from typing import Any
 from weakref import WeakKeyDictionary, WeakSet
 
 import numpy as np
@@ -36,6 +36,7 @@ from .const import (
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     INTERNAL_GAINS_ALPHA,
     INTERNAL_GAINS_MAX_FACTOR,
+    INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
 )
@@ -44,12 +45,10 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    heat_loss_anchor_pair,
     heat_loss_basis,
-    heat_loss_basis_voids,
     learner_newton_step,
-    reanchor_heat_loss,
 )
+from .zone_groups import Losses, reanchor_zone_losses, zone_anchor_pair, zone_temperatures
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,7 +59,6 @@ _LOGGER = logging.getLogger(__name__)
 BUFFER_COOLING_ALPHA_DOWN = 0.25
 BUFFER_COOLING_ALPHA_UP = 0.02
 BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15
-BUFFER_COOLING_MAX_SAMPLE_HOURS = 3.0
 BUFFER_COOLING_MIN_DELTA = 4.0
 
 # House heat loss learning.
@@ -78,7 +76,7 @@ BUFFER_COOLING_MIN_DELTA = 4.0
 # the lower-envelope trick from the DHW learner deliberately does *not* apply.
 HOUSE_LOSS_ALPHA = 0.02
 # The re-anchor threshold gate: a nameplate edit within this fraction keeps
-# the learned scale verbatim (``reanchor_learned``). It is no per-interval
+# the learned scale verbatim (``reanchor_zones``). It is no per-interval
 # limit: one sample moves the estimate by at most
 # ``HOUSE_LOSS_ALPHA * LEARNER_TRUST_REGION`` of it (``learner_newton_step``).
 HOUSE_LOSS_MAX_STEP = 0.05
@@ -130,6 +128,30 @@ def house_loss_confidence(samples: int) -> float:
     return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** max(0, int(samples))
 
 
+#: The confidence one EWMA time constant (``1 / HOUSE_LOSS_ALPHA`` samples)
+#: reaches, about ``1 - 1/e``: from here on more of the scale is measurement
+#: than starting prior. Derived from the learner's constant, no tuning of its own.
+_HOUSE_LOSS_CONVERGED_CONFIDENCE = house_loss_confidence(round(1.0 / HOUSE_LOSS_ALPHA))
+
+
+def house_loss_converged(samples: int) -> bool:
+    """Whether the heat-loss scale is the house as measured (#2258).
+
+    The one predicate the learning view's ``house_heat_loss_learned`` (the
+    Health tab's "learned") and the envelope grade both read, so the two
+    cannot disagree about whether the learner has converged.
+    """
+    return house_loss_confidence(samples) >= _HOUSE_LOSS_CONVERGED_CONFIDENCE
+
+
+def internal_gains_gate_open(house_samples: int) -> bool:
+    """#2223: the gains profile folds only once the heat-loss level has converged.
+
+    The one gate ``_fold_internal_gains`` and the learner progress view read.
+    """
+    return house_loss_confidence(house_samples) >= INTERNAL_GAINS_MIN_UA_CONFIDENCE
+
+
 def house_loss_terms(params: ThermalParameters) -> tuple[float, float]:
     """``(base_u, capacity)`` the house heat-loss scale is fitted about.
 
@@ -138,17 +160,29 @@ def house_loss_terms(params: ThermalParameters) -> tuple[float, float]:
     the overall *level* -- while ``lower_floor_loss_ratio`` owns the split
     and is fitted separately from the lower zone. Splitting the jobs this
     way is what keeps the two identifiable: the ratio does not touch the
-    upper zone, so this fit is unaffected by it.
+    upper zone, so this fit is unaffected by it. Zone groups fit the whole
+    house at once: every group's loss at its learned ratio, over every group's mass.
     """
+    if params.nzone_active:
+        return params.house_heat_loss_base, sum(g.thermal_mass_kwh_per_k for g in params.zone_groups)
     if params.two_zone_enabled:
         return params.upper_floor_heat_loss, params.upper_floor_thermal_mass
     return params.heat_loss_coefficient, params.room_thermal_mass
 
 
 def learned_zone_temperature(
-    state: ThermalState, params: ThermalParameters
+    state: ThermalState, params: ThermalParameters, read: Sequence[bool] | None = None, *, by_loss: bool = False,
 ) -> float:
-    """The zone a heat-loss fold's residual is read on: upper floor, else room."""
+    """The temperature a heat-loss fold's residual is read on: upper floor, else room.
+
+    Of zone groups, the mean of those ``read`` (all, without it) by their mass, so that heat
+    booked to the wrong group cancels, or, ``by_loss``, by their configured loss, which is what drives the loss.
+    """
+    if params.nzone_active:
+        weights = params.zone_loss_bases if by_loss else [g.thermal_mass_kwh_per_k for g in params.zone_groups]
+        used = [w * ok for w, ok in zip(weights, read or (True,) * len(weights))]
+        air, _slab = zone_temperatures(params, state)
+        return float(np.dot(air, used) / sum(used)) if sum(used) > 0.0 else float("nan")
     if params.two_zone_enabled:
         return state.upper_floor_temperature
     return state.room_temperature
@@ -199,19 +233,18 @@ def zone_capacity(params: ThermalParameters) -> float:
 
 def fold_buffer_cooling(
     rate: float, previous_temp: float, buffer_temp: float, dt_h: float, bounds: tuple[float, float],
-    room_temp: float = DEFAULT_TANK_ROOM_TEMP,
+    room_temp: float = DEFAULT_TANK_ROOM_TEMP, *, longest_h: float,
 ) -> tuple[float, float] | None:
     """``(observed, new rate)`` of one quiet decay interval, or ``None`` when a gate refuses it.
 
     ``rate`` is the standing cooling rate, ``bounds`` its ``(low, high)``
     plausibility range; an observation outside it is refused, not clipped.
-    ``room_temp`` is the air the tank decays toward (``tank_room_temp``).
+    ``room_temp`` is the air the tank decays toward (``tank_room_temp``),
+    ``longest_h`` the longest cycle (:func:`longest_sample_hours`).
     The envelope is one-sided: an observation below the standing rate is
     adopted fast, one above it slowly.
     """
-    if dt_h < BUFFER_COOLING_MIN_SAMPLE_HOURS:
-        return None
-    if dt_h > BUFFER_COOLING_MAX_SAMPLE_HOURS:
+    if not BUFFER_COOLING_MIN_SAMPLE_HOURS <= dt_h <= longest_h:
         return None
     if buffer_temp > previous_temp:
         return None
@@ -396,12 +429,15 @@ def fold_joint_heat_loss_and_gains(
     if not moments.add(hour, previous_time, delta_t, z, dt_h) or (fit := moments.solve()) is None:
         return None
     ua_hat, g_hat, weight = fit
+    if not np.isfinite([ua_hat, *g_hat]).all():
+        return None
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
     g_hi = _internal_gains_ceiling(params)
     old = np.array([g0] * 24 if profile is None else profile, dtype=float)
-    level = float(np.clip(np.average(g_hat, weights=weight), 0.0, g_hi))
+    held = np.clip(g_hat, 0.0, g_hi)
+    level = float(np.average(held, weights=weight))  # of what the hours hold, else the clipped part adds up each step
     # An hour never sampled in the dark keeps its shape and moves with the level.
-    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))
+    target = np.where(weight > 0.0, held, old + level - float(np.average(old, weights=weight)))
     new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)
     return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]
 
@@ -447,7 +483,10 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
     ratio owns the split -- so the quantity it multiplies is the zone
     total with the learned ratio applied, not the upper zone the fit
     reads (taking the upper zone went sign-negative on single-zone edits).
+    With zone groups it is every group's loss at its own ratio.
     """
+    if params.nzone_active:
+        return float(params.house_heat_loss_base)
     if params.two_zone_enabled:
         return float(
             params.upper_floor_heat_loss
@@ -502,7 +541,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
     """``stored`` without the evidence of a swapped sensor, so it loads unlearned.
 
     The heat-loss pair stays: its own path voids it and re-anchors what is
-    left (``_reanchor_house_heat_loss_scale``).
+    left (``_reanchor_heat_loss``).
     """
     kept = dict(stored)
     for path in swapped_learners(was, now):
@@ -528,64 +567,48 @@ def heat_loss_anchors(params: ThermalParameters, config: Any, earned: bool, rati
     }
 
 
-class HeatLossLearned(NamedTuple):
-    """The two heat-loss learners' values and evidence, as the store carries them."""
+def reanchor_zones(
+    level: tuple[float, int], splits: Mapping[str, tuple[float, int]], then: Losses, now: Losses, void: bool,
+) -> tuple[tuple[float, int], dict[str, tuple[float, int]]] | None:
+    """The level and each zone's ratio, a ``(value, samples)`` each, against the losses now configured; ``None`` below the gate.
 
-    scale: float
-    scale_samples: int
-    ratio: float
-    ratio_samples: int
-
-
-def reanchor_learned(
-    learned: HeatLossLearned, then: tuple[float, float], stored_basis: Any, live: Mapping[str, Any]
-) -> HeatLossLearned | None:
-    """``learned`` re-expressed against the UA now configured; ``None`` below the gate.
-
-    ``then`` is the stored ``(total, lower floor)`` nameplate pair, the total
-    already re-expressed at a voided ratio by the caller; ``live`` is
-    ``heat_loss_anchors`` of the configuration in force. ``None`` is also a
-    store with no anchor to re-express, which the caller adopts on its next
-    save. A basis that voids the evidence zeroes both sample counts, and a
-    value the law cannot express against the new nameplate is reset with its
-    count.
+    ``then`` and ``now`` are ``(house total, the zones of splits in order)``, as ``zone_anchor_pair``
+    takes them. ``void`` evidence counts for nothing, and a value the law cannot express against the
+    new losses is reset with its count.
     """
-    scale, scale_samples, ratio, ratio_samples = learned
-    void = heat_loss_basis_voids(stored_basis, live["house_heat_loss_basis"])
-    pair = heat_loss_anchor_pair(
-        then,
-        (live["house_heat_loss_anchor"], live["lower_floor_loss_anchor"]),
-        ratio, void=void, step=HOUSE_LOSS_MAX_STEP,
-    )
+    ratios = [ratio for ratio, _n in splits.values()]
+    pair = zone_anchor_pair(then, now, ratios, void=void, step=HOUSE_LOSS_MAX_STEP)
     if pair is None:
         return None
-    if void:
-        scale_samples = ratio_samples = 0
-    phi = (house_loss_confidence(scale_samples), house_loss_confidence(ratio_samples))
-    new_scale, new_ratio, scale_reset, ratio_reset = reanchor_heat_loss(
-        *pair, scale, ratio, phi,
+    scale, scale_samples = level[0], 0 if void else level[1]
+    samples = [0 if void else n for _ratio, n in splits.values()]
+    phi = [house_loss_confidence(scale_samples), *(house_loss_confidence(n) for n in samples)]
+    new_scale, new_ratios, scale_reset, reset = reanchor_zone_losses(
+        *pair, scale, ratios, (phi[0], phi[1:]),
         scale_bounds=(HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX),
         ratio_bounds=(LOWER_FLOOR_LOSS_RATIO_MIN, LOWER_FLOOR_LOSS_RATIO_MAX),
     )
-    if ratio_reset:
-        _LOGGER.warning(
-            "Learned lower floor loss ratio %.3f (%d samples) cannot be expressed against "
-            "the newly configured lower floor loss: resetting to the configuration",
-            ratio, ratio_samples,
-        )
-        ratio_samples, phi = 0, (phi[0], 0.0)
+    for k, name in enumerate(splits):
+        if k in reset:
+            _LOGGER.warning(
+                "Learned %s loss ratio %.3f (%d samples) cannot be expressed against "
+                "the newly configured %s loss: resetting to the configuration", name, ratios[k], samples[k], name)
+            samples[k], phi[k + 1] = 0, 0.0
     if scale_reset:
         _LOGGER.warning(
             "Learned house heat loss scale %.3f (fitted against %.4f kW/°C, %d samples) cannot be "
             "expressed against the newly configured %.4f kW/°C: resetting to the configuration",
-            scale, then[0], scale_samples, live["house_heat_loss_anchor"],
+            scale, then[0], scale_samples, now[0],
         )
-        scale_samples, phi = 0, (0.0, phi[1])
+        scale_samples, phi[0] = 0, 0.0
     _LOGGER.info(
-        "Re-anchored learned house heat loss scale %.3f -> %.3f and ratio %.3f -> %.3f "
-        "against the configured UA %.4f -> %.4f kW/°C (confidence %.2f, %.2f; "
+        "Re-anchored learned house heat loss scale %.3f -> %.3f and ratio %s -> %s "
+        "against the configured UA %.4f -> %.4f kW/°C (confidence %s; "
         "evidence voided by a later basis: %s)",
-        scale, new_scale, ratio, new_ratio,
-        then[0], live["house_heat_loss_anchor"], *phi, void,
+        scale, new_scale, _figures(ratios, 3), _figures(new_ratios, 3), then[0], now[0], _figures(phi, 2), void,
     )
-    return HeatLossLearned(new_scale, scale_samples, new_ratio, ratio_samples)
+    return (new_scale, scale_samples), dict(zip(splits, zip(new_ratios, samples)))
+
+
+def _figures(values: Iterable[float], digits: int) -> str:
+    return ", ".join(f"{value:.{digits}f}" for value in values)

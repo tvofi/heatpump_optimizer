@@ -1029,7 +1029,7 @@ eq("C78", "docs/ecl110.md", "the weather anticipation bias applies over the firs
    CMD, True, "int(max(1, 8 / self.config.dt_hours))" in _opt_src)
 _coord_src = (PKG / "coordinator.py").read_text()
 eq("C79", "docs/ecl110.md", "the published displace is rounded to a whole number", CMD,
-   True, "displace_int = int(round(displace))" in _coord_src)
+   True, "displace_int = round(float(np.clip(displace_value, " in _coord_src)
 eq("C80", "docs/ecl110.md", "comfort commands +4 °C or your maximum if lower; boost your "
    "maximum; off your minimum", CMD, True,
    '"displace_value": min(4.0, self._ecl110_displace_max)' in _coord_src
@@ -1047,7 +1047,7 @@ claim("C81", "docs/ecl110.md", "both ECL110 sensors are disabled by default and 
           for n in _ecl_sensors) and len(_ecl_sensors) == 2 else "false")
 
 # --- C82..C95 storage, removal, card ---------------------------------------
-from heatpump_optimizer import store as _store  # noqa: E402
+from heatpump_optimizer import store_schema as _store  # noqa: E402
 _store_suffixes = sorted(set(_store.DOMAINS) - {"scenario_offer"})
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
 _readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)

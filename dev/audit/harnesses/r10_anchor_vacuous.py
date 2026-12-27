@@ -8,14 +8,14 @@
 
 The census enumerates every row of the ledger whose `killed_by` is
 tests/entities.py (the rule: `load_budgets()["killed_by"]`, entry
-`killed_by == "tests/entities.py"`), and for each says whether a line under
+`killed_by == "tests/entities.py"`). For each row, it says whether a line under
 its anchor carries a SECOND ledger row (another anchor pinned to the same
 file and line, either map). Printed as two sets, both by anchor.
 
 `--drive` re-drives each selected pin's sites -- every inventory site under
 the anchor, each with its own mutant -- through the real tests/entities.py in
-a worktree of HEAD (`mutation_table.clone_tree`), with the rows the mutant
-invalidates hidden (`mutation_table.invalidated_rows`, the fix). The pin's
+a worktree of HEAD (`mutation_table.clone_tree`). Rows invalidated by the
+mutant are hidden (`mutation_table.invalidated_rows`, the fix). The pin's
 kill SURVIVES when every site under it is still killed by the mutation
 table's own rule (`mutation_table.killed` against a baseline run in the same
 tree); it is VACUOUS when some site lives. Selected: the second-pin set, or
@@ -24,15 +24,15 @@ two sets, and the failing checks of each kill, go to stdout and --out.
 
 The controls: `--equivalent` replaces each site's mutant with its own line
 plus a trailing comment, and `--new TEXT` with TEXT (one anchor) -- rewrites
-no check can tell apart, which must LIVE; `--no-hide` drives without the fix
-(no row hidden), the tree as the instrument saw it before, where the same
-rewrite reads killed.
+no check can tell apart, which must LIVE. Option `--no-hide` drives without
+the fix (no row hidden), matching the prior instrument where the same rewrite
+reads killed.
 
 `--strike OUT --at SHA` applies a --drive measurement: each VACUOUS pin's
 `killed_by` row becomes a `survivor_triage` row with verdict `gap` and the
-reason, under the same anchor and `old` pin (`mutation_table.write_budgets`),
-so the site keeps a disposition and the unpinned ratchet does not move; a pin
-whose row changed since the measurement is left alone.
+reason, under the same anchor and `old` pin (`mutation_table.write_budgets`).
+The site thus keeps a disposition and the unpinned ratchet does not move.
+A pin whose row changed since the measurement is left alone.
 
 Run `--drive` under `env -u BASH_ENV`, the finder's recipe: an inherited
 BASH_ENV turns two workflow-step checks of tests/entities.py red in the

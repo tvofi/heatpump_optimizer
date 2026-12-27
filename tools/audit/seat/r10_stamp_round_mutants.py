@@ -22,13 +22,14 @@ Plants, one per predicate of decision 0016's `next_version` and its wiring:
     python3 tools/audit/seat/r10_stamp_round_mutants.py --self-test
 
 Null control: `--null` runs the self-test with no plant, which must print
-rc=0 fails=0; given a base revision it also prints every patch and minor bump
+rc=0 fails=0. Given a base revision it also prints every patch and minor bump
 over a version grid from that revision's stamp.py and from the tree's, through
-`next_version` where it exists, and reports `RESULT null grid=<n> differ=<d>`:
+`next_version` where it exists. It reports `RESULT null grid=<n> differ=<d>`, where
 d=0 is patch and minor behaving exactly as before. `--self-test` does not run
 the plants and pins the preconditions instead: every anchor occurs exactly
 once in the target, and the grid comparison counts a planted difference.
 """
+import ast
 import importlib.util
 import subprocess
 import sys
@@ -36,6 +37,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 TARGET = "tools/release/stamp.py"
 
 PLANTS = {
@@ -119,6 +122,10 @@ def self_test():
     planted[0] = planted[0] + "x"
     ck("the grid comparison counts a planted difference, and none without one",
        differ(rows, planted) == 1 and differ(rows, rows) == 0)
+    src = Path(__file__).read_text()
+    ck("main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)",
+       not mutant_guard.defects(ast.parse(src))
+       and "guard" in mutant_guard.defects(ast.parse(src.replace("mutant_guard.arm(", "str("))))
     print(f"r10_stamp_round_mutants self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
@@ -132,11 +139,8 @@ def main(argv):
         return 2
     if argv[:1] == ["--null"]:
         return null(argv[1] if len(argv) > 1 else None)
-    names = argv or list(PLANTS)
-    unknown = [n for n in names if n not in PLANTS]
-    if unknown:
-        print(f"refused: unknown plant(s) {unknown}; known: {list(PLANTS)}")
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
+    mutant_guard.arm([TARGET], root=ROOT)
     original = path.read_bytes()
     survivors = []
     try:

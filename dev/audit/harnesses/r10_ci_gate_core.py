@@ -11,8 +11,8 @@ The oracles are DESIGN-P2 4.4's `measure/rev/gate_replay2.py` and
 `probe/design-ci-rev4` if the object is missing). Each imports `gate_model` as
 G; this registers a module under that name whose every symbol is the PORT's
 (gate.gate, gate.judging, prelude.derive/title/workset, the unit names), so the
-oracle's own verdicts judge tools/ci/gate.py. `--model` runs the oracle on the
-model itself, the null whose output the port's must equal.
+oracle's own verdicts judge tools/ci/gate.py. Option `--model` runs the oracle
+on the model itself, the null whose output the port's must equal.
 
 gate_sim's ablations assign `G.judging`; the shim's `gate` installs whatever
 G.judging holds into the port for the call, so an ablation reaches the port.
@@ -24,17 +24,18 @@ to a push run that lacks it (never over one it has); `--no-b3-fill` drops the
 fill, and the push rows must then fail naming exactly those names.
 
 U5B FILL. The model predates P2b's `tests / arch-instrument` too, which the
-port requires wherever `tests` runs and which is no ruleset context: the shim
+port requires wherever `tests` runs and which is no ruleset context. The shim
 keeps it out of the model's names and adds it, green, to any run carrying a
-`tests / *` job that lacks it (this run's and every run at the head),
-always: `--no-b3-fill` keeps it, so its null stays B3's. The port's own
-self-test is this name's null (a run without it FAILs naming it).
+`tests / *` job that lacks it (this run's and every run at the head).
+Option `--no-b3-fill` keeps it, so its null stays B3's. The port's own self-test is
+this name's null (a run without it FAILs naming it).
 
-`b3` enumerates, from this tree's `.github/workflows/tests.yml` (the file the
-port's REQUIRED is paired with; origin/main's until P2b), every job whose failure
-reddens the Tests push run (it runs on push and is not continue-on-error)
-and compares it with REQUIRED["push"]'s `tests / *` names; `--plant` drops
-`coverage-ratchet` from REQUIRED first, and the parity must go red (ci-ratchet is gate.py PUSH_REPORT_ONLY: enumerated, then set aside).
+`b3` takes this tree's `.github/workflows/tests.yml` (the file the
+port's REQUIRED is paired with; origin/main's until P2b). It enumerates every job whose failure
+reddens the Tests push run (it runs on push and is not continue-on-error) and
+compares it with REQUIRED["push"]'s `tests / *` names. Option `--plant` drops
+`coverage-ratchet` from REQUIRED first, and the parity must go red
+(ci-ratchet is gate.py PUSH_REPORT_ONLY: enumerated, then set aside).
 
 `mutants` plants each predicate mutant below in tools/ci/gate.py (or, for
 `judging`, in tools/ci/prelude.py, where R10-GATE-DEFER moved it), runs the
@@ -74,6 +75,8 @@ PRELUDE = GATE.parent / "prelude.py"
 sys.path.insert(0, str(GATE.parent))
 import gate as port  # noqa: E402
 import prelude  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 B3_NAMES = tuple(f"tests / {n}" for n in port.PUSH_ONLY["tests"])
 U5B_NAMES = ("tests / arch-instrument",)
@@ -243,6 +246,7 @@ def mutants_arm() -> int:
     if subprocess.run(["git", "diff", "--quiet", "--", str(GATE), str(PRELUDE)], cwd=ROOT).returncode:
         print("mutants: gate.py or prelude.py has uncommitted edits; the restore would erase them")
         return 2
+    mutant_guard.arm([GATE, PRELUDE], root=ROOT)
 
     def verdicts() -> tuple[int, int, list[str]]:
         p = subprocess.run([sys.executable, "-I", str(GATE), "--self-test"], capture_output=True, text=True)
@@ -285,6 +289,7 @@ def main(argv: list[str]) -> int:
     if arm == "b3":
         return b3_arm(opts)
     if arm == "mutants":
+        mutant_guard.select([], opts)  # this arm runs every mutant and takes no name
         return mutants_arm()
     print(__doc__.strip().splitlines()[2:7], file=sys.stderr)
     return 2

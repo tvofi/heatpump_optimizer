@@ -1,10 +1,10 @@
 """The plan, told in sentences (T6 #29).
 
 The reason codes (item 16) made each slot explicable one tooltip at a time;
-this module tells the whole day at once: group the plan's steps by reason,
-total each group's energy and money, and render one line per reason —
-"6.2 kWh in the cheapest hours for 8.40 SEK", "holding the minimum
-temperature cost 2.10 SEK", and so on, ordered by spend.
+this module tells the whole day at once. It groups the plan's steps by
+reason, totals each group's energy and money, and renders one line per reason
+ordered by spend. Examples are "6.2 kWh in the cheapest hours for 8.40 SEK"
+and "holding the minimum temperature cost 2.10 SEK".
 
 Two contracts hold everything honest:
 
@@ -40,10 +40,10 @@ from .payload import (
 #: across languages — tests enforce it.
 #:
 #: {currency} is a placeholder rather than a literal in EVERY table, Swedish
-#: included (#558 D2). The English table used to end twelve of its fourteen
-#: sentences in "kr", so an English reader on a Norwegian or euro instance was
-#: told the price in Swedish kronor; hard-coding "kr" in the Swedish table is
-#: the same defect one instance later. The published item key stays "sek" —
+#: included (#558 D2). The English table once ended twelve of fourteen
+#: sentences in "kr", telling an English reader on a Norwegian or euro
+#: instance the price in kronor. Hard-coding "kr" in the Swedish table is the
+#: same defect one instance later. The published item key stays "sek" —
 #: that one is a shipped attribute an automation may read, and renaming it
 #: would be a breaking change for the sake of a name.
 TEMPLATES: dict[str, dict[str, str]] = {
@@ -52,6 +52,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "comfort_floor": "holding the minimum temperature took {kwh} kWh ({cost} {currency})",
         "room_floor": "lifting the floor for a room below its target took {kwh} kWh ({cost} {currency})",
         "preheat_weather": "pre-heating {kwh} kWh before colder weather ({cost} {currency})",
+        "later_floor": "heating ahead of a later minimum temperature took {kwh} kWh ({cost} {currency})",
         "scheduled": "keeping the house at target took {kwh} kWh ({cost} {currency})",
         "terminal_value": "leaving the house warm past the horizon: {kwh} kWh ({cost} {currency})",
         "solar_surplus": "{kwh} kWh covered by solar surplus ({cost} {currency})",
@@ -76,6 +77,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "comfort_floor": "att hålla minimitemperaturen tog {kwh} kWh ({cost} {currency})",
         "room_floor": "att lyfta golvet för ett rum under sin måltemperatur tog {kwh} kWh ({cost} {currency})",
         "preheat_weather": "förvärmning med {kwh} kWh inför kallare väder ({cost} {currency})",
+        "later_floor": "att värma i förväg för en senare lägstatemperatur tog {kwh} kWh ({cost} {currency})",
         "scheduled": "att hålla huset på önskad temperatur tog {kwh} kWh ({cost} {currency})",
         "terminal_value": "huset lämnas varmt bortom horisonten: {kwh} kWh ({cost} {currency})",
         "solar_surplus": "{kwh} kWh täckta av solöverskott ({cost} {currency})",
@@ -99,6 +101,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "comfort_floor": "das Halten der Mindesttemperatur kostete {kwh} kWh ({cost} {currency})",
         "room_floor": "das Anheben der Untergrenze für einen Raum unter seiner Zieltemperatur kostete {kwh} kWh ({cost} {currency})",
         "preheat_weather": "Vorheizen von {kwh} kWh vor kälterem Wetter ({cost} {currency})",
+        "later_floor": "das Vorausheizen für eine spätere Mindesttemperatur kostete {kwh} kWh ({cost} {currency})",
         "scheduled": "das Halten des Hauses auf Zieltemperatur kostete {kwh} kWh ({cost} {currency})",
         "terminal_value": "Haus über den Horizont hinaus warm gehalten: {kwh} kWh ({cost} {currency})",
         "solar_surplus": "{kwh} kWh durch Solarüberschuss gedeckt ({cost} {currency})",
@@ -123,6 +126,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "comfort_floor": "vähimmäislämpötilan ylläpito kulutti {kwh} kWh ({cost} {currency})",
         "room_floor": "lattian nosto huoneelle, jonka lämpötila oli tavoitetta alempi, kulutti {kwh} kWh ({cost} {currency})",
         "preheat_weather": "esilämmitys {kwh} kWh ennen kylmenevää säätä ({cost} {currency})",
+        "later_floor": "ennakkolämmitys myöhempää vähimmäislämpötilaa varten kulutti {kwh} kWh ({cost} {currency})",
         "scheduled": "talon pitäminen tavoitelämpötilassa kulutti {kwh} kWh ({cost} {currency})",
         "terminal_value": "talo jätetään lämpimäksi ennustejakson yli: {kwh} kWh ({cost} {currency})",
         "solar_surplus": "{kwh} kWh katettu aurinkoylijäämällä ({cost} {currency})",
@@ -147,6 +151,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "comfort_floor": "å holde minimumstemperaturen tok {kwh} kWh ({cost} {currency})",
         "room_floor": "å løfte gulvet for et rom under måltemperaturen tok {kwh} kWh ({cost} {currency})",
         "preheat_weather": "forvarming med {kwh} kWh før kaldere vær ({cost} {currency})",
+        "later_floor": "å varme i forkant av en senere minstetemperatur tok {kwh} kWh ({cost} {currency})",
         "scheduled": "å holde huset på ønsket temperatur tok {kwh} kWh ({cost} {currency})",
         "terminal_value": "huset forlates varmt utover horisonten: {kwh} kWh ({cost} {currency})",
         "solar_surplus": "{kwh} kWh dekket av solcelleoverskudd ({cost} {currency})",
@@ -171,6 +176,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "comfort_floor": "at holde minimumstemperaturen kostede {kwh} kWh ({cost} {currency})",
         "room_floor": "at løfte gulvet for et rum under sin måltemperatur kostede {kwh} kWh ({cost} {currency})",
         "preheat_weather": "forvarmning med {kwh} kWh før koldere vejr ({cost} {currency})",
+        "later_floor": "at varme på forhånd til en senere mindstetemperatur kostede {kwh} kWh ({cost} {currency})",
         "scheduled": "at holde huset på ønsket temperatur kostede {kwh} kWh ({cost} {currency})",
         "terminal_value": "huset efterlades varmt ud over horisonten: {kwh} kWh ({cost} {currency})",
         "solar_surplus": "{kwh} kWh dækket af solcelleoverskud ({cost} {currency})",
@@ -282,17 +288,16 @@ def build(
             into["hours"] = max(into["hours"], entry["hours"])
     items: list[NarrativeItem] = []
     for reason, entry in merged.items():
-        # These two carry no energy by definition; every other zero-energy
-        # group is noise (a reason that never actually drew) and a line
-        # saying "0.0 kWh for 0.00 SEK" teaches the reader nothing.
+        # ``ZERO_ENERGY_REASONS`` (``payload.IDLE_REASONS``, ten codes: the
+        # eight idle reasons, ``pump_mode`` and ``block``) carry no energy by
+        # definition. Every other zero-energy group is noise (a reason that
+        # never drew), and "0.0 kWh for 0.00 SEK" teaches the reader nothing.
         #
-        # ``pump_mode`` is here for the same reason ``idle`` is, and it is
-        # the more important of the two: a mode-blocked channel is empty by
-        # construction, so filtering on energy would drop the one line that
-        # explains WHY those hours are empty — and because the blocked steps
-        # were relabelled away from ``idle``, the "idle for 24 h" line that
-        # used to stand there is gone as well, leaving silence where an
-        # explanation belongs.
+        # ``pump_mode`` stays for the same reason ``idle`` does: a
+        # mode-blocked channel is empty by construction, so filtering on energy
+        # would drop the line explaining why those hours are empty. Relabelled
+        # away from ``idle``, the old "idle for 24 h" line is gone too, leaving
+        # silence where an explanation belongs.
         if reason not in ZERO_ENERGY_REASONS and entry["kwh"] < 0.05:
             continue
         items.append(

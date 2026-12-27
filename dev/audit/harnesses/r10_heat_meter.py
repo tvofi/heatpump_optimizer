@@ -3,22 +3,22 @@
 
 What the group landed. ``heat_energy.HeatEnergyMeter`` reads a configured
 ``total_increasing`` heat counter per span, the span closing on elapsed time
-inside the interval learners' sample bounds; ``flow_meter.read_heat_output_kw``
-yields to it (counter, then thermal power, then flow); on a counter install the
+inside the interval learners' sample bounds. Helper ``flow_meter.read_heat_output_kw``
+yields to it (counter, then thermal power, then flow). On a counter install the
 per-cycle COP fold stops at the span (``COP_REFUSED_SPAN_OPEN``) and
 ``coordinator._async_learn_heat_span`` folds heat over electricity on the two
 counters' deltas through ``_fold_cop_evidence``. The defect it closes is the
-owner's report on #2261: a point thermal power reading, sampled once a refresh,
+owner's report on #2261. A point thermal power reading, sampled once a refresh,
 reads a cycling pump as either its full output or nothing, so short compressor
 runs are lost and the COP it implies is wrong by the duty. Re-run this probe
 when ``_fold_measured_cop``, ``_fold_cop_evidence``, ``_cop_reference_curve``,
 ``_async_learn_heat_span`` or ``heat_energy`` changes.
 
-The input, identical at both trees: the #2753 harness's direct plant (supply on
-a ``50 - 0.8 x outdoor`` degC weather curve, true COP ``TRUE_K`` times the
-model's own law at that supply), now cycling: the compressor runs ``DUTY`` of
+The input is identical at both trees. It uses the #2753 harness's direct plant
+(supply on a ``50 - 0.8 x outdoor`` degC weather curve, true COP ``TRUE_K`` times
+the model's own law at that supply), now cycling. The compressor runs ``DUTY`` of
 each 30 min refresh at ``RUN_KW`` of heat, so the interval average is
-``DUTY x RUN_KW``, the electric draw that over the true COP, and the plan asks
+``DUTY x RUN_KW``. The electric draw is that over the true COP, and the plan asks
 the average at the model's COP. The thermal power meter is read at the refresh
 instant, on in a deterministic ``DUTY`` share of them. Each outdoor point runs
 ``CYCLES`` refreshes on a stub carrying only the attributes these methods read.
@@ -40,15 +40,15 @@ bitwise:
   this load each span expects more than one step, so it reads ``TRUE_K`` too.
 
 One more line per tree, ``CLAMP``: the #2698 carry, "clamp means reset" kept.
-The void path runs ``reanchor_heat_loss`` at zero confidence on both learners,
+The void path runs the re-anchoring law at zero confidence on both learners,
 so over a grid of stored values far outside their bounds it resets nothing and
-returns the configuration (every value 1); its null, the same grid at a
+returns the configuration (every value 1). Its null, the same grid at a
 converged learner's confidence, resets some. Expected identical at both trees.
 
 At the head only, ``EPS`` lines: an integer-kWh counter at 0.6, 1.5, 2.2 and
 3.0 kW on the 30 min cadence, under the shipped resolution bound and under the
-design's 0.5 (the dr3-eps-at-span re-measure): the spans it closes, the spans
-the bound keeps, their mean and spread in kW, and the span lengths.
+design's 0.5 (the dr3-eps-at-span re-measure). It prints the spans it closes,
+the spans the bound keeps, their mean and spread in kW, and the span lengths.
 
 Expected: at the head ``counter``, ``reset`` and ``integer`` each scale within
 the step bound of ``TRUE_K`` with spread near zero, ``point`` and ``commanded``
@@ -145,6 +145,14 @@ class Gate:
         return True
 
 
+async def _no_splits(coord, interval, span_heat_kw=None):
+    return True
+
+
+if hasattr(cm, "_async_learn_splits"):  # the method above, where a tree learns the splits in a module function
+    cm._async_learn_splits = _no_splits
+
+
 def walk(arm):
     law = ThermalModel(ThermalParameters())
     out, folds = {}, 0
@@ -162,7 +170,7 @@ def walk(arm):
             gate._measured_power = avg_elec
             on_now = math.floor((i + 1) * DUTY) > math.floor(i * DUTY)
             point = None if arm == "commanded" else (RUN_KW if on_now else 0.0)
-            gate._flow_bias.observe_temps(supply, supply - 5.0, heat_output_kw=None if counter else point)
+            gate._flow_bias.observe_temps(supply, returned=supply - 5.0, heat_output_kw=None if counter else point)
             if counter:
                 if arm == "reset" and i and i % RESET_EVERY == 0:
                     heat_cum = 0.0
@@ -223,14 +231,26 @@ if heat_energy is not None:
 
 # Carry (#2698, kept by mandate): "clamp means reset" is orthogonal to the
 # earned basis. The void path zeroes both learners' samples before it takes
-# ``house_loss_confidence``, so ``reanchor_heat_loss`` runs at (0, 0), where
+# ``house_loss_confidence``, so the re-anchoring law runs at (0, 0), where
 # both clamp branches (``if a and not``, ``if b and not``) are skipped. The
 # grid spans stored scales and ratios far past their bounds, both nameplate
 # moves, one zone and two.
 from heatpump_optimizer import thermal_model as tm
-conf0 = (cm.house_loss_confidence(0), cm.house_loss_confidence(0))
-bounds = dict(scale_bounds=(cm.HOUSE_HEAT_LOSS_SCALE_MIN, cm.HOUSE_HEAT_LOSS_SCALE_MAX),
-              ratio_bounds=(cm.LOWER_FLOOR_LOSS_RATIO_MIN, cm.LOWER_FLOOR_LOSS_RATIO_MAX))
+from heatpump_optimizer.fabric_learning import house_loss_confidence
+conf0 = (house_loss_confidence(0), house_loss_confidence(0))
+from heatpump_optimizer import const
+bounds = dict(scale_bounds=(const.HOUSE_HEAT_LOSS_SCALE_MIN, const.HOUSE_HEAT_LOSS_SCALE_MAX),
+              ratio_bounds=(const.LOWER_FLOOR_LOSS_RATIO_MIN, const.LOWER_FLOOR_LOSS_RATIO_MAX))
+
+
+def reanchor(then, now, scale, ratio, conf):
+    """The law at two floors: (scale, ratio, scale reset, ratio reset), from a tree of either spelling."""
+    if hasattr(tm, "reanchor_heat_loss"):
+        return tm.reanchor_heat_loss(then, now, scale, ratio, conf, **bounds)
+    from heatpump_optimizer.zone_groups import reanchor_zone_losses
+    level, ratios, scale_reset, voided = reanchor_zone_losses(
+        (then[0], then[1:]), (now[0], now[1:]), scale, (ratio,), (conf[0], conf[1:]), **bounds)
+    return level, ratios[0], scale_reset, bool(voided)
 
 
 def clamp_grid(conf):
@@ -239,7 +259,7 @@ def clamp_grid(conf):
     for scale in (0.05, 0.3, 1.0, 3.0, 20.0):
         for ratio in (0.05, 1.0, 20.0):
             for then, now in (((0.2, 0.1), (0.1, 0.3)), ((0.2, 0.0), (0.4, 0.0)), ((0.1, 0.1), (0.3, 0.02))):
-                got = tm.reanchor_heat_loss(then, now, scale, ratio, conf, **bounds)
+                got = reanchor(then, now, scale, ratio, conf)
                 grid += 1
                 resets += got[2] or got[3]
                 far = max(far, abs(got[0] - 1.0), abs(got[1] - 1.0) if now[1] > 0 else 0.0)
@@ -248,7 +268,7 @@ def clamp_grid(conf):
 
 # Null control: the same grid at a converged learner's confidence does reset,
 # so the clamp branches are live and the zero above is the void's doing.
-conf_full = (cm.house_loss_confidence(10 ** 6), cm.house_loss_confidence(10 ** 6))
+conf_full = (house_loss_confidence(10 ** 6), house_loss_confidence(10 ** 6))
 print("CLAMP void confidence=%r grid=%d resets=%d max|value-1|=%r" % (conf0, *clamp_grid(conf0)))
 print("CLAMP null confidence=%r grid=%d resets=%d" % (conf_full, *clamp_grid(conf_full)[:2]))
 for arm in ("point", "counter", "commanded", "reset", "integer"):

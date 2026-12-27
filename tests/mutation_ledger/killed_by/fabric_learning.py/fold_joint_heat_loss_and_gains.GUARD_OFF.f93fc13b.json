@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains GUARD_OFF f93fc13b",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not moments.add(hour, previous_time, delta_t, z, dt_h) or (fit := moments.solve()) is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

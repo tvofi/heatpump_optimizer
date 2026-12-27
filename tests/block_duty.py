@@ -195,7 +195,7 @@ def _supply_switch_census() -> tuple[list, int]:
                 aged = supply_hold.hold_supply(arb.ArbiterState(), lambda: old, quiet, False, now)
                 cutoff = early_cutoff.CutoffState(cycle_end=now + H)
                 got = (arb.supply_on(inp), held[False], held[True], aged, boost_mod.held_for(block).cool_off, arb._pump_off(inp, arb.ArbiterState()),
-                       frost_hold.gate(arb.ArbiterState(), lambda: inp, False, now),
+                       frost_hold.gate(arb.ArbiterState(), lambda: inp, False),
                        early_cutoff._cycle_guard(old, cutoff, now))
                 want = (on, None if on else False, None if on is False else True, False, on is True, on is False,
                         True if on is False else None, None if cut else "switch_not_on")
@@ -943,6 +943,14 @@ def main() -> int:
     )
     quiet = switch_mod.BlockSpaceSwitch(_Coord(warm), entry)
     check("a block with no floor publishes no attribute", lambda: quiet.extra_state_attributes is None)
+
+    def switch_says(data):
+        return switch_mod.OptimizerEnableSwitch.extra_state_attributes.fget(
+            SimpleNamespace(coordinator=SimpleNamespace(data=data, mode="economy")))
+
+    check("the optimizer switch names the mode and the last solve's status, and nothing before the first refresh",
+          lambda: switch_says({"optimization_status": "optimal"}) == {"mode": "economy", "optimization_status": "optimal"}
+          and switch_says(None) == {})
     press = _Coord(warm)
     press_sw = switch_mod.BlockSpaceSwitch(press, entry)
     asyncio.run(press_sw.async_turn_on())
@@ -2382,7 +2390,7 @@ def _ledger_kept() -> None:
         coord._mode = "auto"
         saved = _dl_ec.allow_on, _dl_fh.gate, _dl_sh.hold_supply, _dl_sh.supply_write, _dl_flt.consult
         _dl_ec.allow_on = lambda held, on, now=None: False if cut else on
-        _dl_fh.gate = lambda held, inputs, value, now=None: True if frost and value is False else value
+        _dl_fh.gate = lambda held, inputs, value: True if frost and value is False else value
         _dl_sh.hold_supply = lambda held, inputs, boosts, value, *a, **k: None if hold else value
         _dl_sh.supply_write = lambda entry, held, inp, on, signals: on
         _dl_flt.consult = lambda entry, inp, now=None: fault

@@ -4,7 +4,7 @@
 The roster carry's MUTANTS OWED AT LANDING: roster_lib.discharged (each
 conjunct), replan's discharged arm in dependency_graph, flow_merge_wait (the
 verdict-before-merge comparison and the at-head test), train_batches (the done
-flag and the skip attribution to the current batch), plan_page's discharged
+flag and the skip attribution to the current batch). They also cover plan_page's discharged
 label and done set, the beat row's memory and UNREADABLE arms, and
 roster_edit mark-carry's closing arm.
 
@@ -114,12 +114,10 @@ def failures(out: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    want = set(argv)
+    chosen = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     mutant_guard.arm(sorted(SELF))
     survived = 0
-    for name, rel, old, new, extra in MUTANTS:
-        if want and name not in want:
-            continue
+    for name, rel, old, new, extra in chosen:
         path = ROOT / rel if rel else None
         orig = path.read_bytes() if path else b""
         try:

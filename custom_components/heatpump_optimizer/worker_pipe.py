@@ -19,11 +19,6 @@ from typing import IO, Any
 # second); this only bounds a side stopped mid-frame (SIGSTOP, a stalled host).
 # Module global, read at call time, so a test can shorten it.
 REPLY_FRAME_TIMEOUT_S = 60.0
-# The most the reply frame may carry, counted on what the unpickler asks for.
-# The bytes come from the worker, so a frame's declared lengths are bounded
-# before they are allocated. Module global, read at call time, so a test can
-# shorten it.
-REPLY_FRAME_MAX_BYTES = 256 * 1024 * 1024
 
 
 class ProcessWorkerUnavailable(RuntimeError):
@@ -59,16 +54,8 @@ def reply_ready(stream: Any, timeout_s: float) -> bool:
 
 
 def send_job(stream: IO[bytes], job: bytes) -> None:
-    """Write ``job`` whole within :data:`REPLY_FRAME_TIMEOUT_S`: a worker alive but not reading fills the pipe for good.
-
-    A stream with no descriptor (an in-memory one) is written directly.
-    """
-    try:
-        fd = stream.fileno()
-    except (AttributeError, OSError, ValueError):
-        stream.write(job)
-        stream.flush()
-        return
+    """Write ``job`` whole within :data:`REPLY_FRAME_TIMEOUT_S`: a worker alive but not reading fills the pipe for good."""
+    fd = stream.fileno()
     os.set_blocking(fd, False)
     timeout_s = REPLY_FRAME_TIMEOUT_S
     deadline, left = time.monotonic() + timeout_s, memoryview(job)
@@ -92,18 +79,8 @@ def frame_reader(fd: int, timeout_s: float) -> SimpleNamespace:
     exactly the bytes it consumes and nothing past the frame is taken.
     """
     deadline = time.monotonic() + timeout_s
-    left_bytes = REPLY_FRAME_MAX_BYTES
 
     def read(size: int) -> bytes:
-        nonlocal left_bytes
-        # Refused on the size asked for, before ``os.read`` allocates it: a
-        # frame's declared lengths come from the worker and are not trusted.
-        # Not a timeout, so the transport route reaps the worker mid-frame.
-        if size > left_bytes:
-            raise ValueError(
-                f"reply frame exceeds {REPLY_FRAME_MAX_BYTES} bytes"
-            )
-        left_bytes -= size
         chunks: list[bytes] = []
         while size > 0:
             # Checked here, not left to the wait: a descriptor at end of
@@ -141,13 +118,8 @@ def read_reply(stdout: IO[bytes], timeout_s: float) -> Any:
     ``_PROCESS_LOCK`` in that read wedged every later solve, every reload and
     the stop path until a restart. The frame then has its own deadline, so a
     writer stopped mid-reply (SIGSTOP, a stalled host) cannot hold it either.
-    A stream with no descriptor (an in-memory one) has nothing to wait on
-    and is read directly; the worker's pipe always has one.
     """
-    try:
-        fd = stdout.fileno()
-    except (AttributeError, OSError, ValueError):
-        return pickle.load(stdout)
+    fd = stdout.fileno()
     if not reply_ready(stdout, timeout_s):
         raise ProcessWorkerTimeout(
             f"process worker gave no reply within {timeout_s:g} s"

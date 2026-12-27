@@ -2,7 +2,7 @@
 """R10-STORE-RACES (#2248, #2674): the setup-refresh store-read census, on any tree.
 
 Runs the census block of a features.py (default: this tree's) against the
-production code of the tree at the cwd, so the census that landed can measure
+production code of the tree at the cwd. The census that landed can thus measure
 a tree from before it (a merge base, a mutant) without a second copy of it.
 
 Metric:   per store read the constructor spawns, held alone across the setup

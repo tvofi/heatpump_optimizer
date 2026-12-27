@@ -44,15 +44,16 @@ if TYPE_CHECKING:  # coordinator imports this module
 DEFAULT_DEVICE_NAME = "Heat Pump Optimizer"
 
 
-def device_naming(title: str | None) -> DeviceInfo:
+def device_naming(title: str | None) -> dict[str, Any]:
     """The device's name fields: the entry's title, as the user typed it.
 
     A title left at the default follows the language instead. Home Assistant
     lets ``translation_key`` win over ``name``, so a chosen title carries none.
+    Plain fields: unpacking a ``DeviceInfo`` ends in 2027.12, and until then costs each entity a search of the stack.
     """
     if title and title != DEFAULT_DEVICE_NAME:
-        return DeviceInfo(name=title)
-    return DeviceInfo(name=DEFAULT_DEVICE_NAME, translation_key="heat_pump_optimizer")
+        return {"name": title}
+    return {"name": DEFAULT_DEVICE_NAME, "translation_key": "heat_pump_optimizer"}
 
 
 def commanded_power_kw(action: Any) -> float | None:
@@ -281,10 +282,10 @@ def _finite(value: Any) -> Any:
         return value if math.isfinite(value) else None
     if kind in _FINITE_LEAVES:
         return value
-    if kind is dict:
-        return {key: _finite(item) for key, item in value.items()}
+    if kind is dict:  # a leaf is passed here, not by a call of its own: nearly all of the walk is leaves
+        return {key: item if (leaf := type(item)) in _FINITE_LEAVES or leaf is float and math.isfinite(item) else _finite(item) for key, item in value.items()}
     if kind is list:
-        return [_finite(item) for item in value]
+        return [item if (leaf := type(item)) in _FINITE_LEAVES or leaf is float and math.isfinite(item) else _finite(item) for item in value]
     return _finite_foreign(value)
 
 
@@ -447,7 +448,7 @@ class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
     def __init__(
         self,
         coordinator: HeatPumpOptimizerCoordinator,
-        entry: Any,
+        entry: HeatPumpOptimizerConfigEntry,
         key: str,
         translation_key: str,
     ) -> None:
@@ -491,6 +492,11 @@ def off_the_action(entity: Any, work: Coroutine[Any, Any, Any]) -> None:
     entity._entry.async_create_background_task(
         entity.hass, work, name="heatpump_optimizer_action_refresh"
     )
+
+
+def live_mode(coordinator: HeatPumpOptimizerCoordinator) -> str:
+    """The operating mode now: the payload's copy catches up only once a refresh has solved (D8-s2-03)."""
+    return coordinator.mode
 
 
 def has_hot_water(coordinator: Any) -> bool:

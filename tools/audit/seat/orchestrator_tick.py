@@ -5,7 +5,7 @@
         [--queue FILE] [--train-log FILE] [--workers-file FILE]
         [--roster-file PATH | --roster-ref GITREF [--roster-path PATH]]
         [--mandate-id N]
-        [--stall-hours H] [--behind-max N] [--only TRAIN,PRS,WORKERS,PLAN,MAIN]
+        [--stall-hours H] [--behind-max N] [--only TRAIN,PRS,ETA,WORKERS,PLAN,MAIN,STATE,REPLAN,CARRY]
         [--json]
     python3 tools/audit/seat/orchestrator_tick.py --self-test
 
@@ -108,11 +108,13 @@ prints the empty dispatch list and exits 0.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import fnmatch
 import functools
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -335,6 +337,12 @@ class Tick:
         r = subprocess.run(["git", *argv], cwd=self.checkout,
                            capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
+
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the approval gate's one reader, never `git`, whose answer has stderr behind it."""
+        if self._git is not None:
+            return self._git(list(a))
+        return _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").git_reader(self.checkout)(*a)
 
     def proc(self, pattern: str) -> list[tuple[int, str]]:
         if self._proc is not None:
@@ -1224,7 +1232,8 @@ class Tick:
                 if argv[:1] == ["gh"]:
                     return self.gh(argv[1:])
                 return self.git(argv[1:]) if argv[:1] == ["git"] else (1, "the tick runs gh and git only")
-            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None)
+            self._mt = mt.Train(self.repo, Path("."), None, "", (), 0, run=run, log=lambda _m: None,
+                                git_read=self.git_read)
             tip = getattr(self, "_main_sha", "")  # the pass's own read; MAIN re-reads these runs as a 304
             self._main_at = functools.cache(lambda: self._mt.main_reading(self.check_runs(tip) if mt.is_sha(tip) else None))
         return self._mt
@@ -1433,7 +1442,7 @@ class Tick:
         if lines is None:
             self.unreadable(S, "CODEOWNERS at origin/main", "git show failed")
             return
-        checked = 0
+        checked, fetched = 0, False
         for pr in sorted(prs, key=lambda p: p.get("createdAt") or ""):
             n, head = pr["number"], pr.get("headRefOid") or ""
             files = (self._files or {}).get(n)
@@ -1464,10 +1473,17 @@ class Tick:
                           flag=True)
                 continue
             last = mine[-1]
-            if last["commit_id"] != head:
+            try:  # the gates' one rule for a review on another commit
+                # against an old main a merge of the new one reads as edited
+                fetched = fetched or self.git(["fetch", "-q", "origin", "main"])[0] == 0
+                g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
+                ok, why = g.approval_carries(last["commit_id"], head, "origin/main", self.git_read)
+            except Exception as e:  # fail closed: an unread carry is none
+                ok, why = False, f"the carry could not be read ({type(e).__name__})"
+            if not ok:
                 self.line(S, f"#{n}: stale {OWNER} review (at "
                              f"{last['commit_id'][:12]}, head {head[:12]}) -- "
-                             "re-point the owner review at the head", flag=True)
+                             f"re-point the owner review at the head: {why}", flag=True)
             live = getattr(self, "_mandate_live", None)
             m = MANDATE_CITE.search(last.get("body") or "")
             if live and m and int(m.group(1)) != int(live):
@@ -2422,10 +2438,10 @@ class Tick:
 
     # -------------------------------------------------------------- REPLAN
     #: A brief path token: a tree path a brief_lint-resolvable citation has
-    #: to look like (slash + known top level, extension or trailing slash).
+    #: to look like: a known top level, a slash, then path characters.
     BRIEF_PATH = re.compile(
         r"\b((?:tests|tools|dev|custom_components|docs|\.github|\.claude)"
-        r"/[\w./-]+)")#: Relative path extraction reused in the docstring example.
+        r"/[\w./-]+)")
     STOP_LINE = re.compile(r"TRAIN STOPPED (\w+): #(\d+)")
     #: The stall class that eats afternoons: green+verdicted queue entries
     #: with no live train and no main progress for this long.
@@ -3607,6 +3623,49 @@ def self_test() -> int:
         ])
         total, failed = total + a, failed + f
 
+        # the grace window: no new CI, inside it and past it
+        gfile = Path(str(wfile) + ".grace")
+        gfile.write_text(json.dumps([
+            {"seat": name, "pr": 21, "head": H2, "agent_kind": "fixer",
+             "dispatched_at": iso(NOW - datetime.timedelta(hours=h))}
+            for name, h in (("inside", 0.2), ("past", 1.0))]))
+        old = NOW - datetime.timedelta(hours=2)
+        t = tick(workers=str(gfile),
+                 runs_at={H2: [run_obj("tests", started=old, done=old)]},
+                 states={21: ("open", H2)})
+        t.workers()
+        txt = [l["text"] for l in t.sections["WORKERS"]]
+        a, f = check("WORKERS grace", [
+            ("inside the window reads the grace line",
+             any(x.startswith("inside: OK") and "CI grace" in x for x in txt)),
+            ("past the window reads STALLED?",
+             any(x.startswith("past: STALLED?") for x in txt)),
+        ])
+        total, failed = total + a, failed + f
+
+        # main() passes --grace-hours to the Tick it builds
+        seen: list = []
+
+        class _SpyTick(Tick):
+            def run(self, only=None):
+                seen.append(self.grace_hours)
+                return {}
+
+        real_tick, real_argv = Tick, sys.argv
+        globals()["Tick"] = _SpyTick
+        try:
+            for extra in (["--grace-hours", "5"], []):
+                sys.argv = [SELF, "--json", *extra]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    main()
+        finally:
+            globals()["Tick"], sys.argv = real_tick, real_argv
+        a, f = check("main --grace-hours", [
+            ("--grace-hours 5 reaches Tick.grace_hours", seen[:1] == [5.0]),
+            ("null control: without the flag it is 0.5", seen[1:] == [0.5]),
+        ])
+        total, failed = total + a, failed + f
+
         # ---- PLAN ----
         rfile.write_text(json.dumps({"groups": [
             {"group": "A", "resume": {"stage": "done"}},
@@ -4119,6 +4178,62 @@ def self_test() -> int:
                      for x in t.findings) == want),
             ])
             total, failed = total + a, failed + f
+
+        # ---- an owner review on another commit whose diff is unchanged ----
+        def carried_git(tree):
+            base = git_factory(files="tools/audit/seat/x.py",
+                               show={"origin/main:" + CODEOWNERS: "/tools/ @tvofi\n"})
+
+            def git(argv):
+                if argv[:1] == ["cat-file"] or argv[:2] == ["merge-base", "--is-ancestor"]:
+                    return 0, ""
+                if argv[:1] == ["merge-tree"]:
+                    return 0, V + "\n"
+                if argv[:1] == ["rev-parse"]:
+                    return 0, tree + "\n"
+                return base(argv)
+            return git
+
+        def raising_git(argv):
+            if argv[:1] == ["show"]:
+                return carried_git(V)(argv)
+            raise OSError("no git")
+
+        for label, git, want in (("a carrying approval", carried_git(V), False),
+                                 ("a moved tree", carried_git(H1), True),
+                                 ("a raising git", raising_git, True)):
+            t = tick(prs=[pr_obj(50, H1)], runs_at={H1: [run_obj("tests")]},
+                     reviews={50: rv_old})
+            t.checkout = str(version)
+            t._files = {50: ["tools/audit/seat/x.py"]}
+            t._git = git
+            t.owner_reviews("PRS", [{"number": 50, "headRefOid": H1,
+                                     "createdAt": iso(NOW)}])
+            a, f = check("owner review carry", [
+                (f"{label}: stale {'flagged' if want else 'not flagged'}",
+                 any("stale" in x["text"] for x in t.findings) == want),
+            ])
+            total, failed = total + a, failed + f
+
+        # The same line through the tick's own reader, over a real merge whose
+        # driver writes to stderr. origin moved after this clone last fetched it,
+        # so the tick must fetch it: against the old one the merge reads as edited.
+        with tempfile.TemporaryDirectory() as d:
+            shas = mt.noisy_driver_merge(d, {CODEOWNERS: "/tools/ @tvofi\n"}, stale=True)
+            for name, want in (("merged", False), ("edited", True)):
+                head = shas[name]
+                t = tick(prs=[pr_obj(50, head)], runs_at={head: [run_obj("tests")]}, checkout=d,
+                         reviews={50: [dict(rv_old[0], commit_id=shas["approved"])]})
+                t._git = None  # the real runner
+                t._files = {50: ["tools/audit/seat/x.py"]}
+                t.owner_reviews("PRS", [pr_obj(50, head)])
+                lines = [x["text"] for x in t.findings if "stale" in x["text"]]
+                a, f = check(f"owner review, real git with a driver on stderr: {name}", [
+                    (f"stale {'flagged' if want else 'not flagged'}", len(lines) == int(want)),
+                    ("the train this tick builds reads the same checkout and says the same",
+                     t._train()._carries_to(head)(shas["approved"])[0] is not want),
+                    ("the driver did write", "noisy driver" in shas["stderr"])])
+                total, failed = total + a, failed + f
 
         # ---- mandate expiry warning ----
         if gate_ok:
@@ -6253,7 +6368,7 @@ def main() -> int:
              roster_ref=a.roster_ref, roster_path=a.roster_path,
              mandate_id=a.mandate_id,
              mandate_since_days=a.mandate_since_days,
-             stall_hours=a.stall_hours, behind_max=a.behind_max,
+             stall_hours=a.stall_hours, grace_hours=a.grace_hours, behind_max=a.behind_max,
              carry_last=a.carry_last, fired_log=a.fired_log, payload_dir=a.payload_dir)
     rep = t.run(only)
     print(json.dumps(rep, indent=1) if a.json else render(rep))

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery RETURN_DEL 9c1d47e7",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return ZoneDelivery(np.stack(stores, axis=1), np.stack(sources, axis=1))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

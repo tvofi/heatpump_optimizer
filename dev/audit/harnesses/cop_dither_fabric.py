@@ -3,47 +3,48 @@
 
 #3662 item 26742487: on an admitted install the fabric replays
 (``thermal_model.simulate_step`` through ``_async_learn_house_heat_loss`` and
-``_async_learn_lower_floor_loss``) price pump heat at the COP scale in force
-over the interval they replay, which while the heat-ask probe runs is a dither
+``_async_learn_splits``) price pump heat at the COP scale in force over the
+interval they replay. While the heat-ask probe runs, that scale is a dither
 level. This is the full-cycle instrument that item lacked: a real plant
-(``ThermalModel`` with its own heat loss and the pump's true COP scale) advanced
-by what a heat-led pump draws, and the real coordinator driven once per
-interval through ``_async_learn_interval`` -- both fabric learners on the
-closed interval, then the COP learner and its probe, in the cycle's order.
+(``ThermalModel`` with its own heat loss and the pump's true COP scale)
+advanced by what a heat-led pump draws. It drives the real coordinator once
+per interval through ``_async_learn_interval``: both fabric learners on the
+closed interval, then the COP learner and its probe.
 
 The plan's ask is pinned (flat 1.5 kW electrical), the case in which the
-probe runs (``cop_duty_floor.py``'s ``flat`` rows); a heat-led pump of true
-scale ``t`` delivers the heat that ask prices, ``asked x scale``, so it draws
-``asked x scale / t`` and the plant is advanced by that draw at its true COP.
-Outdoor follows a 6 K daily swing around 2 °C (inside the frost band, where
-most COP intervals are refused ``frost_band``: read cycles that admit no row,
-so the probe holds its slot) or 9 °C (outside it), so the house learner has
-load to fit; the plant leaks ``PLANT_ERROR`` times the configured loss.
+probe runs (``cop_duty_floor.py``'s ``flat`` rows). A heat-led pump of true
+scale ``t`` delivers ``asked x scale``, so it draws ``asked x scale / t`` and
+advances the plant at its true COP. Outdoor follows a 6 K daily swing around
+2 °C (inside the frost band, where most COP intervals are refused
+``frost_band`` and the probe holds its slot) or 9 °C (outside it), giving the
+house learner load to fit. The plant leaks ``PLANT_ERROR`` times the configured
+loss.
 
 Each row is one run of ``CYCLES`` intervals and prints the stored fabric
 values (``house_heat_loss_scale``, ``lower_floor_loss_ratio`` and their
 sample counts), the COP scale and
 the probe's verdict, and the furthest the house scale's trajectory sat from
-its null twin's. ``null`` is null control 1 of the round-3 design note
+its null twin's. Control ``null`` is null control 1 of the round-3 design note
 (``ScaleDither.levels`` returning the base twice): the same run with no
 dither, so the difference between the two rows is the dither's effect on the
-fabric fit and nothing else. ``no_probe`` is the second control: the scale
-held at 1.0 with the probe never admitted (a measured-heat-free install whose
-window evidence never turns unobtainable is not reachable here, so the probe
-is removed by making ``MeasuredCop._admits`` false).
+fabric fit and nothing else. Control ``no_probe`` is the second control, with
+scale held at 1.0 and the probe never admitted. A measured-heat-free install
+whose window evidence stays obtainable is unreachable here, so the probe is
+removed by making ``MeasuredCop._admits`` false.
 
-``gate_off_dither`` names the refusal behind the ``refusals_*`` tally, whose
-house-fold text ("no space interval ...") ``_interval_space_power`` returns
-for several gates: the dither run again with ``COP_TRACKING_ERROR_GATE``
-(the measured-against-commanded draw gap ``_interval_space_power`` refuses
+Row ``gate_off_dither`` names the refusal behind the ``refusals_*`` tally,
+whose house-fold text ("no space interval ...") ``_interval_space_power``
+returns for several gates. It runs the dither again with
+``COP_TRACKING_ERROR_GATE`` (the draw gap ``_interval_space_power`` refuses
 past) raised out of reach. Its house samples against the dither row are the
 cycles that gate took (R11-SEAM-learners, carry 3); the null row under the
 same patch is its control.
 
 Not reached: the lower-floor learner. It needs a lower-floor sensor and a
-two-zone house; ``run(two_zone=True)`` on ``profiles.house(two_zone=True)``
-learns no lower-floor sample and pins the house scale at its 0.3 clamp at
-every arm, so that row measures the driver, not the dither, and is not printed.
+two-zone house. Calling ``run(two_zone=True)`` on
+``profiles.house(two_zone=True)`` learns no lower-floor sample and pins the
+house scale at its 0.3 clamp at every arm. That row measures the driver, not
+the dither, and is omitted.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
         python3 dev/audit/harnesses/cop_dither_fabric.py
@@ -59,11 +60,12 @@ from datetime import datetime, timedelta
 import numpy as np
 
 sys.path.insert(0, "tests")
-from harness import FakeEntry, FakeHass  # noqa: E402
+from harness import FakeEntry, FakeHass, lower_split  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from profiles import house  # noqa: E402
 
 from heatpump_optimizer import accuracy, draw_range  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import coordinator as coord_module  # noqa: E402
 from heatpump_optimizer.const import CONF_INDOOR_TEMP_ENTITY  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
@@ -136,8 +138,8 @@ def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: boo
         "refusals": ",".join(f"{k.replace(' ', '_')}:{v}" for k, v in sorted(tally.items()) if v),
         "house_scale": coord._house_heat_loss_scale,
         "house_samples": coord._house_heat_loss_samples,
-        "lower_ratio": coord._lower_floor_loss_ratio,
-        "lower_samples": coord._lower_floor_loss_samples,
+        "lower_ratio": lower_split(coord).ratio,
+        "lower_samples": lower_split(coord).samples,
         "cop_scale": coord._cop_scale,
         "verdict": coord._measured_cop.scale_response,
     }, trace

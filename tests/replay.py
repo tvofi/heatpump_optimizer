@@ -111,16 +111,19 @@ import asyncio
 import contextlib
 import dataclasses
 import importlib
+import functools
 import io
 import json
 import math
 import os
+import pickle
 import re
 import shutil
 import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -3316,27 +3319,52 @@ def _num(value: object) -> float | None:
     return v if math.isfinite(v) else None
 
 
+class _PipeEnd:
+    """A worker pipe's parent end that runs ``on_use`` as its descriptor is taken."""
+
+    def __init__(self, fd: int, on_use) -> None:
+        self.fd, self.on_use = fd, on_use
+
+    def fileno(self) -> int:
+        self.on_use()
+        return self.fd
+
+    def close(self) -> None:
+        os.close(self.fd)
+
+
 class InProcessWorker:
     """``_ensure_worker``'s child, as ``process_worker.run_worker`` in this process.
 
-    ``_run_in_process`` pickles the job into ``stdin`` and flushes; the flush
-    hands that one job to the worker's own loop, which answers into ``stdout``
-    and returns at the end of its input, as the child does at EOF.
+    ``_run_in_process`` writes the pickled job into ``stdin``'s pipe. A thread
+    reads it there. Taking ``stdout``'s descriptor hands that one job to the
+    worker's own loop on the calling thread (so it is traced and metered),
+    which returns at the end of its input, as the child does at EOF. Another
+    thread writes its answer into ``stdout``'s pipe.
     """
 
     def __init__(self) -> None:
-        worker = self
+        job_r, job_w = os.pipe()
+        reply_r, reply_w = os.pipe()
+        self._jobs = os.fdopen(job_r, "rb")
+        self._reply = os.fdopen(reply_w, "wb")
+        self._reader: threading.Thread | None = None
+        self._job = b""
+        self.stdin = _PipeEnd(job_w, self._take)
+        self.stdout = _PipeEnd(reply_r, self._answer)
 
-        class Pipe(io.BytesIO):
-            def flush(self) -> None:
-                job = self.getvalue()
-                self.seek(0)
-                self.truncate()
-                if job:
-                    worker.serve(job)
+    def _take(self) -> None:
+        def read() -> None:
+            self._job = pickle.dumps(pickle.load(self._jobs))
 
-        self.stdin = Pipe()
-        self.stdout = io.BytesIO()
+        self._reader = threading.Thread(target=read, daemon=True)
+        self._reader.start()
+
+    def _answer(self) -> None:
+        reader, self._reader = self._reader, None
+        if reader is not None:
+            reader.join()
+            self.serve(self._job)
 
     def poll(self) -> None:
         return None
@@ -3353,10 +3381,12 @@ class InProcessWorker:
             process_worker.run_worker()
         finally:
             sys.stdin, sys.stdout = saved
-        self.stdout.seek(0)
-        self.stdout.truncate()
-        self.stdout.write(reply.getvalue())
-        self.stdout.seek(0)
+
+        def write() -> None:
+            self._reply.write(reply.getvalue())
+            self._reply.flush()
+
+        threading.Thread(target=write, daemon=True).start()
 
 
 def _spin(clock, seconds: float) -> None:
@@ -3852,8 +3882,9 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: shut, so the interval replay runs; ``whatif`` replays the recorded day,
 #: whose steady plan prices the fuse advisor's what-if reference days
 #: (``whatif.reference_days``), a seam the DHW-only day never reaches
-#: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
-#: 30-minute step) reaches the seam. Each arm: (fixture, hours replayed).
+#: (D14-s3-03). It starts past its first plan, whose cycle runs no what-if, so
+#: half an hour (one cycle at the 30-minute step) reaches the seam. Each arm:
+#: (fixture, hours replayed).
 _SYNTHETIC = "synthetic-dhw-only.json"
 KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
                "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
@@ -4010,6 +4041,8 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
+    elif arm == "whatif":
+        cm.solve_gate.SolveGate = functools.partial(cm.solve_gate.SolveGate, landed=True)
     src = json.loads((FIXTURES / fixture).read_text())
     start = datetime.fromisoformat(src["window"]["start"])
     src["window"]["end"] = (start + timedelta(hours=hours)).isoformat()

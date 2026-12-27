@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:_plant_exempt BOOLOP 10212ee2",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if defrost.ok and defrost.flag:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if defrost.ok or defrost.flag:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

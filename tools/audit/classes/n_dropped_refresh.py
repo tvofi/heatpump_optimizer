@@ -10,8 +10,8 @@ load of `.async_request_refresh` in the package -- a call, or the bound method
 handed to a listener -- is a seam. A seam is GUARDED when the coordinator class
 overrides `async_request_refresh` with a latch (the override stores
 `_optimization_rerun_requested`, the document's latch, or asks
-`absorb_request`, the solve gate's latch that replaced it), or when the calling
-function stores the latch itself; otherwise it is OPEN. The count is the OPEN
+`absorb_request`, the solve gate's latch that replaced it). It is also GUARDED when the
+calling function stores the latch itself; otherwise it is OPEN. The count is the OPEN
 seams. Static: it measures whether the guard exists, not the race.
 
   python3 n_dropped_refresh.py [PKG]   (default custom_components/heatpump_optimizer)

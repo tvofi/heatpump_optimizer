@@ -43,7 +43,7 @@ from .const import (
 )
 from .const import finite_float
 from .currency import declared_currency, money_scale
-from .drift import comparable_ts
+from .drift import comparable_ts, utc_instant
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
 from .log_latch import log_held
@@ -460,12 +460,13 @@ class PriceShapeLearner:
     def fold(self, entries: list[dict[str, Any]]) -> bool:
         """Fold every new complete day in ``entries``; whether anything was learned."""
         learned = False
-        for day, hours in hourly_from_entries(entries).items():
+        by_day = _entries_by_day(entries)
+        for day, hours in hourly_from_entries(entries, by_day).items():
             if day not in self.days_seen and (when := _noon(day)) is not None \
                     and self.model.observe_day(when, hours):
                 self.days_seen.add(day)
                 learned = True
-        for day, quarters in quarters_from_entries(entries).items():
+        for day, quarters in quarters_from_entries(entries, by_day).items():
             if day not in self.quarter_days_seen and (when := _noon(day)) is not None \
                     and self.model.observe_day_quarters(when, quarters):
                 self.quarter_days_seen.add(day)
@@ -633,7 +634,9 @@ def _entries_by_day(entries: list[dict[str, Any]]) -> dict[str, dict[int, dict[i
     return by_day
 
 
-def hourly_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]:
+def hourly_from_entries(
+    entries: list[dict[str, Any]], by_day: dict[str, dict[int, dict[int, float]]] | None = None
+) -> dict[str, list[float]]:
     """Group Tibber-style price entries into complete days by local date.
 
     Only days with all 24 hours present are returned, since a partial day would
@@ -643,7 +646,7 @@ def hourly_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]
     the :45 one.
     """
     complete: dict[str, list[float]] = {}
-    for day, hours in _entries_by_day(entries).items():
+    for day, hours in (_entries_by_day(entries) if by_day is None else by_day).items():
         if len(hours) == HOURS_PER_DAY:
             complete[day] = [
                 float(np.mean(list(hours[h].values())))
@@ -652,7 +655,9 @@ def hourly_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]
     return complete
 
 
-def quarters_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float]]:
+def quarters_from_entries(
+    entries: list[dict[str, Any]], by_day: dict[str, dict[int, dict[int, float]]] | None = None
+) -> dict[str, list[float]]:
     """Complete quarter-resolution days, ``{day: [96 values]}`` (#19).
 
     A day only qualifies when every hour delivered all four quarter marks —
@@ -661,7 +666,7 @@ def quarters_from_entries(entries: list[dict[str, Any]]) -> dict[str, list[float
     """
     quarter_marks = tuple(15 * q for q in range(QUARTERS_PER_HOUR))
     complete: dict[str, list[float]] = {}
-    for day, hours in _entries_by_day(entries).items():
+    for day, hours in (_entries_by_day(entries) if by_day is None else by_day).items():
         if len(hours) == HOURS_PER_DAY and all(
             all(mark in hours[h] for mark in quarter_marks)
             for h in range(HOURS_PER_DAY)
@@ -787,16 +792,12 @@ def _keep_plausible_rows(
     owner: Any = None,
     latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]]:
-    """Keep rows whose total is finite and within ``±bound`` per kWh (#4502)."""
+    """Keep rows whose total, a finite float from both callers, is within ``±bound`` per kWh (#4502)."""
     out: list[dict[str, Any]] = []
     dropped = 0
     worst = 0.0
     for entry in rows:
-        total = entry.get("total")
-        if isinstance(total, bool) or not isinstance(total, (int, float)) or not np.isfinite(total):
-            dropped += 1
-            continue
-        if (mag := abs(float(total))) > bound:
+        if (mag := abs(entry["total"])) > bound:
             dropped += 1
             worst = max(worst, mag)
             continue
@@ -817,20 +818,20 @@ def known_prices_for(
     local_fn: Any = None,
 ) -> list[float]:
     """Published prices covering a leading run of ``step_starts`` (#2236, #4489), each ingress's own ``total`` (#4687)."""
-    parsed = sorted((
-        (ts, value)
+    rows = sorted((
+        (utc_instant(ts).timestamp(), value)  # once a row, not once a row and step
         for entry in entries
         if step_starts
         and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
         and (value := finite_float(entry.get("total"))) is not None
     ), key=lambda item: item[0])
-    starts = [ts for ts, _ in parsed]
+    starts = [at for at, _ in rows]
     known: list[float] = []
     for step_start in step_starts:
-        idx = covering_index(starts, step_start, timedelta(hours=1))
+        idx = covering_index(starts, utc_instant(step_start).timestamp(), 3600.0)
         if idx is None:
             break
-        known.append(parsed[idx][1])
+        known.append(rows[idx][1])
     return known
 
 
@@ -929,6 +930,27 @@ def apply_price_adjustments(
     return _keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)
 
 
+def entity_rows(attrs: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The published series in whole currency units per kWh, before any adjustment or bound."""
+    scale = normalize_price_per_kwh(1.0, attrs.get("unit_of_measurement")) or 1.0
+    rows: list[dict[str, Any]] = []
+    for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
+        block = attrs.get(key)
+        if not isinstance(block, list):
+            continue
+        for item in block:
+            if not isinstance(item, dict):
+                continue
+            start = _raw_start(item)
+            value = _raw_value(item)
+            if start is None or value is None:
+                continue
+            rows.append(
+                {"total": value * scale, "starts_at": start, "level": "NORMAL"}
+            )
+    return rows
+
+
 def prices_from_entity_attributes(
     attrs: dict[str, Any] | None,
     vat: float = 1.0,
@@ -946,25 +968,8 @@ def prices_from_entity_attributes(
     """
     if not isinstance(attrs, dict) or not attrs:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
-    unit = attrs.get("unit_of_measurement")
-    scale = normalize_price_per_kwh(1.0, unit) or 1.0
-    rows: list[dict[str, Any]] = []
-    for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
-        block = attrs.get(key)
-        if not isinstance(block, list):
-            continue
-        for item in block:
-            if not isinstance(item, dict):
-                continue
-            start = _raw_start(item)
-            value = _raw_value(item)
-            if start is None or value is None:
-                continue
-            rows.append(
-                {"total": value * scale, "starts_at": start, "level": "NORMAL"}
-            )
     adjusted = apply_price_adjustments(
-        rows, vat, surcharge, declared_currency(unit, attrs) or currency,
+        entity_rows(attrs), vat, surcharge, declared_currency(attrs.get("unit_of_measurement"), attrs) or currency,
         owner=owner, latch_key=latch_key,
     )
     if not adjusted:

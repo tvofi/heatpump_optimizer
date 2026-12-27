@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP e567ae40",
+  "killed_by": "tests/features_model.py",
+  "old": "        hi = min(n_steps, j + window + 1)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`hi = (n_steps)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

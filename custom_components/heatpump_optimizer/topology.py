@@ -1446,10 +1446,6 @@ def rank_sensor_gaps(
 
     A configured slot ranks 0. Peak costs come from ``metering_windows``.
     """
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS
-    }
     rows = (
         (
             CONF_HOUSE_POWER_ENTITY,
@@ -1478,6 +1474,11 @@ def rank_sensor_gaps(
             else dhw_coast_miss_sek(dhw_extra_kwh, dhw_price),
         ),
     )
+    asked = {key for key, _sek in rows}
+    labels = {
+        key: _tr(label, language)
+        for key, _place, label, _domains, _class in _SLOTS if key in asked
+    }
     ranked: list[dict[str, Any]] = [
         {
             "key": key,

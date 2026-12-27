@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP 65eff648",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        premium[j] = max(0.0, refill - float(prices[j]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`premium[j] = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

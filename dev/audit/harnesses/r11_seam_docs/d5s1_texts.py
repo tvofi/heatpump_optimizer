@@ -6,8 +6,11 @@ sentences still present, each counted only while the code fact that makes it sta
 
   two_tank   the two-tank rule stated as the top probe or without two zones, while the model runs two tanks on a
              throttling valve, two zones and EITHER wood probe (ThermalParameters.two_tank_modelled)
+
   paths      README's "three paths" counts (D5-s1-02) beside the Supported table's rows
+
   pages      option pages named by a label no options menu shows (D5-s1-03), over README.md and docs/*.md
+
   fee        "flagged, not refused" for a rules text grid_fee.spec_problem refuses on save (D5-s1-04)
 
     python3 -I dev/audit/harnesses/r11_seam_docs/d5s1_texts.py     (from a checkout root)

@@ -2,7 +2,7 @@
 
     python3 dev/audit/harnesses/r11_fast_shards_mutants.py WORKTREE
 
-WORKTREE is a checkout of the head under test, never one a suite is running in: each mutant
+WORKTREE is a checkout of the head under test, never one a suite is running in. Each mutant
 deletes or inverts one production predicate in place, runs the self-test that closes over it,
 prints KILLED with the failing check names (or SURVIVED), and restores the file. The BASELINE
 lines are the same self-tests on the unmutated tree, the null control.
@@ -11,6 +11,9 @@ EXPECTED RESULT: every mutant KILLED; every BASELINE rc=0.
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 W = Path(sys.argv[1])
 MUTANTS = [
@@ -39,6 +42,7 @@ MUTANTS = [
      '        out.update(fast(', '        (fast(',
      ["python3", "-I", "tools/ci/prelude.py", "--self-test"]),
 ]
+mutant_guard.arm(sorted({m[1] for m in MUTANTS}), root=W.resolve())
 for name, rel, old, new, cmd in MUTANTS:
     p = W / rel
     orig = p.read_text()

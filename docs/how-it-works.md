@@ -1329,8 +1329,7 @@ Optional, and the fastest way to a good model. On a mild, cheap night the
 integration runs a small deliberate heating step and fits the first-order
 response, getting the time constant and loss coefficient in days rather than the
 weeks passive learning needs. Without a heat meter the delivered heat is the
-draw times the modelled COP, so such a night moves the learned heat loss at most
-half way to its result. The step is small enough not to be noticed,
+draw times the modelled COP. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
 switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
@@ -1554,6 +1553,15 @@ anticipating weather nobody has forecast. Everything below is built on those cod
 | **Prediction Accuracy Diagnose Last Interval** button | The last interval's temperature error attributed input by input: the interval is re-run swapping realised inputs in one at a time, each charged the share of the error it explains |
 | **Prediction Accuracy** sensor | How far off the model is right now, including the signed bias |
 | **Thermal Battery** sensors | The house as a store: state of charge, capacity and rates, for other automations to use |
+
+**On a slow device**, where the extra solves behind a price tile or the fuse advisor
+take a whole update interval, the plan always goes first and the extra work is spread
+out. This is measured from the solves' own times; there is no setting. The price tiles
+and the fuse advisor then run one solve per interval and keep each finished one,
+on the inputs they started with. A tile is refreshed when the prices of a new day
+arrive, when the comfort you ask for changes, and otherwise every six hours. Its
+figure is shown with the time it was calculated, and goes once it is a day old.
+A solve that alone takes longer than the interval is tried again after a day.
 
 Optional price tiles also re-price the plan under the comfort schedule one degree
 lower, one higher, and power capped at 75%. One tile is refreshed per scheduled

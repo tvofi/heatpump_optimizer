@@ -11,18 +11,18 @@
     python3 -I tools/audit/seat/ref_privacy.py --self-test
 
 WHY THIS EXISTS (#2310). wt_sync.sh named its `wip-sync/<slug>` refs after the
-worktree's absolute path with only a `$HOME/` prefix stripped. A worktree
-outside the home directory -- a session scratch under the temp root, whose own
-name spells the home path with `/` turned to `-` -- kept the account name, and
-the uid in the temp root's name, in 70 remote ref names and their snapshot
-commit messages. The owner's ruling: it never recurs. This file is the one
-owner of that concern, in three parts.
+worktree's absolute path with only a `$HOME/` prefix stripped. A worktree that
+was a session scratch under the temp root lay outside the home directory, and
+the scratch's own name spells the home path with `/` turned to `-`. So the refs
+kept the account name, and the uid in the temp root's name, in 70 remote ref
+names and their snapshot commit messages. The owner's ruling: it never recurs.
+This file is the one owner of that concern, in three parts.
 
 SLUG. `slug(path, roots)` is the only way an instrument turns a local path into
 a ref component. A path under a named root (wt_sync.sh names the repository's
 main checkout `repo`) is `<name>-<path below it>`; any other path is
-`ext-<leaf>-<hash>`, the leaf directory's name and the first 8 hex digits of
-the sha256 of the resolved path -- stable for one path, distinct for two
+`ext-<leaf>-<hash>`: the leaf directory's name and the first 8 hex digits of the
+sha256 of the resolved path. It is stable for one path, distinct for two
 sharing a leaf, and recoverable to a path only by guessing that path whole. The
 result is checked like a ref name below; a candidate that leaks falls back to
 `ext-<hash>`, so no input yields a leaking slug. Each run of characters outside
@@ -31,9 +31,9 @@ result is checked like a ref name below; a candidate that leaks falls back to
 GUARD. `refusal(ref, messages)` returns why a push would publish the host, or
 None. Every instrument that composes a ref name or a commit message from a value
 it does not fix itself calls it before `git push`; the `guard` subcommand is the
-shell callers' form, and `--commits <rev>` adds the message, and the author
-and committer email, of every commit under <rev> that no remote-tracking ref
-already holds -- the ones the push publishes for the first time; `--over
+shell callers' form. The `--commits <rev>` flag adds the message, and the author and
+committer email, of every commit under <rev> that no remote-tracking ref already
+holds. These are the ones the push publishes for the first time. `--over
 <base>` widens that to every commit under <rev> that <base> does not hold, so a
 commit first published on another ref (a ci-probe/* or handoff/* push) is
 judged when a pull request carries it (R10-FLY-NO-FOOTERS-PUSH-PATHS). A refusal
@@ -79,8 +79,8 @@ host's identity, but the owner's ban on a tool's attribution (2026-10-22). The
 guard judges only what the push publishes first, or what a pull request adds
 over `--over`, so main's history is never charged.
 The accounts `root`, `runner` and `user`, and names under three characters, are
-not judged: the first three are the fixed accounts of a container, the CI
-runner and the cloud seat image, public by construction, and a shorter name
+not judged. The first three are the fixed accounts of a container, the
+CI runner and the cloud seat image, public by construction. A shorter name
 would refuse ordinary words.
 
 THE HOST-PATH GRAMMAR is this module's: `HOME_DIR`, `PUBLIC_ACCOUNTS`,
@@ -91,15 +91,15 @@ bar the cloud image's two fixed roots).
 
 CHECK. `--check` is the class rule as a standing registry (fixer.md step 8).
 It enumerates every tracked file, at <ref> through `git grep`, holding a push
-site -- a non-comment line on which `git` (or `$GIT`/`${GIT}`, a `g`/`rgit`
-wrapper, or a Python `git`/`g`/`run`/`sh` call) is followed by the word
-`push`; a continuation line opening `push` with a push option, `origin` or a
-variable; or a `gh api` call that writes a ref -- `git/refs` or `git/tags`
+site. A push site is a non-comment line on which `git` (or `$GIT`/`${GIT}`, a `g`/`rgit` wrapper, or
+a Python `git`/`g`/`run`/`sh` call) is followed by the word `push`. It is also
+a continuation line opening `push` with a push option, `origin` or a variable.
+Or it is a `gh api` call that writes a ref: `git/refs` or `git/tags`
 with a field (`-f`, `-F`, `--field`, `--input`) or a POST/PATCH/PUT method, or
-a `createRef`/`updateRef` mutation; or a release that makes a tag --
-`gh release create`, or `gh api .../releases` with a field or a write
-method; or `git send-pack`; or `gh api graphql -F query=@<file>`, whose
-mutation is in a file the line does not show -- in `tools/`,
+a `createRef`/`updateRef` mutation. Or it is a release that makes a tag: `gh release create`,
+or `gh api .../releases` with a field or a write method. Or it
+is `git send-pack`, or `gh api graphql -F query=@<file>`, whose mutation
+is in a file the line does not show. The search covers `tools/`,
 `.claude/workflows/` and `.github/workflows/`, less round evidence and vendored
 code. Each such file must have an entry in PUSHERS below: `guarded` (the file
 must call this module) or a stated reason it composes nothing a host could leak
@@ -121,22 +121,23 @@ later commit of the same branch takes out is refused as well (R12-OWNER-HOME-PAT
 `scrub --write <file>...` is the remedy: this host's spans, rewritten in place.
 
 WHAT IT DOES NOT CATCH. A push built across lines whose `push` line opens
-with neither a push option, `origin` nor a variable; a `gh api` ref write
-whose path and field sit on different lines; a commit written through the
+with neither a push option, `origin` nor a variable. A `gh api` ref write
+whose path and field sit on different lines. A commit written through the
 Contents API (`gh api .../contents/<path>` with a `message` field), whose
-message the guard never sees; a push through another wrapper
-name or a git variable not named GIT; a guarded
+message the guard never sees. A push through another wrapper
+name or a git variable not named GIT. A guarded
 file that gains a second, unguarded push (the registry is keyed on the file:
-review owns the site); on a runner, an
-account name standing alone, since a runner knows only its own; compressed
+review owns the site). On a runner, an
+account name standing alone, since a runner knows only its own. Compressed
 content other than gzip (a .zip blob is judged as its compressed bytes, which
-spell no path; a gzip blob is judged decompressed, `blob_text`); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
+spell no path; a gzip blob is judged decompressed, `blob_text`). Text in an
+encoding neither ASCII-compatible nor UTF-16. Also base64 (a path
 inside an encoded run, as a .har or an HTML report embeds one, is judged as the
 encoded text, which spells no path; no decoder is run, since decoding every
-base64-looking run is not sound); text encoded twice or JSON-escaped (`\\/Users\\/<x>`);
-and another machine's account name, unless it sits in a `/Users/`, `/home/` or
-`Users-` shape; an owner-only finding described without its id, or under an id
-written with a separator other than `-`; and any owner-only id when this
+base64-looking run is not sound). Text encoded twice or JSON-escaped (`\\/Users\\/<x>`).
+Another machine's account name, unless it sits in a `/Users/`, `/home/` or
+`Users-` shape. An owner-only finding described without its id, or under an id
+written with a separator other than `-`. And any owner-only id when this
 checkout's scopes.json cannot be read.
 """
 
@@ -294,7 +295,7 @@ CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path",
 
 #: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS, widened by R12-INSTR-REF-PRIVACY-ATTRIB / P805).
 #: The owner's ruling (tvofi, 2026-10-22): "please have your seats not post claude code
-#: footers, especially not with direct links to sessions", then "make this ban
+#: footers, especially not with direct links to sessions". Then: "make this ban
 #: persistent". .claude/settings.json's `attribution` turns the harness's own
 #: lines off; these are the refusal for a seat that writes them anyway. Judged
 #: on what a push or a post publishes -- a commit message, a comment body --
@@ -302,10 +303,10 @@ CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path",
 #: A trailer is a trailer only at the start of a line, as git reads one, so
 #: prose quoting one mid-line passes. Human co-author trailers (including
 #: numbered GitHub noreply addresses and ambiguous first names followed by a
-#: surname or ordinary address) and repo bots stay accepted. policy_lint.mjs's
+#: surname or ordinary address) and repo bots stay accepted. `policy_lint.mjs`'s
 #: body contract keeps the second reader (pr-contract runs only the base's
-#: programs, and this file is not one); agreement.mjs's `attribution` pair holds
-#: the two to one answer, so both read on the same terms: ASCII case folding,
+#: programs, and this file is not one). `agreement.mjs`'s `attribution` pair holds
+#: the two to one answer. So both read on the same terms: ASCII case folding,
 #: explicit word edges, and \r, \r\n, U+2028 and U+2029 read as \n, where
 #: JavaScript's `^` and `$` open and close a line.
 _TOOL_NAME = (
@@ -694,6 +695,8 @@ PUSHERS = {
     "tools/audit/seat/closeout.py": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
                                      "the live ref writes are prune_refs.py's, which is guarded"),
     "tools/pr/app_approve.sh": ("fixture", "its pushes are the self-test's, into a temp bare repository"),
+    "tools/audit/seat/batch_build_selftest.py": ("fixture", "its pushes go into the throwaway bare repository each case "
+                                                 "makes; batch_build.py itself only reads refs (ls-remote, fetch)"),
     "tools/pr/app_comment.sh": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
                                 "the carry it tests only fetches"),
     "tools/audit/seat/ledger.py": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
@@ -833,22 +836,22 @@ def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
     return lines
 
 
-def check(ref: str) -> int:
-    found = sites(grep(ref))
+def check(ref: str, root: Path = ROOT, registry=PUSHERS, unread=UNREAD) -> int:
+    found = sites(grep(ref, root))
     if not found:
         print("ref_privacy: REFUSE: the scan found no push site at all, so it checked nothing", file=sys.stderr)
         return 1
 
     def text_of(path: str) -> str:
-        return subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True,
+        return subprocess.run(["git", "show", f"{ref}:{path}"], cwd=root, capture_output=True,
                               text=True, check=True).stdout
 
-    bad = registry_refusals(found, text_of)
-    base, added, refused = content_check(ref)
+    bad = registry_refusals(found, text_of, registry, unread)
+    base, added, refused = content_check(ref, root)
     bad += refused
     for line in bad:
         print(f"ref_privacy: REFUSE {line}", file=sys.stderr)
-    guarded = sum(1 for p in found if PUSHERS.get(p, ("",))[0] == GUARDED)
+    guarded = sum(1 for p in found if registry.get(p, ("",))[0] == GUARDED)
     print(f"ref_privacy --check at {ref}: {len(found)} file(s) with a push site, {guarded} guarded, "
           f"{len(added)} line(s) added since {(base or 'nothing')[:12]} judged, {len(bad)} refused")
     return 1 if bad else 0
@@ -913,9 +916,9 @@ def blob_text(data: bytes) -> str:
     the host paths a compressed record carried), or as it is when it does not
     decompress. Text is UTF-8 (undecodable bytes replaced). A blob holding a NUL
     byte has its NULs dropped and every other byte kept one-for-one (Latin-1),
-    so the ASCII a binary carries -- a path in an image's metadata, or UTF-16
-    text, whose ASCII is every other byte -- reads as the guard's classes see
-    it. A segment between two newlines is a "line"."""
+    so the ASCII a binary carries reads as the guard's classes see it. That
+    covers a path in an image's metadata, or UTF-16 text, whose ASCII is every
+    other byte. A segment between two newlines is a "line"."""
     if data[:2] == GZIP_MAGIC:
         try:
             data = gzip.decompress(data)
@@ -1718,8 +1721,8 @@ def self_test() -> int:
         g("checkout", "-q", "--orphan", "alone"); g("commit", "-q", "-m", "x"); alone = g("commit-tree", "HEAD^{tree}", "-p", base, "-m", "one clean commit")
         ok("null: the same tree built without those commits passes", content_check(alone, Path(td), fid)[2] == [], str(content_check(alone, Path(td), fid)[2]))
         g("checkout", "-q", "-f", planted)
-        ok("and check() runs it (a pin by text: check() itself needs the real tree's pushers)",
-           "content_check(ref)" in inspect.getsource(check))
+        ok("and check() runs it (a pin by text, beside the --check arm below)",
+           "content_check(ref, root)" in inspect.getsource(check))
         ok("a diff adding a line naming the host's scratch path is refused, by line and class",
            any(b.startswith("rec.log:2: account-name, uid, scratch-root, host-path") for b in bad), str(bad))
         ok("and one naming another machine's home, by the host-path shape a runner can see",
@@ -1903,16 +1906,67 @@ def self_test() -> int:
            ".claude/rules/gate-scoping.md", ".claude/hooks/pre-bash.sh", ".claude/skills/s/SKILL.md",
            ".claude/workflows/w.md", ".claude/settings.json", ".gemini/<subdir>")),
        str([leaks(t, fid) for t in (".agents/rules/gate-scoping.md", ".claude/rules/gate-scoping.md")]))
+    # --check itself over a committed tree (#4615): every refusing exit must
+    # reach the exit code. One commit per case on top of a clean origin/main.
+    import contextlib
+    import io
+    site = " ".join(("git", "push", "origin", "x")) + "\n"
+    reg = {"tools/p.sh": ("fixture", "the planted site")}
+    leak = "ran at " + under("home", "someone", "w") + "\n"
+    with tempfile.TemporaryDirectory() as td:
+        env = throwaway_git_init(td, "-q", "-b", "main")
+
+        def git(*a: str) -> None:
+            subprocess.run(["git", *a], cwd=td, env=env, check=True, capture_output=True)
+
+        def commit(files: dict) -> None:
+            for name, body in files.items():
+                Path(td, name).parent.mkdir(parents=True, exist_ok=True)
+                Path(td, name).write_text(body)
+            git("add", "-A")
+            git("commit", "-q", "--allow-empty", "-m", "c")
+
+        def cli(*commits: dict, registry=reg) -> tuple[int, str]:
+            git("checkout", "-q", "--detach", "origin/main")
+            for files in commits:
+                commit(files)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                # self_test has a local named `main` (a repository path)
+                rc = globals()["main"](["--check", "--ref", "HEAD"], Path(td), registry, {})
+            return rc, out.getvalue()
+
+        commit({"tools/p.sh": site})
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        rc, out = cli({"tools/ok.txt": "ok\n"})
+        ok("--check passes a clean commit, rc 0 (null control)", rc == 0 and "0 refused" in out, out)
+        rc, out = cli({"tools/p.sh": "true\n"}, registry={})
+        ok("--check refuses a tree with no push site at all, rc 1", rc == 1 and "no push site" in out, out)
+        rc, out = cli({"tools/new.sh": site})
+        ok("--check refuses a push site the registry does not name, rc 1",
+           rc == 1 and "REFUSE tools/new.sh:1: a push site" in out, out)
+        guarded = {**reg, "tools/new.sh": (GUARDED, "planted")}
+        rc, out = cli({"tools/new.sh": site}, registry=guarded)
+        ok("--check reads the committed file and refuses one registered guarded that calls no guard, rc 1",
+           rc == 1 and "calls no ref_privacy guard" in out and ", 1 guarded," in out, out)
+        rc, out = cli({"rec.log": leak})
+        ok("--check refuses a line the commit adds that names a home, rc 1", rc == 1 and "rec.log:1: host-path" in out, out)
+        rc, out = cli({f"-Users-{fake_name}-proj/x.log": "ok\n"})
+        ok("--check refuses an added file name that names a home, rc 1", rc == 1 and "added path #1" in out, out)
+        rc, out = cli({"rec.log": leak}, {"rec.log": "ok\n"})
+        ok("--check refuses a line a later commit takes out again, rc 1",
+           rc == 1 and "a commit of this branch: CONTENT" in out, out)
     print(f"ref_privacy self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], root: Path = ROOT, registry=PUSHERS, unread=UNREAD) -> int:
+    """`root`, `registry` and `unread` are --check's, for the self-test's throwaway repository."""
     if argv[:1] == ["--self-test"]:
         return self_test()
     if argv[:1] == ["--check"]:
         ref = argv[argv.index("--ref") + 1] if "--ref" in argv else "HEAD"
-        return check(ref)
+        return check(ref, root, registry, unread)
     if argv[:1] == ["scrub"] and len(argv) >= 2:
         write, paths = "--write" in argv[1:], [a for a in argv[1:] if a != "--write"]
         ident, changed = Identity.of_host(), 0

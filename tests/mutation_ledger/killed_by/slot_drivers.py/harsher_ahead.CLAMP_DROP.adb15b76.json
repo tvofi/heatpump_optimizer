@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP adb15b76",
+  "killed_by": "tests/features_surface.py",
+  "old": "    mean = float(np.mean(factor * np.maximum(np.asarray(targets, dtype=float)[:n_steps] - out, 0.0)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`mean = float(np.mean(factor * (np.asarray(targets, dtype=float)[:n_steps] - out)))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -80,6 +80,7 @@ A13  the currency follows the instance                     1           done
 A14  setup does not block the event loop                   1           partial
 A15  the loop keeps ticking through the options flow       #1758       done
 A16  the debug bundle through HA's serializer, capped      #1940       done
+A17  a finished solve is published before anything else    v11.1.1     done
 ===  ====================================================  ==========  =======
 
 A3's named set is the §4 A3 row of the production-escape analysis, counted at
@@ -87,10 +88,11 @@ this merge base by listing those identifiers (not by carrying a filed total):
 E71, E33, E19, E45, E6, E74, E73, E77, E47, E113, E137, E138, E78, E7, E119.
 A4's named set is the §4 A4 row, listed (not a carried total): E57, E76, E30,
 E77, E75, E72. It breaks the Tibber counterparty (HTTP 500, not 401 -- 401
-starts reauth) in two phases and does not poke ``last_update_success`` or the
-coordinator's prices: with the last published prices still covering now the
-500 is bridged (``a4:bridged``, #3454); once the counterparty has answered 200
-with a curve that ended before now, the 500 fails the update. The counts are
+starts reauth) in phases and does not poke ``last_update_success`` or the
+coordinator's prices. While the last published prices cover now, the 500 is
+bridged (``a4:bridged``, #3454), and so is a 200 whose curve ended before now
+(``a4:ended_refused``, #4489). Once the outage has outlasted those prices, the
+500 fails the update. The counts are
 bullet-level, stable in ranking and about +/-15 in absolute terms; the two
 largest classes in the record -- solver numbers and card geometry, 68 escapes
 between them -- are out of this lane's reach by construction, so this is the
@@ -114,6 +116,12 @@ diagnostics download writes (``ha_download_writer``), once as many rows as
 (``debugger.rest_bytes``), less a 512-row margin (carried whole, the
 file within the cap), and once a megabyte past it (the summary, the file
 within the cap).
+A17 slows the solver by ``PUB_SOLVE_S``, asks for a refresh during solves and
+turns the price tiles on, then times each finished main solve to the state
+event that shows its plan (``dev/audit/rca/R12-no-plan-held-back.md``). Its
+quiet arm is the null control; ``pub:exercised`` refuses a run in which no
+request landed mid-solve or no extra solve ran. ``PUB_SOLVE_S`` is waited on
+the loop, so this times the order of a cycle, never the solver.
 
     python tests/nightly_ha.py --image homeassistant/home-assistant:2025.2.0
 
@@ -131,6 +139,7 @@ from __future__ import annotations
 import argparse
 import ast
 import asyncio
+import contextlib
 import dataclasses
 import importlib
 import importlib.util
@@ -175,12 +184,13 @@ LOG_NAME = "home-assistant.log"
 TIBBER_HOST = "api.tibber.com"
 # HTTP 500, not 401: 401 starts reauth (D10-08) and is a different path from E57.
 # The 500 raises UpdateFailed only once the published prices no longer cover now;
-# before that it is bridged (see _PRICE_CURVE_ENDED).
+# before that it is bridged (see clock_ahead).
 _PRICE_SOURCE_BROKEN = False
 # A 200 whose curve ended before now: the counterparty answers, but nothing it
-# published covers the present (the only way, short of poking the coordinator,
-# to exhaust the last published prices; pull_prices applies no expiry filter).
+# published covers the present. It is refused, and the last good prices stay (#4489).
 _PRICE_CURVE_ENDED = False
+# Longer than a whole published curve (``_hourly_prices``: 70 h past now): how old
+# that ended curve is, and how long A4's outage lasts.
 _ENDED_CURVE_AGE = timedelta(days=3)
 
 MARKER = "<<<nightly-ha-json>>>"
@@ -209,6 +219,7 @@ A4_NAMED_ESCAPES = (
 )
 A4_INSIDE = (
     "a4:bridged",
+    "a4:ended_refused",
     "a4:failed",
     "a4:unavailable",
     "a4:buttons",
@@ -264,6 +275,21 @@ A11_INSIDE = (
 A12_INSIDE = ("a12:migrates",)
 A13_INSIDE = ("a13:currency",)
 A16_INSIDE = ("a16:debug_inline", "a16:debug_capped")
+# Demanded by name from tests/entities.py.
+PUB_INSIDE = (
+    "pub:quiet",
+    "pub:exercised",
+    "pub:before_next_solve",
+    "pub:before_extra_solve",
+    "pub:in_time",
+)
+# The time each solve is made to take on top of its own. A plan held behind one
+# more solve is late by at least this much, so the bound sits at half of it.
+PUB_SOLVE_S = 6.0
+PUB_BOUND_S = PUB_SOLVE_S / 2
+PUB_REQUESTS = 2  # a refresh is asked for during this many solves in a row
+PUB_WAIT_S = 240.0  # per arm; an arm that never ends is judged on what it saw
+PUB_MARK = 5000.0  # plan n is published with this cost plus n
 # Four stores, four type-wrong payloads. The dict case must not take
 # the entry down; list/string/number are the named corrupt checks.
 A6_STORE_CASES = (
@@ -378,6 +404,7 @@ INSIDE_CHECKS = (
     *A12_INSIDE,
     *A13_INSIDE,
     *A16_INSIDE,
+    *PUB_INSIDE,
     *HB_INSIDE,
 )
 
@@ -1442,6 +1469,23 @@ def end_price_curve(ended: bool) -> None:
     _PRICE_CURVE_ENDED = bool(ended)
 
 
+@contextlib.contextmanager
+def clock_ahead(by: timedelta):
+    """Home Assistant's clock ``by`` ahead: an outage that has lasted that long.
+
+    Set by hand: this file must not import ``unittest``. Home Assistant's
+    ``block_async_io`` leaves out most of its checks once that is loaded.
+    """
+    from homeassistant.util import dt as dt_util
+
+    now, utcnow = dt_util.now, dt_util.utcnow
+    dt_util.now, dt_util.utcnow = lambda *zone: now(*zone) + by, lambda: utcnow() + by
+    try:
+        yield
+    finally:
+        dt_util.now, dt_util.utcnow = now, utcnow
+
+
 def _a4_records(hass, entry) -> list[dict]:
     from homeassistant.helpers import entity_registry as er
 
@@ -1572,8 +1616,9 @@ def check_a4_bridged(
     repair_raised: bool,
     before: list[dict] | tuple[dict, ...],
     after: list[dict] | tuple[dict, ...],
+    name: str = "a4:bridged",
 ) -> None:
-    """A failed fetch while published prices still cover now is bridged.
+    """A failed or refused fetch while published prices still cover now is bridged.
 
     The update stays successful, the ``price_feed_stale`` repair is in the
     registry and nothing that was published has gone unavailable. Encodes the
@@ -1588,7 +1633,7 @@ def check_a4_bridged(
     ]
     ok = last_update_success is True and bool(repair_raised) and bool(published) and not gone
     checks.check(
-        "a4:bridged",
+        name,
         ok,
         (
             f"bridged: last_update_success=True, price_feed_stale raised, "
@@ -1604,14 +1649,15 @@ def check_a4_bridged(
 
 
 async def _async_check_a4(checks: Checks, hass, entry) -> None:
-    """Two real-boundary phases against the Tibber counterparty, then recovery.
+    """Three real-boundary phases against the Tibber counterparty, then recovery.
 
     1. Break the source (HTTP 500) while the last published prices still cover
        now: the failure is bridged (``a4:bridged``).
-    2. Exhaust the published prices at the counterparty -- it answers 200 with
-       a curve that ended before now, which the price pull accepts -- then
-       break the source: the update fails (``a4:failed`` and the rest).
-    Neither phase sets ``last_update_success`` or the coordinator's price cache.
+    2. Let it answer 200 with a curve that ended before now: the answer is
+       refused, the last good prices stay (``a4:ended_refused``).
+    3. Keep the source broken until those prices have run out, on Home
+       Assistant's clock: the update fails (``a4:failed`` and the rest).
+    No phase sets ``last_update_success`` or the coordinator's price cache.
     Each read follows ``_async_settle``: a refresh asked for mid-solve runs as
     a background task, whose solve gates the optimize-now button unavailable
     until it ends (Nightly 50724985505).
@@ -1638,17 +1684,24 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
         except Exception as err:  # noqa: BLE001 - a raise is the A4 failure
             checks.check("a4:bridged", False, f"{type(err).__name__}: {err}")
         try:
-            # The ended curve is taken on a working source; its own refresh
-            # is not asserted, only what the 500 does once nothing covers now.
             break_price_source(False)
             end_price_curve(True)
             await coordinator.async_refresh()
             await _async_settle(hass)
             before_failure = _a4_records(hass, entry)
+            check_a4_bridged(
+                checks,
+                getattr(coordinator, "last_update_success", False),
+                _a4_issue_raised(hass, "price_feed_stale"),
+                before,
+                before_failure,
+                "a4:ended_refused",
+            )
             break_price_source(True)
-            await coordinator.async_refresh()
-            await _async_settle(hass)
-            broken = _a4_records(hass, entry)
+            with clock_ahead(_ENDED_CURVE_AGE):
+                await coordinator.async_refresh()
+                await _async_settle(hass)
+                broken = _a4_records(hass, entry)
             check_a4_failed(checks, getattr(coordinator, "last_update_success", True))
             check_a4_unavailable(checks, broken)
             check_a4_buttons(checks, broken)
@@ -2076,6 +2129,163 @@ async def _async_check_a9(checks: Checks, hass, entry):
     check_a9_roster_unchanged(checks, before, _owned_roster(hass, entry) if entry else [])
     check_a9_no_growth(checks, tasks, listeners, stop)
     return entry
+
+
+# --- A17: from a finished solve to a published plan (v11.1.1) ---------------
+
+
+def pub_holds(events: list[tuple[float, str, int]]) -> list[dict]:
+    """Per finished main solve: seconds to its publication, and what started before it.
+
+    ``events`` are ``(seconds, kind, n)`` in order, kinds ``solve``, ``solved``,
+    ``published`` (main solve n), ``extra`` and ``request``. A plan that was
+    never published has ``wait`` None; ``started`` then ends at the next plan
+    that was.
+    """
+    out = []
+    for i, (at, kind, n) in enumerate(events):
+        if kind != "solved":
+            continue
+        shown = next((j for j, e in enumerate(events) if j > i and e[1:] == ("published", n)), None)
+        until = shown or next((j for j, e in enumerate(events) if j > i and e[1] == "published"), None)
+        out.append(
+            {
+                "plan": n,
+                "wait": None if shown is None else round(events[shown][0] - at, 3),
+                "started": [k for _, k, _ in events[i:until] if k in ("solve", "extra")],
+            }
+        )
+    return out
+
+
+def check_pub(checks: Checks, quiet: list, busy: list) -> None:
+    """Judge both arms' events; an arm without a finished solve passes nothing."""
+
+    def late(holds: list[dict]) -> list[dict]:
+        return [h for h in holds if h["wait"] is None or h["wait"] > PUB_BOUND_S]
+
+    calm, holds = pub_holds(quiet), pub_holds(busy)
+    checks.check("pub:quiet", len(calm) == 1 and not late(calm), f"no request, no extra solve: {calm}")
+    kinds = [k for _, k, _ in busy]
+    checks.check(
+        "pub:exercised",
+        len(holds) > PUB_REQUESTS and kinds.count("request") == PUB_REQUESTS and "extra" in kinds,
+        f"{len(holds)} main solves finished, {kinds.count('request')} requests during one, "
+        f"{kinds.count('extra')} extra solves; both arms took "
+        f"{(busy or quiet)[-1][0] - (quiet or busy)[0][0] if quiet or busy else 0:.0f} s",
+    )
+    for name, kind in (("pub:before_next_solve", "solve"), ("pub:before_extra_solve", "extra")):
+        held = [h for h in holds if kind in h["started"]]
+        checks.check(name, bool(holds) and not held, f"plans held: {held}")
+    checks.check(
+        "pub:in_time",
+        bool(holds) and not late(holds),
+        f"bound {PUB_BOUND_S:g} s, solver slowed by {PUB_SOLVE_S:g} s; over it: {late(holds)}; "
+        f"all: {[h['wait'] for h in holds]}",
+    )
+
+
+async def _async_check_pub(checks: Checks, hass, entry) -> None:
+    """Drive the integration's own cycle with a slowed solver and record the order of events.
+
+    The solves are the real ones in the real worker; the seam that carries them
+    adds the wait. The busy arm starts as an installation does: the option that
+    allows the extra price solves is saved, which reloads the entry, and the
+    refreshes are asked for from its first solve on.
+    """
+    import contextvars
+    import dataclasses
+    import time
+
+    from custom_components.heatpump_optimizer import coordinator as module
+    from homeassistant.const import EVENT_STATE_CHANGED
+    from homeassistant.core import callback
+
+    cls = module.HeatPumpOptimizerCoordinator
+    real_solve, real_simulate = module._await_optimize, cls.async_simulate
+    extra = contextvars.ContextVar("hpo_pub_extra", default=False)
+    events: list[tuple[float, str, int]] = []
+    state = {"n": 0, "flying": 0, "requests": 0}
+
+    def note(kind: str, n: int = 0) -> None:
+        events.append((time.monotonic(), kind, n))
+
+    async def simulate(self, *args, **kwargs):
+        token = extra.set(True)
+        try:
+            return await real_simulate(self, *args, **kwargs)
+        finally:
+            extra.reset(token)
+
+    async def solve(owner, optimizer, inputs):
+        state["flying"] += 1
+        try:
+            if extra.get():
+                note("extra")
+                await asyncio.sleep(PUB_SOLVE_S)
+                return await real_solve(owner, optimizer, inputs)
+            state["n"] += 1
+            n = state["n"]
+            note("solve", n)
+            result = await real_solve(owner, optimizer, inputs)
+            if state["requests"]:
+                state["requests"] -= 1
+                note("request", n)
+                current = hass.config_entries.async_get_entry(entry.entry_id)
+                await current.runtime_data.async_request_refresh()
+            await asyncio.sleep(PUB_SOLVE_S)
+            note("solved", n)
+            return dataclasses.replace(result, predicted_cost=PUB_MARK + n)
+        finally:
+            state["flying"] -= 1
+
+    @callback
+    def shown(event) -> None:
+        new = event.data.get("new_state")
+        for n in range(1, state["n"] + 1):
+            if new is not None and new.state in (f"{PUB_MARK + n:.2f}", str(PUB_MARK + n)):
+                if not any(e[1:] == ("published", n) for e in events):
+                    note("published", n)
+
+    async def arm(start, solves: int, extras: int) -> list:
+        """Run ``start`` and wait for its solves; the events it left."""
+        events.clear()
+        first, deadline = state["n"], time.monotonic() + PUB_WAIT_S
+        await start()
+        quiet_since = None
+        while time.monotonic() < deadline:
+            done = (
+                state["n"] - first >= solves
+                and sum(e[1] == "extra" for e in events) >= extras
+                and not state["flying"]
+            )
+            quiet_since = (quiet_since or time.monotonic()) if done else None
+            if quiet_since is not None and time.monotonic() - quiet_since > PUB_BOUND_S:
+                break
+            await asyncio.sleep(0.1)
+        return list(events)
+
+    async def restart() -> None:
+        current = hass.config_entries.async_get_entry(entry.entry_id)
+        state["requests"] = PUB_REQUESTS
+        hass.config_entries.async_update_entry(
+            current, options={**current.options, "price_tiles_enabled": True}
+        )
+
+    await _async_settle(hass)
+    stop = hass.bus.async_listen(EVENT_STATE_CHANGED, shown)
+    module._await_optimize, cls.async_simulate = solve, simulate
+    quiet, busy = [], []
+    try:
+        quiet = await arm(entry.runtime_data.async_refresh, 1, 0)
+        busy = await arm(restart, PUB_REQUESTS + 1, 1)
+    except Exception as err:  # noqa: BLE001 - judged below on what was seen
+        print(f"  ..   pub: {type(err).__name__}: {err}", flush=True)
+    finally:
+        module._await_optimize, cls.async_simulate = real_solve, real_simulate
+        stop()
+    await _async_settle(hass)
+    check_pub(checks, quiet, busy)
 
 
 # --- A15: the loop-stall heartbeat (#1758) ----------------------------------
@@ -3064,6 +3274,7 @@ async def _inside(seed: dict, budget: float) -> int:
         await _async_check_a4(checks, hass, entry)
         await _async_check_a5(checks, hass, entry)
         entry = await _async_check_a9(checks, hass, entry)
+        await _async_check_pub(checks, hass, entry)
         await _async_check_a11(checks, hass)
         await _async_check_a8(checks, hass, seed, entry)
     _write_probe_marker(BLOCKING_PROBE_BEGIN)
@@ -3602,8 +3813,8 @@ def check_blocking_positive_control(checks: Checks, probe_text: str) -> None:
 
 
 def _a4_update_failed_traceback(block: str) -> bool:
-    """A4's phase 2 breaks Tibber with HTTP 500 after an ended curve; UpdateFailed
-    is the designed raise.
+    """A4's last phase breaks Tibber with HTTP 500 until the prices have run out;
+    UpdateFailed is the designed raise.
 
     Newer Home Assistant logs that raise with a traceback naming this
     package. That is the coordinator doing its job, not an integration

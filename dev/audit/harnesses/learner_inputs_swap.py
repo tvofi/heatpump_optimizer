@@ -5,8 +5,9 @@
 power entity, a meter, and an estimate. (2) A zone-sensor move through
 ``_async_load_thermal_learning``: a store the coordinator wrote with
 indoor=``sensor.t6``, lower=``sensor.floor_old`` and the owner's learned
-scale 1.2356 / ratio 1.943 (400 samples each), reloaded under each arm, plus
-both ends of the input range (zero evidence; both learners on the 3.0 clamp).
+scale 1.2356 / ratio 1.943 (400 samples each). The test reloads it under
+each arm, plus both ends of the input range (zero evidence; both learners
+on the 3.0 clamp).
 UA is ``(upper + lower * ratio) * scale`` on the stock two-zone house
 (``tests/profiles.house``), kW/K.
 
@@ -53,11 +54,28 @@ def coord(cfg, store):
     return c
 
 
+def lower(c):
+    """The lower floor's learned (ratio, samples), on a tree of either spelling."""
+    if hasattr(c, "_splits"):
+        from harness import lower_split
+        return lower_split(c)[:2]
+    return c._lower_floor_loss_ratio, c._lower_floor_loss_samples
+
+
+def set_lower(c, ratio, n):
+    if hasattr(c, "_splits"):
+        from harness import set_lower_split
+        set_lower_split(c, ratio, n)
+        return
+    c._apply_lower_floor_loss_ratio(ratio)
+    c._lower_floor_loss_samples = n
+
+
 def learned(scale=1.2356, ratio=1.943, n=400):
     c = coord(BASE, Store())
     c._apply_house_heat_loss_scale(scale)
-    c._apply_lower_floor_loss_ratio(ratio)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = n, n
+    c._house_heat_loss_samples = n
+    set_lower(c, ratio, n)
     asyncio.run(c._async_save_thermal_learning())
     return c._thermal_learning_store
 
@@ -66,9 +84,10 @@ def reload(cfg, **kw):
     c = coord(cfg, learned(**kw))
     asyncio.run(c._async_load_thermal_learning())
     p = c._thermal_params
-    ua = (p.upper_floor_heat_loss + p.lower_floor_heat_loss * c._lower_floor_loss_ratio) * c._house_heat_loss_scale
-    return (round(c._house_heat_loss_scale, 4), round(c._lower_floor_loss_ratio, 4),
-            c._house_heat_loss_samples, c._lower_floor_loss_samples, round(ua, 4))
+    ratio, samples = lower(c)
+    ua = (p.upper_floor_heat_loss + p.lower_floor_heat_loss * ratio) * c._house_heat_loss_scale
+    return (round(c._house_heat_loss_scale, 4), round(ratio, 4),
+            c._house_heat_loss_samples, samples, round(ua, 4))
 
 
 if __name__ == "__main__":

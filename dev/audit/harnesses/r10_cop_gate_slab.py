@@ -49,6 +49,7 @@ def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None
     from harness import FakeEntry, FakeHass, FakeState
 
     import heatpump_optimizer.coordinator as C
+    import solve_state  # noqa: F401  (setters for the pipeline's read-only names)
     from heatpump_optimizer import heat_energy
     from heatpump_optimizer.thermal_model import ThermalState
 
@@ -65,9 +66,9 @@ def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None
     booked: list[float] = []
     replay = C._replay_interval
 
-    async def recording(c, prior, kw, *rest):
-        booked.append(kw)
-        return await replay(c, prior, kw, *rest)
+    async def recording(c, interval, *rest):
+        booked.append(interval.power)
+        return await replay(c, interval, *rest)
 
     C._replay_interval = recording
     t1 = T0 + STEP

@@ -9,13 +9,14 @@ It measures candidate rules, not the tree, so it reads alike at both ends:
 H = ``rooms.house_c`` (half quorum), F = the whole list usable, else no
 evidence, P = the plan stand-in.
 
-Part 2 is the companion applying the tree's own rule to the probe's list
-cases: a live coordinator with no indoor entity, one 0.5 h dark interval whose
-list read the case's opening set at its baseline and its closing set now, the
-rooms 21 C about the probe's offsets, 0.1 K cooler at the close, the house the
-list's ``house_c`` mean at each end (17 C at the stand-in's fallback). Per
-case: house heat-loss folds, the freeze recorded, a curve day recorded, the
-one-step sample's measured temperature, a lead promise scored. The indoor
+Part 2 applies the tree's own rule to the probe's list cases. It drives a
+live coordinator with no indoor entity over one 0.5 h dark interval whose
+list read the case's opening set at its baseline and its closing set now.
+The rooms start at 21 C about the probe's offsets and end 0.1 K cooler at the
+close. The house takes the list's ``house_c`` mean at each end (17 C at the
+stand-in's fallback). Per case, it prints house heat-loss folds, the freeze
+recorded, a curve day recorded, the one-step sample's measured temperature, and
+a lead promise scored. The indoor
 install is the null control. At the merge base every no-indoor case learns
 nothing (not_configured); at the head a whole list learns and every other
 case reads rooms_partial.
@@ -27,6 +28,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from harness import FakeEntry, FakeHass
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from homeassistant.util import dt as dt_util
 
 from custom_components.heatpump_optimizer import coordinator as cm
