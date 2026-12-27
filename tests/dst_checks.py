@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
+from harness import LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -1864,7 +1864,7 @@ _c = _fold_coord(_hass, compressor_freq_entity="number.freq", freq_control_mode=
 _c._measured_power = 2.0
 _c._current_action = {"power": 1.5, "dhw_power": 0.5}
 for _ in range(FREQ_MIN_SAMPLES + 1):
-    _c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    learners_of(_c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
 _c._freq_last_write = _FOLD_LAST
 asyncio.run(_c._command_frequency())
 R.check(
@@ -2104,7 +2104,7 @@ def _house_dt(prev, now, lower):
         slab_temperature=27.0,
         outdoor_temperature=-5.0,
     )
-    c._last_house_sample, c._last_house_sample_time = base, prev
+    learners_of(c)._last_house_sample, learners_of(c)._last_house_sample_time = base, prev
     c._current_state = replace(
         base,
         lower_floor_temperature=19.9,
@@ -2128,8 +2128,8 @@ def _house_dt(prev, now, lower):
     c._thermal_model.simulate_step = _sim
     dt_util.freeze(now)
     asyncio.run(
-        learn_lower(c, c._close_fabric_interval()) if lower
-        else c._async_learn_house_heat_loss(c._close_fabric_interval())
+        learn_lower(c, learners_of(c)._close_interval()) if lower
+        else learners_of(c)._async_learn_house(learners_of(c)._close_interval())
     )
     dt_util.freeze(None)
     return seen
@@ -2151,21 +2151,21 @@ for _lower, _name in ((False, "house"), (True, "lower-floor")):
 
 _c = _fold_coord()
 _rates: list = []
-_c._buffer_cooling_bounds = lambda: (0.0, 1e9)
-_c._apply_buffer_cooling_rate = lambda r: _rates.append(r)
+learners_of(_c)._buffer_bounds = lambda: (0.0, 1e9)
+learners_of(_c)._apply_buffer_rate = lambda r: _rates.append(r)
 
 
 async def _no_save():
     return None
 
 
-_c._async_save_thermal_learning = _no_save
+learners_of(_c).async_save = _no_save
 _c._learning_frozen = lambda *a, **k: None
 _c._current_action = {"power": 0.0}
-_c._last_buffer_temp_sample, _c._last_buffer_sample_time = 50.0, _FOLD_LAST
-_c._buffer_heating_since_sample = False
+learners_of(_c)._last_buffer_temp_sample, learners_of(_c)._last_buffer_sample_time = 50.0, _FOLD_LAST
+learners_of(_c)._buffer_heating_since_sample = False
 dt_util.freeze(_FOLD_NOW)
-asyncio.run(_c._async_learn_buffer_cooling(48.0))
+asyncio.run(learners_of(_c).async_learn_buffer(48.0))
 dt_util.freeze(None)
 R.check(
     "buffer cooling learner: a sample a true hour on across the fold is accepted",
@@ -2487,7 +2487,7 @@ _c2238_gated = []
 for _lower, _name in ((False, "house"), (True, "lower-floor")):
     try:
         with _c2238_mock.patch.object(
-            _c2238_cmod if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
+            LEARNERS_CODE if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
             side_effect=_C2238Gate,
         ):
             _house_dt(_FOLD_LAST, _FOLD_NOW, _lower)
@@ -2509,10 +2509,10 @@ _c2238_past = float(np.nextafter(_c2238_max, np.inf))
 R.check(
     "R10-CLONE-2238 P2: loss_residual_rejected keeps a residual at the bound "
     "(either sign) and refuses one just past it",
-    not _c2238_cmod.loss_residual_rejected(_c2238_max, "house heat loss")
-    and not _c2238_cmod.loss_residual_rejected(-_c2238_max, "house heat loss")
-    and _c2238_cmod.loss_residual_rejected(_c2238_past, "house heat loss") is True
-    and _c2238_cmod.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
+    not LEARNERS_CODE.loss_residual_rejected(_c2238_max, "house heat loss")
+    and not LEARNERS_CODE.loss_residual_rejected(-_c2238_max, "house heat loss")
+    and LEARNERS_CODE.loss_residual_rejected(_c2238_past, "house heat loss") is True
+    and LEARNERS_CODE.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
     f"bound {_c2238_max}, past {_c2238_past}",
 )
 
