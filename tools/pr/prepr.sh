@@ -850,7 +850,7 @@ PY
   fi
   out=$(PYTHONPATH=tests/hastub python3 tests/closure.py check --in-dir "$1" --partial 2>&1) && {
     echo "scoped recordings are covered"; return 0; }
-  echo "$(printf '%s\n' "$out" | grep -m1 'UNDER-SCOPED\|NOT A FILE') -- $(printf '%s\n' "$out" | python3 tools/pr/ci_predict.py --closure-remedy)"
+  echo "$(grep -m1 'UNDER-SCOPED\|NOT A FILE' <<< "$out") -- $(python3 tools/pr/ci_predict.py --closure-remedy <<< "$out")"
   return 1
 }
 

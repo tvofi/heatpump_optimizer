@@ -19842,7 +19842,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
             j++;
           }
           const prop = ok && j < n ? s.slice(i + 1, j) : "";
-          if (ok && j < n && /^[A-Za-z_$][\w$]*$/.test(prop)) {
+          if (ok && j < n && prop.length > 0 && isIdStart(prop.charCodeAt(0)) && [...prop].every((ch, idx) => idx === 0 || isIdPart(ch.charCodeAt(0)))) {
             let k = j + 1;
             while (k < n && isWs(s.charCodeAt(k))) k++;
             if (s.charCodeAt(k) === 93) {
@@ -19979,7 +19979,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     return cur;
   };
-  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const reEsc = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
   const safeErrStrip = (expr, nameRe) => expr.replace(
     new RegExp(`(?<![.\\w$])(?:${nameRe})\\s*(?:\\?\\.|\\.)\\s*(?:translation_domain|translation_key|code|translation_placeholders(?!\\s*(?:\\?\\.|\\.)))\\b`, "g"),
     " "
