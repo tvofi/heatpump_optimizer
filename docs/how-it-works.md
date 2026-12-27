@@ -1555,6 +1555,15 @@ anticipating weather nobody has forecast. Everything below is built on those cod
 | **Prediction Accuracy** sensor | How far off the model is right now, including the signed bias |
 | **Thermal Battery** sensors | The house as a store: state of charge, capacity and rates, for other automations to use |
 
+**On a slow device**, where the extra solves behind a price tile or the fuse advisor
+take a whole update interval, the plan always goes first and the extra work is spread
+out. This is measured from the solves' own times; there is no setting. The price tiles
+and the fuse advisor then run one solve per interval and keep each finished one,
+on the inputs they started with. A tile is refreshed when the prices of a new day
+arrive, when the comfort you ask for changes, and otherwise every six hours. Its
+figure is shown with the time it was calculated, and goes once it is a day old.
+A solve that alone takes longer than the interval is tried again after a day.
+
 Optional price tiles also re-price the plan under the comfort schedule one degree
 lower, one higher, and power capped at 75%. One tile is refreshed per scheduled
 solve, in rotation, so a refresh costs one extra solve for a degree tile and up to three for the power-cap tile.

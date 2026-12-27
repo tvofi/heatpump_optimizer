@@ -308,6 +308,17 @@ _br_cops = [_br_say(lambda t: _br_charges._cop_column(_br_planner, _br_day, t).t
 R.check("the COP over the day at a tank temperature is asked once for each temperature and answers the same again",
         _br_cops == [[2.0] * 3, [2.0] * 3, [3.0] * 3] and len(_br_asked) == 2, f"{_br_cops} {len(_br_asked)}")
 
+
+R.section("Ledgered survivors, surface seam: a register clock of midnight")
+
+from heatpump_optimizer import modbus_prefill as _ss2_mp  # noqa: E402
+
+_ss2_got = [_ss2_mp._clock(raw) for raw in (None, -1, 0, 6 * 256 + 30)]
+R.check("a register clock of 0 is midnight; null: an absent or a negative one is no time", _ss2_got == [None, None, "00:00", "06:30"], str(_ss2_got))
+_ss2_got = [_ss2_mp._interval_days(raw) for raw in (0b10000000, 0b11111110, 0b1, None)]
+R.check("the day bitmap counts Monday to Sunday and not bit 0", _ss2_got == [7.0, 1.0, None, None], str(_ss2_got))
+
+
 R.section("Batch C: a limit is read at the limit itself and on both sides of it")
 
 
@@ -1875,7 +1886,9 @@ from heatpump_optimizer import const as _FL_C  # noqa: E402
 from heatpump_optimizer import fault_log as _fl  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _FlConfig  # noqa: E402
 from heatpump_optimizer import replay_doc as _fl_rd  # noqa: E402
-from heatpump_optimizer.store import admitted as _fl_storage_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import (
+    admitted as _fl_storage_admitted,
+)
 
 
 def _fl_feed(readings, log=None):
@@ -10444,9 +10457,9 @@ R.check("each cause has its notice, with both figures, in strings.json and all s
 # ---------------------------------------------------------------------------
 # #4480 (D1-k2-1): a stored record lacking a key its consumer indexes
 # ---------------------------------------------------------------------------
-R.section("A stored record lacking a key its consumer indexes is not admitted (#4480)")
+R.section("A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)")
 from datetime import date as _ak_date  # noqa: E402
-from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
+from heatpump_optimizer import price_tiles as _ak_tiles, store_schema as _ak_store  # noqa: E402
 from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
 
 # Three tile days, each one fold: the first loses one key per copy.
@@ -10470,17 +10483,55 @@ R.check(
 _ak_receipt = lambda month, line: {"month": month, "lines": {"spot": line}, "total_kwh": 1.0}  # noqa: E731
 try:
     _ak_reports = _ak_stored_reports(
-        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", []),
+        {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", {}),
          "2026-05": _ak_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
         lambda key, part: _ak_store.admitted("ledger", {"month_reports": {key: part}}))
 except (KeyError, TypeError) as _ak_err:
     _ak_reports = repr(_ak_err)
 R.check(
-    "#4480: a receipt whose billed line lacks its sek, or is a list, is dropped whole; a sound one is kept",
-    isinstance(_ak_reports, dict) and sorted(_ak_reports) == ["2026-05"]
-    and _ak_reports["2026-05"]["total_sek"] == 2.0,
+    "#4480: billed_total skips a stored receipt line without sek, or an empty one; a whole line is billed",
+    isinstance(_ak_reports, dict)
+    and [(_ak_reports[m]["total_sek"], _ak_reports[m]["basis"]) for m in ("2026-03", "2026-04", "2026-05")]
+    == [(0, []), (0, []), (2.0, ["spot"])],
     repr(_ak_reports),
 )
+
+# #4482: a map row a clock ahead stamped is dropped by the draw record's load.
+from heatpump_optimizer import draw_range as _ak_draw  # noqa: E402
+from homeassistant.util import dt as _ak_dt  # noqa: E402
+
+_ak_now = datetime(2026, 3, 15, 12, 0, tzinfo=timezone.utc)
+_ak_min = int(_ak_now.timestamp()) // 60
+_ak_row = lambda start: (start, 5) + (None,) * 13 + ("hold", "space")  # noqa: E731
+_ak_range = _ak_draw.DrawRange()
+_ak_range.map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 0, 1, -10))
+_ak_data = _ak_range.as_dict()
+_ak_kept = [[r[0] - _ak_min for r in _ak_draw.DrawRange.from_dict(_ak_data, *at).map.rows] for at in ((_ak_min,), ())]
+R.check(
+    "#4482: a draw record's load drops the rows starting after now_min and keeps the rest",
+    _ak_kept == [[-30, 0, -10], [-30, 0, 1, -10]],
+    repr(_ak_kept),
+)
+
+
+async def _ak_reload():
+    hass, entry = FakeHass(), FakeEntry(entry_id="ak_ahead_row", data=dict(_FL_LC_DATA))
+    first = Coord(hass, entry)
+    await first._async_load_accuracy()
+    first._accuracy.draw.idle.append(0.05)  # the tracker writes a draw record only with a sample, idle or ceiling
+    first._accuracy.draw.map.rows.extend(_ak_row(_ak_min + d) for d in (-30, 600))
+    await first._async_save_accuracy()
+    second = Coord(hass, entry)
+    await second._async_load_accuracy()
+    return [r[0] - _ak_min for r in second._accuracy.draw.map.rows]
+
+
+_ak_dt.freeze(_ak_now)
+try:
+    _ak_loaded = asyncio.run(_ak_reload())
+finally:
+    _ak_dt.freeze(None)
+R.check("#4482: the accuracy load drops a map row ahead of the clock", _ak_loaded == [-30], repr(_ak_loaded))
 
 
 R.section("R12-SEAM-entry-config: every reader of a parsed option agrees with EntryConfig (#4710)")
@@ -11975,7 +12026,7 @@ R.check(
 # to 100. The drivers are +200 and -100 in whatever order the hours came.
 import json as _dgs_json  # noqa: E402
 from heatpump_optimizer import driving_grade as _dgs  # noqa: E402
-from heatpump_optimizer.store import admitted as _dgs_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _dgs_admitted  # noqa: E402
 
 _DGS_HOURS = ((1.0, 3.0), (2.0, 0.0), (3.0, 0.0), (6.0, 1.0))
 

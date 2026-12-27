@@ -12,7 +12,7 @@ R9 -- the reader's precedence of a fault code over staleness, and the export's
 re-judging of it. Read past its own limit, an implausible temperature and a
 negative polling flow meter must both read `implausible` from `InputReader`
 (the base read the flow meter `stale`: `read_flow_kg_s` set the fault only on
-a reading not already stale), and a fresh implausible entry exported past its
+a reading not already stale). A fresh implausible entry exported past its
 limit must stay `implausible`. Null control: the flow meter read inside its
 limit reads `implausible` at both ends.
 
@@ -52,7 +52,7 @@ from homeassistant.util import dt as dt_util
 from harness import FakeCoordinator, FakeEntry, FakeHass
 from heatpump_optimizer import debugger
 from heatpump_optimizer import diagnostics as diagnostics_mod
-from heatpump_optimizer.store import admitted
+from heatpump_optimizer.store_schema import admitted
 
 T0 = datetime(2026, 1, 12, tzinfo=timezone.utc)
 PUBLISHED = T0 + timedelta(hours=8)

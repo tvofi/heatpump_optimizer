@@ -2,10 +2,10 @@
 """follower_debounce.py -- drive pr-contract-rerun.yml's deferral step (R10-FOLLOWER-DEBOUNCE).
 
 Extracts the workflow's first step (`id: last`) and runs it under bash with a
-stub `gh` that prints a fixture runs list, so the decision -- DEFER, NONE, or
-LAST with the red handed on -- is the file's own script, not a copy. Then
-prints the per-head call model the PR body cites, from the rule each workflow
-version follows (no live API call).
+stub `gh` printing a fixture runs list. That runs the file's own script, not
+a copy, for DEFER, NONE, or LAST with the red handed on. Then prints the
+per-head call model the PR body cites, from the rule each workflow version
+follows (no live API call).
 
     python3 dev/audit/harnesses/follower_debounce.py [workflow.yml]
 

@@ -8,11 +8,14 @@ Read-only GitHub API (tools/ci/ghapi.py; GITHUB_TOKEN or GH_TOKEN). Over every
 `ci.yml` pull_request run created in the window, grouped by head SHA, it counts:
 
   edit runs at a head that also has a code run, split INVERTED (the edit run's
-  id is below the lowest code run id, so prelude.wait_earlier waits for nothing)
-  and ORDERED (it is above, so the prelude waits for the code run);
+  id is below the lowest code run id, so pre-409bbe9298
+  prelude.wait_earlier waited for nothing) and ORDERED (above, so prelude
+  waits). Later replaced by wait_sources;
+
   RED: the edit run's `pr-contract / pr-contract` attempts whose failing step is
   "Wait for code scanning and list its open alerts" (codescan_wait.py exit 1),
   by run, head and PR;
+
   RERUN: those attempts with run_attempt > 1, and of them FRESH (a start time
   no earlier attempt had: the job ran again) against CARRIED (GitHub copied an
   earlier attempt's job into a re-run of other jobs).

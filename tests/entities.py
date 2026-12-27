@@ -1739,7 +1739,7 @@ _walked_suffixes |= {
 # coordinator binds or a factory builds (13 of 21: it let the README omit 8).
 # The walk stays as the registry's null control: every key it does build is
 # registered. scenario_offer, when registered, is integration-wide: no entry id.
-from heatpump_optimizer import store as _store_mod
+from heatpump_optimizer import store_schema as _store_mod
 _store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
@@ -3942,6 +3942,7 @@ _P2_FENCED = {
     "self._legionella.follower.async_follow_missed",
     "self._record_accuracy", "self._record_quiet_comfort_period",
     "self._track_realised_peak", "self.async_publish_current_action",
+    "run",  # _run_what_if's one background what-if, whichever the extras hold
 }
 #: (function, step) whose bare call is the design, where the function keeps the
 #: answer: ``_apply_action`` stops on a stale plan by it, and a raise there
@@ -4412,7 +4413,7 @@ def _p2_registry(sources):
                      "the paired samples' predicted power: below it the ratio is noise",
                  "away.py::estimate_recovery_hours":
                      "a temperature gap in K (target minus room), not a power",
-                 "fuse_advisor.py::FuseWatch.review":
+                 "fuse_advisor.py::fuse_advice":
                      "a comfort shortfall in K (the fuse advisor's breach), not a power",
                  "accuracy.py::pairs_interval":
                      "an elapsed time in hours (the pairing window's lower edge), not a power",
@@ -4551,7 +4552,7 @@ def _p2_registry(sources):
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_plan_fields":
                      "keys the stats table by the flat labels; the clock picks the "
                      "weekday pattern, and no instant is tested (sweep-P2.md F14)",
-                 "coordinator.py::HeatPumpOptimizerCoordinator._dhw_setpoint_sweep":
+                 "dhw_learning.py::setpoint_sweep":
                      "the heaviest window's ready energy over the flat labels' stats; no instant",
                  # Published text.
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view":
@@ -5295,9 +5296,9 @@ _FW_DISPOSITIONS = {
         "prunes the stats table to the flat labels; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_plan_fields -> labels_for":
         "the stats table's flat labels; no instant",
-    "coordinator.py::HeatPumpOptimizerCoordinator._dhw_setpoint_sweep -> labels_for":
+    "dhw_learning.py::setpoint_sweep -> labels_for":
         "the heaviest window's stats over the flat labels; no instant",
-    "coordinator.py::HeatPumpOptimizerCoordinator._dhw_setpoint_sweep -> zip":
+    "dhw_learning.py::setpoint_sweep -> zip":
         "pairs each flat window with its label for the profile overlap; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> format_windows":
         "publishes the spec text; no instant",
@@ -11136,7 +11137,7 @@ def _drive(coro):
     raise AssertionError("this step awaited something; use asyncio.run")
 
 
-def _bounds(schema):
+def _schema_bounds(schema):
     """``{field: (min, max)}`` for every numeric field on a page."""
     return {
         str(getattr(marker, "schema", marker)): (
@@ -11152,10 +11153,10 @@ def _bounds(schema):
 # stored nothing, so no field has been widened to fit a value.
 _nominal_flow = options(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t"}))
 _nominal_flow.hass = FakeHass()
-_NOMINAL_THERMAL = _bounds(
+_NOMINAL_THERMAL = _schema_bounds(
     asyncio.run(_nominal_flow.async_step_thermal_model(None))["data_schema"]
 )
-_NOMINAL_ZONES = _bounds(
+_NOMINAL_ZONES = _schema_bounds(
     asyncio.run(_nominal_flow.async_step_thermal_model_zones(None))["data_schema"]
 )
 _NOMINAL = {**_NOMINAL_THERMAL, **_NOMINAL_ZONES}
@@ -11168,7 +11169,7 @@ _initial.hass = FakeHass()
 _setup_bounds = {}
 for _step in ("thermal", "zones"):
     _setup_bounds.update(
-        _bounds(asyncio.run(getattr(_initial, f"async_step_{_step}")(None))["data_schema"])
+        _schema_bounds(asyncio.run(getattr(_initial, f"async_step_{_step}")(None))["data_schema"])
     )
 _mismatched = sorted(
     f"{key} setup {_setup_bounds[key]} vs expert {_NOMINAL[key]}"
@@ -11471,7 +11472,7 @@ _wide_entry = FakeEntry(
 _wide_flow = options(_wide_entry)
 _wide_flow.hass = FakeHass()
 _wide_form = asyncio.run(_wide_flow.async_step_thermal_model(None))
-_wide = _bounds(_wide_form["data_schema"])
+_wide = _schema_bounds(_wide_form["data_schema"])
 R.check(
     f"the field holding an out-of-range value ({_WIDE_VALUE:g}) widens to admit it",
     _wide[const.CONF_SLAB_THERMAL_MASS]
@@ -11514,7 +11515,7 @@ _service_written = options(
 )
 _service_written.hass = FakeHass()
 _sw_form = asyncio.run(_service_written.async_step_comfort(None))
-_sw_bounds = _bounds(_sw_form["data_schema"])
+_sw_bounds = _schema_bounds(_sw_form["data_schema"])
 try:
     _sw_valid = config_flow._flatten_section_input(
         _sw_form["data_schema"](_submission(_sw_form["data_schema"]))
@@ -21459,6 +21460,7 @@ sys.path.insert(0, str(_closure.ROOT / "tools" / "replay"))
 import debug_ingest as _dbg_ingest  # noqa: E402
 import debug_replay as _dbg_replay  # noqa: E402
 import dbg_bundle_gen as _dbg_gen  # noqa: E402
+import release_speed as _release_speed  # noqa: E402
 
 # The scoped gate refuses to skip anything when a changed file is in no
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
@@ -48781,6 +48783,7 @@ for _dbg_name, _dbg_ok, _dbg_detail in (
     _dbg_ingest.gate_checks() + _dbg_replay.gate_checks() + _dbg_gen.gate_checks()
 ):
     R.check(_dbg_name, _dbg_ok, _dbg_detail)
+R.check("release_speed: its self-test passes", _release_speed.self_test() == 0)
 
 
 # --- round 9's judge re-runner (PLAN R3) ---
@@ -49321,7 +49324,7 @@ _egb3_resolve = {
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
-    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now(), owner=self.entry)": ("scenario_offer", "grid_view_bundle"),
+    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, spot, dt_util.now(), owner=self.entry)": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
@@ -50565,7 +50568,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("sysid.py", "_finish"): 1,
         # v11.1.1: one timer per start, armed by the light first refresh and
         # cancelled at unload; it fires once, and only where no plan is out.
-        ("solve_gate.py", "async_warn_unplanned"): 1,
+        ("issues.py", "async_warn_unplanned"): 1,
         # R11-OWNER-COOLING-GUARD: the warning raises ``ISSUE_COOLING`` and
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
@@ -51969,8 +51972,8 @@ def _ffz_stmt(text, name):
 _FFZ_PLANTS = (_FFZ_ROOT / _ffz.PLANTS).read_text()
 _FFZ_PLAN_PATH = "tests/features_plan.py"
 _FFZ_PLAN = (_FFZ_ROOT / _FFZ_PLAN_PATH).read_text()
-# Planted ahead of the last section: there it moves no section's measured home.
-_ffz_before, _ffz_last, _ffz_after = _FFZ_PLAN.rpartition("R.section(")
+# Planted ahead of the R12 hotfix section: there it moves no section's measured home.
+_ffz_before, _ffz_last, _ffz_after = _FFZ_PLAN.rpartition('R.section("R12 hotfix: ')
 _ffz_r_planted = _ffz.refusals(
     _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _ffz_before + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2] + "\n\n" + _ffz_last + _ffz_after},
     plants_source=_FFZ_PLANTS)
@@ -53146,6 +53149,8 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
+    ('whatif.py', '_price_reference'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
+    ('whatif.py', 'reference_cost'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }
 def _r11_cl_gut(src, qualname):

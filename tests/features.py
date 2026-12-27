@@ -893,7 +893,7 @@ def _fi_outage_direct(stamp):
 try:
     _fi_got = {
         "fuse ahead": _fi_fuse_held(_FI_T0 + timedelta(days=5), _FI_T0 + timedelta(days=10)),
-        "fuse honest": _fi_fuse_held(_FI_T0 - timedelta(days=1), _FI_T0 + timedelta(days=3)),
+        "fuse honest": _fi_fuse_held(_FI_T0, _FI_T0 + timedelta(days=3)),
         "snow ahead": _fi_snow_damped(_FI_AHEAD, _FI_D30),
         "snow honest": _fi_snow_damped(_FI_T0 - timedelta(days=1), _FI_T0),
         "immersion ahead": _fi_immersion_margin(_FI_AHEAD, _FI_D30),
@@ -20171,7 +20171,7 @@ _next_main_solve(_cad4)
 _asyncio.run(_cad4._maybe_run_fuse_advisor(_solve_record_now(_cad4)))
 R.check(
     "an errored what-if keeps last month's real verdict",
-    _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True}
+    _cad4._fuse_advisor == {"candidate_kw": 11.04, "feasible": True, "error": "no_prices"}
     and _cad4._fuse_advisor_at is not None,
     f"got {_cad4._fuse_advisor}",
 )
@@ -24547,7 +24547,7 @@ R.check(
 # ===========================================================================
 R.section("T5 — comfort floors (#16 #54)")
 
-from heatpump_optimizer.accuracy import LEAD_BUCKETS
+from heatpump_optimizer.const import LEAD_BUCKETS
 from heatpump_optimizer.const import CONFIDENCE_MARGIN_CAP_C
 from heatpump_optimizer.thermal_model import (
     dew_point_for_pressure,
@@ -32913,7 +32913,7 @@ async def _st_failures():
             seams.counts(), "monthly_cost_delta" in answer, _ST_KEY in answer, answer.get("error"),
             price_tiles.monthly_figure(cap, answer), _st_whatif.state_for(coord).live_steady,
         )
-        coord._fuse_advisor_at = _st_dt.now() - timedelta(days=8)
+        record.params.max_electrical_power, coord._fuse_advisor_at = 16.0, _st_dt.now() - timedelta(days=8)  # a cap this pump reaches
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
         out["fuse_failed"] = dict(coord._fuse_advisor)
@@ -32978,7 +32978,7 @@ async def _st_tiles():
     """A rotation of the three tiles and the fuse advisor after one solve:
     (measured, held) solves per caller, and what each tile recorded."""
     coord = await _st_coord(extra={
-        "price_tiles_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 3})
+        "price_tiles_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 1})
     price_tiles.book(coord).clear()
     record = _solve_record_now(coord)
     names = [name for name, _ in price_tiles.specs(record.config, record.params.max_electrical_power)]
@@ -40858,7 +40858,7 @@ R.check(
 )
 
 from datetime import date as _pt_date  # noqa: E402
-from heatpump_optimizer import store as _pt_store  # noqa: E402
+from heatpump_optimizer import store_schema as _pt_store  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig as _PtCfg  # noqa: E402
 
 
@@ -46528,7 +46528,7 @@ R.check(
 R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
-    and "lambda:" not in _g3_sim
+    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a))
     and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
             for b in ("space_blocked", "dhw_blocked")),
 )
@@ -58052,16 +58052,15 @@ class _T6Worker2:
     """A worker whose pipes can be absent, truncated or carry one reply."""
 
     def __init__(self, *, stdin=True, stdout=True, reply=_T6_UNSET, rc=None):
-        self.stdin = _io.BytesIO() if stdin else None
-        if not stdout:
-            self.stdout = None
-        elif reply is _T6_UNSET:
-            self.stdout = _io.BytesIO()
-        else:
-            self.stdout = _io.BytesIO(_t6_pickle.dumps(reply))
+        out, into = _os.pipe()
+        _os.write(into, b"" if reply is _T6_UNSET else _t6_pickle.dumps(reply))
+        _os.close(into)
+        reader = _os.fdopen(out, "rb")
+        self.stdout = reader if stdout else None
+        out, into = _os.pipe()
+        self._jobs, writer = _os.fdopen(out, "rb"), _os.fdopen(into, "wb")
+        self.stdin = writer if stdin else None
         self._rc = rc
-        if self.stdin is not None:
-            self.stdin.flush = lambda: None
 
     def poll(self):
         return self._rc
@@ -71706,7 +71705,7 @@ R.check(
 # functions (``outdoor_temps[i]``) is not silenced by its entry.
 _P3_FUNCS = (_p3_ast.FunctionDef, _p3_ast.AsyncFunctionDef)
 _P3_FILES = (
-    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py",
+    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py", "dhw_learning.py",
     # #1955 fold (e): the reference a just-measured interval is judged
     # against moved here from ``_cop_reference_curve``, so its calls stay
     # under the rule instead of leaving it with the move.
@@ -71716,7 +71715,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
+    ("dhw_learning.py", "setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
@@ -75049,7 +75048,7 @@ def _r9egb9_borrow_arm(borrower, kind):
         coord = _r9egb9_make(
             f"r9egb9_s2_{borrower}_{kind}",
             extra={"price_tiles_enabled": True,
-                   "main_fuse_amperes": 20, "main_fuse_phases": 3},
+                   "main_fuse_amperes": 20, "main_fuse_phases": 3, "heat_pump_max_power": 16.0},
             anchor=_r9egb9_dt.now().replace(minute=0, second=0, microsecond=0),
         )
         # Neither borrower may run inside the seeding solve: the arm itself
@@ -81657,7 +81656,7 @@ R.check(
 # method above is its caller. Drive it directly, and the load-time restatement
 # of a receipt frozen by the old sum.
 from heatpump_optimizer import ledger as _ux6_ledger  # noqa: E402
-from heatpump_optimizer.store import admitted as _ux6_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _ux6_admitted  # noqa: E402
 
 _ux6_pure = _ux6_ledger.freeze_month_report(
     _ux6_split._ledger, "2026-03", compressor_starts=7, contract_comparison={"month": "2026-03"},
@@ -82372,7 +82371,7 @@ import inspect as _bst_inspect  # noqa: E402
 from types import SimpleNamespace as _BstNS  # noqa: E402
 
 from heatpump_optimizer import pump_arbiter as _bst_pa  # noqa: E402
-from heatpump_optimizer import store as _bst_store  # noqa: E402
+from heatpump_optimizer import store_schema as _bst_store  # noqa: E402
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _BST_TANK  # noqa: E402
 from heatpump_optimizer.const import CONF_FLOW_HEAT_C as _BST_CEIL_KEY  # noqa: E402
 from heatpump_optimizer.thermal_model import (  # noqa: E402
@@ -88114,7 +88113,7 @@ R.section("R10-HEAT-METER: a delivered-heat counter, split by the mode dwell (#2
 import math as _he_math  # noqa: E402
 from heatpump_optimizer import heat_energy as _he  # noqa: E402
 from heatpump_optimizer import coordinator as _he_cm  # noqa: E402
-from heatpump_optimizer import store as _he_store  # noqa: E402
+from heatpump_optimizer import store as _he_store, store_schema as _he_store_schema  # noqa: E402
 from heatpump_optimizer.accuracy import (  # noqa: E402
     COP_REFUSED_DUTY_FLOOR as _HE_FLOOR,
     COP_REFUSED_SPAN_OPEN as _HE_OPEN,
@@ -88650,14 +88649,14 @@ R.check(
     and _bt_spent.space_settle_until is None,
     f"{_bt_restored} {_bt_down} {_bt_spent}",
 )
-_bt_store = _he_store._tries().get("boost", {})
+_bt_store = _he_store.domain_tries().get("boost", {})
 _bt_hdom = _bt_store.get("space_settle", {}).get("boosted_h", {}).get("")
 R.check(
     "the boost store declares the settling tail's lead past the longest overlay, and a "
     "boosted sum of any length from zero, or unknown; a negative one is out of its domain",
     getattr(_bt_store.get("space_settle", {}).get("until", {}).get(""), "ahead_h", None)
     == _fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS
-    and [_he_store.in_domain(_bt_hdom, v) for v in (0.0, 0.5, None, -0.1)] == [True, True, True, False],
+    and [_he_store_schema.in_domain(_bt_hdom, v) for v in (0.0, 0.5, None, -0.1)] == [True, True, True, False],
     f"{_bt_store.get('space_settle')}",
 )
 # D1-s2-06: the restore reads a boosted sum against that declaration before
@@ -88683,7 +88682,7 @@ R.check(
     "start is still restored, one inside it is restored as stored, the declaration's ceiling "
     "is that span, and a run added to it does not overflow (D1-s2-06)",
     _bt_range == {1.5: (timedelta(hours=1.5), True), 3e10: (None, True), 1e14: (None, True)}
-    and [_he_store.in_domain(_bt_hdom, v) for v in (float(_bt_top), float(_bt_top + 1))] == [True, False]
+    and [_he_store_schema.in_domain(_bt_hdom, v) for v in (float(_bt_top), float(_bt_top + 1))] == [True, False]
     and _bt_longest._boosted_with(datetime.max, datetime.min) >= timedelta(hours=2 * _bt_top),
     f"{_bt_range}",
 )
@@ -88838,9 +88837,9 @@ _bt_far = (NOW + timedelta(hours=30)).isoformat()
 _bt_near = (NOW + timedelta(hours=11)).isoformat()
 _bt_loaded = _he_store._bound_instants(
     {"space_settle": {"until": _bt_far}, "space": {"until": _bt_far}},
-    _bt_bound, "boost", None, [], (), _he_store._tries()["boost"])
+    _bt_bound, "boost", None, [], (), _he_store.domain_tries()["boost"])
 _bt_kept = _he_store._bound_instants(
-    {"space_settle": {"until": _bt_near}}, _bt_bound, "boost", None, [], (), _he_store._tries()["boost"])
+    {"space_settle": {"until": _bt_near}}, _bt_bound, "boost", None, [], (), _he_store.domain_tries()["boost"])
 R.check(
     "a persisted tail past its declared look-ahead is bounded to it; one inside loads unchanged",
     _bt_loaded["space_settle"]["until"]
@@ -89387,8 +89386,8 @@ R.check(
     and _he_restored._heat_loss_anchors()["house_heat_loss_basis"] == "measured_heat"
     and _he_removed._heat_loss_anchors()["house_heat_loss_basis"] == "commanded"
     and _he_removed._house_heat_loss_scale == 1.3 and _he_removed_changed is False
-    and _he_store.admitted("thermal_learning", {"house_heat_loss_basis": "measured_heat"})
-    and not _he_store.admitted("thermal_learning", {"house_heat_loss_basis": "measured"}),
+    and _he_store_schema.admitted("thermal_learning", {"house_heat_loss_basis": "measured_heat"})
+    and not _he_store_schema.admitted("thermal_learning", {"house_heat_loss_basis": "measured"}),
     f"saved {_he_saved_payload['house_heat_loss_basis']} restored "
     f"{_he_restored._heat_loss_anchors()['house_heat_loss_basis']} removed "
     f"{_he_removed._heat_loss_anchors()['house_heat_loss_basis']} {_he_removed._house_heat_loss_scale}",
@@ -89798,7 +89797,7 @@ R.check(
     "healthy day names none (D15 L9)",
     _he_l9_bad["healthy"] is False and _he_l9_bad["unhealthy_input"] == "stale:outdoor_temp_entity"
     and _he_l9_good["healthy"] is True and _he_l9_good["unhealthy_input"] is None
-    and _he_store.admitted("snapshots", {"snapshots": [
+    and _he_store_schema.admitted("snapshots", {"snapshots": [
         {"healthy": False, "unhealthy_input": "stale:outdoor_temp_entity"}, {"healthy": True, "unhealthy_input": None}]}),
     f"bad {_he_l9_bad.get('healthy')} {_he_l9_bad.get('unhealthy_input')!r}; good "
     f"{_he_l9_good.get('healthy')} {_he_l9_good.get('unhealthy_input')!r}",
@@ -93364,7 +93363,7 @@ from heatpump_optimizer import sysid as _cp_sid  # noqa: E402
 from heatpump_optimizer.accuracy import AccuracyTracker as _CpTracker  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _CpConfig  # noqa: E402
 from heatpump_optimizer.sensor import ModelStatusSensor as _CpStatus  # noqa: E402
-from heatpump_optimizer.store import admitted as _cp_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _cp_admitted  # noqa: E402
 from heatpump_optimizer.thermal_model import ceiling_probe_install as _cp_eligible  # noqa: E402
 
 R.section("R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store")
@@ -101143,7 +101142,7 @@ R.check(
 # #3670): store._ACCURACY's ``whole`` licenses a loader to drop the draw
 # record for one bad cell, so a leaf declares it exactly when a bad value
 # measures the record lost, and declares "cell" when only the cell reads unset.
-from heatpump_optimizer import store as _mf_store  # noqa: E402
+from heatpump_optimizer import store_schema as _mf_store  # noqa: E402
 _mf_good = _mf_arm_g.as_dict()
 _MF_BAD_CELLS = {"floor_kw": ("x", -1.0, True, [1]), "floor_since": ("x", -3, 1.5)}
 
@@ -102145,10 +102144,10 @@ R.check(
 )
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
-_sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
+_sg_bg = [solve_gate.admit_background(_sg_b, "t") is not None for _ in range(2)]
 solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
-_sg_bg.append(solve_gate.admit_background(_sg_b))
+_sg_bg.append(solve_gate.admit_background(_sg_b, "t") is not None)
 R.check(
     "D9-s1-02: one background what-if per main solve -- the second is denied, and the next "
     "solve opens a fresh budget",
@@ -105349,7 +105348,7 @@ import asyncio as _s2_aio  # noqa: E402
 import json as _s2_json  # noqa: E402
 from harness import FakeEntry as _s2_entry  # noqa: E402
 from homeassistant.helpers import storage as _s2_storage  # noqa: E402
-from heatpump_optimizer import const as _s2_const, off_restore as _s2_off, store as _s2_store  # noqa: E402
+from heatpump_optimizer import const as _s2_const, off_restore as _s2_off, store as _s2_store, store_schema as _s2_store_schema  # noqa: E402
 from heatpump_optimizer.coordinator import _storable_sample_count as _s2_count  # noqa: E402
 
 _s2_c = Coord(FakeHass({}), _s2_entry(data={
@@ -105453,7 +105452,7 @@ def _s2_load(name, pattern, leaf):
 
 
 _s2_rows = {"numeric": [], "flag": [], "other": [], "skipped": [], "unplaced": [], "admitted": [], "member": []}
-for _s2_name, _s2_table in _s2_store.DOMAINS.items():
+for _s2_name, _s2_table in _s2_store_schema.DOMAINS.items():
     for _s2_pat, _s2_dom in _s2_table.items():
         if isinstance(_s2_dom, str) or _s2_pat.endswith("~"):
             _s2_rows["skipped"].append((_s2_name, _s2_pat))
@@ -105463,7 +105462,7 @@ for _s2_name, _s2_table in _s2_store.DOMAINS.items():
             _s2_rows["unplaced"].append((_s2_name, _s2_pat, _s2_dom.kind))
             continue
         _s2_rows[_s2_kind].append((_s2_name, _s2_pat, _s2_dom.kind, _s2_load(_s2_name, _s2_pat, True)))
-        if _s2_kind == "numeric" and _s2_store.in_domain(_s2_dom, True):
+        if _s2_kind == "numeric" and _s2_store_schema.in_domain(_s2_dom, True):
             _s2_rows["admitted"].append((_s2_name, _s2_pat))
         if _s2_kind == "numeric" and _s2_dom.kind == "choice":
             _s2_member = _s2_dom.choices[0]

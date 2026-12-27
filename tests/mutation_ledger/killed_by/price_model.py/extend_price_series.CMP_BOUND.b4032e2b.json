@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND b4032e2b",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if known_count >= n_steps:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `published prices over the whole horizon ask the model nothing; null: one hour short asks it for each known hour`."
+}
