@@ -1,0 +1,14 @@
+{
+  "id": "rev-4954-tools3",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-4954-tools3",
+  "pr": 4954,
+  "head": "80da23ec",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4954-tools3.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4954-*"
+  ],
+  "created_at": "2026-12-27T16:59:21Z"
+}
