@@ -60,7 +60,7 @@ def row(name, p, outdoor):
             f"{h.lower_floor_temperature:.3f} plant {s.room_temperature:.3f}/"
             f"{s.upper_floor_temperature:.3f}/{s.lower_floor_temperature:.3f} tank {s.buffer_tank_temperature:.1f}")
     if p.slab_fed_direct:
-        (a, curve, _), _ = _valve_draw_circuits(m, st, outdoor, 3.0, 0.0)
+        (a, curve, *_), _ = _valve_draw_circuits(m, st, outdoor, 3.0, 0.0)
         u_upper, _ = m._zone_loss(3.0, 0.0)
         c, r, g = p.inter_zone_transfer, p.upper_floor_area_ratio, p.internal_gains
         upper = (a * curve + u_upper * outdoor + c * 21.0 + r * g) / (a + u_upper + c)

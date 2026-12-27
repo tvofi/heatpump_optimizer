@@ -229,6 +229,8 @@ class EntryConfig(Mapping[str, Any]):
     space_circulation_pump_entity: str | None = _entity_slot()
     space_hysteresis_entity: str | None = _entity_slot()
     space_setpoint_entity: str | None = _entity_slot()
+    floor_return_temp_entity: str | None = _entity_slot()
+    heat_pump_return_temp_entity: str | None = _entity_slot()
     vvc_pump_entity: str | None = _entity_slot()
     weather_entity: str | None = _entity_slot()
     room_source_a_surface_entity: str | None = _entity_slot()
@@ -331,10 +333,8 @@ class EntryConfig(Mapping[str, Any]):
     wood_lighting_lead_minutes: float = _key(const.DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _lead_minutes)
     wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, _nonzero_number)
 
-    # Numbers read off the stored mapping rather than this parse: the thermal
-    # table, the options flow's other number fields, the questionnaire's area.
-    # Declared so each has one parse and the migration repairs a non-number an
-    # earlier release stored under it (D1-s2-05).
+    # Numbers other readers take off the stored mapping. Declared so each has one parse,
+    # and the migration repairs a non-number stored under it (D1-s2-05).
     away_dhw_min_temperature: float = _key(const.DEFAULT_AWAY_DHW_MIN_TEMP, finite_float)
     away_temperature: float = _key(const.DEFAULT_AWAY_TEMPERATURE, finite_float)
     buffer_cooling_rate: float = _key(const.DEFAULT_BUFFER_COOLING_RATE, finite_float)
@@ -573,6 +573,7 @@ _WIRING: dict[str, str] = {
     const.CONF_TWO_ZONE_MODE: "zone topology, written as the settings in force derive it",
     const.CONF_UPPER_EMITTER: "emitter topology",
     const.CONF_LOWER_EMITTER: "emitter topology",
+    const.CONF_ZONE_EMITTERS: "emitter topology: each floor's kinds and sizes",
     const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
     const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
     const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
@@ -703,3 +704,43 @@ def factory_settings(
     pinned = dict(zip(FACTORY_PINNED, (const.TWO_ZONE_MODE_ON if two_zone else const.TWO_ZONE_MODE_OFF, dhw, wood)))
     data_side, options_side = with_settings((data, {**options, **pinned}), ({}, {}))
     return placed({**data_side, **options_side})
+
+
+#: The fields only one topology reads. On two zones every reader takes the
+#: floors' masses and losses instead of the whole house's (D17-s1-03,
+#: D17-s3-02). The two-zone keys' presence is what makes an "auto" config
+#: two-zone. On one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
+#: the solar orientation, which weighs the sun on a house forced to one zone
+#: too. They are the two-zone page's whole set (R12 D17-s1-03).
+SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
+    const.CONF_HOUSE_THERMAL_MASS,
+    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
+)
+TWO_ZONE_FIELDS: tuple[str, ...] = (
+    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
+    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
+    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
+    const.CONF_UPPER_FLOOR_AREA_RATIO, const.CONF_SOLAR_ORIENTATION_FACTOR,
+)
+
+
+def two_zone_from_config(config: Mapping[str, Any]) -> bool:
+    """Whether the model runs two zones: the one answer every reader takes.
+
+    Two-zone and DHW are inferred from whether their settings are present
+    at all, rather than from a flag, so an entry written before either
+    existed keeps working. The mode key (v4.0.0) is an explicit override
+    on top: presence alone can never turn the model *off*, because an
+    options page saves a value and never removes a zone key. "auto" — the
+    default, so every entry without the key — is the presence rule
+    unchanged; an unknown value is
+    treated as "auto" rather than silently disabling a running model.
+    """
+    two_zone_mode = str(
+        config.get(const.CONF_TWO_ZONE_MODE, const.DEFAULT_TWO_ZONE_MODE)
+    )
+    if two_zone_mode == const.TWO_ZONE_MODE_ON:
+        return True
+    if two_zone_mode == const.TWO_ZONE_MODE_OFF:
+        return False
+    return any(key in config for key in TWO_ZONE_FIELDS)

@@ -1116,7 +1116,8 @@
               "mixing_valve_target": "Rumtemperatur, som blandekredsen holder",
               "mixing_valve_target_entity": "Sensor for ventilens mål",
               "mixing_valve_write_entity": "Ventilens styringsentitet",
-              "mixing_valve_write_target_kind": "Hvad styringsentiteten forventer"
+              "mixing_valve_write_target_kind": "Hvad styringsentiteten forventer",
+              "valve_outlet_temp_entity": "Temperatur efter blandeventilen for brænde/varmepumpe (valgfri)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Fra som standard. Til et system uden blandeventil, hvor pumpen forsyner radiatorerne eller gulvslyngerne direkte. Når det er slået til, tager planer og omkostninger højde for, at pumpen arbejder hårdere for at lave varmere vand: fremløbstemperaturen tages fra modellens egen vejrkurve plus den forskydning, der er indlært fra sensoren for fremløbsvandets temperatur, hvis du har en. Med den sensor vurderer overvågningen af effektivitet også pumpen ved en fælles vandtemperatur, så et varmere fremløb ikke rapporteres som en kompressor, der svigter, og den springer ethvert interval over, hvor sensoren ikke har en frisk måling, så mens sensoren er utilgængelig, vurderer overvågningen slet ikke rumopvarmning. Den indlærte forskydning kan sænke fremløbet højst 15 K under modellens kurve og hæve det højst til et fremløb på 75 °C. Ikke tilgængelig med en blandeventil, hvis tanktemperatur allerede sætter prisen.",
@@ -1124,7 +1125,8 @@
               "mixing_valve_target": "Dette er den indendørs lufttemperatur, blandekredsen holder, ikke en vandtemperatur: indtast aldrig en fremløbstemperatur her. Lad stå på 0 for at bruge toppen af dit komfortbånd, som er den anbefalede indstilling: bygningen oplades først uden effektivitetstab, og tanken tager kun overskuddet.",
               "mixing_valve_target_entity": "Valgfrit. Læser ventilens mål i stedet for at bruge den faste værdi ovenfor.",
               "mixing_valve_write_entity": "Påkrævet for \"Styres af optimeringen\": den number- eller climate-entitet, som din ventils styring udstiller. Optimeringen skriver sit anbefalede mål dertil efter hver planlægningscyklus og kun når svaret ændrer sig.",
-              "mixing_valve_write_target_kind": "\"Indetemperatur\" er korrekt for et setpunkt for rum/termostat og er det, der altid har været skrevet — den sikre standard. \"Fremløbstemperatur\" er til en ventil eller varmepumpestyring, hvis setpunkt er en vandtemperatur: optimeringen udleder den af den samme fremløbskurve, den allerede bruger til en simpel ventil. Vælg først \"Fremløbstemperatur\", når du har bekræftet, at entiteten forventer en vandtemperatur — rettet mod et fremløbssetpunkt ville \"Indetemperatur\" kommandere cirka 21 °C til en enhed, der forventer 35-45 °C, og underopvarme huset kraftigt."
+              "mixing_valve_write_target_kind": "\"Indetemperatur\" er korrekt for et setpunkt for rum/termostat og er det, der altid har været skrevet — den sikre standard. \"Fremløbstemperatur\" er til en ventil eller varmepumpestyring, hvis setpunkt er en vandtemperatur: optimeringen udleder den af den samme fremløbskurve, den allerede bruger til en simpel ventil. Vælg først \"Fremløbstemperatur\", når du har bekræftet, at entiteten forventer en vandtemperatur — rettet mod et fremløbssetpunkt ville \"Indetemperatur\" kommandere cirka 21 °C til en enhed, der forventer 35-45 °C, og underopvarme huset kraftigt.",
+              "valve_outlet_temp_entity": "Temperaturen på vandet, der forlader blandeventilen mod varmeafgiverne. Sammen med tanksensoren og varmepumpens varme eller effekt viser den, hvor meget varme dine radiatorer eller gulvslynger faktisk optager, så planen kan holde tanken varm nok, når en etage er kold. I et hus med to etager skal du også besvare begge spørgsmål om opvarmning på siden Bygningstype og varmeafgivere; uden dem ændres intet."
             }
           },
           "buffer": {
@@ -1159,7 +1161,7 @@
               "dhw_combi_legionella_force": "Kør alligevel legionella-cyklussen"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå til, når én tank med varmtvand til opvarmning forsyner både opvarmningen og det varme brugsvand uden en separat varmtvandsbeholder: en multifunktions- eller hygiejnebeholder, en tank-i-tank eller en friskvandsstation på bufferen. Kræver en drosslende blandeventil, en buffer på mindst 100 L, varmt vand slået til og ingen brændespiral. Indtast tankens volumen af opvarmningsvand som buffertankens størrelse. For bufferens afkølingshastighed foretrækkes databladets ErP-stilstandstab S i watt ved 65 °C: tabet pr. kelvin er S / 45 K (et rum på 20 °C antaget). Peg buffertemperatursensoren mod tankens midterste følerlomme: én føler læses som hele tankens middelværdi. To tanke i ét hus (en bufferdel under en varmtvandsdel) er ikke en kombitank: sæt dem op som to tanke.",
+              "dhw_combi_tank_enabled": "Slå til, når én tank med varmtvand til opvarmning forsyner både opvarmningen og det varme brugsvand uden en separat varmtvandsbeholder: en multifunktions- eller hygiejnebeholder, en tank-i-tank eller en friskvandsstation på bufferen. Kræver en drosslende blandeventil, en buffer på mindst 100 L, varmt vand slået til og ingen brændespiral. Indtast tankens volumen af opvarmningsvand som buffertankens størrelse. For bufferens afkølingshastighed foretrækkes databladets ErP-stilstandstab S i watt ved 65 °C: tabet pr. kelvin er S / 45 K (et rum på 20 °C antaget). Peg buffertemperatursensoren mod tankens midterste følerlomme: én føler læses som hele tankens middelværdi. Dette valg er til en blandet kombitank, hvor toppen ikke er tydeligt varmere end bunden. En opdelt kombitank, hvor toppen er tydeligt varmere end bunden (som regel mere end 10 grader), eller en med en bufferdel under en varmtvandsdel, sættes i stedet op som to tanke med dette slået fra: den øverste del som varmtvandsbeholder og den nederste som buffertank, hver med sit eget volumen og sin egen temperatursensor.",
               "dhw_combi_tank_type": "Når du vælger en type, udfyldes de to tal nedenfor; redigér dem bagefter, eller vælg Brugerdefineret for at indtaste dine egne. Eksempel: en multifunktionsbeholder med en spiral på 40 L er Indvendig spiral med 40 L.",
               "combi_dhw_effectiveness": "Hvor tæt hanevandet kommer på tanktemperaturen ved dit sædvanlige tapningsflow, fra 0,1 til 1: (hane − koldt indløb) / (tank − koldt indløb). Cirka 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en friskvandsstation. En stations effektivitet falder, når flowet stiger, så læs dens tabel ved dit typiske flow; producenter anbefaler højst 60 °C på primærsiden mod kalkaflejring. Sådan måler du din: lad det varme vand løbe ved fuldt flow i nogle minutter med et termometer i strålen, mens du aflæser den samme tanksensor, som optimeringen bruger; gør det med en fuldt opladet tank, da en tank, der er varmere i toppen end ved sensoren, giver en højere aflæsning; gør derefter det samme med koldtvandshanen, og indtast den kolde værdi under Varmtvandsbeholder og indløb → Temperatur på koldtvandsindløb.",
               "combi_potable_volume_l": "Liter drikkevand, der står i tanken: spiralens indhold eller den indre tank (cirka 100–250 L). 0 for en friskvandsstation.",
@@ -1229,10 +1231,14 @@
           "circulation": {
             "name": "Cirkulationspumpe",
             "data": {
-              "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)"
+              "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)",
+              "upper_fan_entity": "Ventilatorkonvektorer på øverste etage: kører",
+              "lower_fan_entity": "Ventilatorkonvektorer på nederste etage: kører"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Den pauses i trin, der beviseligt er hvilende og varme. Bag en blandeventil med en buffertank på 100 liter eller mere, som ikke også laver dit varme brugsvand, pauses den også, mens rummene er varme, og planen bliver bedre af det, selv når der er planlagt varme: fra toppen af dit komfortbånd, indtil et rum igen er nede på dagens mål. Varmen bliver så i tanken. Den kører altid, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse. Med zonegrupper, eller med en brændetank i enhver anden opstilling end to tanke med 4-vejsventil, pauses den kun i hvilende trin. Brug et relæ, der tænder igen efter et strømsvigt."
+              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Den pauses i trin, der beviseligt er hvilende og varme. Bag en blandeventil med en buffertank på 100 liter eller mere, som ikke også laver dit varme brugsvand, pauses den også, mens rummene er varme, og planen bliver bedre af det, selv når der er planlagt varme: fra toppen af dit komfortbånd, indtil et rum igen er nede på dagens mål. Varmen bliver så i tanken. Den kører altid, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse. Med zonegrupper, eller med en brændetank i enhver anden opstilling end to tanke med 4-vejsventil, pauses den kun i hvilende trin. Brug et relæ, der tænder igen efter et strømsvigt.",
+              "upper_fan_entity": "Valgfrit. En tænd/sluk-entitet, der viser, om ventilatorerne kører. Mens den viser slukket, bruges varmen fra disse varmeafgivere ikke til læring. Planen regner stadig med ventilatorerne, fordi mange først starter, når varmt vand når dem. Uden entitet, eller når den ikke kan læses, regnes ventilatorerne som kørende.",
+              "lower_fan_entity": "Valgfrit. En tænd/sluk-entitet, der viser, om ventilatorerne kører. Mens den viser slukket, bruges varmen fra disse varmeafgivere ikke til læring. Planen regner stadig med ventilatorerne, fordi mange først starter, når varmt vand når dem. Uden entitet, eller når den ikke kan læses, regnes ventilatorerne som kørende."
             }
           },
           "room_source": {
@@ -1406,6 +1412,29 @@
               "heated_area_m2": "Alt skaleres efter dette tal, så det er det, det er værd at komme tættest på.",
               "lower_floor_emitter": "En opvarmet gulvplade er et stort lager, der aktivt bliver ladet op, så den gør forvarmning både mere værdifuld og mere nødvendig.",
               "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Bruges kun til et hus med to zoner, hvor det fastsætter øverste etages varmelager og hvordan dens varme afgives. Et hus med én zone modelleres alene ud fra svaret om opvarmning på nederste etage."
+            }
+          },
+          "emitters": {
+            "name": "Flere slags varmeafgivere og deres størrelse",
+            "data": {
+              "upper_emitter_kinds": "Øverste etage: hvad der afgiver varmen",
+              "upper_radiators_size": "Radiatorer på øverste etage: samlet ydelse ved 75/65/20 °C",
+              "upper_floor_size": "Øverste etage: areal med gulvvarme",
+              "upper_fan_convectors_size": "Ventilatorkonvektorer på øverste etage: samlet ydelse ved 75/65/20 °C",
+              "lower_emitter_kinds": "Nederste etage: hvad der afgiver varmen",
+              "lower_radiators_size": "Radiatorer på nederste etage: samlet ydelse ved 75/65/20 °C",
+              "lower_floor_size": "Nederste etage: areal med gulvvarme",
+              "lower_fan_convectors_size": "Ventilatorkonvektorer på nederste etage: samlet ydelse ved 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valgfrit. Vælg alle de slags, etagen har, når der er mere end én, eller ventilatorkonvektorer. Vælges ingen, gælder svaret om etagens opvarmning ovenfor. Etagens varme deles efter størrelse, når alle slags har en, ellers ligeligt.",
+              "upper_radiators_size": "Valgfrit. Læg den nominelle ydelse for etagens radiatorer ved 75/65/20 °C sammen, fra databladene. Radiatorer giver meget mere varme af varmere vand, og planen regner med det. Tomt: beregnes ud fra husets varmetab.",
+              "upper_floor_size": "Valgfrit. Gulvarealet med varmerør eller opvarmet støbt gulv. Tomt: beregnes ud fra husets varmetab.",
+              "upper_fan_convectors_size": "Valgfrit. Læg den nominelle ydelse for etagens ventilatorkonvektorer ved 75/65/20 °C sammen. En ventilator, der står stille, læses som kørende, medmindre du vælger dens entitet på siden Varmesystem og varmelager, når denne side er gemt.",
+              "lower_emitter_kinds": "Valgfrit. Vælg alle de slags, etagen har, når der er mere end én, eller ventilatorkonvektorer. Vælges ingen, gælder svaret om etagens opvarmning ovenfor. Et hus med én zone bruger felterne for nederste etage.",
+              "lower_radiators_size": "Valgfrit. Læg den nominelle ydelse for etagens radiatorer ved 75/65/20 °C sammen, fra databladene. Radiatorer giver meget mere varme af varmere vand, og planen regner med det. Tomt: beregnes ud fra husets varmetab.",
+              "lower_floor_size": "Valgfrit. Gulvarealet med varmerør eller opvarmet støbt gulv. Tomt: beregnes ud fra husets varmetab.",
+              "lower_fan_convectors_size": "Valgfrit. Læg den nominelle ydelse for etagens ventilatorkonvektorer ved 75/65/20 °C sammen. En ventilator, der står stille, læses som kørende, medmindre du vælger dens entitet på siden Varmesystem og varmelager, når denne side er gemt."
             }
           },
           "derivation": {
@@ -2248,7 +2277,9 @@
       "assistant_one_source": "Udfyld enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter."
+      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter.",
+      "emitter_kinds_against_answer": "Gulvvarme skal stå både på denne liste og i svaret for etagen ovenfor, eller ingen af stederne: svaret bestemmer, hvor meget varme gulvet lagrer.",
+      "emitter_size_without_kind": "Denne størrelse hører ikke til nogen varmeafgiver. Vælg slagsen på listen for samme etage, eller ryd størrelsen."
     },
     "abort": {
       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
@@ -2291,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Gulvvarme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Ventilatorkonvektorer"
       }
     },
     "peak_window": {
@@ -2601,6 +2633,10 @@
       "title": "Et konfigureret nettransportgebyr er negativt",
       "description": "Laget for nettransportgebyr indeholder en sats på {rate} {currency}/kWh (fra inputtet {source}). Et transportgebyr er en afgift, så et negativt er næsten altid en fortegnsfejl — og planen prissætter hver time, det gælder for, som subsidieret og favoriserer præcis de timer, netselskabet opkræver for. Intet ændres eller begrænses: planen bliver ved med at prissætte med præcis den konfigurerede værdi. Ret værdien på indstillingssiden \"Nettransport og aftale\" (eller ret gebyrsensoren), så forsvinder denne meddelelse ved næste planlægningscyklus."
     },
+    "return_sensor_shared": {
+      "title": "Pumpens returløb og gulvslyngens returløb er samme sensor",
+      "description": "{entity} er valgt både som varmepumpens returløb og som gulvslyngens returløb. Anlægget har en buffertank eller en blandeventil mellem varmepumpen og gulvet, så de to kan have forskellig temperatur, og én sensor kan ikke måle begge. Gulvet kan så vurderes varmere eller koldere, end det er, og varmen planlægges forkert. Tøm feltet for gulvkredsens returtemperatur under sensorindstillingerne, eller vælg en sensor i selve gulvslyngen. Forsyner varmepumpen gulvslyngerne direkte, er én sensor rigtig, og du kan se bort fra dette."
+    },
     "floor_return_implausible": {
       "title": "Sensoren for gulvets retur viser langt varmere end nogen gulvslynge",
       "description": "{entity} viser {reading} °C med rummet på {room} °C, mere end {bound} K over det. Vand, der vender tilbage fra en gulvslynge, ligger nogle få kelvin over det rum, det opvarmer, så dette er næsten altid varmepumpens egen retur eller en sensor i buffertanken, der er konfigureret i feltet for gulvretur. Integrationen estimerer, hvor meget varme gulvpladen rummer, ud fra det felt: en så varm måling fik planen til at tro, at pladen allerede var fuld, og planlægge ringe eller ingen opvarmning, mens rummene var under målet. Indtil dette forsvinder, ignoreres målingen, og pladen estimeres af modellen, som når der ikke er nogen sensor. Under sensorindstillingerne skal du vælge en sensor i selve gulvslyngen, efter en eventuel buffertank eller blandeventil, eller lade feltet stå tomt; denne meddelelse forsvinder ved næste cyklus, når målingen er plausibel."
@@ -2778,6 +2814,10 @@
           "price_entity_no_series": "Den sensor udgiver ingen prisserie. Vælg en prissensor fra en prisintegration som Nord Pool, med dagens og morgendagens priser."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "En slags varmeafgiver er ukendt",
+      "description": "Indstillingerne nævner en slags varmeafgiver, som denne version ikke kender: {kinds}. Den behandles som radiatorer, uden sin størrelse. Åbn siden Bygningstype og varmeafgivere, vælg den rigtige slags og gem, eller opdater integrationen."
     }
   },
   "device": {
@@ -2978,6 +3018,7 @@
           "preheat_weather": "Forvarmer før koldere vejr",
           "pump_mode": "Blokeret af varmepumpens tilstand",
           "room_floor": "Hæver gulvet, fordi et rum er under sit mål",
+          "later_floor": "Varmer på forhånd til en senere mindstetemperatur",
           "scheduled": "Holder huset på målet",
           "solar_surplus": "Dækket af solcelleoverskud",
           "terminal_value": "Efterlader huset varmt",
@@ -3013,6 +3054,9 @@
       },
       "slab_temperature_estimated": {
         "name": "Gulvpladens temperatur (estimeret)"
+      },
+      "slab_temperature_upper_estimated": {
+        "name": "Gulvpladens temperatur, øverste etage (estimeret)"
       },
       "solar_heat_gain": {
         "name": "Sol: varmetilskud"

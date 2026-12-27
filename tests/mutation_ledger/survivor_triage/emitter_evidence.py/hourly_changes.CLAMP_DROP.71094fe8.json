@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:hourly_changes CLAMP_DROP 71094fe8",
+  "old": "    paired = (before >= 0) & (gaps[np.clip(before, 0, len(gaps) - 1)] <= MAX_GAP_H)",
+  "reason": "Equivalent (CLAMP_DROP). `before` lies in [-1, len(day) - 2] (the last reading is never an hour before itself), so the clamp moves only -1 to 0, and that row is masked by `before >= 0`.",
+  "verdict": "equivalent"
+}

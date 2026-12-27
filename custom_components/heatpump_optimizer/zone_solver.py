@@ -28,6 +28,7 @@ import numpy as np
 from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
+from .emitters import floor_slabs
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 
 if TYPE_CHECKING:
@@ -287,10 +288,10 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
               else (p.heat_loss_coefficient,))
     return tuple(
         Zone(
-            name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
-            p.slab_heat_transfer_floored if slab else 1.0,
+            name, "room", slab.cap if slab is not None else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
+            slab.transfer if slab is not None else 1.0,
             ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
-        for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+        for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), losses, neighbours))
 
 
 def per_zone(target: Target, zones: Sequence[Zone]) -> tuple[float, ...]:
@@ -303,7 +304,10 @@ def zone_state(p: ThermalParameters, state: ThermalState) -> tuple[list[float], 
         air, slab = zone_temperatures(p, state)
         return air.tolist(), slab.tolist()
     air_c = [state.upper_floor_temperature, state.lower_floor_temperature] if p.two_zone_enabled else [state.room_temperature]
-    return air_c, [state.slab_temperature] * len(air_c)
+    slabs = floor_slabs(p)
+    return air_c, [
+        (state.upper_slab_temperature if slab is not None and slab.field == "upper_slab_temperature" and state.upper_slab_temperature is not None else state.slab_temperature)
+        for slab in slabs]
 
 
 def zone_room_heat(zones: Sequence[Zone], columns: Sequence[float]) -> tuple[float, ...]:
@@ -502,9 +506,15 @@ def held_zones(
         for zone, own, (u, a, b) in zip(zones, air, demand_terms(model, zones, *sky))]
     if p.nzone_active:
         return with_zone_temperatures(p, state, np.array(air), np.array(slab))
+    warm = {z.slab: s for z, s in zip(zones, slab) if z.slab is not None}
+    updates: dict[str, float] = {}
+    if "slab" in warm:
+        updates["slab_temperature"] = warm["slab"]
+    if "upper_slab" in warm:
+        updates["upper_slab_temperature"] = warm["upper_slab"]
     return replace(
         state, room_temperature=air[0], upper_floor_temperature=air[0], lower_floor_temperature=air[0],
-        slab_temperature=slab[-1])
+        **updates)
 
 
 def own_temperatures(p: ThermalParameters, held: ThermalState) -> Target:

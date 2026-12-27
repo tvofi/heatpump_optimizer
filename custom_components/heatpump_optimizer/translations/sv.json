@@ -1116,7 +1116,8 @@
               "mixing_valve_target": "Rumstemperatur som blandningskretsen håller",
               "mixing_valve_target_entity": "Givare för ventilens börvärde",
               "mixing_valve_write_entity": "Ventilens styrenhet",
-              "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig"
+              "mixing_valve_write_target_kind": "Vad styrenheten förväntar sig",
+              "valve_outlet_temp_entity": "Temperatur efter shunten mellan ved- och värmepumpstank (valfri)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. För en anläggning utan shuntventil, där pumpen matar radiatorerna eller golvslingorna direkt. När det är på räknar planer och kostnader med att pumpen arbetar hårdare för att göra varmare vatten: framledningstemperaturen tas från modellens egen framledningskurva, plus den avvikelse som lärs in från givaren för framledningstemperatur om du har en. Med den givaren bedömer också vakten för verkningsgraden pumpen vid en gemensam vattentemperatur, så att en varmare framledning inte rapporteras som en kompressor som går sönder, och den hoppar över varje intervall där givaren saknar en färsk avläsning, så medan givaren är otillgänglig bedömer vakten inte uppvärmningen alls. Den inlärda avvikelsen kan sänka framledningen med högst 15 K under modellens kurva och höja den högst till en framledning på 75 °C. Inte tillgängligt med shuntventil, där tankens temperatur redan bestämmer priset.",
@@ -1124,7 +1125,8 @@
               "mixing_valve_target": "Detta är inomhustemperaturen som blandningskretsen håller, inte en vattentemperatur: ange aldrig en framledningstemperatur här. Lämna på 0 för att använda toppen av ditt komfortintervall, vilket är den rekommenderade inställningen: byggnaden laddas först utan verkningsgradsförlust, och tanken tar bara överskottet.",
               "mixing_valve_target_entity": "Valfritt. Läser ventilens börvärde i stället för det fasta värdet ovan.",
               "mixing_valve_write_entity": "Krävs för \"Styrs av optimeraren\": den number- eller climate-entitet som ventilens styrning exponerar. Optimeraren skriver sitt rekommenderade börvärde dit efter varje planeringscykel, och bara när svaret ändras.",
-              "mixing_valve_write_target_kind": "\"Inomhustemperatur\" är rätt för ett rums-/termostatbörvärde, och är vad som alltid har skrivits — det säkra standardvalet. \"Framledningstemperatur\" är för en ventil eller värmepumpsstyrning vars börvärde är en vattentemperatur: optimeraren räknar fram den från samma flödeskurva den redan använder för en dum ventil. Välj \"Framledningstemperatur\" först när du har bekräftat att entiteten förväntar sig en vattentemperatur — riktat mot ett flödesbörvärde skulle \"Inomhustemperatur\" beställa ungefär 21 °C till en enhet som förväntar sig 35-45 °C och kraftigt underuppvärma huset."
+              "mixing_valve_write_target_kind": "\"Inomhustemperatur\" är rätt för ett rums-/termostatbörvärde, och är vad som alltid har skrivits — det säkra standardvalet. \"Framledningstemperatur\" är för en ventil eller värmepumpsstyrning vars börvärde är en vattentemperatur: optimeraren räknar fram den från samma flödeskurva den redan använder för en dum ventil. Välj \"Framledningstemperatur\" först när du har bekräftat att entiteten förväntar sig en vattentemperatur — riktat mot ett flödesbörvärde skulle \"Inomhustemperatur\" beställa ungefär 21 °C till en enhet som förväntar sig 35-45 °C och kraftigt underuppvärma huset.",
+              "valve_outlet_temp_entity": "Temperaturen på vattnet som lämnar shuntventilen mot värmesystemet. Tillsammans med tankgivaren och värmepumpens värme eller effekt visar den hur mycket värme dina radiatorer eller golvslingor verkligen tar, så att planen kan hålla tanken tillräckligt varm när en våning är kall. I ett hus med två våningar ska du även svara på båda frågorna om värmen på sidan Hustyp och värmesystem; utan dem ändras ingenting."
             }
           },
           "buffer": {
@@ -1159,7 +1161,7 @@
               "dhw_combi_legionella_force": "Kör legionellacykeln ändå"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå på när en tank med värmevatten försörjer både värmen och varmvattnet och det inte finns någon separat varmvattentank: en multifunktions- eller hygientank, en tank-i-tank eller en färskvattenmodul på ackumulatortanken. Kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga. Ange tankens volym värmevatten som ackumulatortankens storlek. För avsvalningen, använd helst databladets ErP-stilleståndsförlust S i watt vid 65 °C: förlusten per kelvin är S / 45 K (rumstemperatur 20 °C antagen). Peka ackumulatortankens temperaturgivare på tankens mittersta dykrör: en givare läses som hela tankens medeltemperatur. Två tankar i ett hölje (en ackumulatordel under en varmvattendel) är ingen kombitank: konfigurera dem som två tankar.",
+              "dhw_combi_tank_enabled": "Slå på när en tank med värmevatten försörjer både värmen och varmvattnet och det inte finns någon separat varmvattentank: en multifunktions- eller hygientank, en tank-i-tank eller en färskvattenmodul på ackumulatortanken. Kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga. Ange tankens volym värmevatten som ackumulatortankens storlek. För avsvalningen, använd helst databladets ErP-stilleståndsförlust S i watt vid 65 °C: förlusten per kelvin är S / 45 K (rumstemperatur 20 °C antagen). Peka ackumulatortankens temperaturgivare på tankens mittersta dykrör: en givare läses som hela tankens medeltemperatur. Det här valet är för en blandad kombitank, där toppen inte är tydligt varmare än botten. En uppdelad kombitank, där toppen är tydligt varmare än botten (vanligen mer än 10 grader), eller en med en ackumulatordel under en varmvattendel, konfigureras i stället som två tankar med det här avstängt: den övre delen som varmvattentank och den nedre som ackumulatortank, var och en med egen volym och temperaturgivare.",
               "dhw_combi_tank_type": "Att välja en typ fyller i de två talen nedan; ändra dem efteråt, eller välj Egen för att ange egna. Exempel: en multifunktionstank med en slinga på 40 L är Inbyggd slinga med 40 L.",
               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
@@ -1229,10 +1231,14 @@
           "circulation": {
             "name": "Cirkulationspump",
             "data": {
-              "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)"
+              "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)",
+              "upper_fan_entity": "Övervåningens fläktkonvektorer: igång",
+              "lower_fan_entity": "Nedervåningens fläktkonvektorer: igång"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Den pausas i stunder som bevisligen är sysslolösa och varma. Bakom en shuntventil med en bufferttank på 100 liter eller mer, som inte också gör ditt varmvatten, pausas den även medan rummen är varma och planen blir bättre av det, också när värme är planerad: från toppen av ditt komfortspann tills något rum är tillbaka på dagens mål. Värmen stannar då i tanken. Den går alltid när det är minusgrader ute eller när något rum är nära sin komfortgräns. Med zongrupper, eller med en vedtank i någon annan uppställning än två tankar med 4-vägsventil, pausas den bara i sysslolösa stunder. Använd ett relä som slår till igen efter ett strömavbrott."
+              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Den pausas i stunder som bevisligen är sysslolösa och varma. Bakom en shuntventil med en bufferttank på 100 liter eller mer, som inte också gör ditt varmvatten, pausas den även medan rummen är varma och planen blir bättre av det, också när värme är planerad: från toppen av ditt komfortspann tills något rum är tillbaka på dagens mål. Värmen stannar då i tanken. Den går alltid när det är minusgrader ute eller när något rum är nära sin komfortgräns. Med zongrupper, eller med en vedtank i någon annan uppställning än två tankar med 4-vägsventil, pausas den bara i sysslolösa stunder. Använd ett relä som slår till igen efter ett strömavbrott.",
+              "upper_fan_entity": "Valfritt. En av/på-entitet som visar om fläktarna går. Medan den visar av används inte värmen från dessa värmare för inlärning. Planen räknar ändå med fläktarna, eftersom många startar först när varmt vatten når dem. Utan entitet, eller när den inte kan läsas, antas fläktarna gå.",
+              "lower_fan_entity": "Valfritt. En av/på-entitet som visar om fläktarna går. Medan den visar av används inte värmen från dessa värmare för inlärning. Planen räknar ändå med fläktarna, eftersom många startar först när varmt vatten når dem. Utan entitet, eller när den inte kan läsas, antas fläktarna gå."
             }
           },
           "room_source": {
@@ -1406,6 +1412,29 @@
               "heated_area_m2": "Allt skalas efter denna, så det är siffran det är värt att få närmast rätt.",
               "lower_floor_emitter": "En värmd platta är ett stort lager som laddas aktivt, vilket gör förvärmning både mer värdefull och mer nödvändig.",
               "upper_floor_emitter": "Radiatorer svarar på minuter, golvvärme på timmar. Används bara för ett tvåzonshus, där den avgör övre våningens värmelager och hur dess värme levereras. Ett enzonshus modelleras enbart utifrån svaret för nedre våningens uppvärmning."
+            }
+          },
+          "emitters": {
+            "name": "Flera sorters värmare och deras storlek",
+            "data": {
+              "upper_emitter_kinds": "Övervåning: vad som avger värmen",
+              "upper_radiators_size": "Övervåningens radiatorer: total effekt vid 75/65/20 °C",
+              "upper_floor_size": "Övervåning: yta med golvvärme",
+              "upper_fan_convectors_size": "Övervåningens fläktkonvektorer: total effekt vid 75/65/20 °C",
+              "lower_emitter_kinds": "Nedervåning: vad som avger värmen",
+              "lower_radiators_size": "Nedervåningens radiatorer: total effekt vid 75/65/20 °C",
+              "lower_floor_size": "Nedervåning: yta med golvvärme",
+              "lower_fan_convectors_size": "Nedervåningens fläktkonvektorer: total effekt vid 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valfritt. Välj alla sorter som våningen har om den har mer än en, eller fläktkonvektorer. Väljs ingen gäller svaret om våningens värme ovan. Våningens värme delas efter storlek när alla sorter har en, annars lika.",
+              "upper_radiators_size": "Valfritt. Summera märkeffekten för våningens radiatorer vid 75/65/20 °C, från databladen. Radiatorer ger mycket mer värme av varmare vatten, och planen räknar med det. Tomt: beräknas från husets värmeförlust.",
+              "upper_floor_size": "Valfritt. Golvytan med värmeslingor eller uppvärmd platta. Tomt: beräknas från husets värmeförlust.",
+              "upper_fan_convectors_size": "Valfritt. Summera märkeffekten för våningens fläktkonvektorer vid 75/65/20 °C. En fläkt som står still läses som igång, om du inte väljer dess entitet på sidan Värmesystem och värmelagring när den här sidan är sparad.",
+              "lower_emitter_kinds": "Valfritt. Välj alla sorter som våningen har om den har mer än en, eller fläktkonvektorer. Väljs ingen gäller svaret om våningens värme ovan. Ett hus med en zon använder fälten för nedervåningen.",
+              "lower_radiators_size": "Valfritt. Summera märkeffekten för våningens radiatorer vid 75/65/20 °C, från databladen. Radiatorer ger mycket mer värme av varmare vatten, och planen räknar med det. Tomt: beräknas från husets värmeförlust.",
+              "lower_floor_size": "Valfritt. Golvytan med värmeslingor eller uppvärmd platta. Tomt: beräknas från husets värmeförlust.",
+              "lower_fan_convectors_size": "Valfritt. Summera märkeffekten för våningens fläktkonvektorer vid 75/65/20 °C. En fläkt som står still läses som igång, om du inte väljer dess entitet på sidan Värmesystem och värmelagring när den här sidan är sparad."
             }
           },
           "derivation": {
@@ -2248,7 +2277,9 @@
       "assistant_one_source": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
-      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan."
+      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan.",
+      "emitter_kinds_against_answer": "Golvvärme måste finnas både i listan och i svaret för våningen ovan, eller i ingetdera: svaret avgör hur mycket värme golvet lagrar.",
+      "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2291,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Golvvärme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Fläktkonvektorer"
       }
     },
     "peak_window": {
@@ -2601,6 +2633,10 @@
       "title": "En konfigurerad nätavgift är negativ",
       "description": "Nätavgiftslagret innehåller en avgift på {rate} {currency}/kWh (från källan {source}). En överföringsavgift är en kostnad, så en negativ är nästan alltid ett teckenfel — och planen prissätter varje timme den gäller som subventionerad, och gynnar just de timmar nätbolaget tar betalt för. Ingenting ändras eller begränsas: planen fortsätter att prissätta med exakt det värde som konfigurerats. Rätta värdet på alternativsidan \"Överföringsavgifter och avtal\" (eller åtgärda avgiftssensorn) så försvinner meddelandet vid nästa planeringscykel."
     },
+    "return_sensor_shared": {
+      "title": "Pumpens retur och golvslingans retur är samma givare",
+      "description": "{entity} är vald både som värmepumpens retur och som golvslingans retur. Anläggningen har en ackumulatortank eller en shunt mellan värmepumpen och golvet, så de två kan ha olika temperatur och en givare kan inte mäta båda. Då kan golvplattan bedömas som varmare eller kallare än den är och värmen planeras fel. Töm fältet för golvslingans returtemperatur under givarinställningarna, eller välj en givare i själva golvslingan. Om värmepumpen matar golvslingorna direkt är en givare rätt och du kan bortse från detta."
+    },
     "floor_return_implausible": {
       "title": "Returgivaren för golvvärmen visar långt varmare än någon golvslinga",
       "description": "{entity} visar {reading} °C när rummet har {room} °C, mer än {bound} K över. Returvattnet från en golvslinga ligger bara några kelvin över rummet det värmer, så nästan alltid är det värmepumpens egen returgivare eller en ackumulatortanksgivare som angetts i fältet för golvvärmens retur. Ur det fältet uppskattar integrationen hur mycket värme plattan håller: ett så varmt värde fick planen att tro att plattan redan var full, och den planerade lite eller ingen värme fast rummen låg under målet. Tills meddelandet försvinner ignoreras värdet och plattan uppskattas av modellen, som utan givare. Välj under givaralternativen en givare i själva golvslingan, efter ackumulatortank eller shuntventil, eller lämna fältet tomt; meddelandet försvinner nästa cykel när värdet är rimligt."
@@ -2778,6 +2814,10 @@
           "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "En sorts värmare är okänd",
+      "description": "Inställningarna anger en sorts värmare som den här versionen inte känner till: {kinds}. Den behandlas som radiatorer, utan sin storlek. Öppna sidan Hustyp och värmesystem, välj rätt sort och spara, eller uppdatera integrationen."
     }
   },
   "device": {
@@ -2978,6 +3018,7 @@
           "preheat_weather": "Förvärmning inför kallare väder",
           "pump_mode": "Blockerat av värmepumpens driftläge",
           "room_floor": "Lyfter golvet för ett rum under sin måltemperatur",
+          "later_floor": "Värmer i förväg för en senare lägstatemperatur",
           "scheduled": "Håller huset på önskad temperatur",
           "solar_surplus": "Täcks av solöverskott",
           "terminal_value": "Lämnar huset varmt",
@@ -3013,6 +3054,9 @@
       },
       "slab_temperature_estimated": {
         "name": "Golvplattans temperatur (uppskattad)"
+      },
+      "slab_temperature_upper_estimated": {
+        "name": "Golvplattans temperatur, övervåning (uppskattad)"
       },
       "solar_heat_gain": {
         "name": "Solvärmetillskott"

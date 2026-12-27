@@ -585,6 +585,10 @@ R.check(
 _duty_coord = FakeCoordinator(DATA)
 _duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
 _duty_all = collect(sensor, coordinator=_duty_coord)
+# The upper floor's own slab: only where both floors have floor heating.
+_slab_coord = FakeCoordinator(DATA)
+_slab_coord._config = {const.CONF_TWO_ZONE_MODE: "on", const.CONF_UPPER_EMITTER: "floor", const.CONF_LOWER_EMITTER: "floor"}
+slab_sensors = [e for e in collect(sensor, coordinator=_slab_coord) if e._attr_translation_key == "slab_temperature_upper_estimated"]
 duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
 R.check(
     "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
@@ -2540,8 +2544,7 @@ R.check(
 # R10-WHY-NOW-WIDGET: the space-plan sensor is the why-now carrier: it
 # publishes the payload's `why_now` as is, the DHW plan never does, and the
 # key is absent when the payload has none (the card's "no data").
-_WHY_NOW = {"t": "2026-02-01T05:00:00+00:00", "drivers": [
-    {"code": "price_rank", "direction": "run", "weight": 100.0}]}
+_WHY_NOW = {"t": "2026-02-01T05:00:00+00:00", "channels": [{"channel": "space", "reason": "cheap_price"}]}
 _why_data = {**_NO_DHW_DATA, "dhw_enabled": True, "space_plan": _LIVE_SPACE_PLAN,
              "dhw_plan": _LIVE_SPACE_PLAN, "why_now": _WHY_NOW}
 R.check(
@@ -3995,7 +3998,7 @@ def _p2_proxies(sources):
     def names(node):
         return {c for x in ast.walk(node) if (c := _p2_conf(x))}
     out = {"two_zone_enabled": set(), "dhw_enabled": set(), "wood_furnace_on": set()}
-    for n in ast.walk(ast.parse(sources["thermal_model.py"])):
+    for n in (n for name in ("entry_config.py", "thermal_model.py") for n in ast.walk(ast.parse(sources[name]))):
         if isinstance(n, ast.FunctionDef) and n.name == "two_zone_from_config":
             out["two_zone_enabled"] |= names(n)
         # The presence keys the rule reads by name (R11-LATE-P2-ZONE-GATE).
@@ -4072,7 +4075,7 @@ def _p2_registry(sources):
     return [
         dict(fact="two_zone_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["two_zone_enabled"]),
-             owners=["thermal_model.py::two_zone_from_config"], dispositions={}),
+             owners=["entry_config.py::two_zone_from_config"], dispositions={}),
         dict(fact="wood_furnace_on", finding="D14-s2-01",
              match=_p2_match_proxy(px["wood_furnace_on"]),
              owners=["wood_fuel.py::wood_furnace_on", "wood_fuel.py::wood_furnace_inferred",
@@ -5746,6 +5749,8 @@ _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROU
     "there and says neither that a list is stored nor why it is refused")
 _EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
     "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
+_EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
+    "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5755,6 +5760,9 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "emitters.py": "emitter_setup takes the valve's write entity and its kind from EntryConfig and "
+                   "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
+                   "hands it: the two emitter answers and the valve mode",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -5772,7 +5780,7 @@ _EC_RESIDUAL = {
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
     "presets.py": "preset_from_config reads the questionnaire's answers and the settings "
-                  "flow's current options into a BuildingPreset, and house_grade hands it "
+                  "flow's current options into a BuildingPreset, and house_grade and setup_floors hand it "
                   "the coordinator's merged config to build the typical house it measures "
                   "against; EntryConfig declares none of the building keys",
     "quiet_windows.py": "the window readers also take the simulator's what-if mapping, which "
@@ -8909,6 +8917,7 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_FAN_BOUND = "read only on a floor listed with fan convectors, which assign_entity cannot set"
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8932,6 +8941,8 @@ _UNPUBLISHED_ROLES = {
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
     const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
+    const.CONF_UPPER_FAN_ENTITY: _FAN_BOUND,
+    const.CONF_LOWER_FAN_ENTITY: _FAN_BOUND,
 }
 _role_pickers = {
     row.key
@@ -16227,7 +16238,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *slab_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -16659,7 +16670,7 @@ _PINNED_OBJECT_IDS = {
         plan_monthly_savings plan_narrative plan_optimization_score plan_predicted_savings
         plan_savings_percentage plan_space_heating prediction_accuracy predictive_optimization_insight
         recommended_power room_average_temperature room_separability room_temperature_spread sensor_gap_advisor
-        slab_temperature_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
+        slab_temperature_estimated slab_temperature_upper_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
         thermal_battery_charge thermal_battery_energy upper_floor_temperature valve_target_recommendation
         wood_burn_advisor
     """,
@@ -19883,7 +19894,6 @@ R.check(
 # holiday night, 02:00-06:00 on 26 December.
 import numpy as _hs_np
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
-from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
 from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
 from profiles import solve_inputs as _hs_inputs
 from unittest import mock as _hs_mock
@@ -19924,18 +19934,6 @@ R.check(
     "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
     all(lo <= got <= hi for got, lo, hi in _hs_rows.values()),
     f"{ {k: v[0] for k, v in _hs_rows.items()} }",
-)
-# The why-now attribution names the floor the setback took off: 1.0 K at a
-# holiday 04:00 (19.0 everyday night floor less 18), 0 at a holiday noon
-# (19.5 both), none on a working day.
-_hs_drop = _hs_drops(
-    _hs_cfg(), _hs_np.array([4.0, 12.0]), [datetime(2026, 12, 25, 4, 0), datetime(2026, 12, 25, 12, 0)], None)
-R.check(
-    "away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None "
-    "with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)",
-    _hs_drop is not None and list(_hs_drop) == [1.0, 0.0]
-    and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
-    f"{_hs_drop}",
 )
 # A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
 # the 19.5 floor, never raises it to the target.
@@ -49318,6 +49316,7 @@ _egb3_resolve = {
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
+    "_slab_view(ctx._thermal_params, state)": ("coordinator", "_slab_view"),
     "published_plan.unsolved_payload(self._current_action)": ("published_plan", "unsolved_payload"),
     "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
@@ -52932,6 +52931,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
@@ -52941,12 +52941,23 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_current_state'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'reads the meter into dhw_heat_step, booked by booked_dhw_share; its other learner calls carry sensor readings to guarded callees'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._clear_additive_learners'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._void_heat_loss_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_async_learn_emitters'): ('routed', (('emitter_evidence.py', 'EmitterEvidence.observe'),), "hands observe this cycle's Reading, refused on an immersion element, a stopped loop, no Sample.STORE admission (unplanned charge) or a mixed hot-water and space interval"),
+    ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
+    ('emitter_evidence.py', 'EmitterEvidence._clear'): ('no_fold', 'nothing scored: at construction, on other end points and before a load; folds no interval'),
+    ('emitter_evidence.py', 'EmitterEvidence._hold_ends'): ('no_fold', 'restarts the scores where the end points changed; folds no interval'),
+    ('emitter_evidence.py', 'EmitterEvidence._judge'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_evidence.py', 'EmitterEvidence._carried'): ('non_parameter', "carries only the modelled slabs between cycles; writes no learned state"),
+    ('emitter_evidence.py', 'EmitterEvidence._weigh'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_evidence.py', 'EmitterEvidence.observe'): ('guarded', ('r.refused', 'r.missing is not None', 'self.coldest_c is None'), 'features_model.py', 'a space circulation pump that reads off, and a defrost, void the draw'),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
     ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
@@ -53135,7 +53146,9 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.identify'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.identify_slab'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
+    ('power_guard.py', 'GuardState.update'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
+    ('tariff.py', 'PeakTracker.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
     ('zone_learning.py', 'GroupWatch.observe'): ('non_parameter', "keeps one cycle's thermometer readings and calls for the interval that ends later; fold_splits judges them"),
     ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
@@ -53448,7 +53461,7 @@ R.check(
 # #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
 _r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 _r12_all_sensors = {
-    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+    type(_e): _e for _e in (*sensors, *_room_all, *slab_sensors, *duty_sensors, *hybrid_sensors)
 }.values()
 
 

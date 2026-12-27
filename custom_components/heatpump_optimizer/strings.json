@@ -1116,7 +1116,8 @@
               "mixing_valve_target": "Room temperature the mixing circuit holds",
               "mixing_valve_target_entity": "Valve target sensor",
               "mixing_valve_write_entity": "Valve control entity",
-              "mixing_valve_write_target_kind": "What the control entity expects"
+              "mixing_valve_write_target_kind": "What the control entity expects",
+              "valve_outlet_temp_entity": "Temperature after the wood/heat-pump mixing valve (optional)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Off by default. For a system with no mixing valve, where the pump feeds the radiators or floor loops directly. When on, plans and costs account for the pump working harder to make hotter water: the supply temperature is taken from the model's own weather curve, plus the offset learned from the supply water temperature sensor if you have one. With that sensor, the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading, so while that sensor is unavailable the watch does not judge space heating at all. The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply. Not available with a mixing valve, whose tank temperature already sets the price.",
@@ -1124,7 +1125,8 @@
               "mixing_valve_target": "This is the indoor air temperature the mixing circuit holds, not a water temperature: never enter a flow temperature here. Leave at 0 to use the top of your comfort band, which is the recommended setting: the building charges first at no efficiency cost, and the tank takes only the surplus.",
               "mixing_valve_target_entity": "Optional. Reads the valve's target rather than using the fixed value above.",
               "mixing_valve_write_entity": "Required for \"Commanded by the optimizer\": the number or climate entity your valve's controller exposes. The optimizer writes its recommended target there after each planning cycle, and only when the answer changes.",
-              "mixing_valve_write_target_kind": "\"Indoor temperature\" is correct for a room/thermostat set-point, and is what has always been written — the safe default. \"Flow temperature\" is for a valve or heat-pump controller whose set-point is a water temperature: the optimizer derives it from the same flow curve it already uses for a dumb valve. Only choose \"Flow temperature\" once you have confirmed the entity expects a water temperature — pointed at a flow set-point, \"Indoor temperature\" would command roughly 21 °C to a device expecting 35-45 °C and badly underheat the house."
+              "mixing_valve_write_target_kind": "\"Indoor temperature\" is correct for a room/thermostat set-point, and is what has always been written — the safe default. \"Flow temperature\" is for a valve or heat-pump controller whose set-point is a water temperature: the optimizer derives it from the same flow curve it already uses for a dumb valve. Only choose \"Flow temperature\" once you have confirmed the entity expects a water temperature — pointed at a flow set-point, \"Indoor temperature\" would command roughly 21 °C to a device expecting 35-45 °C and badly underheat the house.",
+              "valve_outlet_temp_entity": "Temperature of the water leaving the mixing valve towards the emitters. Together with the tank sensor and the heat pump's heat or power it shows how much heat your radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. In a house with two floors, answer both emitter questions on the building preset page too; without them nothing changes."
             }
           },
           "buffer": {
@@ -1159,7 +1161,7 @@
               "dhw_combi_legionella_force": "Run the legionella cycle anyway"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Turn on when one tank of heating water serves both the heating and hot water, with no separate hot water tank: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. Needs a throttling mixing valve, a buffer of at least 100 L, hot water on and no wood coil. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K (a 20 °C room assumed). Point the buffer temperature sensor at the tank's middle well: one probe is read as the whole tank's mean. Two tanks in one shell (a buffer section under a hot water section) are not a combi tank: set them up as two tanks.",
+              "dhw_combi_tank_enabled": "Turn on when one tank of heating water serves both the heating and hot water, with no separate hot water tank: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. Needs a throttling mixing valve, a buffer of at least 100 L, hot water on and no wood coil. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K (a 20 °C room assumed). Point the buffer temperature sensor at the tank's middle well: one probe is read as the whole tank's mean. This option is for a mixed combi tank, whose top is not clearly warmer than its bottom. Set up a separated combi tank, whose top is clearly warmer than its bottom (usually by more than 10 degrees), or one with a buffer section under a hot water section, as two tanks instead, and leave this off: the upper part as the hot water tank and the lower part as the buffer tank, each with its own volume and temperature sensor.",
               "dhw_combi_tank_type": "Choosing a type fills in the two numbers below; edit them afterwards, or choose Custom to enter your own. Example: a multifunction store with a 40 L coil is Internal coil with 40 L.",
               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
@@ -1229,10 +1231,14 @@
           "circulation": {
             "name": "Circulation pump",
             "data": {
-              "space_circulation_pump_entity": "Heating circulation pump switch (optional)"
+              "space_circulation_pump_entity": "Heating circulation pump switch (optional)",
+              "upper_fan_entity": "Upper floor fan convectors: running",
+              "lower_fan_entity": "Lower floor fan convectors: running"
             },
             "data_description": {
-              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm and the plan comes out better for it, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut."
+              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm and the plan comes out better for it, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut.",
+              "upper_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running.",
+              "lower_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running."
             }
           },
           "room_source": {
@@ -1406,6 +1412,29 @@
               "heated_area_m2": "Everything is scaled by this, so it is the number worth getting closest to right.",
               "lower_floor_emitter": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
               "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone."
+            }
+          },
+          "emitters": {
+            "name": "Several kinds of emitter, and their size",
+            "data": {
+              "upper_emitter_kinds": "Upper floor: what gives off the heat",
+              "upper_radiators_size": "Upper floor radiators: total output at 75/65/20 °C",
+              "upper_floor_size": "Upper floor: heated floor area",
+              "upper_fan_convectors_size": "Upper floor fan convectors: total output at 75/65/20 °C",
+              "lower_emitter_kinds": "Lower floor: what gives off the heat",
+              "lower_radiators_size": "Lower floor radiators: total output at 75/65/20 °C",
+              "lower_floor_size": "Lower floor: heated floor area",
+              "lower_fan_convectors_size": "Lower floor fan convectors: total output at 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Optional. Pick every kind this floor has when it has more than one, or fan convectors. With none picked, the floor heating answer above applies. The floor's heat is split by size when every kind has one, otherwise equally.",
+              "upper_radiators_size": "Optional. Add up the rated output of the radiators on this floor at 75/65/20 °C, from the data sheets. Radiators give much more heat from hotter water, and the plan counts on it. Empty: worked out from the house's heat loss.",
+              "upper_floor_size": "Optional. The floor area with heating pipes or a heated slab in it. Empty: worked out from the house's heat loss.",
+              "upper_fan_convectors_size": "Optional. Add up the rated output of the fan convectors on this floor at 75/65/20 °C. A fan that stands still is read as running, unless you pick its entity on the Heating system and heat storage page once this page is saved.",
+              "lower_emitter_kinds": "Optional. Pick every kind this floor has when it has more than one, or fan convectors. With none picked, the floor heating answer above applies. A single-zone house uses these lower floor fields.",
+              "lower_radiators_size": "Optional. Add up the rated output of the radiators on this floor at 75/65/20 °C, from the data sheets. Radiators give much more heat from hotter water, and the plan counts on it. Empty: worked out from the house's heat loss.",
+              "lower_floor_size": "Optional. The floor area with heating pipes or a heated slab in it. Empty: worked out from the house's heat loss.",
+              "lower_fan_convectors_size": "Optional. Add up the rated output of the fan convectors on this floor at 75/65/20 °C. A fan that stands still is read as running, unless you pick its entity on the Heating system and heat storage page once this page is saved."
             }
           },
           "derivation": {
@@ -2248,7 +2277,9 @@
       "assistant_one_source": "Fill either the reply field or the AI Task entity, not both.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
       "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
-      "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit."
+      "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit.",
+      "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
+      "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2291,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Floor heating",
-        "radiators": "Radiators"
+        "radiators": "Radiators",
+        "fan_convectors": "Fan convectors"
       }
     },
     "peak_window": {
@@ -2601,6 +2633,10 @@
       "title": "A configured grid fee is negative",
       "description": "The grid fee layer contains a rate of {rate} {currency}/kWh (from the {source} input). A transfer fee is a charge, so a negative one is almost always a sign slip — and the plan is pricing every hour it applies to as subsidised, favouring exactly the hours the grid company charges for. Nothing is changed or capped: the plan keeps pricing with exactly the value configured. Correct the value on the \"Transfer fees and contract\" options page (or fix the fee sensor) and this notice clears on the next planning cycle."
     },
+    "return_sensor_shared": {
+      "title": "The pump return and the floor loop return are the same sensor",
+      "description": "{entity} is set both as the heat pump's return and as the floor loop's return. This plant has a buffer tank or a mixing valve between the heat pump and the floor, so the two can be at different temperatures and one sensor cannot read both. The floor slab may then be judged warmer or colder than it is, and heating planned wrong. Under the sensor options, clear the floor loop return field, or pick a sensor in the floor loop itself. If the heat pump feeds the floor loops directly, one sensor is right and you can ignore this."
+    },
     "floor_return_implausible": {
       "title": "The floor return sensor reads far warmer than any floor loop",
       "description": "{entity} reads {reading} °C with the room at {room} °C, more than {bound} K above it. Water returning from a floor loop runs a few kelvin above the room it heats, so this is almost always the heat pump's own return or a buffer-tank sensor configured in the floor return field. The integration estimates how much heat the floor slab holds from that field: a reading this warm made the plan believe the slab was already full, and plan little or no heating while the rooms were below target. Until this clears, the reading is ignored and the slab is estimated by the model, as it is with no sensor. Under the sensor options, pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty; this notice clears on the next cycle once the reading is plausible."
@@ -2778,6 +2814,10 @@
           "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "An emitter kind is not known",
+      "description": "The settings name a kind of emitter this version does not know: {kinds}. It is treated as radiators, without its size. Open the Building type and emitters page, pick the right kind and save, or update the integration."
     }
   },
   "device": {
@@ -2978,6 +3018,7 @@
           "preheat_weather": "Pre-heating before colder weather",
           "pump_mode": "Blocked by the heat pump's mode",
           "room_floor": "Lifting the floor for a room below its target",
+          "later_floor": "Heating ahead of a later minimum temperature",
           "scheduled": "Keeping the house at target",
           "solar_surplus": "Covered by solar surplus",
           "terminal_value": "Leaving the house warm",
@@ -3013,6 +3054,9 @@
       },
       "slab_temperature_estimated": {
         "name": "Slab Temperature (Estimated)"
+      },
+      "slab_temperature_upper_estimated": {
+        "name": "Slab Temperature, Upper Floor (Estimated)"
       },
       "solar_heat_gain": {
         "name": "Solar Heat Gain"
