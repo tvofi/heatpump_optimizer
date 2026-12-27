@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T14:14:59Z",
+  "updated_at": "2026-12-27T14:18:50Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "prep-r12-owner-combi-layered",
     "fix-r12-prop-p852-unit-scale-barrier"
   ],
-  "load_avg": "9.83",
-  "mem_free_mb": 13643,
+  "load_avg": "7.06",
+  "mem_free_mb": 13826,
   "note": "polling queue; 3 active, 3 unclaimed"
 }
