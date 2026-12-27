@@ -11962,10 +11962,7 @@ _oe_two = _oe_P(
     upper_floor_emitter="radiators", lower_floor_emitter="floor")
 _oe_one = _oe_replace(_oe_two, two_zone_enabled=False, heat_loss_coefficient=0.18, slab_heat_transfer=1.5, slab_thermal_mass=8.0)
 
-# Two floors of one kind run the model of before until Part 3 (``emitters.floor_kinds``; the check at the end of this file).
-# The physics of all four combinations is driven below that condition here: the model takes the kinds it is told.
-_oe_told = mock.patch.object(_oe_em, "floor_kinds", lambda told: told)
-_oe_told.start()
+# All four combinations run as told (Part 3 removed the temporary one-kind condition).
 
 
 def _oe_uas(p):
@@ -13480,47 +13477,161 @@ R.check("a diagnosed interval predicts the upper floor over its own warm slab, a
         and _sh_record[17.0]["contributions"]["electrical_power"] > 0.05, f"{_sh_record}")
 
 
-_oe_told.stop()
-R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: two floors of one kind run the model of before until Part 3")
-_P3 = ("PART 3 DELETES THE CONDITION IN emitters.floor_kinds AND THIS CHECK TOGETHER: with a strength learned for each floor all four "
-       "combinations run as told. Drop the `_oe_told` patch above as well, and its four-combination checks hold for the product")
-_p3_rng, _p3_moved = np.random.default_rng(83), []
+R.section("R12-OWNER-EMITTER-P3: all four combinations run as told, per-zone emitter learner, quarter rule, closed-circuit replay")
+from heatpump_optimizer import emitter_learning as _p3_el  # noqa: E402
 
-
-def _p3_walk(p, weather, power, start):
-    model = _oe_Model(p)
-    rows = [np.asarray(track, dtype=float) for track in model.simulate_trajectory(start, power, weather) if track is not None]
-    held = _tr_opt._thermostat_held_state(model, start, weather, 21.0)
-    batch = model.simulate_trajectory_batch(start, power[None], weather)
-    return [*rows, *(np.asarray(v, dtype=float) for v in batch.values() if v is not None),
-            np.array([held.slab_temperature, held.buffer_tank_temperature, _oe_sys._held_equilibrium(model, 20.0, -5.0)[1]])]
-
-
-for _p3_k in range(48):
-    _p3_u = lambda lo, hi: float(_p3_rng.uniform(lo, hi))  # noqa: E731
-    _p3_kind = (_FL_FLOOR, _FL_RAD)[_p3_k % 2]
-    _p3_p = _fl_house(_p3_kind, _p3_kind, radiator_power_fraction=(0.0, 1.0, _p3_u(0.1, 0.9))[_p3_k // 2 % 3], max_electrical_power=_p3_u(1.0, 6.0),
-                      emitter_evidence=_p3_u(0.0, 1.0), zone_emitters=() if _p3_k % 5 else tuple((z, (_oe_em.Emitter(_p3_kind, _p3_u(3.0, 60.0)),)) for z in ("upper", "lower")),
-                      **list(_FL_PLANTS.values())[_p3_k % 3])
-    _p3_weather = _fl_W(outdoor_temps=_p3_rng.uniform(-15.0, 8.0, 12), wind_speeds=_p3_rng.uniform(0.0, 9.0, 12), precipitation=np.zeros(12), solar_radiation=_p3_rng.uniform(0.0, 200.0, 12))
-    _p3_start = _oe_State(**{**_FL_START, "slab_temperature": _p3_u(20.0, 28.0), "buffer_tank_temperature": _p3_u(25.0, 50.0)})
-    # The twin that never answered is the model of before: radiators above, floor heating below, the share as stored, the nameplate figure.
-    _p3_twin = _oe_replace(_p3_p, upper_floor_emitter=None, lower_floor_emitter=None, zone_emitters=(), emitter_evidence=0.0)
-    _p3_got, _p3_want = (_p3_walk(p, _p3_weather, _p3_rng_power, _p3_start) for _p3_rng_power in (_p3_rng.uniform(0.0, 3.0, 12),) for p in (_p3_p, _p3_twin))
-    _p3_same = len(_p3_got) == len(_p3_want) and all(np.array_equal(a, b) for a, b in zip(_p3_got, _p3_want))
-    if not (_p3_same and [s.cap for s in _oe_em.slabs(_p3_p)] == ["slab"] and _oe_em.evidence_stay(_p3_p) == ("no_valve" if _p3_k % 3 == 0 else "one_kind_two_floors")):
-        _p3_moved.append(_p3_k)
-R.check("one emitter kind on both floors: 48 random houses run today's bits, scalar, batch and held, and name the stay one_kind_two_floors",
-        not _p3_moved, f"{_p3_moved}. {_P3}")
+# 1. Ruling A deleted: one emitter kind on both floors runs as told with its own slabs/airs.
+_p3_ff = _fl_house(_FL_FLOOR, _FL_FLOOR, **_FL_VALVE)
+_p3_rr = _fl_house(_FL_RAD, _FL_RAD, **_FL_VALVE)
+R.check("Ruling A deleted: floor/floor has two slabs, radiators/radiators has none, neither stays one_kind_two_floors",
+        [s.cap for s in _oe_em.slabs(_p3_ff)] == ["upper_slab", "slab"]
+        and [s.cap for s in _oe_em.slabs(_p3_rr)] == []
+        and _oe_em.evidence_stay(_p3_ff) is None
+        and _oe_em.evidence_stay(_p3_rr) is None
+        and _oe_em.runs_as_told(_p3_ff)
+        and _oe_em.runs_as_told(_p3_rr),
+        f"{[s.cap for s in _oe_em.slabs(_p3_ff)]} {[s.cap for s in _oe_em.slabs(_p3_rr)]}")
 _p3_setup = {c: _fl_entry(*c) for c in ((_FL_FLOOR, _FL_FLOOR), (_FL_RAD, _FL_RAD))}
-R.check("the setup stores today's share for such a house, 0 for floor heating and 1 for radiators, and it is read as stored, the mass with it",
-        [e["radiator_power_fraction"] for e in _p3_setup.values()] == [0.0, 1.0]
-        and all((p := _oe_P.from_config({**e, "radiator_power_fraction": share})).radiator_power_fraction == share
-                and p.upper_floor_thermal_mass == e["upper_floor_thermal_mass"] for e in _p3_setup.values() for share in (0.0, 1.0, 0.3)), _P3)
-R.check("null: two kinds, one on each floor, run as told",
-        all(_oe_em.evidence_stay(_fl_house(*c, **_FL_VALVE)) is None and _oe_em.runs_as_told(_fl_house(*c)) for c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD))))
-R.check("the condition does not outlive the strength learned for each floor (emitter_learning.py)",
-        not (Path(_oe_em.__file__).parent / "emitter_learning.py").exists(), _P3)
+R.check("setup stores the upper floor area share for one-kind two-floor houses, not 0 or 1",
+        all(0.0 < e["radiator_power_fraction"] < 1.0 for e in _p3_setup.values()),
+        f"{ {c: e["radiator_power_fraction"] for c, e in _p3_setup.items()} }")
+
+# 2. EmitterLearner core unit checks (one-time seed, gates, room_frozen, separability, disagreement, decay, water_moves, round-trip).
+_p3_p = _oe_P(
+    two_zone_enabled=True, mixing_valve_mode="manual",
+    upper_floor_emitter=_FL_RAD, lower_floor_emitter=_FL_FLOOR,
+    upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.08,
+    upper_floor_thermal_mass=6.0, lower_floor_thermal_mass=6.0,
+    slab_thermal_mass=5.0, slab_heat_transfer=0.8,
+    inter_zone_transfer=0.25, internal_gains=0.30,
+    buffer_tank_volume=500.0, buffer_tank_heat_loss=0.003,
+)
+
+# One-time seed from Part 1 emitter_evidence position.
+_p3_seed_lr = _p3_el.EmitterLearner()
+_p3_seed_lr.load(None, _p3_p, {"position": 1.0, "windows": 4, "scores": [0.0] * 11, "ends": [1.0, 1.0, 0.1, 0.2]})
+R.check("emitter_output seeds once from Part 1 emitter_evidence position",
+        _p3_seed_lr.seeded_from_evidence and all(abs(s - 1.0) < 1e-9 for s in _p3_seed_lr.scales),
+        f"{_p3_seed_lr.seeded_from_evidence} {_p3_seed_lr.scales}")
+_p3_seed_lr2 = _p3_el.EmitterLearner()
+_p3_seed_lr2.load(_p3_seed_lr.as_dict(), _p3_p, {"position": 0.0, "windows": 9, "scores": [0.0] * 11, "ends": [1.0, 1.0, 0.1, 0.2]})
+R.check("once emitter_output is stored, emitter_evidence is not re-read",
+        _p3_seed_lr2.seeded_from_evidence and all(abs(s - 1.0) < 1e-9 for s in _p3_seed_lr2.scales))
+
+# no_outlet gate.
+_p3_no_out = _p3_el.EmitterLearner()
+_p3_no_out.observe(_p3_p, _p3_el.make_sample(
+    _p3_p, 0.0, tank_c=40.0, outlet_c=None, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+    pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=False, reading_valid=False))
+R.check("no_outlet gate leaves learner inert and reports no_outlet",
+        _p3_no_out.count == 0 and _p3_no_out.reason == "no_outlet", f"{_p3_no_out.reason}")
+
+# No heat meter: pump-on cycles do not close store windows, pump-off cycles do.
+_p3_nom = _p3_el.EmitterLearner()
+for _step in range(16):
+    _h = _step * (10.0 / 60.0)
+    _p3_nom.observe(_p3_p, _p3_el.make_sample(
+        _p3_p, _h, tank_c=45.0 - 0.1 * _step, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+        pump_heat_kw=5.0, pump_on=True, has_heat_meter=False, has_outlet=True))
+_p3_on_count = _p3_nom.count
+for _step in range(16):
+    _h = 2.75 + _step * (10.0 / 60.0)
+    _p3_nom.observe(_p3_p, _p3_el.make_sample(
+        _p3_p, _h, tank_c=45.0 - 0.35 * _step, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+        pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True))
+R.check("without heat meter, pump-on windows are skipped and pump-off windows close",
+        _p3_on_count == 0 and _p3_nom.count >= 1, f"on={_p3_on_count} total={_p3_nom.count}")
+
+# Missing reading voids window and enforces 2h settle wait.
+_p3_gap = _p3_el.EmitterLearner()
+_p3_gap.observe(_p3_p, _p3_el.make_sample(
+    _p3_p, 0.0, tank_c=45.0, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+    pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
+_p3_gap.observe(_p3_p, _p3_el.make_sample(
+    _p3_p, 0.25, tank_c=None, outlet_c=None, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+    pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True, reading_valid=False))
+for _h in (0.5, 1.0, 1.5, 2.0):
+    _p3_gap.observe(_p3_p, _p3_el.make_sample(
+        _p3_p, _h, tank_c=44.0 - _h, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+        pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
+R.check("missing reading enforces 2h settle wait before reopening windows",
+        _p3_gap.count == 0, f"count={_p3_gap.count}")
+
+# room_frozen keeps Source 1 learning while pausing Source 2.
+_p3_frz = _p3_el.EmitterLearner()
+for _i in range(28):
+    _h = _i * 0.25
+    _p3_frz.observe(_p3_p, _p3_el.make_sample(
+        _p3_p, _h, tank_c=52.0 - 0.3 * _i, outlet_c=38.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+        pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True, room_frozen=True))
+R.check("source 1 still learns while room_frozen stops source 2",
+        _p3_frz.count >= 1 and sum(_p3_frz.zone_counts) == 0, f"cnt={_p3_frz.count} zcnt={_p3_frz.zone_counts}")
+
+# Tank rising while pump off signals unmetered heat and voids window.
+_p3_unm = _p3_el.EmitterLearner()
+_p3_unm.observe(_p3_p, _p3_el.make_sample(
+    _p3_p, 0.0, tank_c=40.0, outlet_c=36.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+    pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
+_p3_unm.observe(_p3_p, _p3_el.make_sample(
+    _p3_p, 0.5, tank_c=40.5, outlet_c=36.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+    pump_heat_kw=0.0, pump_on=False, has_heat_meter=True, has_outlet=True))
+R.check("tank rising with pump off voids the open window",
+        _p3_unm._store_win is None, f"{_p3_unm._store_win}")
+
+# Disagreement guard: 10 on + 10 off windows with >30% gap hold scales and report states_disagree.
+_p3_dis = _p3_el.EmitterLearner()
+_p3_dis.ensure_specs(_p3_p)
+_p3_dis.on_residuals = [0.25] * 10
+_p3_dis.off_residuals = [-0.25] * 9
+_p3_dis._record_state_residual(_p3_el._StoreWindow(0.0, 45.0, np.array([1.0, 1.0]), on_kwh=0.0, off_seen=True), 2.5)
+_p3_dis._update_reason()
+_p3_diag = _p3_dis.diagnostics_view(_p3_p)
+R.check("states_disagree trips past 10 on and 10 off windows with >30% gap and publishes both means",
+        _p3_dis.states_disagree and _p3_diag["stands_still"] == "states_disagree" and _p3_diag["states_disagree"] is not None,
+        f"{_p3_diag}")
+
+# Separability: non-separable zone reports total_only.
+_p3_sep = _p3_el.EmitterLearner()
+_p3_sep.ensure_specs(_p3_p)
+_p3_sep.count = 1
+_p3_sep._last_rooms_read = (True, False)
+_p3_sep._update_reason()
+_p3_sep_diag = _p3_sep.diagnostics_view(_p3_p)
+R.check("high-uncertainty unread zone reports no_sensor/total_only",
+        _p3_sep_diag["zones"][1]["reason"] == "no_sensor" and _p3_sep_diag["stands_still"] == "total_only",
+        f"{_p3_sep_diag["zones"]}")
+
+# Water-temperature extrapolation widens uncertainty away from average excess.
+_p3_ext = _p3_el.EmitterLearner()
+_p3_ext.ensure_specs(_p3_p)
+_p3_ext.A = np.diag([400.0, 400.0])
+_p3_ext.B = np.array([400.0, 400.0])
+_p3_ext.excess_sum, _p3_ext.excess_weight, _p3_ext.excess_max = 10.0, 1.0, 12.0
+_, _sd_near = _p3_ext.output_at(31.0, 21.0)
+_, _sd_far = _p3_ext.output_at(55.0, 21.0)
+R.check("extrapolating far from average learned excess widens published uncertainty",
+        _sd_far > _sd_near, f"near={_sd_near:.4f} far={_sd_far:.4f}")
+
+# Quarter rule & closed-circuit replay (Carry 2 + Section 9).
+_p3_sz = _zk_zl.SplitZone("lower", 0.08, 6.0)
+_p3_st = _oe_State(upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=-5.0)
+R.check("quarter rule holds loss-ratio learning above 25% of zone loss behind a valve and allows below 25%",
+        not _zk_zl.emitter_under_quarter(_p3_p, _p3_sz, _p3_st, 0.60)
+        and _zk_zl.emitter_under_quarter(_p3_p, _p3_sz, _p3_st, 0.40)
+        and _zk_zl.emitter_under_quarter(_oe_replace(_p3_p, mixing_valve_mode="none"), _p3_sz, _p3_st, 5.0))
+
+_p3_ng = _oe_replace(_zk_valve, emitter_output=(("g0", 1.2), ("g1", 0.8)))
+_p3_one_closed = _zk_zl.replay_params(_p3_ng, (1.0, 0.0))
+_p3_all_closed = _zk_zl.replay_params(_p3_ng, (0.0, 0.0))
+R.check("replay_params closes non-calling groups via zone_water_moves so learned emitters draw 0",
+        _oe_em.zone_conductances(_p3_one_closed)[1] == 0.0
+        and _oe_em.zone_conductances(_p3_one_closed)[0] > 0.0
+        and _oe_em.zone_conductances(_p3_all_closed) == [0.0, 0.0],
+        f"{_oe_em.zone_conductances(_p3_one_closed)} {_oe_em.zone_conductances(_p3_all_closed)}")
+
+# Null control: empty emitter_output + emitter_open_part=1.0 gives exact nameplate figure.
+R.check("emitter_circuits null control stays exact nameplate with empty emitter_output",
+        _oe_em.valve_ua(_p3_p) == _oe_em.nameplate_ua(_p3_p) and not _oe_em.moved(_p3_p))
 
 
 R.section("R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp")
