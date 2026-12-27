@@ -10481,11 +10481,11 @@ _PF_OUTLET = 55.0
 _pf_wp = _pf_plant("wood coil, 100 L wood tank", _pf_pc.TWO_TANK)
 _pf_model = _pf_tm.ThermalModel(_pf_wp)
 _pf_dp = _PfPlanner(_pf_model, _PfCfg())
-_pf_pl = [(float(_pf_dp._dhw_planner_draws(np.array([15.0]), np.array([55.0]), 0.25)[0]), _pf_model.apply_dhw_coil(_pf_state(45.0, 55.0), 15.0, t, 0.25))
-          for t in (25.0, 40.0, 55.0)]
+_pf_pl = [(float(_pf_dp._dhw_planner_draws(np.array([15.0]), np.array([55.0]), dt)[0]), _pf_model.apply_dhw_coil(_pf_state(45.0, 55.0), 15.0, t, dt))
+          for dt in (0.25, 1.0) for t in (25.0, 40.0, 55.0)]
 R.check("D2-s1-04: the planner credits what the walk's coil gives at the mixed-use temperature or above, never more below it",
         all(plan >= walk - 1e-9 for plan, walk in _pf_pl)
-        and all(abs(_pf_pl[i][0] - _pf_pl[i][1]) < 1e-9 for i in (1, 2)), f"{_pf_pl}")
+        and all(abs(_pf_pl[i][0] - _pf_pl[i][1]) < 1e-9 for i in (1, 2, 4, 5)), f"{_pf_pl}")
 
 # The plan's own ceilings read the same bound.
 _pf_cm = _pf_plant("pump outlet 55 C", buffer_max_temp=70.0)

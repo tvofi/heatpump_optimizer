@@ -66,6 +66,7 @@ from .thermal_model import (
     dhw_power_kw,
     heat_per_cop_kw,
 )
+from .valve_store import dhw_coil_debit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -850,8 +851,9 @@ class DhwPlanner:
         wood_temps: np.ndarray | None,
         dt: float,
     ) -> np.ndarray:
-        """Coil-reduced draws for planning. Caller keeps the raw array for physics,
-        whose walk holds the relief to what the wood tank has (``apply_dhw_coil``)."""
+        """Coil-reduced draws for planning. Caller keeps the raw array for physics.
+        The relief is held to what the wood tank has, as ``apply_dhw_coil`` holds
+        it, at the most a tap asks (a draw scale of 1)."""
         if wood_temps is None:
             return raw_draw_rates
         p = self.model.params
@@ -862,7 +864,8 @@ class DhwPlanner:
         inlet = p.dhw_inlet_reference
         for i, rate in enumerate(raw_draw_rates):
             idx = i if i <= last else last
-            out[i] = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)[0]
+            left, coil = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)
+            out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
         return out
 
     def _ready_when_full(self, store: DhwStore, ready: np.ndarray, floors: np.ndarray, h: _Horizon, least_kw: float) -> np.ndarray:

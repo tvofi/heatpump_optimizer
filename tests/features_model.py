@@ -7610,11 +7610,9 @@ for _vol in (50.0, 500.0):
             _st = _hm_tm.ThermalState(wood_tank_temperature=_wood)
             _walk = _cr_m.apply_dhw_coil(_st, _rate, 60.0, 0.25)
             _plan = float(_pl_dp.DhwPlanner._dhw_planner_draws(_cr_pl, np.array([_rate]), np.array([_wood]), 0.25)[0])
-            _full = _st.wood_tank_temperature > _cr_p.dhw_inlet_reference  # the walk found the credit in the tank
-            if (_plan != _walk) if _full else (_plan > _walk):
+            if _plan != _walk:
                 _cr_bad.append((_vol, _wood, _rate, _plan, _walk))
-R.check("the planner's coil credit is the walk's own wherever the wood tank holds it; the walk alone holds it to an emptier tank",
-        not _cr_bad, repr(_cr_bad))
+R.check("the planner's coil credit is the walk's own, a wood tank too small to give it included", not _cr_bad, repr(_cr_bad))
 
 _lv_bad = []
 for _tz_on in (False, True):
