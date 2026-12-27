@@ -1,0 +1,34 @@
+SURVIVED               NULL_CONTROL                   Before-stop hook for the heating circulation pump failed: hook failed
+KILLED(rc=1,n=1)       tb_drop_vol_in_config          FAIL a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone 
+KILLED(rc=1,n=3)       tb_drop_combi                  FAIL a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone 
+KILLED(rc=1,n=1)       tb_drop_nzone                  FAIL a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone 
+KILLED(rc=1,n=2)       tb_drop_wood_clause            FAIL a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone 
+KILLED(rc=1,n=1)       tb_only_not_wood               FAIL a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone 
+KILLED(rc=1,n=14)      tb_only_two_tank               FAIL a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone 
+KILLED(rc=1,n=1)       fs_drop_external_heat          FAIL the tank line reads the store that a fire or an outside source warms: the wood tank's top, else the buffe
+KILLED(rc=1,n=1)       fs_always_buffer               FAIL the tank line reads the store that a fire or an outside source warms: the wood tank's top, else the buffe
+KILLED(rc=1,n=2)       ms_ceiling_95                  FAIL each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at e
+KILLED(rc=1,n=1)       ms_drop_margin                 FAIL each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at e
+KILLED(rc=1,n=1)       ms_outdoor_gt_0                FAIL each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at e
+KILLED(rc=1,n=2)       rw_early_02                    FAIL the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest t
+KILLED(rc=1,n=14)      rw_strict_top                  FAIL the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest t
+KILLED(rc=1,n=5)       rw_warmest_not_coldest         FAIL the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest t
+KILLED(rc=1,n=2)       ts_drop_wait                   FAIL it holds until the coldest zone is back at that target, and its own changes wait 30 minutes  [((True, Fal
+KILLED(rc=1,n=1)       ts_drop_exercise               FAIL a stand of 24 h is broken for 10 minutes and goes on while the rooms stay warm  [((True, False, 'kept'), 
+KILLED(rc=1,n=1)       ts_drop_clock_back             FAIL a clock set back leaves the age unknowable: no wait is counted from it  [(False, False, 'kept')]
+KILLED(rc=1,n=2)       away_drop_planned_end          FAIL the band is the solve's own over the next 24 h: its highest target, set back while away, and the configur
+KILLED(rc=1,n=3)       away_1_step_not_96             FAIL the band is the solve's own over the next 24 h: its highest target, set back while away, and the configur
+KILLED(rc=1,n=2)       lf_after_ventilation           FAIL a learner of the room is refused while the pump stands, ahead of an open window, so the window detector i
+KILLED(rc=1,n=1)       lf_drop_store_mixed            FAIL a pump that stood refuses every kind that reads heat reaching a room, the comfort and the occupancy kind 
+KILLED(rc=1,n=1)       lf_drop_ratio_still            FAIL a pump that stood refuses every kind that reads heat reaching a room, the comfort and the occupancy kind 
+KILLED(rc=1,n=1)       or_closing_after_before        FAIL cancelling the first async_let_go inside before_stop leaves closing=True and retry runs before_stop once 
+KILLED(rc=1,n=1)       or_drop_reason_stop            FAIL null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and rest
+KILLED(rc=1,n=1)       or_take_stop_no_discard        FAIL a concurrent turn_off during or after before_stop cannot run or leave switch.circ off, and the stop exemp
+KILLED(rc=1,n=1)       or_full_wait_before_stop       FAIL a hung circulation write or hanging/raising before_stop never starves pump_arbiter_supply restore on stop
+KILLED(rc=1,n=3)       circ_drop_alone_guard          FAIL null control: a pump today's own rule has stopped is left as it is, and nothing is closed  [([('turn_off'
+KILLED(rc=1,n=3)       circ_drop_for_stop             FAIL when Home Assistant stops via off_restore.async_let_go before EVENT_HOMEASSISTANT_STOP, a pump only the t
+KILLED(rc=1,n=1)       circ_live_outdoor_to_state     FAIL null control: every row that stays as today tells the pump to run, and records no stop  [{'outdoor lost':
+KILLED(rc=1,n=1)       coord_drop_forget_stop         FAIL the stop is forgotten when the pump is handed back: Off, a stale plan, a day of cooling, an Off whose res
+KILLED(rc=1,n=1)       rooms_drop_top_cap             FAIL a listed room's own heating target counts, up to the top of the band; one that is off, stale or has none 
+KILLED(rc=1,n=2)       lf_drop_comfort                FAIL a pump that stood refuses every kind that reads heat reaching a room, the comfort and the occupancy kind 
+KILLED(rc=1,n=1)       lf_drop_occupancy              FAIL a pump that stood refuses every kind that reads heat reaching a room, the comfort and the occupancy kind 

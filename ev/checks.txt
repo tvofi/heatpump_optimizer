@@ -1,0 +1,20 @@
+head: 0922c56a7cee3df4e6c514850dfeecb08600fe40
+merge-base: 4d5b96bb01332597d49d4138b425ee278c4b6766
+origin/main: 4d5b96bb01332597d49d4138b425ee278c4b6766
+roles-diff-on-main: empty
+merge-tree: exit 0, tree 8e27362546b7c4a9d184192650d073cec689a067
+diff-stat: 36 files changed, 1438 insertions(+), 131 deletions(-)
+delta-e97c9da964-to-0922c56a7c: 577b0352e2 (origin/main merge, tools/ci/selftest_closures.json only) + 0922c56a7c (dev/programme/delivery/4962.md only); zero custom_components/ or tests/ delta
+protected-files: VERSION, manifest.json, RELEASE_NOTES.md, tests/golden/claimed_drift.txt, tests/golden/card_claimed_drift.txt untouched
+structure.py: PASS (class_excess_loc=15391<=15391, max_class_loc=6603<=6603, module_excess_loc=19710<=19710, methods_over_150=11, functions_cc_over_15=24, in_function_copies=2, duplication_copies=1, seam_cut_total=400, dead_top_level_symbols=0, dead_methods=0)
+closure.py no-copies: PASS (closure: no test file defines a symbol production also defines)
+guard_pins.py: PASS (ALL 658 GUARD PIN CHECKS PASSED)
+features_actuation.py: PASS (ALL 671 FEATURE CHECKS (ACTUATION SEAM) PASSED)
+features_model.py circ slice: PASS (2/2 checks passed via standalone section runner)
+targeted-mutants: 34 total, 33 killed, 1 survived (NULL_CONTROL rc=0); see ev/mutants.txt
+ref_privacy.py --check: PASS (38 file(s) with a push site, 14 guarded, 1176 line(s) added since 4d5b96bb0133 judged, 0 refused)
+ref_privacy.py guard: exit 0 (refs/heads/handoff/r12-owner-circulation-planning-p1-r4 over origin/main --strict)
+closures.json: dev/audit/harnesses/r12_circulation_tank_stop.py listed in inert_reads for tests/class_ratchet.py and tests/harness_headers.py
+translations: strings.json and da/de/en/fi/nb/sv.json all update options.step.building.sections.circulation.data_description.space_circulation_pump_entity
+archscore/gate.py: not completed (combined command hit 10 min wall timeout under shared CPU load after structure.py and closure.py passed)
+not-run: full tests/features_model.py, tests/doc_claims.py, tests/entities.py, tools/pr/ci_predict.py, tests/mutation_table.py, r12_circulation_tank_stop.py full D12 sweep (d12_no_worse/rows.json absent from checkout), live GitHub check-runs (no gh access in this seat)
