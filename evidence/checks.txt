@@ -1,0 +1,42 @@
+HEAD: 439542f59836fbd61b749c3c1d168c6224c4d02d (PR #4959, OPEN)
+Base: 5058e9d1086f91df5e33afec140ce3120f1197e2 (origin/main merge-tree clean: f34efdb0f52f8ada49281fc647ae879412edec6e)
+Authored code head: cacaaa4b088f361dd3c06b7ff52a67cb67d130c8
+review_carry cacaaa4b088f -> 439542f59836: CARRY (dev/programme/delivery/4959.md only)
+dev/governance/roles/ diff vs origin/main: empty
+Forbidden files (VERSION, manifest.json, RELEASE_NOTES.md, *_budgets.json): untouched
+git diff --stat 5058e9d1086f91df5e33afec140ce3120f1197e2...HEAD:
+  4 files changed, 316 insertions(+), 8 deletions(-)
+  dev/programme/delivery/4959.md (+1)
+  tests/card.mjs (+2/-2)
+  tests/features_surface.py (+185)
+  tests/plant_cells.py (+128/-6)
+node --check tests/card.mjs: exit 0
+ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 296 line(s) added since 5058e9d1086f judged, 0 refused (rc 0)
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 5058e9d1086f (rc 0)
+CI arch-score / arch-score (job 161213611988): Architecture score: dS +0.0000 NULL
+CI tests / closures (job 161213613630): tests/card.mjs (exit 0), tests/features_surface.py (exit 0)
+CI tests / mutation (job 161213611535): MUTATION TABLE PASSED (empty scope)
+CI pr-contract / pr-contract (job 161231537122): FAILURE (code-scanning alerts 89 and 90 (py/redos) unanswered in ## Red checks; FIGURES: 8 resolved, 1 not verified, 0 refused; CARRY-AUDIT: 0 finding item(s))
+CI tests / nightly-status (job 161213610448): FAILURE (pre-existing red-history across 4 commits)
+CI governance / instrument-self-tests (job 161213610159): CANCELLED (timed out at ~45m after ci_predict self-test: 0 failed)
+CI gate (job 161233272123): queued
+Population re-derivation (python3 tests/plant_cells.py):
+  992 cells (22 d12-installs + 896 cartesian + 74 base/toggle), 992 unique labels
+  CLI classification mismatch vs direct classify_cell: 0
+  REGIMES: ('no_valve', 'single_tank_valve', 'two_tank_4way', 'valve_upper_direct_slab')
+  Regime counts: no_valve=494, single_tank_valve=344, two_tank_4way=126, valve_upper_direct_slab=28
+  Validity: 239 valid / 753 invalid (layout_invalid_for_plant=305, combi_needs_store=136, both=312)
+  Options validity: 235 valid / 757 invalid (+hybrid_needs_valve=2, +hybrid_two_tank=2)
+  stale_stored_layout: 617 total; sole non-cartesian = ['two tank + room heat']; fallback mismatches = 0
+  Distinct tags in population: 38 (room_source_refused exercised in null control only)
+  zone_groups_present=0, nzone_mismatch=0, direct topology_layout_valid mismatch=0
+  no_cooling_circuit=True cells: 0
+  dhw_exchanger=jacket & combi_tank_active cells: 0
+  dhw_combi_tank_enabled & not dhw_enabled cells: 0
+  room_source multi-refusal example (distinct):
+    {'room_source_a_kind': 'room_source_needs_input', 'room_source_b_power_entity': 'room_source_entity_shared'}
+    -> ['room_source_entity_shared', 'room_source_needs_input']
+  closures.json: 7 entries referencing tests/plant_cells.py all include hybrid_source, room_source, wood_fuel, mixing_valve, process_plant
+  selftest_closures.json: 0 entries referencing tests/plant_cells.py
+  tests/ directory grep for classification consumers of plant_cells CLI: 0
+dev/audit/harnesses/features_freeze.py --check: FEATURES FREEZE: HOLDS (0 refusal(s)) (rc 0)
