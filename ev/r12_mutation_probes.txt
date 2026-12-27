@@ -1,0 +1,31 @@
+ENTITIES R12 PROBES: {
+  "single_quote_hit": [
+    "k: weekdays"
+  ],
+  "single_quote_possessive_ok": [],
+  "foreign_cjk_hit": [
+    "k: \u771f\u7684"
+  ],
+  "foreign_clean_ok": [],
+  "equal_price_en_hit": true,
+  "equal_price_docs_473_hit": true,
+  "third_en_hit": true,
+  "third_de_dative_hit": true,
+  "third_de_nominative_MISS": false,
+  "twenty_more_en_hit": true,
+  "twenty_more_sv_fler_MISS": false,
+  "twenty_more_sv_mer_hit": true
+}
+README lang match: 6 languages (English, Swedish, German, Finnish, Norwegian Bokmål and Danish)
+README settings pages match: 25 settings pages
+docs/configuration.md has 'settings pages': False
+strings.json: sq=0 fg=0
+translations/da.json: sq=0 fg=0
+translations/de.json: sq=0 fg=0
+translations/en.json: sq=0 fg=0
+translations/fi.json: sq=0 fg=0
+translations/nb.json: sq=0 fg=0
+translations/sv.json: sq=0 fg=0
+DOCS HIT TWENTY_MORE docs/configuration.md:274: | How strictly to hold the temperature | 5.0 | 0.1–20 | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
+DOCS HIT EQUAL_PRICE docs/configuration.md:473: | Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. Priced the same way; free solar gain can still carry a room past it. |
+DOCS HIT 0.17 docs/configuration.md:1406: | Heat pump COP loss at max power | zero (no loss) | 0–0.5 | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |

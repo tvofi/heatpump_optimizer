@@ -1,0 +1,21 @@
+ README.md                                          |  61 ++++---
+ custom_components/heatpump_optimizer/strings.json  |  56 +++---
+ .../heatpump_optimizer/translations/da.json        |  62 +++----
+ .../heatpump_optimizer/translations/de.json        |  80 ++++-----
+ .../heatpump_optimizer/translations/en.json        |  56 +++---
+ .../heatpump_optimizer/translations/fi.json        |  64 +++----
+ .../heatpump_optimizer/translations/nb.json        |  64 +++----
+ .../heatpump_optimizer/translations/sv.json        |  82 ++++-----
+ dev/audit/config/supported_installs.json           |   2 +-
+ dev/programme/delivery/4965.md                     |   1 +
+ docs/CONTRIBUTING.md                               |  18 +-
+ docs/configuration.md                              | 156 +++++++++--------
+ docs/heat-curve.md                                 |   6 +-
+ docs/img/readme/make_readme_figures.py             |   2 +-
+ docs/img/setup/01-first-screen.png                 | Bin 200752 -> 187247 bytes
+ docs/img/setup/render_first_screen.mjs             |  12 ++
+ docs/index.html                                    |   2 +-
+ docs/setup.md                                      |  45 +++--
+ tests/doc_claims.py                                |  58 +++++-
+ tests/entities.py                                  | 195 +++++++++++++++++++++
+ 20 files changed, 651 insertions(+), 371 deletions(-)

@@ -1,0 +1,6 @@
+closure.py no-copies: closure: no test file defines a symbol production also defines
+env_drift.py --claims-only origin/main: claims hygiene: origin/main ok
+ref_privacy.py --check --base origin/main --head HEAD: 38 file(s) with a push site, 14 guarded, 4987 line(s) added since 4d5b96bb0133 judged, 0 refused
+protected files (VERSION, manifest.json, RELEASE_NOTES.md, *_budgets.json): NONE TOUCHED
+git merge-tree --write-tree origin/main HEAD: 372e96a845c4033f554787b6f1b284f7c6a7ec2d (exit 0)
+role drift (dev/governance/roles/): empty

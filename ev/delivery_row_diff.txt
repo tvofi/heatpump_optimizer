@@ -1,0 +1,7 @@
+diff --git a/dev/programme/delivery/4965.md b/dev/programme/delivery/4965.md
+new file mode 100644
+index 0000000000..00da0c265d
+--- /dev/null
++++ b/dev/programme/delivery/4965.md
+@@ -0,0 +1 @@
++- [#4965](https://github.com/tvofi/heatpump_optimizer/pull/4965) — **open**, docs(r12): Batch 8 — R12-TEXT-product-strings + R12-TEXT-docs-setup (R12-TEXT-product-strings)

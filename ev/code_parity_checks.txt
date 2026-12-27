@@ -1,0 +1,25 @@
+partload_derate_limit(1.0, 5.0) = 0.444444
+partload_derate_limit(4.0, 5.0) = 0.166667
+0.16 < limit(4,5): True
+0.17 < limit(4,5): False
+strings.json == translations/en.json: True
+strings.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+translations/da.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+translations/de.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+translations/en.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+translations/fi.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+translations/nb.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+translations/sv.json: weekdays 06:00-08:30 -> [(6.0, 8.5)]
+docs/img/setup/01-first-screen.png dims: (1360, 1574)
+config.step.user.data.scenario_savings_enabled: Configure optional scenario savings
+config.step.user.data_description.scenario_savings_enabled: Optional: compare against a counterfactual electricity price scenario after initial setup.
+da labels: model_restart='Rådgiver for modelgenstart', dhw_mixed='Varmt vand: blandet', room_spread='Rumtemperaturspredning', pred_acc='Forudsigelsesnøjagtighed', quick_setup='Hurtig opsætning'
+de labels: model_restart='Modellneustart-Ratgeber', dhw_mixed='Warmwasser-Mischwasser', room_spread='Räume: Temperaturspanne', pred_acc='Vorhersagegenauigkeit', quick_setup='Schnelleinrichtung'
+en labels: model_restart='Model Restart Advisor', dhw_mixed='DHW Mixed Water', room_spread='Room Temperature Spread', pred_acc='Prediction Accuracy', quick_setup='Quick setup'
+fi labels: model_restart='Mallin uudelleenaloituksen neuvoja', dhw_mixed='Käyttövesi: sekoitettu', room_spread='Huonelämpötilojen hajonta', pred_acc='Ennustetarkkuus', quick_setup='Pika-asennus'
+nb labels: model_restart='Modellomstartsrådgiver', dhw_mixed='Varmtvann: blandet', room_spread='Rom: temperaturspredning', pred_acc='Prediksjonsnøyaktighet', quick_setup='Hurtigoppsett'
+sv labels: model_restart='Råd om omstart av modellen', dhw_mixed='Varmvatten blandat', room_spread='Rummens temperaturspridning', pred_acc='Prognosnoggrannhet', quick_setup='Snabb installation'
+docs/configuration.md:274: | How strictly to hold the temperature | 5.0 | 0.1–20 | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
+docs/configuration.md:473: | Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. Priced the same way; free solar gain can still carry a room past it. |
+docs/configuration.md:1299: | Wood type | Mixed | Birch · Pine · Mixed | The billed species. Used with packing and the price below to get a SEK/kWh figure for the cheaper-than-pump sensor. |
+docs/configuration.md:1406: | Heat pump COP loss at max power | zero (no loss) | 0–0.5 | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
