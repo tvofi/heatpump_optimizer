@@ -8426,7 +8426,7 @@ async def _lb_store(learner, missed, hold):
             temps = {0: 50.0, 30: 49.9, 60: 49.8}
         else:
             coord = _lb_coord(clock, buffer_tank_temp_entity="sensor.buffer")
-            learn, count = coord._async_learn_buffer_cooling, lambda: coord._buffer_cooling_samples
+            learn, count = learners_of(coord).async_learn_buffer, lambda: learners_of(coord).buffer_cooling_samples
             temps = {0: 40.0, 30: 39.85, 60: 39.7}
         await learn(temps[0])
         if hold:
@@ -8455,7 +8455,7 @@ def _lb_daily(hold, tank=False):
         lead = _LB_LEADS[-1]
         for minute in range(0, 3 * 24 * 60, 30):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
             coord._pending_prediction = {"when": clock.at - timedelta(minutes=30)}
             coord._record_accuracy()
             tracker.note_lead_prediction(clock.at + timedelta(hours=lead), lead, 21.0)
@@ -8479,9 +8479,9 @@ def _lb_pair(hold):
         if hold:
             _lb_hold(coord, clock, 0)
         clock.to(30)
-        coord._close_fabric_interval()
+        learners_of(coord)._close_interval()
         clock.to(60)
-        coord._close_fabric_interval()
+        learners_of(coord)._close_interval()
         coord._record_accuracy()
         return len(coord._accuracy.samples)
 
@@ -8504,7 +8504,7 @@ def _lb_step(hold):
             _lb_hold(coord, clock, 5)
         for minute in (30, 60, 90):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
         _asyncio.run(coord._run_system_identification([1.0] * 48))
         return why
 
@@ -8520,7 +8520,7 @@ def _lb_default(last_cycle):
         coord = _lb_coord(clock)
         for minute in (0, 30, *last_cycle):
             clock.to(minute)
-            coord._close_fabric_interval()
+            learners_of(coord)._close_interval()
             if minute == 30:
                 _lb_hold(coord, clock, 31)
         return coord._learning_frozen()
@@ -8566,7 +8566,7 @@ def _lb_asks(run):
 def _lb_settle(coord, clock):
     """The accuracy pass at minute 60 on a prediction from minute 0, a space interval drawing power."""
     coord._pending_prediction = {"when": clock.at, "power": 2.0, "split": (2.0, 0.0), "predicted_temp": 21.0}
-    coord._flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
+    learners_of(coord).flow_bias.last_supply_c, coord._measured_power = 35.0, 2.0
     clock.to(60)
     coord._observe_frequency = lambda *_a: None  # a point reading, on the default
     coord._dhw_probe_temperature = lambda: None
@@ -8584,11 +8584,11 @@ def _lb_tank(coord, clock):
 def _lb_curve(coord, clock):
     """The curve learner's reading at 60, the room last read at 30."""
     clock.to(30)
-    coord._close_fabric_interval()
+    learners_of(coord)._close_interval()
     clock.to(60)
     real, _lb_cm.heat_curve.commanded = _lb_cm.heat_curve.commanded, lambda _cfg: True
     try:
-        coord._track_curve_comfort(clock.at)
+        learners_of(coord).track_comfort(clock.at)
     finally:
         _lb_cm.heat_curve.commanded = real
 
