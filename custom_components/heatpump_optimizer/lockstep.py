@@ -113,7 +113,7 @@ def _evaluate(lanes: Sequence[_Lane]) -> None:
         lane.answer = own
 
 
-def _drive(lanes: list[_Lane]) -> None:
+def _step_drive(lanes: list[_Lane]) -> None:
     """Let every started lane run to its end, a round of batches at a time."""
     running, left = lanes, len(lanes)
     while running:
@@ -153,7 +153,7 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
         for index, work in enumerate(works):
             lanes.append(_Lane(partial(work, shares(index))))
             lanes[index].thread.start()
-        _drive(lanes)
+        _step_drive(lanes)
     finally:  # an interrupted caller leaves no thread behind
         for lane in lanes:
             lane.stop()

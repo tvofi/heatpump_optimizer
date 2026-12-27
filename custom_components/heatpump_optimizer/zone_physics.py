@@ -51,7 +51,7 @@ EULER_MONOTONE_MAX_RATIO: float = 1.0
 #: The pump's heat, kW, at a step, the tank temperatures it charges, and the rows of the batch they are.
 PumpHeat = Callable[[int, np.ndarray, Any], np.ndarray]
 
-#: Steps between two looks at which schedules of a batch have parted (``_spans``); until the next look a row that parts is walked
+#: Steps between two looks at which schedules of a batch have parted (``_zone_spans``); until the next look a row that parts is walked
 #: from the span's start. 4, 8 and 16 take the same time within the noise. With no look at all a gradient of 32 groups takes half as long again.
 _SPAN_STEPS = 8
 
@@ -346,7 +346,7 @@ def parted(plans: np.ndarray) -> np.ndarray:
     return np.concatenate([[0], np.where(differs.any(axis=1), differs.argmax(axis=1), differs.shape[1])])
 
 
-def _spans(apart: np.ndarray, n: int) -> list[_Span]:
+def _zone_spans(apart: np.ndarray, n: int) -> list[_Span]:
     """The horizon in spans. A gradient's schedules each move one step of the same plan, so half of what they do is a walk
     another row has made. Rows that have not parted are at the same floats, whatever their order in the batch."""
     ends = np.append(np.arange(_SPAN_STEPS, n, _SPAN_STEPS), n)
@@ -365,7 +365,7 @@ def _horizon_spans(apart: np.ndarray | None, rows: int, n: int) -> list[_Span]:
     if rows == 0 or n == 0:
         return []
     if apart is not None:
-        return _spans(apart, n)
+        return _zone_spans(apart, n)
     together = np.arange(rows)
     return [_Span(0, n, together, np.zeros(rows, dtype=np.intp), together)]
 
