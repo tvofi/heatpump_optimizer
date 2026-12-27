@@ -1,7 +1,10 @@
 {
-  "id": "fix-r12-owner-emitter-p3",
+  "job_id": "fix-r12-owner-emitter-p3",
+  "worker": "cloud-3",
   "state": "done",
-  "worker": "orchestrator",
-  "updated_at": "2026-12-27T11:23:50Z",
-  "note": "retired superseded 15h+ stale claim from cloud-3 to free cloud slots"
+  "updated_at": "2026-12-27T13:05:13Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-emitter-p3@0a1ca9ee172c80fc3882e26753bdca4dda5d6927"
+  ],
+  "note": "Superseded overnight by claim/q12/fix-r12-owner-emitter-p3 (0a1ca9ee17, revise r2 already on origin/handoff/r12-owner-emitter-p3 and handoff-body/r12-owner-emitter-p3@9a86cf38d6). Did not overwrite remote; cleaned up local worktree."
 }
