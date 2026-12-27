@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T11:16:47Z",
+  "updated_at": "2026-12-27T11:19:54Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "ciproxy-combi-layered-null-and-eof",
     "review-r12-owner-combi-layered-c86794fc"
   ],
-  "load_avg": "8.17",
-  "mem_free_mb": 12611,
+  "load_avg": "8.41",
+  "mem_free_mb": 12571,
   "note": "polling queue; 3 active, 5 unclaimed"
 }
