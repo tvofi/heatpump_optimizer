@@ -13607,5 +13607,53 @@ R.check("the same weather is solved once, and another loss or another length ane
         [ops is _ox_far for ops in _ox_again] == [True, False, False]
         and _ox_again[1].phi[0, 0, 0] < _ox_far.phi[0, 0, 0] > _ox_again[2].phi[0, 0, 0])
 
+R.section("R12-ONE-ENGINE-P3: direct slab curve and bypassing zone groups")
+from heatpump_optimizer import thermal_model as _ds_tm, valve_store as _ds_vs, zone_groups as _ds_zg  # noqa: E402
+
+# R12-ONE-ENGINE-P3: a direct slab uses the same steady zone-law curve as a valve-fed slab,
+# and flow_target_for_indoor delegates to valve_flow_set so smart_write, sysid and flow_lift match.
+_ds_cfg = {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "topology_layout": "valve_upper_direct_slab"}
+_ds_dir = _ds_tm.ThermalParameters.from_config(_ds_cfg)
+_ds_fed = _ds_tm.ThermalParameters.from_config({**_ds_cfg, "topology_layout": "slab_shunt"})
+_ds_md, _ds_mf = _ds_tm.ThermalModel(_ds_dir), _ds_tm.ThermalModel(_ds_fed)
+_ds_ud, _ds_uf = _ds_md._zone_loss(0.0, 0.0), _ds_mf._zone_loss(0.0, 0.0)
+_ds_ua = _ds_vs.valve_ua(_ds_dir)
+R.check("R12-ONE-ENGINE-P3: direct slab valve_flow_set and flow_target_for_indoor match the valve-fed zone law",
+        _ds_dir.slab_fed_direct and not _ds_fed.slab_fed_direct
+        and _ds_ud == _ds_uf
+        and _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
+            == _ds_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1])
+        and _ds_md.flow_target_for_indoor(21.0, -15.0)
+            == _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
+        and _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1], (0.5, 0.3))
+            == _ds_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1], (0.5, 0.3)),
+        f"{_ds_md.flow_target_for_indoor(21.0, -15.0)} vs {_ds_mf.flow_target_for_indoor(21.0, -15.0)}")
+_ds_g2 = [
+    {"group_id": "slab", "label": "Slab", "area_share": 0.5, "ua_share": 0.08, "emitter_share": 0.6,
+     "emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.6, "bypasses_valve": True},
+    {"group_id": "direct", "label": "Direct", "area_share": 0.5, "ua_share": 0.08, "emitter_share": 0.4},
+]
+_ds_g3 = [*_ds_g2, {"group_id": "extra", "label": "Extra", "area_share": 0.3, "ua_share": 0.04, "emitter_share": 0.2}]
+_ds_nz_rows = []
+for _ds_lbl, _ds_grps, _ds_tz in (("2g_off", _ds_g2, "off"), ("3g_off", _ds_g3, "off"), ("2g_on", _ds_g2, "on")):
+    _ds_ok = len(_ds_zg.validate_zone_groups_payload(_ds_grps)) == len(_ds_grps)
+    _ds_p = _ds_tm.ThermalParameters.from_config({
+        "zone_groups": _ds_grps, "mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0,
+        "internal_gains": 0.5, "two_zone_mode": _ds_tz,
+    })
+    _ds_m = _ds_tm.ThermalModel(_ds_p)
+    _ds_st = _ds_tm.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-15.0, buffer_tank_temperature=40.0)
+    _ds_want = _ds_vs.nzone_flow_set(_ds_p, _ds_zg.zone_loss(_ds_m, [0.0], [0.0]), [-15.0], [23.0])[0]
+    _ds_got = _ds_m.flow_target_for_indoor(23.0, -15.0)
+    _ds_def = _ds_p.mixing_valve_target or _ds_p.comfort_ceiling
+    _ds_circ = _ds_vs._valve_draw_circuits(_ds_m, _ds_st, -15.0, 0.0, 0.0)[1][1]
+    _ds_nz_rows.append((
+        _ds_lbl, _ds_ok, _ds_p.nzone_active, _ds_p.slab_fed_direct,
+        _ds_p.topology_layout == "valve_upper_direct_slab",
+        _ds_got == _ds_want, _ds_m.flow_target_for_indoor(_ds_def, -15.0) == _ds_circ,
+        round(_ds_got - _ds_want, 6),
+    ))
+R.check("R12-ONE-ENGINE-P3: bypassing zone groups stay on nzone_flow_set and match _valve_draw_circuits",
+        all(all(r[1:7]) for r in _ds_nz_rows), f"{_ds_nz_rows}")
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
