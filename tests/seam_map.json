@@ -223,6 +223,7 @@
     "coordinator._cop_fold_blocked": "learning",
     "coordinator._ctx_of": "core",
     "coordinator._diagnose_payload": "core",
+    "coordinator._advance_interval": "core",
     "coordinator._event_memory": "core",
     "coordinator._freeze_facts": "learning",
     "coordinator._freq_fold_blocked": "core",

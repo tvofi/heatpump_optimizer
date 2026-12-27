@@ -2695,7 +2695,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         external_heat=lambda: coord._external_heat.state,
         planned_slab=lambda: _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", dt_util.now()),
         rooms_whole_since=lambda two_zone: rooms.whole_since(coord, two_zone),
-        advance_rooms=lambda two_zone: rooms.advance(coord, two_zone),
+        advance_rooms=lambda two_zone, previous_time: _advance_interval(coord, two_zone, previous_time),
         room_sources=lambda: room_source.states_for(coord), room_report=lambda: room_record.report_of(coord),
         replay=lambda label, step: async_call_held(coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
             lambda: _await_off_loop(coord.hass, thermal_learning.replay_step, *step())),
@@ -2705,6 +2705,12 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         refresh_corrections=lambda: coord._refresh_model_corrections(),
         memory=lambda: _event_memory(coord), load_memory=lambda stored: _load_event_memory(coord, stored),
     )
+
+
+def _advance_interval(coord: Any, two_zone: bool, previous_time: datetime | None) -> None:
+    """Record where the closed interval opened and advance room tracking with the baseline (F1)."""
+    pump_arbiter.state_for(coord).interval_from = previous_time
+    rooms.advance(coord, two_zone)
 
 
 def _event_memory(coord: Any) -> dict[str, Any]:

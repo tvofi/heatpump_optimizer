@@ -122,7 +122,7 @@ class LearningPorts:
     external_heat: Callable[[], ExternalHeatState]
     planned_slab: Callable[[], float | None]
     rooms_whole_since: Callable[[bool], bool | None]
-    advance_rooms: Callable[[bool], None]
+    advance_rooms: Callable[[bool, datetime | None], None]
     room_sources: Callable[[], dict[str, room_source.SlotState]]
     room_report: Callable[[], dict[str, Any] | None]
     replay: Callable[[str, Callable[[], tuple[Any, ...]]], Awaitable[ThermalState | None]]
@@ -526,7 +526,7 @@ class ThermalLearning:
         # like an outlier — it looks like a tank that cooled unusually slowly,
         # and BUFFER_COOLING_ALPHA_UP absorbs it rather than rejecting it. So
         # this learner in particular has to be told, not left to infer.
-        frozen = self._ports.frozen(CONF_BUFFER_TANK_TEMP_ENTITY, sample=learning_freeze.Sample.STORE)
+        frozen = self._ports.frozen(CONF_BUFFER_TANK_TEMP_ENTITY, sample=learning_freeze.Sample.STORE, since=previous_time)
         if frozen:
             self._ports.freezes().note_freeze("buffer", frozen)
             return
@@ -723,7 +723,7 @@ class ThermalLearning:
         # sample does not poison the following one with a stale baseline.
         self._last_house_sample = replace(self._ports.state())
         self._last_house_sample_time = now
-        self._ports.advance_rooms(self._ports.params().two_zone_enabled)  # with the baseline, F1
+        self._ports.advance_rooms(self._ports.params().two_zone_enabled, previous_time)  # with the baseline, F1
         zone_learning.watch_of(self, self._ports.params()).close(now)
         if previous_state is None or previous_time is None or power is None:
             return None
