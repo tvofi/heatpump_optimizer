@@ -1,13 +1,13 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T15:54:13Z",
+  "updated_at": "2026-12-27T15:58:17Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "fix-r12-batch-i2-simplify-r2"
   ],
-  "load_avg": "3.00",
-  "mem_free_mb": 14359,
+  "load_avg": "2.90",
+  "mem_free_mb": 14307,
   "note": "polling queue; 1 active, 0 unclaimed"
 }
