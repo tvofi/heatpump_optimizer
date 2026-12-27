@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-prop-p850-retire-absorb-review",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-27T13:53:57Z"
+  "state": "done",
+  "updated_at": "2026-12-27T14:34:54Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-prop-p850-retire-absorb-review@0b8315cee29eb47490efd54e33a6e68f26553757",
+    "refs/heads/handoff-body/r12-prop-p850-retire-absorb-review@cd7834615981930b68d4d80038447614c0a935c0"
+  ],
+  "note": "retired duplicate second review on table-only handoff/selftest-absorb PRs; added selftest_absorb_exempt() in bus.sh; deleted clause from fix-review.md; improved download error handling in selftest_absorb.py; 314/314 bus.sh, 124/124 selftest_absorb, policy_lint/rules_sync/structure/ref_privacy/dS +0.0000 NULL/body_push.sh rc=0"
 }
