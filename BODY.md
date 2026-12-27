@@ -67,6 +67,9 @@ Architecture score: dS +0.6348 IMPROVES (0 risen metrics). `coord_footprint` 249
 - `tools/audit/classes/p2_fact_twice.py --control`: fails identically on `origin/main` (`thermal_model.py: 'return max(0.25, carnot_flow / carnot_ref)' found 0 times`), outside this diff.
 - `tests / mutation` at b768edcaf37a: red by construction on the 51 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
+- `custom_components/heatpump_optimizer/thermal_learning.py:731 CMP_BOUND*2`: pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/thermal_learning.py:1333 CMP_BOUND*2`: pending CI mutation-autofix
+
 ## Unpinned sites
 
 - `custom_components/heatpump_optimizer/coordinator.py:2741 GUARD_OFF`: pinned by mutation-autofix
