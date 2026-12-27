@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-owner-proposal-triage-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T13:44:52Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-proposal-triage-r2",
+    "refs/heads/handoff-body/r12-owner-proposal-triage-r2"
+  ],
+  "updated_at": "2026-12-27T14:04:47Z",
+  "note": "done: added P869 (ACCEPT -> R12-PROP-UNTRANSLATED-SPLICE-BARRIER), fixed P851 Spec 3; roster_edit/structure/ref_privacy/closure/merge-tree clean"
 }
