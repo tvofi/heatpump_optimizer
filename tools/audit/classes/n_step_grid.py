@@ -1,5 +1,5 @@
 """Round 11 class sweep, N-step-grid: every seam of the package where a number
-meets a step grid -- a declared selector/input (its max or its default/value off
+meets a step grid. Such a seam is a declared selector/input (its max or its default/value off
 min + k*step) or a number written to an entity (not quantised to the entity's
 step).
 

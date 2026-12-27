@@ -7,7 +7,7 @@ and on which weather the reference runs, decides whether the figure keeps the
 ask's sign once the scheduled plan is older than the what-if. This probe
 records the periodic thermostat energy (two passes) of the what-if solve, of
 the scheduled plan and of the zero ask at the what-if's instant, on the
-horizon's own weather and on its mean, and counts the figures against the ask.
+horizon's own weather and on its mean. It counts the figures against the ask.
 It measures the four alternatives by wrapping the solve's own thermostat pass
 (``reference_day``'s passes are left alone), and counts the answer's steady
 key itself on the ``built`` line.
@@ -27,11 +27,11 @@ degrees, six panel asks) and three that do not (the zero ask, the cap tile,
 hot water alone).
 
 Keys: ``off`` and ``at`` are the live side read off the scheduled plan and at
-the what-if's instant, on the horizon's own weather; ``offm`` and ``atm`` the
-same on the mean weather; ``built`` is the answer's own steady key and solve
-count, every ask asked with ``steady=True``. ``RESULT ... m2`` is the zero
-ask's figure with the live side off the scheduled plan: what a branch chosen
-by energy inequality would show.
+the what-if's instant, on the horizon's own weather; ``offm`` and ``atm`` are
+the same on the mean weather. Field ``built`` is the answer's own steady key
+and solve count, every ask asked with ``steady=True``. Metric ``RESULT ... m2``
+is the zero ask's figure with the live side off the scheduled plan: what a
+branch chosen by energy inequality would show.
 """
 from __future__ import annotations
 

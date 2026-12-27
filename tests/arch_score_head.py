@@ -40,10 +40,10 @@ R = Results("architecture score on today's tree (R9-EG-A1)")
 #: it. The thermal parameters' producers -- a reading, a learner's adoption,
 #: the cycle's carried corrections -- publish a new snapshot instead
 #: (``_publish_params``, D7-s1-82), which is no site, so none is a row. Keyed
-#: writer -> (the hub fields it writes, why). A writer or a field outside this
-#: table is a solve-scoped value written into shared state: #1736's class,
-#: wherever in the cycle it sits -- #1887's round-1 review moved one into the
-#: pre-solve step, which the solve-only roots did not reach.
+#: writer -> (the hub fields it writes, why). A writer or field outside this
+#: table writes a solve-scoped value into shared state (#1736's class),
+#: wherever in the cycle it sits. For example, #1887's round-1 review moved
+#: one into the pre-solve step, which the solve-only roots did not reach.
 _C = "coordinator:HeatPumpOptimizerCoordinator."
 #: Empty since R11-SEAM-cycle-reporting (ADR-003, D7-s2-03): the comfort weight,
 #: the one row this held, is published in a new context, which is no site.

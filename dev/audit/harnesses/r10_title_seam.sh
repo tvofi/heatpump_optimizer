@@ -11,9 +11,13 @@
 # from ...`, a blank line, then the title), so no API read. Each is piped to
 # tools/pr/preflight.sh with no intended issue, the strictest reading: a title
 # clean with none is clean with any. Metric:
+#
 #   BAD <merge> <title>                  -- a title preflight refuses or never calls clean
+#
 #   RESULT titles=<n> refused=<n>        -- over every first-parent merge with a body
+#
 #   CONTROL refused=<0|1>                -- `Closes #1` as a title, which must refuse
+#
 # Limit: a title the train refused and someone then edited merges clean and is
 # not seen; train Stop lines are not in the tree.
 set -uo pipefail

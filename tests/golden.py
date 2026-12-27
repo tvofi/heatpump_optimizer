@@ -59,19 +59,20 @@ GOLDEN_DIR = Path("tests/golden")
 START = datetime(2026, 1, 15, 0, 0)
 
 #: Rounds ``capture_config_flow`` gives its derived option seed to settle
-#: (#547). Two are enough today -- one to find the entity fields an unseeded
-#: install shows, one to find the fields those reveal -- and the ceiling is a
-#: guard rather than a budget: exhausting it raises instead of recording a
-#: half-seeded render.
+#: (#547). Two are enough today: one finds the entity fields an unseeded
+#: install shows, and one finds the fields those reveal. The ceiling is a guard
+#: rather than a budget: exhausting it raises instead of recording a half-seeded
+#: render.
 _SEED_ROUNDS = 8
 
 # --- which comparison this invocation makes (#341) --------------------------
 #
 # `tests/run.sh` has read GOLDEN_MODE and GOLDEN_REF since drift mode existed.
 # This file never did, so run on its own it always performed the strict,
-# bit-exact comparison against fixtures recorded on some other machine — the
-# one `tests/env_drift.py`'s own header says does not reproduce, and which on
-# a clean checkout of main reports `34 of 55 GOLDEN SCENARIOS CHANGED` here.
+# bit-exact comparison against fixtures recorded on some other machine. That
+# comparison is the one `tests/env_drift.py`'s own header says does not
+# reproduce, and on a clean checkout of main it reports `34 of 55 GOLDEN
+# SCENARIOS CHANGED` here.
 # A noise floor that high is not a gate: the thirty-fifth scenario, the one a
 # diff actually moved, is indistinguishable from the thirty-four that always
 # move. `config_flow` — the stale fixture of #326, which survived two
@@ -397,8 +398,8 @@ SCENARIOS: dict[str, dict] = {
     # both sides of the per-step ceiling change, so anything that moves here
     # moved ORDINARY hot-water planning rather than the cycle. It does move,
     # and the claim file says exactly what by: the capacity clamp is exact
-    # now, and the floor repair no longer buys heat the tank refuses — 13.34
-    # kWh of published schedule against 6.53, for the same peak, the same
+    # now, and the floor repair no longer buys heat the tank refuses. That is
+    # 13.34 kWh of published schedule against 6.53, for the same peak, the same
     # end state, and the same heat actually delivered. A shift here that the
     # claim file does not account for is a leak from the cycle work into
     # everyday planning, which is what this fixture is here to catch.
@@ -490,7 +491,7 @@ SCENARIOS: dict[str, dict] = {
     # --- the buffer tank as a store (items 27/29) -------------------------
     #
     # Not one scenario in this matrix exercised a mixing valve before these,
-    # across four releases of work on the feature: the discharge law, the
+    # across four releases of work on the feature. The discharge law, the
     # weather-curve cap, the hard power constraint and the store threshold all
     # landed without a single recorded scenario able to see them. Every fixture
     # here pins a valve on.
@@ -679,7 +680,7 @@ SCENARIOS: dict[str, dict] = {
     "fuse_guard": dict(),
     # --- T4b (#17 #30) ----------------------------------------------------
     # The learned capacity envelope arrives through the same caps_extra
-    # channel as the fuse guard, but VARYING per step — the fuse fixture
+    # channel as the fuse guard, but VARYING per step. The fuse fixture
     # only ever exercised a constant cap, so a per-step regression in the
     # cap handling was invisible until this one.
     "capacity_curve": dict(),
@@ -695,8 +696,8 @@ SCENARIOS: dict[str, dict] = {
     "confidence_margins": dict(),
     # --- #1067 W1067-G3 -----------------------------------------------------
     # The flow-curve lift ON, on a direct plant whose curve crosses the 35 degC
-    # reference (a 3 kW pump on two 0.2 kW/K zones: the stock house's curve
-    # sits near 24 degC and would price nothing), with a +5 K learned bias
+    # reference (a 3 kW pump on two 0.2 kW/K zones; the stock house's curve
+    # sits near 24 degC and would price nothing). It carries a +5 K learned bias
     # and hot water on, so the one fixture pins the lifted space price, the
     # bias being spent and hot water staying unlifted beside it.
     "direct_flow_carnot": dict(
@@ -946,8 +947,8 @@ def capture_coordinator(config: dict) -> dict:
     """Everything the coordinator assembles and publishes, for one config.
 
     The clock is frozen for the duration: the coordinator publishes
-    time-derived values such as "hours until the next hot water window", so
-    without this every replay would differ from the recording by however long
+    time-derived values such as "hours until the next hot water window".
+    Without this every replay would differ from the recording by however long
     the two runs were apart, and the fixture would be pure noise.
     """
     from harness import FakeEntry, FakeHass
@@ -959,7 +960,7 @@ def capture_coordinator(config: dict) -> dict:
     # energy totals' day are local, so the payload rightly moves with the
     # zone. The fixtures were recorded for an installation configured in
     # UTC, so the capture names that zone at this boundary instead of
-    # inheriting HASTUB_TZ: under America/New_York coord_grid_fee's forecast
+    # inheriting HASTUB_TZ. Under America/New_York coord_grid_fee's forecast
     # prices took the peak fee five hours early, and under Asia/Tokyo the
     # naive START, read as Tokyo wall time, put the clock nine hours before
     # the first price. In the scenario's zone START is the instant it names.
@@ -1178,10 +1179,10 @@ def schema_fingerprint(schema) -> dict:
     ``section()`` groups fields into a collapsible block without changing
     their option keys, and a one-level walk recorded the section marker and
     nothing underneath it. Grouping ``comfort``'s eleven fields dropped all
-    eleven, and from then on adding a field inside that section, removing
-    one, or rewriting a selector's bounds each left this fixture
-    byte-identical -- so "no drift" would have meant nothing on exactly the
-    pages #516 exists to group.
+    eleven. From then on, adding a field inside that section, removing one, or
+    rewriting a selector's bounds each left this fixture byte-identical. Thus
+    "no drift" would have meant nothing on exactly the pages #516 exists to
+    group.
 
     A section's presentation config lives on ``options``; only selectors have
     ``config``. It is read from there and recorded in the same slot, so a
@@ -1206,10 +1207,10 @@ def schema_fingerprint(schema) -> dict:
             # two alike -- so "what this page presents" is both. Reading only
             # ``default()`` recorded None for every ``suggested_value`` field
             # and left the fixture blind to the pre-fill question it exists to
-            # answer: a stored entity is offered as a ``suggested_value``
+            # answer. A stored entity is offered as a ``suggested_value``
             # precisely so a cleared picker (which posts the key ABSENT, and
             # which voluptuous therefore refills only from a ``default``) can
-            # stay cleared, so a fingerprint that could not see one could not
+            # stay cleared. A fingerprint that could not see one could not
             # see the arm #547's seeded render was added to make visible.
             suggested = (getattr(key, "description", None) or {}).get(
                 "suggested_value"
@@ -1238,8 +1239,8 @@ def schema_fingerprint(schema) -> dict:
 def capture_config_flow() -> dict:
     """Every option page's schema, field by field.
 
-    The config flow has no runtime behaviour to pin — it is a declaration —
-    but that makes it *more* worth fingerprinting, not less: a selector whose
+    The config flow has no runtime behaviour to pin, as it is a declaration.
+    That makes it *more* worth fingerprinting, not less: a selector whose
     bounds or default silently change produces a form that still works and
     quietly means something different.
     """
@@ -1337,7 +1338,7 @@ def capture_config_flow() -> dict:
     # The rule: every field an option page presents whose validator is an
     # entity picker gets a synthetic entity id, and every boolean field gets
     # ``True``. Those two are the field kinds whose value can be derived from
-    # the schema alone without inventing semantics -- a number's or a select's
+    # the schema alone without inventing semantics. A number's or a select's
     # stored value cannot: there is no value derivable from the spec alone, and
     # one picked merely to satisfy a selector spec is not a configuration.
     #
@@ -1345,16 +1346,16 @@ def capture_config_flow() -> dict:
     # select decides which fields the page then renders. That was MEASURED
     # FALSE by #553's review: all 16 selects exercised with real option values
     # and all 75 numbers at min and max change which fields render in exactly
-    # zero cases -- ``mixing_valve_mode`` leaves ``building`` at 10 fields under
-    # all four modes, and the DHW window grammar is a TextSelector affecting
-    # validation, not rendering. The decision to leave them unseeded stands on
+    # zero cases. For example, ``mixing_valve_mode`` leaves ``building`` at 10
+    # fields under all four modes, and the DHW window grammar is a TextSelector
+    # affecting validation, not rendering. The decision to leave them unseeded stands on
     # the two grounds above; the third was a precondition with no control.
     #
-    # Iterating is what reaches the gated blocks, and it is not theoretical:
-    # the booleans found in the first round turn on features whose own entity
-    # fields only exist once they are on, and the second round is where
-    # ``external_heat_entity`` -- #542's key, on the page that owns it --
-    # first appears at all.
+    # Iterating is what reaches the gated blocks, and it is not theoretical.
+    # The booleans found in the first round turn on features whose own entity
+    # fields only exist once they are on. The second round is where
+    # ``external_heat_entity`` (#542's key, on the page that owns it) first
+    # appears at all.
     seed: dict[str, object] = {}
     schemas = {}
     for _ in range(_SEED_ROUNDS):

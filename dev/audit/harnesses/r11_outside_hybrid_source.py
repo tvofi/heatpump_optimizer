@@ -4,22 +4,26 @@
         python3 dev/audit/harnesses/r11_outside_hybrid_source.py
 
 Synthetic installs only: the golden fixtures' house (``profiles.house``),
-single-zone and two-zone, valve ``manual`` at 21 C, a 750 l buffer capped at
-70 C, -5 C outdoor, calm, dark, pump at 1.5 kW for 96 quarter-hour steps from
-a 20 C house and a 30 C tank, unless a row says otherwise.
+single-zone and two-zone, valve ``manual`` at 21 C. It uses a 750 l buffer
+capped at 70 C, -5 C outdoor, calm, dark, pump at 1.5 kW for 96 quarter-hour
+steps from a 20 C house and a 30 C tank, unless a row says otherwise.
 
   share   the store's share of the emitter heat against the tank temperature
-          at the curve the valve holds (``valve_flow_set``): ``kernel`` is
-          ``valve_store.series_lift``'s store kW over the emitter kW;
+          at the curve the valve holds (``valve_flow_set``). Here ``kernel`` is
+          ``valve_store.series_lift``'s store kW over the emitter kW. Next,
           ``water`` is the water-side balance written out here from the mass
-          flow (capacity rate = design output / design spread, return = flow -
-          q / rate, store heat = rate * (min(tank, lift) - return), normalised
-          to the curve's delivery). ``diff`` is kernel - water.
+          flow. That formula uses capacity rate = design output / design spread,
+          return = flow - q / rate, and store heat = rate * (min(tank, lift) -
+          return), normalised to the curve's delivery. ``diff`` is kernel - water.
+
   spread  the share at a 26 C tank (between return and curve) for a design spread of 3, 5 and 10 K.
+
   hold    the share at a 40 C tank for no hold and a section held at 45 and 55 C.
+
   null    ``max|zero - none|`` over every scalar track and batch key: the
           trajectory with a zero-capacity source against one with none;
           ``hot`` the source kW booked at the first step from a 58 C tank.
+
   cap     capacity inf, 2, 1, 0.5, 0.2 kW: source kWh over the day, its
           largest step kW, the last room temperature.
 
@@ -28,10 +32,10 @@ spread or the hold would print one value across each row.
 
     priced  part 2 (R11-OUTSIDE-HYBRID-SOURCE-P2): the solve with the source's fuel
             at 0, 0.1, 0.3, 1 and 3 per kWh of heat, prices 1.0 +- 0.8 over the day.
-            Per row the objective of the shipped plan, of pump-never (zeros) and of
-            the request's rule (the pump at its maximum where price / COP is below
-            the fuel's cost, off elsewhere), each scored by the solve's own
-            objective, with the pump kWh and source kWh of the plan. ``off`` is the
+            Per row it prints the objective of the shipped plan, of pump-never (zeros)
+            and of the request's rule (the pump at its maximum where price / COP is below
+            the fuel's cost, off elsewhere). Each is scored by the solve's own
+            objective, printed with the pump kWh and source kWh of the plan. ``off`` is the
             solve with no source, the null: its objective is the mode-off one.
 """
 
