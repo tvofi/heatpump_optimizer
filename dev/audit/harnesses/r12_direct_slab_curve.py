@@ -32,27 +32,42 @@ import r12_exact_zone_step as base  # first: it sets the paths
 import numpy as np
 import plant_cells
 
-from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS, zone_groups as ZG
+from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS, zone_groups as ZG, zone_physics as ZP
 
 N, LOSSES, EVERY = base.N, (0.9, 1.0, 1.1), 8
-NEW = VS.valve_flow_set
+NEW = VS.nzone_flow_set
 
 
-def summed(p, valve_target, outdoor_temp, heat_loss_coefficient, emitter_ua, lower_heat_loss_coefficient=0.0, room_heat_kw=None):
+def summed(p, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw=None):
     """The curve before: for a direct slab the two losses added up, over the emitters alone."""
-    if not (p.two_zone_enabled and p.slab_fed_direct):
-        return NEW(p, valve_target, outdoor_temp, heat_loss_coefficient, emitter_ua, lower_heat_loss_coefficient, room_heat_kw)
-    return mixing_valve.flow_setpoint(
-        target_temp=(p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target), outdoor_temp=outdoor_temp,
-        heat_loss_coefficient=heat_loss_coefficient + lower_heat_loss_coefficient, emitter_ua=emitter_ua,
-        free_heat_kw=0.0 if room_heat_kw is None else room_heat_kw[0] + room_heat_kw[1])
+    if not (p.two_zone_enabled and p.slab_fed_direct and not p.nzone_active):
+        return NEW(p, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw)
+    default = p.mixing_valve_target or p.comfort_ceiling
+    losses = np.asarray(zone_loss_kw_k, dtype=np.float64)
+    ua = VS.valve_ua(p)
+    targets = [None] * len(outdoor) if valve_targets is None else valve_targets
+    free = (
+        [0.0] * len(outdoor)
+        if room_heat_kw is None
+        else (np.asarray(room_heat_kw, dtype=np.float64)[:, 0] + np.asarray(room_heat_kw, dtype=np.float64)[:, 1]).tolist()
+    )
+    return [
+        mixing_valve.flow_setpoint(
+            target_temp=default if target is None else float(target),
+            outdoor_temp=out,
+            heat_loss_coefficient=float(loss[0] + loss[1]),
+            emitter_ua=ua,
+            free_heat_kw=float(fk),
+        )
+        for target, out, loss, fk in zip(targets, outdoor, losses, free)
+    ]
 
 
 CURVES = {"old": summed, "new": NEW}
 
 
 def hold(curve):
-    VS.valve_flow_set = TM.valve_flow_set = CURVES[curve]
+    VS.nzone_flow_set = TM.nzone_flow_set = ZP.nzone_flow_set = CURVES[curve]
 
 
 def active(config):
@@ -123,16 +138,14 @@ def about(d, problem, unread):
     for name in CURVES:
         hold(name)
         curve[name] = round(
-            VS.nzone_flow_set(p, ZG.zone_loss(m, [0.0], [0.0]), [-15.0], None)[0]
-            if p.nzone_active
-            else VS.valve_flow_set(p, None, -15.0, p.upper_floor_heat_loss, VS.valve_ua(p), p.lower_floor_heat_loss),
+            VS.nzone_flow_set(p, ZG.zone_loss(m, [0.0], [0.0]), [-15.0], None)[0],
             2,
         )
     return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.combi_tank_active), "curve": curve}
 
 
 def parity(part="0/1", only=""):
-    """Verify flow_target_for_indoor matches the plant curve (nzone_flow_set or valve_flow_set) and _valve_draw_circuits."""
+    """Verify flow_target_for_indoor matches the plant curve (nzone_flow_set) and _valve_draw_circuits."""
     hold("new")
     bad, nzone_seen, legacy_seen = [], 0, 0
     for j, (label, config, _climate, _price) in selected(part, only):
@@ -157,12 +170,11 @@ def parity(part="0/1", only=""):
                     bad.append((j, label, out, "circuit", round(got_def - want_circ, 6)))
         else:
             legacy_seen += 1
-            u, u_lower = m._zone_loss(0.0, 0.0)
-            ua = VS.valve_ua(p)
+            loss = ZG.zone_loss(m, [0.0], [0.0])
             for out in (-15.0, -5.0, 5.0):
                 for target in (21.0, 23.0, default):
                     got = m.flow_target_for_indoor(target, out)
-                    want = VS.valve_flow_set(p, target, out, u, ua, u_lower)
+                    want = VS.nzone_flow_set(p, loss, [out], [target])[0]
                     if got != want:
                         bad.append((j, label, out, target, round(got - want, 6)))
                 got_def = m.flow_target_for_indoor(default, out)

@@ -13697,7 +13697,7 @@ R.section("R12-ONE-ENGINE-P3: direct slab curve and bypassing zone groups")
 from heatpump_optimizer import thermal_model as _ds_tm, valve_store as _ds_vs, zone_groups as _ds_zg  # noqa: E402
 
 # R12-ONE-ENGINE-P3: a direct slab uses the same steady zone-law curve as a valve-fed slab,
-# and flow_target_for_indoor delegates to valve_flow_set so smart_write, sysid and flow_lift match.
+# and flow_target_for_indoor delegates to nzone_flow_set so smart_write, sysid and flow_lift match.
 _ds_cfg = {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "topology_layout": "valve_upper_direct_slab"}
 _ds_dir = _ds_tm.ThermalParameters.from_config(_ds_cfg)
 _ds_fed = _ds_tm.ThermalParameters.from_config({**_ds_cfg, "topology_layout": "slab_shunt"})
