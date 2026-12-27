@@ -106,7 +106,7 @@ def scan(trees, refusers):
             if guard_none and parse_ret and PARSERS.search(fn.name):
                 add("A", path, fn, sym, f"returns None on its guard and {ast.unparse(parse_ret[0].value)[:60]}")
             # B: entity action handlers
-            if ACTIONS.match(fn.name) and "custom_components" in str(path) and path.stem not in ("coordinator",):
+            if ACTIONS.match(fn.name) and "custom_components" in _rel(path) and path.stem not in ("coordinator",):
                 for c in ast.walk(fn):
                     if not isinstance(c, ast.Call):
                         continue
@@ -156,11 +156,11 @@ def scan(trees, refusers):
                     and isinstance(n.values[0], ast.Call) and isinstance(n.values[0].func, ast.Attribute)
                     and n.values[0].func.attr == "get" and isinstance(n.values[1], (ast.Dict, ast.List))
                     and not (n.values[1].keys if isinstance(n.values[1], ast.Dict) else n.values[1].elts)
-                    and "tools" in str(path)):
+                    and "tools" in _rel(path)):
                 add("D2", path, n, owner(n), f"{ast.unparse(n)} -- an absent section reads as an empty clean one")
     # D3 entry side: tools/replay coordinator builders without enable_store_loads
     for path, tree in trees:
-        if "tools" not in str(path):
+        if "tools" not in _rel(path):
             continue
         src = ast.unparse(tree)
         if "HeatPumpOptimizerCoordinator(" in src and "enable_store_loads" not in src:
