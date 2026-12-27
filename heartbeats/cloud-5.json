@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T15:33:19Z",
+  "updated_at": "2026-12-27T15:37:43Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "ciproxy-d2-suite-form5",
     "fix-r12-owner-disinfection-cycle-clean"
   ],
-  "load_avg": "2.21",
-  "mem_free_mb": 11715,
+  "load_avg": "1.46",
+  "mem_free_mb": 14137,
   "note": "polling; 2 active, 1 free"
 }
