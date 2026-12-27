@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/const.py:topology_layout_valid RETURN_DEL 4b4b35b0",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return False",
+  "reason": "RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1: unmodelled and unknown topology keys returned None instead of False."
+}

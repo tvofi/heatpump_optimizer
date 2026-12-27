@@ -8510,4 +8510,26 @@ R.check(
     f"noop={_s1a_m_noop} drop={_s1a_m_drop} fb={_s1a_res_fb.return_time} ov={_s1a_res_ov.source}",
 )
 
+R.section("R12 survivor checks: actuation seam (pump_schedule)")
+from heatpump_optimizer import pump_schedule as _r12a_ps  # noqa: E402
+from heatpump_optimizer.const import SPACE_PUMP_FLOOR_MARGIN_C as _R12A_MARGIN  # noqa: E402
+
+R.check(
+    "plan_commands_heat clamps step_index to [0, n - 1] and reads the requested step",
+    _r12a_ps.plan_commands_heat([False, True, False], 1) == (True, False)
+    and _r12a_ps.plan_commands_heat([False, True], 5) == (True, True)
+    and _r12a_ps.plan_commands_heat([False, True], -1) == (False, True),
+)
+R.check(
+    "space_pump_should_run stays off at exactly 0.0 C outside and at exactly floor + margin inside",
+    _r12a_ps.space_pump_should_run(
+        plan_heat_now=False, plan_heat_next=False, curve_driven=False,
+        zone_temps=[19.0 + _R12A_MARGIN], floor_temp=19.0, outdoor_temp=0.0,
+    )[0] is False,
+)
+R.check(
+    "vvc_should_run pre-heats when the next window opens at exactly the lead boundary",
+    _r12a_ps.vvc_should_run(datetime(2026, 6, 10, 16, 30), [(17.0, 18.0)], 30)[0] is True,
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

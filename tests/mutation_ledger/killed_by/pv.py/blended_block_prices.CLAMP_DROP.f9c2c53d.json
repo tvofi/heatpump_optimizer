@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv.py:blended_block_prices CLAMP_DROP f9c2c53d",
+  "killed_by": "tests/features_plan.py",
+  "old": "        1.0, np.asarray(surplus, dtype=float) / max(float(block_kw), 1e-6)",
+  "reason": "CLAMP_DROP (dropped max(float(block_kw), 1e-6)) killed by block_kw=0.0 in tests/features_plan.py (verified in isolated copy: 0.0 / 0.0 produced NaN, rc=1)."
+}

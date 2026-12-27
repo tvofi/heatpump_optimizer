@@ -6917,6 +6917,30 @@ R.check(
     and _r12d_clean == 0.0,
     f"admit={_r12d_dec.admit} noise_hw={_r12d_res.ua_noise_halfwidth:.4f} clean={_r12d_clean:.4f}",
 )
+_r12d_dts6 = np.ones(6)
+_r12d_t6 = np.cumsum(_r12d_dts6)
+_r12d_tiny_hw = _r12_sid_mod._slab_drift_bias_halfwidth(
+    _r12p5_x0,
+    lambda x: (x[0] - _r12p5_x0[0]) * 1e-9 - 1e-10 * _r12d_t6 + 1e-12 * np.array([1.0, -1.0, 1.0, -1.0, 1.0, -1.0]),
+    _r12d_dts6,
+    _r12p5_g,
+    1.0,
+)
+_r12d_dts4 = np.ones(4)
+_r12d_t4 = np.cumsum(_r12d_dts4)
+_r12d_short_hw = _r12_sid_mod._slab_drift_bias_halfwidth(
+    _r12p5_x0,
+    lambda x: (x[0] - _r12p5_x0[0]) * 0.2 - 0.05 * _r12d_t4 + np.array([0.001, -0.001, 0.001, -0.001]),
+    _r12d_dts4,
+    _r12p5_g,
+    1.0,
+)
+R.check(
+    "_slab_drift_bias_halfwidth ignores sub-floor numerical noise and guards 4-sample dof",
+    _r12d_tiny_hw == 0.0 and _r12d_short_hw > 0.0,
+    f"tiny={_r12d_tiny_hw!r} short={_r12d_short_hw!r}",
+)
+
 # R12 (#4666 r2): -0.005 C/h drift under 0.002 C white sensor noise (sysid_bias.py
 # s_true=0.8 cap=1.4 seed=1) drops naive F below 49.0 (F=21.83) with +11.1% bias.
 _r12n_decl = _R12TP()

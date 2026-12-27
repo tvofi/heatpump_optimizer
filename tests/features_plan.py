@@ -10965,6 +10965,46 @@ R.check(
     f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
 )
 
+R.section("R12 survivor checks: plan seam (grid_fee, plan_slots, pv)")
+from heatpump_optimizer import grid_fee as _r12p_gf  # noqa: E402
+from heatpump_optimizer import plan_slots as _r12p_ps  # noqa: E402
+from heatpump_optimizer import pv as _r12p_pv  # noqa: E402
+
+try:
+    _r12p_gf.parse_rules("0.5")
+    _r12p_missing_eq = False
+except _r12p_gf.GridFeeError as _r12p_err:
+    _r12p_missing_eq = "no '= rate'" in str(_r12p_err)
+_r12p_abs_tie = _r12p_gf.max_abs_component(
+    _r12p_gf.GridFeeSchedule(mode=_r12p_gf.MODE_RULES, fixed=0.25, rules=_r12p_gf.parse_rules("= -0.25"))
+)
+R.check(
+    "grid_fee rejects a rule without = rate and keeps source fixed on a max_abs tie",
+    _r12p_missing_eq and _r12p_abs_tie == (0.25, "fixed"),
+    f"missing_eq={_r12p_missing_eq} abs_tie={_r12p_abs_tie!r}",
+)
+_r12p_t0 = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_r12p_s_shared = _r12p_ps.plan_slots([_r12p_t0], [1.0], [5.0], 1e-9, other_powers=[1.0])
+_r12p_s_energy = _r12p_ps.plan_slots([_r12p_t0], [1.0], [5.0], 1e-9)
+R.check(
+    "plan_slots omits shared_kwh and zeros avg_price at exact 1e-9 boundary",
+    len(_r12p_s_shared) == 1 and "shared_kwh" not in _r12p_s_shared[0]
+    and len(_r12p_s_energy) == 1 and _r12p_s_energy[0]["avg_price"] == 0.0,
+    f"shared={_r12p_s_shared!r} energy={_r12p_s_energy!r}",
+)
+_r12p_blend0 = _r12p_pv.blended_block_prices(np.array([1.5]), np.array([0.0]), 0.3, 0.0)
+_r12p_nonfin = _r12p_pv.forecast_production_kw(np.array([np.inf, np.nan]), _r12p_pv.PVConfig(enabled=True, peak_kw=0.0))
+_r12p_disabled = _r12p_pv.forecast_production_kw(np.full(4, 1000.0), _r12p_pv.PVConfig(enabled=False, peak_kw=8.0))
+_r12p_sum_edge = _r12p_pv.summarize(np.array([1e-6]), np.array([1e-6]), 1.0)
+R.check(
+    "pv clamps zero block_kw, zeroes disabled/zero-peak arrays on non-finite irradiance, and treats 1e-6 surplus as zero hours",
+    bool(np.isfinite(_r12p_blend0[0])) and float(_r12p_blend0[0]) == 1.5
+    and _r12p_nonfin.tolist() == [0.0, 0.0]
+    and float(_r12p_disabled.sum()) == 0.0
+    and _r12p_sum_edge["surplus_hours"] == 0.0,
+    f"blend0={_r12p_blend0!r} nonfin={_r12p_nonfin!r} dis={_r12p_disabled!r} sum={_r12p_sum_edge!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
 
