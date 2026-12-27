@@ -1,3 +1,28 @@
+## v11.3.2
+
+**Planning uses less CPU on slower machines by cutting repeated solver loop work.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** on slower machines such as a Raspberry Pi, the planner now makes far fewer redundant internal loop calls during optimization, reducing planning CPU time without changing heating or hot-water decisions.
+
+### Integration changes
+
+- #4947 Cuts repeated solver loop calls on slower machines and ports the fuse advisor onto the updated plan seam.
+- #4957 Updates internal code comments across eight integration modules; no change in behaviour.
+
+### Development and tests
+
+- #4943 Records which files the tools' own tests read.
+- #4944 Audit and planning tooling updates (batch 1).
+- #4945 Audit and planning tooling updates (batch 2).
+- #4946 Records which files the tools' own tests read.
+- #4948 Records merged changes.
+- #4954 Adds install-replay, finder-pair, and setup-test tooling plus documentation and test comment updates (batch 3).
+- #4960 Records which files the tools' own tests read.
+
+- Delivery record: the rows the stamp flushed before tagging (#4969).
+
 ## v11.3.1
 
 **Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed.**
