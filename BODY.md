@@ -541,6 +541,8 @@ Measured at `c1ed98e945` three-dot against `origin/main` (`d8f38327b872`) by `to
 Architecture score: dS +3.7106 WORSENS
 
 ## Red checks
+- `governance / wave-script` (historical commit in branch lineage): cheaper detector is `node tools/policy/agreement.mjs --only discovery` (~60s local; passes at head `430315d20859`).
+- `tests / briefs` (historical commit in branch lineage): cheaper detector is `node tools/policy/brief_lint.mjs` (~2s local; passes at head `430315d20859`).
 
 - `budget-raise-gate`: red on `tests/features_frozen_budgets.json: lines: 105525 -> 106093`, inherited from stacked batch D (`4a44a6f3`); this branch raises no cap of its own (`tests/structure_budgets.json` strictly drops vs both parents). No cheaper detector gap: `prepr.sh --body-check` already detects the raise directly from the `origin/main` diff at zero standing cost.
 - `tests/features_surface.py` (`R12-OUTSIDE-REPORT-LEARN-WHY`): **pre-existing cross-batch interaction** between stacked batch D (`4a44a6f3`, `R12-SEAM-solver-tank-credit` / `nzone_active`) and `origin/main` (`d8f38327b8`, `R12-OUTSIDE-REPORT-LEARN-WHY`).
