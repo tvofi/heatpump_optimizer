@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._drive_switch BOOLOP d5f5dc06",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        if refused != self.reverted_notice and (refused or switch.memo is True or not switch.controlling):",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if refused != self.reverted_notice or (refused or switch.memo is True or not switch.controlling):`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}
