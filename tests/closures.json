@@ -8798,6 +8798,7 @@
    "dev/audit/intake/4239/plan_only_continuation.py",
    "dev/audit/intake/4239/repro_slab_restart.py",
    "dev/audit/intake/4239/zero_energy_restart.py",
+   "dev/audit/rca/R12-released-heat-defects/held_freeze.py",
    "dev/audit/rca/bugclasses/replay.sh",
    "dev/audit/rca/bugclasses/scan.sh",
    "dev/audit/rca/ci-red/entries.py",
