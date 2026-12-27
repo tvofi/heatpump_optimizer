@@ -99,7 +99,7 @@ from .payload import (
     mark_cap_reasons,
 )
 from .wood_fuel import WOOD_SOURCE
-from .zone_physics import WalkTrail
+from .zone_physics import WalkTrail, end_state
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
@@ -5492,6 +5492,7 @@ class HeatPumpOptimizer:
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
                 held=held,
+                full_tracks=False,
             )
             return self._cost_terms_batch(
                 traj, drawn,
@@ -6312,25 +6313,11 @@ class HeatPumpOptimizer:
         state consistent with the model in both single and two-zone mode.
         ``weather`` is the plan's, its free heat and priced source included.
         """
-        outdoor_temps, external_heat_kw, humidity, second_source, room_heat_kw = (
-            weather.outdoor_temps, weather.external_heat_kw, weather.humidity,
-            weather.second_source, getattr(weather, "room_heat_kw", None))
-        wind_speeds, precipitation, solar_radiation = weather_or_calm(
-            len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
-        state = initial_state
-        room_rows: Any = [None] * len(power_schedule) if room_heat_kw is None else [
-            tuple(row) for row in np.asarray(room_heat_kw, dtype=float).tolist()]
-        for i in range(len(power_schedule)):
-            state = self.model.simulate_step(
-                state, float(power_schedule[i]), outdoor_temps[i],
-                wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                external_heat_kw=float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
-                valve_target=float(valve_targets[i]) if valve_targets is not None else None,
-                humidity=step_humidity(humidity, i),
-                source=None if second_source is None else second_source.at(i),
-                room_heat_kw=room_rows[i],
-            )
-        return state
+        calm = weather_or_calm(len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
+        alone = replace(weather, wind_speeds=calm[0], precipitation=calm[1], solar_radiation=calm[2],
+                        dhw_power_kw=None, buffer_exo_kw=None, store_need_c=None)
+        return end_state(initial_state, self.model.simulate_trajectory_batch(
+            initial_state, np.asarray(power_schedule, dtype=float)[None], alone, dt_hours=dt, valve_targets=valve_targets), alone)
 
     def _power_to_setpoints(
         self, power_schedule: np.ndarray, times: Sequence[datetime | None]

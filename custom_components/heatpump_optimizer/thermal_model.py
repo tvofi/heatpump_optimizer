@@ -123,7 +123,8 @@ from .wood_fuel import wood_furnace_on
 from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
 from .zone_physics import (
     WalkTrail,
-    EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
+    EULER_MONOTONE_MAX_RATIO, PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
+    step_implicit_nzone, step_legacy_two_zone, uncoupled_dhw_tracks,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -2109,11 +2110,12 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
     factor = partload_factor(p, np.broadcast_to(level, power.shape)) if p.cop_partload_derate else None
     outdoor, humidity = weather.outdoor_temps, _step_floats(power.shape[1], weather.humidity, None)
+    by_step, factors = power.T.copy(order="C"), None if factor is None else factor.T.copy(order="C")
 
-    def heat(i: int, tank: np.ndarray) -> np.ndarray:
+    def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
         return cast(np.ndarray, delivered_heat_kw(
-            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), power[:, i],
-            factor=None if factor is None else factor[:, i]))
+            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), by_step[i][rows],
+            factor=None if factors is None else factors[i][rows]))
 
     return heat
 
@@ -2136,7 +2138,7 @@ def _step_horizon(
             design_spread_k=source.design_spread_k),
         room_heat_kw=None if room_heat_kw is None else np.array([room_heat_kw]))
     if measured_kw is not None:
-        return (lambda _i, tank: np.full_like(tank, measured_kw)), weather
+        return (lambda _i, tank, _rows: np.full_like(tank, measured_kw)), weather
     power = np.array([[float(electrical_power)]])
     return _nzone_pump_heat(model, power, power if level_kw is None else level_kw, weather), weather
 
@@ -4019,6 +4021,7 @@ class ThermalModel:
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
         held: bool = True,
+        full_tracks: bool = True,
     ) -> dict[str, np.ndarray]:
         """Simulate B trajectories at once: ``power_matrix`` is [B, n].
 
@@ -4040,11 +4043,14 @@ class ThermalModel:
         two-zone step about division-vs-reciprocal ulps apply here doubly.
 
         ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
+        ``full_tracks=False`` keeps only the final step of slabs and house
+        summaries for callers that score comfort and terminal energy alone.
 
         Returns dict of arrays shaped [B, n+1]: room, slab, upper, lower,
         buffer, wood (None when not modelled), plus refused [B, n] and source
         [B, n], the second source's kW (None without one). With zone groups also
-        zone_air and zone_slab, [B, K, n+1].
+        zone_air and zone_slab, [B, K, n+1] (or [B, K, 1] for zone_slab when
+        ``full_tracks=False``).
         """
         p = self.params
         power_arr = np.asarray(power_matrix, dtype=float)
@@ -4053,7 +4059,8 @@ class ThermalModel:
             run = simulate_nzone(
                 self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), weather,
                 (power_arr.shape[0], power_arr.shape[1]), dt_hours,
-                valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held))
+                valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held),
+                apart=parted(power_arr), full_tracks=full_tracks)
             return house_tracks(p, initial_state, run, weather.second_source is not None)
         pl_matrix = partload_factor(p, level) if p.cop_partload_derate else None
         outdoor_temps = weather.outdoor_temps
@@ -4292,8 +4299,7 @@ class ThermalModel:
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
         # The caller's step clock, never start + i * dt across a DST day (P7, #3786).
-        clock = np.arange(n_steps) * dt_hours if step_hours is None else step_hours
-        hours = np.asarray(clock, dtype=float) % 24.0
+        hours = dhw_clock_hours(n_steps, dt_hours, step_hours)
         if dhw_draw_rates is None:
             dhw_draw_rates = self.dhw_draw_rates(hours)
 
@@ -4314,6 +4320,12 @@ class ThermalModel:
         # Combi: one node. The hot-water side's net flux joins the space
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
+        apart = uncoupled_dhw_tracks(
+            self, initial_state, (space_power_schedule, dhw_power_schedule), replace(
+                weather, wind_speeds=wind_speeds, precipitation=precipitation, solar_radiation=solar_radiation),
+            hours, dt_hours, dhw_draw_rates, valve_targets, trail, (store, coil), dhw_charge_kw)
+        if apart is not None:
+            return cast(Tracks, apart)
         ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)
         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
         trail = trail or WalkTrail()
