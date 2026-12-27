@@ -10800,9 +10800,11 @@ _nz_top3 = float((_nz_ua3 * _nz_z3.emitter_share * (_nz_c3 - np.array([19.0, 24.
 R.check("three groups draw at most each circuit's own conductance over its own zone at the curve",
         abs(_nz_vs.valve_top_draw(_nz_m3, _nz_s3, -5.0, 2.0, 0.0) - _nz_top3) < 1e-9)
 _nz_calm = _nz_zg.zone_loss(_nz_m3, [0.0], [0.0])
-R.check("three groups' flow target is their curve in calm air, and the plain house's where a circuit goes around the valve",
+_nz_by3 = _nz_plant(3, "manual", None, True, buffer_tank_volume=500.0)
+R.check("three groups' flow target is their curve in calm air, including where a circuit goes around the valve",
         _nz_m3.flow_target_for_indoor(21.0, -5.0) == _nz_vs.nzone_flow_set(_nz_m3.params, _nz_calm, [-5.0], [21.0])[0]
-        != _nz_plant(3, "manual", None, True, buffer_tank_volume=500.0).flow_target_for_indoor(21.0, -5.0))
+        and _nz_by3.flow_target_for_indoor(21.0, -5.0) == _nz_vs.nzone_flow_set(
+            _nz_by3.params, _nz_zg.zone_loss(_nz_by3, [0.0], [0.0]), [-5.0], [21.0])[0])
 _nz_low_cap = _NzM(_nz_replace(_nz_m3.params, buffer_max_temp=26.0))
 _nz_capped = _nz_vs.valve_top_equilibrium(_nz_low_cap, _nz_s3, -5.0, 0.0, 0.0, 0.0)
 R.check("a tank capped under the curve settles the groups under its cap, colder than the curve would",

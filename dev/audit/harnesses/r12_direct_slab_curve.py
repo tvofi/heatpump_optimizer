@@ -3,6 +3,7 @@
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py run OUT.jsonl PART/OF [VARIANTS] [ROWS]
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py follow OUT.jsonl PART/OF [VARIANTS] [ROWS]
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py parity [PART/OF] [ROWS]
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py read OUT.jsonl...
 
 The rows are every install of ``tests/plant_cells.py`` with an active direct slab, as it stands and again with drawn emitters, losses, valve mode and
@@ -26,7 +27,7 @@ import r12_exact_zone_step as base  # first: it pins the threads and the paths
 import numpy as np
 import plant_cells
 
-from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS
+from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS, zone_groups as ZG
 
 N, LOSSES, EVERY = base.N, (0.9, 1.0, 1.1), 8
 NEW = VS.valve_flow_set
@@ -51,7 +52,7 @@ def hold(curve):
 
 def active(config):
     p = TM.ThermalParameters.from_config(config)
-    return p.two_zone_enabled and p.slab_fed_direct and mixing_valve.is_throttling(p.mixing_valve_mode)
+    return (p.two_zone_enabled or p.nzone_active) and p.slab_fed_direct and mixing_valve.is_throttling(p.mixing_valve_mode)
 
 
 def drawn(config, rng):
@@ -63,12 +64,29 @@ def drawn(config, rng):
             "upper_floor_heat_loss": rng.choice((0.05, 0.09, 0.13)), "lower_floor_heat_loss": rng.choice((0.045, 0.085, 0.12))}
 
 
+def nzone_rows():
+    """Valid bypassing ``CONF_ZONE_GROUPS`` shapes (2-group off, 3-group off, 2-group two_zone on)."""
+    g2 = [
+        {"group_id": "slab", "label": "Slab", "area_share": 0.5, "ua_share": 0.08, "emitter_share": 0.6,
+         "emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.6, "bypasses_valve": True},
+        {"group_id": "direct", "label": "Direct", "area_share": 0.5, "ua_share": 0.08, "emitter_share": 0.4},
+    ]
+    g3 = [*g2, {"group_id": "extra", "label": "Extra", "area_share": 0.3, "ua_share": 0.04, "emitter_share": 0.2}]
+    base_cfg = {"mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0, "internal_gains": 0.5}
+    return [
+        ("nzone bypass 2g (two_zone off)", {**base_cfg, "two_zone_mode": "off", "zone_groups": g2}, "winter_cold", "winter_typical"),
+        ("nzone bypass 3g (two_zone off)", {**base_cfg, "two_zone_mode": "off", "zone_groups": g3}, "winter_cold", "winter_typical"),
+        ("nzone bypass 2g (two_zone on)", {**base_cfg, "two_zone_mode": "on", "zone_groups": g2}, "winter_cold", "winter_typical"),
+    ]
+
+
 def rows():
     out = []
     for j, (label, config) in enumerate((x for x in plant_cells.cells() if active(x[1]))):
         for again, made in enumerate((config, drawn(config, random.Random(j)))):
             rng = random.Random(1000 * again + j)
             out.append((label + (" | drawn" if again else ""), made, rng.choice(("winter_cold", "winter_mild")), rng.choice(("winter_typical", "winter_extreme"))))
+    out.extend(nzone_rows())
     return out
 
 
@@ -79,6 +97,8 @@ def read_back(config):
     params, cfg = built(config)
     if not active(config):
         raise ValueError("the direct slab is not active")
+    if config.get("zone_groups") and len(params.zone_groups) != len(config["zone_groups"]):
+        raise ValueError("zone_groups were not read")
     unread = [key for key in config if built({k: v for k, v in config.items() if k != key}) == (params, cfg)]
     return params, dataclasses.replace(cfg, horizon_hours=24, time_step_minutes=15), unread
 
@@ -93,17 +113,69 @@ def problem_of(row):
 
 def about(d, problem, unread):
     p = problem[0]
+    m = TM.ThermalModel(p)
     curve = {}
     for name in CURVES:
         hold(name)
-        curve[name] = round(VS.valve_flow_set(p, None, -15.0, p.upper_floor_heat_loss, VS.valve_ua(p), p.lower_floor_heat_loss), 2)
+        curve[name] = round(
+            VS.nzone_flow_set(p, ZG.zone_loss(m, [0.0], [0.0]), [-15.0], None)[0]
+            if p.nzone_active
+            else VS.valve_flow_set(p, None, -15.0, p.upper_floor_heat_loss, VS.valve_ua(p), p.lower_floor_heat_loss),
+            2,
+        )
     return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.combi_tank_active), "curve": curve}
+
+
+def parity(part="0/1", only=""):
+    """Verify flow_target_for_indoor matches the plant curve (nzone_flow_set or valve_flow_set) and _valve_draw_circuits."""
+    hold("new")
+    bad, nzone_seen, legacy_seen = [], 0, 0
+    for j, (label, config, _climate, _price) in selected(part, only):
+        p, _cfg, _unread = read_back(config)
+        m = TM.ThermalModel(p)
+        st = TM.ThermalState(room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+                             lower_floor_temperature=21.0, outdoor_temperature=-15.0, buffer_tank_temperature=40.0)
+        default = p.mixing_valve_target or p.comfort_ceiling
+        if p.nzone_active:
+            nzone_seen += 1
+            non_bypass = [idx for idx, g in enumerate(p.zone_groups) if not g.bypasses_valve][0]
+            loss = ZG.zone_loss(m, [0.0], [0.0])
+            for out in (-15.0, -5.0, 5.0):
+                for target in (21.0, 23.0, default):
+                    got = m.flow_target_for_indoor(target, out)
+                    want = VS.nzone_flow_set(p, loss, [out], [target])[0]
+                    if got != want:
+                        bad.append((j, label, out, target, round(got - want, 6)))
+                got_def = m.flow_target_for_indoor(default, out)
+                want_circ = VS._valve_draw_circuits(m, st, out, 0.0, 0.0)[non_bypass][1]
+                if got_def != want_circ:
+                    bad.append((j, label, out, "circuit", round(got_def - want_circ, 6)))
+        else:
+            legacy_seen += 1
+            u, u_lower = m._zone_loss(0.0, 0.0)
+            ua = VS.valve_ua(p)
+            for out in (-15.0, -5.0, 5.0):
+                for target in (21.0, 23.0, default):
+                    got = m.flow_target_for_indoor(target, out)
+                    want = VS.valve_flow_set(p, target, out, u, ua, u_lower)
+                    if got != want:
+                        bad.append((j, label, out, target, round(got - want, 6)))
+                got_def = m.flow_target_for_indoor(default, out)
+                want_circ = VS._valve_draw_circuits(m, st, out, 0.0, 0.0)[0][1]
+                if abs(got_def - want_circ) > 1e-9:
+                    bad.append((j, label, out, "circuit", round(got_def - want_circ, 6)))
+    print(f"parity: rows={nzone_seen + legacy_seen} nzone={nzone_seen} legacy={legacy_seen} mismatches={len(bad)}")
+    for item in bad[:10]:
+        print("  MISMATCH:", item)
+    if bad:
+        sys.exit(1)
 
 
 def selected(part, only):
     k, of = map(int, part.split("/"))
-    for j in map(int, only.split(",")) if only else range(k, len(rows()), of):
-        yield j, rows()[j]
+    all_rows = rows()
+    for j in map(int, only.split(",")) if only else range(k, len(all_rows), of):
+        yield j, all_rows[j]
 
 
 def write(out, d):
@@ -215,7 +287,7 @@ def read(*paths):
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    modes = {"run": run, "follow": follow, "read": read}
-    if len(sys.argv) < 3 or sys.argv[1] not in modes:
+    modes = {"run": run, "follow": follow, "parity": parity, "read": read}
+    if len(sys.argv) < 2 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     modes[sys.argv[1]](*sys.argv[2:])
