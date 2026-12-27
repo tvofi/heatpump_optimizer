@@ -1,0 +1,15 @@
+{
+  "id": "design-r12-nzone-r13-audit",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-nzone-r13-designs-verified",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-r12-nzone-r13-audit.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-nzone-r13-designs-verified",
+    "refs/heads/handoff-body/r12-nzone-r13-designs-verified"
+  ],
+  "created_at": "2026-12-27T13:07:45Z"
+}
