@@ -1,0 +1,11 @@
+review_packet: ADVISORY class-ratchet: N-order-coupling: seams=2 below recorded 5: re-record count=2 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-record-before-send: seams=1 below recorded 3: re-record count=1 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-restore-race: seams=16 below recorded 17: re-record count=16 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-solve-recompute: seams=27 below recorded 29: re-record count=27 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-swallowed-failure: seams_not_carried_not_narrow_parse=52 below recorded 53: re-record count=52 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: P1: seams_flagged=69 below recorded 70: re-record count=69 in dev/audit/config/class_ratchet.json
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: message: main's history keeps it and never a pull-request body.
+review-packet handoff: no group at 618ba99df819, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
