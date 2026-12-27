@@ -385,6 +385,10 @@ INERT = (
     # this claim, as it took tools/audit/round*/ out of the tools/audit/ one.
     "dev/archive/",
     "dev/audit/",
+    # Curated synthetic setup fixture file (R12-OWNER-SETUP-TESTS Part 2):
+    # read only by tests/setup_outcomes.py, never by fast-gate scripts. Listed
+    # explicitly beside dev/audit/ so exact-path INERT rules incur zero closure drag.
+    "dev/audit/config/setup_curated.json",
     ".claude/",
     # R9-RO-6: policy, PR, coverage and device instruments left the
     # INERT prefixes they were under. The directory stays unread except
@@ -4019,6 +4023,7 @@ SETUP_OUTCOMES_FILES = frozenset({
     "tests/harness.py",
     "tests/profiles.py",
     "dev/audit/config/objective.json",
+    "dev/audit/config/setup_curated.json",
 })
 
 

@@ -445,3 +445,11 @@ request — never scoped, and not one of the scripts `run.sh` lanes above. For
 changes to the chart's geometry, that job is what actually verifies them;
 running `card_browser.mjs` locally needs the same Playwright/Chromium setup
 CI uses.
+
+## Whole-house setup outcomes
+
+Outside `fast`, `R12-OWNER-SETUP-TESTS` lives in four files:
+- `dev/audit/config/setup_curated.json` — curated `realistic:common`/`realistic:edge-case` and `refused` fixtures (`INERT`, `SETUP_OUTCOMES_FILES`).
+- `tests/generality_matrix.py` — `houses()` breadth generator.
+- `tests/house_plant.py` — shared settled-start plant.
+- `tests/setup_outcomes.py` — taxonomy, 3 contracts, `SUSPECT_IDENTICAL`, Pass 0 + 4-pass `ProcessPoolExecutor` selector (`catalog_hash`, `bundles.json` `PENDING_PREREQ`).

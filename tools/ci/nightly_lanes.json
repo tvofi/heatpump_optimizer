@@ -43,7 +43,8 @@
    "paths": ["custom_components/*", "tests/setup_outcomes.py",
              "tests/house_plant.py", "tests/generality_matrix.py",
              "tests/harness.py", "tests/profiles.py",
-             "dev/audit/config/objective.json", "tests/hastub/*"]
+             "dev/audit/config/objective.json",
+             "dev/audit/config/setup_curated.json", "tests/hastub/*"]
   }
  }
 }
