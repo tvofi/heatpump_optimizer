@@ -7,9 +7,9 @@ the scenario the per-call-cost arm in tests/stress.py also uses:
   * BEFORE -- the rule as origin/main applied it: one baseline reading from
     the capture driver with its seam wrappers inside the tree's own meter
     (the pre-fix driver, rebuilt here by deleting the guard that now keeps
-    them out), one reading of this tree, work_drift_compare.
+    them out). It pairs that with one reading of this tree via work_drift_compare.
   * AFTER -- the rule as the sweep now applies it: one baseline reading from
-    the current driver, one reading of this tree, stress.judge_work -- which
+    the current driver and one reading of this tree. Helper stress.judge_work
     re-solves a scenario in the kernel doubt band on both trees and judges
     the medians.
 
@@ -19,8 +19,8 @@ cost_over stayed empty. CLEAN trials run it unchanged -- a false fire is a
 trial where cost_over was not empty, and the RESULT line also counts how
 often the doubt band sent a clean tree to a re-solve and what that cost.
 BAND trials force the re-solve on a real 2x: this tree doubled, its single
-reading replaced by 1.6x of the baseline's (inside the band), so every trial
-measures the median-of-KERNEL_DOUBT_ROUNDS confirmation itself -- a miss is
+reading replaced by 1.6x of the baseline's (inside the band). Every trial thus
+measures the median-of-KERNEL_DOUBT_ROUNDS confirmation itself. A miss is
 a trial the medians did not carry over the factor.
 
 Run from the repository root, against a baseline ref that is not HEAD:

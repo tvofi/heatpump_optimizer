@@ -10,9 +10,9 @@
 
 WHY THIS EXISTS (R10-RCA-ORCH-CONTINUITY, dev/audit/rca/R10-RCA-ORCH-CONTINUITY.md).
 Every consumer the programme runs -- the opener, the verdict router, the
-merge train, the state beat -- is a process or a turn on one host, launched by
+merge train, the state beat -- is a process or a turn on one host. Each is launched by
 hand and recorded nowhere durable (daemonize.py keeps no bookkeeping by
-design), and the one watchdog, the sweep's tick watcher, runs in the session
+design). And the one watchdog, the sweep's tick watcher, runs in the session
 it would have to watch. So when the session or its host stops, the output is
 silence, and silence reads exactly like "nothing owed": round 10 lost four
 sessions that way (10-16, 10-17, 10-20, 10-21), each found by the next
@@ -22,14 +22,14 @@ THE RULE. A consumer is judged by its owed input, never by a process: an input
 an off-host producer already delivered to origin that the consumer's own
 footprint on origin has not answered within a bound. Every input and every
 footprint is a ref or a REST fact, so the verdict is the same from the
-orchestrator's host, a cloud seat or a runner where the host is not -- which
+orchestrator's host, a cloud seat or a runner where the host is not. That
 is what makes it usable after the host is gone. Three arms:
 
   opener      a handoff with no pull request -- `bus.sh orphans`, whose
               predicate is invoked, never re-derived (the orphan record itself
               is R10-RCA-HANDOFF-SLIP's) -- aged at least --opener-h (default
               3 h), that arrived after the newest pull request opened from a
-              `fix/` or `handoff/` head: the opener produced nothing since that
+              `fix/` or `handoff/` head. The opener produced nothing since that
               input arrived. A standing backlog older than the last opening is
               the orphan record's, not a stop: counted in the detail only;
   verdict     a `review/<N>` verdict (`verdict: #N Fix review: <kind> <sha>`)
@@ -48,8 +48,8 @@ are beat rows that `beatd status` judges (tools/audit/seat/beatd.py). Each origi
 names the seat that consumes its input: opener -> dispatch, verdict -> merge
 for a merge verdict and dispatch for any other, state-beat -> merge. A seat
 whose input is session-local is judged on its queue file, one arm per
-`--seat-queue SEAT=FILE[:MIN]`: each non-blank line is `<epoch> <text>`, an
-input the orchestrator queued and the seat removes when it acts, and the seat
+`--seat-queue SEAT=FILE[:MIN]`. Each non-blank line is `<epoch> <text>`, an
+input the orchestrator queued and the seat removes when it acts. The seat
 is STOPPED when the oldest line has waited past its cadence (STANDING below, or
 MIN). An empty file is an idle seat with nothing owed: ok. A missing or
 unparseable file is UNREADABLE.
@@ -66,10 +66,10 @@ WHO BEAT (R10-ORCH-BEATD; P46, P97, P299). A seat whose liveness is an alive
 file is judged by `--seat-alive SEAT=FILE[:MIN]`, one arm `seat-alive-<seat>`.
 FILE is the per-role file; each seat process also touches its own entry
 `FILE.d/<id>` (a role's file `merge.alive` has its entries in `merge.alive.d/`;
-the id is the launch nonce). Round 10 found a process that is not the seat the
-board names keeping the per-role file fresh four times (a 41 h orphan loop kept
+the id is the launch nonce). Round 10 found, four times, a process other than the
+seat the board names keeping the per-role file fresh (a 41 h orphan loop kept
 merge.alive fresh with no merge seat and the board printed `ok` across a
-session handover), so the per-role file alone never makes a role live:
+session handover). So the per-role file alone never makes a role live:
   missing FILE                  UNREADABLE
   FILE older than MIN (or the   STOPPED, `seat <name>: alive file ...`
     seat's STANDING cadence)
@@ -79,14 +79,14 @@ session handover), so the per-role file alone never makes a role live:
     (`<ts> <nonce> <role> ...` for the role without a stop line (`<ts> <nonce>
     and `<ts> <nonce> stop`)    stop`) is STOPPED, `FOREIGN <role>: <id> (newest
                                 launch <nonce>)`; a role with no unstopped launch
-                                has no newest, and its fresh id is foreign too
-Everything else is ok, a fresh id under the newest unstopped launch included
+                                has no newest, and its fresh id is foreign too.
+Everything else is ok. That includes a fresh id under the newest unstopped launch,
 however many older launches have no stop line (they are the ledger's, not a
 beat). One stale id beside one fresh is ok: only fresh ids are counted.
 
-What it does not see, stated: a programme with nothing owed reads ok however
-long it has been stopped -- no cost accrues there but time; a consumer whose
-input no off-host producer writes (a local seat's work before its push); and
+What it does not see, stated. A programme with nothing owed reads ok however long it
+has been stopped: no cost accrues there but time. Also unseen are a consumer whose
+input no off-host producer writes (a local seat's work before its push), and
 the record duty of a record-issue comment per merge.
 
 Run it where the host is not (a scheduled cloud probe seat), and at a

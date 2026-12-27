@@ -11442,17 +11442,29 @@
    "git": []
   },
   "mutant-driver-anchors": {
-   "run_sha": "5800aeb814497fe3b76803f84a6960c7a6211c6c42779099279957bc370c7373",
+   "run_sha": "060065404ffcb5b7365e5335d315a0e633e43b4d31b404f75b86ba3e9be2659a",
    "files": [
     ".gitignore",
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "dev/audit/harnesses/mutant_guard.py",
     "tests/card.mjs",
     "tools/audit/carry_audit.py",
+    "tools/audit/fold_ledger.py",
+    "tools/audit/seat/agy_cloud_dispatch.py",
+    "tools/audit/seat/agy_compact_done.sh",
+    "tools/audit/seat/agy_dispatch_brief.py",
+    "tools/audit/seat/ci_pause.py",
+    "tools/audit/seat/ci_probe.py",
+    "tools/audit/seat/merge_pr.sh",
+    "tools/audit/seat/plan_audit.py",
     "tools/audit/seat/r10_deeplink_mutants.py",
     "tools/audit/seat/r10_roster_sync_mutants.py",
     "tools/audit/seat/roster_sync.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/scorecard.py",
+    "tools/audit/seat/selftest_mutants.py",
+    "tools/audit/seat/topic_grammar.py",
+    "tools/audit/text_ledger.py",
+    "tools/audit/worktree_gc.sh"
    ],
    "probes": [],
    "dirs": [
@@ -16375,6 +16387,7 @@
     "tools/audit/seat/round_metrics_selftest.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/ci/ghapi.py",
+    "tools/ci/selftest_scope.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/counts.mjs",
     "tools/policy/dependabot_contract.mjs",
