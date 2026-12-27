@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-27T13:47:52Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-prop-p849-oversized-closure-hint",
+    "refs/heads/handoff-body/r12-prop-p849-oversized-closure-hint"
+  ],
+  "updated_at": "2026-12-27T14:29:56Z",
+  "note": "done bf85050d32ee851e5e23a13827e915ef8bf4cca6"
 }
