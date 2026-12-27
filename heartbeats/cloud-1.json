@@ -1,14 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T17:21:39Z",
-  "state": "polling",
+  "updated_at": "2026-12-27T17:21:52Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "rev-4963-tools6",
-    "fix-pr4964-ungame"
+    "fix-pr4964-ungame",
+    "fix-pr4966-rebase"
   ],
-  "load_avg": "2.92",
-  "mem_free_mb": 14578,
-  "note": "2 active subagent(s); last fix-r12-batch-i2-simplify-r2 -> done"
+  "load_avg": "2.78",
+  "mem_free_mb": 14542,
+  "note": "3 active subagent(s); claimed fix-pr4966-rebase"
 }
