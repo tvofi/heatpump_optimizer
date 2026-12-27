@@ -53144,7 +53144,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning._async_earn_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('thermal_learning.py', 'ThermalLearning._apply_split'): ('learner', _R11_CL_WHY["learn"]),
     ('thermal_learning.py', 'ThermalLearning._async_learn_splits'): ('guarded', ('frozen', 'zone_learning.measurable'), 'features.py', '_async_learn_splits'),
-    ('thermal_learning.py', 'ThermalLearning._async_learn_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_heat_span'),
+    ('thermal_learning.py', 'ThermalLearning._async_learn_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_span'),
     ('thermal_learning.py', 'ThermalLearning._closed_interval'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('thermal_learning.py', 'ThermalLearning.fold_flow_lift'): ('guarded', ('space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', 'draw_distorted'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('thermal_learning.py', 'ThermalLearning.measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
