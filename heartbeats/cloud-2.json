@@ -2,10 +2,11 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-pr4953-r3",
-    "prep-r12-batch-tools-5"
+    "prep-r12-batch-tools-5",
+    "fix-r12-owner-setup-tests-p2-r2"
   ],
-  "updated_at": "2026-12-27T12:54:57Z"
+  "updated_at": "2026-12-27T12:56:58Z"
 }
