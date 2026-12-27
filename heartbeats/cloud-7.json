@@ -1,11 +1,14 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T16:53:58Z",
-  "state": "polling",
+  "updated_at": "2026-12-27T16:58:56Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": 0.0,
-  "mem_free_mb": 15300,
-  "note": "polling"
+  "free_slots": 1,
+  "active_jobs": [
+    "fix-r12-text-verify-comments-pre",
+    "fix-r12-text-verify-docs-pre"
+  ],
+  "load_avg": 0.04,
+  "mem_free_mb": 15320,
+  "note": "claimed 2 jobs"
 }
