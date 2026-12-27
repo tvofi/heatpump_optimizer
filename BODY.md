@@ -97,8 +97,7 @@ All 217 added unpinned site(s) confirmed by `python3 -I tools/pr/ci_predict.py -
 - `custom_components/heatpump_optimizer/legionella.py:404 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/legionella.py:419 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/legionella.py:424 BOOLOP`: left to `mutation-autofix`
-- `custom_components/heatpump_optimizer/legionella.py:424 CMP_BOUND` (1/2): left to `mutation-autofix`
-- `custom_components/heatpump_optimizer/legionella.py:424 CMP_BOUND` (2/2): left to `mutation-autofix`
+- `custom_components/heatpump_optimizer/legionella.py:424 CMP_BOUND*2`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/legionella.py:424 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/legionella.py:433 BOOLOP`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/legionella.py:437 BOOLOP`: left to `mutation-autofix`
@@ -243,8 +242,7 @@ All 217 added unpinned site(s) confirmed by `python3 -I tools/pr/ci_predict.py -
 - `custom_components/heatpump_optimizer/tank_memory.py:155 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/tank_memory.py:162 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/tank_memory.py:167 BOOLOP`: left to `mutation-autofix`
-- `custom_components/heatpump_optimizer/tank_memory.py:167 CMP_BOUND` (1/2): left to `mutation-autofix`
-- `custom_components/heatpump_optimizer/tank_memory.py:167 CMP_BOUND` (2/2): left to `mutation-autofix`
+- `custom_components/heatpump_optimizer/tank_memory.py:167 CMP_BOUND*2`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/tank_memory.py:171 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/tank_memory.py:185 GUARD_OFF`: left to `mutation-autofix`
 - `custom_components/heatpump_optimizer/tank_memory.py:187 CMP_BOUND`: left to `mutation-autofix`
