@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-plant-cells-tagging",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-plant-cells-tagging",
+  "pr": null,
+  "head": "5611498b4ebc778f4cd4d701c5237d5a0f93e474",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-plant-cells-tagging.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-plant-cells-tagging",
+    "refs/heads/handoff-body/r12-plant-cells-tagging"
+  ],
+  "created_at": "2026-12-27T11:01:14Z"
+}
