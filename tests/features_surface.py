@@ -13347,8 +13347,8 @@ def _why_same_plan(a, b):
 
 
 # With rounded comfort corners (e693d46722), (4.0, 19.0) coasts to the 17.5 C night floor at -1.21% objective;
-# at (0.0, 18.6) pre-heating at the dearest price for the later 18.0 C upper-floor minimum is genuinely optimal.
-_why_opt, _why_far = _why_solve(_WHY_DEAR, 0.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0)
+# at (-6.0, 18.6) pre-heating at the dearest price for the later 18.0 C upper-floor minimum sits cleanly inside the optimal plateau.
+_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}

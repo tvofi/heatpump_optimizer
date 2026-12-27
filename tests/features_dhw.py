@@ -971,6 +971,55 @@ R.check(
 )
 
 
+def _lim_cut_case(p_min, p_max, dhw0, trim, space_blocked=False, power_caps=None, space_pins=None):
+    from types import SimpleNamespace
+    from heatpump_optimizer.dhw_charges import PlanLimits as _PL, cut_combi_dhw as _cut
+    from heatpump_optimizer.thermal_model import project_planned_levels as _ppl, project_space_against as _psa
+    n = len(dhw0)
+    opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(
+        min_electrical_power=p_min, dhw_store=SimpleNamespace(charge_max_temp=55.0))))
+    h = SimpleNamespace(space_pins=space_pins, space_blocked=space_blocked, power_caps=power_caps)
+    limits = _PL(np.zeros(n, bool), np.zeros(n, bool), np.zeros(n, bool), np.full(n, p_max))
+    def walk(_o, _h, _dr, _ht, dw, _tr):
+        bt = np.full(n + 1, 54.0)
+        bt[1:] = 54.0 + np.where(dw > 3.5, 2.0, 0.0)
+        return (None, None, None, None, bt)
+    def pfor(_o, _h, _k, _dt, _st, d, _ht):
+        return trim
+    def wi(_o, sp, dw, pm):
+        tank = _ppl(dw, p_min, pm)
+        return _psa(sp, tank, p_min, pm), tank, sp
+    sp, dw, _ = _cut(opt, h, limits, None, (np.zeros(n), np.array(dhw0, float), np.zeros(n)),
+                     p_max, np.ones(n, bool), None, (walk, pfor, wi))
+    return sp.tolist(), dw.tolist()
+
+
+_lim_cuts = {
+    "mod_partial_blocked": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, space_blocked=True),
+    "mod_drop_blocked": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -2.0, space_blocked=True),
+    "mod_cap_zero": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, power_caps=np.zeros(2)),
+    "mod_cap_partial": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, power_caps=np.array([1.0, 0.0])),
+    "mod_allowed_null": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, space_blocked=False),
+    "mod_short_cap": _lim_cut_case(3.0, 6.0, [0.0, 4.5], -1.5, power_caps=np.array([0.0])),
+    "fix_blocked": _lim_cut_case(4.0, 4.0, [4.0, 0.0], -1.5, space_blocked=True),
+    "fix_cap_zero": _lim_cut_case(4.0, 4.0, [4.0, 0.0], -1.5, power_caps=np.zeros(2)),
+    "fix_allowed_null": _lim_cut_case(4.0, 4.0, [4.0, 0.0], -1.5, space_blocked=False),
+}
+R.check(
+    "cut_combi_dhw keeps power_schedule at 0.0 when space_blocked or power_caps <= 0 and clamps freed power to power_caps for modulating 3..6 kW and fixed-speed 4 kW pumps",
+    _lim_cuts["mod_partial_blocked"] == ([0.0, 0.0], [3.0, 0.0])
+    and _lim_cuts["mod_drop_blocked"] == ([0.0, 0.0], [0.0, 0.0])
+    and _lim_cuts["mod_cap_zero"] == ([0.0, 0.0], [3.0, 0.0])
+    and _lim_cuts["mod_cap_partial"] == ([1.0, 0.0], [3.0, 0.0])
+    and _lim_cuts["mod_allowed_null"] == ([1.5, 0.0], [3.0, 0.0])
+    and _lim_cuts["mod_short_cap"] == ([0.0, 1.5], [0.0, 3.0])
+    and _lim_cuts["fix_blocked"] == ([0.0, 0.0], [0.0, 0.0])
+    and _lim_cuts["fix_cap_zero"] == ([0.0, 0.0], [0.0, 0.0])
+    and _lim_cuts["fix_allowed_null"] == ([4.0, 0.0], [0.0, 0.0]),
+    repr(_lim_cuts),
+)
+
+
 
 def _lim_refused(prices, limit=55.0, tap=40.0, **over):
     """A combi store at ``limit``, no cycle due: the heat the published plan pays for and the store refuses, kWh, read

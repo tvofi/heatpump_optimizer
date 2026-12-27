@@ -139,7 +139,7 @@ def derated_cop(cop: Any, factor: Any) -> Any:
     """``cop * factor`` floored at the resistive bound 1.0 wherever ``cop >= 1.0``."""
     prod = cop * factor
     if type(cop) in (int, float) and type(factor) in (int, float):
-        return prod if cop < 1.0 or prod >= 1.0 else 1.0
+        return 1.0 if cop >= 1.0 and prod < 1.0 else prod
     return np.where(np.asarray(cop) >= 1.0, np.maximum(prod, 1.0), prod)[()]
 
 

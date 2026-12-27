@@ -603,11 +603,12 @@ def cut_combi_dhw(
     opt: Any, h: Any, limits: PlanLimits, draw_rates: Any, plans: tuple[np.ndarray, np.ndarray, np.ndarray],
     p_max: float, after: np.ndarray, trail: Any, ops: tuple[Callable[..., Any], Callable[..., float], Callable[..., Any]],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Cut combi DHW steps above charge_max_temp and hand freed pump power to space unless space is pinned off."""
+    """Cut combi DHW steps above charge_max_temp and hand freed pump power to space unless space is pinned off, blocked, or capped."""
     p, store = opt.model.params, opt.model.params.dhw_store
     space, dhw, heat = plans
     joint_walk, power_for, walk_inputs = ops
-    space_off = padded(h.space_pins, dhw.size) < 0.5
+    caps = None if h.power_caps is None else padded(h.power_caps, dhw.size)
+    space_off = (padded(h.space_pins, dhw.size) < 0.5) | bool(h.space_blocked) | (False if caps is None else caps <= 0.0)
     for _ in range(dhw.size):
         walk = joint_walk(opt, h, draw_rates, heat, dhw, trail)
         high = walk[4][1:] - store.charge_max_temp
@@ -619,6 +620,7 @@ def cut_combi_dhw(
         new_d = kept if kept >= p.min_electrical_power else 0.0
         freed = 0.0 if space_off[k] else float(dhw[k]) - new_d
         dhw = np.where(np.arange(dhw.size) == k, new_d, dhw)
-        space = limits.beside(np.where(np.arange(space.size) == k, space + freed, space), dhw)
+        cand = np.where(np.arange(space.size) == k, space + freed, space)
+        space = limits.beside(cand if caps is None else np.fmin(cand, np.maximum(0.0, caps[:space.size])), dhw)
         space, dhw, heat = walk_inputs(opt, space, dhw, p_max)
     return space, dhw, heat
