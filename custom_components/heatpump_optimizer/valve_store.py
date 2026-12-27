@@ -19,6 +19,7 @@ import numpy as np
 
 from . import mixing_valve
 from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
@@ -411,7 +412,7 @@ def single_valve_rates(
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
     room_heat_kw: tuple[float, float] | None = None, pump_kw: Any = None, house: House | None = None,
-    limits: StepLimits | None = None,
+    limits: StepLimits | None = None, rooms_c: Sequence[Any] | None = None,
 ) -> tuple[list[Any], Any, Any, Any]:
     """The single-zone tank behind a valve: (what each circuit delivers kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
@@ -428,6 +429,8 @@ def single_valve_rates(
     house = house or house_emitters(p)
     c_buf = house.c_buf
     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, house.ua, room_heat_kw=room_heat_kw, house=house)
+    if rooms_c is not None:
+        flow_set = shifted_flow_set(flow_set, p, rooms_c, p.mixing_valve_target or p.comfort_ceiling)
     q_buf_loss, coldest = buffer_loss_kw(p, T_buf), _coldest(heated)
 
     source_kw: Any = 0.0
@@ -1487,3 +1490,95 @@ def nzone_valve_delivery(
         (buffer_capacity(p), p.wood_tank_thermal_mass))
     q = q if backed is None else q * backed[:, None]
     return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)
+
+
+#: Part 4: bounds (K), regulating margin below the tank (K), and maximum age (h).
+VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K = -15.0, 25.0
+VALVE_REGULATING_MARGIN_K = 2.0
+VALVE_SHIFT_MAX_AGE_H = 1.0
+
+
+def valve_sample_owner(
+    outlet: float | None, tank: float | None, rooms: Sequence[float | None], target: float,
+) -> str | None:
+    """Which learner owns this outlet sample: ``"drop"``, ``"shift"``, or ``None``.
+
+    Shared dividing line with circulation planning: one sample moves at most one
+    learner. All rooms strictly above ``target`` belong to ``"drop"``; all strictly
+    below belong to ``"shift"``; mixed, equal, empty, or unread rooms belong to nobody.
+    """
+    if outlet is None or tank is None or not rooms or any(r is None for r in rooms):
+        return None
+    if all(r > target for r in rooms if r is not None):
+        return "drop"
+    if all(r < target for r in rooms if r is not None):
+        return "shift"
+    return None
+
+
+@dataclass
+class ValveCurveShift:
+    """In-memory outlet-measured curve shift for ``manual`` and ``smart_read`` valves."""
+
+    shift_k: float = 0.0
+    updated_at_h: float | None = None
+
+    def observe(
+        self, outlet: float | None, tank: float | None, rooms: Sequence[float | None],
+        target: float, curve: float, *, mode: str, max_flow_c: float | None, now_h: float,
+    ) -> str | None:
+        """Fold one cycle's outlet sample; returns its owner without touching shift unless ``"shift"``."""
+        if mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
+            return None
+        owner = valve_sample_owner(outlet, tank, rooms, target)
+        if owner != "shift" or outlet is None or tank is None:
+            return owner
+        raw = outlet - curve if outlet <= tank - VALVE_REGULATING_MARGIN_K else max(self.shift_k, outlet - curve)
+        clamped = min(VALVE_SHIFT_MAX_K, max(VALVE_SHIFT_MIN_K, raw))
+        if max_flow_c is not None and curve + clamped > max_flow_c:
+            clamped = max_flow_c - curve
+        self.shift_k = float(clamped)
+        self.updated_at_h = now_h
+        return "shift"
+
+    def current(self, now_h: float, *, outlet_fresh: bool = True) -> float:
+        """Active shift (K), or 0.0 when unread or older than :data:`VALVE_SHIFT_MAX_AGE_H`."""
+        if not outlet_fresh or self.updated_at_h is None or now_h - self.updated_at_h > VALVE_SHIFT_MAX_AGE_H:
+            return 0.0
+        return self.shift_k
+
+
+def shifted_flow_set(flow: Any, p: ThermalParameters, rooms: Sequence[Any], target: float) -> Any:
+    """Apply ``p.valve_curve_shift_k`` only on steps where every room is below ``target``."""
+    shift = p.valve_curve_shift_k
+    if shift == 0.0 or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
+        return flow
+    cap = p.buffer_max_temp
+    if any(isinstance(r, np.ndarray) for r in rooms):
+        under = np.logical_and.reduce([np.asarray(r) < target for r in rooms])
+        return np.where(under, np.minimum(cap, flow + shift), flow)
+    if rooms and all(r < target for r in rooms):
+        return min(cap, flow + shift)
+    return flow
+
+
+def observe_valve_shift(
+    shift: ValveCurveShift, reader: Any, model: ThermalModel, state: ThermalState, target: float, now_h: float,
+) -> float:
+    """Read the cycle's outlet/tank/rooms into ``shift`` and return the active shift, K."""
+    p = model.params
+    if p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
+        return 0.0
+    outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
+    if outlet.problem == "not_configured":
+        outlet = reader.read(CONF_HOUSE_SUPPLY_TEMP_ENTITY)
+    tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
+    rooms: tuple[float | None, ...] = (
+        (state.upper_floor_temperature, state.lower_floor_temperature) if p.two_zone_enabled else (state.room_temperature,)
+    )
+    curve = model.flow_target_for_indoor(target, state.outdoor_temperature)
+    shift.observe(
+        outlet.ok_value, tank_c, rooms, target, curve,
+        mode=p.mixing_valve_mode, max_flow_c=p.buffer_max_temp, now_h=now_h,
+    )
+    return shift.current(now_h, outlet_fresh=outlet.ok_value is not None)

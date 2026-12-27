@@ -14063,6 +14063,76 @@ R.check("stored_instant refuses an offset that leaves datetime's range in year 1
             "0002-01-01T00:00:00+01:00", "9998-12-31T23:30:00-01:00",
             "0001-01-02T00:00:00+01:00", "9999-12-30T00:00:00-01:00"], f"{_rd_out} {_rd_in}")
 
+
+R.section("R12-OWNER-EMITTER-P3 (part 4): valve_sample_owner dividing line and in-memory curve shift")
+from heatpump_optimizer import valve_store as _p4_vs  # noqa: E402
+
+# 1. Dividing line across all 5 room patterns, all layouts, 1-zone and 2-zone.
+_p4_rows = (
+    ("over", (21.5, 22.0), "drop"),
+    ("under", (20.5, 20.0), "shift"),
+    ("one each side", (21.5, 20.5), None),
+    ("at it", (21.0, 21.0), None),
+    ("one unread", (21.5, None), None),
+)
+_p4_bad = []
+for _lay in ("single_tank_valve", "two_tank_4way", "valve_upper_direct_slab", "three_way"):
+    for _two in (False, True):
+        for _rname, _rms, _want in _p4_rows:
+            if not _two and _rname == "one each side":
+                continue
+            _rooms = _rms if _two else (_rms[0],)
+            _got = _p4_vs.valve_sample_owner(46.0, 50.0, _rooms, 21.0)
+            _sh = _p4_vs.ValveCurveShift()
+            _drop_val = 0.0
+            _own = _sh.observe(46.0, 50.0, _rooms, 21.0, 32.0, mode="manual", max_flow_c=65.0, now_h=1.0)
+            if _own == "drop":
+                _drop_val = 4.0
+            if not (_got == _want and _own == _want
+                    and ((_sh.shift_k != 0.0) == (_want == "shift"))
+                    and ((_drop_val != 0.0) == (_want == "drop"))):
+                _p4_bad.append((_lay, _two, _rname, _got, _own, _sh.shift_k, _drop_val))
+R.check("dividing line moves exactly the named learner across every layout, 1-zone and 2-zone, and leaves the other at 0",
+        not _p4_bad, f"{_p4_bad}")
+
+# 2. ocp-4: 4-way plant, room 1 K over with 14 K gap leaves shift at 0; room 1 K under updates shift.
+_p4_ocp = _p4_vs.ValveCurveShift()
+_p4_o1 = _p4_ocp.observe(41.0, 45.0, (22.0, 22.0), 21.0, 27.0, mode="manual", max_flow_c=65.0, now_h=0.0)
+_p4_s1 = _p4_ocp.shift_k
+_p4_o2 = _p4_ocp.observe(41.0, 45.0, (20.0, 20.0), 21.0, 27.0, mode="manual", max_flow_c=65.0, now_h=0.25)
+R.check("ocp-4: room 1 K over with 14 K between outlet and curve leaves shift 0; room 1 K under shifts +14 K",
+        _p4_o1 == "drop" and _p4_s1 == 0.0 and _p4_o2 == "shift" and abs(_p4_ocp.shift_k - 14.0) < 1e-9,
+        f"{_p4_o1} {_p4_s1} {_p4_o2} {_p4_ocp.shift_k}")
+
+# 3. Regulating vs open valve, clamps [-15, +25] and buffer_max_temp, smart_read vs smart_write, 60 min staleness.
+_p4_reg = _p4_vs.ValveCurveShift()
+_p4_reg.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="smart_read", max_flow_c=65.0, now_h=0.0)
+_p4_open1 = _p4_reg.shift_k
+_p4_reg.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="smart_read", max_flow_c=65.0, now_h=0.1)  # open: max(9, 4) = 9
+_p4_open2 = _p4_reg.shift_k
+_p4_reg.observe(40.0, 50.0, (20.0,), 21.0, 45.0, mode="smart_read", max_flow_c=65.0, now_h=0.2)  # regulating: -5
+_p4_reg3 = _p4_reg.shift_k
+_p4_reg.observe(80.0, 90.0, (20.0,), 21.0, 45.0, mode="smart_read", max_flow_c=60.0, now_h=0.3)  # capped by max_flow_c=60 -> +15
+_p4_cap = _p4_reg.shift_k
+_p4_sw = _p4_vs.ValveCurveShift()
+_p4_sw.observe(40.0, 50.0, (20.0,), 21.0, 30.0, mode="smart_write", max_flow_c=65.0, now_h=0.0)
+R.check("valve shift: open keeps max(last, outlet-curve), regulating replaces, caps at max_flow_c, ignores smart_write, expires after 60 min",
+        _p4_open1 == 9.0 and _p4_open2 == 9.0 and _p4_reg3 == -5.0 and _p4_cap == 15.0
+        and _p4_sw.shift_k == 0.0 and _p4_reg.current(0.8) == 15.0 and _p4_reg.current(1.4) == 0.0
+        and _p4_reg.current(0.8, outlet_fresh=False) == 0.0,
+        f"{_p4_open1} {_p4_open2} {_p4_reg3} {_p4_cap} {_p4_sw.shift_k}")
+
+# 4. Half-line isolation (scalar & batch): shift applies only when rooms < target; 0 shift is bit-identical.
+_p4_p = _oe_P(two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0, valve_curve_shift_k=10.0, buffer_max_temp=60.0)
+_p4_arr = np.array([35.0, 35.0])
+_p4_u = _p4_vs.shifted_flow_set(_p4_arr, _p4_p, (np.array([20.0, 21.5]), np.array([20.5, 20.0])), 21.0)
+R.check("shifted_flow_set applies only where all rooms are strictly under target (scalar and batch)",
+        _p4_vs.shifted_flow_set(35.0, _p4_p, (20.0, 20.5), 21.0) == 45.0
+        and _p4_vs.shifted_flow_set(35.0, _p4_p, (21.0, 20.5), 21.0) == 35.0
+        and np.array_equal(_p4_u, np.array([45.0, 35.0]))
+        and _p4_vs.shifted_flow_set(35.0, _oe_replace(_p4_p, valve_curve_shift_k=0.0), (20.0, 20.5), 21.0) == 35.0)
+
+
 R.section("R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp")
 # The run that moves a start rounds the comfort bounds' corners; every other evaluation keeps them sharp.
 _tkc_x = np.linspace(-1.0, 1.0, 2001)
