@@ -1,14 +1,15 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T16:58:56Z",
+  "updated_at": "2026-12-27T17:03:55Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-text-verify-comments-pre",
-    "fix-r12-text-verify-docs-pre"
+    "fix-r12-text-verify-docs-pre",
+    "rev-4961-tools7"
   ],
-  "load_avg": 0.04,
-  "mem_free_mb": 15320,
-  "note": "claimed 2 jobs"
+  "load_avg": 2.22,
+  "mem_free_mb": 13667,
+  "note": "active=3 claimed=['rev-4961-tools7']"
 }
