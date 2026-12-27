@@ -1,8 +1,11 @@
 {
   "worker": "cloud-2",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-27T16:53:17Z"
+  "free_slots": 1,
+  "active_jobs": [
+    "fix-r12-text-comments-tooling-r2",
+    "rev-4962-circ"
+  ],
+  "updated_at": "2026-12-27T16:58:13Z"
 }
