@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T14:50:41Z",
+  "updated_at": "2026-12-27T14:53:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-prop-p852-unit-scale-barrier",
     "fix-r12-batch-i2-simplify-r2"
   ],
-  "load_avg": "5.00",
-  "mem_free_mb": 14355,
+  "load_avg": "5.92",
+  "mem_free_mb": 13464,
   "note": "polling queue; 3 active, 0 unclaimed"
 }
