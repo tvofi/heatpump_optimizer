@@ -83,7 +83,7 @@ class ConfigEntryNotReady(IntegrationError):
     The base class's first refresh raises this when the update fails
     (upstream: ``async_config_entry_first_refresh`` raises it unless
     ``last_update_success``). The integration's setup documents exactly that
-    contract -- Home Assistant then runs the entry's ``async_on_load``
+    contract -- Home Assistant then runs the entry's ``async_on_unload``
     callbacks and nothing else (#236) -- so the stub carries the real class,
     not a look-alike, for a test to exercise the retry path honestly.
     """
