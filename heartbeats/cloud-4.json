@@ -1,11 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-27T12:50:12Z",
+  "updated_at": "2026-12-27T12:54:45Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "4.12",
-  "mem_free_mb": 14526,
-  "note": "idle polling"
+  "free_slots": 1,
+  "active_jobs": [
+    "fix-r12-pr4952-solver-r3",
+    "fix-r12-owner-proposal-triage-final"
+  ],
+  "load_avg": "4.39",
+  "mem_free_mb": 14531,
+  "note": "claimed fix-r12-owner-proposal-triage-final"
 }
