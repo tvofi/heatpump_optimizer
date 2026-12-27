@@ -19796,8 +19796,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
 //   `L(key, vars)` (directly or through one same-scope alias / destructure).
 // Disclosed bounds: `serviceFailureText` itself keeps one exact
 // `return (err && err.message) || String(err);` fallback statement for
-// rejections with no key or an unresolved key (only that single statement is
-// exempted); dynamic computed keys (`const k = "message"; err[k]`) and aliases
+// rejections with no key or an unresolved key. Only that single statement is
+// exempted. Dynamic computed keys (`const k = "message"; err[k]`) and aliases
 // beyond one hop are outside this lexical pass.
 {
   const REGEX_KW = new Set(["return", "throw", "case", "in", "of", "instanceof", "typeof", "void", "delete", "new", "else", "do", "yield", "await"]);
