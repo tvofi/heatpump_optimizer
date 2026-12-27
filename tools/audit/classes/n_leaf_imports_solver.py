@@ -4,13 +4,14 @@ loads the solver (heatpump_optimizer.optimizer) or scipy.
 Metric: count of package modules that (i) are not on the solver side and (ii)
 whose import in a fresh interpreter puts heatpump_optimizer.optimizer or scipy
 in sys.modules. The solver side is optimizer.py, any module that itself imports
-scipy (the solver kernels), coordinator.py and any module that reaches the
-optimizer only through coordinator.py (HA platforms that type their
-coordinator). Key = sys.modules after the real import, never the import text.
+scipy (the solver kernels), coordinator.py, and any module that reaches the
+optimizer through coordinator.py (counted as via_coordinator, even if it also
+imports optimizer directly). Key = sys.modules after the real import, never the import text.
 
 Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py [--tree DIR] [--null | --perturb | --controls]
-Expected:  at 92d38ecb RESULT leaf_seams=0 (exact) over 105 modules; at an export of
-           234087a510^1 (pre-#2371) leaf_seams>=4 (store, silent_mode, quiet_windows, legionella).
+Expected:  at 92d38ecb RESULT leaf_seams=0 (exact) over 95 modules; at an export of
+           234087a510^1 (pre-#2371) leaf_seams>=4 (silent_mode, quiet_windows, legionella;
+           store loads neither optimizer nor scipy there).
 Baseline:  92d38ecb640bd462f2e19c0814d0f0b7df1ee692; machine: box B7 (x86_64, 4 vCPU).
 Hooked:    the real import of every custom_components.heatpump_optimizer.<module>;
            sys.modules after it.
@@ -19,7 +20,7 @@ Perturbation (--perturb): in the child, a meta-path hook makes the import of one
            `from .optimizer import ...`) -> leaf_seams +1 (up). The module is the first, by
            name, that no other package module imports and that names neither the
            coordinator, the optimizer nor scipy. So the plant reaches that module alone
-           (store.py, the original target, is imported by 22 modules at 99eb4ec1c3).
+           (store.py, the original target, is imported by 15 modules at 99eb4ec1c3).
 Broken (--broken): the null fixture with a leaf that cannot be imported; must exit non-zero.
 Null (--null): a fixture tree, a solver module and one standard-library leaf -> 0.
 """
