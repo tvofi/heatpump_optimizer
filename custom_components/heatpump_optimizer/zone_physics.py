@@ -342,6 +342,10 @@ class _Span(NamedTuple):
 
 def parted(plans: np.ndarray) -> np.ndarray:
     """The first step at which each schedule of ``plans``, ``[B, n]``, differs from the one before it, ``n`` where none does; 0 for the first."""
+    if plans.shape[0] == 0:
+        return np.empty(0, dtype=np.intp)
+    if plans.shape[1] == 0:
+        return np.zeros(plans.shape[0], dtype=np.intp)
     differs = plans[1:] != plans[:-1]
     return np.concatenate([[0], np.where(differs.any(axis=1), differs.argmax(axis=1), differs.shape[1])])
 
@@ -358,6 +362,125 @@ def _spans(apart: np.ndarray, n: int) -> list[_Span]:
         spans.append(_Span(first, last, rows, before[rows], of))
         first, before = last, of
     return spans
+
+
+def _horizon_spans(apart: np.ndarray | None, rows: int, n: int) -> list[_Span]:
+    """The horizon's spans; empty when there are no schedules or no steps."""
+    if rows == 0 or n == 0:
+        return []
+    if apart is not None:
+        return _spans(apart, n)
+    together = np.arange(rows)
+    return [_Span(0, n, together, np.zeros(rows, dtype=np.intp), together)]
+
+
+_SpanRecord = tuple[slice, np.ndarray, np.ndarray, np.ndarray | None, dict[int, np.ndarray], np.ndarray]
+
+
+def _run_span(
+    span: _Span, state: tuple[np.ndarray, np.ndarray, np.ndarray | None],
+    p: ThermalParameters, zones: ZoneArrays, circuits: ZoneCircuits | None,
+    sky: _Horizon, ops: StepOperators, rise: np.ndarray, curve: Sequence[float],
+    lift: Any, limits: StepLimits | None, store_need_c: np.ndarray | None,
+    two_tank: bool, n_sub: int, dt: float, pump_heat: PumpHeat,
+    n_nodes: int, n_air: int, track_flows: Sequence[int],
+) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], _SpanRecord]:
+    """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
+    now, buffer, wood = state
+    now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
+    steps, driven = span.last - span.first, np.empty((n_nodes + n_air, len(span.rows)))
+    after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
+    books: dict[int, np.ndarray] = {}
+    for at, i in enumerate(range(span.first, span.last)):
+        step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
+        held = limits if store_need_c is None else limits_at(limits, store_need_c, i)
+        for _ in range(n_sub):
+            driven[:n_nodes] = now
+            node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
+            flows = _valved_flows(
+                p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt,
+            ) if circuits is not None else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
+            driven[n_nodes:] = flows.emitter_kw
+            now, buffer, wood = step_nodes(ops.laws[i], driven, rise[i]), flows.buffer, flows.wood
+            for flow in track_flows:
+                kw = flows[3 + flow]
+                if not isinstance(kw, float):
+                    if flow not in books:
+                        books[flow] = np.zeros_like(stood)
+                    books[flow][at] += kw
+        after[at], stood[at] = now, buffer
+        if wood is not None:
+            burnt[at] = wood
+    return (now, buffer, wood), (slice(span.first + 1, span.last + 1), after, stood, burnt if wood is not None else None, books, span.of)
+
+
+def _scatter_values(src: np.ndarray, of: np.ndarray, dest: np.ndarray, rows: int) -> None:
+    transposed = src.T
+    if src.shape[1] == rows:
+        np.copyto(dest, transposed)
+    else:
+        np.take(transposed, of, axis=0, out=dest)
+
+
+def _scatter_span(
+    entry: _SpanRecord, airs: np.ndarray, slabs: np.ndarray, buffers: np.ndarray,
+    woods: np.ndarray | None, booked: dict[int, np.ndarray],
+    slab_indices: list[int], rows: int, n: int, full_tracks: bool,
+) -> None:
+    t_slice, after, stood, burnt_span, books, of = entry
+    n_air = airs.shape[1]
+    for k in range(n_air):
+        _scatter_values(after[:, k, :], of, airs[:, k, t_slice], rows)
+    if full_tracks:
+        for j, k in enumerate(slab_indices):
+            _scatter_values(after[:, n_air + j, :], of, slabs[:, k, t_slice], rows)
+    _scatter_values(stood, of, buffers[:, t_slice], rows)
+    if woods is not None and burnt_span is not None:
+        _scatter_values(burnt_span, of, woods[:, t_slice], rows)
+    step_slice = slice(t_slice.start - 1, t_slice.stop - 1)
+    for flow, book in books.items():
+        if flow not in booked:
+            booked[flow] = np.zeros((rows, n))
+        _scatter_values(book, of, booked[flow][:, step_slice], rows)
+
+
+def _scatter_end_slabs(
+    recorded: list[_SpanRecord], slabs: np.ndarray, n_air: int, slab_indices: list[int], rows: int,
+) -> None:
+    if not recorded:
+        return
+    _, last_after, _, _, _, last_of = recorded[-1]
+    for j, k in enumerate(slab_indices):
+        end_slab = last_after[-1, n_air + j]
+        if len(end_slab) == rows:
+            slabs[:, k, 0] = end_slab
+        else:
+            np.take(end_slab, last_of, axis=0, out=slabs[:, k, 0])
+
+
+def _assemble_nzone_run(
+    recorded: list[_SpanRecord], air: np.ndarray, slab: np.ndarray, start: ThermalState,
+    shape: tuple[int, int], slab_indices: list[int], n_sub: int, full_tracks: bool,
+) -> NZoneRun:
+    rows, n = shape
+    airs = np.empty((rows, len(air), n + 1))
+    airs[:, :, 0] = air
+    slabs = np.empty((rows, len(slab), n + 1 if full_tracks else 1))
+    slabs[:] = slab[:, None]
+    buffers = np.empty((rows, n + 1))
+    buffers[:, 0] = start.buffer_tank_temperature
+    woods = None if start.wood_tank_temperature is None else np.empty((rows, n + 1))
+    if woods is not None:
+        woods[:, 0] = float(start.wood_tank_temperature)
+    booked: dict[int, np.ndarray] = {}
+    for entry in recorded:
+        _scatter_span(entry, airs, slabs, buffers, woods, booked, slab_indices, rows, n, full_tracks)
+    if not full_tracks:
+        _scatter_end_slabs(recorded, slabs, len(air), slab_indices, rows)
+    if n_sub != 1:
+        for book in booked.values():
+            book /= n_sub
+    return NZoneRun(airs, slabs, buffers, woods, *(booked[flow] if flow in booked else np.zeros((rows, n)) for flow in range(6)))
 
 
 def simulate_nzone(
@@ -390,88 +513,71 @@ def simulate_nzone(
     dt = dt_hours / n_sub
     ops = build_step_operators(zones, sky.loss, dt)
     rise = held_rise(ops, sky.free, sky.outdoor)
-    track_flows = range(6) if full_tracks else ((2,) if lift is not None else ())
+    track_flows: Sequence[int] = range(6) if full_tracks else ((2,) if lift is not None else ())
 
     air, slab = zone_temperatures(p, start)
     opened = np.concatenate([air, slab[ops.slabs]])
-    n_nodes = len(opened)
-    now = opened[:, None]
-    buffer = np.array([float(start.buffer_tank_temperature)])
-    wood = None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)])
-    together = np.arange(rows)
-    recorded: list[tuple[slice, np.ndarray, np.ndarray, np.ndarray | None, dict[int, np.ndarray], np.ndarray]] = []
-    for span in [_Span(0, n, together, np.zeros(rows, dtype=np.intp), together)] if apart is None else _spans(apart, n):
-        now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
-        # What these rows do, gathered straight into the final arrays after the loop.
-        steps, driven = span.last - span.first, np.empty((n_nodes + len(air), len(span.rows)))
-        after, stood, burnt = np.empty((steps, *now.shape)), np.empty((steps, len(buffer))), np.empty((steps, len(buffer)))
-        books: dict[int, np.ndarray] = {}
-        for at, i in enumerate(range(span.first, span.last)):
-            step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
-            held = limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
-            for _ in range(n_sub):
-                driven[:n_nodes] = now
-                node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
-                flows = _valved_flows(
-                    p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt,
-                ) if circuits is not None else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
-                driven[n_nodes:] = flows.emitter_kw
-                now, buffer, wood = step_nodes(ops.laws[i], driven, rise[i]), flows.buffer, flows.wood
-                for flow in track_flows:
-                    kw = flows[3 + flow]
-                    if not isinstance(kw, float):
-                        if flow not in books:
-                            books[flow] = np.zeros_like(stood)
-                        books[flow][at] += kw
-            after[at], stood[at] = now, buffer
-            if wood is not None:
-                burnt[at] = wood
-        recorded.append((slice(span.first + 1, span.last + 1), after, stood, burnt if wood is not None else None, books, span.of))
+    state: tuple[np.ndarray, np.ndarray, np.ndarray | None] = (
+        opened[:, None], np.array([float(start.buffer_tank_temperature)]),
+        None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)]))
+    recorded: list[_SpanRecord] = []
+    for span in _horizon_spans(apart, rows, n):
+        state, entry = _run_span(
+            span, state, p, zones, circuits, sky, ops, rise, curve, lift, limits,
+            weather.store_need_c, two_tank, n_sub, dt, pump_heat, len(opened), len(air), track_flows)
+        recorded.append(entry)
+    return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks)
 
-    def scatter(src: np.ndarray, of: np.ndarray, dest: np.ndarray) -> None:
-        transposed = src.T
-        if src.shape[1] == rows:
-            np.copyto(dest, transposed)
-        else:
-            np.take(transposed, of, axis=0, out=dest)
 
-    airs = np.empty((rows, len(air), n + 1))
-    airs[:, :, 0] = air
-    slabs = np.empty((rows, len(slab), n + 1 if full_tracks else 1))
-    slabs[:] = slab[:, None]
-    buffers = np.empty((rows, n + 1))
-    buffers[:, 0] = start.buffer_tank_temperature
-    woods = None if start.wood_tank_temperature is None else np.empty((rows, n + 1))
-    if woods is not None:
-        woods[:, 0] = float(start.wood_tank_temperature)
-    booked: dict[int, np.ndarray] = {}  # of ``_Flows``, the ones the plant has
-    slab_indices = ops.slabs.tolist()
-    for t_slice, after, stood, burnt_span, books, of in recorded:
-        for k in range(len(air)):
-            scatter(after[:, k, :], of, airs[:, k, t_slice])
-        if full_tracks:
-            for j, k in enumerate(slab_indices):
-                scatter(after[:, len(air) + j, :], of, slabs[:, k, t_slice])
-        scatter(stood, of, buffers[:, t_slice])
-        if woods is not None and burnt_span is not None:
-            scatter(burnt_span, of, woods[:, t_slice])
-        step_slice = slice(t_slice.start - 1, t_slice.stop - 1)
-        for flow, book in books.items():
-            if flow not in booked:
-                booked[flow] = np.zeros((rows, n))
-            scatter(book, of, booked[flow][:, step_slice])
-    if not full_tracks and recorded:
-        _, last_after, _, _, _, last_of = recorded[-1]
-        for j, k in enumerate(slab_indices):
-            end_slab = last_after[-1, len(air) + j]
-            if len(end_slab) == rows:
-                slabs[:, k, 0] = end_slab
-            else:
-                np.take(end_slab, last_of, axis=0, out=slabs[:, k, 0])
-    if n_sub != 1:
-        for book in booked.values():
-            book /= n_sub
-    return NZoneRun(airs, slabs, buffers, woods, *(booked[flow] if flow in booked else np.zeros((rows, n)) for flow in range(6)))
+def dhw_clock_hours(n_steps: int, dt_hours: float, step_hours: np.ndarray | None) -> np.ndarray:
+    """Per-step clock hour in ``[0, 24)``, derived from ``step_hours`` when supplied."""
+    clock = np.arange(n_steps) * dt_hours if step_hours is None else step_hours
+    return np.asarray(clock, dtype=float) % 24.0
+
+
+def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSeries) -> ThermalState:
+    """The house at the end of a batch's first schedule (``simulate_trajectory_batch``) that opened at ``start``."""
+    last = {name: float(run[name][0, -1]) for name in ("room", "slab", "upper", "lower", "buffer")}
+    sun, at = weather.solar_radiation, run["room"].shape[1] - 2
+    zones = {} if "zone_air" not in run else {
+        "zone_temperatures": tuple(run["zone_air"][0, :, -1].tolist()),
+        "zone_slab_temperatures": tuple(run["zone_slab"][0, :, -1].tolist())}
+    return replace(
+        start, room_temperature=last["room"], slab_temperature=last["slab"], upper_floor_temperature=last["upper"],
+        lower_floor_temperature=last["lower"], buffer_tank_temperature=last["buffer"],
+        outdoor_temperature=float(weather.outdoor_temps[at]), solar_radiation=0.0 if sun is None else float(sun[at]),
+        wood_tank_temperature=start.wood_tank_temperature if run["wood"] is None else float(run["wood"][0, -1]), **zones)
+
+
+def uncoupled_dhw_tracks(
+    model: ThermalModel, start: ThermalState, plans: tuple[np.ndarray, np.ndarray], weather: WeatherSeries,
+    hours: np.ndarray, dt_hours: float, draw_rates: np.ndarray, valve_targets: np.ndarray | None,
+    trail: WalkTrail | None, coupling: tuple[Any, bool], charge_kw: Callable[..., float],
+) -> tuple[Any, ...] | None:
+    """Tracks of a house whose DHW tank neither feeds the rooms nor draws on the wood tank, or ``None`` if coupled.
+
+    Its two sides share the compressor's level alone, which the plans state, so the rooms' side runs as one batch row
+    and the hot-water tank walks beside it. ``trail`` keeps only the end state.
+    """
+    store, coil = coupling
+    if store is not None or coil:
+        return None
+    space, dhw = (np.asarray(plan, dtype=float) for plan in plans)
+    run = model.simulate_trajectory_batch(
+        start, space[None], replace(weather, dhw_power_kw=dhw), dt_hours=dt_hours,
+        valve_targets=valve_targets, step_hours=hours)
+    temps = np.zeros(len(space) + 1)
+    temps[0] = temp = start.dhw_temperature
+    humidity = weather.humidity
+    for i, (dw_i, level) in enumerate(zip(dhw.tolist(), (dhw if weather.dhw_alone else space + dhw).tolist())):
+        hum_i = None if humidity is None else float(humidity[i])
+        temps[i + 1] = temp = model.simulate_dhw_step(
+            dhw_temp=temp, hour_of_day=float(hours[i]), dt_hours=dt_hours, draw_power=float(draw_rates[i]),
+            dhw_power_thermal=charge_kw(model, temp, dw_i, weather.outdoor_temps[i], hum_i, level))
+    if trail is not None:
+        trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
+    room, slab, upper, lower, buffer, _, wood, source = first_row(run)
+    return room, slab, upper, lower, temps, buffer, wood, source
 
 
 def step_implicit_nzone(

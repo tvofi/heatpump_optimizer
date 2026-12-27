@@ -12039,5 +12039,174 @@ R.check("a two-floor store loads, publishes the ratio it learned to the model, a
         f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
 
 
+R.section("R12-ONE-ENGINE-CPU: cache-blocked comfort, cached flow balance, span scatter, and end-only slabs match bit for bit")
+
+from heatpump_optimizer import batchmath as _oc_bm, zone_solver as _oc_zs  # noqa: E402
+
+
+def _oc_spec(name, air, ua, slab=0.0, transfer=0.0, joined=()):
+    return _tr_zg.ZoneGroupSpec(
+        name, name, thermal_mass_kwh_per_k=air, ua_share=ua, emitter_share=ua or 1.0, area_share=ua or 1.0,
+        solar_share=ua, emitter_kind="slab" if slab else "direct", slab_mass_kwh_per_k=slab,
+        slab_transfer_kw_per_k=transfer, adjacency=joined)
+
+
+def _oc_weather(n, **more):
+    rng = np.random.default_rng(12)
+    return _tr_tm.WeatherSeries(
+        outdoor_temps=np.linspace(-6.0, 4.0, n), wind_speeds=rng.uniform(0.0, 8.0, n),
+        precipitation=rng.uniform(0.0, 1.5, n), solar_radiation=rng.uniform(0.0, 300.0, n), **more)
+
+
+_oc_four = (
+    _oc_spec("a", 2.0, 0.3), _oc_spec("b", 1.0, 0.2, 3.0, 0.4, (("a", 0.1),)),
+    _oc_spec("c", 3.0, 0.35, 5.0, 0.6, (("b", 0.1),)), _oc_spec("d", 0.6, 0.15, joined=(("c", 0.1),)))
+_oc_rng = np.random.default_rng(19)
+_oc_over = _oc_rng.uniform(-0.5, 0.5, (5, 13))
+_oc_over[0, 0], _oc_over[1, 2] = -0.0, float("nan")
+_oc_hinge_ok = True
+for _oc_w in (0.0, 0.05, 0.2):
+    _oc_buf, _oc_out = _oc_over.copy(), np.empty_like(_oc_over)
+    _oc_ret = _oc_bm.rounded_hinge(_oc_buf, _oc_w, out=_oc_out, scratch=_oc_buf)
+    _oc_ref = _oc_bm.rounded_hinge(_oc_over, _oc_w)
+    _oc_hinge_ok = _oc_hinge_ok and _oc_ret is _oc_out and np.array_equal(_oc_out, _oc_ref, equal_nan=True)
+R.check("rounded_hinge with out and aliased scratch matches fresh allocation bit for bit across widths, -0.0 and NaN",
+        _oc_hinge_ok)
+
+_oc_zones = _oc_zs.zone_table(_tr_tm.ThermalParameters(zone_groups=_oc_four))
+_oc_air = _oc_rng.uniform(17.5, 24.5, (140, 4, 96))
+_oc_air[135, 2, 10] = float("nan")
+_oc_comf_ok = True
+for _oc_w, _oc_shape in ((0.0, (96,)), (0.1, (4, 96)), (0.1, (96,))):
+    _oc_lo = np.full(_oc_shape, 20.0)
+    _oc_hi = np.full(_oc_shape, 22.0)
+    _oc_tg = np.full(_oc_shape, 21.0)
+    _oc_bd = np.full(_oc_shape, 1.0)
+    _oc_u = _oc_bm.rounded_hinge(_oc_lo - _oc_air, _oc_w)
+    _oc_o = _oc_bm.rounded_hinge(_oc_air - _oc_hi, _oc_w)
+    _oc_usq = _oc_bm.row_sums((_oc_u ** 2).reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_osq = _oc_bm.row_sums((_oc_o ** 2).reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_ul1 = _oc_bm.row_sums(_oc_u.reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_off = _oc_bm.row_sums((((_oc_air - _oc_tg) / _oc_bd) ** 2).reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_q, _oc_l, _oc_nr = np.zeros(140), np.zeros(140), np.zeros(140)
+    for _oc_k, _oc_z in enumerate(_oc_zones):
+        _oc_q = _oc_q + _oc_z.cost_weight * _oc_usq[:, _oc_k] * 10.0 + _oc_z.cost_weight * _oc_osq[:, _oc_k] * 5.0
+        _oc_l = _oc_l + _oc_ul1[:, _oc_k]
+        _oc_nr = _oc_nr + _oc_z.cost_weight * _oc_off[:, _oc_k]
+    _oc_got = _oc_zs.comfort_terms(_oc_air, (_oc_tg, _oc_lo, _oc_hi, _oc_bd), _oc_zones, 1.25, (2.0, 0.1), _oc_w)
+    _oc_comf_ok = (_oc_comf_ok
+                   and np.array_equal(_oc_got[0], 1.25 * _oc_q + 1.25 * _oc_l * 2.0, equal_nan=True)
+                   and np.array_equal(_oc_got[1], 0.1 * 1.25 * _oc_nr, equal_nan=True))
+R.check("chunked comfort_terms matches the full-array formula bit for bit across broadcast, chunk boundary and NaN",
+        _oc_comf_ok)
+
+_oc_calm = np.full((3, 4, 96), 21.0)
+_oc_calm_got = _oc_zs.comfort_terms(
+    _oc_calm, (np.full((4, 96), 21.0), np.full((4, 96), 20.0), np.full((4, 96), 22.0), np.full((4, 96), 1.0)),
+    _oc_zones, 1.0, (2.0, 0.1), 0.1)
+R.check("comfort_terms skips non-breaching chunks with exact zero cost",
+        np.array_equal(_oc_calm_got[0], np.zeros(3)) and np.array_equal(_oc_calm_got[1], np.zeros(3)))
+
+_oc_in_ok = True
+for _oc_temp in (20.01, 21.99):
+    _oc_in_air = np.full((2, 4, 8), _oc_temp)
+    _oc_in_c = (np.full((4, 8), 21.0), np.full((4, 8), 20.0), np.full((4, 8), 22.0), np.full((4, 8), 1.0))
+    _oc_in_got = _oc_zs.comfort_terms(_oc_in_air, _oc_in_c, _oc_zones, 1.0, (2.0, 0.1), 0.1)
+    _oc_in_u = _oc_bm.rounded_hinge(_oc_in_c[1] - _oc_in_air, 0.1)
+    _oc_in_o = _oc_bm.rounded_hinge(_oc_in_air - _oc_in_c[2], 0.1)
+    _oc_in_q = sum(_oc_z.cost_weight * (_oc_bm.row_sums((_oc_in_u[:, _oc_k] ** 2)) * 10.0
+                                        + _oc_bm.row_sums((_oc_in_o[:, _oc_k] ** 2)) * 5.0)
+                   + _oc_bm.row_sums(_oc_in_u[:, _oc_k]) * 2.0 for _oc_k, _oc_z in enumerate(_oc_zones))
+    _oc_in_ok = _oc_in_ok and bool(np.all(_oc_in_got[0] > 0.0)) and np.array_equal(_oc_in_got[0], _oc_in_q)
+R.check("comfort_terms evaluates parabola-interior air within half-width of either bound", _oc_in_ok)
+
+_oc_arrays = _tr_zg.zone_arrays(_oc_four)
+_oc_ws_ok = True
+for _oc_shape in ((4,), (5, 4), (3, 5, 4)):
+    _oc_vals = _oc_rng.uniform(15.0, 30.0, _oc_shape)
+    _oc_ws_ok = (_oc_ws_ok
+                 and np.array_equal(_tr_zg._weighted_sum_last(_oc_vals, _oc_arrays.area_share),
+                                    _tr_zg.sum_groups(_oc_vals * _oc_arrays.area_share)))
+_oc_h_air = _oc_rng.uniform(18.0, 23.0, (3, 5, 4))
+_oc_h_slab = _oc_rng.uniform(20.0, 27.0, (3, 5, 4))
+_oc_h_got = _tr_zg.house_temperatures(_oc_arrays, _oc_h_air, _oc_h_slab)
+_oc_h_ref_air = _tr_zg.sum_groups(_oc_h_air * _oc_arrays.area_share)
+_oc_h_ref_slab = _tr_zg.sum_groups(_oc_h_slab * _oc_arrays.c_slab) / _oc_arrays.c_slab.sum()
+_oc_ws_ok = (_oc_ws_ok and np.array_equal(_oc_h_got[0], _oc_h_ref_air)
+             and np.array_equal(_oc_h_got[3], _oc_h_ref_slab))
+R.check("_weighted_sum_last and house_temperatures match sum_groups across 1D/2D/3D shapes including last zone",
+        _oc_ws_ok)
+
+_oc_p_v = _tr_tm.ThermalParameters(
+    zone_groups=_oc_four, mixing_valve_mode="smart_write", buffer_tank_volume=300.0, max_electrical_power=4.0)
+_oc_p_v2 = replace(_oc_p_v, max_electrical_power=8.0)
+_oc_m_v = _tr_tm.ThermalModel(_oc_p_v)
+_oc_loss_a = np.full((8, 4), 0.05)
+_oc_loss_b = np.full((8, 4), 0.08)
+_oc_out = np.full(8, -2.0)
+_oc_fb = _tr_vs._flow_balance(_oc_arrays, _oc_loss_a.tobytes(), _tr_vs.valve_ua(_oc_p_v))
+_oc_fs1 = _tr_vs.nzone_flow_set(_oc_p_v, _oc_loss_a, _oc_out, None, None)
+_oc_fs2 = _tr_vs.nzone_flow_set(_oc_p_v, _oc_loss_a, _oc_out, None, None)
+_oc_fs3 = _tr_vs.nzone_flow_set(_oc_p_v, _oc_loss_b, _oc_out, None, None)
+_oc_fs4 = _tr_vs.nzone_flow_set(_oc_p_v, _oc_loss_a, _oc_out, None, np.full((8, 4), 0.4))
+_oc_fs_ua2 = _tr_vs.nzone_flow_set(_oc_p_v2, _oc_loss_a, _oc_out, None, None)
+_oc_fs_ua2_ref = _tr_vs._flow_balance.__wrapped__(_oc_arrays, _oc_loss_a.tobytes(), _tr_vs.valve_ua(_oc_p_v2))
+_oc_fs_ua1_ref = _tr_vs._flow_balance.__wrapped__(_oc_arrays, _oc_loss_a.tobytes(), _tr_vs.valve_ua(_oc_p_v))
+R.check("cached nzone_flow_set is immutable and responds to loss, room heat and valve ua changes",
+        not _oc_fb[0].flags.writeable and isinstance(_oc_fb[1], tuple) and isinstance(_oc_fb[2], tuple)
+        and _oc_fs1 == _oc_fs2 and _oc_fs3[0] > _oc_fs1[0] > _oc_fs4[0]
+        and _tr_vs.valve_ua(_oc_p_v) != _tr_vs.valve_ua(_oc_p_v2)
+        and _oc_fs1 != _oc_fs_ua2 and _oc_fb[1] == _oc_fs_ua1_ref[1]
+        and _tr_vs._flow_balance(_oc_arrays, _oc_loss_a.tobytes(), _tr_vs.valve_ua(_oc_p_v2))[1] == _oc_fs_ua2_ref[1],
+        f"{_oc_fs1[0]} {_oc_fs3[0]} {_oc_fs4[0]} {_oc_fs_ua2[0]}")
+
+_oc_plans = np.tile(np.linspace(0.0, 2.0, 16), (17, 1))
+_oc_plans[1:] += np.eye(16) * 0.1
+_oc_plans = np.concatenate([_oc_plans[:1], _oc_plans])  # duplicate row 0 -> apart == n
+_oc_w = _oc_weather(16)
+_oc_s = ThermalState(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=38.0)
+_oc_ph = _tr_tm._nzone_pump_heat(_oc_m_v, _oc_plans, _oc_plans, _oc_w)
+_oc_r_full = _tr_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=None, full_tracks=True)
+_oc_r_part = _tr_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=_tr_zp.parted(_oc_plans), full_tracks=True)
+_oc_r_end = _tr_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=_tr_zp.parted(_oc_plans), full_tracks=False)
+_oc_r_one = _tr_zp.simulate_nzone(
+    _oc_m_v, _oc_s, _tr_tm._nzone_pump_heat(_oc_m_v, _oc_plans[5:6], _oc_plans[5:6], _oc_w), _oc_w, (1, 16), 0.25)
+_oc_bt_full = _oc_m_v.simulate_trajectory_batch(_oc_s, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=True)
+_oc_bt_end = _oc_m_v.simulate_trajectory_batch(_oc_s, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=False)
+R.check("simulate_nzone span scatter matches full walk and single row bit for bit, duplicate row included",
+        all((a is None and b is None) or np.array_equal(a, b) for a, b in zip(_oc_r_full, _oc_r_part))
+        and all((a is None and b is None) or np.array_equal(a[5:6], b) for a, b in zip(_oc_r_part, _oc_r_one)))
+R.check("full_tracks=False matches full_tracks=True bit for bit on air, end slabs, buffer and house end summaries",
+        np.array_equal(_oc_r_part.slab[:, :, -1:], _oc_r_end.slab)
+        and np.array_equal(_oc_bt_full["zone_air"], _oc_bt_end["zone_air"])
+        and np.array_equal(_oc_bt_full["zone_slab"][:, :, -1:], _oc_bt_end["zone_slab"])
+        and np.array_equal(_oc_bt_full["buffer"], _oc_bt_end["buffer"])
+        and all(np.array_equal(_oc_bt_full[k][:, -1:], _oc_bt_end[k]) for k in ("room", "upper", "lower", "slab")))
+
+_oc_w_src = _oc_weather(
+    16, second_source=_tr_vs.SecondSource(capacity_kw=np.full(16, 50.0), design_spread_k=5.0))
+_oc_s_cold = ThermalState(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=22.0)
+_oc_src_full = _oc_m_v.simulate_trajectory_batch(_oc_s_cold, _oc_plans, _oc_w_src, dt_hours=0.25, full_tracks=True)
+_oc_src_end = _oc_m_v.simulate_trajectory_batch(_oc_s_cold, _oc_plans, _oc_w_src, dt_hours=0.25, full_tracks=False)
+R.check("full_tracks=False keeps the second-source flow book bit for bit",
+        _oc_src_full["source"] is not None and float(_oc_src_full["source"].max()) > 0.0
+        and np.array_equal(_oc_src_full["source"], _oc_src_end["source"]),
+        f"{_oc_src_full['source'] is not None and float(_oc_src_full['source'].max())}")
+
+_oc_empty_ok = (
+    _tr_zp.parted(np.empty((0, 8))).tolist() == []
+    and _tr_zp.parted(np.empty((1, 0))).tolist() == [0]
+    and _tr_zp.parted(np.empty((3, 0))).tolist() == [0, 0, 0]
+)
+for _oc_eshape in ((0, 8), (3, 0)):
+    _oc_ep = np.empty(_oc_eshape)
+    _oc_er = _tr_zp.simulate_nzone(
+        _oc_m_v, _oc_s, _tr_tm._nzone_pump_heat(_oc_m_v, _oc_ep, _oc_ep, _oc_weather(_oc_eshape[1])),
+        _oc_weather(_oc_eshape[1]), _oc_eshape, 0.25, apart=_tr_zp.parted(_oc_ep), full_tracks=False)
+    _oc_empty_ok = (_oc_empty_ok and _oc_er.air.shape == (_oc_eshape[0], 4, _oc_eshape[1] + 1)
+                    and _oc_er.slab.shape == (_oc_eshape[0], 4, 1))
+R.check("parted and simulate_nzone handle empty batch or empty horizon cleanly", _oc_empty_ok)
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

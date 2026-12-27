@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from .batchmath import rounded_hinge_into, row_sums
+from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
@@ -358,13 +358,13 @@ def comfort_terms(
             b, t = buf[:span], tmp[:span]
             np.subtract(low_k, ak, out=b)
             if not np.all(b <= -half):
-                rounded_hinge_into(b, width, t, b)
+                rounded_hinge(b, width, t, b)
                 linear[start:stop] += row_sums(t)
                 np.multiply(t, t, out=t)
                 quadratic[start:stop] += w_q * row_sums(t) * 10.0
             np.subtract(ak, high_k, out=b)
             if not np.all(b <= -half):
-                rounded_hinge_into(b, width, t, b)
+                rounded_hinge(b, width, t, b)
                 np.multiply(t, t, out=t)
                 quadratic[start:stop] += w_q * row_sums(t) * 5.0
             np.subtract(ak, target_k, out=b)

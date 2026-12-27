@@ -100,7 +100,7 @@ from .payload import (
     mark_cap_reasons,
 )
 from .wood_fuel import WOOD_SOURCE
-from .zone_physics import WalkTrail
+from .zone_physics import WalkTrail, end_state
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
@@ -112,7 +112,6 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     WeatherSeries,
-    end_state,
     mean_humidity,
     step_humidity,
     channel_heating_draw, channel_heating_steps,

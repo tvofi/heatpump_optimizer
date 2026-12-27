@@ -1265,14 +1265,14 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
 
 
 @lru_cache(maxsize=4)
-def _flow_balance(zones: ZoneArrays, losses: bytes, ua: float) -> tuple[np.ndarray, list[float], list[float]]:
+def _flow_balance(zones: ZoneArrays, losses: bytes, ua: float) -> tuple[np.ndarray, tuple[float, ...], tuple[float, ...]]:
     """Cached ``weights`` and their weighted loss/emitter sums for :func:`nzone_flow_set`."""
     zone_loss_kw_k = np.frombuffer(losses, dtype=np.float64).reshape(-1, len(zones.c_air))
     matrix, series = _zone_balance(zones, zone_loss_kw_k, ua * zones.emitter_share)
     weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
     weights = weights / sum_groups(weights)[:, None]
     weights.setflags(write=False)
-    return weights, sum_groups(weights * zone_loss_kw_k).tolist(), sum_groups(weights * series).tolist()
+    return weights, tuple(sum_groups(weights * zone_loss_kw_k).tolist()), tuple(sum_groups(weights * series).tolist())
 
 
 def nzone_flow_set(
