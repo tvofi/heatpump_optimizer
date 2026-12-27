@@ -1,0 +1,15 @@
+{
+  "id": "fix-pr4966-rebase",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-pr4966-r2",
+  "pr": 4966,
+  "head": "78966c7af4c1",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-pr4966-rebase.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pr4966-r2",
+    "refs/heads/handoff-body/r12-pr4966-r2"
+  ],
+  "created_at": "2026-12-27T17:20:46Z"
+}
