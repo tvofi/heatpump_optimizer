@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._propagated_slab RETURN_DEL d3987819",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return self._ports.planned_slab()",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=3."
+}
