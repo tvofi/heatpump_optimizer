@@ -12,15 +12,15 @@ Sites, both in ``custom_components/heatpump_optimizer/inputs.py``:
 Re-run it when ``normalize_flow_kg_s``, ``read_flow_kg_s``,
 ``FLOW_UNIT_TO_KG_S`` or the flow-meter block of ``tests/features.py`` changes.
 
-Metric: (A) the number of failing checks when ``tests/features.py``'s own
+Metric (A) counts the failing checks when ``tests/features.py``'s own
 flow-meter block (sliced verbatim from ``def _fm_reader`` to the first-reason
 check, minus the two checks that need the coordinator and sensor fixtures)
-runs in each tree; (B) the number of cases whose (value, problem, ok), by
+runs in each tree. Metric (B) counts the cases whose (value, problem, ok), by
 ``repr``, differ from the head's when the real ``normalize_flow_kg_s`` and
-``InputReader.read_flow_kg_s`` are driven over 726 cases (20 units incl.
-None, 'None', '', ' L/min ', 0, False and unknown ones, plus a state with no
-unit attribute; 9 values and 13 states incl. nan, inf, -3, -1e-12 and
-unavailable; ages 1 and 45 min). Trees, copied from the checkout:
+``InputReader.read_flow_kg_s`` are driven over 726 cases. Those cover 20 units
+(incl. None, 'None', '', ' L/min ', 0, False and unknown ones, plus a state
+with no unit attribute). They also span 9 values and 13 states (incl. nan, inf,
+-3, -1e-12 and unavailable) at ages 1 and 45 min. Trees, copied from the checkout:
 - ``head``: unchanged;
 - ``m278_guard_off``: the GUARD_OFF mutant;
 - ``c278_control``: the perturbation for 278; the guard arm returns the raw

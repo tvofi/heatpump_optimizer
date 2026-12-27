@@ -153,7 +153,7 @@ def classes(root: Path) -> list[list[str]]:
         def walk(node, prefix):
             for c in ast.iter_child_nodes(node):
                 if isinstance(c, _FN):
-                    k = shape(c, modalias=aliases)
+                    k = C.remembered(c, ("shape", MIN_NODES, ERASE, aliases), lambda: shape(c, modalias=aliases))
                     if k is not None:
                         by[k].append(f"{m}:{prefix}{c.name}")
                     walk(c, f"{prefix}{c.name}.")

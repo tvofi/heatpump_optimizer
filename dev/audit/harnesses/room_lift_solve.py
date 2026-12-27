@@ -3,12 +3,12 @@
 
 Owner report, no finder harness. Drives ``rooms.resolve`` and ``rooms.floor_limits`` with the
 design note's fixture (room A 18.0 under a 21.0 target, B and C at theirs, D
-colder but switched off) and hands the array it returns to
-``HeatPumpOptimizer.optimize`` as ``SolveLimits.min_temp_margins``: 24 h at
-15 min from 12:00, floor 19.5, target 20.0 day and night, ceiling 23.0, the
-house at 19.6 (the reporter's figure) with the slab one kelvin above, on
-``weather("shoulder")`` and ``prices("winter_typical")``. Run it from a
-worktree root:
+colder but switched off). It hands the array it returns to
+``HeatPumpOptimizer.optimize`` as ``SolveLimits.min_temp_margins``. The run
+uses 24 h at 15 min from 12:00, floor 19.5, target 20.0 day and night, and
+ceiling 23.0. The house starts at 19.6 (the reporter's figure) with the slab
+one kelvin above, on ``weather("shoulder")`` and ``prices("winter_typical")``.
+Run it from a worktree root:
 
     PYTHONPATH=tests/hastub:custom_components:tests \
         OPENBLAS_NUM_THREADS=1 python3 dev/audit/harnesses/room_lift_solve.py
@@ -27,7 +27,7 @@ power schedule``:
     the ramp has caught up. The highest planned temperature may rise above
     ``none``'s: a floor held at the target leaves the plan's stored heat above
     it, and that rise is accepted (round-11 ruling of 2026-11-18, option A:
-    no clip and no headroom under the target), so it is printed and its
+    no clip and no headroom under the target). Its value is printed and its
     direction checked, never bounded.
   * ``lift_cap_removed`` / ``lift_cap_zero`` -- the null control for the
     peak: ``rooms.ROOM_LIFT_CAP_C`` set to infinity and to zero around
@@ -36,8 +36,8 @@ power schedule``:
     held and the plan is ``none``'s.
   * ``lift_pinned_off`` / ``none_pinned_off`` -- a forced-off space pin for
     hours 1 to 3 with the lifted array forced in (the coordinator never
-    builds this: a pin gates the lift) against the same pin unlifted: the
-    released-pin count each plan reports, what the manual-pin gate protects.
+    builds this: a pin gates the lift) against the same pin unlifted.
+    It prints the released-pin count each plan reports, what the manual-pin gate protects.
 
 Solve time is not printed: it moves inside the run-to-run spread
 (``tests/stress.py`` is the instrument for it).

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_tiles.py:begin GUARD_OFF 58029e36",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if spec is None or (turn := admit_background(gate, spec[0])) is None:",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): GUARD_OFF (`if False:`) took it from rc=0 to rc=1."
+}

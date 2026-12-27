@@ -5,10 +5,13 @@ own table), with the 3a96a0182a cut declared.
     python3 dev/audit/harnesses/r11_replay_cost_class_rule.py <checkout> <union.tsv>
 
 Prints, under that checkout's own derive_cost_classes / fallback / job_cost:
+
   bands, synthetic class budgets, draw_offenders count;
+
   blind: per class, its clean draws graded with the job ruler moved under every band
          (first class's jobs) or past every band (all others), counting those refused
          "cannot see a 2x cycle" -- the max fallback's blindness (design 0dd3bbc59a s1);
+
   null:  job 127046649273 at its own ruler, clean as drawn, x 14601119/13179513 (the
          cProfile drift), x 2: its clean offenders.
 Build the union: (git show 7c4763c024:tests/replay_cost_draws.tsv; git show

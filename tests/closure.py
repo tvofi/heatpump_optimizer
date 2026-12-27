@@ -35,30 +35,35 @@ committed file misses anything a real run touched (``closure.py check``).
 
 Commands
 --------
-  record <script> --out-dir DIR   run one script instrumented, write its record
-  merge  --in-dir DIR             fold records into tests/closures.json
-  check  --in-dir DIR [--partial] fail if the committed closures under-approximate
-  autofix --in-dir DIR [--partial] [--out PATH]
-                                  merge UNDER-SCOPED recordings; print AUTOFIX: <status>
-  autofix-report --job J --status S
-                                  redden an autofix job that repaired nothing
-  prune                           drop committed closure entries whose path
-                 [--out PATH]     is no longer a file (#1310)
-  select --files ... | --diff REF decide which scripts a change needs
-                 [--workdir DIR]  ...and write the plan where run.sh reads it
-  coverage-trust --reuse-dir DIR --expect MARKER
-                                  tests.yml's per-script-coverage marker check
-  coverage-summary SCRIPTS_TSV   the coverage job's reuse count and backstop line
-  affected --files ... | --diff REF | --files-from FILE
-                 [--workdir DIR]  decide whether THIS check must run for a change,
-                                  and which closures it has to re-derive
-  lane-plan [--scripts-from FILE | --all-scripts] [--lanes N] [--out-dir DIR]
-                                  shard a derivation's scripts across lanes
-                                  (bound: 3 on CI, 4 on a seat box); FILE is
-                                  what `affected` selected, --all-scripts the
-                                  full arm's whole recording set
-  show                            print the committed closures
-  selftest                        pin merge() against a silent shrink (#527)
+    record <script> --out-dir DIR   run one script instrumented, write its record
+    merge  --in-dir DIR             fold records into tests/closures.json
+    check  --in-dir DIR [--partial] fail if the committed closures under-approximate
+
+    autofix --in-dir DIR [--partial] [--out PATH]
+                                    merge UNDER-SCOPED recordings; print AUTOFIX: <status>
+    autofix-report --job J --status S
+                                    redden an autofix job that repaired nothing
+    prune                           drop committed closure entries whose path
+                   [--out PATH]     is no longer a file (#1310)
+
+    select --files ... | --diff REF decide which scripts a change needs
+                   [--workdir DIR]  ...and write the plan where run.sh reads it
+    coverage-trust --reuse-dir DIR --expect MARKER
+                                    tests.yml's per-script-coverage marker check
+    coverage-summary SCRIPTS_TSV   the coverage job's reuse count and backstop line
+
+    affected --files ... | --diff REF | --files-from FILE
+                   [--workdir DIR]  decide whether THIS check must run for a change,
+                                    and which closures it has to re-derive
+
+    lane-plan [--scripts-from FILE | --all-scripts] [--lanes N] [--out-dir DIR]
+                                    shard a derivation's scripts across lanes
+                                    (bound: 3 on CI, 4 on a seat box); FILE is
+                                    what `affected` selected, --all-scripts the
+                                    full arm's whole recording set
+
+    show                            print the committed closures
+    selftest                        pin merge() against a silent shrink (#527)
 
 Nothing here imports the integration; recording does, by running the tests.
 """
@@ -82,12 +87,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLOSURES = ROOT / "tests" / "closures.json"
 
-# #934 (D3-INST): this file is the only per-script timing table in the tree,
-# and the two differential guards are recorded with deliberately cheap
-# arguments (derive_closures.sh: golden.py --only __no_such_scenario__,
-# env_drift.py --cache-key <ref> --all) whose wall time is sub-second, while
-# the standalone run a developer sizes off this table costs minutes (the
-# judge measured golden.py standalone at 160.9 s against a 0.4 s record).
+# Issue #934 (D3-INST): this file is the tree's only per-script timing table.
+# The two differential guards record with cheap arguments (derive_closures.sh:
+# golden.py --only __no_such_scenario__, env_drift.py --cache-key <ref> --all)
+# taking sub-second wall time. Standalone runs sized from this table cost
+# minutes (the judge measured golden.py at 160.9 s vs 0.4 s recorded).
 # The seconds are honest for what was run; the disclosure keeps a reader
 # from mistaking them for the cost of a real differential run. Both merge
 # paths stamp this text so a partial (--single) repair cannot leave a
@@ -105,21 +109,18 @@ CLOSURES_COMMENT = (
     "under a second (#934)."
 )
 
-# Scripts that are shared plumbing or are driven by another script, and so are
-# never selected on their own. Mirrors the exclusions in tests/run.sh.
-# setup_qa_render.mjs is WIRED into the card lane (runs every gate, #101)
-# but stays unselectable, the rolling.py pattern: making it selectable
-# would need it recorded in the Linux-only derive lanes plus a
-# coordinated closures.json update, and its dependencies are the card
-# source and the payload -- both already covered by card.mjs's closure,
-# which the strace re-recording on main will grow to include dom_stub.mjs
-# the next time it runs.
-# card_browser.mjs, the real-browser layout lane (issue #96), is excluded
-# because it needs Chromium, which no other lane installs: the closures job
-# could not record it without growing a browser. It runs in its own job.
-# nightly_ha.py (#521) is that shape one step further out: it needs Docker and
-# pulls a Home Assistant image, so no gate lane can run it and the closures job
-# could not record it without both. Its own nightly job runs it.
+# Scripts that are shared plumbing or driven by another script never select on
+# their own, mirroring tests/run.sh. Script setup_qa_render.mjs is WIRED into
+# the card lane (#101) yet stays unselectable like rolling.py. Making it
+# selectable needs Linux derive-lane recordings plus a coordinated
+# closures.json update. Its dependencies (card source and payload) are already
+# covered by card.mjs's closure, which strace on main will grow with
+# dom_stub.mjs next run.
+# Script card_browser.mjs, the real-browser layout lane (issue #96), is
+# excluded because it requires Chromium. Since no other lane installs
+# Chromium, the closures job cannot record it, so it runs in its own job.
+# Script nightly_ha.py (#521) goes further: it needs Docker and a Home
+# Assistant image, so no gate lane or closures job can run or record it. Its own nightly job runs it.
 NOT_A_TEST = {
     "harness.py", "profiles.py", "closure.py", "gate_lock.py",
     # features.py's worker-deadline checks (#3232), a module it imports and
@@ -130,6 +131,8 @@ NOT_A_TEST = {
     # and the seam scripts both read, imported and never run. Measured through
     # the closure of each script importing it.
     "plants.py",
+    # The setters of what a solve leaves, imported by the suites that set it.
+    "solve_state.py",
     # The process view's population (R11-OWNER-SETUP-PROCESS-VIEW): the
     # install cells features_surface.py imports and card.mjs runs for JSON.
     # Measured through the closure of each script reading it.
@@ -165,14 +168,12 @@ NOT_A_TEST = {
     # is NOT_A_TEST and is NOT inert: `tests/entities.py` imports it and drives
     # its four states, so a change to how it classifies selects a script.
     "nightly_status.py",
-    # The delivery ledger, which replaced `record_status.py` and its
-    # `record-status` job: that check reported main's `record` CONCLUSION, which
-    # was `failure` on 28 of main's last 40 commits because it asked whether
-    # every merge has a row RIGHT NOW while the protocol promises one SOON, in
-    # a batch. Its own `delivery-status` job runs this on every pull request; it
-    # walks `<last tag>..origin/main`, which this suite has neither the remote
-    # nor a reason to fetch, and its verdict is about the record rather than
-    # about this tree. NOT_A_TEST and NOT inert: `tests/entities.py` imports it
+    # The delivery ledger replaced `record_status.py` and its `record-status`
+    # job. That job reported main's `record` CONCLUSION, which failed on 28 of
+    # 40 commits because it required a row RIGHT NOW while the protocol writes
+    # batches SOON. Job `delivery-status` runs this on every pull request over
+    # `<last tag>..origin/main`. This suite lacks that remote and asks about
+    # the record, not this tree. NOT_A_TEST and NOT inert: `tests/entities.py` imports it
     # and drives both sides of its threshold, so a change to how it classifies
     # selects a script.
     "delivery_status.py",
@@ -187,13 +188,12 @@ NOT_A_TEST = {
     # drives their operators and their kill rule, so a change to how either
     # classifies selects a script instead of selecting nothing.
     "coverage_ratchet.py", "mutation_table.py",
-    # The CI ratchet (round-9, tvofi's request): one-way budgets over CI cost
-    # and code health, graded in its own push-to-main job from the metrics
-    # the gate and its instruments emit -- this suite has neither the other
-    # jobs' artifacts nor the Actions API listing it needs. NOT_A_TEST and NOT
-    # inert: `tests/entities.py` imports it and drives its refusal rule,
-    # its --record guard and its null control, so a change to how it
-    # classifies selects that script.
+    # The CI ratchet (round-9, tvofi's request) enforces one-way budgets over CI
+    # cost and code health. It runs in its own push-to-main job from metrics the
+    # gate emits, since this suite lacks other jobs' artifacts and Actions API
+    # access. Neither test nor inert: `tests/entities.py` imports it to pin its
+    # refusal rule, `--record` guard, and null control, so classification
+    # edits select that script.
     "ci_ratchet.py",
     # The runner's speed probe (R10-HOTFIX-CI-CRITPATH-4): a step of each
     # heavy CI job, timed by the Actions API, never a test of this suite.
@@ -213,11 +213,11 @@ NOT_A_TEST = {
     # inert: `tests/entities.py` imports it and checks production against the
     # snapshot it reads, so a change to either selects that script.
     "ha_floor.py",
-    # The shared DOM stub (#101) and the rig around it, imported by the three
-    # Node harnesses (card.mjs, setup_qa_render.mjs, card_drift.mjs): libraries,
-    # never run. dom_stub.mjs was missing from this set from v6.1.2 to v6.2.7,
-    # and a selectable script with no closure forces a FULL run, so every
-    # scoped PR gate in between quietly ran everything.
+    # The shared DOM stub (#101) and its rig, imported by the three Node
+    # harnesses (card.mjs, setup_qa_render.mjs, card_drift.mjs), are libraries
+    # and never run. File dom_stub.mjs was missing from v6.1.2 to v6.2.7. Since
+    # a selectable script with no closure forces FULL, every scoped PR gate
+    # between quietly ran everything.
     "dom_stub.mjs", "card_rig.mjs",
     # Preload for `_record_node` when strace is missing. Not a test.
     "node_fs_trace.mjs",
@@ -237,13 +237,12 @@ NOT_A_TEST = {
 # recorded so its closure can be folded into features.py's, never selected.
 DRIVEN_BY_OTHERS = {"dst_checks.py": "features.py"}
 
-# Scripts that run only under SLOW=1, and so never run in the `fast` job that
-# scoping applies to; the one path that runs them, the nightly's `slow` lane,
-# runs them directly and unscoped, so their closures could never decide anything
-# either. They are excluded from selection rather than recorded because
-# recording them is not free: rolling.py alone takes over an hour under the
-# audit hook (measured 62 min, against 37 unhooked), which was most of the
-# wall clock of a whole re-derivation, spent on an answer nothing reads.
+# Scripts that run only under SLOW=1 never run in the scoped `fast` job. The
+# nightly's `slow` lane runs them directly and unscoped, so their closures
+# could never decide anything either. They are excluded rather than recorded
+# because recording is slow. Script rolling.py alone takes over an hour under
+# the audit hook (62 min vs 37 unhooked), wasting most of a derivation's
+# clock on an unused answer.
 #
 # This is a different exclusion from DRIVEN_BY_OTHERS, which means "another
 # script runs this one". Nothing runs rolling.py; the gate simply never
@@ -256,11 +255,10 @@ DRIVEN_BY_OTHERS = {"dst_checks.py": "features.py"}
 # SLOW-gated in run.sh.
 SLOW_GATED = {"rolling.py"}
 
-# A dependency of a different kind: not "what can change this script's
-# answer" but "what has to run first for this script to run at all".
-# plan_view.py WRITES the plan payload card.mjs reads, so a scope that picks
-# card.mjs and drops plan_view.py leaves the card with no payload -- or, worse
-# on a developer's box, with a stale one another run left behind. Selecting
+# A dependency of another kind: not "what changes this script's answer" but
+# "what must run first for it to run at all". Script plan_view.py WRITES the
+# payload card.mjs reads. Dropping plan_view.py while picking card.mjs leaves
+# the card without a payload, or on a developer box with a stale one. Selecting
 # card.mjs selects its producer too.
 PRODUCERS = {
     "tests/card.mjs": ["tests/plan_view.py"],
@@ -274,9 +272,9 @@ PRODUCERS = {
 
 # ---------------------------------------------------------------------------
 # Paths that no test can read, so a change to them cannot break one. This is
-# the only claim in this file that a person makes rather than a run, so it is
-# deliberately tiny AND it is checked: `merge` fails if any of these turns up
-# inside a recorded closure, because that would mean a test does read it.
+# the only claim in this file made by a person rather than a run, so it stays
+# tiny AND checked. Function `merge` fails if any appears inside a recorded
+# closure, because that proves a test reads it.
 #
 # Everything else that is not in any closure forces a FULL run. "No test reads
 # it" is not something to assume about a file nobody measured.
@@ -330,11 +328,10 @@ INERT = (
     # roles and dimensions contracts and a carry's JSON back out of the prefix.
     "dev/governance/",
     "dev/programme/",
-    # tests/README.md was here until #938: entities.py now reads the
-    # manual's per-script size annotations and pins them against the
-    # code's own counts, and a file a gate script reads is a dependency,
-    # not inert -- the same correction governance.yml (#607 follow-up)
-    # and nightly_ha.py (#533) needed before it. It moves to entities.py's
+    # File tests/README.md sat here until #938. Script entities.py now reads
+    # the manual's per-script size annotations and pins them against the code's
+    # counts. Any file a gate script reads is a dependency, not inert, matching
+    # governance.yml (#607 follow-up) and nightly_ha.py (#533) before it. It moves to entities.py's
     # recorded closure, so an edit to the manual selects that script
     # instead of skipping.
     ".gitignore",
@@ -352,12 +349,11 @@ INERT = (
     # opens every dev/audit/rounds/round*/D*/*.py, so those files are read by
     # the gate and `_is_header_corpus` below takes them out of this claim.
     "tools/audit/",
-    # Seat hand-off notes (`handoff/<round>/...`), tracked on a fix branch
-    # and read by no gate script -- prose for seats, the docs/ class. They
-    # are not on main, so this prefix covers nothing until a branch carries
-    # them; when one did, the unmeasured-file rule forced MODE: FULL and
-    # three seats (#1693, #1694, #1713's step-5 entry) derived their
-    # scope on a scratch commit without the notes instead.
+    # Seat hand-off notes (`handoff/<round>/...`), tracked on a fix branch and
+    # read by no gate script, are docs-class prose. Not on main, this prefix
+    # covers nothing until a branch carries them. Without it, the unmeasured-file
+    # rule forced MODE: FULL, so three seats (#1693, #1694, #1713) derived
+    # scope on a scratch commit instead.
     "handoff/",
     # Everything below is here for one reason: a file that is neither in a
     # closure nor on this list forces the WHOLE suite, because an unmeasured
@@ -416,13 +412,12 @@ INERT = (
     "DISCLAIMER.md",
     # The long-term direction page (#3616): prose linked from README.md, read by no gate script.
     "ROADMAP.md",
-    # The quality-scale register (#229) sat here from #229 to #951: no gate
-    # script read it, so the INERT listing was honest. #951 ended that --
-    # tests/entities.py now reads the register to pin its coverage-bearing
-    # rows against the tree, and tests/harness_headers.py executes
-    # dev/audit/rounds/round4/D10/qs_rules.py, which reads it too -- so the file
-    # moved to entities.py's recorded closure, and this entry was removed
-    # rather than kept beside a read (the #357 contradiction). hassfest
+    # The quality-scale register (#229) sat here until #951 because no gate
+    # script read it. Issue #951 ended that. Script tests/entities.py now reads
+    # the register to pin coverage-bearing rows, and tests/harness_headers.py
+    # executes dev/audit/rounds/round4/D10/qs_rules.py, which reads it too.
+    # The file moved to entities.py's closure instead of remaining inert
+    # beside a read (the #357 contradiction). hassfest
     # still skips it for custom repos; that is about the external checker,
     # not this gate.
     # The pull-request template. GitHub renders it into a new body; no gate
@@ -456,28 +451,25 @@ INERT = (
     # every pull request regardless of what this gate selects -- the same
     # argument as `tests/card_browser.mjs` above, one directory over. None is
     # left: every one is now read by `tests/entities.py`.
-    # `.github/workflows/governance.yml` was here, on the claim that nothing
-    # in the gate reads it. That stopped being true when `tests/entities.py`
-    # began reading it to pin the `record-status` job's wiring and its
-    # permission widening -- the same correction `nightly_ha.py` needed one
-    # entry down, and for the same reason: unreadable by the gate and unread
-    # by the gate are different claims, and only the first was ever true. It
+    # Workflow `.github/workflows/governance.yml` sat here claiming no gate
+    # script read it. That ended when `tests/entities.py` began reading it to
+    # pin the `record-status` job's wiring and permission widening. Like
+    # `nightly_ha.py` below, unreadable by the gate and unread by the gate
+    # differ, and only the first was true. It
     # is now in `tests/entities.py`'s recorded closure, so an edit to it
     # selects that script instead of skipping. A file cannot be both INERT
     # and inside a recorded closure; `closure.py` refuses that pair, which is
     # what turned this from a judgement into a check.
-    # `.github/workflows/release.yml` made the same move for #960 (D11-07):
-    # an owner-approved `id-token: write` landed on its release job, and
-    # `tests/entities.py` pins that grant the same way it pins the
-    # governance ones -- a file a gate script reads is a dependency, not
-    # inert, whatever directory it lives in.
-    # `hassfest.yml`, `validate.yml` and `codeql.yml` (the last added for
-    # ledger finding (e), #201) made the same move for decision 0009 step 3b
-    # (#954): `tests/entities.py` counts `secrets.SEAT_AUTHOR_TOKEN` across
-    # EVERY workflow file, because the property it pins -- the seat author's
-    # token reaches no `pull_request` path -- is violated by a reference in
-    # any of them, and each of these three runs on `pull_request`.
-    # tests/nightly_ha.py was here, on the argument that a lane needing Docker
+    # Workflow `.github/workflows/release.yml` made the same move for #960
+    # (D11-07): an owner-approved `id-token: write` landed on its release job.
+    # Script `tests/entities.py` pins that grant like the governance ones,
+    # since any file a gate script reads is a dependency, not inert.
+    # Workflows `hassfest.yml`, `validate.yml`, and `codeql.yml` (the last added
+    # for ledger finding (e), #201) made the same move for decision 0009 step
+    # 3b (#954). Script `tests/entities.py` counts `secrets.SEAT_AUTHOR_TOKEN`
+    # across EVERY workflow file, because the seat author's token must reach no
+    # `pull_request` path, and all three run on `pull_request`.
+    # File tests/nightly_ha.py was here, on the argument that a lane needing Docker
     # is one "no gate script reads and none ever will". The first half held and
     # still does -- it stays on NOT_A_TEST above, and nothing in this gate runs
     # it. The second half was the mistake (#533): its REPORTING is text, and
@@ -487,18 +479,13 @@ INERT = (
     # green, precisely because no check could see the file. Unreadable by the
     # gate and unread by the gate are different claims, and only the first was
     # ever true here.
-    # Named beside its directory entry, so its recorded read selects on it
-    # alone and never on the rest of dev/governance.
-    "dev/governance/config/policy_known_bad.json",
 )
 
-# Directories whose files are ONE dependency (design/ledger-layout). A ledger
-# kept one file per row exists so that two branches recording different rows
-# touch different paths; listing each row in a closure would put every such
-# branch back on one shared line of this table. So a recorded open of any
-# file under one of these is recorded as the directory, `select` maps a
-# changed file under it to the directory, and the directory counts as real
-# for every "is it a file" rule below while it exists. A changed row selects
+# Directories whose files are ONE dependency (design/ledger-layout). Keeping
+# one file per ledger row ensures two branches recording different rows touch
+# separate paths. Listing every row in a closure would serialize branches on
+# one shared line here. Thus any open under these directories records the
+# directory, `select` maps changes to it, and rules treat it as real. A changed row selects
 # exactly the scripts that read any row -- the same scoping a single-file
 # ledger had.
 #: Each script's recorded run ({seconds, rc}), one file per script under this
@@ -535,19 +522,15 @@ GATE_FILES = (
     # such sdist, so a change here changes how the gate's own dependency is
     # built -- the same argument as the requirements file above.
     "tests/requirements-build.txt",
-    # `tests.yml` ALONE, not the whole directory. This file defines the job
-    # matrix, the interpreter versions, the installed dependencies and the
-    # GATE_SCOPE the gate runs under, so a change to it can alter how every
-    # script behaves in a way no recorded closure can capture -- which is what
-    # a gate file means. The other workflows cannot: none sets a gate
-    # variable and none runs a gate script, and `tests/entities.py` reads
-    # every one of them, so an edit to one selects that script through its
-    # recorded closure rather than forcing every closure. Under the old
-    # directory prefix a documentation-only change to `governance.yml` printed
-    # "changes the gate itself, so every closure is suspect" and ran the full
-    # suite, `tests/stress.py` included -- about twenty-three minutes to
-    # measure a solver that no policy file can reach, on the pull request AND
-    # again on the push to main.
+    # File `tests.yml` ALONE, not the whole directory. It defines the job matrix,
+    # interpreter versions, installed dependencies, and the GATE_SCOPE the gate
+    # runs under. A change to it can alter how every script behaves beyond any
+    # recorded closure, which defines a gate file. Other workflows cannot: none
+    # sets a gate variable or runs a gate script. Because `tests/entities.py`
+    # reads all of them, an edit selects that script through its closure
+    # instead of forcing every closure. Previously a doc-only change to
+    # `governance.yml` forced the full suite, including `tests/stress.py`,
+    # taking 23 minutes on the pull request AND on the push to main.
     ".github/workflows/tests.yml",
     # The CI umbrella (R10-CI-LAYOUT). PR 0 lands it as an inert
     # `workflow_dispatch` stub; the umbrella that replaces it calls the Tests
@@ -624,18 +607,16 @@ def is_handover(rel: str) -> bool:
 # pin go stale in silence (#533).
 #
 # The same argument reaches `.claude/workflows/`. The stale-policy-corpus pins
-# copy `policy_lint.mjs`, everything it imports and the vendored library that
-# import graph reaches into a fixture repository, and drive `preflight.sh`
-# against them, because POLICY_GLOBS is this repository's one definition of
-# "what is policy" and a second copy inside a test is the defect CLAUDE.md
-# names. Copying it is reading it: left inside the `.claude/` prefix these
+# copy `policy_lint.mjs`, its imports, and its vendored library graph into a
+# fixture repository, then run `preflight.sh`. Because POLICY_GLOBS defines
+# "what is policy" for this repository, a second copy inside a test is the
+# defect CLAUDE.md forbids. Copying it is reading it: left inside the `.claude/` prefix these
 # would be declared unread while tests/entities.py opens them on every run.
 #
-# This is an exact-match list and the fixture derives its own copy set by
-# walking those imports, so the two can disagree: a module added to that graph
-# later is copied, read, and then refused here as the #357 contradiction, by
-# name. That refusal is the intended degradation -- one line to add, and never
-# a file silently declared unread.
+# This is an exact-match list, and the fixture derives its copy set by walking
+# those imports, so the two can disagree. A module added to that graph later is
+# copied, read, and refused here as the #357 contradiction by name. That
+# refusal is the intended degradation: one line to add, never unread files.
 
 # .gitignore left INERT while a gate script reads it is the same contradiction.
 # #743 gave tests/card_drift.mjs a `git` call -- claimsAreThisBranchs, the guard
@@ -647,6 +628,11 @@ def is_handover(rel: str) -> bool:
 # INERT-and-recorded pair #357 exists to refuse, so the bot returns skip-still-fails.
 INERT_EXCEPT = (
     "tools/pr/preflight.sh",
+    # tests/entities.py reads both (the class catalogue and the policy sweep's
+    # known-bad list); CI's closures job said UNDER-SCOPED. The dev/audit/ and
+    # dev/governance/ prefixes stay INERT, these two join the recorded closure.
+    "dev/audit/config/bugclasses.json",
+    "dev/governance/config/policy_known_bad.json",
     # R11-SEAM-comments-tests: tests/doc_claims.py's comment ratchet imports the
     # D5 unit enumerator. Same route as orchestrator_tick.py: tools/audit/ stays
     # INERT, this file joins the recorded closure.
@@ -792,12 +778,11 @@ INERT_EXCEPT = (
     # unread while being read.
     "tools/devices/gen_device_fixtures.py",
     "tools/devices/measure_prefill_corpus.py",
-    # The round-harness exceptions that used to sit here -- #817's three
-    # round-3 files and #951's qs_rules.py -- moved to `_is_header_corpus`
-    # below when #995's dynamic discovery made the read set the whole
-    # dev/audit/rounds/round*/D*/*.py corpus: exact-match entries cannot follow
-    # a glob, and 212 of them was the shape of a list nobody would keep
-    # honest. Same refusal either way: declaring the prefix unread while
+    # The round-harness exceptions that used to sit here (#817's three round-3
+    # files and #951's qs_rules.py) moved to `_is_header_corpus` below. Dynamic
+    # discovery in #995 made the read set the whole
+    # dev/audit/rounds/round*/D*/*.py corpus. Exact entries cannot track a glob,
+    # and maintaining 212 lines is error-prone. Same refusal either way: declaring the prefix unread while
     # the gate opens the files is #357.
     # #937: tests/entities.py reads the configuration reference to pin that
     # it names every shipped options field -- the README's promise about
@@ -805,10 +790,9 @@ INERT_EXCEPT = (
     # to entities.py's recorded closure, so an edit to it selects that
     # script instead of skipping.
     "docs/configuration.md",
-    # #939: same route for architecture.md -- tests/entities.py pins its own
-    # numbers (module counts, the module map, the HA boundary) against the
-    # tree, so the document a contributor reads before changing the code is
-    # a dependency of a gate script, not inert prose.
+    # Issue #939 follows the same route for architecture.md. Script
+    # tests/entities.py pins module counts, the module map, and the HA boundary
+    # against the tree, so contributor docs are a gate dependency, not inert.
     "docs/architecture.md",
     # #941: tests/entities.py drives the real Power Headroom sensor over
     # the fuse x tariff grid and reads the automation examples to pin that
@@ -881,10 +865,9 @@ INERT_EXCEPT = (
     "docs/img/readme/how-it-works-dark.png",
     "dev/programme/rosters/wave-r10-groups.json",
     # R10-ARCH-DOCS-WIRING: the card-figure arm opens the page-figure record and
-    # every page PNG it lists, to read the IHDR against it (the two light PNGs
-    # the image-size arm already opens are above), and the doc-wiring arm opens
-    # each script the two pages pass an argument to, to find that argument as a
-    # word of it. Same route: the prefixes stay INERT, the files move to
+    # every listed page PNG to inspect IHDR (the two light PNGs are above). The
+    # doc-wiring arm also opens each script that receives an argument from those
+    # two pages to verify that argument appears in it. Same route: the prefixes stay INERT, the files move to
     # doc_claims.py's recorded closure.
     "docs/img/card/pages.json",
     "docs/img/card/advisor-dark.png",
@@ -927,22 +910,21 @@ INERT_EXCEPT = (
     "blueprints/automation/notify_wood_cheaper_window.yaml",
     "blueprints/automation/notifications.yaml",
     ".gitignore",
-    # #995, the .gitignore story one lane later: the live-header harness check
-    # executes dev/audit/rounds/round4/D6/claims.py, whose re-run rewrites these two
-    # caches beside it (set-iteration order churn), and card_drift.mjs --
-    # recorded after it in the same lane -- answers `git diff --name-only HEAD`
-    # (threeDotFiles), so git hashes the now stat-dirty pair. strace -f records
-    # those opens and CI said so: "UNDER-SCOPED: tests/card_drift.mjs really
-    # reads 2 file(s) ... claims.json, claims.md". The claims harness is frozen
-    # evidence, so the churn is not suppressed; the pair leaves INERT the way
-    # .gitignore did and enters that script's closure. Over-approximate by
-    # content (a name in a diff list cannot move card_drift's verdict) and safe:
-    # over-scoping costs time, under-scoping skips scripts.
-    # R9-RO-8: origin/main's agreement_py.py, a grader every pull request job
-    # restores from the base, imports these two from their old home. They stay
-    # there until R9-RO-9, which lands after main carries the updated grader
-    # (carry-1922.json). tests/entities.py loads governance_cost by path, so the
-    # tools/audit/ prefix would declare a read file unread (#357).
+    # Issue #995, the .gitignore story one lane later: the live-header harness
+    # check runs dev/audit/rounds/round4/D6/claims.py, rewriting these caches.
+    # Next in the same lane, card_drift.mjs calls `git diff --name-only HEAD`
+    # (threeDotFiles), so git hashes that stat-dirty pair. Running strace -f
+    # records those opens, triggering UNDER-SCOPED on tests/card_drift.mjs for
+    # claims.json and claims.md.
+    # The claims harness is frozen evidence, so the churn is not suppressed.
+    # Both files leave INERT like .gitignore and enter that script's closure.
+    # That over-approximates by content safely because diff names cannot move
+    # card_drift's verdict, whereas under-scoping skips scripts.
+    # R9-RO-8: origin/main's agreement_py.py, which every PR job restores from
+    # base, imports these two from their old home. They stay until R9-RO-9 lands
+    # after main carries the updated grader (carry-1922.json). Because
+    # tests/entities.py loads governance_cost by path, the tools/audit/ prefix
+    # would wrongly mark a read file unread (#357).
     "tools/audit/round4/D11/governance_cost.py",
     "tools/audit/round4/D11/d11lib.py",
     # R10-CI-LAYOUT: tests/entities.py opens these three. Left on the
@@ -988,11 +970,10 @@ INERT_EXCEPT = (
     # reads the source of every python3 program policy_lint.mjs spawns, and
     # policy_lint.mjs spawns this one. An edit selects entities.py.
     "tools/policy/budget_raise_gate.py",
-    # #1240 (D13-03): tests/entities.py reads the wave script itself to
-    # re-derive VERDICT_CLASSES and pin that the stats histogram's block-class
-    # set is the one the wave teaches -- the stale-copy class of check this
-    # list exists for, same route as policy_lint.mjs above: the file a gate
-    # script opens is a dependency, not inert, whatever prefix it lives under.
+    # Issue #1240 (D13-03): tests/entities.py reads the wave script to re-derive
+    # VERDICT_CLASSES and pin the stats histogram's block-class set. This guards
+    # against stale copies, like policy_lint.mjs above. Any file a gate script
+    # opens is a dependency, not inert, under any prefix.
     # An edit to the verdict grammar now selects tests/entities.py.
     ".claude/workflows/web-fix-wave.js",
     # r10-codeql-dependabot: tests/entities.py runs `node --check` over every
@@ -1030,15 +1011,14 @@ INERT_EXCEPT = (
     # tests/entities.py instead of skipping it.
     "dev/governance/config/cfr_exclusions.json",
     "dev/audit/rounds/round5/D13/seat-a/dora_cfr.py",
-    # The 9 fixtures that harness READS, on the same #1303 route. The check
-    # drives `dora_cfr.main()` with `git` patched to raise at its first call,
-    # and `main()` reads `window_merges.json` and one `checkruns_<sha>.json`
-    # per merge head BEFORE that call -- so those 9 opens happen on every
-    # entities.py run, and a malformed or missing `window_merges.json` reddens
-    # the #1303 check before `load_exclusions` is ever reached. A read is a
-    # dependency, so they leave the `tools/audit/` prefix the way dora_cfr.py
-    # and cfr_exclusions.json did; they are six parts, so `_is_header_corpus`
-    # (five) does not reach them either -- one exact line each, by name. The
+    # The 9 fixtures that harness READS follow the #1303 route. The check drives
+    # `dora_cfr.main()` with `git` patched to raise on its first call. Before
+    # that call, `main()` reads `window_merges.json` and one
+    # `checkruns_<sha>.json` per merge head, so those 9 opens always happen. A
+    # malformed or missing `window_merges.json` reddens the #1303 check before
+    # `load_exclusions` runs. Because a read is a dependency, these leave the
+    # `tools/audit/` prefix like dora_cfr.py and cfr_exclusions.json. Six path
+    # parts exceed `_is_header_corpus` (five), so each needs an exact line. The
     # other three fixtures in that directory (`prs_graphql.json`, read only
     # after `main()`'s first git call, and the two `pulls_*.json`, which
     # nothing in this route opens) stay INERT.
@@ -1051,9 +1031,9 @@ INERT_EXCEPT = (
     "dev/audit/rounds/round5/D13/seat-a/fixtures/checkruns_e7139a7f38.json",
     "dev/audit/rounds/round5/D13/seat-a/fixtures/checkruns_f50dcc90e5.json",
     "dev/audit/rounds/round5/D13/seat-a/fixtures/window_merges.json",
-    # #2227: tests/entities.py's cited-program arm loads every program live
-    # policy or a carry's `remeasure` tells a seat to run under a historical
-    # prefix, and reads its source for the paths it opens -- the
+    # Issue #2227: tests/entities.py's cited-program arm loads every program
+    # cited by live policy or a carry's `remeasure` under a historical prefix.
+    # It then reads the program's source for opened paths on the
     # web-fix-wave.js route. carry-201 commands this one; the other cited
     # programs are already excepted above. An edit to it selects entities.py.
     "dev/audit/rounds/round5/D11/seat-b/corpus_churn.py",
@@ -1078,10 +1058,9 @@ INERT_EXCEPT = (
     # read, so closures-autofix refused it INERT and read. The gh_read.py route.
     "tools/audit/seat/gh_read_run.py",
     # R9-RO-14: tests/entities.py loads state_docs.py by importlib and runs
-    # its self-test, and that self-test SPAWNS the state-doc generators on
-    # subprocess command lines -- a repo path on a command line is a real
-    # dependency of the spawning script, so the beat and every generator it
-    # runs land in entities.py's recorded closure. Left inside the
+    # its self-test. That self-test SPAWNS state-doc generators on subprocess
+    # command lines. Because a repo path on a command line is a real dependency,
+    # the beat and every generator it runs land in entities.py's closure. Left inside the
     # `tools/audit/` prefix they would be declared unread while being read --
     # the #357 contradiction, measured three times on this list already. They
     # leave the prefix the way record_row.py and roster_lib.py did, so an edit
@@ -1131,12 +1110,11 @@ INERT_EXCEPT = (
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/roster_edit.py",
     "tools/audit/carry_audit.py",
-    # R9-RO-2b: tests/entities.py opens codeowners_gap.py — the pathspec the
-    # governance restore lists, passed to git on the arm's planted diff.
-    # Six path parts, so `_is_header_corpus` does not reach it and the
-    # `tools/audit/` prefix kept it INERT. closures run 37395017010 was
-    # UNDER-SCOPED on that read; filing it under inert_reads left it out of
-    # the closure, and merge refuses the pair of INERT and recorded. It
+    # R9-RO-2b: tests/entities.py opens codeowners_gap.py, the pathspec that
+    # the governance restore passes to git on the arm's planted diff. Six path
+    # parts put it outside `_is_header_corpus`, while `tools/audit/` kept it
+    # INERT. Closures run 37395017010 was UNDER-SCOPED on that read because an
+    # INERT entry omits it from closures, which merge refuses. It
     # leaves the prefix the way roster_lib.py did, so an edit selects
     # tests/entities.py.
     "dev/audit/rounds/round6/D11/fix/codeowners_gap.py",
@@ -1162,12 +1140,11 @@ INERT_EXCEPT = (
     "tools/policy/policy_lint_mutants.mjs",
     "tools/policy/rules_sync.mjs",
     # R10-TRAIN-HOLD (issue #2302): tests/entities.py reads this file's
-    # HOLD_REF constant, so the record beat's ref name and the train's cannot
-    # drift apart (the TRAIN-HOLD block's cross-half pin). The `tools/audit/`
-    # prefix would keep it INERT while entities.py opens it -- the #357
-    # contradiction the 0c216ecc closures job reported as INERT READS
-    # UNDER-APPROXIMATED -- so it leaves the prefix the way record_row.py did,
-    # and an edit to the train selects tests/entities.py.
+    # HOLD_REF constant so the record beat's ref name and the train's match.
+    # That is the TRAIN-HOLD block's cross-half pin. Keeping `tools/audit/` INERT
+    # while entities.py opens this file caused #357's contradiction in run
+    # 0c216ecc. It leaves the prefix like record_row.py so edits select
+    # tests/entities.py.
     "tools/audit/seat/merge_train.py",
     # R10-RECORD-API-O1: tests/entities.py runs the burst replay to pin that
     # it counts demand as record + enumerate + rest. The dev/audit/harnesses/
@@ -1215,21 +1192,21 @@ INERT_EXCEPT = (
 def _is_header_corpus(rel: str) -> bool:
     """The live-header harness corpus tests/harness_headers.py DISCOVERY opens.
 
-    ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and reads the head of
-    every match looking for the ``live-header`` marker, so each of those files
-    is a read the recorder sees -- executed or not, marked or not: a change to
-    any of them can flip the executed set itself. #817 moved the first three
-    out of the ``tools/audit/`` INERT prefix one exact-match line at a time,
-    #951 a fourth, and #995's dynamic discovery turned the class into the
-    whole corpus (212 files at landing, one more with every harness). The
+    Function ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and
+    reads each match's head for the ``live-header`` marker. Every matching file
+    is a read the recorder sees, whether executed or marked or not. A change
+    to any of them can flip the executed set itself. Issue #817 moved the first
+    three out of the ``tools/audit/`` INERT prefix one exact-match line at a
+    time. Issue #951 moved a fourth, and #995's dynamic discovery turned the
+    class into the whole corpus (212 files at landing, one more per harness). The
     claim is the SHAPE of the read set, stated once, mirroring the glob --
     including the ``__init__.py`` guard, which the discovery check applies
     before the read, so such a file stays unopened and inside the prefix.
 
-    Both directions stay checked. A gate read OUTSIDE this shape (a harness
-    that starts reading evidence .md/.json, a directory the glob does not
-    cover) lands in a closure while still INERT, and `merge`/`check` refuse
-    the pair (#357). A file this predicate names that no closure covers
+    Both directions stay checked. A gate read OUTSIDE this shape (like a
+    harness reading evidence .md/.json, or an uncovered directory) lands in a
+    closure while still INERT. Function `merge` or `check` then refuses the
+    pair (#357). A file this predicate names that no closure covers
     shows up in `orphan_files()` and forces the FULL suite -- so neither
     widening nor narrowing this rule can rot silently.
     """
@@ -1266,23 +1243,21 @@ def _is_class_ratchet(rel: str) -> bool:
     return rel.startswith("tools/audit/classes/") or rel == "dev/audit/config/class_ratchet.json"
 
 
-# The text tests/entities.py's N-move-stale-path arm reads for a citation of a
-# program a seat is told to run: a CARRY's JSON (a `remeasure` command), and live
-# POLICY text -- the corpus policy_lint.mjs's own POLICY_GLOBS names, which is
-# what the arm asks that module's `policyFiles()` for rather than a copy of its
-# globs. The shapes below are that corpus's spelling as the arm reads it, after
-# the move map: the brief and rule files policyFiles() spells at their pre-move
-# names resolve to `.claude/rules/` and `dev/governance/{roles,dimensions}/`,
-# which is where the arm opens them. The two cannot drift unnoticed:
-# policyFiles() returning a file this misses fails the arm's own source-select
-# check in tests/entities.py, and naming a file the arm does not read fails
-# `orphan_files` on the other side.
+# The text tests/entities.py's N-move-stale-path arm reads for cited programs
+# covers a CARRY's JSON (`remeasure` command) and live POLICY text. For policy
+# text, the arm asks policy_lint.mjs's `policyFiles()` for POLICY_GLOBS instead
+# of copying them. The shapes below match that corpus after the move map:
+# pre-move names from policyFiles() resolve to `.claude/rules/` and
+# `dev/governance/{roles,dimensions}/`, where the arm opens them. The two
+# cannot drift unnoticed. If policyFiles() returns a file missed here,
+# entities.py's source-select check fails, while extra files fail
+# `orphan_files`.
 #
 # Reading them from the worktree is what makes an edit to one select
-# tests/entities.py instead of skipping it. Left INERT -- the shape they were in
-# -- the citation half runs only on the push to main, the late-gate shape #518
-# (the handover) and #533 (the nightly lane) each closed by reading the file in
-# a gate script (#2312, F2).
+# tests/entities.py instead of skipping it. Left INERT (their old shape), the
+# citation half runs only on the push to main. Handover #518 and nightly lane
+# #533 each closed that late-gate shape by reading the file in a gate script
+# (#2312, F2).
 _CITATION_POLICY = (
     r"CLAUDE\.md",
     r"AGENTS\.md",
@@ -1454,14 +1429,12 @@ def _rel(path: str) -> str | None:
     if s.startswith(".git/") or s == ".git":
         return None
     if "__pycache__" in s:
-        # A .pyc open is a source read in disguise (#1309). On a warm cache
-        # the import machinery opens only the bytecode, never the .py -- and
-        # a module loaded the way tests/entities.py loads
+        # A .pyc open is a source read in disguise (#1309). On a warm cache the
+        # import machinery opens only bytecode, never `.py`. Modules loaded via
+        # spec_from_file_location + exec_module without sys.modules (like
         # dev/audit/rounds/round4/D11/governance_cost.py and tools/release/stamp.py
-        # (spec_from_file_location + exec_module, never inserted into
-        # sys.modules) is invisible to the end-of-run sweep as well, so a
-        # warm-box re-derivation recorded the dependency as absent and
-        # check() read the miss as "safe: over-scoped". The cache file is
+        # in tests/entities.py) miss the end-of-run sweep. A warm-box derivation
+        # then omits them, and check() reads the miss as "safe: over-scoped". The cache file is
         # the one observable handle on that load, so attribute the source
         # it was compiled from. A cache whose source is gone, or a non-.pyc
         # file parked under __pycache__, still attributes nothing.
@@ -1473,21 +1446,18 @@ def _rel(path: str) -> str | None:
             s = str(p.relative_to(ROOT))
         except ValueError:
             return None
-    # The instrument is not a dependency of what it measures. Its table is:
-    # a change to tests/closures.json no longer runs every script (`select`
-    # runs the scripts whose entry changed), so a script whose answer depends
-    # on the table's content -- tests/entities.py pins `select` and `affected`
-    # against it -- must carry it in its own closure to be selected (R9-F10.9).
+    # The instrument is not a dependency of what it measures. Its table is
+    # different: changing tests/closures.json only runs scripts whose entry
+    # changed. Because tests/entities.py pins `select` and `affected` against
+    # that table, entities.py must carry closures.json in its closure (R9-F10.9).
     if s == "tests/closure.py":
         return None
     # A DIRECTORY is not a dependency. The audit hook sees `open` on directories
-    # too -- os.scandir, os.listdir and anything that enumerates the tree -- and
-    # a directory carries no content a closure can be stale against. Recording
-    # them made the two recording paths disagree: #356's per-script `--single`
-    # run picked up bare `golden` and `tests` entries for tests/entities.py that
-    # the full re-derive does not produce, so `check` reported an
-    # under-approximation naming files that do not exist, and every pull request
-    # whose scoped set included that script failed `closures` (#365). Anything
+    # too (os.scandir, os.listdir, tree walks), yet directories carry no content
+    # to stale against. Recording them caused #356's `--single` run to add bare
+    # `golden` and `tests` entries for tests/entities.py missing from a full
+    # re-derive. Helper `check` then flagged an under-approximation naming
+    # nonexistent files, breaking `closures` for scoped PRs (#365). Anything
     # that is not a regular file goes the same way: a path opened and unlinked
     # within the run is not a dependency either.
     try:
@@ -1657,35 +1627,32 @@ def _warm_index() -> None:
     """Refresh git's stat cache, so a record is the script's and not the runner's.
 
     A closure is supposed to be a property of the script and the tree. It was
-    also, silently, a property of the checkout's git index. `git diff
-    --name-only HEAD` -- which tests/card_rig.mjs's threeDotFiles and
-    tests/env_drift.py's three_dot_files both run -- reads the CONTENT of every
-    index entry whose stat cache is stale, because a stat-only difference has
-    to be verified before git may call the file unchanged, and strace records
-    those reads. So on a worktree whose index is stat-stale for every entry the
-    recording is the whole tracked tree: #1243's card_drift.mjs record held 976
-    files (978 tracked minus the two `_rel` filters) against 78 committed, and
-    976 - 78 = 898 is its "UNDER-SCOPED: tests/card_drift.mjs really reads 898
-    file(s) the committed closure does not list" line. The same effect is the
-    2-file case INERT_EXCEPT documents for #995, which is the case that must
-    stay recorded: there the pair git hashed was stat-DIRTY, because
-    harness_headers.py had just rewritten it.
+    also, silently, a property of the checkout's git index. Command `git diff
+    --name-only HEAD` (run by tests/card_rig.mjs's threeDotFiles and
+    tests/env_drift.py's three_dot_files) reads the CONTENT of stale index
+    entries. Any stat-only difference has to be verified before git calls the
+    file unchanged, and strace records those reads. So on a worktree whose
+    index is stat-stale for every entry, the recording is the whole tracked
+    tree. Record #1243 for card_drift.mjs held 976 files (978 tracked minus
+    two `_rel` filters) against 78 committed, causing the 898-file
+    UNDER-SCOPED line. The same effect is the 2-file case INERT_EXCEPT
+    documents for #995, which must stay recorded. There the pair git hashed was
+    stat-DIRTY, because harness_headers.py had just rewritten it.
 
     What separates the two is why the entry is stale, and only one of them is
-    the script's business. `git update-index --refresh` is the same
-    verification, done once, here, outside the instrument: git re-hashes what
-    it must and persists the result to .git/index, so a stat-stale-but-unchanged
-    entry is no longer something the recorded run has to read. Files that
-    genuinely differ from HEAD stay stale, are still hashed by the run itself
-    and still enter the closure -- so this cannot drop a file that appears in a
-    diff list, and the #995 pair keeps entering card_drift.mjs's closure.
+    the script's business. Command `git update-index --refresh` is the same
+    verification, done once here outside the instrument. Git re-hashes what it
+    must and persists the result to .git/index, so a stat-stale-but-unchanged
+    entry avoids reads during recording. Files that genuinely differ from HEAD
+    stay stale, are hashed by the run itself, and enter the closure. This
+    cannot drop a file in a diff list, so the #995 pair keeps entering
+    card_drift.mjs's closure.
 
-    It is also what made the full re-derive green and the scoped one red on the
-    same tree. The full arm records tests/card.mjs -- the same three git
-    commands, by the same rig -- in the step before card_drift.mjs, so the index
-    is already warm by then; the scoped arm records only the diff's own scripts,
-    and #1243's scoped set (entities.py, env_drift.py, golden.py, plan_view.py,
-    card_drift.mjs) contains nothing that refreshes one.
+    It also made the full re-derive green and the scoped one red on the same
+    tree. The full arm records tests/card.mjs (the same three git commands by
+    the same rig) before card_drift.mjs, warming the index. The scoped arm
+    records only the diff's scripts, and #1243's scoped set (entities.py,
+    env_drift.py, golden.py, plan_view.py, card_drift.mjs) refreshes nothing.
 
     Best effort on purpose. The lanes of a full derive record in parallel, and a
     .git/index another lane is rewriting has a lock; that leaves the measurement
@@ -1729,13 +1696,12 @@ def record(script: str, out_dir: Path, args: list[str] | None = None) -> int:
            str(out), *(args or [])]
     if not shutil.which("strace"):
         return subprocess.run(cmd, cwd=ROOT, env=env).returncode
-    # The audit hook sees this process only. A child the script spawns -- a
-    # `python -P` driver, plan_view.py under doc_claims.py -- reads files the
-    # hook never sees, and its argv was all that reached the record, so
-    # select() skipped the script on a change to any of them (R9 D14-s5-01:
-    # 22 hastub modules under deployment_shape.py's own driver child). Where
-    # strace exists, as on CI's Linux recorder, the run is traced with every
-    # child and the two observations are unioned.
+    # The audit hook sees this process only. Child processes like a `python -P`
+    # driver or plan_view.py under doc_claims.py read files unseen by the hook,
+    # leaving only argv in the record. Selection skipped scripts on changes to
+    # those files (R9 D14-s5-01: 22 hastub modules under deployment_shape.py).
+    # Where strace exists, such as CI's Linux recorder, the run traces every
+    # child and unions both observations.
     trace = out.with_suffix(".strace")
     proc = subprocess.run(["strace", "-f", "-qq", "-y", "-e",
                            "trace=openat,execve,clone,clone3,fork,vfork",
@@ -1773,10 +1739,10 @@ def strace_files(trace: Path, inert: bool = False) -> set[str]:
     (`_warm_index`).
 
     A child's read of an INERT path is dropped from the closure. The list is
-    the classification, and the docs-only skip `affected` rests on it;
-    measured at R9 F10.3, tests/harness_headers.py's round-harness children
-    read five such files (DISCLAIMER.md, LICENSE, three docs/ pages), and
-    moving them into a closure is a reclassification for the owner.
+    the classification, and the docs-only skip `affected` rests on it.
+    Measured at R9 F10.3, tests/harness_headers.py's round-harness children
+    read five such files (DISCLAIMER.md, LICENSE, three docs/ pages). Moving
+    them into a closure is a reclassification for the owner.
     """
     files = set()
     py: set[str] = set()
@@ -1849,11 +1815,11 @@ def _is_real_file(rel: str) -> bool:
 
 # The one part of the integration a behaviour capture cannot reach.
 #
-# `_widen` gives env_drift the WHOLE integration because no tracer can see
-# which files a capture in another worktree depended on. That argument covers
-# every Python file, and it does not cover the bundled card: frontend.py
-# registers `www/` as a static path (a directory handed to the HTTP layer) and
-# never opens the file, so nothing in a capture can read its bytes.
+# Helper `_widen` gives env_drift the WHOLE integration because no tracer can
+# see which files a capture in another worktree depended on. That covers every
+# Python file, though not the bundled card. Module frontend.py registers
+# `www/` as a static HTTP directory without opening it, so a capture never
+# reads its bytes.
 #
 # Measured before narrowing the rule, both captures on the same tree with
 # `env_drift.py --capture . <out> --all`:
@@ -1869,10 +1835,9 @@ def _is_real_file(rel: str) -> bool:
 #                    656df8995f3692d18d12992679aa0dda6b13e082463763e84ca460636736411c
 #
 # So the card cannot move a capture, and the capture would notice if it could.
-# Re-measured at 48f4263 (the merge base after the fork moved); the sha256s
-# above are tied to that tree and will shift the next time anyone re-runs
-# this probe on a later one -- what must not shift is null == baseline and
-# positive != baseline.
+# Re-measured at 48f4263 (the merge base after the fork moved). The sha256s
+# above are tied to that tree and will shift when re-run on a later one, while
+# null == baseline and positive != baseline must hold.
 # Without this, every card-only pull request ran env_drift's 55-scenario double
 # capture -- the most expensive script in the suite -- to prove a plan that
 # could not have changed.
@@ -1883,39 +1848,39 @@ def _is_frontend_asset(rel: str) -> bool:
     return any(rel.startswith(prefix) for prefix in FRONTEND_ASSETS)
 
 
-# A second file the whole-integration rule cannot see, for a different
-# reason (#357). quality_scale.yaml was simultaneously declared INERT and
-# recorded inside env_drift.py's and golden.py's closures -- a contradiction
-# `merge` below refuses, that the closures CI job's `--record-only` path
-# never reaches, so it was never checked in the configuration that runs.
+# A second file the whole-integration rule cannot see, for another reason (#357).
+# File quality_scale.yaml was declared INERT while also recorded inside the
+# closures of env_drift.py and golden.py. Function `merge` below refuses that
+# contradiction, though CI's `--record-only` path never checked it.
 #
 # Decided by measurement, not by reading, on the same tree with
 # `env_drift.py --capture . <out> --all` and a direct call to
 # `golden.capture()` over five scenarios:
 #
 #   null control      quality_scale.yaml edited (a trailing comment line
-#                     appended): env_drift capture byte-identical, sha256
+#                     appended): env_drift capture is byte-identical, sha256
 #                     294c98fb07f7bac0e16342a13a34c354577cf88c60bc9a1e73c52d4432890c10
-#                     before and after; golden.capture() over the first five
-#                     SCENARIOS keys (winter_single_dhw, winter_two_zone_dhw,
-#                     winter_single_no_dhw, winter_two_zone_no_dhw,
-#                     summer_dhw_only) byte-identical, sha256
-#                     e8bea574c835572442b70180e7747f2ad0c718e42f34aed12af8ff34fecf1be6
-#                     before and after
+#                     before and after. Function golden.capture() over the
+#                     first five SCENARIOS keys (winter_single_dhw,
+#                     winter_two_zone_dhw, winter_single_no_dhw,
+#                     winter_two_zone_no_dhw, summer_dhw_only) is byte-identical,
+#                     sha256 e8bea574c835572442b70180e7747f2ad0c718e42f34aed12af8ff34fecf1be6
+#                     before and after.
+#
 #   positive control  the same probe line as FRONTEND_ASSETS above,
 #                     `thermal_model.py:2683` (`T_room * dt` ->
-#                     `T_room * dt * 1.0001`): env_drift capture sha256
+#                     `T_room * dt * 1.0001`): env_drift capture sha256 changes
+#                     to 656df8995f3692d18d12992679aa0dda6b13e082463763e84ca460636736411c.
+#                     Function golden.capture() over the same five scenarios
 #                     changes to
-#                     656df8995f3692d18d12992679aa0dda6b13e082463763e84ca460636736411c;
-#                     golden.capture() over the same five scenarios changes to
-#                     84bd6b951368845c5bdcaca6f420f2baafe9f37cd7880b6b4c64b6765dc69546
+#                     84bd6b951368845c5bdcaca6f420f2baafe9f37cd7880b6b4c64b6765dc69546.
 #
-# hassfest skips the quality-scale register for custom repositories, and
-# neither capture moves when it changes -- that is the measured basis this
-# exclusion keeps, and it survives #951: the register left the INERT list
-# when entities.py began reading it, but a DIRECT read recorded in that
-# script's closure is not a WIDENED one, and env_drift.py and golden.py
-# still have no reason to sit in every register-editing pull request. The
+# Hassfest skips the quality-scale register for custom repositories, and
+# neither capture moves when it changes. That is the measured basis this
+# exclusion keeps, and it survives #951. The register left INERT when
+# entities.py began reading it, yet a DIRECT read recorded in that script's
+# closure is not a WIDENED one. Neither env_drift.py nor golden.py needs to
+# run in every register-editing pull request. The
 # recorder was the one that was wrong in #357, matching the accepted
 # over-approximation ground #251/D3-09 was closed on. Re-measured at
 # 48f4263, same caveat as above: the pair (identical / different) is the
@@ -1924,12 +1889,12 @@ NEVER_WIDENED = ("custom_components/heatpump_optimizer/quality_scale.yaml",)
 
 
 def _widen(closures: dict[str, set[str]]) -> None:
-    """Apply, in place, the rules a trace cannot know. Shared by the full fold
-    and by the partial (``--single``) overlay, so that re-recording one script
-    keeps its rule-widened closure current instead of replacing it with the raw
-    trace -- which is how ``env_drift.py`` and ``golden.py`` came to lack
-    ``tests/golden/card_claimed_drift.txt`` after it was added, and the
-    closures job on main went red for every push."""
+    """Apply, in place, the rules a trace cannot know.
+
+    Shared by the full fold and partial (``--single``) overlay so re-recording
+    keeps rule-widened closures current instead of reverting to raw traces.
+    Otherwise ``env_drift.py`` and ``golden.py`` drop newly added files like
+    ``tests/golden/card_claimed_drift.txt`` and break main's closures job."""
     # A script another script drives contributes its whole closure to its
     # driver, and is not selectable on its own.
     for child, parent in DRIVEN_BY_OTHERS.items():
@@ -1938,12 +1903,11 @@ def _widen(closures: dict[str, set[str]]) -> None:
             closures[p] |= closures[c]
             del closures[c]
 
-    # PRODUCERS is "must run first" for selection, and the same edge is a
-    # closure rule: plan_view.py writes the payload card.mjs and
-    # card_drift.mjs read, so anything that can change the payload can
-    # change what they test. card_drift.mjs had no copy of this union, which
-    # is why a full fold of its 6-file raw trace silently replaced the
-    # committed 66 (#527).
+    # PRODUCERS means "must run first" for selection, and the same edge is a
+    # closure rule. Script plan_view.py writes the payload that card.mjs and
+    # card_drift.mjs read, so anything affecting the payload affects them.
+    # Script card_drift.mjs lacked this union, so a full fold of its 6-file raw
+    # trace silently replaced the committed 66 (#527).
     for consumer, producers in PRODUCERS.items():
         if consumer in closures:
             for prod in producers:
@@ -1964,11 +1928,11 @@ def _widen(closures: dict[str, set[str]]) -> None:
         for p in sorted((ROOT / "tests" / "golden").glob("*")):
             if p.is_file():
                 closures[ed].add(str(p.relative_to(ROOT)))
-        # The stub Home Assistant the capture runs against, for the same
-        # reason. env_drift.py's own header names it: a baseline commit's
-        # tracked content "fixes every byte of tests/golden.py,
-        # tests/profiles.py, tests/hastub/ and custom_components/", and the
-        # coordinator and config-flow captures under --all go through it.
+        # The stub Home Assistant the capture runs against is included for the
+        # same reason. Its baseline commit's tracked content fixes every byte
+        # of tests/golden.py, tests/profiles.py, tests/hastub/, and
+        # custom_components/, as env_drift.py's header states. Coordinator and
+        # config-flow captures under --all also run through this stub.
         # The recording lane runs env_drift with a cache key and no capture,
         # so no trace here can see those reads. Until the package root
         # stopped importing the coordinator eagerly they arrived by
@@ -2016,7 +1980,7 @@ def _keep_committed_files(name: str, old: set[str], fresh: set[str]) -> list[str
     does not. A committed entry whose path is not a file is a PHANTOM: a path
     no run can open, so no trace can ever re-record it, and it is not a
     dependency of the script it is filed under. Keeping it is not the safe
-    direction -- `select` reads the dead entry as a measurement, so a diff
+    direction: `select` reads the dead entry as a measurement. Thus a diff
     that re-creates that path is scoped to a script that never read it
     instead of running FULL for the unmeasured file (#1310). Drop phantoms,
     loudly; keep every real shrink, quietly, as before.
@@ -2079,12 +2043,12 @@ def prune(out: Path = CLOSURES) -> int:
 #: committed value (R9-CI-2b, tvofi 2026-10-08). Recordings of one script vary
 #: 0.3x-3.4x run to run, and every rewrite inside that noise made two branches
 #: that re-recorded the same script conflict on GitHub, which runs no merge
-#: driver: 60 of 72 rewrites over 21 merges were inside 2x. The one reader,
-#: mutation_table.recorded_seconds(), seeds three things: the sweep order, the
-#: budget estimate (budget_seconds) and a lazy driver's timeout, max(floor,
-#: TIMEOUT_SCALE x seconds) with TIMEOUT_SCALE 3 -- so a run up to 2x the kept
-#: value still fits its timeout. Keep SECONDS_BAND below TIMEOUT_SCALE.
-#: tools/merge/ledger_merge.py's SECONDS_BAND is the driver's twin.
+#: driver. In practice, 60 of 72 rewrites over 21 merges were inside 2x. The one
+#: reader, mutation_table.recorded_seconds(), seeds three things: the sweep
+#: order, the budget estimate (budget_seconds) and a lazy driver's timeout,
+#: max(floor, TIMEOUT_SCALE x seconds) with TIMEOUT_SCALE 3. A run up to 2x the
+#: kept value thus still fits its timeout. Keep SECONDS_BAND below
+#: TIMEOUT_SCALE. Constant tools/merge/ledger_merge.py's SECONDS_BAND is the driver's twin.
 SECONDS_BAND = 2.0
 #: The tables whose keys and string lists the layout sorts.
 _LAYOUT_TABLES = ("closures", "inert_reads")
@@ -2207,9 +2171,9 @@ def canonical_text(payload: dict) -> str:
 def layout_errors(payload: dict, text: str | None = None) -> list[str]:
     """Where `payload` departs from the layout two branches can text-merge.
 
-    Every table's keys and every string list in sorted order, each list free
-    of duplicates: an entry's line is then fixed by its value, not by which
-    writer appended it, so two branches adding different entries edit
+    Every table's keys and every string list are kept in sorted order, each
+    list free of duplicates. An entry's line is then fixed by its value, not
+    by which writer appended it, so two branches adding different entries edit
     different lines (R9-CI-2b: #2010's INERT list grew at its tail on both
     sides and conflicted on GitHub)."""
     errs = []
@@ -2252,7 +2216,7 @@ def _fold_inert_reads(table: dict, records: dict) -> None:
     """File each recording's INERT reads under its script, in place (R9-F10.9d).
 
     INERT files stay out of every closure -- that classification is the owner's
-    -- but a `run_always` script runs whatever the plan says, so the merge
+    -- but a `run_always` script runs whatever the plan says. The merge
     fast path (`tools/audit/merge_fastpath.py`) must know which INERT files such
     a script actually opened, to tell a `docs/delivery` row nothing reads from a
     doc `harness_headers.py` does. A script that read none has no key; the
@@ -2260,8 +2224,8 @@ def _fold_inert_reads(table: dict, records: dict) -> None:
 
     GROW-ONLY against the table it is handed (#1886): the audithook sees only
     its own process, so a Darwin `--single` of a script whose Linux recording
-    carries inert_reads -- LICENSE, opened by processes only `strace` catches
-    -- records an empty list, and a fold that replaced the entry dropped it,
+    carries inert_reads (LICENSE, opened by processes only `strace` catches)
+    records an empty list. A fold that replaced the entry dropped it,
     reddening the next CI recording as INERT READS UNDER-APPROXIMATED.
     Keeping an entry the run at hand cannot see is the safe direction:
     over-approximation costs the merge fast path a run it may not have
@@ -2284,12 +2248,12 @@ def _load_recording(path: Path) -> dict:
     the record only through `strace_files`,
     which splits them by the `is_inert` of the tree that RECORDED them: an
     INERT one goes under `inert_reads` and nowhere else. A recording kept
-    across an INERT edit -- a CI artifact merged after INERT_EXCEPT moved
-    the file out -- therefore still reads the file as unread, so `merge`
-    left it out of the closure and `check` over the same recording passed:
-    probe B2's closures job then went UNDER-SCOPED on
+    across an INERT edit (a CI artifact merged after INERT_EXCEPT moved
+    the file out) therefore still reads the file as unread. Thus `merge`
+    left it out of the closure and `check` over the same recording passed.
+    Probe B2's closures job then went UNDER-SCOPED on
     tests/harness_headers.py's reads of r10_ci_layout_u5/run_part.py and
-    unitcheck.py (job 120398407061). `_fold` filters at fold time so a rule
+    unitcheck.py (job 120398407061). Function `_fold` filters at fold time so a rule
     applies to records taken before it existed; this is the same rule for
     the INERT split. Only that direction moves: an in-process INERT read is
     already in `files`, where the #357 refusal answers it.
@@ -2402,9 +2366,9 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
         # The #357 refusal the full fold applies, scoped to the entries this
         # overlay writes. Without it `--single` -- the sanctioned Darwin
         # re-derivation path -- wrote an INERT-and-recorded pair the full
-        # merge and CI's `check` both refuse (#995: harness_headers.py's
+        # merge and CI's `check` both refuse. On #995, harness_headers.py's
         # discovery closure grew to 216 files inside the tools/audit/ prefix,
-        # and only the selftest's full-merge pin caught it before push).
+        # and only the selftest's full-merge pin caught it before push.
         # Touched entries only, so a stale table elsewhere cannot veto an
         # unrelated repair -- the cross-lane veto is what #527 removed.
         bad = inert_closure_violations(
@@ -2434,7 +2398,7 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
         prev_payload = json.loads(out.read_text())
         prev = prev_payload.get("closures", {})
         # Seed the inert table with the committed entries (#1886), so the
-        # grow-only fold keeps them: a full merge's records are Linux strace
+        # grow-only fold keeps them. A full merge's records are Linux strace
         # unions, but the table must not depend on this run having re-seen
         # every INERT open an earlier recording measured. Entries for scripts
         # this fold does not emit are retired, and drop here rather than
@@ -2618,15 +2582,15 @@ def check(in_dir: Path, partial: bool = False) -> int:
     # fresh recordings, so a phantom the never-shrink guard carried into the
     # committed file -- a path renamed away after it was recorded -- was never
     # asked the question. It is not merely over-scope: over-scope costs time,
-    # while a phantom is a FALSE claim that `select` reads as a measurement,
-    # so a diff that re-creates that path is scoped to a script that never
+    # while a phantom is a FALSE claim that `select` reads as a measurement.
+    # Thus a diff that re-creates that path is scoped to a script that never
     # read it instead of running FULL for the unmeasured file. Fail rather
     # than note, and name the repair. The committed file is pruned in the
     # pull request that added this rule (#1310).
-    # inert_reads too (R9-RO-10): a move leaves a dead old-path entry there
-    # with no other warning, and the merge fast path then believes a script
-    # reads a file that cannot change -- #2015's merge kept the EG-B7
-    # harness's old path that way.
+    # Tracked inert_reads too (R9-RO-10): a move leaves a dead old-path entry
+    # there with no other warning. The merge fast path then believes a script
+    # reads a file that cannot change (#2015's merge kept the EG-B7 harness's
+    # old path that way).
     phantoms = sorted(
         (script if table_key == "closures" else f"{script} (inert_reads)", name)
         for table_key in ("closures", "inert_reads")
@@ -2688,11 +2652,11 @@ def check(in_dir: Path, partial: bool = False) -> int:
         return 1
     # LOUD, before anything else: a selectable script with no recording at
     # all is the silent-degradation case (issue #90). The full arm's lanes
-    # record a roster derived from the tree since round-9 C1; before that
+    # record a roster derived from the tree since round-9 C1. Before that
     # the roster was hard-coded, so a newly added test script was invisible
-    # to the under-approximation comparison below -- it was never run --
-    # and the only symptom was the PR gate quietly reverting to full mode
-    # while CI stayed green. Failing here, on main,
+    # to the under-approximation comparison below (it was never run). The
+    # only symptom was the PR gate quietly reverting to full mode while CI
+    # stayed green. Failing here, on main,
     # does not block the PR that added the script but does not let the
     # omission survive either.
     unmeasured = [] if partial else [
@@ -2785,18 +2749,18 @@ def retrigger_needed(*, pushed: bool, used_pat: bool) -> bool:
 
 
 # Every autofix job pushes only on `changed`, and every other status used to fall
-# through to job success -- so a job that repaired nothing looked exactly like
+# through to job success. A job that repaired nothing thus looked exactly like
 # one that did, and `.cursor/rules/ci-autofix.mdc`'s "wait for the bot commit"
 # waited for a commit no step would push (#523). These are the statuses that
 # owe a human nothing: a repair happened, or none was ever attempted.
 #
-# `claims-autofix` is a different shape, not a mirror. `apply_inherited_claims`
-# reports no attempted-and-failed status at all, and its `skip-not-inherited`
-# is the ordinary answer for every `fast` failure that was not INHERITED
-# CLAIMS -- unlike `closures-autofix`, that job never asks which it was, so
-# reddening it would redden every unrelated `fast` failure a second time. Its
-# entry is here for the summary line and to fail closed on a status added
-# later, not because anything it returns today means a skipped repair.
+# Service `claims-autofix` is a different shape, not a mirror. Function
+# `apply_inherited_claims` reports no attempted-and-failed status at all. Its
+# `skip-not-inherited` is the ordinary answer for every `fast` failure that was
+# not INHERITED CLAIMS. Unlike `closures-autofix`, that job never asks which it
+# was, so reddening it would redden every unrelated `fast` failure twice. Its
+# entry exists for the summary line and to fail closed on future statuses, not
+# because any current status means a skipped repair.
 AUTOFIX_QUIET = {
     "closures-autofix": (
         "changed", "skip-clean", "skip-not-allowed", "skip-not-under-scoped"),
@@ -2810,10 +2774,10 @@ AUTOFIX_QUIET = {
     "claims-autofix": ("changed", "skip-not-allowed", "skip-not-inherited",
                        "skip-moves-nothing-claimable", "skip-cannot-compare"),
     # `skip-not-unpinned` is every `mutation` failure that was not a ratchet
-    # refusal, `skip-nothing-killed` a measurement whose own summary pinned
-    # nothing (every site survived), and `skip-head-moved` a measurement of a
-    # head a newer push replaced, which the newer run measures: none is a
-    # skipped repair. `skip-measure-failed` (no summary: a red baseline, a
+    # refusal, and `skip-nothing-killed` is a measurement whose own summary
+    # pinned nothing (every site survived). Also, `skip-head-moved` is a
+    # measurement of a head a newer push replaced, which the newer run
+    # measures: none is a skipped repair. Status `skip-measure-failed` (no summary: a red baseline, a
     # refusal, a crash), `skip-nothing-drivable`, `skip-no-measurement`,
     # `skip-no-base-program` and `skip-unchanged` are, and redden.
     "mutation-autofix": ("changed", "skip-not-allowed", "skip-not-unpinned",
@@ -2866,8 +2830,8 @@ _AUTOFIX_REMEDY = {
 
 # The statuses of a measurement the job APPLIED, which can still have left a
 # site alive: the pins that were killed are pushed (`changed`) or none was
-# (`skip-nothing-killed`), and a survivor is the one thing no tool disposes
-# (ci-autofix.md). #2840, #2817 and #2832 each read that green as "nothing
+# (`skip-nothing-killed`). A survivor is the one thing no tool disposes
+# (ci-autofix.md). Issues #2840, #2817 and #2832 each read that green as "nothing
 # owed". A measurement the job did not apply -- `skip-head-moved`, a newer
 # push's to measure -- reports no survivor, because it stays quiet.
 AUTOFIX_SURVIVOR_GRADED = {"mutation-autofix": ("changed", "skip-nothing-killed")}
@@ -3025,10 +2989,10 @@ def apply_under_scoped_recordings(in_dir: Path, *, partial: bool = True) -> str:
     # clean path does not), which is why the remedy is "fix the script", not
     # "re-derive it".
     #
-    # Only a failed recording OF a stale script refuses (R9-CI-1): one of an
+    # Only a failed recording OF a stale script refuses (R9-CI-1). One of an
     # unrelated script -- stress.py on a timing verdict, a consumer whose
     # producer the scoped lane recorded late (#1146) -- truncates only its own
-    # trace, which is left out of the merge below, so it cannot under-scope
+    # trace, which is left out of the merge below. It thus cannot under-scope
     # the closure being repaired. A driven child counts as its driver, whose
     # closure it folds into.
     failed = {r.get("script") for r in records if r.get("rc", 0) != 0}
@@ -3106,15 +3070,14 @@ def _autofix_cmd(in_dir: Path, out: Path, partial: bool) -> int:
 # (W1, owner ruling D-4) removed it at its source, so every script records
 # bare.
 #
-# C2 moves a MEASUREMENT, never an answer, and stores nothing across trees:
-# it re-checks recordings that a proof run made on a BYTE-IDENTICAL tree with
-# the same committed tests/closures.json, and fails closed -- a miss, a
-# mismatch or an unhealthy record re-records, which is the pre-study's safety
-# property and CLAUDE.md rule 1's ("a wrong closure survives longer than one
-# merge" must be impossible): the only silent case a mislabeled artifact is
-# guarded by the tree-hash key checked against a manifest written by the same
-# checkout that recorded, and the check that consumes recordings runs
-# unchanged either way.
+# C2 moves a MEASUREMENT, never an answer, and stores nothing across trees.
+# It re-checks recordings that a proof run made on a BYTE-IDENTICAL tree with
+# the same committed tests/closures.json, and fails closed. A miss, mismatch,
+# or unhealthy record re-records, which keeps the pre-study's safety property
+# and CLAUDE.md rule 1 ("a wrong closure survives longer than one merge" must
+# be impossible). The only silent case of a mislabeled artifact is guarded by
+# the tree-hash key checked against a manifest written by the recording
+# checkout. The check that consumes recordings runs unchanged either way.
 
 
 def _manifest_tree(in_dir: Path) -> str | None:
@@ -3145,9 +3108,9 @@ def proof_consume(expect_tree: str, in_dir: Path) -> int:
     branch) re-records every closure on tree P_n and uploads the recordings
     under a name carrying that tree's hash. The last merge of the batch
     produces a push run on a byte-identical tree, so its `closures` job can
-    consume them instead of re-recording -- but only when the artifact itself
-    proves the tree, and the proof's check already ran green on that same
-    tree against the same committed table (the batch would not have merged
+    consume them instead of re-recording. That only runs when the artifact
+    itself proves the tree, and the proof's check already ran green on that
+    same tree against the same committed table (the batch would not have merged
     otherwise). Everything here is refusal: a missing manifest, a mismatched
     label, an empty artifact or a malformed recording exits 1 and the caller
     falls back to the full re-record, which is the fail-closed direction.
@@ -3421,9 +3384,9 @@ def select(files: list[str], base: dict | None = None) -> dict:
                 "run": scripts, "skip": {}, "changed": files}
 
     # tests/closures.json is a gate file for everything but this: a script
-    # whose entry is unchanged keeps the skip claim it had at the merge base,
-    # so only the scripts whose entry moved -- grown, shrunk or new; a shrink
-    # is how a dependency would be hidden -- run on its account, plus every
+    # whose entry is unchanged keeps the skip claim it had at the merge base.
+    # Thus only the scripts whose entry moved (grown, shrunk or new; a shrink
+    # is how a dependency would be hidden) run on its account, plus every
     # script that reads the table (its closure lists it, see `_rel`). The
     # FULL run on every push to main still re-checks every skip (R9-F10.9).
     for f in files:
@@ -3450,8 +3413,8 @@ def select(files: list[str], base: dict | None = None) -> dict:
     # card is excluded for the same measured reason `_widen` excludes it --
     # a capture cannot read it (see FRONTEND_ASSETS). Without this, the rule
     # above re-selected env_drift for card-only changes even once its closure
-    # no longer listed the card, and the most expensive script in the suite
-    # ran on every card pull request to prove a plan that could not move.
+    # no longer listed the card. As a result, the most expensive script in the
+    # suite ran on every card pull request to prove a plan that could not move.
     touched_integration = [f for f in files
                            if f.startswith("custom_components/")
                            and not _is_frontend_asset(f)]
@@ -3547,7 +3510,7 @@ def coverage_split(plan: dict, stage: list[str],
     cache miss makes every script. The skip claim is the gate's own. The V1
     lever puts the push to main under the same split: its plan comes from the
     same ``select`` at HEAD^1, so a push diff no closure mentions reuses
-    nothing, and one that clears a script reuses it, under the same
+    nothing. One that clears a script reuses it, under the same
     ``.measured-by`` marker discipline either arm trusts.
     """
     if plan.get("mode") != "scoped":
@@ -3616,9 +3579,9 @@ def coverage_summary(scripts_tsv: Path) -> str:
     ``scripts_tsv`` is coverage_tree.sh's (script, exit-or-``reused``, wall)
     table. The line states the reuse count and -- because the honest
     statement belongs where the reader is, the V1 design verdict's
-    condition -- what the reuse costs: a reused script is not re-measured
+    condition -- what the reuse costs. A reused script is not re-measured
     by this run or by the pushes after it, so the full re-measure backstop
-    the push arm used to be is gone, and a wrong closure hides until the
+    the push arm used to be is gone. Thus a wrong closure hides until the
     coverage cache key changes.
     """
     rows = [line.split("\t") for line in
@@ -3681,7 +3644,7 @@ def _not_run_cmd(workdir: Path) -> int:
 #
 # It exists because that job was scoped by the wrong question. It ran on a pull
 # request only when the diff ADDED a file under custom_components/ (#332), so a
-# change to what a test READS was checked only after it merged: the pull
+# change to what a test READS was checked only after it merged. The pull
 # request was green, main went red, and a second pull request repaired it.
 # That happened five times -- #214, #320, #332, #340, #349 -- and the sharpest
 # case is #353, a pull request that exists solely to fix a closure error and
@@ -3704,31 +3667,28 @@ def _not_run_cmd(workdir: Path) -> int:
 #           nothing, or the scoping this replaces was pointless.
 #
 # The order matters, and the skip is LAST on purpose. The first draft asked
-# "is every changed file INERT?" first, and that is a different question: a
-# file CAN be on INERT and in a recorded closure at the same time -- that is
-# exactly the shape quality_scale.yaml took until #357: listed as inert and
-# also inside env_drift's rule-widened closure, simultaneously, on main.
-# Asking the hand list first would have skipped a change to a file the table
-# said a test reads. The table decides the skip; INERT only licenses a
-# file's ABSENCE from the table. #357 fixed the recorder so quality_scale.yaml
-# no longer sits in both places (measured: it does not move env_drift's or
-# golden's output), and `inert_closure_violations()` now asserts that no
-# other file does either -- but the ORDER this function applies stays right
-# regardless of whether such a file currently exists, which is what the
-# synthetic case in tests/entities.py pins.
+# "is every changed file INERT?" first, which is a different question. A file
+# CAN be on INERT and in a recorded closure simultaneously, like
+# quality_scale.yaml before #357 (listed inert while inside env_drift's
+# widened closure on main). Asking the hand list first would skip a change to
+# a file the table said a test reads. The table decides the skip; INERT only
+# licenses a file's ABSENCE from the table. Issue #357 fixed the recorder so
+# quality_scale.yaml no longer sits in both places (measured: it does not move
+# env_drift's or golden's output). Function `inert_closure_violations()` now
+# asserts no other file does either, while the ORDER here stays right
+# regardless, which tests/entities.py pins.
 #
 # The `full` rule carries no path prefix on purpose. The first draft said "a
-# changed file under custom_components/ that is in no closure", and the
-# argument for it -- an unmeasured file is not a safe skip -- has nothing to do
-# with that directory: a file under tests/ in no closure is equally unmeasured.
+# changed file under custom_components/ that is in no closure". Its argument
+# (an unmeasured file is not a safe skip) has nothing to do with that
+# directory: a file under tests/ in no closure is equally unmeasured.
 # An inclusion list of one directory fails OPEN when someone adds a file type
 # nobody thought about, which is the failure this whole predicate is here to
 # stop; the exclusion list (INERT) fails closed. Today the widened rule costs
-# nothing measurable -- `orphan_files()` returns 0, so every non-inert tracked
-# file is already in some closure -- and the gap it closes is hard to reach on
-# purpose: a new file becomes a dependency only when something reads it, and
-# that something is itself in a closure, so the `scoped` rule fires anyway.
-# It is defensive, not a live hole. (tvofi-claude-09's objection to the
+# nothing measurable because `orphan_files()` returns 0, so every non-inert
+# tracked file is in some closure. The gap it closes is hard to reach: a new
+# file becomes a dependency only when read by something in a closure, so
+# `scoped` fires anyway. It is defensive, not a live hole. (tvofi-claude-09's objection to the
 # narrower draft.)
 
 
@@ -3753,8 +3713,8 @@ def inert_read_owners(files: list[str], inert_reads: dict[str, list[str]],
     INERT classification keeps it out of the closure (#1886). The #2109
     incident class is exactly a diff the skip rule called INERT while a
     recorded reader demonstrably rglobs its directory: the pull request
-    added ``dev/audit/rounds/round9/prestudy/boost_drift_refit.py``,
-    ``tests/harness_headers.py``'s discovery opens every
+    added ``dev/audit/rounds/round9/prestudy/boost_drift_refit.py``.
+    Although ``tests/harness_headers.py``'s discovery opens every
     ``dev/audit/rounds/round*`` tree, the fast arm passed in 16 seconds, and
     only the next push to main -- 54 minutes after the merge -- printed
     ``INERT READS UNDER-APPROXIMATED``.
@@ -3766,16 +3726,14 @@ def inert_read_owners(files: list[str], inert_reads: dict[str, list[str]],
               script -- the recording already told us the script opens it;
       dir     the changed file lives under a recorded entry's own directory
               or under that directory's parent. A NEW file can never be in
-              the table (it did not exist at the last recording), so the
-              recording's reach into its directory is the only measured fact
-              about it, and one level above the recorded directory is how
-              far a discovery glob can widen without the recordings showing
-              it. The bound is what keeps the rule from selecting a script
-              for EVERY file under a shallow shared ancestor: unbounded
-              ancestor matching makes the one ``round6/D11/fix/`` entry
-              share ``dev/`` with all of ``dev/programme/`` and
-              ``dev/governance/``, and every prose pull request in this
-              repository lives there. The residual hole is a change in a
+              the table because it did not exist at the last recording, so the
+              recording's reach into its directory is the only measured fact.
+              One level above the recorded directory is how far a discovery
+              glob can widen silently. The bound keeps the rule from selecting
+              a script for EVERY file under a shallow shared ancestor. Without
+              a bound, ``round6/D11/fix/`` shares ``dev/`` with
+              ``dev/programme/`` and ``dev/governance/``, where every prose
+              pull request lives. The residual hole is a change in a
               subtree NO recording's own-or-parent directory reaches (a
               whole new ``round20/``): main's full arm stays its detector,
               exactly as before this rule existed. Only an entry INERT admits
@@ -3867,9 +3825,9 @@ def affected(files: list[str]) -> dict:
         hits = sorted({unit_of(f) for f in files} & set(closures[s]))
         if hits:
             why[s] = {"changed": hits, "via": "closure"}
-    # A recorded inert read is a recorded read (#2109's class, above): the
-    # script opened the file, or opens its directory, and a diff that touches
-    # it must re-derive that script or the only detector left is main's full
+    # A recorded inert read is a recorded read (#2109's class, above). Because
+    # the script opened the file or opens its directory, a diff that touches
+    # it must re-derive that script, or the only detector left is main's full
     # arm, one merge late. A closure hit keeps its own entry -- the table's
     # primary claim outranks the secondary one.
     for s, info in inert_read_owners(
@@ -3884,17 +3842,17 @@ def affected(files: list[str]) -> dict:
                 if prod not in why:
                     why[prod] = {"changed": [], "via": f"producer of {consumer}"}
     # A script another script drives in a SUBPROCESS reaches the table only
-    # through its driver's fold, so re-deriving the driver re-derives the
-    # child too, in its own lane (`--single` sets HASTUB_TZ for dst_checks.py
-    # as the lane does), and `check --partial` folds it into the driver. This
-    # replaced a FULL re-derivation of every closure (R9-F10.9); the driver's
-    # strace recording already sees the child's reads (R9-F10.3), and the
-    # child's own recording is the belt for a recorder without strace.
+    # through its driver's fold. Re-deriving the driver re-derives the child too
+    # in its own lane (`--single` sets HASTUB_TZ for dst_checks.py like the
+    # lane), and `check --partial` folds it in. This replaced a FULL
+    # re-derivation of every closure (R9-F10.9). The driver's strace recording
+    # already sees the child's reads (R9-F10.3), while the child's recording
+    # backs up unstraced recorders.
     children = [f"tests/{c}" for c, p in DRIVEN_BY_OTHERS.items()
                 if f"tests/{p}" in why]
     for c in children:
         why[c] = {"changed": [], "via": f"driven by tests/{DRIVEN_BY_OTHERS[Path(c).name]}"}
-    # Suite order, so the recordings run in the order run.sh would -- which
+    # Suite order, so the recordings run in the order run.sh would. That
     # includes the PRODUCERS edge: the plan payload's producer ahead of the
     # card scripts that read it, or a `--single` re-record of the pair runs
     # the card against no payload and fails (#1146). A driven child is not
@@ -3958,10 +3916,10 @@ def write_affected(plan: dict, workdir: Path) -> None:
 
 # ---------------------------------------------------------------------------
 # The timed replay lane on a pull request (R10-REPLAY-SCOPED; tvofi,
-# 2026-10-15: "Hard no, only when relevant"). replay.py stays NOT_A_TEST and
-# nightly.yml's `slow` job runs it in full; a pull request whose diff reaches
-# what the lane times runs it once more, in tests.yml's unrequired `replay`
-# job, which `closure-scope` gates on this rule. The reach is the per-cycle
+# 2026-10-15: "Hard no, only when relevant"). Script replay.py stays
+# NOT_A_TEST and nightly.yml's `slow` job runs it in full. A pull request
+# whose diff reaches what the lane times runs it once more, in tests.yml's
+# unrequired `replay` job, which `closure-scope` gates on this rule. The reach is the per-cycle
 # files the lane's cost check names (replay.COST_FILES), the optimizer each
 # cycle solves with, the lane itself and its fixtures. COST_FILES is read from
 # the lane's source as a literal -- never imported, never copied -- so the lane
@@ -4007,15 +3965,15 @@ def replay_decision(files: list[str], source: str | None = None) -> tuple[bool, 
 #
 # The scoped arm used to loop `--single` over affected.scripts one script at
 # a time, so its wall was the SUM of the selected recordings -- 51m18s over
-# 24 scripts on #2071's `closures` job (job 114030702792) -- while the full
+# 24 scripts on #2071's `closures` job (job 114030702792). Meanwhile, the full
 # arm's lane-balanced wall is the MAX of its lanes (27m57s-54m45s the same
-# day): the scoped arm paid more than the full one for strictly less work,
-# and no runner-speed fix can change that floor. This planner shards the
+# day), so the scoped arm paid more than the full one for strictly less
+# work, and no runner-speed fix can change that floor. This planner shards the
 # same list across lanes so a scoped derivation pays a lane MAX too.
 # WHICH lane records a script changes WHEN it is recorded and never WHAT it
-# opens (R9-F10.15, the full arm's own result): one recording file per
-# script per out-dir, and the ordering constraints below are the documented
-# ones the serial loop's order already carried.
+# opens (R9-F10.15, the full arm's own result). Each run writes one recording
+# file per script per out-dir, and the ordering constraints below are the
+# documented ones the serial loop's order already carried.
 
 # The owner's standing bound on concurrent heavy scripts: at most three
 # recordings at once on a CI runner, four on a seat box (the gate lease's
@@ -4028,10 +3986,10 @@ def lane_edges(scripts: list[str]) -> list[tuple[str, str]]:
     """Pairs that must share a lane, first before second.
 
     Every ``PRODUCERS`` edge and every ``DRIVEN_BY_OTHERS`` pair with both
-    ends present. plan_view.py writes the payload the card scripts read, so
-    the consumer recorded ahead of its producer finds no payload (#1146),
-    and a driven child follows its driver -- the two constraints `affected`
-    already builds into the rederive list's order.
+    ends present. Script plan_view.py writes the payload the card scripts read,
+    so the consumer recorded ahead of its producer finds no payload (#1146). A
+    driven child follows its driver -- the two constraints `affected` already
+    builds into the rederive list's order.
     """
     present = set(scripts)
     edges = []
@@ -4070,10 +4028,10 @@ def _lane_ordered(members: list[str], edges: list[tuple[str, str]]) -> list[str]
 def lane_plan(scripts: list[str], recorded: dict, lanes: int) -> list[list[str]]:
     """Shard ``scripts`` (affected.scripts order) across ``lanes`` lanes.
 
-    Greedy longest-processing-time over the ``recorded`` seconds table --
+    Greedy longest-processing-time over the ``recorded`` seconds table, where
     each constraint group of `lane_edges` moves as one unit so its order
-    survives the shard -- and no lane is left out of the answer, so the
-    union of the lanes is exactly the input.
+    survives the shard. No lane is left out of the answer, so the union of the
+    lanes is exactly the input.
     """
     if lanes < 1:
         raise ValueError("lanes must be >= 1")
@@ -4195,10 +4153,10 @@ def _selftest_write_records(rec_dir: Path, mapping: dict[str, list[str]],
 
 def _selftest_coverage_reuse(pin) -> None:
     """The V1 lever's acceptance bar (the BUILD-with-conditions design
-    verdict), as tests: a push diff no closure mentions reuses nothing,
-    end to end; reuse never engages from a non-push run; and the coverage
-    job's summary line states the reuse count and the bounded loss where
-    the reader is."""
+    verdict), as tests: a push diff no closure mentions reuses nothing, end to
+    end, and reuse never engages from a non-push run. Also, the coverage job's
+    summary line states the reuse count and the bounded loss where the reader
+    is."""
     # Condition 1, at both ends of the chain the push arm runs: select()
     # over a diff whose files no closure mentions answers FULL ...
     stage = ["tests/a.py", "tests/b.py"]
@@ -4237,10 +4195,10 @@ def _selftest_coverage_reuse(pin) -> None:
             rc_trusted = coverage_trust_cli(d, push)
             rc_discard = coverage_trust_cli(d / "absent", push)
         # The rc pair and the captured output are deliberately NOT echoed
-        # in a detail: CodeQL's clear-text-logging query models the CLI's
-        # return (it reads the .measured-by marker, a file-derived value)
-        # as sensitive, and the flow lands in pin()'s FAIL print
-        # (code-scanning alert 36). On failure rerun `python3
+        # in a detail. CodeQL's clear-text-logging query models the CLI's
+        # return (it reads the .measured-by marker, a file-derived value) as
+        # sensitive, and the flow lands in pin()'s FAIL print (code-scanning
+        # alert 36). On failure rerun `python3
         # tests/closure.py coverage-trust` for the diagnosis.
         pin("coverage-trust exits 0 only on the trusted marker",
             rc_trusted == 0 and rc_discard == 1
@@ -4268,17 +4226,16 @@ def _selftest_coverage_reuse(pin) -> None:
 
     # The wiring, pinned where it runs: the push arm restores the parent
     # push's entry through the same key formula, trusts it only through
-    # closure.py's marker check, and writes the summary into the job
-    # summary; the instrument provenances every entry it leaves in per/.
-    # The two Actions expressions are pinned piecewise: the line is
-    # located by its output identifier and its shell shape asserted in
-    # fragments, because a single literal naming a ${{ steps.*.outputs.*
-    # }} expression is modeled by CodeQL as sensitive data reaching this
-    # selftest's print (code-scanning alert 36 on #2163). The pin is not
-    # weakened: the same whole workflow line must still be present, the
-    # identifier must sit exactly between the shell fragments, and the
-    # mention must be unique -- so breaking or deleting the workflow line
-    # still fails the pin.
+    # closure.py's marker check, and writes the summary into the job summary.
+    # Meanwhile, the instrument provenances every entry it leaves in per/.
+    # The two Actions expressions are pinned piecewise: the line is located by
+    # its output identifier and its shell shape asserted in fragments. That
+    # avoids a single literal naming a ${{ steps.*.outputs.* }} expression,
+    # which CodeQL models as sensitive data reaching this selftest's print
+    # (code-scanning alert 36 on #2163). The pin is not weakened: the same
+    # whole workflow line must still be present, with the identifier sitting
+    # between the shell fragments. That mention must be unique, so breaking or
+    # deleting the workflow line still fails the pin.
     yml = (ROOT / ".github" / "workflows" / "tests.yml").read_text()
 
     def pinned_expr(hits: list, head: str, tail: str) -> str:
@@ -4317,10 +4274,10 @@ def selftest() -> int:
     # #934 (D3-INST): the recorded seconds for the two differential guards
     # time the cheap stub invocation derive_closures.sh records them with
     # (golden.py --only __no_such_scenario__, env_drift.py --cache-key <ref>
-    # --all) -- the committed table said 0.5 s for a standalone golden.py
-    # run the judge measured at 160.9 s -- and the recordings are the only
-    # per-script timing table in the tree, so a reader sizing a gate run off
-    # it is misled ~300x unless the file's own comment discloses the stub.
+    # --all). The committed table said 0.5 s for a standalone golden.py run
+    # the judge measured at 160.9 s. Since the recordings are the only
+    # per-script timing table in the tree, a reader sizing a gate run off it
+    # is misled ~300x unless the file's own comment discloses the stub.
     # Both write paths are pinned: a partial merge that only preserved a
     # stale comment would keep pre-#934 text alive through every --single
     # repair of this file.
@@ -4507,11 +4464,11 @@ def selftest() -> int:
 
     # #1309 (D3-01): the recorder must attribute a warm-__pycache__ load of a
     # file path. The audit hook fires `open` on the .pyc when the cache is
-    # warm and never on the .py, and a module loaded the way entities.py
-    # loads governance_cost.py -- spec_from_file_location + exec_module,
-    # never inserted into sys.modules -- is invisible to the sweep too, so a
-    # warm-box re-derivation recorded the dependency as absent and check()
-    # read the miss as "safe: over-scoped". The property, not the instance:
+    # warm and never on the .py. A module loaded the way entities.py loads
+    # governance_cost.py (spec_from_file_location + exec_module, never
+    # inserted into sys.modules) is invisible to the sweep too. A warm-box
+    # re-derivation thus recorded the dependency as absent, and check() read
+    # the miss as "safe: over-scoped". The property, not the instance:
     # any repo pyc path maps to the source it was compiled from, a pyc whose
     # source is gone maps to nothing, and the cold path is unchanged. Pure
     # path arithmetic -- the pinned arm needs no cache to exist, so it holds
@@ -4558,12 +4515,12 @@ def selftest() -> int:
     )
 
     # #1310 (D3-02): a committed closure entry whose path is not an existing
-    # file is a PHANTOM. `_keep_committed_files` never shrank a committed
-    # closure (#527), which is right for a file that still exists and wrong
-    # for one that does not: a path no test can read is not a dependency, yet
-    # `select` reads the dead entry as a measurement, so a diff that
-    # re-creates that path is scoped to a script that never read it instead
-    # of running FULL for an unmeasured file. The repair has three arms --
+    # file is a PHANTOM. Helper `_keep_committed_files` never shrank a
+    # committed closure (#527), which is right for a file that still exists
+    # and wrong for one that does not. A path no test can read is not a
+    # dependency, yet `select` reads the dead entry as a measurement. Thus a
+    # diff that re-creates that path is scoped to a script that never read it
+    # instead of running FULL for an unmeasured file. The repair has three arms --
     # `merge` drops phantoms, `prune` repairs a table that predates the
     # guard, and `check` fails on one in the committed table -- pinned here
     # against a synthetic table, since the live one is already pruned.
@@ -4673,16 +4630,15 @@ def selftest() -> int:
                 f"rc={prc2} after={sorted(after)!r}",
             )
 
-    # #1886 (R9-FR-4): `inert_reads` is grow-only against the committed
+    # Issue #1886 (R9-FR-4): `inert_reads` is grow-only against the committed
     # table. The audithook sees only its own process, so a Darwin `--single`
     # of a script whose Linux recording carries inert_reads (LICENSE is
     # opened by processes only strace catches, `_union_strace`) records an
-    # empty list, and a fold that REPLACED the entry dropped it -- the next
-    # Linux recording then reddened INERT READS UNDER-APPROXIMATED, the arm
-    # that exists so the merge fast path never treats a read INERT file as
-    # unread. The property, not the instance: a recording whose inert list is
-    # emptier than the committed entry never drops a committed file, on
-    # either merge path, while a recording that saw more still grows it.
+    # empty list. A fold that REPLACED the entry dropped it, so the next
+    # Linux recording reddened INERT READS UNDER-APPROXIMATED, the arm that
+    # prevents the merge fast path from treating a read INERT file as unread.
+    # An input emptier than the committed entry never drops a file on either
+    # merge path, while a fuller recording still grows it.
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         out = td_path / "closures.json"
@@ -4909,13 +4865,13 @@ def _selftest_lane_plan(pin) -> None:
     """The planner's invariants, on synthetic tables, plus the bash runner.
 
     The pure-function pins fix the policy (coverage, constraints, balance,
-    the owner's lane bound); the subprocess pins drive the real
+    the owner's lane bound), while the subprocess pins drive the real
     ``derive_closures.sh --scripts-from`` under a stub interpreter that
-    stands in for ``closure.py`` at the runner's own interface: the stub
+    stands in for ``closure.py`` at the runner's own interface. The stub
     implements ``lane-plan`` by splitting the input into ``$DERIVE_LANES``
-    lane files and ``record`` by touching one ``.json`` per script, so the
-    runner's contract -- plan, spawn one shell per lane file, record every
-    line -- is what is measured, without running a real recording.
+    lane files and ``record`` by touching one ``.json`` per script. That
+    exercises the runner's contract -- plan, spawn one shell per lane file,
+    record every line -- without running a real recording.
     """
     four = ["tests/a.py", "tests/b.py", "tests/c.py", "tests/d.py"]
     rec = {"tests/a.py": {"seconds": 100.0}, "tests/b.py": {"seconds": 90.0},
@@ -5088,11 +5044,11 @@ def _selftest_lane_plan(pin) -> None:
 
     # The FULL arm (round-9 C1): the same planner over the derived recording
     # set, the same runner. The pure pins hold the derived plan's invariants
-    # against the live tree and table -- coverage, constraints, balance --,
-    # the CLI pins hold the --all-scripts input and its usage refusal, and
-    # the runner pin drives the real derive_closures.sh with no --single and
-    # no --scripts-from under a stub planner that derives its roster the way
-    # the real one does: from the tree, into scripts.txt.
+    # against the live tree and table (coverage, constraints, balance), and the
+    # CLI pins hold the --all-scripts input and its usage refusal. Meanwhile,
+    # the runner pin drives the real derive_closures.sh with no --single and no
+    # --scripts-from under a stub planner that derives its roster the way the
+    # real one does: from the tree, into scripts.txt.
     full_scripts = [s for s in test_scripts() if Path(s).name not in SLOW_GATED]
     table = recorded_table()
 
@@ -5119,7 +5075,7 @@ def _selftest_lane_plan(pin) -> None:
     # lanes together outweigh the pole, which is what a lane MAX wall buys.
     # One indivisible script heavier than half the table makes that
     # unsatisfiable for EVERY plan, so the pin's second arm pins the optimum
-    # instead: no partition's max lane can drop below the heaviest single
+    # instead. No partition's max lane can drop below the heaviest single
     # script, so a plan whose wall equals it has nothing left to prove. A
     # degenerate plan (everything in one lane) still fails both arms.
     pole = max(_rec_secs(s) for s in full_scripts)
@@ -5519,9 +5475,9 @@ def _selftest_stale_message() -> tuple[int, str]:
 def _selftest_inert_sequence() -> tuple[int, str]:
     """The #1886 replay in miniature: merge, then check (#1886).
 
-    A Darwin `--single` records the audithook's view only -- no inert reads
-    for a script whose Linux recording carries them -- and merging that used
-    to drop the committed entry, so the next Linux-shaped recording reddened
+    A Darwin ``--single`` records the audithook's view only (no inert reads
+    for a script whose Linux recording carries them). Merging that used to drop
+    the committed entry, so the next Linux-shaped recording reddened
     check()'s INERT READS UNDER-APPROXIMATED arm. Drives the same two steps
     on a synthetic table: a partial merge whose recording sees no inert
     reads, then check() against a recording that sees LICENSE.
@@ -5560,7 +5516,7 @@ def _selftest_inert_split(pin) -> None:
 
     The recording is the shape probe B2 merged: a child's read of a file
     INERT_EXCEPT has since moved out, filed under `inert_reads` alone by the
-    classifier that recorded it. merge_train.py is excepted out of the
+    classifier that recorded it. Module merge_train.py is excepted out of the
     tools/audit/ prefix here; LICENSE stays INERT.
     """
     print("\n=== a recording's INERT split is this tree's (r10-rca-inert-closure-recording) ===")
