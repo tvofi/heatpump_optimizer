@@ -1033,8 +1033,9 @@ Each page and what it covers is listed under
 [Changing settings later](./docs/configuration.md#changing-settings-later).
 
 Every sensor you picked during setup can be re-pointed here, and clearing a field
-genuinely clears it. On the **Thermal model (expert)** page a field left empty
-keeps its current value — an empty field is never saved — and the explicit
+genuinely clears it. On the **Thermal model (expert)** page a number left
+empty keeps its current value — an empty number is never saved, while an emptied
+COP map is removed — and the explicit
 **Two-zone model** switch is the only way to genuinely return to single-zone,
 because values saved during setup can never be un-saved.
 
