@@ -449,11 +449,8 @@ class EntryConfig(Mapping[str, Any]):
         """
         if isinstance(merged, EntryConfig):
             return merged
-        parsed = {
-            f.name: f.metadata["parse"](merged[f.name], f.default)
-            for f in fields(cls)
-            if f.metadata and f.name in merged
-        }
+        parsed = {f.name: f.metadata["parse"](merged[f.name], f.default)
+                  for f in fields(cls) if f.metadata and f.name in merged}
         return cls(raw=MappingProxyType(dict(merged)), **parsed)
 
     def fuse_kw_at(self, amps: float) -> float:

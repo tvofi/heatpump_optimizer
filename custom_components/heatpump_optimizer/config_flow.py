@@ -136,9 +136,7 @@ from .const import (
     CONF_OPTIMIZATION_INTERVAL,
     CONF_PRICE_WEIGHT,
     CONF_COMFORT_WEIGHT,
-    DEFAULT_TARGET_TEMP,
-    DEFAULT_MIN_TEMP, DEFAULT_NIGHT_MIN_OFFSET,
-    DEFAULT_MAX_TEMP,
+    DEFAULT_TARGET_TEMP, DEFAULT_MIN_TEMP, DEFAULT_NIGHT_MIN_OFFSET, DEFAULT_MAX_TEMP,
     DEFAULT_COMFORT_TEMP_DAY,
     DEFAULT_COMFORT_TEMP_NIGHT,
     DEFAULT_DAY_START_HOUR,
@@ -3080,22 +3078,20 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         return self.async_show_form(
             step_id="temperature",
             errors=errors,
-            data_schema=vol.Schema(
-                _wizard_fields(
-                    vol.Required,
-                    {
-                        CONF_TARGET_TEMP: DEFAULT_TARGET_TEMP,
-                        CONF_MIN_TEMP: DEFAULT_MIN_TEMP,
-                        CONF_NIGHT_MIN_OFFSET: DEFAULT_NIGHT_MIN_OFFSET,
-                        CONF_MAX_TEMP: DEFAULT_MAX_TEMP,
-                        CONF_COMFORT_TEMP_DAY: DEFAULT_COMFORT_TEMP_DAY,
-                        CONF_COMFORT_TEMP_NIGHT: DEFAULT_COMFORT_TEMP_NIGHT,
-                        CONF_DAY_START_HOUR: DEFAULT_DAY_START_HOUR,
-                        CONF_DAY_END_HOUR: DEFAULT_DAY_END_HOUR,
-                    },
-                    {**self._data, **(user_input or {})},
-                )
-            ),
+            data_schema=vol.Schema(_wizard_fields(
+                vol.Required,
+                {
+                    CONF_TARGET_TEMP: DEFAULT_TARGET_TEMP,
+                    CONF_MIN_TEMP: DEFAULT_MIN_TEMP,
+                    CONF_NIGHT_MIN_OFFSET: DEFAULT_NIGHT_MIN_OFFSET,
+                    CONF_MAX_TEMP: DEFAULT_MAX_TEMP,
+                    CONF_COMFORT_TEMP_DAY: DEFAULT_COMFORT_TEMP_DAY,
+                    CONF_COMFORT_TEMP_NIGHT: DEFAULT_COMFORT_TEMP_NIGHT,
+                    CONF_DAY_START_HOUR: DEFAULT_DAY_START_HOUR,
+                    CONF_DAY_END_HOUR: DEFAULT_DAY_END_HOUR,
+                },
+                {**self._data, **(user_input or {})},
+            )),
         )
 
     async def async_step_building(
