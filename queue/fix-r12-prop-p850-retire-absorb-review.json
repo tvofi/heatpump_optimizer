@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-prop-p850-retire-absorb-review",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-prop-p850-retire-absorb-review",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-prop-p850-retire-absorb-review.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-prop-p850-retire-absorb-review",
+    "refs/heads/handoff-body/r12-prop-p850-retire-absorb-review"
+  ],
+  "created_at": "2026-12-27T13:28:52Z"
+}
