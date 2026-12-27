@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T16:57:35Z",
+  "updated_at": "2026-12-27T17:00:41Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "rev-4963-tools6",
     "rev-4964-batch-l"
   ],
-  "load_avg": "1.15",
-  "mem_free_mb": 14622,
-  "note": "3 active subagent(s); last rev-4964-batch-l -> claimed"
+  "load_avg": "9.19",
+  "mem_free_mb": 13173,
+  "note": "polling queue; 3 active, 3 unclaimed"
 }
