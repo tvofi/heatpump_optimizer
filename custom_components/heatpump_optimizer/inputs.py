@@ -1193,7 +1193,7 @@ class InputReader:
     def __init__(
         self,
         hass: Any,
-        config: dict[str, Any],
+        config: Mapping[str, Any],
         *,
         enabled: bool = True,
         scale: float = 1.0,
