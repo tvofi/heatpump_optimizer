@@ -65,7 +65,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, PlanLimits, beside_series, padded as _padded, planned_tank, run_levels, tank_shared
+from .dhw_charges import ChargeRuns, PlanLimits, beside_series, combi_initial_state, cut_combi_dhw, padded as _padded, planned_tank, run_levels, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -147,7 +147,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import evaluations_in_order, ranked_starts, run_in_order
+from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1646,20 +1646,23 @@ class _Descents:
 
     def run(self, x0: np.ndarray) -> Any:
         bounds, args, maxiter = self.scope
-        while True:
-            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
-            evaluations = int(getattr(res, "nfev", 0))
-            self.lifted, self.lawful = (
-                (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
-            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
-            if self.batch is self.law:
-                return res
-            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
-            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
-            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
-            if free == self.objective(res.x, *args):
-                return res
-            self.batch, self.memo = self.law, {}
+        try:
+            while True:
+                res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
+                evaluations = int(getattr(res, "nfev", 0))
+                self.lifted, self.lawful = (
+                    (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
+                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
+                if self.batch is self.law:
+                    return res
+                # The memo's value, not ``res.fun``: after a failed line search that is another point's.
+                seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
+                free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
+                if free == self.objective(res.x, *args):
+                    return res
+                self.batch, self.memo = self.law, {}
+        finally:
+            self.memo.clear()
 
 
 def _with_continuation(
@@ -1779,7 +1782,7 @@ def _multi_start_minimize(
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
     with _one_blas_thread():  # runs that overlap would give back each other's count
-        outcomes = run_in_order(descend, len(starts))
+        outcomes = (run_sequentially if len(bounds) >= 64 else run_in_order)(descend, len(starts))
     for outcome in outcomes:
         if isinstance(outcome, Exception):
             last_error = outcome
@@ -2200,12 +2203,12 @@ def _within_limits(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """What every plan of a combi store ships through: ``(space, hot water, heating as received)``.
 
-    It only takes away, so a second pass changes nothing. No hot water where none may run, no step over the most the pump draws, no
-    charge at a step the store ends over the user's limit, but for a disinfection cycle up to its last step, and no draw whose heat a full
-    store refuses. Each round cuts the first step over the limit, as those after it start cooler for it; one cut under the pump's lowest
-    draw is off. At a step a cycle asks the store over the limit, heating is booked as hot water: the heat is the store's either way, but
-    only a hot-water step is written the cycle's temperature."""
-    p, store = opt.model.params, opt.model.params.dhw_store
+    It only takes away from total pump draw, so a second pass changes nothing. No hot water where none may run, no step over the most the pump draws, no
+    hot-water charge at a step the store ends over the user's limit, but for a disinfection cycle up to its last step, and no draw whose heat a full
+    store refuses. Each round cuts the first step over the limit, as those after it start cooler for it, and hands the freed pump headroom to space
+    heating (unless space is pinned off) where the emitters may still take it; one cut under the pump's lowest draw is off. At a step a cycle asks the
+    store over the limit, heating is booked as hot water: the heat is the store's either way, but only a hot-water step is written the cycle's temperature."""
+    store = opt.model.params.dhw_store
     dhw = np.where(limits.hot_shut | limits.hot_held, 0.0, dhw)
     space = limits.beside(space, dhw)
     if not store.limited:
@@ -2214,15 +2217,7 @@ def _within_limits(
     cycle = np.zeros(dhw.size, dtype=bool) if need is None else need > store.charge_max_temp + 1e-6
     space, dhw, heat = _walk_inputs(opt, np.where(cycle, 0.0, space), np.where(cycle, dhw + space, dhw), p_max)
     after, trail = np.cumsum(cycle[::-1])[::-1] == 0, WalkTrail()
-    for _ in range(dhw.size):
-        walk = _joint_walk(opt, h, draw_rates, heat, dhw, trail)
-        high = walk[4][1:] - store.charge_max_temp
-        steps = np.flatnonzero((high > 0.02) & (dhw > 1e-6) & after)
-        if not steps.size:
-            break
-        k = int(steps[0])
-        kept = float(dhw[k]) + _power_for(opt, h, k, -float(high[k]), float(walk[4][k]), float(dhw[k]), float(heat[k]))
-        dhw = np.where(np.arange(dhw.size) == k, kept if kept >= p.min_electrical_power else 0.0, dhw)
+    space, dhw, heat = cut_combi_dhw(opt, h, limits, draw_rates, (space, dhw, heat), p_max, after, trail, (_joint_walk, _power_for, _walk_inputs))
     floor = _duty_floor(opt) or 0.0
     for _ in range(dhw.size):
         space, dhw, heat = _walk_inputs(opt, space, dhw, p_max)
@@ -4693,7 +4688,7 @@ class HeatPumpOptimizer:
         """
 
         t_start = _time_mod.monotonic()
-        initial_state, start_time = inputs.state, inputs.start_time
+        initial_state, start_time = combi_initial_state(self.model.params, inputs.state), inputs.start_time
         series, limits = inputs.forecast, inputs.limits
         prices, outdoor_temps = series.prices, series.outdoor_temps
         wind_speeds, precipitation = series.wind_speeds, series.precipitation

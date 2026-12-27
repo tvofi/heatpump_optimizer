@@ -2470,10 +2470,10 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     the scalar step share it: 1 at every draw of a fixed-speed pump."""
     band = params.max_electrical_power - params.min_electrical_power
     if band <= 0.0:
-        return np.ones_like(electrical_power, dtype=float)[()]
+        return 1.0 if isinstance(electrical_power, (int, float)) else np.ones_like(electrical_power, dtype=float)[()]
     x = (electrical_power - params.min_electrical_power) / band
     # min/max keep a scalar a float; np.clip is the same IEEE op per row.
-    x = min(max(x, 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0)
+    x = (0.0 if x < 0.0 else (1.0 if x > 1.0 else x)) if isinstance(x, (int, float)) else (min(max(float(x), 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0))
     return 1.0 - params.cop_partload_derate * x
 
 
@@ -4243,14 +4243,14 @@ class ThermalModel:
                     T_room = T_room + dT_room * dt
                     T_slab = T_slab + dT_slab * dt
                     out_upper = out_lower = T_room
-                slab[:, i + 1] = T_slab
-                upper[:, i + 1], lower[:, i + 1] = out_upper, out_lower
-                buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
-                if wood is not None:
-                    wood[:, i + 1] = T_wood
+            slab[:, i + 1] = T_slab
+            upper[:, i + 1], lower[:, i + 1] = out_upper, out_lower
+            buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
+            if wood is not None:
+                wood[:, i + 1] = T_wood
             if source is not None:
                 source[:, i] = source_acc / n_sub
-        room[:, 1:] = floor_weighted_room(upper, lower, area_ratio)[:, 1:] if p.two_zone_enabled else upper[:, 1:]
+        room[:, 1:] = floor_weighted_room(upper[:, 1:], lower[:, 1:], area_ratio) if p.two_zone_enabled else upper[:, 1:]
 
         return cast(dict[str, np.ndarray], {
             "room": room, "slab": slab, "upper": upper, "lower": lower,
@@ -4301,10 +4301,13 @@ class ThermalModel:
         if dhw_draw_rates is None:
             dhw_draw_rates = self.dhw_draw_rates(hours)
 
+        # Combi: one node. The hot-water side's net flux joins the space
+        # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
+        store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
         (room_temps, slab_temps, upper_temps, lower_temps, buffer_temps,
          wood_temps) = _seeded_tracks(initial_state, n_steps)
         dhw_temps = np.zeros(n_steps + 1)
-        dhw_temps[0] = initial_state.dhw_temperature
+        dhw_temps[0] = (initial_state.dhw_temperature, initial_state.buffer_tank_temperature)[store is not None]
         lift, source_kw = source_steps(weather.second_source, n_steps)
 
         state = initial_state
@@ -4315,9 +4318,6 @@ class ThermalModel:
         # #53: the space step needs its hour only when a learned gains
         # profile exists — hoisted for the same reason as the coil flag.
         gains_hours_matter = self.params.internal_gains_profile is not None
-        # Combi: one node. The hot-water side's net flux joins the space
-        # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
-        store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
         ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)
         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
         trail = trail or WalkTrail()

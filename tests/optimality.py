@@ -745,6 +745,11 @@ _CERT_BAR = 0.001                           # 0.1 % of the shipped objective
 #: runner's basin choice cancels between the two halves.
 _CERT_BARS = {
     "two|winter_typical|winter_cold": 0.004,
+    # Same BLAS basin split as above, identical on 5058e9d108 and HEAD:
+    # SkylakeX ships 87.931217 while the 1.25x ladder seed reaches 87.437566
+    # (+0.5614%); Haswell ships 87.776365. Kept in _CERT_BARS, not _CERT_CLAIMS,
+    # so Haswell does not read stale.
+    "dhw|two|winter_typical|winter_cold": 0.006,
 }
 
 

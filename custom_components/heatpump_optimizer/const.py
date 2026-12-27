@@ -1610,6 +1610,8 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
     ``float()`` takes it -- ``True`` read as 1.0 kW, 1.0 degC or a 1 degC
     away target is a guess, not a reading -- and neither are bytes.
     """
+    if type(value) is float:
+        return value if math.isfinite(value) else default
     if isinstance(value, bool) or not isinstance(value, (Real, str)):
         return default
     try:

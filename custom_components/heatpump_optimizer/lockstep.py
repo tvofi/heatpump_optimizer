@@ -97,21 +97,45 @@ class _Shared:
         return self.lanes[self.index].ask(self.asks, rows, args)
 
 
-def _evaluate(lanes: Sequence[_Lane]) -> None:
-    """Answer lanes that ask the same batch of the same arguments: together, or each alone where together raises."""
+#: Maximum rows evaluated in one concatenated batch call (one 24h/15m
+#: gradient batch plus its base row), keeping concurrent lanes from multiplying
+#: ``simulate_trajectory_batch`` peak memory.
+MAX_BATCH_ROWS = 97
+
+
+def _evaluate_chunk(lanes: Sequence[_Lane]) -> None:
+    """Answer one chunk of lanes asking the same batch of the same arguments."""
     batch, _, args = lanes[0].asked
+    if len(lanes) == 1:
+        try:
+            lanes[0].answer = batch(lanes[0].asked[1], *args)
+        except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
+            lanes[0].answer = err
+        return
     rows = [lane.asked[1] for lane in lanes]
     try:
         values = np.split(batch(np.concatenate(rows), *args), np.cumsum([len(r) for r in rows])[:-1])
-    except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
-        if len(lanes) == 1:
-            lanes[0].answer = err
-            return
+    except Exception:  # noqa: BLE001 - the lane whose rows raise gets the error
         for lane in lanes:
-            _evaluate([lane])
+            _evaluate_chunk([lane])
         return
     for lane, own in zip(lanes, values):
         lane.answer = own
+
+
+def _evaluate(lanes: Sequence[_Lane]) -> None:
+    """Answer lanes that ask the same batch of the same arguments, chunked to cap peak memory."""
+    chunk: list[_Lane] = []
+    total = 0
+    for lane in lanes:
+        count = len(lane.asked[1])
+        if chunk and total + count > MAX_BATCH_ROWS:
+            _evaluate_chunk(chunk)
+            chunk, total = [], 0
+        chunk.append(lane)
+        total += count
+    if chunk:
+        _evaluate_chunk(chunk)
 
 
 def _drive(lanes: list[_Lane]) -> None:
@@ -211,3 +235,14 @@ def evaluations_in_order(starts: Sequence[Any]) -> int:
 def _turned(ran: list[Any]) -> bool:
     """Whether any of these runs turned; one that raised did not."""
     return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)
+
+
+def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+    """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
+    outcomes: list[Any] = []
+    for index in range(count):
+        try:
+            outcomes.append(work(index, _turned(outcomes), lambda batch: batch))
+        except Exception as err:  # noqa: BLE001 - matches run_together contract
+            outcomes.append(err)
+    return outcomes

@@ -37,6 +37,9 @@ def plain_types(value: Any) -> Any:
     Entity attributes have to survive Home Assistant's JSON serialization, and
     orjson rejects numpy types such as ``float32``, ``int64`` and ``ndarray``.
     """
+    t = type(value)
+    if t is float or t is int or t is str or t is bool or value is None:
+        return value
     if isinstance(value, dict):
         return {k: plain_types(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -87,6 +90,14 @@ def dhw_confidence_band(
     return lo, hi
 
 
+def _column(values: Any, n: int, offset: int = 0, fill: Any = None) -> list[Any]:
+    if values is None or not len(values):
+        return [fill] * n
+    sliced = values[offset:offset + n]
+    have = plain_types(sliced.tolist()) if isinstance(sliced, np.ndarray) else plain_types(list(sliced))
+    return have + [fill] * (n - len(have))
+
+
 def plan_horizon(
     result: OptimizationResult, *, params: ThermalParameters, dt_hours: float, dhw_accuracy: AccuracyTracker,
     source_field: SpaceForecastStep, cooling: bool,
@@ -95,10 +106,7 @@ def plan_horizon(
     n = len(result.timestamps)
     if not n:
         return {}
-
-    def column(values: Any, offset: int = 0, fill: Any = None) -> list[Any]:
-        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []
-        return have + [fill] * (n - len(have))
+    column = lambda values, offset=0, fill=None: _column(values, n, offset, fill)
 
     zones = result.zone_trajectories(params.two_zone_enabled)
     dhw_temp = column(result.dhw_temp_trajectory, 1)

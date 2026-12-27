@@ -590,3 +590,35 @@ def planned_tank(
     if tank_shared(model):
         return walk_of(weather=replace(weather, dhw_alone=True))[4]
     return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)
+
+
+def combi_initial_state(params: ThermalParameters, state: Any) -> Any:
+    """Unify a combi store's two initial temperature fields onto the buffer node."""
+    if params.combi_tank_active and state.dhw_temperature != state.buffer_tank_temperature:
+        return replace(state, dhw_temperature=state.buffer_tank_temperature)
+    return state
+
+
+def cut_combi_dhw(
+    opt: Any, h: Any, limits: PlanLimits, draw_rates: Any, plans: tuple[np.ndarray, np.ndarray, np.ndarray],
+    p_max: float, after: np.ndarray, trail: Any, ops: tuple[Callable[..., Any], Callable[..., float], Callable[..., Any]],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Cut combi DHW steps above charge_max_temp and hand freed pump power to space unless space is pinned off."""
+    p, store = opt.model.params, opt.model.params.dhw_store
+    space, dhw, heat = plans
+    joint_walk, power_for, walk_inputs = ops
+    space_off = padded(h.space_pins, dhw.size) < 0.5
+    for _ in range(dhw.size):
+        walk = joint_walk(opt, h, draw_rates, heat, dhw, trail)
+        high = walk[4][1:] - store.charge_max_temp
+        steps = np.flatnonzero((high > 0.02) & (dhw > 1e-6) & after)
+        if not steps.size:
+            break
+        k = int(steps[0])
+        kept = float(dhw[k]) + power_for(opt, h, k, -float(high[k]), float(walk[4][k]), float(dhw[k]), float(heat[k]))
+        new_d = kept if kept >= p.min_electrical_power else 0.0
+        freed = 0.0 if space_off[k] else float(dhw[k]) - new_d
+        dhw = np.where(np.arange(dhw.size) == k, new_d, dhw)
+        space = limits.beside(np.where(np.arange(space.size) == k, space + freed, space), dhw)
+        space, dhw, heat = walk_inputs(opt, space, dhw, p_max)
+    return space, dhw, heat
