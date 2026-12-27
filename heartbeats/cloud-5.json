@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-27T14:05:52Z",
+  "updated_at": "2026-12-27T14:10:24Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-owner-night-minimum",
     "fix-r12-prop-p849-oversized-closure-hint"
   ],
-  "load_avg": "8.61",
-  "mem_free_mb": 12315,
+  "load_avg": "7.36",
+  "mem_free_mb": 12997,
   "note": "polling; 3 active"
 }
