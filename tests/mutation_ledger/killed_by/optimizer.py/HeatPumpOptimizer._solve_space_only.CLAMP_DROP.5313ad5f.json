@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_space_only CLAMP_DROP 5313ad5f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        initial_power = np.clip(initial_power, ref.p_min, p_max)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`initial_power = (initial_power)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
