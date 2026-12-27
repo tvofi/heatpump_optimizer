@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "525e7f81a75be4ec96687af9cf4c658c",
-  "updated_at": "2026-12-27T14:27:24Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-27T17:21:39Z",
+  "note": "done handoff=f8e571a8be body=291ce1615b (663/663 guard_pins, structure passed, 24 sites pinned)"
 }
