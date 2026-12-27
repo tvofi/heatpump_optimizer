@@ -1067,7 +1067,7 @@ buffer is drawn as one dashed header captioned "no buffer configured", two tanks
 joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
 form the legend adds "typical plumbing (not configured)". On two-tank layouts
-the card offers four plumbing controls under the drawing: **How the tanks are
+the card offers up to four plumbing controls under the drawing: **How the tanks are
 joined** (`separate` or `joined top and bottom`), **Heat pump inlet**
 (`buffer bottom` or `bottom joining pipe`), **Hot-water exchanger** (`coil` or
 `jacket`), and **Save plumbing**.
