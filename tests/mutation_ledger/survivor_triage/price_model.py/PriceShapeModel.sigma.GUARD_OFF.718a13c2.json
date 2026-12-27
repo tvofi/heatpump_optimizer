@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma GUARD_OFF 718a13c2",
+  "old": "        if var <= 0.0:",
+  "reason": "Equivalent (GUARD_OFF). The variance is an average of squares, and the loader floors it at 0, so it is never negative. At 0 the return below multiplies the finite level by sqrt(0), which is 0.",
+  "verdict": "equivalent"
+}

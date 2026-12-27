@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.quarter_factor CMP_BOUND 2c4b19d6",
+  "old": "        if trust <= 0.0:",
+  "reason": "Equivalent (CMP_BOUND). At trust 0 the return below is 1.0 + (factor - 1.0) x 0 = 1.0, for the finite factors the learner and its loader keep.",
+  "verdict": "equivalent"
+}
