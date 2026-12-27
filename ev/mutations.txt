@@ -1,0 +1,27 @@
+head=b535968430ff9273ad058385c3d278482c539ab4
+p11_write_record.py:
+  expr.id not in self.shadowed -> rc=1 KILLED
+  f.value.id not in self.shadowed -> rc=1 KILLED
+  ast.For/AsyncFor -> rc=1 KILLED
+  ast.With/AsyncWith -> rc=1 KILLED
+  ast.NamedExpr -> rc=1 KILLED
+  ast.ExceptHandler (line 180) -> rc=0 SURVIVED
+  root.id not in self.shadowed in _type(ast.Call) (line 296) -> rc=0 SURVIVED
+regret_oracle.py:
+  entry options merge -> rc=1 KILLED
+  step_s <= 0 -> rc=1 KILLED
+  p_start/step_m promise slicing -> rc=1 KILLED
+  decode_row try/except Refuse -> rc=1 KILLED
+closeout.py:
+  MAX_BRANCHES = 3 -> MAX_BRANCHES = 2 (line 91) -> rc=0 SURVIVED (59 checks, 0 failed)
+content_guard.py:
+  and "\x00" not in ln -> rc=1 KILLED
+  have rstrip(b"\r") -> rc=1 KILLED
+  ask_bytes rstrip("\r") (line 138) -> rc=0 SURVIVED (splitlines() strips \r upstream)
+review_packet.py:
+  .strip() in unread_state() -> rc=1 KILLED
+harness_headers.py:
+  drop try scan (with try_pins_first + try_deferred) -> KILLED
+  drop dynamic import -> KILLED
+  drop kwarg name -> KILLED
+  unanchor LIVE_HEADER_RE -> KILLED

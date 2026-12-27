@@ -1,0 +1,19 @@
+head=b535968430ff9273ad058385c3d278482c539ab4
+tests/structure.py: STRUCTURE RATCHET PASSED
+tools/policy/rules_sync.mjs --check: RULES-SYNC ok
+tools/policy/policy_lint.mjs --budgets: exit 0 (always-loaded ~3581, corpus ~71255, role fixer ~6239, role record ~7208, role policy ~9935)
+tools/audit/check_scopes.py --repo .: ok coverage tracked=23758 in_universe=2178 excluded=21580 unclassified=0; harness citations: 0
+tools/audit/seat/ref_privacy.py --check --base origin/main: 38 file(s) with a push site, 14 guarded, 1621 line(s) added since 4d5b96bb0133 judged, 0 refused
+py_compile (13 changed .py files): exit 0
+tools/audit/classes/p11_write_record.py --controls: 7 checks, 0 failed; controls_classes=1 failed=0
+tools/audit/regret_oracle.py --self-test: SELF-TEST passed (83 arms)
+tools/audit/seat/closeout.py --self-test: closeout self-test: 59 checks, 0 failed
+tools/audit/seat/review_packet.py --self-test: review_packet self-test: 168 checks, 0 failed
+tools/audit/seat/content_guard.py --self-test: 20 printed checks PASS (incl. 3 new CRLF/NUL checks), rc=124 (60s local timeout)
+dev/audit/harnesses/r10_heat_meter.py: rc=0
+dev/audit/harnesses/r10_slot_floor_twins.py: rc=0, unclassified_seams=0
+dev/audit/harnesses/r10_trust_relative_bundle.py: import ok (1.0, 0.02, 0.5)
+dev/audit/harnesses/r11_no_indoor_learners.py: AttributeError at line 145 (coordinator.py:3249 _current_action read-only view property, pre-existing)
+dev/audit/harnesses/r12_refusal_reach.py --list tools/audit/seat/review_packet.py: rc=0
+r12-roundend.md: 21 headings P849..P869, 21 Verdict lines (ACCEPT:5, DEFER:7, LOG:5, REJECT:4)
+line_pins: 31/31 matched verbatim at b535968430ff9273ad058385c3d278482c539ab4

@@ -1,0 +1,15 @@
+head=b535968430ff9273ad058385c3d278482c539ab4
+base=4d5b96bb01332597d49d4138b425ee278c4b6766
+merge_tree=db93868b8bce9eb9dd25da850d86409fa42ba053
+run=52137312805
+passed=tests/fast(1/4..4/4),tests/mutation,tests/arch-instrument,tests/briefs,tests/browser,tests/closure-scope,tests/typing,governance/env-matrix,governance/policy-docs,governance/wave-script,arch-score,budget-raise-gate,hassfest,validate-hacs,CodeQL
+job_161218623257=governance/instrument-self-tests conclusion=cancelled
+  step_62=success (regret_oracle)
+  step_66=failure (cloud_relay: FAIL the probe layout fix-review.md states relays (rc=3, want 0))
+  step_91=success (closeout)
+  step_96=success (review_packet)
+  step_143=cancelled (pre-PR)
+failed=tests/nightly-status (scheduled run 52033890447 slow at aa618b5 2026-12-27T00:49:32Z)
+failed_gates=52137318183,52137335465 (waiting on 52137312805)
+in_progress=tests/closures,tests/coverage
+cause_step_66=dev/governance/roles/fix-review.md:8 changed <nonce first 8> to <nonce8>; cloud_relay.sh:1326 only substitutes <nonce first 8> so line 1331 rejects unexpanded '<' with rc=3
