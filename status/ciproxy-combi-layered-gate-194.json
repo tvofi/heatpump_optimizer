@@ -1,7 +1,10 @@
 {
   "job_id": "ciproxy-combi-layered-gate-194",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-27T10:50:24Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/ciproxy/combi-layered-gate-194"
+  ],
+  "updated_at": "2026-12-27T11:29:10Z",
+  "note": "PARTIAL at f5d00bd6fc0f9a8ce94cba10b894df7fa06ce0b1; 8 field 2h rows done (0 flags outside Option 2A); remaining slices documented"
 }

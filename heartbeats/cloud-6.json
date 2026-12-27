@@ -1,15 +1,14 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-27T11:24:56Z",
+  "updated_at": "2026-12-27T11:29:10Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "ciproxy-combi-layered-gate-194",
     "fix-r12-d2-cure-and-main",
     "fix-r12-batch-h-pins-and-main"
   ],
-  "load_avg": 7.99,
-  "mem_free_mb": 13592,
-  "note": "3 active jobs running"
+  "load_avg": 5.73,
+  "mem_free_mb": 14719,
+  "note": "completed ciproxy-combi-layered-gate-194 (PARTIAL); 2 active"
 }
