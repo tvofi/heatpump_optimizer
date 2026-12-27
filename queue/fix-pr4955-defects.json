@@ -1,0 +1,15 @@
+{
+  "id": "fix-pr4955-defects",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-pr4955-r5",
+  "pr": 4955,
+  "head": "e01f282811de",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-pr4955-defects.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pr4955-r5",
+    "refs/heads/handoff-body/r12-pr4955-r5"
+  ],
+  "created_at": "2026-12-27T17:23:39Z"
+}
