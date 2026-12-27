@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-26T19:16:35Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-actuation-feedback-p2-fresh"
+  ],
+  "updated_at": "2026-12-27T10:53:14Z",
+  "note": "superseded by remote r3 88e598b86f and r4 a4d4a60e50; no overwrite"
 }
