@@ -1,0 +1,14 @@
+{
+  "id": "rev-4962-circ",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-4962-circ",
+  "pr": 4962,
+  "head": "0922c56a7cee",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4962-circ.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4962-*"
+  ],
+  "created_at": "2026-12-27T16:57:09Z"
+}
