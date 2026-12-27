@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-owner-learned-edits",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-owner-learned-edits-ready",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-owner-learned-edits.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-learned-edits-ready",
+    "refs/heads/handoff-body/r12-owner-learned-edits-ready"
+  ],
+  "created_at": "2026-12-27T13:07:13Z"
+}
