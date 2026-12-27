@@ -38,7 +38,8 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
 from .entry_config import EntryConfig
 from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
-from .store import QuarantiningStore, admitted, load_mapping, save_held
+from .store import QuarantiningStore, load_mapping, save_held
+from .store_schema import admitted
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
