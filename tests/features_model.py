@@ -12068,6 +12068,7 @@ import heatpump_optimizer.sysid as _cl_sysid  # noqa: E402
 import heatpump_optimizer.zone_groups as _cl_zg  # noqa: E402
 import heatpump_optimizer.repairs as _cl_rep  # noqa: E402
 from heatpump_optimizer.inputs import InputReading as _cl_IR  # noqa: E402
+from plants import _SA_T0  # noqa: E402
 
 _cl_active_cfg = {
     "dhw_enabled": True,

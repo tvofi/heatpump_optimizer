@@ -2198,6 +2198,10 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
         p.dhw_inlet_reference, p.buffer_room_temp if p.one_store else p.tank_room_temp,
     )
 
+def dhw_probe_isolated(p: ThermalParameters) -> bool:
+    """Whether the hot-water probe tracks the DHW tank alone."""
+    return not (p.dhw_charge_below > 0.0 or (p.one_store and not p.combi_read_lower_probe))
+
 
 def store_step(
     store: DhwStore, temp: float, heat_in_kw: float, draw_nominal_kw: float,
