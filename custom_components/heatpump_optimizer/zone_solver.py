@@ -357,12 +357,11 @@ def comfort_terms(
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
-    under = rounded_hinge(low - air, width)
-    under_sq, under_l1 = sums(under ** 2), sums(under)
-    del under
-    over = rounded_hinge(air - high, width)
-    over_sq, over_l1 = sums(over ** 2), sums(over)
-    del over
+    def _sq_and_l1(hinged: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return sums(hinged ** 2), sums(hinged)
+
+    under_sq, under_l1 = _sq_and_l1(rounded_hinge(low - air, width))
+    over_sq, over_l1 = _sq_and_l1(rounded_hinge(air - high, width))
     off = sums(((air - target) / band) ** 2)
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
