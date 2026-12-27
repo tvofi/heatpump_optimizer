@@ -16,3 +16,4 @@
 1798370748 HB alive
 1798370926 CKPT pushed f5d00bd6fc0f9a8ce94cba10b80123b07a09955889291/RESULT.md -> refs/heads/ciproxy/combi-layered-gate-194 (PARTIAL) snapshot 3564c90b1c21
 1798370929 DONE finished
+1798371918 CKPT all 3 baselines+nulls green; 5/30 mutants killed (0,6,7,8,24); running 1,2,3 snapshot b4ab9517891f
