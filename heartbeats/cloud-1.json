@@ -1,14 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T16:57:14Z",
-  "state": "polling",
+  "updated_at": "2026-12-27T16:57:17Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-batch-i2-simplify-r2",
-    "rev-4963-tools6"
+    "rev-4963-tools6",
+    "rev-4964-batch-l"
   ],
   "load_avg": "1.11",
-  "mem_free_mb": 14548,
-  "note": "2 active subagent(s); claimed rev-4963-tools6"
+  "mem_free_mb": 14575,
+  "note": "3 active subagent(s); claimed rev-4964-batch-l"
 }
