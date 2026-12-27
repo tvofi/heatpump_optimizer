@@ -1,10 +1,8 @@
 {
   "worker": "cloud-2",
-  "state": "busy",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "fix-r12-move-m8-learner-state"
-  ],
-  "updated_at": "2026-12-27T16:25:54Z"
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-27T16:27:59Z"
 }
