@@ -1,7 +1,12 @@
 {
   "job_id": "prep-r12-text-docs-setup",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-27T14:06:18Z",
-  "updated_at": "2026-12-27T14:06:18Z"
+  "commit": "b3c88f3e2089d0d71d4f265bee1acbb5777543be",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-text-docs-setup-p1": "b3c88f3e2089d0d71d4f265bee1acbb5777543be",
+    "refs/heads/handoff-body/r12-text-docs-setup-p1": "4f0bc5c9b65b570feae4a6160ccb8af996b1ad07"
+  },
+  "note": "Fixed STILL_OPEN R12-TEXT-docs-setup items; structure, md_tables, config_flow_steps 1292/1292, class_ratchet, ref_privacy, ci_predict, prepr --body-check passed.",
+  "updated_at": "2026-12-27T15:02:14Z"
 }

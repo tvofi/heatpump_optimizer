@@ -1,11 +1,13 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-27T15:01:03Z",
+  "updated_at": "2026-12-27T15:02:14Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "6.19",
-  "mem_free_mb": 12504,
-  "note": "idle polling"
+  "free_slots": 2,
+  "active_jobs": [
+    "fix-r12-pr4952-solver-r3"
+  ],
+  "load_avg": "6.40",
+  "mem_free_mb": 14460,
+  "note": "completed prep-r12-text-docs-setup"
 }
