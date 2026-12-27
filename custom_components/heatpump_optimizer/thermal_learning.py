@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from . import (
     cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
-    slab_seed, zone_learning,
+    valve_store, zone_learning,
 )
 from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
@@ -33,10 +33,7 @@ from .accuracy import (
 from .const import (
     CAPACITY_FORGET, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_COP_ENTITY, CONF_COP_SCALE, CONF_DHW_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
-    CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_SPACE_PUMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
-    CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
-    COP_BASELINE_ALPHA, COP_BASELINE_MIN_SAMPLES, COP_HEALTH_DRIFT,
+    CONF_THERMAL_POWER_ENTITY, COP_BASELINE_ALPHA, COP_BASELINE_MIN_SAMPLES, COP_HEALTH_DRIFT,
     COP_HEALTH_THRESHOLD, COP_SCALE_MAX, COP_SCALE_MIN, DEFAULT_HOUSE_HEAT_LOSS_SCALE, DOMAIN,
     HEAT_LOSS_LEARNERS, HOUSE_HEAT_LOSS_SCALE_MAX, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_LOSS_MAX_SAMPLE_HOURS,
     SOLAR_APERTURE_ALPHA, SOLAR_APERTURE_MAX, SOLAR_APERTURE_MIN, SOLAR_APERTURE_MIN_IRRADIANCE,
@@ -48,7 +45,7 @@ from .curve_learning import CurveLearner, worst_zone_margin_k
 from .defrost import DefrostWindow, in_frost_band
 from .drift import Cusum
 from .entry_config import EntryConfig
-from .external_heat import ExternalHeatState, wood_surplus_k
+from .external_heat import ExternalHeatState
 from .fabric_learning import (
     HOUSE_LOSS_MIN_DELTA, carried_lower_zone, fold_buffer_cooling, fold_house_heat_loss_step,
     fold_internal_gains, heat_loss_anchors, internal_gains_gate_open, joint_gains_moments,
@@ -67,7 +64,7 @@ from .pump_signals import PumpSignals
 from .rooms import RoomReading
 from .store import QuarantiningStore, save_held
 from .thermal_model import (
-    is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
+    immersion_over, is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
     ThermalModel, ThermalParameters, ThermalState,
 )
 from .valve_store import charging_outlet_c
@@ -125,7 +122,6 @@ class LearningPorts:
     target_c: Callable[[], float]
     external_heat: Callable[[], ExternalHeatState]
     planned_slab: Callable[[], float | None]
-    planned_value: Callable[[str], float | None] | None = None
     rooms_whole_since: Callable[[bool], bool | None]
     advance_rooms: Callable[[bool], None]
     room_sources: Callable[[], dict[str, room_source.SlotState]]
@@ -137,6 +133,7 @@ class LearningPorts:
     refresh_corrections: Callable[[], None]
     memory: Callable[[], dict[str, Any]]
     load_memory: Callable[[Mapping[str, Any]], None]
+    planned_value: Callable[[str], float | None] | None = None
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -300,6 +297,7 @@ class ThermalLearning:
         self.house_heat_loss_samples: int = 0
         self._last_house_sample: ThermalState | None = None
         self._last_house_sample_time: datetime | None = None
+        self.interval_from: datetime | None = None
         #: Each zone's learned share of the loss, by zone id (``zone_learning``).
         self.splits: dict[str, zone_learning.Split] = {
             LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, params.zone_groups)}
@@ -309,6 +307,7 @@ class ThermalLearning:
         self.cop_health_cusum = Cusum(threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1)
         self.cop_samples: int = 0
         self.measured_cop = MeasuredCop()
+        self.valve_shift = valve_store.ValveCurveShift()
         self._inert_folds()
         self._apply_cop_scale(config.cop_scale)
 
@@ -511,6 +510,10 @@ class ThermalLearning:
         slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
         return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
 
+    def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float) -> float:
+        """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
+        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h)
+
     def emitter_diagnostics(self) -> dict[str, Any]:
         """Diagnostics view for the per-zone emitter learner."""
         return self.emitter_learner.diagnostics_view(self._ports.params())
@@ -518,58 +521,24 @@ class ThermalLearning:
     async def _async_learn_emitters(self, reader: Any, since: datetime | None = None) -> None:
         """Feed this cycle into the per-zone emitter learner and publish learned multipliers."""
         params, state, cfg = self._ports.params(), self._ports.state(), self._ports.config()
-        split = self._ports.commanded_split()
+        split, measured = self._ports.commanded_split(), self._ports.measured_power()
+        pump_on = (measured > 0.05) if measured is not None else (self._ports.commanded_power() > 0.05)
         tank_c = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value
-        outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
-        if outlet.problem == "not_configured":
-            outlet = reader.read(CONF_HOUSE_SUPPLY_TEMP_ENTITY)
-        has_outlet = outlet.problem != "not_configured" and outlet.ok_value is not None
-        has_meter = self.flow_bias.heat_output_kw is not None
-        measured_power = self._ports.measured_power()
-        pump_on = (measured_power > 0.05) if measured_power is not None else (self._ports.commanded_power() > 0.05)
-        heat_kw = pump_heat_now_kw(self._ports.model(), self.flow_bias.heat_output_kw, state.outdoor_temperature, measured_power, tank_c)
-        served = self._meter.attribution(split)
-        if heat_kw is not None and served.space <= 0.0 < served.dhw:
-            heat_kw = 0.0
-        wood = wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c)
-        stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
-        if params.nzone_active:
-            watch = zone_learning.watch_of(self, params)
-            rooms_c: tuple[float | None, ...] = tuple(t if ok else None for t, ok in zip(state.zone_temperatures or (), watch.read))
-            calls: tuple[float | None, ...] = watch.calls or (None,) * len(params.zone_groups)
-            water_moves = tuple((c is None or c > 0.0) and g.group_id not in params.still_fans for g, c in zip(params.zone_groups, calls))
-        elif params.two_zone_enabled:
-            u_ok, l_ok = reader.read(CONF_INDOOR_TEMP_ENTITY).ok, reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok
-            rooms_c = (state.upper_floor_temperature if u_ok else None, state.lower_floor_temperature if l_ok else None)
-            calls = (None, None)
-            water_moves = ("upper" not in params.still_fans, "lower" not in params.still_fans)
-        else:
-            r_ok = reader.read(CONF_INDOOR_TEMP_ENTITY).ok
-            rooms_c = (state.room_temperature if r_ok else None,)
-            calls = (None,)
-            water_moves = ("house" not in params.still_fans,)
-        pump_read = reader.read_bool(CONF_SPACE_PUMP_ENTITY) if cfg.space_circulation_pump_entity else None
-        if slab_seed.loop_stopped(reader) or (pump_read is not None and pump_read.ok and pump_read.flag is False):
-            water_moves = tuple(False for _ in water_moves)
-        refused = (
-            self._ports.immersion_active() or self._ports.defrost_window().any_defrost or bool(params.second_source)
-            or (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
-            or (wood or 0.0) > 0.0
-        )
+        heat_kw = pump_heat_now_kw(self._ports.model(), self.flow_bias.heat_output_kw, state.outdoor_temperature, measured, tank_c)
         room_frozen = self._ports.frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
             since=since, evidence=self.space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED),
         ) is not None
-        sample = emitter_learning.make_sample(
-            params, dt_util.now().timestamp() / 3600.0,
-            tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
-            pump_heat_kw=heat_kw, pump_on=pump_on, has_heat_meter=has_meter, has_outlet=has_outlet,
-            water_moves=water_moves, thermostat_open=calls,
-            separable=zone_learning.separable_zones(self, params),
-            refused=refused, room_frozen=room_frozen,
-            reading_valid=tank_c is not None and outlet.ok_value is not None,
-            unmetered_heat=self._ports.immersion_active() or (wood or 0.0) > 0.0,
-            store_stopped_reason=stop_reason,
+        watch = zone_learning.watch_of(self, params) if params.nzone_active else None
+        now, ext = dt_util.now(), self._ports.external_heat()
+        sample = emitter_learning.build_cycle_sample(
+            params, state, cfg, reader, hour=now.timestamp() / 3600.0, heat_kw=heat_kw,
+            has_meter=self.flow_bias.heat_output_kw is not None, pump_on=pump_on,
+            served=self._meter.attribution(split),
+            immersion=self._ports.immersion_active() or immersion_over(measured, params, self._ports.commanded_power()),
+            defrost=bool(self._ports.defrost_window().peek(now).any_defrost or self._ports.signals().defrosting), room_frozen=room_frozen,
+            watch=watch, separable=zone_learning.separable_zones(self, params),
+            fire=bool(ext.active or ext.fading),
         )
         closed = self.emitter_learner.observe(params, sample)
         if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
@@ -603,7 +572,7 @@ class ThermalLearning:
         # like an outlier — it looks like a tank that cooled unusually slowly,
         # and BUFFER_COOLING_ALPHA_UP absorbs it rather than rejecting it. So
         # this learner in particular has to be told, not left to infer.
-        frozen = self._ports.frozen(CONF_BUFFER_TANK_TEMP_ENTITY, sample=learning_freeze.Sample.STORE)
+        frozen = self._ports.frozen(CONF_BUFFER_TANK_TEMP_ENTITY, sample=learning_freeze.Sample.STORE, since=previous_time)
         if frozen:
             self._ports.freezes().note_freeze("buffer", frozen)
             return
@@ -659,7 +628,7 @@ class ThermalLearning:
         # snapshot/unwind envelope), so every vacation, and its recovery,
         # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
         # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
-        if (self._ports.frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT)
+        if (self._ports.frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT, since=self._last_house_sample_time)
                 or learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_floors))) is not None:
             return False
         try:
@@ -806,6 +775,7 @@ class ThermalLearning:
         # sample does not poison the following one with a stale baseline.
         self._last_house_sample = replace(self._ports.state())
         self._last_house_sample_time = now
+        self.interval_from = previous_time
         self._ports.advance_rooms(self._ports.params().two_floors)  # with the baseline, F1
         zone_learning.watch_of(self, self._ports.params()).close(now)
         if previous_state is None or previous_time is None or power is None:
@@ -1503,14 +1473,7 @@ class ThermalLearning:
             return clean
         if (predicted := await self._replay_fabric(interval, heat_kw, "Lower floor loss")) is None:
             return clean
-        if ctx_params.emitter_output:
-            water_c = interval.state.buffer_tank_temperature if ctx_params.mixing_valve_mode in mixing_valve.THROTTLING_MODES else None
-            zone_kw = zone_learning.zone_emitter_heat_kw(ctx_params, interval.state, water_c)
-            open_ = tuple(
-                z for z in open_
-                if zone_learning.emitter_under_quarter(
-                    ctx_params, z, interval.state,
-                    zone_kw.get("lower" if z.zone_id == zone_learning.LOWER else z.zone_id)))
+        open_ = zone_learning.quarter_zones(open_, ctx_params, interval.state)
         for zone_id, split, residual, target in zone_learning.fold_splits(
                 open_, self.splits, self.house_heat_loss_scale, interval.state, observed, predicted, interval.dt_h):
             self._apply_split(zone_id, split)

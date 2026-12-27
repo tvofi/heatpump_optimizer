@@ -126,7 +126,7 @@ ROWS = {n: {**r, "replan": 1} if "fire" in r else r for n, r in ROWS.items()}
 if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
     import numpy as np
     import heatpump_optimizer.thermal_model as tm, heatpump_optimizer.valve_store as vs
-    from heatpump_optimizer.emitter_evidence import EmitterEvidence, Reading
+    from emitter_evidence_p1 import EmitterEvidence, Reading
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
     from profiles import house, prices, weather, solve_inputs
     from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation, wood_mean_temperature, wood_surplus_k

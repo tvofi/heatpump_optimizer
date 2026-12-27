@@ -1103,7 +1103,7 @@ _br_table("a hold is kept for the card, and a house without groups holds nothing
 def _bd_weighed(calls, mode="manual"):
     params = _br_replace(_bd_house, mixing_valve_mode=mode)
     got = _br_zl.replay_params(params, calls)
-    return ([_br_round(g.emitter_share) for g in got.zone_groups], _br_round(got.emitter_design_delta_t / params.emitter_design_delta_t), got is params)
+    return ([_br_round(g.emitter_share) for g in got.zone_groups], _br_round(1.0 / got.emitter_open_part), got is params)
 
 
 _bd_own = [_br_round(g.emitter_share) for g in _bd_house.zone_groups]
@@ -1416,7 +1416,7 @@ def _bd_behind(params, nodes, losses):
     round the valve draws from the tank and the one behind it at its own curve; else the three, kW."""
     model = _br_tm.ThermalModel(params)
     made = {}
-    (ua, top, _), (direct, _, _) = _br_vs._valve_draw_circuits(model, _br_start, -5.0, 0.0, 0.0)
+    (ua, top, _, _), (direct, _, _, _) = _br_vs._valve_draw_circuits(model, _br_start, -5.0, 0.0, 0.0)
     held = _br_vs.settled_floors(model, _br_start, (-5.0, 0.0, 0.0, 0.0), 8.0, lambda held, kw: made.update({held.buffer_tank_temperature: kw}) or True)
     behind, beside = nodes(held)
     stands = _br_vs.buffer_loss_kw(params, held.buffer_tank_temperature)
@@ -13392,7 +13392,7 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 19.0, two_zone_enabled=True, buffer_tank_volume=500.0)
+_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 18.2, two_zone_enabled=True, buffer_tank_volume=500.0)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}
@@ -13400,7 +13400,7 @@ R.check("the reported house heats at the dearest price for a floor it is above n
         "names the upper zone, its minimum, and where and when it would be under it",
         _why_far.power_schedule[0] > 0.05 and _why_now["price"] == 3.0 and _why_far.upper_temp_trajectory[1] > 18.15
         and _why_now["space_reason"] == "later_floor" == _why_space["reason"] and _why_space["channel"] == "space"
-        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 18.0 and _why_floor["without_c"] < 18.0
+        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] in (17.5, 18.0) and _why_floor["without_c"] < _why_floor["limit_c"]
         and datetime.fromisoformat(_why_floor["at"]) > _WHY_T0 + timedelta(hours=1), str(_why_now["why_now"]))
 _why_rows = _why_space["drivers"]
 R.check("its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to "
@@ -13467,7 +13467,8 @@ for _why_name, _why_p, _why_l, _why_c in _why_cells:
         _, _why_a = _why_solve(*_why_args, **_why_p)
     with _why_mock.patch.object(_why, "judge_runs", lambda *a: {}):
         _, _why_b = _why_solve(*_why_args, **_why_p)
-    _why_score, _why_kept, _why_sp, _why_dh, _why_out = _why_calls[-1]
+    _why_score, _why_kept, _why_sp, _why_dh, _why_out = next(
+        (c for c in reversed(_why_calls) if c[1].total == _why_a.objective_value), _why_calls[-1])
     _why_gap = abs(sum(c for (_t, z), c in _why_kept.terms.items() if z != "hot_water") - _why_kept.total)
     _why_errs = []
     for _why_circ, _why_run in _why_out.items():

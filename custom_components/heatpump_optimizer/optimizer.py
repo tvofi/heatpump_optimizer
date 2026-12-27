@@ -129,7 +129,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
-from .emitters import House, circuit_nodes, held_slabs, house_emitters, opened_house, slab_parts, slabs
+from .emitters import House, house_emitters, opened_house
 from .valve_store import (
     HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -945,6 +945,38 @@ def _float_list(values: Any, keep: bool = True) -> list[float]:
     return [float(v) for v in values] if values is not None and keep else []
 
 
+def _settlement_tracks(
+    p: ThermalParameters,
+    n_steps: int,
+    trajectories: Tracks | DhwTracks,
+    buffer_temps: np.ndarray | None,
+    zone_walk: tuple[np.ndarray, np.ndarray] | None,
+    as_list: Callable[[Any], list[Any]],
+) -> tuple[dict[str, list[Any]], list[Any]]:
+    """Per-boundary state tracks and settled air vector for :func:`_settlement_schedule`."""
+    tracks: dict[str, list[Any]] = {
+        "room_temperature": as_list(trajectories.room),
+        "slab_temperature": as_list(trajectories.slab),
+    }
+    if trajectories.upper_slab is not None:
+        tracks["upper_slab_temperature"] = as_list(trajectories.upper_slab)
+    if p.two_zone_enabled:
+        tracks |= {
+            "upper_floor_temperature": as_list(trajectories.upper),
+            "lower_floor_temperature": as_list(trajectories.lower),
+        }
+    if buffer_temps is not None and len(buffer_temps) > n_steps:
+        tracks["buffer_tank_temperature"] = as_list(buffer_temps)
+    air: list[Any] = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
+    if zone_walk is not None:
+        air, slab = (as_list(track.T) for track in zone_walk)
+        tracks |= {
+            "zone_temperatures": [tuple(row) for row in air],
+            "zone_slab_temperatures": [tuple(row) for row in slab],
+        }
+    return tracks, air
+
+
 def _settlement_schedule(
     opt: "HeatPumpOptimizer",
     h: "_Horizon",
@@ -996,17 +1028,7 @@ def _settlement_schedule(
     def _l(x: Any) -> list[Any]:
         return list(np.asarray(x, dtype=float).tolist())
 
-    tracks: dict[str, list[Any]] = {"room_temperature": _l(trajectories.room), "slab_temperature": _l(trajectories.slab)}
-    if trajectories.upper_slab is not None:
-        tracks["upper_slab_temperature"] = _l(trajectories.upper_slab)
-    if p.two_zone_enabled:
-        tracks |= {"upper_floor_temperature": _l(trajectories.upper), "lower_floor_temperature": _l(trajectories.lower)}
-    if buffer is not None and len(buffer) > h.n_steps:
-        tracks["buffer_tank_temperature"] = _l(buffer)
-    air = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
-    if zone_walk is not None:
-        air, slab = (_l(track.T) for track in zone_walk)
-        tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
+    tracks, air = _settlement_tracks(p, h.n_steps, trajectories, buffer_temps, zone_walk, _l)
     outs = _l(h.outdoor_temps)
     winds = _l(h.wind_speeds)
     precs = _l(h.precipitation)
@@ -1110,7 +1132,7 @@ def _level_held_state(
 
     def need(h: ThermalState) -> float:
         # The zones' own temperatures as their targets: no pull-back, the steady need.
-        return _emitter_need(model, h, own_temperatures(p, h), *weather0, 0.25, p.slab_heat_transfer_floored)
+        return _emitter_need(model, h, own_temperatures(p, h), *weather0, 0.25)
 
     def held_at(temp: float) -> ThermalState:
         h = held_zones(model, state, weather0, tuple(
@@ -1147,14 +1169,14 @@ def _thermostat_held_state(
     held = _level_held_state(model, state, weather, target)
     if not (model.params.several_zones and len(weather.outdoor_temps)):
         return held
-    weather0, k_slab = _first_step_weather(weather), model.params.slab_heat_transfer_floored
+    weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     if _emitter_need(
-            model, held_zones(model, held, weather0, target), target, *weather0, dt, k_slab) <= 0.0:
+            model, held_zones(model, held, weather0, target), target, *weather0, dt) <= 0.0:
         return held
     rated_kw = model.params.max_electrical_power * _reference_cop(model, held, weather0[0], humidity)
     return settled_floors(model, held, weather0, rated_kw, lambda h, made: (
-        _thermostat_demand(model, h, target, *weather0, dt, k_slab) >= made
+        _thermostat_demand(model, h, target, *weather0, dt) >= made
         and not _pump_unreachable(model, h, made, weather0[0], humidity)))
 
 
@@ -1244,7 +1266,7 @@ def _held_unreachable(
             model, held, outdoor, wind, rain):
         return True
     made = _thermostat_demand(
-        model, held, own_temperatures(p, held), *weather0, 0.25, p.slab_heat_transfer_floored)
+        model, held, own_temperatures(p, held), *weather0, 0.25)
     return _pump_unreachable(model, held, made, outdoor, humidity)
 
 
@@ -1258,6 +1280,9 @@ def _thermostat_demand_single(
     solar_radiation: float,
     dt: float,
     k_slab: float,
+    slab_c: float,
+    slab_mass: float,
+    slab_part: float = 1.0,
 ) -> float:
     """Thermal power a thermostat needs this step in the single-zone model.
 
@@ -1272,14 +1297,16 @@ def _thermostat_demand_single(
     # if the room has drifted away from the setpoint.
     slab_target = (
         target
-        + max(0.0, q_demand) / k_slab
+        + max(0.0, q_demand) * slab_part / k_slab
         + 2.0 * (target - state.room_temperature)
     )
 
-    q_slab_to_room = k_slab * (state.slab_temperature - state.room_temperature)
-    return q_slab_to_room + p.slab_thermal_mass * (
-        slab_target - state.slab_temperature
-    ) / dt
+    q_slab_to_room = k_slab * (slab_c - state.room_temperature)
+    slab_need = q_slab_to_room + slab_mass * (slab_target - slab_c) / dt
+    if slab_part == 1.0:
+        return slab_need
+    air_need = q_demand + p.room_thermal_mass * (target - state.room_temperature) / dt
+    return slab_need + (1.0 - slab_part) * air_need
 
 
 def _reference_cop(
@@ -1311,7 +1338,17 @@ def _emitter_need(
     weather = (outdoor_temp, wind_speed, precipitation, solar_radiation)
     if isinstance(target, tuple) or model.params.several_zones:
         return thermostat_demand_kw(model, state, target, weather, dt)
-    return _thermostat_demand_single(model, state, target, *weather, dt, k_slab)
+    used_house = house or house_emitters(model.params)
+    slab = used_house.floors[0]
+    if slab is None:
+        return thermostat_demand_kw(model, state, target, weather, dt)
+    part = 1.0
+    if not used_house.alone:
+        from .emitters import zone_heat as _zh
+        kw, air = _zh(used_house, [c.share for c in used_house.circuits])
+        part = 1.0 - air[0] / kw[0] if kw[0] else 1.0
+    from .emitters import circuit_nodes as _cn
+    return _thermostat_demand_single(model, state, target, *weather, dt, slab.transfer, _cn(used_house.floors, state)[0], slab.mass, part)
 
 
 def _thermostat_demand(
@@ -2843,6 +2880,7 @@ class OptimizationResult:
     dhw_reasons: list[str] = field(default_factory=list)
     #: Circuit -> what its first run is worth to the plan (``slot_drivers.judge_runs``).
     run_why: dict[str, slot_drivers.RunWhy] = field(default_factory=dict)
+    space_drivers: dict[str, list[float]] = field(default_factory=dict)
 
     # --- Price provenance (item 7) -------------------------------------
     #: True where the price came from the published market data, False where
@@ -3274,7 +3312,13 @@ class _Horizon:
     #: Prepended ahead of the usual candidates so the solver can escape the
     #: kink at a lowered ceiling instead of re-descending onto it.
     extra_starts: tuple[np.ndarray, ...] | None = None
-    #: The part of ``temp_min_bounds`` the room lift raised (#3616); the solve does not read it.
+    #: What ``slot_drivers`` reads and the solve does not (R10-WHY-NOW-WIDGET):
+    #: the comfort floor before the mold guard, the mold floor padded to the
+    #: horizon, and the floor the away setback and holiday profile took off.
+    #: ``room_lifts`` is the part of ``temp_min_bounds`` the room lift raised (#3616).
+    comfort_floors: np.ndarray | None = None
+    mold_floors: np.ndarray | None = None
+    away_floor_drops: np.ndarray | None = None
     room_lifts: np.ndarray | None = None
     #: The input prices before the risk premium, what a bill pays (D2-s3-01).
     #: ``None`` means ``prices`` carries no premium.
@@ -3362,6 +3406,10 @@ class SolveLimits:
     dhw_blocked: bool = False
     off_steps: np.ndarray | None = None
     quiet_actions: np.ndarray | None = None
+    #: The configured floor less the one the away setback solves against, °C,
+    #: for the steps it is in force; None when it is in force at none. Read by the why-now drivers
+    #: only: the setback itself is already in the configuration's bounds.
+    away_floor_drop_c: float | None = None
     #: The room lift per step, °C (``rooms.floor_limits``); None when no step
     #: is lifted. Read for attribution only: the lift is already in
     #: ``min_temp_margins``. ``zone_lifts`` is each zone group's own, ``[K, n]``
@@ -3557,7 +3605,7 @@ def _deduct_room_heat(q_raw: float, room_heat_kw: Sequence[float] | None) -> flo
 def slab_settlement_caps(
     params: ThermalParameters, target: float, out_mean: float,
     room_heat_kw: Sequence[float] | None = None,
-) -> float:
+) -> dict[str, float]:
     """The slab temperature above which stored heat is worth nothing.
 
     A slab has to run above the room to push heat into it, so its useful
@@ -3589,11 +3637,7 @@ def slab_settlement_caps(
     that much. D2-s2-01: with the learned leakage scale, as the dynamics apply
     it; a cap sized on the nameplate loss does not sustain the target.
     """
-    caps = zone_caps(params, target, out_mean, room_heat_kw)
-    if not params.nzone_active:
-        return caps["slab"]
-    slabs = [(zone.slab_mass, caps[zone.slab]) for zone in zone_table(params) if zone.slab is not None]
-    return sum(mass * cap for mass, cap in slabs) / sum(mass for mass, _ in slabs) if slabs else target
+    return {k: v for k, v in zone_caps(params, target, out_mean, room_heat_kw).items() if k != "room"}
 
 
 def _refill_price(prices: np.ndarray) -> float:
@@ -3896,6 +3940,7 @@ class HeatPumpOptimizer:
         terminal_cost_batch: Callable[[Mapping[str, np.ndarray]], np.ndarray],
         comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
+        scored: list[slot_drivers.PlanScore] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
 
@@ -3921,15 +3966,14 @@ class HeatPumpOptimizer:
         energy = energy_cost_of(grid_power) * weight
         if fuel_cost_of is not None:  # per row, the scalar objective's own function (#4001)
             energy = energy + np.array([fuel_cost_of(row) for row in traj["source"]]) * weight
-        # ``np.asarray`` on the sum is a no-op view: it types the value
-        # without touching a bit of it.
-        return np.asarray(
-            energy
-            + penalty
-            + comfort_cost
-            + level_cost * weight
-            + terminal_cost_batch(named_tracks(self.model.params, traj))
-        )
+        end_cost = terminal_cost_batch(named_tracks(self.model.params, traj))
+        total = np.asarray(energy + penalty + comfort_cost + level_cost * weight + end_cost)
+        if scored is not None and (za := traj.get("zone_air")) is not None:
+            scored.append(slot_drivers.nzone_scores(
+                lambda air, fl, ce: self._comfort_terms_batch(traj["room"], traj["upper"], traj["lower"], comfort[0], fl, ce, comfort[3], zone_air=air),
+                za[:1], [g.group_id for g in self.model.params.zone_groups], comfort[1], comfort[2],
+                {"energy": float(energy[0]), "grid": float(level_cost[0] * weight), "end_heat": float(end_cost[0])}, float(total[0])))
+        return total
 
     def _buffer_survival(
         self,
@@ -4804,7 +4848,10 @@ class HeatPumpOptimizer:
                 dhw_blocked=dhw_blocked,
                 off_steps=off_steps,
                 extra_starts=extra_starts,
-                room_lifts=room_lifts,
+                comfort_floors=floors[0],
+                mold_floors=floors[1],
+                away_floor_drops=away_drops,
+                room_lifts=floors[2],
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
@@ -5104,7 +5151,7 @@ class HeatPumpOptimizer:
         n_steps: int,
         temp_min_bounds: np.ndarray,
         off_steps: np.ndarray | None = None,
-        quiet_actions: np.ndarray | None = None,
+        quiet_actions: np.ndarray | None = None
     ) -> np.ndarray | None:
         """Publish the cap and mode-block breach figures onto ``result``; the room's per-step gaps, K, when judged.
 
@@ -5501,7 +5548,7 @@ class HeatPumpOptimizer:
         ) -> float:
             """Compute the total cost with predictive weather anticipation; ``scored`` collects its terms."""
             if self.model.params.nzone_active:
-                return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent)[0])
+                return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent, scored=scored)[0])
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw, upper_slab_temps = (
@@ -5528,9 +5575,9 @@ class HeatPumpOptimizer:
             if scored is not None:
                 scored.append(slot_drivers.zone_scores(
                     lambda room, upper, lower, floors, ceilings: self._comfort_terms(
-                        room, upper, lower, comfort_targets, floors, ceilings, comfort_band),
+                        room, upper, lower, comfort_targets, floors, ceilings, comfort[3]),
                     {"house": room_temps, "upper": upper_temps, "lower": lower_temps},
-                    self.model.params.two_zone_enabled, temp_min_bounds, temp_max_bounds,
+                    self.model.params.two_zone_enabled, temp_min_bounds, comfort[2],
                     {"energy": energy_cost, "grid": grid_cost, "end_heat": end_cost}, total))
             return total
 
@@ -5542,6 +5589,7 @@ class HeatPumpOptimizer:
             descent: str | None = None,
             held: bool = True,
             store_requirement: np.ndarray | None = None,
+            scored: list[slot_drivers.PlanScore] | None = None,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5575,6 +5623,7 @@ class HeatPumpOptimizer:
                 terminal_cost_batch=terminal_cost_batch,
                 comfort=comfort,
                 fuel_cost_of=fuel_cost_of,
+                scored=scored,
             )
 
         return (
@@ -5711,7 +5760,7 @@ class HeatPumpOptimizer:
             deferred_cost=deferred_cost,
             fuel_cost=fuel_cost,
             baseline_power=baseline_power,
-            source_kw=source_kw,
+            source_kw=walk.source,
             zone_walk=self._zone_walk(h, heat_space),
             run_why=slot_drivers.judge_runs(score, achieved, optimal_power, None, h.timestamps, dt),
         )
@@ -6063,7 +6112,7 @@ class HeatPumpOptimizer:
             # store threshold (item 27) it holds too little to matter, so its
             # cap cannot change any decision. Left alone so these paths stay
             # byte-for-byte identical.
-            caps["buffer"] = max(slab_caps.values(), default=target)
+            caps["buffer"] = slab_cap
         if p.two_tank_modelled:
             # The wood tank is a genuine store too (issue #40): a burn's heat
             # still in it at the horizon end displaces bought heat exactly as
