@@ -1,0 +1,81 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index ad2e1e7d11a..85a58b95f98 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -7739,7 +7739,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         await self._fuse.review(FuseQuestion(
+             now=dt_util.now(), amps=amps, smaller=smaller, candidate_kw=self.effective_config.fuse_kw_at(smaller),
+             stored=lambda: _stored_fuse_advisor(self._ledger_store),
+-            admit=lambda: solve_gate.admit_background(solve_gate.gate_for(self), "fuse"),
++            take_turn=lambda: solve_gate.admit_background(solve_gate.gate_for(self), "fuse"),
+             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
+             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
+                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),
+diff --git a/custom_components/heatpump_optimizer/fuse_advisor.py b/custom_components/heatpump_optimizer/fuse_advisor.py
+index 321d0eeb403..07ce79340b4 100644
+--- a/custom_components/heatpump_optimizer/fuse_advisor.py
++++ b/custom_components/heatpump_optimizer/fuse_advisor.py
+@@ -54,7 +54,7 @@ class FuseQuestion:
+     smaller: float
+     candidate_kw: float
+     stored: Callable[[], Awaitable[tuple[FuseAdvisor, datetime | None] | None]]
+-    admit: Callable[[], Turn | None]
++    take_turn: Callable[[], Turn | None]
+     baseline_kw: Callable[[], float]
+     simulate: Callable[[float, Turn], Awaitable[Mapping[str, Any]]]
+     steady_key: str
+@@ -74,7 +74,7 @@ class FuseWatch:
+             _LOGGER.debug("Skipping the fuse advisor: the heat pump's mode (%s) is suppressing a channel, so this "
+                           "horizon is not evidence about the house's demand", blocked)
+             return
+-        if advice_stands(self.verdict, self.at, ask.now) or (turn := ask.admit()) is None:  # D9-s1-02
++        if advice_stands(self.verdict, self.at, ask.now) or (turn := ask.take_turn()) is None:  # D9-s1-02
+             return
+         cap_kw = turn.pin("cap_kw", lambda: max(0.0, ask.candidate_kw - ask.baseline_kw()))
+         answer = await ask.simulate(cap_kw, turn)
+diff --git a/tests/features_cycle.py b/tests/features_cycle.py
+index 8bf575bc759..0dea0000872 100644
+--- a/tests/features_cycle.py
++++ b/tests/features_cycle.py
+@@ -1358,7 +1358,6 @@ for _sp_module in ("solve_pipeline", "fuse_advisor"):
+ R.section("R12-MOVE-M2-SOLVE-PIPELINE: the fuse advisor")
+ 
+ from heatpump_optimizer.fuse_advisor import FuseQuestion, FuseWatch  # noqa: E402
+-from heatpump_optimizer.solve_gate import Turn  # noqa: E402
+ 
+ _FA_OK = {"power_cap_breach_c": 0.0, "projected_peak_kw": 3.0, "min_room_temperature": 20.0,
+           "baseline_min_room_temperature": 20.0}
+@@ -1390,7 +1389,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
+         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
+     try:
+         with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
+-                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: Turn() if admit else None):
++                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
+             _asyncio.run(c._maybe_run_fuse_advisor(None))
+     finally:
+         _fh_dt.freeze(None)
+@@ -1445,7 +1444,7 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
+         return {"overrides": {"power_cap_kw": cap}, **answer}
+ 
+     _asyncio.run(watch.review(FuseQuestion(
+-        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, admit=lambda: Turn(),
++        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
+         baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
+     return watch, asked
+ 
+diff --git a/tests/mutation_ledger/killed_by/fuse_advisor.py/FuseWatch.review.GUARD_OFF.4f670cf7.json b/tests/mutation_ledger/killed_by/fuse_advisor.py/FuseWatch.review.GUARD_OFF.8445b3dd.json
+similarity index 77%
+rename from tests/mutation_ledger/killed_by/fuse_advisor.py/FuseWatch.review.GUARD_OFF.4f670cf7.json
+rename to tests/mutation_ledger/killed_by/fuse_advisor.py/FuseWatch.review.GUARD_OFF.8445b3dd.json
+index 58d150a24db..6ae1c6e98bc 100644
+--- a/tests/mutation_ledger/killed_by/fuse_advisor.py/FuseWatch.review.GUARD_OFF.4f670cf7.json
++++ b/tests/mutation_ledger/killed_by/fuse_advisor.py/FuseWatch.review.GUARD_OFF.8445b3dd.json
+@@ -1,6 +1,6 @@
+ {
+-  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF 4f670cf7",
++  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF 8445b3dd",
+   "killed_by": "tests/features_cycle.py",
+-  "old": "        if advice_stands(self.verdict, self.at, ask.now) or (turn := ask.admit()) is None:  # D9-s1-02",
++  "old": "        if advice_stands(self.verdict, self.at, ask.now) or (turn := ask.take_turn()) is None:  # D9-s1-02",
+   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # D9-s1-02`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+ }
