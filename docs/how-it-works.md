@@ -111,8 +111,8 @@ no standalone script in the tree reproduces it).
 **Several starting points, not one.** A single gradient run can stop at a
 locally optimal schedule that a different starting guess beats — that is what
 the two-zone model showed. Each one-zone space solve scores five candidate profiles cheaply. These are a
-warm start or naive guess, two price-ranked profiles at different energies, a
-flat half-headroom guess, and the all-off plan. A two-zone solve adds
+warm start or naive guess, two price-ranked profiles at different energies, the
+reference thermostat schedule, and the all-off plan. A two-zone solve adds
 low-energy and continuation starts in `optimizer.py`. That yields six starts
 from `_space_only_starts` plus one half-price continuation start, and seven
 from `_dhw_space_starts`. Each is refined with L-BFGS-B, and the best score
@@ -1146,10 +1146,12 @@ the learners paused. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
 and, for every learner that reads room air, while the open-window detector is tripped.
 
-**The heat pump's own signals.** Ten optional slots sit on **Heat pump
-telemetry** (operating mode, defrosting, online status, fault alarm, backup
-heater, hot-water booster, capacity limited, duty under way, supply and return
-temperatures). Four of them — operating mode, defrosting, online status and
+**The heat pump's own signals.** Thirteen optional entity slots sit on **Heat pump
+telemetry**: ten mode, health, auxiliary and water-temperature slots (operating
+mode, defrosting, online status, fault alarm, backup heater, hot-water booster,
+capacity limited, duty under way, supply and return temperatures), plus space
+and DHW start hysteresis and fault code text. Four of them — operating mode,
+defrosting, online status and
 fault alarm — are the core health/mode signals here; three of
 them freeze the learners, and they freeze on a *value* rather than on a missing
 reading, which is a different shape from everything above:
@@ -1254,7 +1256,7 @@ model. A sample only counts if the pump is genuinely running: the draw and the
 plan's ask must both reach 80 % of the configured minimum power (with no minimum
 configured, 30 % of the maximum), and never less than 0.2 kW, because below that
 the reading is mostly auxiliaries. When enough metered running draws have been
-recorded under the same configured range, `power_floor_kw` (`accuracy.py`) caps
+recorded under the same configured range, `power_floor_kw` (`draw_range.py`) caps
 that floor down to the low end of those draws (never below `on_threshold_kw`,
 half the configured minimum or 0.1 kW). Samples are skipped while the immersion
 element is drawing, because a resistive kW is a different appliance on the same

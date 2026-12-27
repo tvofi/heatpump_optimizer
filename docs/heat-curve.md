@@ -120,8 +120,8 @@ MQTT alone; the displace range and the response time apply to every way.
 |---|---|---|
 | `ecl110_displace_set_topic` (**Offset command topic**) | *(empty)* | Topic the offset is published to, as a plain number |
 | `ecl110_command_topic` (**Legacy JSON command topic**) | *(empty)* | Legacy JSON command topic |
-| `ecl110_state_topic` (**State topic**) | *(empty)* | Topic the controller reports its state on |
-| `ecl110_mqtt_qos` (**MQTT QoS**) | 1 | MQTT quality of service, 0–2 |
+| `ecl110_state_topic` (**Status topic**) | *(empty)* | Topic the controller reports its state on |
+| `ecl110_mqtt_qos` (**MQTT quality of service**) | 1 | MQTT quality of service, 0–2 |
 | `ecl110_mqtt_retain` (**Retain MQTT messages**) | off | Retain the last offset on the broker |
 | `ecl110_displace_min` (**Largest downward offset**) | −20 °C | Largest downward shift allowed, −30 to 0 |
 | `ecl110_displace_max` (**Largest upward offset**) | +20 °C | Largest upward shift allowed, 0 to +30 |
