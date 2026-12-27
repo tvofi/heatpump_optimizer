@@ -1,14 +1,14 @@
 # Flow board
 
-Window ends 2026-12-27T18:17:53+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-27T18:45:10+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r12-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
 | roster groups closed vs takt | 0 / 1.0 | 0 / 24.0 |
-| fly-ins closed | 1 | 6 |
-| main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 1 | 1 / 0 / 0 / 6 |
+| fly-ins closed | 2 | 7 |
+| main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 2 | 1 / 0 / 0 / 7 |
 | first-pass fix-review yield | 0/0 (-) | 0/0 (-) |
 | blocked-class mix | none | none |
 | lead time per size (h, n/p50/max) | L n=1 p50=5.39 max=5.39 | L n=1 p50=5.39 max=5.39 |
