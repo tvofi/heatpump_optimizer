@@ -884,8 +884,8 @@ def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
-    lift = _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=switch).floor_c)
-    return base if lift is None else min(base, lift)
+    lift, low_lim = _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=switch).floor_c), _setpoint_limits_c(inp)[0]
+    return base if lift is None else min(base, lift if low_lim is None else max(lift, low_lim))
 
 
 def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, base: float, level: float, aim: float, draw: float, was_running: bool) -> float | None:

@@ -95906,6 +95906,7 @@ R.check(
 # compressor to 90 Hz before the loop starts: the wind-down from there takes
 # the longer block.
 for _fb_label, _fb_kw, _fb_plan in (
+    ("flow unit", {"unit": "flow"}, 0.53),
     ("plan 1.2 kW, four-and-a-half-hour block", {"plan_kw": 1.2, "ceiling": 40.0, "minutes": 270}, 1.2),
 ):
     _fb_run = _fb_sim(**_fb_kw)
@@ -95989,7 +95990,7 @@ _fb_run = _fb_floor["held"].feedback
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK part 3, minimum return target 28.0 degC read from its "
     "sensor: no write goes below it and the controller cuts nothing",
-    len(_fb_floor["writes"]) > 1 and min(w[1] for w in _fb_floor["writes"][1:]) >= 28.0
+    bool(_fb_floor["writes"]) and min(w[1] for w in _fb_floor["writes"]) >= 28.0
     and _fb_run is not None and _fb_run.cut_lo_c is None and not _fb_floor["issues"],
     f"lowest write {min((w[1] for w in _fb_floor['writes']), default=None)}, "
     f"cut {None if _fb_run is None else _fb_run.cut_lo_c}, issues {_fb_floor['issues'][:3]}",
@@ -96126,8 +96127,6 @@ def _fb_loop_write(unit, step, *, high=None, cut_hi=None, w_c=26.0, inlet=25.9):
     coord = _FbCoord(unit=unit, step=step, limits=(None, high), plan_kw=1.2)
     coord.power = 1.0
     coord.hass.states.get(_FB_RETURN).state = f"{inlet:.2f}"
-    if unit == "flow":
-        coord._config = EntryConfig.from_mapping({**coord._config.raw, "heat_pump_supply_temp_entity": _FB_RETURN})
     inp = coord.arbiter_inputs()
     now = _FB_T0 + timedelta(minutes=10)
     held = _fb_pa.state_for(coord)

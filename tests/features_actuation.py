@@ -9102,4 +9102,44 @@ R.check(
     f"{_af_mk!r}",
 )
 
+
+# 11. rec threading through _arbitrate -> _note_pass -> _pass_record -> _map_inputs, unclamped offset_k, and stopped low-limit clamp
+def _af_chk_pass_and_stopped_limit():
+    c = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
+    rec = _al_ds.record_for(c)
+    rec.loaded = True
+    rec.order = (_AF_T0, (("dhw", 7.5), ("space", 7.5)))
+    inp = c.arbiter_inputs(2.0)
+    held = _ca_pa.state_for(c)
+    held.loaded = True
+    held.written["space_setpoint"] = (35.5, _AF_T0)
+    # Drive _note_pass directly (with rec and without rec) and verify _pass_record threads rec to _map_inputs.
+    _ca_pa._note_pass(held, inp, "space", False, _AF_T0, rec)
+    lvl_rec = round(held.last_pass.level_kw, 9)
+    _ca_pa._note_pass(held, inp, "space", False, _AF_T0, None)
+    lvl_norec = round(held.last_pass.level_kw, 9)
+    # Drive _arbitrate end-to-end so dropping rec at the _note_pass call site fails.
+    c.hass.states.set(_AF_SET, FakeState("35.5", attributes={"min": 15.0, "max": 65.0, "step": 0.5}))
+    _asyncio.run(_ca_pa._arbitrate(c, held, inp, "control", _AF_T0))
+    lvl_arb = round(held.last_pass.level_kw, 9) if held.last_pass is not None else None
+    # Unclamped non-zero offset_k moves output (35.0 + 0.5 = 35.5, not 35.0).
+    co = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=2.0)
+    out_off = round(_ca_pa._feedback(_ca_pa.ArbiterState(offset_k=0.5), co.arbiter_inputs(2.0), _AF_T0, 40.0, True), 4)
+    # Stopped pass honors space_setpoint_low_limit_entity without lifting above base (I3).
+    csl = _af_coord(water=25.9, flow_heat_c=40.0, high_limit_c=40.0, step=0.1, space=[1.2, 1.2], power_kw=0.0)
+    csl.hass.states.set("sensor.af_sl_lo", FakeState("28.0", unit="°C"))
+    csl.hass.states.set("sensor.af_sl_hi", FakeState("40.0", unit="°C"))
+    csl.config = _AlConfig.from_mapping({**dict(csl.config), "flow_min_lift_k": 0.5, "space_setpoint_low_limit_entity": "sensor.af_sl_lo", "space_setpoint_high_limit_entity": "sensor.af_sl_hi"})
+    out_sl_clamped = _ca_pa._feedback(_ca_pa.ArbiterState(), csl.arbiter_inputs(0.0), _AF_T0, 31.9, True)
+    out_sl_i3 = _ca_pa._feedback(_ca_pa.ArbiterState(), csl.arbiter_inputs(0.0), _AF_T0, 26.4, True)
+    return lvl_rec, lvl_norec, lvl_arb, out_off, out_sl_clamped, out_sl_i3
+
+
+_af_ps = _af_try(_af_chk_pass_and_stopped_limit)
+R.check(
+    "rec threading (_arbitrate -> _note_pass -> _pass_record -> _map_inputs), unclamped offset_k, and stopped low-limit clamp (I3 preserved)",
+    _af_ps == (2.4, 2.0, 2.4, 35.5, 28.0, 26.4),
+    f"{_af_ps!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
