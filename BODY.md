@@ -12,12 +12,13 @@ Round 8 repair on top of `cd29bc73e965740c809f062f37530d6ad6dfc6fe`, merging `or
   - **25 Dec single-number score (`dev/audit/harnesses/disinfection_solve.py`, `dev/audit/harnesses/disinfection_guarded.py`):** exported `comfort_targets` (`target`) and `temp_max_bounds` (`ceil`) from `SCORED[0]`, added optional `--max-outlet` and `--free` flags, and computed `score = cfg.price_weight * even + penalty + pull + dhw_breach` by calling the production `HeatPumpOptimizer._comfort_terms` and `hot_water_breach_cost` directly beside `even` (bill less `left` priced at mean price and `compute_cop_dhw`). Measured on row `53` at 0.5 h (due now and 8 h out) against `--seed 1` null-control noise (`±1e-6` price jitter). Longer 16 h and 48 h lives exceeded the 600 s command cap under shared load.
 
 - **Ledger cleanup (`mutation-ledger-stale` from `28ae9ef836` review):** Dropped the 6 stale `killed_by` pins pulled in from `d8f38327b872` by merge `fecb5107b442` (`comfort_floor.py` `raised_floor.{CLAMP_DROP.cadeec82,RETURN_DEL.7cb5653d}`, `legionella.py` `LegionellaGuard.async_track_cycle.{CMP_BOUND.50f376ab,GUARD_OFF.15c20401,GUARD_OFF.50f376ab}`, `optimizer.py` `HeatPumpOptimizer._build_comfort_bounds.RETURN_DEL.248b0b04`). `tests/mutation_table.py --base d8f38327b87267b91f14ac81d5583ce166e986e0 --max 0` now passes the ledger-vs-inventory consistency check and reports only the unpinned diff sites (`951` vs `405`, `550` added) for CI `mutation-pins`/`mutation-autofix`.
+- **Conflict resolution (`origin/main` `df1b732a1bc4`):** Merged `origin/main` (`df1b732a1bc45d6b2878ac481414872bb517ddec`, including PR #4944) in `12d00c5a97694f1116bedf46a14cb075dbf16d4f`, resolving the 1-hunk conflict in `tests/features_dhw.py` by keeping both `_rdy_*` / disinfection checks and PR #4944's `Ledgered survivors, dhw seam` section. `VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`, and `tests/features_frozen_budgets.json` match `origin/main`, and `tests/coverage_budgets.json` / `tests/structure_budgets.json` carry no raises against `origin/main`.
 
 ## Head
 
-b719ac416be9c6d197028e04297ebef3a5400b5b
+12d00c5a97694f1116bedf46a14cb075dbf16d4f
 
-Base merge with `origin/main` (`d8f38327b87267b91f14ac81d5583ce166e986e0`, `v11.3.1`): `fecb5107b442e8e40304b3feeea6fa2444eac118`. Previous handoff heads: `28ae9ef83616a9c785d73d1e131ccf47afb8cb9f`, `cd29bc73e965740c809f062f37530d6ad6dfc6fe`.
+Merge with `origin/main` (`df1b732a1bc45d6b2878ac481414872bb517ddec`) on top of `b719ac416be9c6d197028e04297ebef3a5400b5b`. Earlier base merge with `origin/main` (`d8f38327b87267b91f14ac81d5583ce166e986e0`, `v11.3.1`): `fecb5107b442e8e40304b3feeea6fa2444eac118`. Previous handoff heads: `b719ac416be9c6d197028e04297ebef3a5400b5b`, `28ae9ef83616a9c785d73d1e131ccf47afb8cb9f`, `cd29bc73e965740c809f062f37530d6ad6dfc6fe`.
 
 ## Mutation proof
 
@@ -45,12 +46,14 @@ Earlier round-7 `running_cycle.py` mutations remain covered by `tests/features_d
 
 ## Figures
 
-- `PYTHONPATH=tests/hastub python3 tests/guard_pins.py`: `ALL 666 GUARD PIN CHECKS PASSED` (exit 0).
-- `PYTHONPATH=tests/hastub python3 tests/features_dhw.py`: `ALL 226 FEATURE CHECKS (DHW SEAM) PASSED` (exit 0; after fixing `rig.at(1.5, 53.0)` timing for `programme_off` and `programme_control_held_stopped`).
-- `git merge-tree --write-tree d8f38327b872 HEAD`: exits 0 (note: newer `origin/main` `df1b732a1bc` from PR #4944 introduced a concurrent edit in `tests/features_dhw.py`).
+- `PYTHONPATH=tests/hastub python3 tests/guard_pins.py`: `ALL 666 GUARD PIN CHECKS PASSED` (exit 0 at `b719ac416be9`).
+- `PYTHONPATH=tests/hastub python3 tests/features_dhw.py`: `ALL 249 FEATURE CHECKS (DHW SEAM) PASSED` (exit 0 at `12d00c5a9769`).
+- `git merge-tree --write-tree origin/main HEAD`: exits 0 (`a6ca9fb996b68ef0fcad66098363e52aed2294db` at `12d00c5a9769`).
+- `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))` (exit 0 at `12d00c5a9769`).
+- `python3 -I tools/audit/seat/ref_privacy.py --check`: `0 refused` (`10211 line(s) added since df1b732a1bc4 judged, 0 refused`, exit 0 at `12d00c5a9769`).
+- `python3 tools/audit/seat/tmp_paths.py --check`: `tmp_paths: 0 refused, 0 stale allow entries at HEAD` (exit 0 at `12d00c5a9769`).
 - `ruff check --select F821,F822,F823` over all 10 merged Python files: `All checks passed!`.
 - `node tools/policy/policy_lint.mjs`: `TOTAL: 0 error(s) across 58 policy file(s)` (exit 0).
-- `tools/audit/seat/tmp_paths.py --check`: `tmp_paths: 0 refused, 0 stale allow entries at HEAD` (exit 0).
 - `python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff/r12-owner-disinfection-cycle --commits b719ac416be9c6d197028e04297ebef3a5400b5b --over 28ae9ef83616a9c785d73d1e131ccf47afb8cb9f --strict`: exited 0.
 - `tests/mutation_table.py --base d8f38327b87267b91f14ac81d5583ce166e986e0 --max 0`: ledger-vs-inventory consistency check passes (0 stale pins); reports `951 unpinned site(s) against 405 at the ratchet base d8f38327b87267b91f14ac81d5583ce166e986e0, 550 of them added by this diff` for CI `mutation-pins`/`mutation-autofix`.
 - `tests/structure.py` `measure()` (matching `tests/structure_budgets.json` across all 25 keys, `ratchet()` timed out at 300 s under load average 51.50) vs `origin/main` (`d8f38327b872`) and `cd29bc73e9`:
