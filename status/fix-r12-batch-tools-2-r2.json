@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-26T19:25:48Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-tools-2-r2",
+    "refs/heads/handoff-body/r12-batch-tools-2-r2"
+  ],
+  "updated_at": "2026-12-27T10:52:15Z",
+  "note": "done c928183fd6f4dd10d4ea20c2aa93834aa4acda33"
 }
