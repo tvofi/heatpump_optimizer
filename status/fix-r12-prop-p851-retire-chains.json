@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-prop-p851-retire-chains",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-27T13:59:55Z"
+  "state": "done",
+  "updated_at": "2026-12-27T14:32:44Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-prop-p851-retire-chains@53f5dd52b13ac2c79cd3afff362a1dcbadeea92f",
+    "refs/heads/handoff-body/r12-prop-p851-retire-chains@2cf7ddf2728473199b7b0fae6e9fa30dee109390"
+  ],
+  "note": "added confirm_posted_verdict() fail-closed guard in merge_pr.sh before approval and merge; removed stale verdict repost fallback; 60/60 merge_pr self-test, 996/996 merge_train self-test, 3/3 mutants killed, dS +0.0000 NULL, body_push.sh rc=0"
 }
