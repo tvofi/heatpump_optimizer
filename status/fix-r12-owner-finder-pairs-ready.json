@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-owner-finder-pairs-ready",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T13:43:20Z"
+  "updated_at": "2026-12-27T14:28:37Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-finder-pairs-ready",
+    "refs/heads/handoff-body/r12-owner-finder-pairs-ready",
+    "refs/heads/handoff/fix-r12-owner-finder-pairs-ready",
+    "refs/heads/handoff-body/fix-r12-owner-finder-pairs-ready"
+  ],
+  "note": "852b0860af7afb0b98c465f5e26a6f208baf2146 (body 446a95c2589d712c753e829ab09265867af88719)"
 }
