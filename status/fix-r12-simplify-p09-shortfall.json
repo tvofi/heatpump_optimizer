@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-simplify-p09-shortfall",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-27T11:38:21Z"
+  "state": "done",
+  "updated_at": "2026-12-27T13:53:40Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-simplify-p09-shortfall@62ee8b1f96e6ed05d808ff61b296e3ed597080fc",
+    "refs/heads/handoff-wip/r12-simplify-p09-shortfall-body@b7025ba854cb2c7e8932189a68d8745a72ee9a8a"
+  ],
+  "note": "unified hot-water shortfall dead band in hot_water_gaps/owed_gaps; result.dhw_breach_cost books published walk; 216 derate + 138 no_midway_cop + 12 extra solves hash_diff=0; 20/22 mutants killed (2 equivalent); body_push.sh refused PREDICTOR on 41 inherited reds vs origin/main ab7f45c2ad69"
 }
