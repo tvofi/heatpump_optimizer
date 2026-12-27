@@ -1124,7 +1124,7 @@ async def test_edge_branches_and_errors() -> None:
         list(synth_cat.items) == ["sel_opt"] and synth_cat.items["sel_opt"].options == ("a", "b"),
     )
 
-    # Joint shape guard, duplicate key, malformed item, non-finite number, wrong-type select, and _same_value.
+    # Joint shape guard, duplicate key, malformed item, non-finite number, wrong-type select, and same_setting.
     parsed_sel = assistant.parse_tuning_answer(
         json.dumps({
             "format": assistant.ANSWER_FORMAT_VERSION,
@@ -1171,7 +1171,7 @@ async def test_edge_branches_and_errors() -> None:
         lambda cfg: (cfg.get(c.CONF_PRICE_WEIGHT) == 2.0 and cfg.get(c.CONF_COMFORT_WEIGHT) == 3.0, False, False, False, False),
     )
     R.check(
-        "joint shape guard, duplicate key, non-finite number, wrong-type select, and _same_value checked",
+        "joint shape guard, duplicate key, non-finite number, wrong-type select, and same_setting checked",
         len(parsed_sel.accepted) == 1
         and bad_item.error == "malformed-item"
         and any(r.reason_class == "duplicate-key" for r in parsed_sel.refused)
@@ -1180,8 +1180,8 @@ async def test_edge_branches_and_errors() -> None:
         and len(joint_parsed.accepted) == 0
         and len(joint_parsed.refused) == 2
         and all(r.reason_class == "changes-plant-shape" for r in joint_parsed.refused)
-        and not assistant._same_value(True, 1)
-        and assistant._same_value("x", "x"),
+        and not c.same_setting(True, 1)
+        and c.same_setting("x", "x"),
     )
 
     # Brief metadata, leaf errors, and size caps.
@@ -1303,9 +1303,9 @@ async def test_edge_branches_and_errors() -> None:
     assert c.CONF_TARGET_TEMP not in cat_full.owning_pages
     assert assistant._sanitize_reason("r" * 200) == "r" * 200
     assert assistant._sanitize_reason("r" * 201).endswith("…") and len(assistant._sanitize_reason("r" * 201)) == 200
-    assert assistant._same_value(2, 2.0) is True
-    assert assistant._same_value(1.0, 1.0 + 1e-10) is True
-    assert assistant._same_value(1.0, "1.0") is False
+    assert c.same_setting(2, 2.0) is True
+    assert c.same_setting(1.0, 1.0 + 1e-10) is True
+    assert c.same_setting(1.0, "1.0") is True
     assert synth_brief["config"]["sel_opt"]["value"] == "a"
     assert assistant._is_on_step_grid(1e-6, 0.0, 0.5) is True
     assert assistant._is_on_step_grid(0.5 + 1e-6 * 0.9, 0.0, 0.5) is True
@@ -1501,7 +1501,7 @@ async def test_mutation_survivor_kills() -> None:
     R.check("survivor: markdown link keeps text only",
             assistant._sanitize_reason("[docs](relative/path)") == "docs"
             and assistant._sanitize_reason("see [docs](https://a.example/b) now") == "see docs now")
-    R.check("survivor: _same_value tolerance is 1e-9 relative", assistant._same_value(1000.0, 1000.0000005) is True)
+    R.check("survivor: same_setting tolerance is 1e-9 relative", c.same_setting(1000.0, 1000.0000005) is True)
     R.check("survivor: step grid with no minimum is anchored at 0", assistant._is_on_step_grid(0.6, None, 0.3) is True)
 
     # 9. brief rows from a custom path table.

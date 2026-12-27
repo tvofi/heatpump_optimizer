@@ -1621,6 +1621,16 @@ def typed_number(value: Any) -> int | float | None:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def same_setting(stored: Any, posted: Any) -> bool:
+    """Whether two values are one setting: a number equals its text and a rounded copy of itself, never a bool."""
+    if isinstance(stored, bool) != isinstance(posted, bool):
+        return False
+    if stored == posted or (isinstance(stored, str) and isinstance(posted, str)):
+        return bool(stored == posted)
+    was, now = finite_float(stored), finite_float(posted)
+    return was is not None and now is not None and math.isclose(was, now, rel_tol=1e-9, abs_tol=1e-9)
+
+
 def buffer_tank_surface_area(volume_litres: float) -> float:
     """Outer area of a tank of this volume, m2.
 
@@ -1820,6 +1830,9 @@ OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_
 #: the coordinator still holds the last solve, which is not what the pump follows.
 SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 
+#: The entry title the setup form offers, and the English device name.
+DEFAULT_DEVICE_NAME: Final = "Heat Pump Optimizer"
+
 #: The states Optimization Mode and Heat Pump Action may publish (#558 D3).
 #: These are SensorDeviceClass.ENUM option lists, so Home Assistant raises
 #: ValueError on every state write outside them -- a missing member is a dead
@@ -1831,8 +1844,7 @@ SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 #: reach: the set_mode service schema is ``vol.In(OPERATION_MODES)``,
 #: climate.py and switch.py pass MODE_ constants, and the restore path admits
 #: a stored value only when it is already a member.
-OPTIMIZATION_MODE_STATES: Final = OPERATION_MODES
-
+#:
 #: Heat Pump Action publishes ``current_action["mode"]``.
 #: tests/entities.py derives this set from the producers in optimizer.py,
 #: coordinator.py and sysid.py, so a new mode fails there first.

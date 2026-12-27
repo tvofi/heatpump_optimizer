@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:overlay_humidity_snow CLAMP_DROP 928887dc",
+  "killed_by": "tests/debug_collect.py",
+  "old": "            humidity[i] = min(100.0, max(0.0, float(rh)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`humidity[i] = (100.0)`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

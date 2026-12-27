@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:newly_read BOOLOP 7bc5b2ed",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return bool(view.get(key) != current.get(key) or (reads(view) and not reads(current)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(view.get(key) != current.get(key) or (reads(view) or not reads(current)))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=12."
+}
