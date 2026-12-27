@@ -1,14 +1,11 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-27T14:37:56Z",
+  "updated_at": "2026-12-27T14:42:30Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": [
-    "fix-r12-pr4952-solver-r3",
-    "prep-r12-text-docs-setup"
-  ],
-  "load_avg": "8.09",
-  "mem_free_mb": 12368,
-  "note": "failed fix-r12-owner-disinfection-cycle-ready (2 orchestrator blockers remain)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "11.35",
+  "mem_free_mb": 12978,
+  "note": "idle polling"
 }
