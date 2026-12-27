@@ -12,3 +12,4 @@
 1798370701 HB doc_claims PASSED (483/483); parta base at 134/478; starting entities.py
 1798370790 HB alive
 1798371057 HB alive
+1798371383 CKPT 57/57 bit-equal null verified; features_surface 1327/1327 PASS; features_plan & features_model running; D12 rows 1,4,5,8,9 complete (3v) + 0,2,10 partial snapshot 217e37c7e433
