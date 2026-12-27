@@ -3160,10 +3160,9 @@ class ThermalModel:
 
     def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a throttling valve at zero wind (except zone groups with a bypass); else
-        `flow_setpoint` on the house's loss."""
+        own behind a throttling valve at zero wind; else `flow_setpoint` on the house's loss."""
         p = self.params
-        if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):
+        if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
