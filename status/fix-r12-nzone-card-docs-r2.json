@@ -1,6 +1,8 @@
 {
   "job_id": "fix-r12-nzone-card-docs-r2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-2",
-  "updated_at": "2026-12-27T17:22:54Z"
+  "updated_at": "2026-12-28T14:58:49Z",
+  "pushed_refs": [],
+  "note": "interrupted by Dec-27 daily timeout; superseded by refs/heads/handoff/r12-nzone-card-docs-r3 (466dd22a9d)"
 }

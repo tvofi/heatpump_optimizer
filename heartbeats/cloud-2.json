@@ -6,7 +6,7 @@
   "active_jobs": [
     "fix-r12-text-comments-tooling-r2",
     "fix-r12-text-verify-strings-pre",
-    "fix-r12-nzone-card-docs-r2"
+    "fix-pr4958-rebase"
   ],
-  "updated_at": "2026-12-27T17:22:54Z"
+  "updated_at": "2026-12-28T14:58:49Z"
 }
