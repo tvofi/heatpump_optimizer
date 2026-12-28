@@ -1317,6 +1317,7 @@
    "tests/profiles.py",
    "tests/requirements-typing.txt",
    "tests/solve_state.py",
+   "tests/zone_rows.py",
    "tools/audit/check_scopes.py",
    "tools/audit/enumerate.py",
    "tools/audit/seat/roster_lib.py",
@@ -1493,7 +1494,8 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plan_view.py",
    "tests/profiles.py",
-   "tests/solve_state.py"
+   "tests/solve_state.py",
+   "tests/zone_rows.py"
   ],
   "tests/class_ratchet.py": [
    ".claude/workflows/audit-find.js",
@@ -2042,6 +2044,7 @@
    "tests/validate.py",
    "tests/wood_advisor.py",
    "tests/worker_deadlines.py",
+   "tests/zone_rows.py",
    "tools/audit/archscore/__init__.py",
    "tools/audit/archscore/calibrate.py",
    "tools/audit/archscore/counters.py",
@@ -3407,6 +3410,7 @@
    "tests/validate.py",
    "tests/wood_advisor.py",
    "tests/worker_deadlines.py",
+   "tests/zone_rows.py",
    "tools/audit/archscore/__init__.py",
    "tools/audit/archscore/metrics/__init__.py",
    "tools/audit/archscore/metrics/card.py",
@@ -3949,6 +3953,7 @@
    "tests/validate.py",
    "tests/wood_advisor.py",
    "tests/worker_deadlines.py",
+   "tests/zone_rows.py",
    "tools/audit/archscore/__init__.py",
    "tools/audit/archscore/calibrate.py",
    "tools/audit/archscore/counters.py",
@@ -6022,6 +6027,7 @@
    "tests/plants.py",
    "tests/profiles.py",
    "tests/solve_state.py",
+   "tests/zone_rows.py",
    "tools/audit/enumerate.py",
    "tools/devices/gen_device_fixtures.py"
   ],
@@ -7603,7 +7609,8 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plan_view.py",
    "tests/profiles.py",
-   "tests/solve_state.py"
+   "tests/solve_state.py",
+   "tests/zone_rows.py"
   ],
   "tests/solar_alignment.py": [
    "custom_components/heatpump_optimizer/__init__.py",
