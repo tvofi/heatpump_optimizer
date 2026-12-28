@@ -1,6 +1,11 @@
 {
   "job_id": "r12-post1500-w3-carry-audit-comments-production",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:22:20Z"
+  "updated_at": "2026-12-28T18:37:08Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-carry-comments-production",
+    "refs/heads/probe/carry-comments-prod-6b38828d"
+  ],
+  "note": "Done (handoff/r12-carry-comments-production@52639976ba91, probe/carry-comments-prod-6b38828d@ff52177b7d3f). 16-item disposition: 8 already-fixed, 4 fixed, 2 partially-fixed, 2 deferred-owner-group. AST-identical 10/10 files, comment_ratchet OK (1908->1907), structure_budgets lowered."
 }
