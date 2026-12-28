@@ -4487,9 +4487,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Fold this interval's observation into the external-heat detector."""
         ctx = getattr(self, "_ctx", self)
         self._external_heat.config = self._external_heat_config()
-        # The wood-furnace sensors go through the stale-aware reader: a
-        # stalled hot probe would look like an indefinite free fire, which is
-        # the expensive failure direction, so staleness maps to absence.
+        # The wood-furnace sensors go through the stale-aware reader: a stalled hot probe would look
+        # like an indefinite free fire, which is the expensive failure direction, so staleness maps to absence.
+        reader = reader if reader is not None else _live_reader(self)
         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
