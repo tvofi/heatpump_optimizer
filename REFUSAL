@@ -1,0 +1,6 @@
+CARRY-MISSING R12-TEXT-comments-tests body item b174bec9: not in its brief or carries: '- `R12-TEXT-card` and the 10 overlapping files of `R12-TEXT-comments-tests` remain deferred to the p'
+CARRY-MISSING R12-OWNER-INSTALL-REPLAY body item 0ebf1bc6: not in its brief or carries: '- Note on `tests/closures.json` (`04c022a629e`): `tools/replay/install_replay.py` was entered into `'
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
