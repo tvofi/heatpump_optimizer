@@ -57,17 +57,17 @@ with *"these force the FULL suite when touched"*.
 
 ## Identity (decision 0011)
 
-Outside a security advisory's private fork (0011), PRs are authored by
-`hpo-author` via `tools/pr/app_push.sh` (never `push.sh`/`tvofi`); `pr-contract`
-refuses others. `hpo-approver` posts verdicts, approves non-code-owned PRs; only
-`@tvofi` reviews code-owned paths. `hpo-runs` approves held CI runs.
-Direct-to-`main` exemption (0011, card C2): stamp pushes (`stamp.py --push
---push-key`, deploy key) and `hpo-ledger` record pushes (`ci: record nightly
-kills`); Scorecard stays as measured, and any other direct push still counts.
+Outside a private advisory fork (0011), PRs are authored by `hpo-author` via
+`tools/pr/app_push.sh` (never `push.sh`/`tvofi`), plus `dependabot[bot]` and
+`--outside-author` admitted contributors. `hpo-approver` posts verdicts and
+approves non-code-owned PRs; `@tvofi` reviews code-owned paths. `hpo-runs`
+approves held CI runs. Direct-to-`main` exemptions (0011, C2): stamp pushes
+(`stamp.py --push --push-key`) and `hpo-ledger` (`ci: record nightly kills`);
+Scorecard stays as measured, and any other direct push counts.
 
 ## Where the policy is — the whole set, and who each part binds
 
-Everything named here but `dev/programme/HANDOVER.md` is **policy**, as is this
+Everything named here but `dev/programme/HANDOVER.md` and `dev/programme/RULINGS.md` is **policy**, as is this
 file. Owner approves changes before **merging**, not drafting (open and surface
 the PR). Approval is the owner's approving GitHub review (`main-protect-checks`
 code-owner rule, 0009 step 6). If the honest description is *"this changes what
@@ -158,24 +158,24 @@ individually, never as a range:
 | `D17.md` | feature behaviour against its documented effect |
 | `DX0.md` | security and privacy, owner-only |
 
-Finder criteria (`owner_criteria`): `D4-criteria.md`,
-`D5-criteria.md`, `D9-criteria.md`, `D10-criteria.md`.
+Finder criteria (`owner_criteria`): `D4-criteria.md`, `D5-criteria.md`, `D7`
+(decision 0015), `D9-criteria.md`, `D10-criteria.md`.
 
 ### Instruments
 
-`tools/audit/seat/` is the instrument inventory, listed in its
-instruments guide; the gate-check family is in `.claude/workflows/`, the
-architecture score in `tools/audit/archscore/`, per-group harnesses in
-`dev/audit/harnesses/` and `dev/audit/rounds/round9/`. Check it before hand-rolling
-any merge, push, body, gate or watch loop; new reusable instruments land here,
-never only in /tmp (decision 0013).
+`tools/audit/seat/` holds the instrument inventory (its instruments guide);
+gate checks live in `tools/policy/`, wave scripts in `.claude/workflows/`,
+architecture score in `tools/audit/archscore/`, harnesses in
+`dev/audit/harnesses/` and `dev/audit/rounds/round9/`. Check before hand-rolling
+any merge, push, body, gate or watch loop; reusable tools land here, never
+only in `/tmp` (`fixer.md` step 18; 0013 covers ownership).
 
 ### The suite, the register, the rulings, the handover
 
 - `tests/README.md` — what each script pins, how the scoped gate selects, why a
   test that re-implements a production formula pins nothing.
-- `dev/programme/RULINGS.md` — the owner's rulings, verbatim and dated: they bind
-  every seat, though the file is not policy.
+- `dev/programme/RULINGS.md` — owner rulings, verbatim, dated or recorded:
+  binding on every seat, though not policy.
 - `dev/audit/README.md` — how a round is run and where its evidence lands.
 - `dev/programme/HANDOVER.md` — the one durable handover, ruled by
   `writing-for-agents.md`; `tests/entities.py` refuses a second under `docs/`.
