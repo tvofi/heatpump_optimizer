@@ -12,7 +12,7 @@ Implements runner-specific limit/timeout calibration, resolves both open CodeQL 
 
 ## Head
 
-`6d14bfaa644ad94a9e9452ac3df5d39dc57500d7` fixes standalone `gate_lock.py` `_speed_scale` and `--accept` under `HPO_PROBE_S=40.0`, tightens `stress.py` `blas_ratios` validation, and fixes `.github/workflows/tests.yml` stale comment on top of `4c07356c2c8` (`bundles.json` inert read) and `56fa73cbe2f` (`coverage_ratchet.py` barrier copy sync).
+`d0bfcefe5bb367177bcb0fa3041fd185642d7efd` replaces `time.perf_counter()` with `time.monotonic()` in `dev/audit/harnesses/mutant_guard.py:_git_restore_checks` (satisfying `tests/harness_headers.py` `TIMING_ATTRS` contract scan) on top of `6d14bfaa644` (standalone `gate_lock.py` `_speed_scale` & `--accept` under `HPO_PROBE_S=40.0`, `stress.py` `blas_ratios` validation, `.github/workflows/tests.yml` stale comment), `4c07356c2c8` (`bundles.json` inert read), and `56fa73cbe2f` (`coverage_ratchet.py` barrier copy sync).
 
 ## Approval
 
