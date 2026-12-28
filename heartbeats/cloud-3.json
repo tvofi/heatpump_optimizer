@@ -1,10 +1,12 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-28T15:18:23Z",
-  "load_avg": 0.08,
-  "mem_free_mb": 15108
+  "free_slots": 2,
+  "active_jobs": [
+    "r12-post1500-rev-4951-stack"
+  ],
+  "updated_at": "2026-12-28T15:18:39Z",
+  "load_avg": 0.2,
+  "mem_free_mb": 15117
 }
