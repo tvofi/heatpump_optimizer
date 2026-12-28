@@ -1,11 +1,15 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T15:04:46Z",
-  "state": "polling",
+  "updated_at": "2026-12-28T15:04:58Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": 0.6,
-  "mem_free_mb": 15274,
-  "note": "aborted pre-15:00Z jobs & cleaned worktrees; polling for >=2026-12-28T15:00Z jobs"
+  "free_slots": 0,
+  "active_jobs": [
+    "r12-post1500-rev-4972-r5",
+    "r12-post1500-rev-batch-i2-r6",
+    "r12-post1500-fix-4958-on-d2"
+  ],
+  "load_avg": 0.59,
+  "mem_free_mb": 15290,
+  "note": "claimed 3 fresh post-15:00Z jobs"
 }
