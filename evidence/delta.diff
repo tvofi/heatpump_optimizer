@@ -1,0 +1,16 @@
+diff --git a/dev/audit/harnesses/mutant_guard.py b/dev/audit/harnesses/mutant_guard.py
+index 6ac713bb05..0393ea5321 100644
+--- a/dev/audit/harnesses/mutant_guard.py
++++ b/dev/audit/harnesses/mutant_guard.py
+@@ -385,9 +385,9 @@ def _git_restore_checks(check) -> None:
+     adv = "git" + "\t-C\t" * 5000 + "status"
+     adv_args = "git" + "\t-C\tdir" * 5000 + "\tstatus"
+     adv_hit = "git" + "\t-C\tdir" * 5000 + "\tcheckout\tf.py"
+-    t0 = time.perf_counter()
++    t0 = time.monotonic()
+     got = (_has_git_restore(adv), _has_git_restore(adv_args), _has_git_restore(adv_hit))
+-    dt_ms = (time.perf_counter() - t0) * 1000.0
++    dt_ms = (time.monotonic() - t0) * 1000.0
+     check(f"_has_git_restore handles adversarial git\\t-C\\t repetition in linear time ({dt_ms:.2f} ms)",
+           got == (False, False, True) and dt_ms < 50.0)
+ 
