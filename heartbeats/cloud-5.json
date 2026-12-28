@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T14:59:38Z",
+  "updated_at": "2026-12-28T15:00:58Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "ciproxy-d2-suite-form5",
-    "fix-batch-docs-9-rebase",
     "fix-pr4958-rebase"
   ],
-  "load_avg": "0.82",
-  "mem_free_mb": 14029,
-  "note": "claimed fix-batch-docs-9-rebase, fix-pr4958-rebase; 3 active"
+  "load_avg": "0.40",
+  "mem_free_mb": 14092,
+  "note": "completed fix-batch-docs-9-rebase (already merged PR #4968); 1 free slot"
 }
