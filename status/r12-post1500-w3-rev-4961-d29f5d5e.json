@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-4961-d29f5d5e",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:37:22Z"
+  "updated_at": "2026-12-28T18:40:38Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4961-f61678cc"
+  ],
+  "note": "Fix review: merge d29f5d5e5dc4983a8c0106814909118f8bf970bf (probe/rev-4961-f61678cc@176b61dee123274370c058ea0866b9f4d643fb9b). PATCHES_IDENTICAL across all 20 files; clean union of dev/audit/README.md; merge-tree, ref_privacy, tmp_paths, policy_lint --budgets all PASS."
 }
