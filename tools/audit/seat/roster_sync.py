@@ -302,8 +302,9 @@ def resolve_batch_groups(roster: dict, body: str) -> list[str]:
                     and (c == sha or c.startswith(sha) or sha.startswith(c))]
             if len(hits) == 1:
                 gids = hits
-        if not gids and item.lstrip("#").isdigit():
-            g = roster_lib.group_for_pr(roster, item.lstrip("#"))
+        pr_tok = re.sub(r"^(?:pr-|#)", "", item, flags=re.I)
+        if not gids and pr_tok.isdigit():
+            g = roster_lib.group_for_pr(roster, pr_tok)
             if g:
                 gids = [g]
         if not gids:
@@ -1766,6 +1767,12 @@ def self_test() -> int:
     check("batch What-it-holds: clean group transitions to done at batch merge commit",
           "R12-CLEAN" in by_g and by_g["R12-CLEAN"].stage == "done" and by_g["R12-CLEAN"].merge_commit == bsha,
           b_chg)
+    pr_roster = {"groups": [{"group": "R12-PRITEM", "issues": [], "carry": [],
+                             "resume": {"stage": "in-progress", "pr": 4812}}]}
+    pr_body_t = "## What it holds\n\n| item | reviewed sha |\n|---|---|\n| pr-4812 | `5555555555555555555555555555555555555555` |\n"
+    check("batch What-it-holds: pr-<N> item resolves via group_for_pr",
+          resolve_batch_groups(pr_roster, pr_body_t) == ["R12-PRITEM"],
+          resolve_batch_groups(pr_roster, pr_body_t))
     check("batch What-it-holds: pending_carries group transitions to carries-open, never unconditionally done (#2733)",
           "R12-CARRY" in by_g and by_g["R12-CARRY"].stage == "carries-open", b_chg)
     check("batch What-it-holds: deferred constituent group stays protected (skipped)",

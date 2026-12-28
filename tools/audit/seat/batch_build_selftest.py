@@ -736,6 +736,17 @@ def track_and_gate_cases(lab: Lab, t) -> None:
                                   "--plan", pfile, "--body", str(b_ok)])
         t("check: null control with all constituent closing refs and clean --max 0 mutation gate passes",
           rc == 0 and "MUTATION ok: 0 unpinned changed sites" in text and "CHECK ok:" in text)
+        # Inconclusive mutation_table.py (exit 0 with MUTATION TABLE INCONCLUSIVE) must REFUSE
+        lab.commit("inconclusive mutants", {
+            "tests/mutation_table.py": "import sys; print('MUTATION TABLE INCONCLUSIVE: baseline red'); sys.exit(0)\n",
+        })
+        rc, text = said(bb.main, ["check", "--repo", str(repo), "--roster-ref", rtip,
+                                  "--plan", pfile, "--body", str(b_ok)])
+        t("check: refuses MUTATION TABLE INCONCLUSIVE even when mutation_table.py exits 0",
+          rc == 1 and "REFUSE mutation gate inconclusive" in text and "MUTATION ok" not in text)
+        # Missing default roster prints explicit NOTE rather than silently skipping
+        rc, text = said(bb.main, ["check", "--repo", str(repo), "--plan", pfile, "--skip-mutation-gate"])
+        t("check: prints NOTE when default roster is unread", "NOTE roster unread" in text)
 
 
 def self_test() -> int:

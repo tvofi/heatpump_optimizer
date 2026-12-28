@@ -238,17 +238,21 @@ def prod_metrics(repo, base: str, head: str) -> tuple[set[str], int]:
     return pfiles, loc
 
 
+def parse_codeowners(raw: str) -> list[tuple[str, list[str]]]:
+    rules: list[tuple[str, list[str]]] = []
+    for line in (raw or "").splitlines():
+        parts = line.split("#", 1)[0].split()
+        if parts:
+            rules.append((parts[0], parts[1:]))
+    return rules
+
+
 def codeowners_rules(repo, base: str) -> list[tuple[str, list[str]]]:
     raw = blobs(repo, [f"{base}:.github/CODEOWNERS"]).get(f"{base}:.github/CODEOWNERS")
     if raw is None:
         p = Path(repo, ".github/CODEOWNERS")
         raw = p.read_text() if p.is_file() else ""
-    rules: list[tuple[str, list[str]]] = []
-    for line in raw.splitlines():
-        parts = line.split("#", 1)[0].split()
-        if parts:
-            rules.append((parts[0], parts[1:]))
-    return rules
+    return parse_codeowners(raw)
 
 
 def codeowner_hit(pat: str, path: str) -> bool:
@@ -912,11 +916,13 @@ def check(repo, base: str, head: str, main: str, members: list[Member], verdicts
                 [sys.executable, "tests/mutation_table.py", "--scope", "changed", "--base", base, "--max", "0"],
                 cwd=repo, capture_output=True, text=True, errors="replace",
             )
-            if mr.returncode == 0:
+            combined_mut = f"{mr.stdout}\n{mr.stderr}"
+            if mr.returncode == 0 and "INCONCLUSIVE" not in combined_mut.upper():
                 print("MUTATION ok: 0 unpinned changed sites")
             else:
-                tail_line = ((mr.stderr or mr.stdout).strip().splitlines() or [f"rc {mr.returncode}"])[-1][:160]
-                refused.append(f"mutation gate failed (tests/mutation_table.py --scope changed "
+                tail_line = (combined_mut.strip().splitlines() or [f"rc {mr.returncode}"])[-1][:160]
+                kind = "inconclusive" if mr.returncode == 0 else "failed"
+                refused.append(f"mutation gate {kind} (tests/mutation_table.py --scope changed "
                                f"--base {base[:12]} --max 0: {tail_line})")
     print(member_table(repo, members, commits))
     if body is not None:
@@ -1083,7 +1089,7 @@ def main(argv: list[str]) -> int:
     pl.add_argument("--max-prod-files", type=int, default=DEFAULT_MAX_PROD_FILES,
                     help="Track B cap on distinct production files (default 45)")
     pl.add_argument("--max-prod-loc", type=int, default=DEFAULT_MAX_PROD_LOC,
-                    help="Track B cap on changed production LOC (default 3500)")
+                    help="Track B cap on gross changed production LOC (added + deleted, default 3500)")
     pl.add_argument("--json")
     bu.add_argument("--plan", required=True)
     ch.add_argument("--plan")
@@ -1117,7 +1123,8 @@ def main(argv: list[str]) -> int:
         else:
             try:
                 roster = read_roster(repo, a)[0]
-            except (Unavailable, roster_lib.RosterNotFound):
+            except (Unavailable, roster_lib.RosterNotFound) as exc:
+                print(f"NOTE roster unread ({exc}); constituent roster issues/fixes not checked")
                 roster = None
         if a.member:
             members, refused = named(repo, base, a.member, verdicts, roster or {"groups": []}, listing)

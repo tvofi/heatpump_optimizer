@@ -56,7 +56,16 @@ instance by you counts toward the third. It runs in **its own seat**
 
 ## 4. The merge message is a second closing surface
 
-GitHub parses both the PR body and the merge commit (`docs/decisions/0010-merge-commits-on-main.md`; default body is the PR title), discarding negation. Write "**leaves #N open**" (including in roster text); `standing-merge.md`'s `preflight.sh` filter and post-merge closed-issue read-back bind you whenever you merge.
+A pull request's closing references describe its **body**. The merge message is a separate artifact, written by you at merge
+time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. A pull request can show `[]` forever while its
+merge commit shuts an issue. **GitHub discards the negation**; only the keyword
+and the number matter.
+
+Check both surfaces, and write so the construction cannot arise: "**leaves #N
+open**", never the negated form. Roster text applies too: a seat will
+paraphrase it into its own body. `preflight.sh` as a filter and the
+closed-issue read-back after the merge are `standing-merge.md`'s, and bind you
+whenever you merge.
 
 ## 5. Before dispatching a seat
 
@@ -200,8 +209,8 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
   <head>` names miss the branch's own diff,
   or keep its patch (L6); else a resolution delta for the same reviewer.
 - **Merge routing (`tools/ci/prelude.py`)**:
-  - **Track A** (`LIGHT`, `coverage` stood down: no `PRODUCTION_PREFIXES`, `PRODUCTION_FILES`, `NEVER_LIGHT`, `LIGHT_LANES["coverage"]`): `train.sh`/`merge_train.py` (or pure Track A batch).
-  - **Track B** (production or `tests/`/`tools/coverage/`): bounded joined batch (`2–4` groups, `<= 45` prod files, `<= 3,500` net prod LOC) via `batch_build.py` + `merge_pr.sh --merge`.
+  - **Track A** (`LIGHT`, `coverage` stood down: no `PRODUCTION_PREFIXES`, `PRODUCTION_FILES`, `NEVER_LIGHT`, `LIGHT_LANES["coverage"]`): `train.sh`/`merge_train.py batch` (proved batches merge while `main`'s tree matches the proof; one entry merges unproved, gated by `main`'s FULL push run) or pure Track A batch.
+  - **Track B** (production or `tests/`/`tools/coverage/`): bounded joined batch (`2–4` groups, `<= 45` prod files, `<= 3,500` gross changed prod LOC) via `batch_build.py` + `merge_pr.sh --merge`.
   - **Track S** (serial exception: `*_budgets.json` cap raise, code-owned policy path, `tests/golden/*claimed_drift.txt`): never auto-batched; serial `merge_train.py` (`--pre-flight` parks for owner/mandate review).
 - **Track B recovery (1-repair-then-evict)**: at most 1 repair commit for obvious join/formatting defects (+ `batch_build.py check` and join review); on cross-member, golden, or repeat red, bisect with scoped `run.sh`, rebuild via `batch_build.py plan --member <remaining>...`, re-check (+ join review if resolutions changed), and park the offender serially. Never bypass `gate`.
 - **Concurrency, freeze & pre-push pinning**: cap in-flight Track B prod PRs at `<= 2` (`3` only when `CI-main` and Track A are idle). Freeze branches at handoff and pass final `BODY-*.md` at `open_pr.sh`/`update_pr.sh` time. Before `app_push.sh` on Track B, run `tests/mutation_table.py --scope changed --base <base> --pin-killed` then `--max 0` (triage survivors per `ci-autofix.md`).
@@ -228,22 +237,12 @@ Take it as `tests/gate_lock.py needs-lease` says (`stress.py` and `harness_heade
 You stamp at your discretion, with `stamp.py --push --push-key ~/.zcode/stamp-deploy.key`,
 never by hand or in a branch; rule 4 binds you.
 
-**An instrument the programme runs is a tracked, self-tested file; a
-session-local copy is a defect** (tvofi, 2026-10-03; ownership is 0013's). What merges, approves,
-carries, stamps, gates, watches CI or records state runs from the tree, never
-from scratch or `~/`.
-
-**Look the instrument up before you write one** (tvofi, 2026-10-19): read the
-instruments guide in `tools/audit/seat/` before any loop, watcher, relay or helper.
-
-- A new helper needs a stated reason and lives in `tools/` with a `--self-test`,
-  never only in scratch or `/tmp`; a listed instrument that falls short is
-  fixed, not bypassed.
-- Render the sweep with `sweep_render.py` from the template beside it.
-- When an instrument merges, re-check your briefs and running seats for steps it
-  replaces.
-- Seed or reconcile a stateful one's ledger first (`cloud_relay.sh`, the tick
-  ledger): the relay over un-ledgered state replayed 80 stale refs.
+**Programme instruments are tracked, self-tested files in `tools/`, never
+scratch or `~/` copies** (tvofi, 2026-10-03; 0013). Check the guide in
+`tools/audit/seat/` first (tvofi, 2026-10-19): fix a listed instrument rather
+than bypassing it, add new helpers only with a stated reason and `--self-test`,
+render sweeps with `sweep_render.py`, update briefs/seats when an instrument
+merges, and seed stateful ledgers (`cloud_relay.sh`, tick ledger) before running.
 
 Two things are the owner's, and both are `CLAUDE.md`'s: a **structural budget
 raise**, confirmed before the push; and **policy**, this file included, approved

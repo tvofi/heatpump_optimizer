@@ -88,6 +88,7 @@ sys.path.insert(0, str(_SEAT.parents[1] / "plan"))
 import roster_lib  # noqa: E402 -- the one roster reader
 import replan  # noqa: E402 -- the one owner of plan.json and its freshness
 sys.path.insert(0, str(_SEAT.parents[1] / "ci"))
+import batch_build  # noqa: E402  CODEOWNERS & Track B predicates
 import prelude  # noqa: E402 -- Track A/B/S admission predicates
 sys.path.insert(0, str(_SEAT.parent))
 import merge_throughput as mt  # noqa: E402 -- the flow board's computations
@@ -110,12 +111,11 @@ _ISO = "%Y-%m-%dT%H:%M:%SZ"
 # The swimlanes' floor on a narrow screen: px per hour of timeline.
 LANE_MIN_PX_PER_HOUR = 6
 # Three-Route Hybrid routing (R12-OWNER-MERGE-METHODS), anchored to prelude.py.
-_TRACK_S_CLAIMS = frozenset({
-    "tests/golden/claimed_drift.txt",
-    "tests/golden/card_claimed_drift.txt",
-})
-_TRACK_S_POLICY_PREFIXES = ("dev/governance/rules/", "dev/governance/roles/")
-_TRACK_S_POLICY_FILES = frozenset({"CLAUDE.md"})
+_TRACK_S_CLAIMS = batch_build.CLAIM_FILES
+_CODEOWNERS_FILE = _SEAT.parents[2] / ".github" / "CODEOWNERS"
+_CODEOWNERS_RULES = batch_build.parse_codeowners(
+    _CODEOWNERS_FILE.read_text(encoding="utf-8") if _CODEOWNERS_FILE.is_file() else ""
+)
 _PROD_LANES = frozenset({
     "CORE", "CO", "LE", "UX", "Core", "Learner", "Product UX",
     "Solver", "DHW", "Actuation",
@@ -258,12 +258,10 @@ def group_track(entry: dict, pg: dict | None = None) -> str:
     files = [str(p) for p in (*(entry.get("files") or []), *(entry.get("hot_files") or [])) if p]
     if entry.get("owner_gate") or any(
             p.endswith("_budgets.json") or p in _TRACK_S_CLAIMS
-            or p in _TRACK_S_POLICY_FILES or p.startswith(_TRACK_S_POLICY_PREFIXES)
-            or p.startswith(prelude.NEVER_LIGHT) for p in files):
+            or (p.startswith("tests/golden/") and p.endswith("claimed_drift.txt"))
+            or batch_build.is_codeowned(p, _CODEOWNERS_RULES) for p in files):
         return "S"
-    cov_prefixes = prelude.LIGHT_LANES["coverage"][1]
-    if any(p.startswith(prelude.PRODUCTION_PREFIXES) or p in prelude.PRODUCTION_FILES
-           or p.startswith(cov_prefixes) for p in files):
+    if any(batch_build.is_track_b_file(p) for p in files):
         return "B"
     if not files and (entry.get("kind") == "feature" or entry.get("lane") in _PROD_LANES):
         return "B"
@@ -1173,7 +1171,7 @@ def batches_section(batches: list[dict], rows: list) -> str:
         'partitioned using <code>tools/ci/prelude.py</code> predicates: '
         '<b>Track A</b> (fast-path <code>LIGHT</code>, coverage stand-down: docs, governance, '
         'non-coverage tools — serial <code>merge_train.py</code> or pure Track A batch when ≥3 ready), '
-        '<b>Track B</b> (bounded joined batch of 2–4 groups, ≤45 production files, ≤3,500 net '
+        '<b>Track B</b> (bounded joined batch of 2–4 groups, ≤45 production files, ≤3,500 gross changed '
         'production LOC: <code>custom_components/</code>, production root files, or '
         '<code>tests/</code>/<code>tools/coverage/</code> — built via <code>batch_build.py</code> '
         'to amortize <code>coverage</code> and reduce <code>push</code>-on-<code>main</code> '
@@ -2756,14 +2754,16 @@ def _self_test() -> int:
                 grp("R12-T-S3", "IN", files=[".github/workflows/governance.yml"]),
                 grp("R12-T-S4", "IN", files=["dev/governance/roles/orchestrator.md"]),
                 grp("R12-T-S5", "DOCS", files=["docs/readme_note.md"], owner_gate="tvofi"),
+                grp("R12-T-S6", "IN", files=["tools/ci/prelude.py"]),
+                grp("R12-T-B3", "IN", files=[".github/ISSUE_TEMPLATE/1-bug_report.yml"]),
             ]}
             tracks_got = {e_["group"]: group_track(e_) for e_ in t_roster["groups"]}
-            check("track routing: Track A (LIGHT), Track B (prod + tests/ coverage), Track S "
-                  "(budgets, claims, .github/, policy roles, owner_gate)",
+            check("track routing: Track A (LIGHT), Track B (prod + tests/ + unowned .github/), Track S "
+                  "(budgets, claims, CODEOWNERS paths, owner_gate)",
                   tracks_got == {
-                      "R12-T-A": "A", "R12-T-B1": "B", "R12-T-B2": "B",
+                      "R12-T-A": "A", "R12-T-B1": "B", "R12-T-B2": "B", "R12-T-B3": "B",
                       "R12-T-S1": "S", "R12-T-S2": "S", "R12-T-S3": "S",
-                      "R12-T-S4": "S", "R12-T-S5": "S",
+                      "R12-T-S4": "S", "R12-T-S5": "S", "R12-T-S6": "S",
                   }, tracks_got)
 
             # 2. Multi-group plan batches + open batch PR + wave markers render cleanly.
