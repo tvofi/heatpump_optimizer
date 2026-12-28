@@ -5,8 +5,8 @@
   "free_slots": 0,
   "active_jobs": [
     "r12-post1500-p0-pin-4952-r9g-s4-v2",
-    "w3-pin-batch-e-s2of4-v2",
-    "w3-pin-batch-e-s4of4-v2"
+    "w3-pin-batch-t-s3of6-v2",
+    "w3-pin-batch-t-s4of6-v2"
   ],
-  "updated_at": "2026-12-28T21:56:56Z"
+  "updated_at": "2026-12-28T21:57:05Z"
 }
