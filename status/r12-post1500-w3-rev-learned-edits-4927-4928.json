@@ -1,6 +1,11 @@
 {
   "job_id": "r12-post1500-w3-rev-learned-edits-4927-4928",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T20:13:31Z"
+  "updated_at": "2026-12-28T20:24:49Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-learned-edits-d514fb73",
+    "refs/heads/probe/ci-learned-edits-7338107c"
+  ],
+  "note": "Fix review: blocked 7338107c49da84ff6dc1c2c82b98281a74313b07 architecture-unsound (probe/rev-learned-edits-d514fb73@ae35b5e71431, probe/ci-learned-edits-7338107c@b126f0948982). coord_footprint 2073->2079 (dS -0.0042 WORSENS vs stacked base 7051b43e) and learned_note omits solar factor on thermal_model_zones / ignores solar_aperture_learning_enabled."
 }
