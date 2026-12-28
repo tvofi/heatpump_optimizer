@@ -1,0 +1,239 @@
+==========================================================================
+DRIFT BASELINE CACHE HIT -- the baseline was REUSED, not recomputed
+  key       5f103b841d948fbc6ca7baaf8bcf02267514cff9b459d9871d85157a3f129bf1
+  entry     ~/.cache/heatpump_optimizer/drift-baseline/5f103b841d948fbc6ca7baaf8bcf02267514cff9b459d9871d85157a3f129bf1.json
+  ref       b1664ef07e3fa44f15db86339a46a1a063e71bfd -> b1664ef07e3fa44f15db86339a46a1a063e71bfd
+  tree      2bdb31ce46b5a9ead0a1900cfa3ac971a9743db7
+  mode      all
+  captured  51 s ago
+  key covers:
+    baseline_commit  37d196dea2e1
+    baseline_tree    ef3c12224878
+    cache_format     391552c099c1
+    driver_sha256    29e6a4436cb4
+    environment      4f94deb170d5
+    interpreter      f6450a9e4931
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      639daa660339
+    packages         1a5610e97d75
+    platform         ae044bfb09a5
+    sensitive        541346c5f2b4
+  bypass    DRIFT_NO_CACHE=1 to capture the baseline from scratch
+==========================================================================
+  captured 57 scenarios from branch
+  reused   57 scenarios for baseline from cache key 5f103b841d948fbc (see the banner above)
+
+########## committed fixtures: staleness (#347) ##########
+  57 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
+
+  values (reported, never failed): 56 fixture(s), 36000 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  CLAIMED away_setback: 200 leaves moved (D2 solver float rounding (~1e-6 K / deferred_energy_cost 30.539868 -> 30.540428): R12-SEAM-solver-tank-credit)
+         away_setback.deferred_energy_cost: 30.540083 vs 30.540413
+         away_setback.lower_temp_trajectory[53]: 16.476861 vs 16.476862
+         away_setback.lower_temp_trajectory[54]: 16.424219 vs 16.42422
+  ok    building_preset is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    capacity_curve is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  CLAIMED capacity_tariff: 581 leaves moved (D2 solver float rounding (~1e-6 K / deferred_energy_cost 27.016510 -> 27.016509): R12-SEAM-solver-tank-credit)
+         capacity_tariff.compressor_starts: 5 vs 9
+         capacity_tariff.deferred_energy_cost: 27.016509 vs 34.245745
+         capacity_tariff.dhw_reasons[20]: 'idle_other_channel' vs 'idle_coasting'
+  MAY-DRIFT capacity_tariff_15min: 633 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+         capacity_tariff_15min.compressor_starts: 5 vs 4
+         capacity_tariff_15min.deferred_energy_cost: 35.460547 vs 27.812898
+         capacity_tariff_15min.dhw_reasons[40]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[41]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[42]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[43]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[44]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[45]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[46]: 'idle_coasting' vs 'idle_other_channel'
+         capacity_tariff_15min.dhw_reasons[47]: 'idle_coasting' vs 'idle_other_channel'
+  MAY-DRIFT confidence_margins: 34 leaves moved (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+         confidence_margins.deferred_energy_cost: 17.053289 vs 17.05329
+         confidence_margins.lower_temp_trajectory[70]: 19.689806 vs 19.689805
+         confidence_margins.lower_temp_trajectory[73]: 19.600736 vs 19.600735
+         confidence_margins.lower_temp_trajectory[81]: 19.293603 vs 19.293602
+         confidence_margins.lower_temp_trajectory[84]: 19.155867 vs 19.155866
+         confidence_margins.lower_temp_trajectory[87]: 19.006822 vs 19.006821
+         confidence_margins.lower_temp_trajectory[96]: 18.581656 vs 18.581655
+         confidence_margins.power_schedule[57]: 1.267175 vs 1.267171
+         confidence_margins.predicted_cost: 49.544822 vs 49.54482
+         confidence_margins.room_temp_trajectory[70]: 19.689806 vs 19.689805
+  ok    config_flow is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  CLAIMED cool_rainy_summer: 2 leaves moved (D2 solver float rounding (2 slab_temp_trajectory leaves by 1e-6 K: 21.985358 -> 21.985357): R12-SEAM-solver-tank-credit)
+         cool_rainy_summer.slab_temp_trajectory[70]: 21.985358 vs 21.985357
+         cool_rainy_summer.slab_temp_trajectory[83]: 21.628661 vs 21.62866
+  ok    coord_all_features is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    coord_dhw is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    coord_grid_fee is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    coord_minimal is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    coord_pv_forecast_sensor is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    coord_two_zone is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    cop_scale_learned is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  CLAIMED dhw_cold_tank: 2 leaves moved (D2 solver float rounding (2 slab_temp_trajectory leaves by 1e-6 K: 24.463998 -> 24.463999): R12-SEAM-solver-tank-credit)
+         dhw_cold_tank.power_schedule[24]: 0.324267 vs 0.324266
+         dhw_cold_tank.slab_temp_trajectory[34]: 24.463999 vs 24.463998
+  ok    dhw_large_tank is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    dhw_learned_windows is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    dhw_schedule_off is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  MAY-DRIFT direct_flow_carnot: 3 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened)
+         direct_flow_carnot.deferred_energy_cost: 73.118862 vs 70.933221
+         direct_flow_carnot.predicted_savings: -58.287699 vs -56.102058
+         direct_flow_carnot.savings_percentage: -48.605015 vs -46.78245
+  CLAIMED everything_on: 741 leaves moved (baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit)
+         everything_on.baseline_cost: 137.181655 vs 131.565146
+         everything_on.deferred_energy_cost: 13.621799 vs 8.054643
+         everything_on.displace_schedule[0]: -1.8 vs -1.9
+  ok    external_heat_active is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    extreme_prices is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  MAY-DRIFT flat_prices: 88 leaves moved (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+         flat_prices.deferred_energy_cost: 5.747418 vs 5.747417
+         flat_prices.lower_temp_trajectory[23]: 19.995748 vs 19.995749
+         flat_prices.lower_temp_trajectory[27]: 19.754642 vs 19.754643
+         flat_prices.lower_temp_trajectory[41]: 18.783131 vs 18.783132
+         flat_prices.lower_temp_trajectory[42]: 18.716095 vs 18.716096
+         flat_prices.lower_temp_trajectory[49]: 18.26671 vs 18.266711
+         flat_prices.lower_temp_trajectory[62]: 17.529271 vs 17.529272
+         flat_prices.lower_temp_trajectory[68]: 17.445555 vs 17.445556
+         flat_prices.lower_temp_trajectory[71]: 17.490043 vs 17.490044
+         flat_prices.lower_temp_trajectory[73]: 17.556375 vs 17.556376
+  MAY-DRIFT fuse_guard: 246 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+         fuse_guard.deferred_energy_cost: 34.704649 vs 34.704653
+         fuse_guard.lower_temp_trajectory[25]: 19.805653 vs 19.805654
+         fuse_guard.lower_temp_trajectory[28]: 19.744281 vs 19.744282
+         fuse_guard.lower_temp_trajectory[29]: 19.72092 vs 19.720921
+         fuse_guard.lower_temp_trajectory[30]: 19.693455 vs 19.693456
+         fuse_guard.lower_temp_trajectory[31]: 19.662211 vs 19.662212
+         fuse_guard.lower_temp_trajectory[32]: 19.627493 vs 19.627495
+         fuse_guard.lower_temp_trajectory[33]: 19.589594 vs 19.589596
+         fuse_guard.lower_temp_trajectory[34]: 19.548789 vs 19.54879
+         fuse_guard.lower_temp_trajectory[35]: 19.505338 vs 19.50534
+  CLAIMED horizon_48h: 347 leaves moved (D2 solver float rounding (~1e-6 K / deferred_energy_cost 32.608418 -> 32.608419): R12-SEAM-solver-tank-credit)
+         horizon_48h.deferred_energy_cost: 32.608414 vs 32.608419
+         horizon_48h.lower_temp_trajectory[35]: 20.399054 vs 20.399053
+         horizon_48h.lower_temp_trajectory[39]: 20.234356 vs 20.234355
+  ok    horizon_6h is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    legionella_due is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    legionella_due_low_setpoint is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    legionella_off is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  CLAIMED mild_windy_rain: 10 leaves moved (D2 solver float rounding (~1e-6 kW power_schedule / 1e-6 K lower_temp_trajectory): R12-SEAM-solver-tank-credit)
+         mild_windy_rain.lower_temp_trajectory[38]: 21.65515 vs 21.655149
+         mild_windy_rain.power_schedule[1]: 0.067804 vs 0.067805
+         mild_windy_rain.power_schedule[2]: 0.14485 vs 0.144852
+  MAY-DRIFT narrow_band: 306 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+         narrow_band.deferred_energy_cost: 0.999494 vs 1.002317
+         narrow_band.displace_schedule[44]: -2.4 vs -2.3
+         narrow_band.displace_schedule[51]: -8.9 vs -8.8
+         narrow_band.lower_temp_trajectory[31]: 20.837567 vs 20.837556
+         narrow_band.lower_temp_trajectory[32]: 20.871087 vs 20.871055
+         narrow_band.lower_temp_trajectory[33]: 20.896874 vs 20.896822
+         narrow_band.lower_temp_trajectory[34]: 20.915485 vs 20.915412
+         narrow_band.lower_temp_trajectory[35]: 20.927442 vs 20.927349
+         narrow_band.lower_temp_trajectory[36]: 20.934351 vs 20.934239
+         narrow_band.lower_temp_trajectory[37]: 20.936636 vs 20.936506
+  ok    negative_prices is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    peak_masked is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  MAY-DRIFT precip_snow: 40 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+         precip_snow.lower_temp_trajectory[7]: 20.628221 vs 20.628222
+         precip_snow.lower_temp_trajectory[15]: 20.72551 vs 20.725511
+         precip_snow.lower_temp_trajectory[17]: 20.86358 vs 20.863581
+         precip_snow.lower_temp_trajectory[31]: 21.691453 vs 21.691454
+         precip_snow.lower_temp_trajectory[46]: 21.534423 vs 21.534424
+         precip_snow.power_schedule[3]: 0.189946 vs 0.189968
+         precip_snow.power_schedule[4]: 0.69769 vs 0.697709
+         precip_snow.power_schedule[5]: 2.088274 vs 2.088273
+         precip_snow.power_schedule[6]: 5.845769 vs 5.845781
+         precip_snow.power_schedule[7]: 4.224363 vs 4.224299
+  ok    price_risk is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  MAY-DRIFT shoulder: 306 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+         shoulder.deferred_energy_cost: 1.45649 vs 1.443197
+         shoulder.displace_schedule[41]: -19.3 vs -19.2
+         shoulder.displace_schedule[43]: -18.5 vs -18.4
+         shoulder.displace_schedule[83]: -20.0 vs -19.9
+         shoulder.lower_temp_trajectory[33]: 19.903864 vs 19.903862
+         shoulder.lower_temp_trajectory[34]: 19.898553 vs 19.898614
+         shoulder.lower_temp_trajectory[35]: 19.898095 vs 19.898284
+         shoulder.lower_temp_trajectory[36]: 19.90255 vs 19.902927
+         shoulder.lower_temp_trajectory[37]: 19.912261 vs 19.912892
+         shoulder.lower_temp_trajectory[38]: 19.927306 vs 19.928244
+  CLAIMED shoulder_two_zone: 434 leaves moved (baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit)
+         shoulder_two_zone.baseline_cost: 23.545608 vs 22.727951
+         shoulder_two_zone.deferred_energy_cost: 4.122536 vs 3.049039
+         shoulder_two_zone.displace_schedule[11]: -16.7 vs -17.8
+  ok    start_above_band is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    start_below_band is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    summer_dhw_only is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  CLAIMED tariff_plus_two_zone: 813 leaves moved (baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit)
+         tariff_plus_two_zone.baseline_cost: 153.879316 vs 147.515574
+         tariff_plus_two_zone.compressor_starts: 4 vs 3
+         tariff_plus_two_zone.deferred_energy_cost: 10.069566 vs 11.456448
+  CLAIMED valve_storage: 594 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         valve_storage.baseline_cost: 129.250849 vs 128.251414
+         valve_storage.buffer_temp_trajectory[3]: 32.944015 vs 32.94379
+         valve_storage.buffer_temp_trajectory[4]: 33.293556 vs 33.298366
+  CLAIMED valve_storage_flat_prices: 886 leaves moved (A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit)
+         valve_storage_flat_prices.baseline_cost: 107.513268 vs 107.700926
+         valve_storage_flat_prices.buffer_temp_trajectory[1]: 31.400331 vs 32.281585
+         valve_storage_flat_prices.buffer_temp_trajectory[2]: 30.610182 vs 32.596782
+  CLAIMED valve_storage_low_target: 641 leaves moved (A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit)
+         valve_storage_low_target.baseline_cost: 127.893059 vs 128.109572
+         valve_storage_low_target.buffer_temp_trajectory[1]: 33.075559 vs 33.193944
+         valve_storage_low_target.buffer_temp_trajectory[2]: 34.101185 vs 34.009943
+  CLAIMED valve_storage_small_tank: 795 leaves moved (baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit)
+         valve_storage_small_tank.baseline_cost: 127.884068 vs 128.182543
+         valve_storage_small_tank.buffer_temp_trajectory[1]: 31.832139 vs 32.932979
+         valve_storage_small_tank.buffer_temp_trajectory[2]: 32.096499 vs 33.064411
+  CLAIMED valve_storage_smart_write: 595 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         valve_storage_smart_write.baseline_cost: 129.250849 vs 128.251414
+         valve_storage_smart_write.buffer_temp_trajectory[1]: 32.281225 vs 32.283412
+         valve_storage_smart_write.buffer_temp_trajectory[2]: 32.597131 vs 32.599803
+  CLAIMED valve_upper_direct_slab: 557 leaves moved (baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit)
+         valve_upper_direct_slab.baseline_cost: 126.300702 vs 126.206839
+         valve_upper_direct_slab.buffer_temp_trajectory[20]: 32.722322 vs 32.723085
+         valve_upper_direct_slab.buffer_temp_trajectory[21]: 30.161316 vs 30.236633
+  ok    wide_band is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    winter_single_dhw is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  ok    winter_single_no_dhw is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here
+  CLAIMED winter_two_zone_dhw: 414 leaves moved (baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit)
+         winter_two_zone_dhw.baseline_cost: 153.879316 vs 147.515574
+         winter_two_zone_dhw.deferred_energy_cost: 17.022958 vs 10.708553
+         winter_two_zone_dhw.displace_schedule[22]: 13.2 vs 13.3
+  CLAIMED winter_two_zone_no_dhw: 555 leaves moved (baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners)
+         winter_two_zone_no_dhw.baseline_cost: 139.048153 vs 132.684411
+         winter_two_zone_no_dhw.deferred_energy_cost: 17.076639 vs 11.327742
+         winter_two_zone_no_dhw.displace_schedule[20]: 16.6 vs 16.2
+  CLAIMED wood_coil: 739 leaves moved (baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit)
+         wood_coil.baseline_cost: 144.082013 vs 143.082577
+         wood_coil.buffer_temp_trajectory[1]: 31.986588 vs 32.862813
+         wood_coil.buffer_temp_trajectory[2]: 35.39745 vs 36.278087
+  CLAIMED wood_two_tank: 664 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         wood_two_tank.baseline_cost: 129.250849 vs 128.251414
+         wood_two_tank.buffer_temp_trajectory[1]: 35.452724 vs 35.437292
+         wood_two_tank.buffer_temp_trajectory[2]: 38.836657 vs 38.814679
+  CLAIMED wood_two_tank_smart_write: 733 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         wood_two_tank_smart_write.baseline_cost: 129.250849 vs 128.251414
+         wood_two_tank_smart_write.buffer_temp_trajectory[1]: 35.448142 vs 35.447068
+         wood_two_tank_smart_write.buffer_temp_trajectory[2]: 38.829511 vs 38.831368
+
+8 MAY-DRIFT SCENARIO(S) MOVED, plan only
+These fixtures are non-reproducible across BLAS builds; only
+diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+is printed rather than judged:
+  capacity_tariff_15min: #1207 keep-gate (2e-2 -> 2e-5), owner
+  confidence_margins: #4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation
+  direct_flow_carnot: #1207 keep-gate (2e-2 -> 2e-5), widened
+  flat_prices: #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+  fuse_guard: #1207 keep-gate (2e-2 -> 2e-5), widened to the
+  narrow_band: #1207 keep-gate (2e-2 -> 2e-5), owner directive
+  precip_snow: #1207 keep-gate (2e-2 -> 2e-5), widened to the
+  shoulder: #1207 keep-gate (2e-2 -> 2e-5), owner directive
+Read the leaf diffs above. Never re-record them on a
+machine where golden.py already reports them as DIFF.
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against b1664ef07e3fa44f15db86339a46a1a063e71bfd
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
