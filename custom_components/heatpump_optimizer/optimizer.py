@@ -3335,17 +3335,24 @@ class SolveInputs:
     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
 
 
-def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
-    """A forecast's weather as one solve reads it, ``n_steps`` long: calm, dry
-    and dark where a series is missing, the rest cut to the horizon."""
-    wind_speeds, precipitation, solar_radiation = weather_or_calm(
-        n_steps, series.wind_speeds, series.precipitation, series.solar_radiation
-    )
-    # Forecast humidity (#21), normalised to horizon length; short series pad
-    # with NaN, which the model reads as "unknown, use the ambient value" —
-    # never as 0 % humidity. An all-NaN series is the same as none at all,
-    # and dropping it keeps the objective's inner loop free of per-step
-    # lookups that can only fall back.
+OUTDOOR_ANCHOR_TAU_HOURS = 6.0
+
+
+def _anchor_outdoor(outdoor_temps: np.ndarray, measured: float | None, dt: float) -> np.ndarray:
+    """Anchor forecast outdoor temperatures to the live thermometer with exponential decay (#4934)."""
+    if measured is None or not outdoor_temps.size:
+        return outdoor_temps
+    ot = np.asarray(outdoor_temps, dtype=float)
+    delta = float(measured) - float(ot[0])
+    if not math.isfinite(delta) or abs(delta) <= 1e-9:
+        return outdoor_temps
+    return ot + delta * np.exp(-np.arange(ot.size, dtype=float) * (dt / OUTDOOR_ANCHOR_TAU_HOURS))
+
+
+def _horizon_weather(series: ForecastSeries, n_steps: int, measured_outdoor: float | None = None, dt: float = 0.25) -> WeatherSeries:
+    """A forecast's weather as one solve reads it, ``n_steps`` long: calm, dry, dark where missing."""
+    wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, series.wind_speeds, series.precipitation, series.solar_radiation)
+    # Forecast humidity (#21), padded with NaN ("unknown"); all-NaN drops to None.
     humidity = series.humidity
     if humidity is not None:
         hum = np.asarray(humidity, dtype=float)
@@ -3373,7 +3380,7 @@ def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
         else:
             room_heat_kw = None
     return WeatherSeries(
-        outdoor_temps=series.outdoor_temps[:n_steps], wind_speeds=wind_speeds[:n_steps],
+        outdoor_temps=_anchor_outdoor(series.outdoor_temps[:n_steps], measured_outdoor, dt), wind_speeds=wind_speeds[:n_steps],
         precipitation=precipitation[:n_steps], solar_radiation=solar_radiation[:n_steps],
         humidity=humidity, external_heat_kw=external_heat_kw, room_heat_kw=room_heat_kw,
         second_source=priced_source(series.second_source, series.source_cost, n_steps)[0],
@@ -4656,17 +4663,9 @@ class HeatPumpOptimizer:
         steps rest on published market data rather than on the learned
         diurnal prior.
 
-        The limits' ``space_blocked`` / ``dhw_blocked`` say that the heat
-        pump's *observed operating mode* cannot serve that channel at all — a
-        unit in ``heat`` makes no hot water, a unit in ``DHW`` or ``cool``
-        heats no rooms. They are not a preference and not a manual pin: the
-        pin-safety loop below releases forced-off pins when a floor would be
-        breached, and doing that here would put back power the hardware
-        refuses to draw. So a blocked channel stays blocked, its floor is left
-        unmet, and the reason codes say ``pump_mode`` rather than ``idle`` so
-        the shortfall is visible instead of looking like the optimizer
-        declining to run. Both default to False, which is byte-for-byte the
-        previous behaviour.
+        ``space_blocked`` / ``dhw_blocked`` reflect the pump's observed mode
+        (hardware-refused channels stay blocked with ``pump_mode`` reasons,
+        never released by pin-safety). Both default to False.
         """
 
         t_start = _time_mod.monotonic()
@@ -4688,7 +4687,7 @@ class HeatPumpOptimizer:
         n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)
         dt = self.config.dt_hours
 
-        weather = _horizon_weather(series, n_steps)
+        weather = _horizon_weather(series, n_steps, initial_state.outdoor_temperature, dt)
         outdoor_temps, wind_speeds, precipitation, solar_radiation, humidity, external_heat_kw = (
             weather.outdoor_temps, weather.wind_speeds, weather.precipitation,
             weather.solar_radiation, weather.humidity, weather.external_heat_kw)

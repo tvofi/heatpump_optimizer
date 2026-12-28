@@ -13798,4 +13798,78 @@ R.check("the penalty is split into each zone's own minimum and what is over the 
         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
         == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
 
+# -- #4931 widened: every worker caller stays silent at WARNING under WORKER_STOPPING
+import ast as _w4931_ast  # noqa: E402
+import asyncio as _w4931_aio  # noqa: E402
+import logging as _w4931_log  # noqa: E402
+
+
+def _w4931_capture(coro_fn):
+    records = []
+    handler = _w4931_log.Handler(_w4931_log.WARNING)
+    handler.emit = lambda rec: records.append(rec.getMessage())
+    lg = _w4931_log.getLogger("heatpump_optimizer")
+    lg.addHandler(handler)
+    try:
+        _w4931_aio.run(coro_fn())
+    finally:
+        lg.removeHandler(handler)
+    return records
+
+
+def _w4931_boom():
+    raise _lc_wp.ProcessWorkerUnavailable("process worker exited rc=None: write to closed file")
+
+
+# (a) Room history skipped via _best_effort_cycle_step(..., hass=...)
+_w4931_h_stop, _w4931_h_run = FakeHass(), FakeHass()
+_w4931_h_stop.data[_lc_sg.WORKER_STOPPING] = True
+_w4931_h_run.data[_lc_sg.WORKER_STOPPING] = False
+_lc_cm._FENCED_CAUSES.clear()
+_w4931_room_stop = _w4931_capture(lambda: _lc_cm._best_effort_cycle_step(_w4931_boom, "Room history skipped: %s", hass=_w4931_h_stop))
+_w4931_room_run = _w4931_capture(lambda: _lc_cm._best_effort_cycle_step(_w4931_boom, "Room history skipped: %s", hass=_w4931_h_run))
+R.check("#4931: Room history skipped logs nothing when WORKER_STOPPING is set; warns once when not set",
+        _w4931_room_stop == [] and len(_w4931_room_run) == 1 and "Room history skipped" in _w4931_room_run[0],
+        f"stop={_w4931_room_stop} run={_w4931_room_run}")
+
+# (b) What-if simulation failed via _warn_unless_stopping and _run_what_if
+_w4931_wi_stop = _w4931_capture(lambda: _w4931_aio.sleep(0) if _lc_cm._warn_unless_stopping(_w4931_h_stop, "What-if simulation failed: %s", RuntimeError("pipe closed")) is None else None)
+_w4931_wi_run = _w4931_capture(lambda: _w4931_aio.sleep(0) if _lc_cm._warn_unless_stopping(_w4931_h_run, "What-if simulation failed: %s", RuntimeError("pipe closed")) is None else None)
+_lc_cm._FENCED_CAUSES.clear()
+_w4931_rw_stop = _w4931_capture(lambda: _lc_cm._run_what_if(_lc_sg.SolveGate(), ((_w4931_boom, "Price tile skipped: %s"),), 30.0, _w4931_h_stop))
+_w4931_rw_run = _w4931_capture(lambda: _lc_cm._run_what_if(_lc_sg.SolveGate(), ((_w4931_boom, "Price tile skipped: %s"),), 30.0, _w4931_h_run))
+R.check("#4931: What-if simulation failed and _run_what_if log nothing when WORKER_STOPPING is set; warn when not set",
+        _w4931_wi_stop == [] and len(_w4931_wi_run) == 1 and "What-if simulation failed" in _w4931_wi_run[0]
+        and _w4931_rw_stop == [] and len(_w4931_rw_run) == 1 and "Price tile skipped" in _w4931_rw_run[0],
+        f"wi=({_w4931_wi_stop}, {_w4931_wi_run}) rw=({_w4931_rw_stop}, {_w4931_rw_run})")
+
+# (c) AST countermeasure: every caller of _await_off_loop / _await_optimize / _await_process in coordinator.py is audited
+_w4931_tree = _w4931_ast.parse((_SP_PKG / "coordinator.py").read_text(encoding="utf-8"))
+_w4931_targets = {"_await_off_loop", "_await_optimize", "_await_process"}
+_w4931_callers: set[str] = set()
+
+
+def _w4931_walk(node, enclosing="<module>"):
+    cur = node.name if isinstance(node, (_w4931_ast.FunctionDef, _w4931_ast.AsyncFunctionDef)) else enclosing
+    if isinstance(node, _w4931_ast.Call) and isinstance(node.func, _w4931_ast.Name) and node.func.id in _w4931_targets:
+        _w4931_callers.add(cur)
+    for child in _w4931_ast.iter_child_nodes(node):
+        _w4931_walk(child, cur)
+
+
+_w4931_walk(_w4931_tree)
+_w4931_audited = {
+    "_await_off_loop", "_await_optimize", "_replay_interval", "_hybrid_replayed",
+    "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
+    "_async_update_data", "_pipeline", "async_diagnose_interval",
+    "async_simulate", "_held_solve",
+}
+_w4931_coord_txt = (_SP_PKG / "coordinator.py").read_text(encoding="utf-8")
+R.check("#4931 AST countermeasure: every worker caller in coordinator.py is audited and stop-guarded",
+        _w4931_callers == _w4931_audited
+        and '"Room history skipped: %s", hass=self.hass)' in _w4931_coord_txt
+        and '_warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)' in _w4931_coord_txt,
+        f"callers={sorted(_w4931_callers)} diff={_w4931_callers ^ _w4931_audited}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
+

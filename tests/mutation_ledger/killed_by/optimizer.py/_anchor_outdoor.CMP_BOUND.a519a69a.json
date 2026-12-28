@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_anchor_outdoor CMP_BOUND a519a69a",
+  "killed_by": "tests/features_model.py",
+  "old": "    if not math.isfinite(delta) or abs(delta) <= 1e-9:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not math.isfinite(delta) or abs(delta) < 1e-9:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
