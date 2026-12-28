@@ -6,7 +6,7 @@
   "active_jobs": [
     "r12-post1500-w3-rev-batch-v-card-r3"
   ],
-  "updated_at": "2026-12-28T20:24:49Z",
-  "load_avg": 2.27,
-  "mem_free_mb": 14761
+  "updated_at": "2026-12-28T20:25:46Z",
+  "load_avg": 1.69,
+  "mem_free_mb": 14145
 }
