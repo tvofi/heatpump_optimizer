@@ -1,6 +1,11 @@
 {
   "job_id": "r12-post1500-w3-text-verify-strings",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T17:49:04Z"
+  "updated_at": "2026-12-28T18:16:24Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-v-strings",
+    "refs/heads/probe/text-verify-strings-13d700dc"
+  ],
+  "note": "Done (handoff/r12-batch-v-strings@426a32b2bf8b, probe/text-verify-strings-13d700dc@c13e0224d7d7). Merged 0e416f880c cleanly, fixed de.json frost_hold wording and menu_overview_setup ordering across strings.json + 6 translations. text_ledger 30/30, structure 25/25, config_flow_steps 1339/1339, JSON/leaf/placeholder/services parity PASS."
 }
