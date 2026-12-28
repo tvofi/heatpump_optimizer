@@ -655,15 +655,14 @@ const STRINGS = {
     // when configured -- the label reports that unit state: the optimizer
     // is not choosing to skip the channel, the pump cannot serve it.
     "reasons.pump_mode":
-      "Paused by the pump's operating mode (set on the unit itself)",
+      "Paused by the pump's operating mode",
     "reasons.pump_mode_dhw":
-      "No hot water: the pump's operating mode -- set on the unit -- " +
-      "cannot heat water (heat-only or cooling). Switch the unit to a " +
-      "mode that includes hot water.",
+      "No hot water: the pump's operating mode cannot heat water " +
+      "(heat-only or cooling). Switch the pump to a mode that includes " +
+      "hot water.",
     "reasons.pump_mode_space":
-      "No heating: the pump's operating mode -- set on the unit -- " +
-      "cannot heat rooms (hot-water-only or cooling). Switch the unit " +
-      "to a heating mode.",
+      "No heating: the pump's operating mode cannot heat rooms " +
+      "(hot-water-only or cooling). Switch the pump to a heating mode.",
     "reasons.idle": "Not heating",
     "reasons.boost": "A boost you turned on",
     "reasons.block": "A block you turned on",
@@ -5707,8 +5706,8 @@ const STRINGS = {
     "plan.history_loading": "Indlæser historik…",
     "plan.history_unavailable": "Ingen registreret historik for disse sensorer — recorderen er måske slukket, eller fortiden blev aldrig registreret.",
     "plan.price_estimated": "Prisen er estimeret, endnu ikke offentliggjort",
-    "plan.shared_step_tooltip": "Delt trin: pumpen skifter mellem kredse (varmt brugsvand først som standard, eller rumopvarming først efter anlægsreglen). Samlet {kw} kW holder sig under pumpens maksimum.",
-    "plan.shared_band_title": "Rumopvarmning og varmt brugsvand deler disse kvarterer: pumpen skifter mellem kredse inden for hvert trin (varmt brugsvand først som standard, eller rumopvarming først efter anlægsreglen). Deres samlede effekt overstiger aldrig varmepumpens maksimum — det er tidsdeling, ikke dobbeltbooking.",
+    "plan.shared_step_tooltip": "Delt trin: pumpen skifter mellem kredse (varmt brugsvand først som standard, eller rumopvarmning først efter anlægsreglen). Samlet {kw} kW holder sig under pumpens maksimum.",
+    "plan.shared_band_title": "Rumopvarmning og varmt brugsvand deler disse kvarterer: pumpen skifter mellem kredse inden for hvert trin (varmt brugsvand først som standard, eller rumopvarmning først efter anlægsreglen). Deres samlede effekt overstiger aldrig varmepumpens maksimum — det er tidsdeling, ikke dobbeltbooking.",
     "reasons.comfort_floor": "Holder minimumstemperaturen",
     "reasons.room_floor": "Hæver bunden for et rum under sit mål",
     "reasons.cheap_price": "Billigste timer",
@@ -9116,7 +9115,7 @@ function setupSvgHtml(topo, ctx) {
 // the text, pill and tile pairs on these literals, and tests/card_browser.mjs's
 // P9 grid what Chromium paints. Each entry holds its light and dark literal,
 // plus the Home Assistant variable it stands for where there is one. Where a token read carries a fallback, the stylesheet writes the LIGHT
-// literal; so the source reads as plain CSS; `themeFallbacks` swaps
+// literal so the source reads as plain CSS; `themeFallbacks` swaps
 // each `var(--hpo-x, <light>)` for the dark literal when the card is dark.
 const CARD_TOKENS = {
   "--hpo-primary": { ha: "--primary-color", light: "#03a9f4", dark: "#03a9f4" },
@@ -23449,18 +23448,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       <div class="tooltip" hidden></div></div>`;
   }
 
-  /** Monthly savings page: renders the savings breakdown from `_plan_monthly_savings`.
-   *
-   * Drawn from the `setup_topology` attribute the plan sensors publish --
-   * the same description the options flow's overview renders, emitted by the
-   * coordinator so the two can never disagree. Live readings come straight
-   * from `hass.states`, which is fresher than anything routed through the
-   * coordinator and free.
-   *
-   * Static inline SVG, hand-written like the rest of the card: no build
-   * step, no dependencies. Composed here from `setup` (the diagram, the
-   * picker) and `layout` (the editor's bar and its working drawing).
-   */
+  /** Monthly savings page: renders the savings breakdown from `_plan_monthly_savings`. */
   _savingsPageHtml() {
     const st = this.plan.statEntity("_plan_monthly_savings");
     const rows = Array.isArray(attrsOf(st).savings_months)

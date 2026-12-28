@@ -11230,7 +11230,7 @@ const slotHit = (card, key) => {
 
 // --- C1 (#558): the chart's graphical objects, in BOTH default themes ------
 //
-// The shipped witness (tests/card_browser.mjs) measures text and graphical sites across light and dark themes, so nothing here was ever measured: a stroke, a
+// tests/card_browser.mjs measures text and graphics across themes; these checks also inspect raw markup: a stroke, a
 // fill and a marker are not text, and a dark card is not a light one. These
 // checks read the rendered chart markup, resolve each `var(--token,fallback)`
 // against Home Assistant's own default light and dark themes, composite any

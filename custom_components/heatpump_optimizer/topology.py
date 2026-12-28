@@ -1343,7 +1343,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
             + (f", {t('modelled as its own store')}" if two_tank else "")
         ]
         if not two_tank:
-            wood.append("  " + t("(modelled as heat into the heat-pump tank)"))
+            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or slab (without one))"))
         # The valve-outlet probe's slot lives on the wood tank here (or on
         # the 4-way valve in the two-tank layout, rendered above) — there is
         # no separate wood-valve section since v4.0.0.

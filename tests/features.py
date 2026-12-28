@@ -14438,10 +14438,10 @@ _folded = _topo.render_text_summary(
 )
 R.check(
     "the wood abstraction is admitted in prose where it still runs",
-    "modelled as heat into the heat-pump tank" in _folded
+    "modelled as wood heat into the buffer (with a valve) or slab (without one)" in _folded
     and "Buffer tank: 750 L" in _folded,
     "issue #40: a flue switch without a probe still folds wood heat into "
-    "the heat-pump tank, and the summary must keep saying so",
+    "the buffer (with a valve) or slab (without one), and the summary must keep saying so",
 )
 
 
@@ -65334,7 +65334,7 @@ R.check(
 # [DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX]. So `ua / C_tank` -- the
 # fraction of stored heat lost per hour -- does not depend on the tank's
 # volume, and neither does any temperature the planner derives from it. The
-# simulator reads `ua` raw. The planner reads `ua` directly (no `max(ua, 1e-6)` floor remains), a floor that binds below about 0.43 L at the minimum rate,
+# simulator reads `ua` raw. The planner reads `ua` directly (no `max(ua, 1e-6)` floor remains; that floor used to bind below about 0.43 L at the minimum rate,
 # a volume the service's POSITIVE_PARAM_FLOOR (0.01 L) admits.
 #
 # The property each arm checks: with power scaled by the tank's capacity,

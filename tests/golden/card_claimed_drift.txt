@@ -895,3 +895,36 @@
 # R12-OUTSIDE-REPORT-LEARN-WHY: the Why now header says in its hover what its rows
 # are now, the plan with and without the current run. The one state that draws the
 # headline moves on that text only.
+
+# R12-TEXT-verify-card: edited STRINGS keys (headline.score_title,
+# series.heat_note, slots.lane_aria, plan.shared_step_tooltip,
+# plan.shared_band_title, setup.wood_caption, advisor.optin_heading) and da
+# typo fix (rumopvarmning). setup.wood_caption wraps to 3 rows in
+# setup_single_buffer and picker_open_filtered (.setup-box height 133 -> 150,
+# .setup-svg viewBox 0 0 720 382 -> 0 0 720 399).
+score_open # headline.score_title copy update
+expanded_plan # slots.lane_aria / series.heat_note copy update
+what_if_off # slots.lane_aria / series.heat_note copy update
+expanded_zoomed # slots.lane_aria / series.heat_note copy update
+draft_dirty_menu_open # slots.lane_aria / series.heat_note copy update
+draft_mid_drag # slots.lane_aria / series.heat_note copy update
+whatif_edited # slots.lane_aria / series.heat_note copy update
+whatif_weekly # slots.lane_aria / series.heat_note copy update
+override_active # slots.lane_aria / series.heat_note copy update
+shared_steps # plan.shared_step_tooltip / plan.shared_band_title copy update
+shared_steps_hover # plan.shared_step_tooltip / plan.shared_band_title copy update
+tooltip_hover # plan.shared_step_tooltip / series.heat_note copy update
+coarse_pointer # slots.lane_aria / series.heat_note copy update
+setup_single_buffer # setup.wood_caption copy update (wraps 2 -> 3 rows, height +17)
+advisor_page # advisor.optin_heading copy update
+advisor_empty # advisor.optin_heading copy update
+picker_open_filtered # setup.wood_caption copy update (wraps 2 -> 3 rows, height +17)
+wood_whatif # slots.lane_aria / series.heat_note copy update
+away_toggle # slots.lane_aria / series.heat_note copy update
+away_return # slots.lane_aria / series.heat_note copy update
+away_status # slots.lane_aria / series.heat_note copy update
+history_panned # slots.lane_aria / series.heat_note copy update
+history_deep_panned # slots.lane_aria / series.heat_note copy update
+history_no_power # slots.lane_aria / series.heat_note copy update
+history_unavailable # slots.lane_aria / series.heat_note copy update
+history_pending # slots.lane_aria / series.heat_note copy update
