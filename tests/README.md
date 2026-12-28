@@ -44,13 +44,11 @@ name.
 
 ### The gate lock on a shared box
 
-`tests/stress.py` measures this machine while it solves, so only one agent on
-a box may run it at a time. `run.sh` takes the lease or slot
-`tests/gate_lock.py needs-lease` names, or none; lease terms, queue order,
-`renew` exit codes, and `take`/`renew`/`release` commands are owned by
-`dev/governance/rules/gate-scoping.md`. Whoever runs `stress.py` under the lease
-holds `flock` on `/tmp/hpo-gate.lock/flock`, so a crash drops it and the next
-waiter takes at once (#404).
+`tests/stress.py` and `tests/harness_headers.py` measure this machine, so
+only one run holds either at once. `run.sh` takes what `tests/gate_lock.py
+needs-lease` names (lease, slot, or none); terms, queue, `renew` codes, and
+`take`/`renew`/`release` live in `dev/governance/rules/gate-scoping.md`. The
+lease holds `flock` on `/tmp/hpo-gate.lock/flock`, so a crash drops it (#404).
 
 ### How a closure is derived
 
@@ -157,19 +155,17 @@ failed. So the closures cannot silently drift out of date behind a refactor;
 the run that would have caught the drift is the same run that reports it.
 
 On a pull request, `closures` runs unconditionally (`if: ${{ !cancelled() }}`);
-on a `skip` diff (all changed files INERT and unrecorded), its `Fast arm` step
-re-derives `tests/closure.py affected` and reports `success` without
-re-deriving the table — so `skip` means the table was **not checked on this
-PR**, only on a non-skip run or full push to `main`.
+on a `skip` diff, `Fast arm` re-derives `tests/closure.py affected` and passes
+without checking the table, and `MACHINERY_IDLE` stands it down on product-only
+PRs and light pushes — until a full run or non-light push to `main`.
 
 Three CI jobs repair mechanical failures on same-repo pull requests:
 `closures-autofix` for `UNDER-SCOPED`, `claims-autofix` for `INHERITED CLAIMS`,
 `mutation-autofix` for killed unpinned mutants. **Do not open a second PR, run
 Darwin `--single`, hand-empty a claim file or pin by hand for any of them** — wait for the bot commit and the dispatched recheck, and key on
-the job's summary line rather than its conclusion, because green covers both
-"repaired and pushed" and "nothing was owed". `.cursor/rules/ci-autofix.mdc` is
-the policy: which statuses mean a commit is coming, which mean none is, and
-what to do in each case.
+the summary line, not the conclusion, because green covers both
+"repaired and pushed" and "nothing was owed". `dev/governance/rules/ci-autofix.md`
+(which generates `.cursor/rules/ci-autofix.mdc`) defines each status and action.
 
 If you have changed what a test reaches — new fixture, new import, a script
 that starts reading a file it did not before — push the code change and
@@ -419,7 +415,10 @@ there rather than from a copy. Two entries constrain `run.sh`:
 `card_browser.mjs` and `nightly_ha.py` must never run in `run.sh` (no Chromium
 or Docker there); `nightly_ha.py` never gates a PR, whereas `card_browser.mjs`
 gates PRs via `tests / browser` (`tools/ci/gate.py`'s `REQUIRED`; see below).
-`replay.py` runs in the nightly `slow` job instead (`.github/workflows/nightly.yml`).
+`replay.py` runs in the nightly `slow` job (`.github/workflows/nightly.yml`)
+and in the unrequired, scoped `replay` job (`.github/workflows/tests.yml`,
+gated by `tests/closure.py`'s `replay_reach`); the `replay` job also runs
+`tools/replay/install_replay.py --self-test`.
 `derive_closures.sh` is not excluded because it was never in scope: the loop
 globs `tests/*.py tests/*.mjs`, so a `.sh` is not a candidate for wiring.
 

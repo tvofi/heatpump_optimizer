@@ -21646,8 +21646,8 @@ import dbg_bundle_gen as _dbg_gen  # noqa: E402
 import release_speed as _release_speed  # noqa: E402
 import install_replay as _install_replay  # noqa: E402
 
-# R12-OWNER-INSTALL-REPLAY: the replay itself needs two trees and is run by
-# hand (--self-test); what holds on the register and the refusals holds here.
+# R12-OWNER-INSTALL-REPLAY: the two-tree replay is run by hand; its
+# --self-test runs in the scoped replay job (.github/workflows/tests.yml).
 _ir_described = _install_replay.load_register()["described"]
 _ir_refused = {
     d["install"]: errs for d in _ir_described
