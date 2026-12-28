@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4962-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T16:00:19Z"
+  "updated_at": "2026-12-28T16:24:11Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4962-r2-9cd53d65"
+  ],
+  "note": "verdict merge c29e1417880e at 7388b12b10 (bus-nonce 9cd53d657e4939773dd620de25a7e66d); all 5 prior blockers resolved, actuation 716/716, guard_pins 670/670, typing_ruler --mypy 9/9, structure/closure/delta mutants ok"
 }

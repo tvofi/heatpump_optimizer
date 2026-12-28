@@ -2,11 +2,10 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-post1500-w2-rev-batch-q-ag-r4",
-    "r12-post1500-w2-rev-4962-r2",
     "r12-post1500-w2-rev-pr-mm"
   ],
-  "updated_at": "2026-12-28T16:22:06Z"
+  "updated_at": "2026-12-28T16:24:11Z"
 }
