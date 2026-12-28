@@ -13813,7 +13813,7 @@
     "stage": "in-progress",
     "note": "Reviewed, merge: Fix review: merge 4193d9379b88a19c3da9b872f2291e93c9f27a00 (probe/pre-move-m8-4193d937-local 98181e31). Lands after circulation r3.",
     "pr": 4966,
-    "commit": "83b7469d31700567fe331fec9a4191a9a0ea3136"
+    "commit": "008a0eab895e57676093632889053e49bf2e4a88"
    },
    "carry": [
     "Ruling on M8-DR4 (coordinator, 2026-12-25): \"M8 starts on the merge of R12-OWNER-CIRCULATION-PLANNING; the edge is added. The move is scripted, so waiting costs a re-run, going first would make the other branch redo 21 functions by hand.\" M8-DR8 and M8-DR9 (the boundary check lets plain containers be changed): probe/design-review-r12-move-m8-d412c220-local 0bd8ef38b2."
