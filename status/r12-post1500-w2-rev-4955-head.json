@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4955-head",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T16:20:44Z"
+  "state": "done",
+  "updated_at": "2026-12-28T16:37:03Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4955-0ed3bf11@b5a4fa3432024af185b0f65263ceaf54e5d13889"
+  ],
+  "note": "Fix review: blocked baa13de515e4454a47240fea417de131ed2d02d8 (bus-nonce 0ed3bf11b521d8e1f260aaa017e714d8); regret_oracle.py step_minutes=0 bypasses Refuse, len(costs)==1 yields 0.0, harness_headers.py misses import_module(name=...) and loop-body imports before pins"
 }
