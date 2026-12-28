@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from functools import partial
 from types import MappingProxyType, SimpleNamespace
-from typing import TYPE_CHECKING, Any
+from typing import cast, TYPE_CHECKING, Any
 
 import numpy as np
 from homeassistant.components.recorder import get_instance
@@ -145,7 +145,7 @@ def _tank_hours(
     if kept is None or not _hours_known(params, live):
         return None
     start = 0.0 if since is None else since.timestamp()
-    return kept & np.array([at.timestamp() >= start and _asked(params, plan, at) for at in when])
+    return np.asarray(kept & np.array([at.timestamp() >= start and _asked(params, plan, at) for at in when]))
 
 
 def _power(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:
@@ -260,8 +260,8 @@ async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     registry = er.async_get(hass)
     own = {role: found for role, (platform, key, _out) in _OWN.items()
            if (found := registry.async_get_entity_id(platform, const.DOMAIN, f"{entry.entry_id}_{key}"))}
-    entity_ids = sorted({config.get(key) for key in (*ROLES, *_OTHERS.values())} - {None, ""} | set(own.values()))
-    day, rows = round(24 / SAMPLE_H), {entity_id: [] for entity_id in entity_ids}
+    entity_ids: list[str] = sorted(cast("set[str]", {config.get(key) for key in (*ROLES, *_OTHERS.values())} - {None, ""}) | set(own.values()))
+    day, rows = round(24 / SAMPLE_H), dict[str, list[Any]]({entity_id: [] for entity_id in entity_ids})
     if "recorder" in hass.config.components:
         for back in range(SPAN.days, 0, -1):
             start = end - timedelta(days=back)

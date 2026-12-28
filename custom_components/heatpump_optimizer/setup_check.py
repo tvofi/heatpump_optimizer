@@ -112,7 +112,7 @@ def _heating(e: Evidence, on: np.ndarray) -> np.ndarray | None:
     for a, b in (("pump_supply", "pump_return"), ("house_supply", "house_return"), ("house_supply", "loop_return")):
         if a in e.c and b in e.c and "indoor" in e.c:
             air = np.fmax(e.c["indoor"], e.c.get("outdoor", e.c["indoor"]))
-            return on & ((said == 0) | (np.isnan(said) & ((e.c[a] + e.c[b]) / 2 > air)))
+            return np.asarray(on & ((said == 0) | (np.isnan(said) & ((e.c[a] + e.c[b]) / 2 > air))))
     return None if np.isnan(said).all() else on & (said == 0)
 
 

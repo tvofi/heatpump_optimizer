@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import cast, TYPE_CHECKING, Any
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant
@@ -140,8 +140,8 @@ def check_step(
             suggestions = _filter_suggestions(raw_suggestions, flow._current, validate)
             shown, actions = await _shown(flow, evidence, verdicts, suggestions)
             flow._setup_check = (_leads_to(verdicts, page_of), shown, actions, evidence, verdicts, live_rows)
-            return flow.async_show_form(
-                step_id=STEP, data_schema=vol.Schema({}), last_step=False, description_placeholders=shown)
+            return cast("ConfigFlowResult", flow.async_show_form(
+                step_id=STEP, data_schema=vol.Schema({}), last_step=False, description_placeholders=shown))
         wanted, shown, actions, _ev, _verdicts, _live = flow._setup_check
         if not wanted and not actions:
             return await settings_index.parent_menu(flow, nodes, STEP)
@@ -151,7 +151,7 @@ def check_step(
         options |= actions
         for node in back:
             options |= await settings_index.translated_menu(flow.hass, "options", node.menu, {node.step: node.label})
-        return flow.async_show_menu(step_id=STEP, menu_options=options, description_placeholders=shown)
+        return cast("ConfigFlowResult", flow.async_show_menu(step_id=STEP, menu_options=options, description_placeholders=shown))
 
     return step
 
@@ -176,9 +176,9 @@ async def _apply_placeholders(
 async def _refusal_form(
     flow: Any, item: setup_check.Suggestion, fresh: Mapping[str, Any], code: str,
 ) -> ConfigFlowResult:
-    return flow.async_show_form(
+    return cast("ConfigFlowResult", flow.async_show_form(
         step_id=APPLY_STEP, data_schema=_CONFIRM_SCHEMA, errors={"base": code},
-        description_placeholders=await _apply_placeholders(flow.hass, item, fresh))
+        description_placeholders=await _apply_placeholders(flow.hass, item, fresh)))
 
 
 async def _confirm_apply(
@@ -217,9 +217,9 @@ def apply_step(
             item = next((s for s in suggestions if s.key == key and not s.why_refused), None)
             if item is None:
                 return await settings_index.parent_menu(flow, nodes, STEP)
-            return flow.async_show_form(
+            return cast("ConfigFlowResult", flow.async_show_form(
                 step_id=APPLY_STEP, data_schema=_CONFIRM_SCHEMA,
-                description_placeholders=await _apply_placeholders(flow.hass, item, fresh))
+                description_placeholders=await _apply_placeholders(flow.hass, item, fresh)))
         return await _confirm_apply(flow, nodes, validate, key, suggestions, fresh)
 
     return step

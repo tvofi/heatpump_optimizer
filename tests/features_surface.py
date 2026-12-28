@@ -569,7 +569,7 @@ _br_table("a drawing's zones are the house's groups, those past the valve apart;
           lambda two, groups: _br_topo._zone_places(two, groups),
           ((False, ()), (["upper_zone"], ["upper_zone", "lower_zone"], ["upper_zone"], ["lower_zone"])),
           ((True, (_br_slab, _br_replace(_br_rads, bypasses_valve=True))),
-           ([_br_plant.zone_place("s"), _br_plant.zone_place("r")],) * 2 + ([_br_plant.zone_place("s")], [_br_plant.zone_place("r")])))
+           ([_br_plant.zone_place("s"), _br_plant.zone_place("r")],) * 2 + ([_br_plant.zone_place("r")], [_br_plant.zone_place("s")])))
 
 R.section("Batch C: the house's figures, its tanks and a night's answer, each case by itself")
 
@@ -12452,6 +12452,9 @@ _SF_UNATTRIBUTED = {
     "fault_hold.py::_move": "one domain-wide repair; the module keeps its own holders",
     "fault_hold.py::_clear": "deleted once no entry holds",
     "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
+    "coordinator.py::_clear_worker_fallback": "deleted once no entry holds _WORKER_FALLBACK_CAUSES",
+    "setup_history.py::async_repairs": "entry id in the issue id; reload must not drop an ignored answer",
+    "setup_history.py::forget": "entry id in the issue id; clears on entry removal",
     "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
     "repairs.py::_apply_connect": "the domain's one scenario offer, answered",
     "scenario_offer.py::*": "the domain's one scenario offer",
@@ -13953,7 +13956,7 @@ def _ze_away(change):
     """The zones' floors, and how far away lowered each, in a house saved before ``change`` to its band."""
     config = _ZeOC.from_mapping({**_ze_saved_in(_ze_base, _ZE_FOUR), **change})
     bands, _ = _ze_aw.solve_bands(config, _fl_types.SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0),
-                                  _ze_aw.AwayState(active=True, target_temperature=16.0))
+                                  _ze_aw.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0))
     gone = _ze_dc.replace(config, **bands)
     return [z.min_temp for z in _ze_zs.zone_configs(gone)], _ze_zs.zone_away_drops(gone, config.min_temp - gone.min_temp)
 
@@ -13970,7 +13973,7 @@ R.check("away lowers each zone's floor from the one it has at home, the house's 
 def _ze_day(change=None, until=None):
     """Each zone's (floor, ceiling, day, night target) at 21:00 and 09:00 with the house away until ``until``."""
     config = _ZeOC.from_mapping({**_ze_saved_in(_ze_base, _ZE_FOUR), **(change or {})})
-    away = _ze_aw.AwayState(active=until is not None, target_temperature=16.0, return_time=until)
+    away = _ze_aw.AwayState(active=until is not None, target_temperature=16.0, setback_temperature=16.0, return_time=until)
     with _ze_mock.patch.object(_ze_aw, "_planned_end", lambda _config, _state: until):
         bands, _ = _ze_aw.solve_bands(config, _fl_types.SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0), away)
     return [[(own.in_force_at(at).min_temp, own.in_force_at(at).max_temp, own.in_force_at(at).comfort_temp_day)
@@ -14347,9 +14350,9 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-# Starting at 18.3 C heats at step 0 (above 18.0 + 0.15 C) for the 17.5 C night floor;
-# from 19.0 C the #4952 solver finds a cheaper coasting plan (idle_coasting at step 0).
-_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 18.3, two_zone_enabled=True, buffer_tank_volume=500.0)
+# With rounded comfort corners (e693d46722), (4.0, 19.0) coasts to the 17.5 C night floor at -1.21% objective;
+# at (-6.0, 18.6) pre-heating at the dearest price for the later 18.0 C upper-floor minimum sits cleanly inside the optimal plateau.
+_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}
@@ -14357,7 +14360,7 @@ R.check("the reported house heats at the dearest price for a floor it is above n
         "names the upper zone, its minimum, and where and when it would be under it",
         _why_far.power_schedule[0] > 0.05 and _why_now["price"] == 3.0 and _why_far.upper_temp_trajectory[1] > 18.15
         and _why_now["space_reason"] == "later_floor" == _why_space["reason"] and _why_space["channel"] == "space"
-        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 17.5 and _why_floor["without_c"] < 17.5
+        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 18.0 and _why_floor["without_c"] < 18.0
         and datetime.fromisoformat(_why_floor["at"]) > _WHY_T0 + timedelta(hours=1), str(_why_now["why_now"]))
 _why_rows = _why_space["drivers"]
 R.check("its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to "
@@ -14762,7 +14765,7 @@ for _ds_lbl, _ds_grps, _ds_tz in (("2g_off", _ds_g2, "off"), ("3g_off", _ds_g3, 
     _ds_ok = len(_ds_zg.validate_zone_groups_payload(_ds_grps)) == len(_ds_grps)
     _ds_p = _ds_tm.ThermalParameters.from_config({
         "zone_groups": _ds_grps, "mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0,
-        "internal_gains": 0.5, "two_zone_mode": _ds_tz,
+        "internal_gains": 0.5, "two_zone_mode": _ds_tz, "topology_layout": "valve_upper_direct_slab",
     })
     _ds_m = _ds_tm.ThermalModel(_ds_p)
     _ds_st = _ds_tm.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-15.0, buffer_tank_temperature=40.0)
