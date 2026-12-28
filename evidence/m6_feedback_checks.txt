@@ -1,0 +1,17 @@
+finder harness: dev/audit/harnesses/m6_feedback_checks.py from origin/design/r12-seam-actuation-feedback-p2-fresh (a4d4a60e502713cf7eb8d4078d393a2b294d1376)
+head (d8fb904b53e4bcf33e60e0b6cc3f14d9cf5ecd76): rc=0
+PASS point1_ceiling_outer_clamp: bounds=(46.7, 44.0) out=44.0
+PASS point1_ceiling_outer_clamp_offset_and_step
+PASS point2_default_10min_collapse: 2.0 (not 3.5) across _step_kw/_level_kw/_feedback_on/_feedback/desired/_served_split_kw
+PASS point2_collapsed_latch: 2.0 (vs unlatched 3.0)
+PASS point2_split_latch: 2.4 (vs unlatched 2.0)
+PASS served_split_kw_invariants
+PASS pass_origin_and_gap_reset: [(0, 'feedback_start'), (2, 'feedback_start'), (4, 'feedback_start'), (6, 'feedback')]
+PASS learn_offset_hold_expiry: min1=(1, 40.0, 0.06) min5=(5, 40.0, 0.3) min6=(6, 42.0, 0.3) min15=(15, 42.0, 0.3) min29=(29, 42.0, 0.3)
+PASS point1_m5_bound_matches: out=44.0
+PASS clock_step_back: spike=0.06 m5=0.06 (clamped at 0.0 min)
+PASS latched_split_dhw_below_floor: loaded_dbf=2.0 unloaded_split=2.0 unloaded_collapsed=3.5
+ALL_CHECKS_PASSED
+
+baseline (d8f38327b87267b91f14ac81d5583ce166e986e0): rc=1
+TypeError: _feedback_bounds() missing 1 required positional argument: 'inlet'

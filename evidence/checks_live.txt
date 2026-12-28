@@ -1,0 +1,48 @@
+completed    | success    | CodeQL                                     | 2026-12-28T14:01:35Z -> 2026-12-28T14:01:38Z
+completed    | skipped    | arch-score                                 | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | arch-score / arch-score                    | 2026-12-28T14:08:56Z -> 2026-12-28T14:11:30Z
+completed    | skipped    | budget-raise-gate                          | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | budget-raise-gate / budget-raise-gate      | 2026-12-28T14:08:57Z -> 2026-12-28T14:10:44Z
+completed    | cancelled  | cancel-superseded                          | 2026-12-28T13:58:47Z -> 2026-12-28T13:59:19Z
+completed    | success    | cancel-superseded                          | 2026-12-28T14:06:47Z -> 2026-12-28T14:08:29Z
+completed    | skipped    | codeql                                     | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | codeql / Analyze (actions)                 | 2026-12-28T14:09:12Z -> 2026-12-28T14:10:08Z
+completed    | success    | codeql / Analyze (javascript-typescript)   | 2026-12-28T14:08:57Z -> 2026-12-28T14:10:25Z
+completed    | success    | codeql / Analyze (python)                  | 2026-12-28T14:08:57Z -> 2026-12-28T14:11:49Z
+completed    | cancelled  | gate                                       | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | skipped    | governance                                 | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | governance / env-matrix                    | 2026-12-28T14:08:56Z -> 2026-12-28T14:20:46Z
+completed    | cancelled  | governance / instrument-self-tests         | 2026-12-28T14:08:57Z -> 2026-12-28T14:54:11Z
+completed    | success    | governance / policy-docs                   | 2026-12-28T14:08:57Z -> 2026-12-28T14:21:15Z
+completed    | skipped    | governance / record                        | 2026-12-28T14:08:50Z -> 2026-12-28T14:08:49Z
+completed    | success    | governance / wave-script                   | 2026-12-28T14:08:56Z -> 2026-12-28T14:10:35Z
+completed    | skipped    | hassfest                                   | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | hassfest / hassfest                        | 2026-12-28T14:08:57Z -> 2026-12-28T14:09:30Z
+completed    | skipped    | kernel-points                              | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | skipped    | kernel-points                              | 2026-12-28T14:08:50Z -> 2026-12-28T14:08:49Z
+completed    | skipped    | pr-contract                                | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | cancelled  | prelude                                    | 2026-12-28T13:58:47Z -> 2026-12-28T13:59:06Z
+completed    | success    | prelude                                    | 2026-12-28T14:06:35Z -> 2026-12-28T14:08:49Z
+completed    | cancelled  | sweep-self                                 | 2026-12-28T13:59:07Z -> 2026-12-28T13:59:06Z
+completed    | skipped    | tests                                      | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | tests / arch-instrument                    | 2026-12-28T14:11:07Z -> 2026-12-28T14:15:14Z
+completed    | success    | tests / briefs                             | 2026-12-28T14:08:56Z -> 2026-12-28T14:11:13Z
+completed    | success    | tests / browser                            | 2026-12-28T14:11:06Z -> 2026-12-28T14:15:56Z
+completed    | skipped    | tests / claims-autofix                     | 2026-12-28T14:36:21Z -> 2026-12-28T14:36:20Z
+completed    | success    | tests / closure-scope                      | 2026-12-28T14:08:57Z -> 2026-12-28T14:11:00Z
+completed    | success    | tests / closures                           | 2026-12-28T14:11:06Z -> 2026-12-28T15:00:33Z
+completed    | skipped    | tests / closures-autofix                   | 2026-12-28T15:00:34Z -> 2026-12-28T15:00:34Z
+in_progress  | None       | tests / coverage                           | 2026-12-28T14:11:08Z -> None
+completed    | success    | tests / fast (3.14, 1/4)                   | 2026-12-28T14:11:07Z -> 2026-12-28T14:33:17Z
+completed    | success    | tests / fast (3.14, 2/4)                   | 2026-12-28T14:11:06Z -> 2026-12-28T14:31:39Z
+completed    | success    | tests / fast (3.14, 3/4)                   | 2026-12-28T14:11:11Z -> 2026-12-28T14:36:20Z
+completed    | success    | tests / fast (3.14, 4/4)                   | 2026-12-28T14:11:08Z -> 2026-12-28T14:25:31Z
+completed    | success    | tests / mutation                           | 2026-12-28T14:08:57Z -> 2026-12-28T14:38:34Z
+completed    | skipped    | tests / mutation-autofix                   | 2026-12-28T14:38:35Z -> 2026-12-28T14:38:35Z
+completed    | skipped    | tests / mutation-pins                      | 2026-12-28T14:38:35Z -> 2026-12-28T14:38:34Z
+completed    | skipped    | tests / nightly-ha                         | 2026-12-28T14:11:00Z -> 2026-12-28T14:11:00Z
+completed    | success    | tests / nightly-status                     | 2026-12-28T14:09:12Z -> 2026-12-28T14:09:33Z
+completed    | skipped    | tests / replay                             | 2026-12-28T14:11:00Z -> 2026-12-28T14:11:00Z
+completed    | success    | tests / typing                             | 2026-12-28T14:11:07Z -> 2026-12-28T14:12:34Z
+completed    | skipped    | validate                                   | 2026-12-28T13:59:06Z -> 2026-12-28T13:59:06Z
+completed    | success    | validate / validate-hacs                   | 2026-12-28T14:08:57Z -> 2026-12-28T14:09:36Z

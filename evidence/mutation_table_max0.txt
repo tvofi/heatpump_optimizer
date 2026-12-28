@@ -1,0 +1,14 @@
+cmd: python3 tests/mutation_table.py --scope changed --base origin/main --max 0
+rc: 0
+output:
+  247 unpinned site(s) of 11827 candidate sites, 247 at the ratchet base 4b559714ef6ed1d2aa1876036241ed89a947bfb3; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 3 production file(s) whose code this diff adds or modifies
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+
+CI tests / mutation (job 161784009572):
+  247 unpinned site(s) of 11827 candidate sites, 247 at the ratchet base b1664ef07e3fa44f15db86339a46a1a063e71bfd; the ledger agrees with the deterministic inventory
+  PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 5 not re-verified
+  0 survivor(s) of 1 evaluated = 0.0%, cap 20.0%
+  MUTATION TABLE PASSED (partial: 1 evaluated, 0 timed out, 5 not started for the budget, 0 exclusive tails cut)
