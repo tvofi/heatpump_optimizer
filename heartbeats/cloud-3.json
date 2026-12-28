@@ -1,14 +1,10 @@
 {
   "worker": "cloud-3",
-  "state": "working",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "fix-r12-text-verify-card-pre",
-    "fix-r12-text-verify-dev-pre",
-    "fix-pr4955-defects"
-  ],
-  "updated_at": "2026-12-28T15:01:57Z",
-  "load_avg": 12.31,
-  "mem_free_mb": 11793
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-28T15:02:36Z",
+  "load_avg": 11.57,
+  "mem_free_mb": 12283
 }
