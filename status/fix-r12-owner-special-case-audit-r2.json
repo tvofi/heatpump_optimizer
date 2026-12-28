@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-1",
   "worker_conv": "00465fbbf945a55ba9d55342a659c4fb",
-  "updated_at": "2026-12-28T15:01:29Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T15:02:58Z",
+  "note": "aborted (pre-2026-12-28T15:00Z cutoff)"
 }
