@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-batch-q-ag-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T15:58:18Z"
+  "updated_at": "2026-12-28T16:28:50Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-q-ag-r4-cd05c4e3"
+  ],
+  "note": "verdict merge dd6b2a7e02f7 at 155eee8511 (bus-nonce cd05c4e3dae6c1dd00b93ff844ab1aa5); 72 setup_check keys restored, mutation_survivors 0 collisions, setup_check 302/302, config_flow_steps 1339/1339, features_inputs 370/370, guard_pins 668/668, structure ok"
 }
