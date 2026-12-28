@@ -211,7 +211,7 @@
           "dhw_windows": "Ajat, jolloin lämmintä vettä pitää olla saatavilla, esim. 06:00-08:30, 17:00-22:00. Eri päiville voi antaa eri ajat päivävalitsimella: 'weekdays 06:00-08:30, weekend 08:00-09:30', tai yksittäisille päiville: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Ilman valitsinta ajat koskevat joka päivää.",
           "dhw_min_temperature": "Lämpötila, johon suunnitelma pyrkii varaajassa yllä olevina aikoina. Noin 45 °C riittää tavalliseen suihkuun.",
           "dhw_idle_min_temperature": "Kuinka kylmäksi varaaja saa mennä näiden aikojen ulkopuolella. Mitä alempi, sitä enemmän säästät. Oletus on suunnilleen huonelämpötila, jolloin energiaa ei kulu lainkaan.",
-          "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli.",
+          "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa raja joustaa myös silloin, kun lämmitys tai Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan.",
           "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja.",
           "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
           "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin.",
@@ -1079,7 +1079,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Kuinka kylmäksi varaaja saa mennä näiden aikojen ulkopuolella. Mitä alempi, sitä enemmän säästät. Oletus on suunnilleen huonelämpötila, jolloin energiaa ei kulu lainkaan.",
               "dhw_min_temperature": "Lämpötila, johon suunnitelma pyrkii varaajassa yllä olevina aikoina. Noin 45 °C riittää tavalliseen suihkuun.",
-              "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli.",
+              "dhw_setpoint": "Latauksen yläraja, ei tavoite. Ennen jokaista lämpimän veden jaksoa varaaja nostetaan lämpötilaan, jonka odotettu lämpimän veden käyttö vaatii, välille Tarvitsemasi lämpimän veden lämpötila ja tämä raja; sitä korkeammaksi se täytetään vain, kun ylimääräisen halvan lämmön varastointi kannattaa. Legionellakierto on poikkeus, ja se voi nostaa varaajan tämän rajan yli. Yhdistelmävaraajassa raja joustaa myös silloin, kun lämmitys tai Tarvitsemasi lämpimän veden lämpötila vaatii kuumemman varaajan.",
               "dhw_setpoint_entity": "Valinnainen. Numero-, apu-, climate- tai water_heater-entiteetti, joka on pumpun oma lämpimän veden asetusarvo. Kun se on alempana kuin tässä määrittämäsi desinfiointilämpötila tai lämpimän veden vähimmäisarvo, korjauskortti tarjoutuu nostamaan sen kyseiseen lukuun."
             }
           },
@@ -2571,7 +2571,7 @@
     },
     "dhw_legionella_overdue": {
       "title": "Lämmintä vettä ei ole desinfioitu {days} päivään",
-      "description": "Mitään legionellakiertoa ei ole vahvistettu lämpötilassa {days} päivään, kun väli on {interval_days} päivää, joten varaajaa ei desinfioida. Kiertoa yritetään uudelleen noin päivän kuluttua jokaisesta epäonnistuneesta yrityksestä. Jos varaaja ei koskaan kuumene riittävästi, tavallinen ratkaisu on upotusvastus, joka ottaa viimeiset asteet, tai desinfiointilämpötila, jonka tämä järjestelmä todella pystyy pitämään; jos varaajan lämpötila-anturi on lakannut raportoimasta, mikään ei voi vahvistaa kiertoa, ennen kuin se raportoi. Tämä ilmoitus poistuu heti, kun kierto havaitaan lämpötilassa."
+      "description": "Mitään legionellakiertoa ei ole vahvistettu lämpötilassa {days} päivään, kun väli on {interval_days} päivää, joten varaajaa ei desinfioida. Kiertoa yritetään uudelleen noin päivän kuluttua jokaisesta epäonnistuneesta yrityksestä. Jos pois-ajat eivät jätä pumpulle yhtenäistä jaksoa, joka riittää lämpötilan pitämiseen, kiertoa ei suunnitella ennen kuin sellainen vapautuu: lyhennä pois-aikoja. Sama koskee aikaa, jolloin lämpöpumppu on tilassa, jossa se ei tuota lämmintä vettä. Kovalla pakkasella varaaja, joka lämmittää myös taloa, voi jäädä liian viileäksi, koska lämmitys vie kaiken, minkä lämpöpumppu tuottaa: pumpun teho ei riitä molempiin, ja kierto onnistuu, kun sää lauhtuu. Jos varaaja ei koskaan kuumene riittävästi, tavallinen ratkaisu on upotusvastus, joka ottaa viimeiset asteet, tai desinfiointilämpötila, jonka tämä järjestelmä todella pystyy pitämään; jos varaajan lämpötila-anturi on lakannut raportoimasta, mikään ei voi vahvistaa kiertoa, ennen kuin se raportoi. Tämä ilmoitus poistuu heti, kun kierto havaitaan lämpötilassa."
     },
     "dhw_legionella_unreachable": {
       "title": "Lämmin vesi ei saavuta desinfiointilämpötilaa",
@@ -2616,6 +2616,10 @@
     "lower_floor_modelled": {
       "title": "Alakerran lämpötila on mallinnettu, ei mitattu",
       "description": "Kaksivyöhykesuunnittelu on päällä eikä alakerran lämpömittaria ole määritetty, joten alavyöhyke lähtee päähuoneanturista ja viedään eteenpäin lämpömallilla — \"Alakerta (mallinnettu)\" -käyrä suunnitelmakaaviossa. Näin vyöhyke on suunniteltava ilman anturia, eikä lattian paluuanturi voi sitä tarjota: paluuvesi on 3–9 K lämmitettyä huonetta lämpimämpää, joten se ohjaa laattaestimaattia, minkä todellinen sijaisarvo se on. Mitä mallinnettu vyöhyke ei voi tehdä, on korjata itseään, joten pitkän kylmän jakson aikana se voi ajautua pois todellisesta alakerrasta. \"Alakerran lämpötila-anturin\" määrittäminen vyöhykeasetuksissa sulkee silmukan; tämä ilmoitus poistuu, kun teet niin."
+    },
+    "combi_store_direct_slab": {
+      "title": "Lämmin vesi voi loppua kesken: lattia on kytketty suoraan varaajaan",
+      "description": "Sama varaaja tekee lämpimän veden ja syöttää lattiapiiriä ilman sekoitusventtiiliä välissä. Hanaan riittävän kuuma vesi menee silloin myös lattiaan, joten tällä putkituksella suunnitelma pystyy harvoin antamaan sekä tarvitsemasi lämpimän veden lämpötilan että huoneet alle niiden enimmäislämpötilan. Se säästää huoneita, ja lämmin vesi voi olla pyytämääsi viileämpää. Ratkaisu on sekoitusventtiili lattiapiiriin. Kun se on asennettu, valitse asettelu, jossa venttiili syöttää myös lattiaa, niin tämä ilmoitus poistuu."
     },
     "valve_target_above_comfort": {
       "title": "Venttiilin tavoite mukavuuden yläpuolella",

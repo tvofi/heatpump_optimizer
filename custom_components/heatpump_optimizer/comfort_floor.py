@@ -11,12 +11,16 @@ import numpy as np
 
 from .payload import REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR
 
+#: How far under its ceiling a floor is held, °C, so that a band never closes.
+BAND_GAP_C = 0.5
+
 
 def raised_floor(
     low: np.ndarray, high: np.ndarray, margins: np.ndarray | None,
     floors: np.ndarray | None, n_steps: int,
-) -> np.ndarray:
-    """The floor one solve holds, from the configured band ``low``..``high``.
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """The floor one solve holds, the comfort floor before the mold guard and
+    the padded mold floor, from the configured band ``low``..``high``.
 
     T5 (#16 #54): the comfort floor's two adjustments, both optional and both
     applied here, the single site the bounds are built, so every consumer
@@ -26,10 +30,11 @@ def raised_floor(
     ``floors`` an absolute per-step floor (the mold guard). None for both is
     byte-for-byte the previous bounds.
     """
+    comfort, mold = low, None
     if margins is None and floors is None:
-        return low
+        return low, comfort, mold
     if margins is not None:
-        low = low + margins
+        low = comfort = low + margins
     if floors is not None:
         f = np.asarray(floors, dtype=float)[:n_steps]
         mold = np.full(n_steps, -np.inf)
@@ -38,8 +43,7 @@ def raised_floor(
     # Whatever raised the floor, the band never squeezes shut: a floor at or
     # above the ceiling makes the solve infeasible and the comfort penalty
     # unbounded.
-    held: np.ndarray = np.minimum(low, high - 0.5)
-    return held
+    return np.minimum(low, high - BAND_GAP_C), comfort, mold
 
 
 def mark_room_floor(

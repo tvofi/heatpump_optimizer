@@ -55,6 +55,7 @@ from .entry_config import EntryConfig
 from .inputs import UNBOUNDED
 from .learning_freeze import ACCOUNTED_ROOM_EVIDENCE, NO_EVIDENCE, Evidence
 from .payload import RoomSourceSlot
+from .zone_groups import zone_arrays
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -347,13 +348,36 @@ def refusal(config: Mapping[str, Any] | EntryConfig | None) -> dict[str, str]:
     return errors
 
 
-def _zone_weights(zone: str, two_zone: bool, upper_ratio: float) -> tuple[float, float]:
-    if not two_zone or zone == ROOM_SOURCE_ZONE_BOTH:
-        r = max(0.0, min(1.0, float(upper_ratio))) if two_zone else 0.5
-        return r, 1.0 - r
-    if zone == "upper":
-        return 1.0, 0.0
-    return 0.0, 1.0
+def _zone_weights(zone: str, params: Any) -> tuple[float, ...]:
+    """The part of a source's heat each zone of ``params`` gets, one figure per zone.
+
+    A house without groups has two columns, ``(upper, lower)``. ``zone`` is a
+    group's id, or a floor: ``upper`` is the first zone and ``lower`` the
+    second. Any other name, and a floor the house has not, is every zone by
+    its floor area.
+    """
+    if groups := getattr(params, "zone_groups", ()):
+        shares = tuple(zone_arrays(groups).area_share.tolist())
+    elif getattr(params, "two_zone_enabled", False):
+        upper = max(0.0, min(1.0, float(getattr(params, "upper_floor_area_ratio", 0.5))))
+        shares = (upper, 1.0 - upper)
+    else:
+        return 0.5, 0.5
+    places = {"upper": 0, "lower": 1, **{group.group_id: k for k, group in enumerate(groups)}}
+    host = None if zone == ROOM_SOURCE_ZONE_BOTH else places.get(zone)
+    if host is None or host >= len(shares):
+        return shares
+    return tuple(float(k == host) for k in range(len(shares)))
+
+
+def _residual_weight(weights: tuple[float, ...], params: Any) -> float:
+    """The part of a source's heat the house learner's residual reads.
+
+    Of two floors the residual is the upper one's, so only the heat there. One
+    zone's residual and zone groups' are the whole house's: all of it.
+    """
+    two_floors = getattr(params, "two_zone_enabled", False) and not getattr(params, "zone_groups", ())
+    return weights[0] if two_floors else 1.0
 
 
 def _integrate_flag_stored(
@@ -553,11 +577,10 @@ def fold_coefficient(
     rows = _active_weighted(config, states, params)
     if dt_h <= 0.0 or capacity_kwh_per_k <= 0.0 or not math.isfinite(residual_k):
         return None
-    if sum(_is_releasing(st) for _spec, st, _wu, _wl in rows) != 1:
+    if sum(_is_releasing(st) for _spec, st, _weights in rows) != 1:
         return None
-    two_zone = bool(getattr(params, "two_zone_enabled", False))
-    for spec, st, wu, _wl in rows:
-        weight = wu if two_zone else 1.0
+    for spec, st, weights in rows:
+        weight = _residual_weight(weights, params)
         if not (spec.coeff_learned and _is_releasing(st)) or st.mean_excess_k < COEFF_MIN_EXCESS_K or weight < COEFF_MIN_ZONE_WEIGHT:
             continue
         coeff, x = learned_spec(spec, st).surface_coeff, st.mean_excess_k
@@ -578,28 +601,23 @@ def _active_weighted(
     config: Mapping[str, Any] | EntryConfig | None,
     states: Mapping[str, SlotState],
     params: Any,
-) -> list[tuple[RoomSpec, SlotState, float, float]]:
+) -> list[tuple[RoomSpec, SlotState, tuple[float, ...]]]:
     active = specs(config)
     if not active or not states:
         return []
-    two_zone = bool(getattr(params, "two_zone_enabled", False))
-    upper_ratio = float(getattr(params, "upper_floor_area_ratio", 0.5))
-    out: list[tuple[RoomSpec, SlotState, float, float]] = []
-    for spec in active:
-        if (st := states.get(spec.slot)) is not None and not st.unknown:
-            wu, wl = _zone_weights(spec.zone, two_zone, upper_ratio)
-            out.append((learned_spec(spec, st), st, wu, wl))
-    return out
+    return [
+        (learned_spec(spec, st), st, _zone_weights(spec.zone, params))
+        for spec in active if (st := states.get(spec.slot)) is not None and not st.unknown
+    ]
 
 
 def interval_kw(
     states: Mapping[str, SlotState], config: Mapping[str, Any] | EntryConfig | None, params: Any = None,
-) -> tuple[float, float] | None:
-    """Mean `(upper, lower)` kW delivered in the last interval, or None if inactive/unknown/zero."""
-    pairs = [row for row in _active_weighted(config, states, params) if row[1].mean_kw > 0.0]
-    upper = sum(st.mean_kw * wu for _spec, st, wu, _wl in pairs)
-    lower = sum(st.mean_kw * wl for _spec, st, _wu, wl in pairs)
-    return (upper, lower) if (upper > 0.0 or lower > 0.0) else None
+) -> tuple[float, ...] | None:
+    """Mean kW per zone delivered in the last interval, in ``_zone_weights``' columns; None if inactive/unknown/zero."""
+    rows = [[st.mean_kw * w for w in weights] for _spec, st, weights in _active_weighted(config, states, params)
+            if st.mean_kw > 0.0]
+    return tuple(sum(column) for column in zip(*rows)) or None
 
 
 def _fill_horizon(n_steps: int, dt_hours: float, cap_h: float, step_at: Any) -> np.ndarray | None:
@@ -656,14 +674,13 @@ def forecast(
     states: Mapping[str, SlotState], config: Mapping[str, Any] | EntryConfig | None, params: Any,
     n_steps: int, dt_hours: float, *, cooling: bool,
 ) -> np.ndarray | None:
-    """Bounded `(n_steps, 2)` room-heat forecast ``(upper, lower)`` kW, or None (B1-B4)."""
+    """Bounded room-heat forecast kW, a row per step in ``_zone_weights``' columns, or None (B1-B4)."""
     if cooling or n_steps <= 0:
         return None
-    out = np.zeros((n_steps, 2), dtype=float)
-    for spec, st, wu, wl in _active_weighted(config, states, params):
+    out = np.zeros((n_steps, len(_zone_weights(ROOM_SOURCE_ZONE_BOTH, params))), dtype=float)
+    for spec, st, weights in _active_weighted(config, states, params):
         if (series := slot_forecast(spec, st, n_steps, dt_hours)) is not None:
-            out[:, 0] += series * wu
-            out[:, 1] += series * wl
+            out += series[:, None] * np.array(weights)
     return out if bool(np.any(out > 0.0)) else None
 
 

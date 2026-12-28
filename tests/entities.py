@@ -4555,7 +4555,7 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
-                 "optimizer.py::_dhw_resolved_publish":
+                 "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
         # D7-s3-04 (R11-SEAM-kernel-step): the heat that warms a litre of
@@ -5302,7 +5302,7 @@ _FW_DISPOSITIONS = {
         "publishes the per-window stats; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
-    "optimizer.py::_dhw_resolved_publish -> format_resolved_day_spec":
+    "published_plan.py::_resolved_windows -> format_resolved_day_spec":
         "formats the resolved day spec for the card; no instant",
 }
 
@@ -5873,6 +5873,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -11112,7 +11114,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive(coro):
+def _drive_coro(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11276,8 +11278,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive(
+    _thermal_schema = _drive_coro(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _drive_coro(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -52871,7 +52873,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', '_space_evidence'), 'features.py', '_fold_measured_cop'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', 'learning_freeze.space_evidence'), 'features.py', '_fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_score_sample'): ('non_parameter', 'operation cost/savings ledger accumulator; learns no plant parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_solar_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._forecast_arrays'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -52919,7 +52921,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('learning_freeze.space_evidence(heat_energy.meter_of(coord), split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
@@ -52937,7 +52939,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_publish_uncycled'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
-    ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('learning_freeze.py', 'space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
     ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
@@ -53076,14 +53078,10 @@ _R11_CL_REGISTRY = {
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange.build'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
