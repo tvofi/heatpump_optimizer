@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-ci-pr-mm-v2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T16:34:53Z"
+  "updated_at": "2026-12-28T16:53:45Z",
+  "pushed_refs": [
+    "refs/heads/probe/ci-pr-mm-v2-b3f00d85"
+  ],
+  "note": "PASS 12/12 checks on b3f00d856d76; orphan ciproxy.json pushed at e5a5233b8e"
 }
