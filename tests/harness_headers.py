@@ -962,7 +962,6 @@ def _scan_stmts(stmts, pinned: set[str], const_seqs: dict[str, list[str]]) -> tu
     import ast
     try_types: tuple[type, ...] = (ast.Try, ast.TryStar) if hasattr(ast, "TryStar") else (ast.Try,)
     for stmt in stmts:
-        _scan_pin_stmt(stmt, pinned, const_seqs)
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
         if isinstance(stmt, try_types):
@@ -1018,6 +1017,7 @@ def _scan_stmts(stmts, pinned: set[str], const_seqs: dict[str, list[str]]) -> tu
                 return True, True
             if f_found or e_found:
                 return True, False
+            _scan_pin_stmt(stmt, pinned, const_seqs)
             continue
         if isinstance(stmt, ast.While):
             if _first_num_in_node(stmt.test):
@@ -1047,6 +1047,7 @@ def _scan_stmts(stmts, pinned: set[str], const_seqs: dict[str, list[str]]) -> tu
             continue
         if _first_num_in_node(stmt):
             return True, not (set(THREAD_PINS) <= pinned)
+        _scan_pin_stmt(stmt, pinned, const_seqs)
     return False, False
 
 
@@ -1352,6 +1353,9 @@ def main() -> int:
     try_deferred = "try:\n    def _helper():\n        import numpy as np\n        return np\nexcept Exception:\n    pass\n" + good_ind.replace("import numpy as np\n", "")
     imp_late = "import importlib\nnp = importlib.import_module('numpy')\n" + good_ind
     imp_kw_late = "import importlib\nnp = importlib.import_module(name='numpy')\n" + good_ind
+    dunder_kw_late = "np = __import__(name='numpy')\n" + good_ind
+    loop_imp_before = f"import os\nfor _k in {THREAD_PINS!r}:\n    import numpy\n    os.environ.setdefault(_k, '1')\n"
+    loop_partial_pin = f"import os\nfor _k in {THREAD_PINS!r}:\n    os.environ.setdefault(_k, '1')\n    import numpy\n"
     imp_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module('numpy')")
     imp_kw_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module(name='numpy')")
     R.check("harness contract refuses a harness missing one pin or importing numpy before pins",
@@ -1360,13 +1364,18 @@ def main() -> int:
             and contract_defects(try_late) == ("pin",)
             and contract_defects(imp_late) == ("pin",)
             and contract_defects(imp_kw_late) == ("pin",)
+            and contract_defects(dunder_kw_late) == ("pin",)
+            and contract_defects(loop_imp_before) == ("pin",)
+            and contract_defects(loop_partial_pin) == ("pin",)
             and contract_defects(imp_good) == ()
             and contract_defects(imp_kw_good) == ()
             and contract_defects(try_pins_first) == ()
             and contract_defects(try_deferred) == (),
             f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r} / {contract_defects(try_late)!r} / "
-            f"{contract_defects(imp_late)!r} / {contract_defects(imp_kw_late)!r} / {contract_defects(imp_good)!r} / "
-            f"{contract_defects(imp_kw_good)!r} / {contract_defects(try_pins_first)!r} / {contract_defects(try_deferred)!r}")
+            f"{contract_defects(imp_late)!r} / {contract_defects(imp_kw_late)!r} / {contract_defects(dunder_kw_late)!r} / "
+            f"{contract_defects(loop_imp_before)!r} / {contract_defects(loop_partial_pin)!r} / "
+            f"{contract_defects(imp_good)!r} / {contract_defects(imp_kw_good)!r} / "
+            f"{contract_defects(try_pins_first)!r} / {contract_defects(try_deferred)!r}")
     R.check("live-header regex matches line-anchored markers and ignores prose",
             bool(LIVE_HEADER_RE.search("live-header: maintained\n"))
             and bool(LIVE_HEADER_RE.search("# live-header: maintained\n"))
