@@ -1,13 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T23:00:17Z",
+  "updated_at": "2026-12-28T23:02:24Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r12-post1500-w3-remerge-batch-i2-r8"
   ],
-  "load_avg": "3.15",
-  "mem_free_mb": 14735,
-  "note": "polling tick 2"
+  "load_avg": "1.50",
+  "mem_free_mb": 14965,
+  "note": "polling tick 4"
 }
