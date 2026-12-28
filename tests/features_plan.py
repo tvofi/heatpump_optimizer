@@ -11381,11 +11381,20 @@ _cbs_tail = {(c, sign): _cbs_tied(sign, (c, (0.5, 1.5), 55.0)) for c in (21.2, 2
 R.check("a combi store is not heated on to the day's end: no late heat, the lower objective and no miss in four cells, whichever way the processor orders equal prices",
         all(_cbs_late(r) < 0.05 and r.objective_value < 40.0 and r.predicted_cost < 31.0 and r.dhw_breach_cost == 0.0 for r in _cbs_tail.values()),
         repr({k: (round(_cbs_late(r), 2), round(r.objective_value, 2), round(r.predicted_cost, 2)) for k, r in _cbs_tail.items()}))
-_cbs_big = _cbs_tied(1, (23.0, (0.5, 1.5), 55.0), volume=1000.0)
+_cbs_big = [_cbs_tied(sign, (23.0, (0.5, 1.5), 55.0), volume=1000.0) for sign in (1, -1)]
 # A plan of 41.4 at 27.9 SEK exists here and no arm finds it. Main ships 42.8 to 43.7 at 28.3 to 29.2 SEK and leaves hot water out.
 R.check("nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK",
-        _cbs_late(_cbs_big) < 0.05 and _cbs_big.objective_value < 44.0 and _cbs_big.predicted_cost < 30.5 and _cbs_big.dhw_breach_cost == 0.0,
-        repr((_cbs_big.objective_value, _cbs_big.predicted_cost)))
+        all(_cbs_late(r) < 0.05 and r.objective_value < 44.0 and r.predicted_cost < 30.5 and r.dhw_breach_cost == 0.0 for r in _cbs_big),
+        repr([(r.objective_value, r.predicted_cost, r.dhw_breach_cost) for r in _cbs_big]))
+_cbs_rc = []
+for _cbs_step in (0.1, 0.0):
+    _cbs_n = [0]
+    _cbs_sp_out, *_ = _cbs_dc.combi_shortfall_steps(
+        lambda d, s, **k: (_cbs_n.__setitem__(0, _cbs_n[0] + 1), (s + _cbs_step, "optimal", 0.0))[1], None, "arm",
+        (np.zeros(2), np.zeros(2), "optimal"), (1.0, 100.0, 2), (lambda s, d: float(s[0]) < 0.75, lambda s, d: (s, d, s)))
+    _cbs_rc.append((_cbs_n[0], round(float(_cbs_sp_out[0]), 2)))
+R.check("the combi shortfall recenter keeps stepping past two rounds until the store clears, and stops once the plan stops moving",
+        _cbs_rc == [(8, 0.8), (3, 0.0)], repr(_cbs_rc))
 
 _cbs_hot, _cbs_sp = np.array([2.0, 2.0, 0.0, 0.0]), np.array([1.0, 1.0, 3.0, 4.0])
 

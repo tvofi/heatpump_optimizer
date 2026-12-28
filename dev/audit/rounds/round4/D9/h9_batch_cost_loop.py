@@ -140,7 +140,7 @@ def install():
     orig_batch = TM.ThermalModel.simulate_trajectory_batch
     orig_min = OPT._scoped_minimize
     orig_memo = OPT._memoized_value_and_gradient
-    orig_answer = LS._evaluate
+    orig_answer = LS._evaluate_chunk
 
     def ct(self, *a, **kw):
         t0 = time.perf_counter()
@@ -206,11 +206,12 @@ def install():
         return counting
 
     def answer(lanes):
-        # One twin call for all of them: the gradients beyond its first.
-        S["shared"] += len(lanes) - 1
+        # One twin call per chunk: the gradients beyond its first.
+        if S["in_min"] > 0:
+            S["shared"] += len(lanes) - 1
         return orig_answer(lanes)
 
-    LS._evaluate = answer
+    LS._evaluate_chunk = answer
     OPT.HeatPumpOptimizer._comfort_terms = ct
     OPT.HeatPumpOptimizer._cost_terms_batch = ctb
     TM.ThermalModel.simulate_trajectory_batch = batch

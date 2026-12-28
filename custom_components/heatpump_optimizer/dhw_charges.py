@@ -644,8 +644,12 @@ def combi_shortfall_steps(
             sp_t, dw_t, ht_t = trim(space, dhw)
             if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
                 space, dhw = sp_t, dw_t
-    for _ in range(2):
+    for _ in range(rounds * 3):
         if not short(space, dhw):
             break
-        space, status, _ = space_of(dhw, space)
+        nxt, status, _ = space_of(dhw, space)
+        if np.allclose(nxt, space, atol=1e-4):
+            space = nxt
+            break
+        space = nxt
     return space, dhw, status, space_of
