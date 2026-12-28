@@ -147,7 +147,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, run_together, scored_outcomes
+from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially, run_together, scored_outcomes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1549,15 +1549,10 @@ def _lbfgsb_restart(
 
 
 class _Descents:
-    """One multi-start's runs, on ``free``, the batch with the supply ceiling lifted, until one ends on refused heat.
+    """Multi-start runs on ``free`` (supply ceiling lifted) until one ends on refused heat (#4859).
 
-    Refused heat warms nothing, so under the law a start over the ceiling
-    crosses a flat stretch. ``objective`` keeps the law: where it reads
-    ``free``'s own value at the point a run ended on, refusing the plan's heat
-    changes no cost there and the run stands. Else that start runs again under
-    the law, and so does every later one: the solve is then the law's own
-    (#4859). With no ``law`` batch there is nothing to lift, and scipy
-    differences ``objective`` itself."""
+    Refused heat warms nothing, so the law flattens starts over the ceiling; where ``objective`` agrees with ``free``,
+    the run stands, else that start and every later one re-run under the law. With no ``law`` batch, scipy differences ``objective``."""
 
     def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int, memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = None) -> None:
         self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
@@ -1588,16 +1583,9 @@ def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, args: tuple[Any, ...] = (),
 ) -> list[np.ndarray]:
-    """Continuation for the starts of a solve with several zones, two floors or groups (R9-F2.1).
-
-    A comfort bound's price has a corner at the bound, and a cheap plan rides the floor for hours, so a
-    descent stops where some step's corner refuses the joint move that would pay, a different stop from
-    each start. So every start is first moved where breaches are eased (one L-BFGS-B run each in the
-    multi-start's budget, side by side; one that raises is left out): the corners rounded over
-    ``_CONTINUATION_WIDTH_K`` a zone where the space plan is the whole plan; beside hot water, which
-    this objective does not place, K zones at the K-th part of their linear price, as one zone is priced.
-    The lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place.
-    """
+    """Continuation for multi-zone starts (R9-F2.1): ease comfort-bound corners so descents clear floor corners.
+    Runs each start side by side with corners rounded over ``_CONTINUATION_WIDTH_K`` per zone (or 1/K linear share beside DHW);
+    the lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place."""
     params = opt.model.params
     if not params.several_zones:
         return cands
@@ -1649,17 +1637,8 @@ def _multi_start_minimize(
     ),
     free_batch: Callable[..., Any] | None = None,
 ) -> Any:
-    """Run L-BFGS-B from several starting points and keep the best result.
-
-    The space heating objective is not convex: the price signal creates
-    several distinct "charge here, coast there" patterns, each locally
-    optimal, so one guess can stop at a schedule random perturbation beats.
-    The candidates are scored on the objective, which only ranks them, and
-    every one is then refined, side by side (``lockstep``); the lowest ships.
-
-    The one-entry memo (#288) holds the last scalar value at an ``x``, the
-    key alone, ``args`` being fixed for this call.
-    """
+    """Run L-BFGS-B from several starting points in ``lockstep`` and keep the lowest.
+    Scores candidates to rank them, refines all side by side, and keeps a one-entry scalar memo (#288)."""
     candidates = move_starts(list(candidates), maxiter)
     _memo_key = None
     _memo_val = None
@@ -1707,11 +1686,7 @@ def _multi_start_minimize(
     return best
 
 
-#: Below this horizon-mean price (SEK/kWh) the smooth guess's normalisation
-#: is meaningless: a negative mean flips its sign — the cheapest (most
-#: negative) steps clip to the LOW floor and the guess starts inverted — and
-#: a near-zero mean divides by ~1e-6 and saturates the clip into bang-bang
-#: at arbitrary steps. Real Nordic spring days do average below zero.
+#: Below this horizon-mean price (SEK/kWh) smooth-guess normalisation inverts (negative mean) or saturates (~0 mean).
 PRICE_MEAN_GUESS_EPS = 1e-3
 
 
@@ -1735,11 +1710,8 @@ def _combi_dhw_exo(
     model: ThermalModel, h: _Horizon, schedule: np.ndarray, draw_rates: np.ndarray,
     tank_exo_kw: np.ndarray | None = None, space_kw: np.ndarray | None = None,
 ) -> np.ndarray | None:
-    """The hot-water side's net flux into a combi store along ``schedule``'s
-    own store walk (``combi_dhw_net_series``), the series the space solve
-    takes as ``buffer_exo_kw``; ``None`` off combi (R10-COMBI-TANK, Solver).
-    ``space_kw`` is the space plan beside it, where one is fixed (#4656); a
-    descent's is its unknown, and the hot-water draw is then the level."""
+    """Hot-water net flux into a combi store along ``schedule`` (``combi_dhw_net_series``) for ``buffer_exo_kw``; ``None`` off combi.
+    ``space_kw`` is the fixed space plan beside it (#4656); during a descent the hot-water draw is the level."""
     p = model.params
     if not p.combi_tank_active:
         return None
