@@ -2451,7 +2451,7 @@ def _r12_max_outlet_combo(kind):
     extra = {"heat_pump_max_outlet_temp": 57.0}
     if kind == "programme_off":
         extra[_DH_ENTITY] = _DH_SWITCH
-    elif kind in ("programme_control_held", "programme_control_held_stopped"):
+    elif kind in ("programme_control_held", "programme_control_held_stopped", "programme_control_to_observe"):
         extra.update({_DH_ENTITY: _DH_SWITCH, "dhw_disinfection_mode": "control"})
     elif kind == "wood_coil":
         extra.update({"dhw_wood_coil_enabled": True, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wood"})
@@ -2472,10 +2472,13 @@ def _r12_max_outlet_combo(kind):
             _asyncio.run(guard.async_observe(53.0, _DhReader(rig.service)))
         rig.at(0.5, 53.0)
         rig.at(1.5, 53.0)
-    elif kind in ("programme_control_held", "programme_control_held_stopped"):
+    elif kind in ("programme_control_held", "programme_control_held_stopped", "programme_control_to_observe"):
         rig.service.states[_DH_SWITCH] = "on"
         rig.start(50.0)
-        if kind == "programme_control_held_stopped":
+        if kind == "programme_control_to_observe":
+            rig.config["dhw_disinfection_mode"] = "observe"
+            rig.at(0.5, 53.0)
+        elif kind == "programme_control_held_stopped":
             rig.at(0.5, 53.0)
             rig.at(1.5, 53.0)
         else:
@@ -2491,6 +2494,7 @@ _r12_table(
     _r12_max_outlet_combo,
     (("programme_off",), (True, False, _R12_KEY + "programme_off")),
     (("programme_control_held",), (True, False, "dhw_legionella_unreachable")),
+    (("programme_control_to_observe",), (True, True, _R12_KEY + "max_outlet")),
     (("programme_control_held_stopped",), (True, True, _R12_KEY + "stopped")),
     (("wood_coil",), (True, True, _R12_KEY + "max_outlet")),
     (("immersion_booster",), (True, True, _R12_KEY + "max_outlet")),
@@ -2555,9 +2559,9 @@ _r12_table("R12: a restore keeps each whole record and skips what is not one", _
            (({"dhw": 5, "buffer": _R12_LEVEL},), {"buffer": 40.0}), (({"dhw": _R12_LEVEL},), {"dhw": 40.0}))
 
 
-def _r12_levels(combi, dhw, buffer, plan_c=None):
+def _r12_levels(combi, dhw, buffer, plan_c=None, offset_m=15):
     plan = None if plan_c is None else SimpleNamespace(
-        timestamps=[_R12_T0 + timedelta(minutes=15)], dhw_temp_trajectory=[plan_c], buffer_temp_trajectory=[plan_c])
+        timestamps=[_R12_T0 + timedelta(minutes=offset_m)], dhw_temp_trajectory=[plan_c], buffer_temp_trajectory=[plan_c])
     readings = [SimpleNamespace(ok=v is not None, value=v) for v in (dhw, buffer)]
     return tuple(_r12_mem.tank_levels(combi, *readings, plan, _R12_T0))
 
@@ -2566,6 +2570,7 @@ _r12_table("R12: a tank reads its probe, else a plan starting within one step; a
            _r12_levels,
            ((False, 50.0, 40.0), (50.0, 40.0, "read", "read")),
            ((False, None, None, 44.0), (44.0, 44.0, "plan", "plan")),
+           ((False, None, None, 44.0, 0), (44.0, 44.0, "plan", "plan")),
            ((True, 50.0, 40.0), (40.0, 40.0, "read", "read")))
 
 
@@ -3104,14 +3109,17 @@ _r12_table("R12: an unload's own OFF is not the programme ending: it is turned o
            _r12_unloaded, ((), (2, False)))
 
 
-def _r12_programme_stored(on):
-    record = _dh_leg_mod.CycleRecord(cycle_started=_R12_T0, programme_on=on)
+def _r12_programme_stored(on, off=False):
+    record = _dh_leg_mod.CycleRecord(cycle_started=_R12_T0, programme_on=on, programme_off=off)
     stored = _dh_leg_mod.stored_form(record)
-    return "cycle_programme_on" in stored, _dh_leg_mod.read_record(stored).programme_on
+    got = _dh_leg_mod.read_record(stored)
+    return "cycle_programme_on" in stored, got.programme_on, "cycle_programme_off" in stored, got.programme_off
 
 
-_r12_table("R12: the programme seen on is stored with the cycle and read back", _r12_programme_stored,
-           ((True,), (True, True)), ((False,), (False, False)))
+_r12_table("R12: the programme seen on or off is stored with the cycle and read back", _r12_programme_stored,
+           ((True, False), (True, True, False, False)),
+           ((False, False), (False, False, False, False)),
+           ((True, True), (True, True, True, True)))
 
 def _r12_closed(plant, name, draw=0.0, stop=False, cap=63.0, saw=None, reason="idle"):
     """(credited, notice, boosts opened, minute given up) of a charge read each minute from 45 °C at 6 K/h.
@@ -3465,6 +3473,39 @@ R.check(
     "R12: disabling legionella_cycle_active persists cleared cycle_started (no resurrection on restart) and skips repeat saves",
     _r12_dc_clr == (True, False, 1, 1, False),
     f"{_r12_dc_clr}",
+)
+
+
+def _r12_disable_with_owned_switch():
+    """Disabling a shown cycle with an owned disinfection switch saves once, not twice."""
+    rig = _R12Rig("r12_dis_owned", config={_DH_ENTITY: _DH_SWITCH, "dhw_disinfection_mode": "control"})
+    saves = []
+    orig_save = rig.guard.async_save
+
+    async def counting_save():
+        saves.append(True)
+        await orig_save()
+
+    rig.guard.async_save = counting_save
+    try:
+        rig.service.states[_DH_SWITCH] = "off"
+        rig.guard.counted_from = _R12_T0 - timedelta(days=10)
+        rig.shown = True
+        rig.start(50.0)
+        owned_before = list(rig.guard.disinfect.owned)
+        saves.clear()
+        rig.params = _dh_replace(rig.params, dhw_legionella_enabled=False)
+        _asyncio.run(rig.guard.async_track_cycle(50.0))
+        return owned_before, list(rig.guard.disinfect.owned), len(saves)
+    finally:
+        _dh_dt.freeze(None)
+
+
+_r12_dc_own = _r12_disable_with_owned_switch()
+R.check(
+    "R12: disabling a shown cycle with an owned disinfection switch saves once via _drive_switch",
+    _r12_dc_own == ([_DH_SWITCH], [], 1),
+    f"{_r12_dc_own}",
 )
 
 R.section("R12-SEAM-actuation-lifecycle: a lost disinfection switch's repair goes once it reads a state again")
