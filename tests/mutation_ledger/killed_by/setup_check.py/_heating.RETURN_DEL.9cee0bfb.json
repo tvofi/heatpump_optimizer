@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_heating RETURN_DEL 9cee0bfb",
+  "killed_by": "tests/setup_check.py",
+  "old": "            return np.asarray(on & ((said == 0) | (np.isnan(said) & ((e.c[a] + e.c[b]) / 2 > air))))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

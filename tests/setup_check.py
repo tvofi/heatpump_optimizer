@@ -1135,6 +1135,16 @@ async def _check_inputs_earned() -> None:
         heat_energy.meter_of(coord).earn_basis()
         _ev, lf1 = await sh.async_check_inputs(hass, entry)
     R.check("async_check_inputs flips heat_basis_earned with meter.earned", not lf0.heat_basis_earned and lf1.heat_basis_earned, str((lf0, lf1)))
+    # Boundary checks for setup_check._heating (> air, non-None fallback) and setup_history._tank_hours (at == since).
+    ev_h = sc.Evidence(entity={}, c={"pump_supply": np.array([25.0, 20.0]), "pump_return": np.array([25.0, 20.0]), "indoor": np.array([20.0, 20.0])}, cooling=None)
+    h_mask = sc._heating(ev_h, np.array([True, True]))
+    R.check("_heating classifies water strictly warmer than air when cooling is None", h_mask is not None and h_mask.tolist() == [True, False], str(h_mask))
+    t0 = datetime.fromisoformat("2026-01-15T12:00:00+00:00")
+    tp = ThermalParameters.from_config({C.CONF_DHW_ENABLED: True, C.CONF_DHW_SCHEDULE_ENABLED: False})
+    own = {role: f"switch.{role}" for role in sh._OWN}
+    ok_rows = {eid: [NS(state="on" if sh._OWN[role][2] == "off" else "off")] for role, eid in own.items()}
+    th = sh._tank_hours(tp, own, ok_rows, [t0], {"predictive_info": {}}, since=t0)
+    R.check("_tank_hours includes the exact since boundary instant", th is not None and th.tolist() == [True], str(th))
 
 
 def main() -> int:
