@@ -1,0 +1,6 @@
+features_freeze.py --check: FEATURES FREEZE: HOLDS (0 refusal(s))
+closure.py no-copies: closure: no test file defines a symbol production also defines
+structure.py: STRUCTURE RATCHET PASSED (module_excess_loc 19640 <= 19640, functions_cc_over_15 23 <= 23, functions_cc_over_25 6 <= 6, dead_methods 0 <= 0, max_cc 44 <= 44)
+merge-tree --write-tree origin/main HEAD: dbb31fe8e4a2bdab20ac658a4323f10bd765d89a (exit 0, MERGEABLE)
+VERSION / manifest.json / RELEASE_NOTES.md diff: empty
+role contract diff (merge-base...origin/main -- dev/governance/roles/): empty

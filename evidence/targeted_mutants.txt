@@ -1,0 +1,7 @@
+method: isolated copy of custom_components/heatpump_optimizer with import path asserted before plants import, running tests/features_actuation.py Part 2 block (13 checks)
+baseline: rc=0, ALL 13 PART2 PASSED
+null_comment (comment inserted before pump_arbiter.py:900): rc=0, ALL 13 PART2 PASSED
+L900_mul_gt_to_ge (wanted * sent > 0 -> >= 0): rc=1, 1 of 13 PART2 FAILED (boundary killers: out=None ask_k became 1.0, expected 0.0)
+L900_floor_ge_to_gt (level >= _heating_floor_c(inp)[0] -> >): rc=1, 1 of 13 PART2 FAILED (boundary killers: exact floor ask_k became 0.0, expected 1.0)
+L935_drop_upper_min (min(max(ask, -FEEDBACK_DOWN_K), FEEDBACK_DOWN_K) -> max(ask, -FEEDBACK_DOWN_K)): rc=1, 1 of 13 PART2 FAILED (proportional feedback law: cap_step became 0.6, expected 0.18)
+L935_drop_lower_max (min(max(ask, -FEEDBACK_DOWN_K), FEEDBACK_DOWN_K) -> min(ask, FEEDBACK_DOWN_K)): rc=1, 1 of 13 PART2 FAILED (boundary killers: neg clamp became -0.6, expected -0.18)
