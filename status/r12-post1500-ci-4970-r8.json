@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T15:16:24Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/ci-4970-bd8a6dac"
+  ],
+  "updated_at": "2026-12-28T16:00:03Z",
+  "note": "completed ci-4970-r8"
 }
