@@ -1,0 +1,34 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 19661 + both deltas = 18944
+  re-run the gate that owns this file before pushing
+b2075517f99c11e1b07b4c22e1a0bc42dbca011c
+100644 a07bfd904b559a30d45c2bd2a40e2882d1bc1b64 1	tests/features.py
+100644 f2111335c29ac85acbc4a701a04a3510d445e264 2	tests/features.py
+100644 626d13cbde489a9845411162a9987ad5797dfdf5 3	tests/features.py
+100644 b42abb67cf8fdf3e60b3c4c953428f34853f35b7 1	tests/features_actuation.py
+100644 3ede80b4cda04bf1d539ca525a4330be51db8bbc 2	tests/features_actuation.py
+100644 c9495fdd31ebd5a3362cb0278117fe44d53cb135 3	tests/features_actuation.py
+100644 104166b9331fb45e1631ce2daf6f7d1fcd3457b3 1	tests/features_frozen_budgets.json
+100644 de4193b2194f7672e8210ccd5b869db6fe19c96c 2	tests/features_frozen_budgets.json
+100644 8705059b14df87f45920586266e17fbe00ff7334 3	tests/features_frozen_budgets.json
+
+Auto-merging custom_components/heatpump_optimizer/duty_switch.py
+Auto-merging custom_components/heatpump_optimizer/pump_arbiter.py
+Auto-merging custom_components/heatpump_optimizer/strings.json
+Auto-merging custom_components/heatpump_optimizer/translations/da.json
+Auto-merging custom_components/heatpump_optimizer/translations/de.json
+Auto-merging custom_components/heatpump_optimizer/translations/en.json
+Auto-merging custom_components/heatpump_optimizer/translations/fi.json
+Auto-merging custom_components/heatpump_optimizer/translations/nb.json
+Auto-merging custom_components/heatpump_optimizer/translations/sv.json
+Auto-merging docs/configuration.md
+Auto-merging tests/doc_claims.py
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+CONFLICT (content): Merge conflict in tests/features.py
+Auto-merging tests/features_actuation.py
+CONFLICT (content): Merge conflict in tests/features_actuation.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+Auto-merging tests/plants.py
+Auto-merging tests/structure_budgets.json

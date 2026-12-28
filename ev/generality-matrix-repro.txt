@@ -1,0 +1,9 @@
+AttributeError 'DhwStore' object has no attribute 'combi'
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+    gm.execute_row(0, row, spec, horizon_h=2.0, step_min=30)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/tests/generality_matrix.py", line 710, in execute_row
+    if ok_opt and params.dhw_store.combi:
+                  ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DhwStore' object has no attribute 'combi'

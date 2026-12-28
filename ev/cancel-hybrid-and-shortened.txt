@@ -1,0 +1,10 @@
+stop=True head: (None, [])
+stop=False head: (None, ['Hybrid source learning simulation failed: process worker exited rc=None: write to closed file'])
+stop=True MUTANT(worker_stopping=False): (None, ['Hybrid source learning simulation failed: process worker exited rc=None: write to closed file'])
+=== exact _uf_coord shortened_solves + pace_kept ===
+  ok   an entry unload mid-solve reaps its job: the next job does not wait out the orphan
+NameError: name 'replace' is not defined
+  FAIL a computer that never finishes a full solve gets a plan: with none in force the shortened one follows the killed one at once  [said solve_failed; budget no plan; Pace(need=0.0, speed=0.0, kills=1, row=1, waited=0); failures 2; None]
+  ok   a computer that never had a solve killed writes no pace; one that had writes each change, and the one that ends the spell, once
+  ok   a restart takes the pace up where it was, missing fields at their defaults; a solve finished before the store was read stands
+  ok   the notice comes with the 48th shortened plan in a row, once, and goes with the first that is not shortened

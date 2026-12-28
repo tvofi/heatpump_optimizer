@@ -1,0 +1,38 @@
+process worker gave no reply within 5 s; keeping the last plan, a fresh worker starts next cycle
+process worker gave no reply within 0.5 s; sleep skipped this cycle
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+    print(R.summary())
+          ^^^^^^^^^
+AttributeError: 'Results' object has no attribute 'summary'
+
+=== worker_deadlines ===
+  ok   an await cancelled with its job in the worker: the next job does not wait it out
+  ok   a cancel landing after the job left the worker spares the idle worker
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+  ok   a cancel landing after the reply leaves no dead worker installed for the next job
+  ok   a cancelled job queued behind a peer's never runs, and the peer's job is not killed
+
+-- worker read timeout — a silent worker is reaped, not waited on
+  ok   the reply deadline sits in its derived band: 4 x 426 s <= deadline <= 30 min
+  ok   the stop path's lock wait and the timed-out reap stay at the 5 s design bound
+  ok   null control: a job that answers in time returns and keeps its worker
+  ok   a worker that gives no reply within the deadline raises ProcessWorkerTimeout
+  ok   and it frees the lock and the next job gets a fresh worker
+  ok   null control: a solve inside the deadline returns its plan through the worker
+  ok   _await_optimize keeps the last plan on a timeout: translated UpdateFailed, no in-process solve
+  ok   two timeouts in a row warn once, and the next solve logs the recovery
+  ok   null control: an off-loop job inside the deadline returns through the worker
+  ok   _await_off_loop raises a timeout to its caller instead of rerunning it on the executor
+  ok   two off-loop timeouts of one job warn once, naming it, and its next completion logs the recovery
+  ok   the reply frame deadline stays at its 60 s design value
+  ok   null control: a 50 MB reply arrives whole through the frame reader, inside its deadline
+  ok   null control: a reply frame written in two halves inside the frame deadline returns
+  ok   a worker stopped mid-reply raises ProcessWorkerTimeout, is reaped and frees the lock
+  ok   a worker that dies mid-reply is a transport fault, not a timeout
+  ok   the frame reader's readline returns one line, the rest stays unread, and it stops at end of stream
+  ok   a worker pipe at fd >= 1024 answers in time and still times out as a timeout
+  ok   the stop path returns within its lock timeout while the lock is held
+  ok   null control: a diagnosis that runs is returned by the service
+  ok   a diagnosis failing with ProcessWorkerTimeout reaches the service caller translated
+  ok   a diagnosis failing with ProcessWorkerUnavailable reaches the service caller translated

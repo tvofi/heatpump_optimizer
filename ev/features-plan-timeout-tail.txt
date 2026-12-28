@@ -1,0 +1,55 @@
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/coordinator.py", line 5354, in <lambda>
+    build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
+                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_gate.py", line 308, in paced
+    gate.record = record if due is None or gate.refused else replace(record, inputs=work.shortened(record.params, record.inputs, due, minutes))
+                                                             ^^^^^^^
+NameError: name 'replace' is not defined
+Optimization failed: replace() should be called on dataclass instances
+Traceback (most recent call last):
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_pipeline.py", line 130, in run_solve
+    return await self._plan_and_commit()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_pipeline.py", line 163, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/tests/worker_deadlines.py", line 334, in _played
+    return replace(base, status="optimal", work_budget=budget, work_spent=spent,
+                    work_dropped={} if budget is None else {"starts": 3}, solve_time_ms=seconds * 1000.0 * spent / full)
+  File "/runner/.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/dataclasses.py", line 1778, in replace
+    raise TypeError("replace() should be called on dataclass instances")
+TypeError: replace() should be called on dataclass instances
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_pipeline.py", line 130, in run_solve
+    return await self._plan_and_commit()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_pipeline.py", line 163, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/coordinator.py", line 9713, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: name 'replace' is not defined
+Traceback (most recent call last):
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_pipeline.py", line 130, in run_solve
+    return await self._plan_and_commit()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_pipeline.py", line 160, in _plan_and_commit
+    record = self.reads.build_record(solve_now, horizon)
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/coordinator.py", line 5354, in <lambda>
+    build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
+                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-cloud-3-rev-batch-t-r2/custom_components/heatpump_optimizer/solve_gate.py", line 308, in paced
+    gate.record = record if due is None or gate.refused else replace(record, inputs=work.shortened(record.params, record.inputs, due, minutes))
+                                                             ^^^^^^^
+NameError: name 'replace' is not defined

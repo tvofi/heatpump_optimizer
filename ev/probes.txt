@@ -1,0 +1,12 @@
+solve_gate.paced: NameError name 'replace' is not defined
+dhw_combi_tank_enabled -> one_store: False
+combi_store=layered -> one_store: True read_lower: True
+DhwStore has combi attr: False
+Case A (1z both ok no plan read_lower=False) -> TankLevels(dhw=50.0, buffer=31.0, dhw_source='read', buffer_source='kept')
+Case B (1z dhw unavail buf ok no plan read_lower=False) -> TankLevels(dhw=31.0, buffer=31.0, dhw_source='kept', buffer_source='kept')
+Case C (1z dhw unavail buf ok no plan read_lower=True) -> TankLevels(dhw=31.0, buffer=31.0, dhw_source='kept', buffer_source='read')
+Case D (1z both ok no plan read_lower=True) -> TankLevels(dhw=50.0, buffer=31.0, dhw_source='read', buffer_source='read')
+Case E (2z both ok no plan read_lower=False) -> TankLevels(dhw=50.0, buffer=31.0, dhw_source='read', buffer_source='kept')
+Case F (2z dhw unavail buf ok no plan read_lower=False) -> TankLevels(dhw=31.0, buffer=31.0, dhw_source='kept', buffer_source='kept')
+note_charge combi=True: True 31.0 True
+note_charge combi=False: True None True

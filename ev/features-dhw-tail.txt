@@ -1,0 +1,35 @@
+  ok   R12: a stall ends a shown cycle only
+  ok   R12: what a plan says of its cycle: nothing without a grid, shown where the tank reaches the temperature
+  ok   R12: an unload forgets the programme was on only for a followed cycle whose switch is ours
+  writes per day, a 65 °C tank: 24
+  ok   R12: a 65 °C tank writes the record at most 24 times a day
+  writes per day, a tank toggling 60 and 58 °C every ten minutes: 0
+  ok   R12: a tank toggling 60 and 58 °C every ten minutes writes the record at most 0 times a day
+  ok   R12: _note_peak uses confirmed sensor_step.step_c, not coarsest_c, so <3 readings stall at 60 min (120 min once confirmed)
+  ok   R12: disabling legionella_cycle_active persists cleared cycle_started (no resurrection on restart) and skips repeat saves
+
+-- R12-SEAM-actuation-lifecycle: a lost disinfection switch's repair goes once it reads a state again
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, None configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none
+  ok   a switch lost twice is one record and one repair
+  ok   a guard whose record was never read saves nothing while it owns no switch
+  ok   every field of the document that keeps a lost switch is declared
+  ok   recover owns again only a switch that reads on, and that once; one still unread stays lost
+
+ALL 194 FEATURE CHECKS (DHW SEAM) PASSED
+RC_DHW=0

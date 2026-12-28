@@ -1,0 +1,10 @@
+  ok   R12-MUTATION scenario_offer control: a scenario already on keeps its stored entity
+  ok   R12-MUTATION scenario_offer an entity scenario with no entity asks for no state
+  ok   R12-MUTATION scenario_offer a flat scenario does not read the entity stored beside it
+  ok   R12-MUTATION scenario_offer control: an entity scenario reads its entity
+  ok   R12-MUTATION hot_water_gaps SHORTFALL_K dead band zeroes 0.04 and 0.05, keeps 0.06 and -5.0
+  ok   R12-MUTATION hot_water_gaps dead_band=0.0 keeps raw positive gaps
+  ok   R12-MUTATION hot_water_gaps breach cost sums positive gaps only and empty is zero
+
+ALL 670 GUARD PIN CHECKS PASSED
+RC_GUARD=0
