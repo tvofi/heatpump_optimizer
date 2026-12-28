@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T16:18:50Z",
+  "updated_at": "2026-12-28T16:23:33Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-ci-batch-u-r2",
     "r12-post1500-w2-ci-batch-q-ag-r4"
   ],
-  "load_avg": 9.62,
-  "mem_free_mb": 8117,
+  "load_avg": 8.93,
+  "mem_free_mb": 8467,
   "note": "3/3 post-15:00Z ci-runner jobs active"
 }
