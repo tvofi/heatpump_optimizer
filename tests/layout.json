@@ -252,7 +252,7 @@
   },
   {
    "old": ".claude/workflows/carry-1645.json",
-   "new": "dev/programme/carries/carry-1645.json",
+   "new": "dev/archive/carries/carry-1645.json",
    "since": null
   },
   {
@@ -357,7 +357,7 @@
   },
   {
    "old": ".claude/workflows/carry-1921.json",
-   "new": "dev/programme/carries/carry-1921.json",
+   "new": "dev/archive/carries/carry-1921.json",
    "since": null
   },
   {
@@ -612,12 +612,12 @@
   },
   {
    "old": "docs/superpowers/plans/2026-09-05-away-plan-toggle.md",
-   "new": "docs/design/2026-09-05-away-plan-toggle/plan.md",
+   "new": "dev/archive/design/2026-09-05-away-plan-toggle/plan.md",
    "since": 1994
   },
   {
    "old": "docs/superpowers/plans/2026-09-05-monthly-savings-history.md",
-   "new": "docs/design/2026-09-05-monthly-savings-history/plan.md",
+   "new": "dev/archive/design/2026-09-05-monthly-savings-history/plan.md",
    "since": 1994
   },
   {
@@ -627,12 +627,12 @@
   },
   {
    "old": "docs/superpowers/specs/2026-09-05-away-plan-toggle-design.md",
-   "new": "docs/design/2026-09-05-away-plan-toggle/design.md",
+   "new": "dev/archive/design/2026-09-05-away-plan-toggle/design.md",
    "since": 1994
   },
   {
    "old": "docs/superpowers/specs/2026-09-05-monthly-savings-history-design.md",
-   "new": "docs/design/2026-09-05-monthly-savings-history/design.md",
+   "new": "dev/archive/design/2026-09-05-monthly-savings-history/design.md",
    "since": 1994
   },
   {

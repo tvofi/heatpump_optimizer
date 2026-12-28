@@ -1100,7 +1100,7 @@ const PLAYBOOK_NEXT_SECTION_RE = /^## (?!Round start\b)/m
 const PLAYBOOK_STATELESS_RULES = [
   {
     kind: 'playbook round',
-    re: /\b(?:round[- ]?\d+|(?:audit|wave)-r\d+)\b|\bR\d+-[A-Z0-9]+/gi,
+    re: /\b(?:round[-_ ]?\d+|(?:audit|wave)-r\d+|r\d+)\b|\bR\d+-[A-Z0-9]+/gi,
     why: 'stateless playbook: use round N / N-1 or resolve dynamically via roster_lib, not a concrete round number',
   },
   {
@@ -1242,6 +1242,12 @@ function assertPlaybookFixtures() {
   }
   if (stateErrs.some((e) => /round 2|v6\.3\.18|2026-09-01|#290/.test(e.message))) {
     problems.push('stateless-red: matched outside the playbook sections')
+  }
+  for (const tok of ['round_12', 'r12']) {
+    const tokErrs = lintPlaybook('(stateless-tok)', `## Running a round: the playbook\nSee ${tok}.\n`, [])
+    if (!tokErrs.some((e) => e.severity === 'error' && e.kind === 'playbook round')) {
+      problems.push(`stateless-tok: no playbook round error for ${tok}`)
+    }
   }
   const stateless = [
     '## Running a round: the playbook',

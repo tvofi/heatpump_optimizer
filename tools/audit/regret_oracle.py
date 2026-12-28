@@ -374,7 +374,7 @@ def read_bundle(path):
         rp, stores = b["replay"], b["stores"]
         w0, w1 = (datetime.fromisoformat(rp["window"][k]) for k in ("start", "end"))
         raw_entry = rp["entry"]
-        entry = {**(raw_entry.get("data") or {}), **{k: v for k, v in (raw_entry.get("options") or {}).items() if v is not None}}
+        entry = {**(raw_entry.get("data") or {}), **(raw_entry.get("options") or {})}
     except Refuse:
         raise
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -409,11 +409,25 @@ def read_bundle(path):
             prom = promises[x]
             costs = prom["cost"]
             p_start, step_m = prom.get("start"), prom.get("step_minutes")
-            if p_start is not None and step_m:
-                t0 = datetime.fromisoformat(p_start)
-                step_s = float(step_m) * 60.0
-                if step_s <= 0:
-                    raise Refuse(f"{path}: promise {x} has non-positive step_minutes {step_m!r}")
+            if p_start is not None and step_m is not None:
+                if not isinstance(p_start, str):
+                    raise Refuse(f"{path}: promise {x} has non-string start {p_start!r}")
+                try:
+                    t0 = datetime.fromisoformat(p_start)
+                except ValueError as e:
+                    raise Refuse(f"{path}: promise {x} has invalid start {p_start!r} ({e})") from e
+                if t0.tzinfo is None or t0.utcoffset() is None:
+                    raise Refuse(f"{path}: promise {x} has naive start {p_start!r}")
+                if isinstance(step_m, bool):
+                    raise Refuse(f"{path}: promise {x} has boolean step_minutes {step_m!r}")
+                try:
+                    step_s = float(step_m) * 60.0
+                except (TypeError, ValueError, OverflowError) as e:
+                    raise Refuse(f"{path}: promise {x} has invalid step_minutes {step_m!r} ({e})") from e
+                if not math.isfinite(step_s) or step_s <= 0:
+                    raise Refuse(f"{path}: promise {x} has non-positive/non-finite step_minutes {step_m!r}")
+                if len(costs) < 2:
+                    raise Refuse(f"{path}: promise {x} needs at least 2 cost points, got {len(costs)}")
                 for i in range(len(costs) - 1):
                     sa = t0 + timedelta(seconds=step_s * i)
                     sz = sa + timedelta(seconds=step_s)
@@ -581,6 +595,9 @@ SYNTH = (
     ("M9-1: sensors configured in options only",
      lambda b: b["replay"]["entry"].update(options=b["replay"]["entry"].pop("data"), data={}),
      (23.5, "energy store since 2026-01-14", 24.0, 20.0, "promises 2026-01-15")),
+    ("M9-1: options None overrides data unconditionally",
+     lambda b: b["replay"]["entry"].update(options={"heat_pump_power_entity": None}),
+     (23.5, "energy store since 2026-01-14", 0.0, 20.0, "promises 2026-01-15")),
     ("M9-2: 24 h window crossing midnight slices dated promises",
      lambda b: (b["replay"]["window"].update(start="2026-01-15T01:00:00+01:00", end="2026-01-16T01:00:00+01:00"),
                 b["stores"]["x_energy"].update(since="2026-01-15"),
@@ -791,9 +808,33 @@ def self_test():
             path = Path(tmp, f"synth-{name}.json")
             path.write_text(json.dumps(synth_bundle(edit)))
             arm(f"installs synthetic ({name})", read_bundle(path), want)
+        for bad_step in (0, -15):
+            bp = Path(tmp, f"bad-step-{bad_step}.json")
+            bp.write_text(json.dumps(synth_bundle(
+                lambda b, s=bad_step: b["stores"]["x_accuracy"]["accuracy"]["promises"]["2026-01-15"].update(
+                    start="2026-01-15T00:00:00+01:00", step_minutes=s, cost=[0.0, 20.0]
+                )
+            )))
+            arm(f"refuse: promise step_minutes={bad_step} raises Refuse", _raises(lambda p=bp: read_bundle(p)), True)
         arm("refuse: a --bundle naming no install", _exit("installs", "--repo", str(repo), "--bundle", "nope=x"), (2, False))
         arm("refuse: an unknown bundle schema", _raises(lambda: read_bundle(
             (lambda p: (p.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/9"})), p)[1])(Path(tmp, "bad-schema.json")))), True)
+        for pname, prom in (
+            ("step_minutes=0", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": 0, "cost": [0.0, 24.0]}),
+            ("step_minutes=0.0", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": 0.0, "cost": [0.0, 24.0]}),
+            ("step_minutes=True", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": True, "cost": [0.0, 10.0]}),
+            ("step_minutes=nan", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": float("nan"), "cost": [0.0, 10.0]}),
+            ("step_minutes=inf", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": float("inf"), "cost": [0.0, 10.0]}),
+            ("step_minutes=abc", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": "abc", "cost": [0.0, 10.0]}),
+            ("naive start", {"start": "2026-01-15T00:00:00", "step_minutes": 60, "cost": [0.0, 10.0]}),
+            ("unparseable start", {"start": "not-a-date", "step_minutes": 60, "cost": [0.0, 10.0]}),
+            ("single-point dated promise", {"start": "2026-01-15T00:00:00+01:00", "step_minutes": 60, "cost": [10.0]}),
+        ):
+            bad_p = Path(tmp, f"bad-prom-{pname.replace(' ', '_').replace('=', '_')}.json")
+            bad_p.write_text(json.dumps(synth_bundle(
+                lambda b, pr=prom: b["stores"]["x_accuracy"]["accuracy"].update(promises={"2026-01-15": pr})
+            )))
+            arm(f"refuse: dated promise {pname}", _raises(lambda bp=bad_p: read_bundle(bp)), True)
         # the refusals: an emptied universe source exits 2 with no RESULT; the head exits 0 with one
         fake = Path(tmp, "fake")
         (fake / "tests").mkdir(parents=True)

@@ -29,8 +29,8 @@ or removed instrument goes red. Decision 0016 ties round N to major version
 | phase | entry | exit | instrument | contract | artefact |
 |---|---|---|---|---|---|
 | 1 mandate and rulings | the prior round's final state comment on the present tracking issue | the owner's mandate comment, scope and expiry, and rulings on it (`dev/programme/RULINGS.md`) | `tools/policy/budget_raise_gate.py` (`RECORD_ISSUE`, mandate state) | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
-| 2 dimensions and finders | a baseline SHA pinned after `evaluator.md`'s evaluation | every scope reported | `.claude/workflows/audit-find.js`, `tools/audit/check_scopes.py` over `dev/audit/config/scopes.json` | `dev/governance/roles/COMMON.md`, `dev/governance/dimensions/` | reports under `dev/audit/rounds/` |
-| 3 verify and judge | the finders' reports | every finding judged, classes swept | `.claude/workflows/audit-verify.js` | `verifier.md`, `judge.md`, `dev/governance/rules/defect-root-cause.md` | the round's judge record, `dev/audit/config/bugclasses.json` |
+| 2 dimensions and finders | a baseline SHA pinned after `evaluator.md`'s evaluation | every scope reported | `.claude/workflows/audit-find.js`, `tools/audit/seat/finder_overlap.py`, `tools/audit/check_scopes.py` over `dev/audit/config/scopes.json` | `dev/governance/roles/COMMON.md`, `dev/governance/dimensions/` | reports under `dev/audit/rounds/` |
+| 3 verify and judge | the finders' reports | every finding judged, classes swept | `.claude/workflows/audit-verify.js`, `tools/audit/seat/finder_overlap.py` | `verifier.md`, `judge.md`, `dev/governance/rules/defect-root-cause.md` | the round's judge record, `dev/audit/config/bugclasses.json` |
 | 4 P3 plan and owner approval | the judged register | `Plan review: approve`, then the owner's approval | `.claude/workflows/audit-plan.js`, `tools/audit/archscore/`, `tools/audit/seat/plan_audit.py` | `architect-planner.md`, `plan-review.md`, decisions 0015 and 0018 | the plan branch, ADRs, the projection record |
 | 5 roster and waves | the approved plan (including the round's closeout group) | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
 | 6 dispatch under the lane caps | after-edges merged; the roster stage compared with the merged pull requests naming the group, so only arms not on main are briefed | a seat running | `tools/audit/seat/pr_cap.py dispatch-gate`, `tools/audit/seat/cloud_dispatch.py` | `standing-dispatch.md`, `orchestrator.md` sections 5 and 5b | the trigger payload |
@@ -42,6 +42,8 @@ or removed instrument goes red. Decision 0016 ties round N to major version
 | 12 projections and extension | a wave edge | the plan re-projected; a new group appended | `tools/plan/replan.py`, `tools/audit/seat/plan_page.py`, `tools/audit/seat/flow_metrics.py` | `orchestrator.md` section 2b | the projection, a roster group |
 | 12b proposal triage and instrument build | before closeout | accepted instrument groups planned, built and reviewed in round N before closure | `tools/audit/seat/roster_edit.py` | `proposal-triage.md`, `architect-planner.md`, `plan-review.md` | `dev/programme/triage/`, built PRs |
 | 13 closure | every phase drained | the closure criteria below hold | `tools/audit/seat/closeout.py`, `tools/audit/seat/loop_ledger.py`, `tools/audit/seat/state_docs.py`, `tools/audit/seat/handover_prompt.py`, `tools/audit/seat/resume_doc.py` | `orchestrator.md` section 9, decisions 0016 and 0018 | final tracking-issue comment, `dev/audit/yardstick/`, `dev/archive/` |
+
+**Paired finders** (`dev/programme/RULINGS.md`): each product-dimension area of `dev/audit/config/scopes.json` runs two isolated finders (`twin` in `.claude/workflows/audit-find.js` / `finder_overlap.py seat --all`) who never see each other's output, on different models or reversed brief/step order when one model runs both. The judge runs `finder_overlap.py join`, `estimate` (per-area/dimension overlap estimates, unseen bugs), and `ledger` (seat/token deltas). `D5`, `D6`, `D11`, `D13` (`finder_pairs: false`) stay single-finder unless `estimate` sets `ask_two`; `owner_only` never pairs.
 
 **Phase 12b**: before round N closes, proposals and the prototype overlays in
 `$HPO_STATE_DIR/r<N>/` are consolidated and triaged under
@@ -154,14 +156,7 @@ without reading the finding, so it has to carry everything:
 - It prints one `RESULT <name>=<value> <unit>` line per number, plus
   `RESULT thread_factor=<process_cpu/thread_cpu>`, `RESULT load1=<1-min load>`
   and `RESULT swapins=<count>` at the end of the measurement, the
-  `thread_factor` beside every timing and memory RESULT — a block that
-  carries none is defective however quiet the box (#950, round 4 D9-INST).
-  A `thread_factor` over 1.05 is a BLAS signal, rejected and re-taken. A
-  harness running deliberate work on a second thread (the FakeHass trap below)
-  can never meet the bare ratio (`h2_cycle.py`: 1.27–1.30 over four re-takes,
-  structural), so it subtracts that thread's CPU, prints the residual
-  `(process_cpu - deliberate_thread_cpu)/thread_cpu` as `thread_factor` and
-  the subtracted CPU as its own RESULT.
+  Print `thread_factor` beside every timing/memory RESULT (omitting it is defective, #950 D9-INST); `> 1.05` flags BLAS and re-takes. Multi-thread harnesses (FakeHass, `h2_cycle.py` 1.27–1.30 structural) subtract deliberate second-thread CPU, printing `(process_cpu - deliberate_thread_cpu)/thread_cpu` as `thread_factor` plus the subtracted CPU RESULT.
   **`load1` is quoted, not gated**: the round-2 judge measured this box's
   ambient floor at 1.86 (best of ten retries: 1.55); a timing is protected by
   a *ratio* metric and a null control under the same load in the same
@@ -231,29 +226,11 @@ repaired, old path first. A seat re-running a retired one repairs it first.
 
 ## A defect in an instrument is a finding
 
-A defect your dimension's method meets in an instrument (`tests/hastub`, the
-gate's checks and budgets, the harness contract, the lint lanes, this toolkit)
-is a finding **of your dimension** under the same bar as any other. It goes
-panel, judge, then issue, and **filing waits for the judge**, who re-measures
-with the accused instrument; a verifier who cannot make the accused check fire
-has not refuted it, and says which they could not separate. `CLAUDE.md`'s
-order still governs: a one-line instrument repair is made in place, with no
-issue.
+Any defect your method meets in an instrument (`tests/hastub`, gate checks/budgets, harness contract, lint lanes, this toolkit) is a finding **of your dimension**: panel, judge, then issue. Filing waits for the judge to re-measure with the accused instrument; a verifier unable to trigger the check has not refuted it and states what could not be separated. `CLAUDE.md` still governs: one-line instrument fixes land in place without an issue.
 
 ## Rounds 1-3 are at a SHA
 
-`tools/audit/round1/` to `round3/`, the done rosters `wave-1b-groups.json`,
-`wave-2-groups.json` and `wave-3-groups.json`, `web-phase0.js` and
-`triage-quiet-judges.json` are at
-**`d5d8c4a72fa7be7aebecc9e58d55002be17cac08`** (v6.3.18; `git show
-d5d8c4a:tools/audit/round2/JUDGE.md`); their briefs record what a judge
-established and refuted, so read them before re-deriving. Every number anything
-still acts on is in `dev/programme/register/audit-2026-09.md`. Round 2's
-harnesses are at `757e164` (`round2/HARNESSES.md` at `d5d8c4a` says which still
-run), its numbers at `c398fc84`; the tag `audit-round2-evidence` moved once, so
-cite the SHA. A harness's root rule varies (`D6/claims.py` measures the working directory,
-`D7/sysid_plant.py` its own checkout): copy it into the tree under test and say
-which it used.
+`tools/audit/round1/`–`round3/`, rosters `wave-1b-groups.json`, `wave-2-groups.json`, `wave-3-groups.json`, `web-phase0.js`, and `triage-quiet-judges.json` live at **`d5d8c4a72fa7be7aebecc9e58d55002be17cac08`** (v6.3.18; `git show d5d8c4a:tools/audit/round2/JUDGE.md`); read their briefs before re-deriving. Everything actionable lives in `dev/programme/register/audit-2026-09.md`. Round 2's harnesses sit at `757e164` (`round2/HARNESSES.md` at `d5d8c4a` lists runnable ones), numbers at `c398fc84` (tag `audit-round2-evidence` moved once; cite the SHA). Copy working-dir harnesses (`D6/claims.py`) into the test tree and note checkout vs workdir (`D7/sysid_plant.py`).
 
 ## The four that stayed
 
