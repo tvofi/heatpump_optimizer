@@ -1,9 +1,10 @@
 {
+  "job_id": "r12-post1500-w3-rev-batch-v-card-r3",
   "state": "done",
-  "worker_conv": "cloud-5",
+  "worker": "cloud-3",
+  "updated_at": "2026-12-28T20:34:45Z",
   "pushed_refs": [
     "refs/heads/probe/rev-batch-v-card-r3-aefa0c10"
   ],
-  "updated_at": "2026-12-28T20:27:52Z",
-  "note": "merge; 1eb9391632d7e5eff1f248a5f94189f3da31940a"
+  "note": "Fix review: merge 5844936e7ddd8d9c874ad9c2d0edf5946d3ac72a (probe/rev-batch-v-card-r3-aefa0c10@8674d9c737dca2ef6f67e6e4459f4293eee670ba). card.mjs 2462/2462 PASS, card_drift 26 claimed / 24 identical PASS, merge-tree/ref_privacy/tmp_paths PASS."
 }
