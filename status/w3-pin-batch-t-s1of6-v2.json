@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T21:08:56Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T21:15:03Z",
+  "note": "INCONCLUSIVE: baseline red in tests/features_cycle.py (rc=1 failed=2) on 0914beb31d44"
 }
