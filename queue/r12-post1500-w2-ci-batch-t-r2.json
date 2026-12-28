@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-batch-t-r2",
+  "kind": "ciproxy",
+  "pr": "batch-t-r2",
+  "ref": "refs/heads/handoff/r12-batch-t-r2",
+  "head": "dfbbe66ac77e7a8c6d55ee5026db84d00723b6ff",
+  "nonce": "3a9690929ecdaedc82ee44b49c965a9d",
+  "created_at": "2026-12-28T16:01:24Z",
+  "priority": 1,
+  "prompt": "Stand-in CI for Batch T r2 at dfbbe66ac77e7a8c6d55ee5026db84d00723b6ff: run tests/features_dhw.py, tests/features_model.py, tests/features_plan.py, tests/worker_deadlines.py, tests/structure.py, tests/closure.py no-copies, tests/guard_pins.py, tests/comment_ratchet.py, r12_slow_device_cycles.py --self-test. Push CI-RECEIPT.md + logs/ to refs/heads/probe/ci-batch-t-r2-dfbbe66a.\n\nUse bus-nonce: 3a9690929ecdaedc82ee44b49c965a9d in verdict.md if review."
+}

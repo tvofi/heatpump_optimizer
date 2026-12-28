@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-batch-t-r2",
+  "kind": "review",
+  "pr": "batch-t-r2",
+  "ref": "refs/heads/handoff/r12-batch-t-r2",
+  "head": "dfbbe66ac77e7a8c6d55ee5026db84d00723b6ff",
+  "nonce": "c352aa9da9140be96fa98ea564c15370",
+  "created_at": "2026-12-28T16:01:24Z",
+  "priority": 1,
+  "prompt": "Adversarial fix-review of re-joined Batch T r2 (R12-OWNER-COMBI-LAYERED + R12-OWNER-SLOW-DEVICE-FALLBACK + #4931 CancelledError/WORKER_STOPPING regression check, stacked on Wave alpha-2 4e8e9bd15dc1) at dfbbe66ac77e7a8c6d55ee5026db84d00723b6ff. Verify join resolution across coordinator.py, tank_memory.py, pump_schedule.py, emitters.py, duty_switch.py, pump_arbiter.py, dhw_charges.py; verify tests/features_dhw.py (194/194), tests/features_model.py (857/857), tests/features_plan.py (_rs_cancel_and_hybrid), tests/worker_deadlines.py, r12_slow_device_cycles.py --self-test, tests/structure.py, tests/closure.py no-copies, tests/guard_pins.py, tests/typing_ruler.py --mypy. Push verdict.md + ev/ to refs/heads/probe/rev-batch-t-r2-c352aa9d.\n\nUse bus-nonce: c352aa9da9140be96fa98ea564c15370 in verdict.md if review."
+}
