@@ -1,0 +1,67 @@
+file                                           lines cap  ~tokens  cap always
+tests/README.md                                  447  800     6525  6686 
+dev/governance/roles/fixer.md                    311  315     5165  5216   key tools/audit/briefs/fixer.md
+dev/governance/roles/orchestrator.md             289  295     4212  4251   key tools/audit/briefs/orchestrator.md
+dev/audit/README.md                              268  321     5287  6059   key tools/audit/README.md
+CLAUDE.md                                        218  221     3595  3616   yes
+dev/governance/rules/defect-root-cause.md        151  151     1862  1865   key .claude/rules/defect-root-cause.md
+.claude/workflows/web-fragments.md               151  168     2373  2427 
+dev/governance/roles/fix-review.md               140  140     2720  2775   key tools/audit/briefs/fix-review.md
+dev/governance/dimensions/D11.md                 125  126     1908  1939   key tools/audit/briefs/D11.md
+dev/governance/rules/ratchet-budgets.md          114  114     1623  1664   key .claude/rules/ratchet-budgets.md
+dev/governance/roles/COMMON.md                   111  115     1642  1715   key tools/audit/briefs/COMMON.md
+.claude/skills/steward/SKILL.md                  110  135     1305  1533 
+dev/governance/rules/finding-propagation.md       99  101     1336  1336   key .claude/rules/finding-propagation.md
+dev/governance/dimensions/D16.md                  94   95     1491  1523 
+dev/governance/rules/ci-autofix.md                89   96     1443  1469   key .claude/rules/ci-autofix.md
+dev/governance/roles/architect-planner.md         89   89     1324  1325 
+dev/governance/dimensions/D13.md                  82   84     1172  1217   key tools/audit/briefs/D13.md
+dev/governance/roles/root-cause.md                80   81      960   985   key tools/audit/briefs/root-cause.md
+dev/governance/dimensions/D0.md                   76   76     1099  1112   key tools/audit/briefs/D0.md
+dev/governance/dimensions/D12.md                  73   74      995   997   key tools/audit/briefs/D12.md
+dev/governance/dimensions/D1.md                   72   72      986   989   key tools/audit/briefs/D1.md
+dev/governance/rules/comment-readback.md          67   68      874   883   key .claude/rules/comment-readback.md
+dev/governance/rules/writing-for-agents.md        65   65      830   836   key .claude/rules/writing-for-agents.md
+dev/governance/dimensions/D8.md                   63   63      909   915   key tools/audit/briefs/D8.md
+dev/governance/dimensions/D9.md                   63   65      897   901   key tools/audit/briefs/D9.md
+dev/governance/dimensions/D2.md                   62   65      840   869   key tools/audit/briefs/D2.md
+dev/governance/dimensions/DX0.md                  59   60      797   799 
+dev/governance/roles/designer.md                  56   60      858   878 
+dev/governance/rules/claim-files.md               53   53      676   681   key .claude/rules/claim-files.md
+dev/governance/dimensions/D4.md                   53   53      667   678   key tools/audit/briefs/D4.md
+dev/governance/roles/design-review.md             52   53      778   778 
+dev/governance/rules/gate-scoping.md              51   61      790   794   key .claude/rules/gate-scoping.md
+dev/governance/roles/standing.md                  50   50      545   553 
+dev/governance/dimensions/criteria/D4-criteria.md    48   52      613   656 
+dev/governance/dimensions/D5.md                   48   48      622   624   key tools/audit/briefs/D5.md
+dev/governance/dimensions/D3.md                   46   46      596   600   key tools/audit/briefs/D3.md
+dev/governance/dimensions/criteria/D9-criteria.md    44   49      585   641 
+dev/governance/roles/proposal-triage.md           43   43      613   616 
+dev/governance/rules/brief-citations.md           42   42      792   893   key .claude/rules/brief-citations.md
+.github/PULL_REQUEST_TEMPLATE.md                  42   42      336   336 
+dev/governance/dimensions/criteria/D5-criteria.md    39   43      506   546 
+dev/governance/roles/verifier.md                  39   39      609   612   key tools/audit/briefs/verifier.md
+dev/governance/dimensions/D15.md                  38   40      825   832 
+dev/governance/dimensions/D17.md                  37   37      444   450 
+dev/governance/roles/standing-merge.md            37   37      506   507 
+dev/governance/dimensions/D7.md                   37   45      534   607   key tools/audit/briefs/D7.md
+dev/governance/roles/standing-dispatch.md         34   39      478   509 
+dev/governance/dimensions/D14.md                  34   35      458   472   key tools/audit/briefs/D14.md
+dev/governance/dimensions/D6.md                   32   35      486   487   key tools/audit/briefs/D6.md
+dev/governance/dimensions/D10.md                  31   32      400   410   key tools/audit/briefs/D10.md
+dev/governance/roles/judge.md                     29   30      467   469   key tools/audit/briefs/judge.md
+dev/governance/dimensions/criteria/D10-criteria.md    28   30      398   425 
+dev/governance/roles/evaluator.md                 27   27      361   361 
+dev/governance/roles/plan-review.md               27   27      360   360 
+dev/governance/rules/delivery-status-tracking.md    25   35      575   766   key .claude/rules/delivery-status-tracking.md
+AGENTS.md                                         12   13      166   183 
+dev/governance/roles/standing-roster.md            7    7       81    92 
+dev/governance/roles/standing-tick.md              6    6       83    83 
+
+always-loaded: ~3595 tokens, cap 3349 +band 500 = 3849
+corpus:        ~70378 tokens, cap 71488 +band 500 = 71988
+role fixer     ~6247 tokens, cap 5852 +band 500 = 6352
+role record    ~7128 tokens, cap 7405 +band 500 = 7905
+role policy    ~9858 tokens, cap 9958 +band 500 = 10458
+
+The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.

@@ -1,0 +1,108 @@
+{
+  "job": "r12-post1500-w2-ci-4955-r5",
+  "role": "ciproxy",
+  "pr": "4955",
+  "ref": "refs/heads/handoff/r12-pr4955-r5",
+  "head": "0caff3ef41cacea08aca974468025618b945546e",
+  "main": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
+  "merge_base": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
+  "status": "PASS",
+  "passed": true,
+  "generated_at": "2026-12-28T17:11:10Z",
+  "checks": [
+    {
+      "name": "tools/audit/regret_oracle.py --self-test",
+      "command": "python3 -I tools/audit/regret_oracle.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 37,
+      "summary": "SELF-TEST passed (89 arms)"
+    },
+    {
+      "name": "tests/harness_headers.py",
+      "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 tests/harness_headers.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 164,
+      "summary": "ALL 119 HARNESS HEADER CHECKS PASSED"
+    },
+    {
+      "name": "tests/structure.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/structure.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 36,
+      "summary": "STRUCTURE RATCHET PASSED (115 counting rules hold, 25 ratchet metrics within structure_budgets.json)"
+    },
+    {
+      "name": "tests/closure.py no-copies",
+      "command": "python3 tests/closure.py no-copies",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 11,
+      "summary": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "name": "tools/policy/policy_lint.mjs",
+      "command": "node tools/policy/policy_lint.mjs",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 56,
+      "summary": "TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 98 error(s) hold 325 pins across 12 check classes"
+    },
+    {
+      "name": "tools/policy/policy_lint.mjs --budgets",
+      "command": "node tools/policy/policy_lint.mjs --budgets",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 0,
+      "summary": "always-loaded ~3595<=3849; corpus ~70378<=71988; role fixer ~6247<=6352; role record ~7128<=7905; role policy ~9858<=10458"
+    },
+    {
+      "name": "tools/policy/brief_lint.mjs",
+      "command": "node tools/policy/brief_lint.mjs",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 120,
+      "summary": "TOTAL: 0 error(s) across 42 file(s); all brief_lint self-test fixtures passed"
+    },
+    {
+      "name": "tools/policy/rules_sync.mjs --check",
+      "command": "node tools/policy/rules_sync.mjs --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 0,
+      "summary": "RULES-SYNC ok: every generated rule is the generated form of its source"
+    },
+    {
+      "name": "tools/policy/check-wave-script.mjs",
+      "command": "node tools/policy/check-wave-script.mjs",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 4,
+      "summary": "329 passed, 0 failed"
+    },
+    {
+      "name": "tools/audit/fold_ledger.py check",
+      "command": "python3 -I tools/audit/fold_ledger.py check",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 1,
+      "summary": "fold_ledger: 88 classes, 1232 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 201 rca entries; 0 violation(s)"
+    },
+    {
+      "name": "tools/audit/check_scopes.py --repo .",
+      "command": "python3 tools/audit/check_scopes.py --repo .",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 32,
+      "summary": "ok coverage tracked=23862 in_universe=2180 excluded=21682 unclassified=0; 0 harness citation gaps"
+    }
+  ],
+  "totals": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "elapsed_s": 461
+  }
+}

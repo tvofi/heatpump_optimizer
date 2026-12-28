@@ -1,0 +1,22 @@
+ref=0caff3ef41cacea08aca974468025618b945546e seats=81
+ok D0 mode=cells seats=3 universe=3 [s1:3f/21037loc, s2:3f/21037loc, s3:3f/21037loc]
+ok D1 mode=cells seats=3 universe=145 [s1:145f/100442loc, s2:145f/100442loc, s3:145f/100442loc]
+ok D2 mode=cells seats=4 universe=145 [s1:145f/100442loc, s2:145f/100442loc, s3:145f/100442loc, s4:145f/100442loc]
+ok D3 mode=cells seats=4 universe=234 [s1:12f/30573loc, s2:18f/18872loc, s3:204f/75066loc, s4:41f/17377loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/28529loc, s2:18f/28529loc, s3:18f/28529loc]
+ok D5 mode=cells seats=10 universe=1195 [s1:31f/1422loc/1781u, s2:595f/0loc/4090u, s3:126f/48242loc/4317u, s4:60f/68690loc/4410u, s5:114f/3415loc/4368u, s6:117f/0loc/4209u, s7:1f/0loc/4439u, s8:31f/0loc/4312u, s9:74f/2742loc/4280u, s10:63f/0loc/4220u]
+ok D6 mode=files seats=11 universe=456 [s1:13f/0loc/4221u, s2:75f/0loc/3957u, s3:2f/0loc/3442u, s4:1f/24069loc/3996u, s5:170f/0loc/3768u, s6:105f/70414loc/4278u, s7:43f/0loc/3932u, s8:2f/0loc/4276u, s9:2f/0loc/3582u, s10:4f/7480loc/4216u, s11:39f/22548loc/3696u]
+ok D7 mode=cells seats=4 universe=145 [s1:145f/100442loc, s2:145f/100442loc, s3:145f/100442loc, s4:145f/100442loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4978loc, s2:6f/4978loc, s3:6f/4978loc]
+ok D9 mode=cells seats=3 universe=146 [s1:146f/124511loc, s2:146f/124511loc, s3:146f/124511loc]
+ok D10 mode=cells seats=3 universe=167 [s1:167f/124511loc, s2:167f/124511loc, s3:167f/124511loc]
+ok D11 mode=cells seats=7 universe=1914 [s1:1914f/0loc, s2:1914f/0loc, s3:1560f/0loc, s4:75f/0loc, s5:70f/0loc, s6:134f/0loc, s7:75f/0loc]
+ok D12 mode=cells seats=3 universe=145 [s1:145f/100442loc, s2:145f/100442loc, s3:145f/100442loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=145 [s1:145f/100442loc, s2:145f/100442loc, s3:145f/100442loc]
+ok D17 mode=cells seats=3 universe=152 [s1:152f/100442loc, s2:152f/100442loc, s3:152f/100442loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=23862 in_universe=2180 excluded=21682 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
