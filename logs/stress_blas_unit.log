@@ -1,0 +1,9 @@
+
+=== Stress and economics ===
+live_blas_arch: Haswell
+budget_table_problems: []
+winter/tariff+cycle Haswell recorded: 229.15 budget: 687.45 SkylakeX recorded: 69.09
+winter/tariff+pv+cycle Haswell recorded: 233.1 budget: 699.3 SkylakeX recorded: 70.67
+
+=== Stress and economics ===
+stress blas_ratios + committed budget_table_problems: PASS

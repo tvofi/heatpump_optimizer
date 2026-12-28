@@ -1,0 +1,5 @@
+
+=== Stress and economics ===
+BLAS arch: Haswell
+winter/tariff+cycle: wall=45.73s evals=2646 sim=12046802 solve_cpu_ms=17014.212205000003
+winter/tariff+pv+cycle: wall=45.94s evals=2646 sim=12046802 solve_cpu_ms=18259.004632

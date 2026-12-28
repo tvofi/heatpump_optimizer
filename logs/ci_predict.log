@@ -1,0 +1,3 @@
+PREDICT tests / fast (3.14) LAYOUT new-reference: .github/workflows/tests.yml cites retired path tools/audit/w5-partition/: timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/audit/w5-partition/coverage_tree.sh fast || cov_rc=$?
+CI PREDICT: a LAYOUT refusal is repaired in the diff as `python3 -I tests/layout.py --guard` names it: a re-added moved path goes where it lives, a citation is re-pointed to its new path, and a new file goes where tests/layout.json says
+CI PREDICT: 1 predicted red(s) on tests / fast (3.14) against 5316ce35843d -- repair before the handoff; the lines above name each arm's repair
