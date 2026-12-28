@@ -1,0 +1,7 @@
+=== doc_claims check_supported_installs tail (run standalone) ===
+unnamed: []
+unref: []
+enumerate rc: 0 passed: True leaving_out: False
+TAIL_OK
+=== doc_claims check_supported_installs standalone solve note ===
+task-105 ran si_plan_published for supported installs and reached planted solve failure before 600s timeout; exit -1.

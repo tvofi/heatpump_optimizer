@@ -1,0 +1,8 @@
+=== ref_privacy.py --check --ref HEAD ===
+ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 806 line(s) added since 0a62438dcd9d judged, 0 refused
+RC_REF_PRIV=0
+=== ref_privacy.py guard --commits ===
+RC_REF_GUARD=0
+=== tmp_paths.py --check --ref HEAD ===
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 0a62438dcd9d
+RC_TMP_PATHS=0

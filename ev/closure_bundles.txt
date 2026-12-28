@@ -1,0 +1,33 @@
+=== closure.py select dev/audit/config/bundles.json ===
+########## scoped gate ##########
+  MODE: SCOPED -- 0 script(s) run, 44 scoped out.
+  changed files (1), measured against the recorded closures in tests/closures.json:
+      dev/audit/config/bundles.json
+
+
+      SKIP  tests/arch_score.py  (closure: 177 files, no changed file is in its measured closure)
+      SKIP  tests/arch_score_head.py  (closure: 192 files, no changed file is in its measured closure)
+      SKIP  tests/assistant.py  (closure: 173 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 59 files, no changed file is in its measured closure)
+=== closure.py replay-reach dev/audit/config/bundles.json ===
+the diff reaches none of the timed replay lane's files
+replay=false
+=== closure.py affected dev/audit/config/bundles.json ===
+########## closures check ##########
+  CASE: SCOPED -- 3 closure(s) intersect the diff
+  changed files (1):
+      dev/audit/config/bundles.json
+
+      REDERIVE  tests/class_ratchet.py  <- dev/audit/config/bundles.json
+      REDERIVE  tests/entities.py  <- dev/audit/config/bundles.json
+      REDERIVE  tests/harness_headers.py  <- dev/audit/config/bundles.json
+
+  Every other closure is left alone: no changed file is in it, so a
+  fresh recording could not disagree with the committed one. The FULL
+  unscoped re-derivation on every push to main re-checks that claim.
+affected.case=scoped
+=== is_inert + closures.json lookup ===
+is_inert(bundles.json): True
+bundles.json in closures: []
+bundles.json in inert_reads: ['tests/class_ratchet.py']
+install_replay.py in closures: ['tests/entities.py']

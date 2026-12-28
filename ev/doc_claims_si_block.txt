@@ -1,0 +1,5 @@
+=== si_block_drift ===
+
+=== doc claims vs code facts (#1413) ===
+si_block_drift: []
+SI_BLOCK_OK

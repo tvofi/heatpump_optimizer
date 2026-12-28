@@ -1,0 +1,65 @@
+HEAD=d6ea9fadadcdf37b094ebe553cf8f590c3857d58
+ORIGIN_MAIN=b94d5b453d8fe8f802266602f403484c6741490f
+DISPATCH_BASE=0e416f880c488d0d67600b2907b38a4f490a7830
+MB_ORIGIN_MAIN=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+--- merge-tree origin/main HEAD ---
+3c6db50cf2a31c8f3f679f953ffd1d1b394d42f2
+RC_MT_MAIN=0
+--- merge-tree 0e416f880c HEAD ---
+0a72a282e35b2c6238c9c38f8923306ddd4e6843
+RC_MT_0E=0
+--- git show --stat d6ea9fadad ---
+commit d6ea9fadadcdf37b094ebe553cf8f590c3857d58
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 17:05:48 2026 +0000
+
+    docs(r12): align dev/test docs and gate-lock fragments with merged tree
+
+ .claude/workflows/web-fix-wave.js  |  4 ++--
+ .claude/workflows/web-fragments.md |  4 ++--
+ .claude/workflows/web-stamp.js     |  4 ++--
+ .claude/workflows/web-triage.js    |  4 ++--
+ .github/workflows/tests.yml        |  2 +-
+ tests/README.md                    | 31 +++++++++++++++----------------
+ tests/entities.py                  |  4 ++--
+ tests/run.sh                       |  2 +-
+ 8 files changed, 27 insertions(+), 28 deletions(-)
+--- git diff --stat 0e416f880c HEAD (2-dot) ---
+ .claude/workflows/web-fix-wave.js  |  4 ++--
+ .claude/workflows/web-fragments.md |  4 ++--
+ .claude/workflows/web-stamp.js     |  4 ++--
+ .claude/workflows/web-triage.js    |  4 ++--
+ .github/workflows/tests.yml        |  2 +-
+ dev/programme/delivery/4982.md     |  1 -
+ tests/README.md                    | 31 +++++++++++++++----------------
+ tests/entities.py                  |  4 ++--
+ tests/run.sh                       |  2 +-
+ 9 files changed, 27 insertions(+), 29 deletions(-)
+--- git diff --stat MB...HEAD (3-dot vs origin/main) ---
+ .claude/workflows/web-fix-wave.js  |   4 +-
+ .claude/workflows/web-fragments.md |   4 +-
+ .claude/workflows/web-stamp.js     |   4 +-
+ .claude/workflows/web-triage.js    |   4 +-
+ .github/workflows/tests.yml        |   7 +-
+ dev/audit/config/bundles.json      |  28 +-
+ tests/README.md                    | 155 ++++-----
+ tests/closure.py                   |   1 +
+ tests/closures.json                |   1 +
+ tests/coverage_ratchet.py          |   4 +-
+ tests/entities.py                  |  19 ++
+ tests/replay.py                    |  14 +-
+ tests/run.sh                       |   2 +-
+ tools/replay/install_replay.py     | 663 +++++++++++++++++++++++++++++++++++++
+ 14 files changed, 813 insertions(+), 97 deletions(-)
+--- overlap d6ea9fadad vs 0e416f880c..origin/main ---
+--- version/manifest/release_notes diff (MB...HEAD) ---
+--- custom_components diff (MB...HEAD) ---
+--- role diff (MB...origin/main) ---
+ dev/governance/roles/COMMON.md            | 15 ++++++---------
+ dev/governance/roles/design-review.md     |  6 ++++--
+ dev/governance/roles/designer.md          | 27 ++++++++++++---------------
+ dev/governance/roles/fix-review.md        | 16 +++++++++++-----
+ dev/governance/roles/orchestrator.md      |  6 +++---
+ dev/governance/roles/proposal-triage.md   |  2 +-
+ dev/governance/roles/standing-dispatch.md |  8 +++++---
+ 7 files changed, 42 insertions(+), 38 deletions(-)
