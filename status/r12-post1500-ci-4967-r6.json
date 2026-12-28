@@ -1,0 +1,7 @@
+{
+  "job_id": "r12-post1500-ci-4967-r6",
+  "pr": 4967,
+  "head_sha": "58b322feeedad01367a2644984560484c45f4f52",
+  "status": "success",
+  "runner": "ci-runner"
+}
