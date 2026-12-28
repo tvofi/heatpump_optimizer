@@ -1,0 +1,11 @@
+diff_check_rc=0
+role_diff=empty
+scopes_json=OK
+bugclasses_json=OK
+prepr_sh_syntax=OK
+conflict_markers=NO_MARKERS
+issue_refs_match_main=YES
+ref_privacy_check_rc=0
+ref_privacy_guard_rc=0
+tmp_paths_check_rc=0
+policy_lint_budgets_rc=0
