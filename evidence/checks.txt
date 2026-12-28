@@ -1,0 +1,6 @@
+commit: 55e3104684c170661ae354ad138b55727f9da75f
+bus-nonce: ebf7f7e9
+structure.py: 0 failures; class_excess_loc=14990 (was 14996), module_excess_loc=18964 (was 18965)
+structure.py --record: exit 0
+features_cycle.py: exit 0 (ALL 96 FEATURE CHECKS (CYCLE SEAM) PASSED)
+closure.py no-copies: exit 0 (no test file defines a symbol production also defines)
