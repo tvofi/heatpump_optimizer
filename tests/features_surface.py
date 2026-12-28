@@ -785,7 +785,7 @@ _br_table("a descent is run once for one objective, start and bound arguments, e
 
 
 def _br_gap(capped, uncapped, baseline, end_cost=0.0, held_over=-4.0):
-    held = SimpleNamespace(model=None, config=SimpleNamespace(target_temp=21.0),
+    held = SimpleNamespace(model=None, target=21.0, config=SimpleNamespace(target_temp=21.0, dt_hours=0.25),
                            _deferred_energy_cost=lambda *_args, caps, **_kw: uncapped if caps is None else capped)
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_start_gap_cost" in vars(cls))
     with _BrSwap(_br_opt, _held_reference=lambda *_args: None):
@@ -1439,8 +1439,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the fifth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((5.0,), False), ((4.0,), True), ((6.0,), True))
+_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
 
 
 def _ba_memo(share):

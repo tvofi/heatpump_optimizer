@@ -2362,10 +2362,10 @@ def _hdr_combi(cost, slack=None, plans=None):
     opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
         horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))
     real, saved, calls = _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K, []
-    dhw_build = _hdr_om._dhw_build
+    dhw_build, real_known = _hdr_om._dhw_build, _hdr_om.known_build
 
     def exchange(o, h, planner, *rest):
-        build, charge = DhwPlanner._build_dhw_requirements, planner.charge_runs
+        build, charge, saved_builds = DhwPlanner._build_dhw_requirements, planner.charge_runs, dict(planner.builds)
 
         def run(runs_planned):
             builds = []
@@ -2380,13 +2380,16 @@ def _hdr_combi(cost, slack=None, plans=None):
                 return SimpleNamespace(schedule=plans(len(builds), np.asarray(got.schedule))), req
 
             DhwPlanner._build_dhw_requirements, planner.charge_runs = counted, runs_planned
+            planner.builds = dict(saved_builds)
             if plans is not None:
                 _hdr_om._dhw_build = handed
+                _hdr_om.known_build = lambda fn, *a, **k: fn(*a, **k)
             try:
                 out = real(o, h, planner, *rest)
             finally:
                 DhwPlanner._build_dhw_requirements, planner.charge_runs = build, charge
-                _hdr_om._dhw_build = dhw_build
+                planner.builds = dict(saved_builds)
+                _hdr_om._dhw_build, _hdr_om.known_build = dhw_build, real_known
             return SimpleNamespace(rounds=[s for c, s in builds if not c], commits=[s for c, s in builds if c], out=out)
 
         # The same exchange with the planner handed no ChargeRuns, then as the solve runs it.
@@ -11410,9 +11413,7 @@ R.check("reuse and the tank walk that ends at the first shortfall change the wor
 
 
 def _cbs_loop(lowered, unpriced, space, score, work=0):
-    """The cap repair on stubs: ``lowered`` per round, a plan scoring 5 and rounds scoring ``score``, the last kept for any
-    further round, a pair the objective and the hot-water miss, each round taking ``work`` evaluations after a solve of 100.
-    The rounds run, what ships."""
+    """Cap repair on stubs: returns ``(rounds_run, shipped_objective)`` after a 100-eval solve."""
     def plan(fun, carried, sp):
         fun, miss = fun if isinstance(fun, tuple) else (fun, 0.0)
         return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot)
