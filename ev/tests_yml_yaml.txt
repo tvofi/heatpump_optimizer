@@ -1,0 +1,7 @@
+.github/workflows/tests.yml: YAML ERROR: mapping values are not allowed here
+  in "<unicode string>", line 1018, column 26:
+          - name: SLOW_RUNNER: fail fast for single retry
+                             ^
+.github/workflows/ci.yml: YAML OK
+.github/workflows/gate-sweep.yml: YAML OK
+quote-check: quoting line 1018 alone parses cleanly

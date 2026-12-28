@@ -1,0 +1,10 @@
+#   COVERED tools/site/day_chart.mjs
+#   RESIDUE tests/entities.py (budget grader H does not demand an owner for; in no other group)
+#   RESIDUE tests/features.py (budget grader H does not demand an owner for; still graded by its other group above)
+RESULT enforcement_surface_files=343 count
+RESULT covered_by_an_owner=143 count
+RESULT pinned_by_base_restore=200 count
+RESULT of_which_no_pr_job_runs=179 count
+RESULT uncovered_files=0 count
+RESULT h_residue_files=2 count
+RESULT stale_residue_entries=0 count

@@ -1,0 +1,10 @@
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r12-roster has not merged; merge main into it
+  ok   BLAST replay: #1 re-merges the watched #3 once, its verdict lost, in either order; the blast order lands #2 first
+  ok   BLAST replay null: no PR shares a file, so the blast order is the realized one, counts equal
+  ok   BLAST replay subject: blast_replay reads topic_grammar's merge-subject grammar, shared with round_metrics; a variant owner pattern matching no subject leaves no PR move (null: the replay cases)
+  ok     mutant blast-fence (fence): the fence case goes red
+  ok     mutant blast-fence (drop): the order case goes red
+  ok     mutant blast-base (walk_all): the base-batch case goes red
+  ok     mutant blast-hard (put): the blast case goes red
+  ok     mutant blast-tip (put): the batch case goes red
+merge_train self-test: 1002 checks, 0 failed

@@ -1,0 +1,20 @@
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 1 <= 1
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 2 <= 2
+  ok   inherited_excess_loc 765 <= 765
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 6558 <= 6558
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 11 <= 11
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 19640 <= 19640
+  ok   name_kept_members 34 <= 34
+  ok   seam_cut_total 398 <= 398
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
