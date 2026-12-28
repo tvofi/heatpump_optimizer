@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Quick setup",
-        "description": "Tell the optimizer what your system is and it does the rest. The next screen offers to read a heat pump device's entities: pick the device and submit to see suggestions you can edit, or leave it empty to skip. Anything left out here starts from a sensible default you can refine later in Options.",
+        "description": "Tell the optimizer what your system is and it does the rest. An answer that a sensor you chose already gives is switched on, and only your submit saves it. Anything left out here starts from a sensible default you can refine later in Options.\n\n**Switched on because of what you chose**\n{proposed}",
         "data": {
           "two_zone": "Two-zone house",
           "buffer_tank": "Buffer tank",
@@ -810,7 +810,8 @@
           "modbus_prefill": "Pre-fill from a heat pump device",
           "assistant": "AI setup assistant",
           "all_settings": "All settings as text",
-          "back": "Back"
+          "back": "Back",
+          "setup_check": "Set-up check"
         }
       },
       "menu_comfort_hot_water": {
@@ -2281,6 +2282,20 @@
           "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat.",
           "zone_groups": "Saves the whole proposed list of zones; untick to keep your zones as they are."
         }
+      },
+      "setup_check": {
+        "description": "What your sensors' history of the last ten days says about what is entered. Nothing is changed here. A question names what does not fit; submit to open the pages it concerns.\n\n**Questions**\n{question}\n\n**Fits**\n{fits}\n\n**Not judged, and why**\n{unchecked}\n\n**Suggested figures**\n{suggestions}",
+        "title": "Set-up check"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Yes, save this value"
+        },
+        "data_description": {
+          "confirm": "Nothing changes unless this is ticked: submitted unticked, nothing is saved."
+        },
+        "description": "{setting}\n\n- Measured: {measured} {unit}\n- Entered: {entered}\n- Source: {source}{note}",
+        "title": "Apply suggested figure"
       }
     },
     "error": {
@@ -2598,6 +2613,65 @@
         "yes": "Yes",
         "no": "No"
       }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "needs a heat meter or COP sensor before offering",
+        "house_heat_loss": "Learned whole-house heat loss",
+        "learned_max_kw": "Learned mild-weather ceiling",
+        "learned_min_kw": "Learned minimum draw",
+        "not_set": "not set",
+        "out_of_widget_range": "outside the allowed setting range",
+        "outlet_limit": "Hottest water reached in hot-water runs",
+        "power": "Highest measured draw (p99)",
+        "preset_disarm_note": "This turns off deriving from the building answers so saving them later will not overwrite your value.",
+        "scale_at_limit": "learned correction hit its limit; check the building answers first",
+        "still_learning": "needs more learned samples before offering",
+        "take_over": "Use {value} for {setting}",
+        "transient_ceiling_cap": "kept in the plan's band only; not saved as a permanent limit"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "a room: any room may be the cooler one",
+        "ask_heater": "answer first whether an electric heater is on the power meter",
+        "blended_water": "a blend of two waters: any value between them is right",
+        "cooling_not_known": "not known when the pump cools",
+        "duty_not_known": "not known when the pump makes hot water: choose the Duty under way sensor",
+        "fire_heated": "heated by a fire, not by the pump",
+        "fire_not_recorded": "a stove: when the fire burns is not recorded",
+        "heat_loss_typed": "the heat loss is typed in, not taken from the building answers",
+        "heater_on_meter": "an electric heater is on the same power meter",
+        "mains_water": "cold water follows the ground, nothing here tests it",
+        "may_be_one_water": "may be the same water: does this sensor sit before or after a tank or valve?",
+        "near_the_end": "close to the end of what can be learned, no new question",
+        "no_floor_loop": "the loop is not answered as floor heating",
+        "no_power_sensor": "needs a power sensor for the heat pump",
+        "no_set_point": "needs the pump's hot water set-point",
+        "no_tank_sensor": "needs a hot water sensor",
+        "not_known_when_asked": "not known when hot water was asked for",
+        "plant_room_air": "the air around the tank may be warm or as cold as outdoors",
+        "set_point": "a set-point, not a measured temperature",
+        "still_learning": "the heat loss is still being learned",
+        "too_few_hours": "too few hours recorded",
+        "too_few_hours_since_change": "too few hours since the last change of a setting or of the thermostat",
+        "too_few_runs": "too few hot water starts recorded",
+        "two_circuits": "the lower circuit runs beside the valve, so these are two circuits",
+        "unblended_tank_water": "the loop gets tank water that no valve blends, so it may be warm"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Heat loss, learned over answered",
+        "hot_water_answer": "Reaction when hot water starts",
+        "loop_level": "Floor loop temperature",
+        "order": "Warmer and cooler side",
+        "outlet_limit": "Hottest water the pump makes",
+        "power": "Highest power",
+        "same_sensor": "Own sensor for each water",
+        "same_water": "Loop and pump water apart",
+        "tank_level": "Hot water temperature"
+      }
     }
   },
   "issues": {
@@ -2744,14 +2818,6 @@
     "grid_fee_sign": {
       "title": "A configured grid fee is negative",
       "description": "The grid fee layer contains a rate of {rate} {currency}/kWh (from the {source} input). A transfer fee is a charge, so a negative one is almost always a sign slip — and the plan is pricing every hour it applies to as subsidised, favouring exactly the hours the grid company charges for. Nothing is changed or capped: the plan keeps pricing with exactly the value configured. Correct the value on the \"Transfer fees and contract\" options page (or fix the fee sensor) and this notice clears on the next planning cycle."
-    },
-    "return_sensor_shared": {
-      "title": "The pump return and the floor loop return are the same sensor",
-      "description": "{entity} is set both as the heat pump's return and as the floor loop's return. This plant has a buffer tank or a mixing valve between the heat pump and the floor, so the two can be at different temperatures and one sensor cannot read both. The floor slab may then be judged warmer or colder than it is, and heating planned wrong. Under the sensor options, clear the floor loop return field, or pick a sensor in the floor loop itself. If the heat pump feeds the floor loops directly, one sensor is right and you can ignore this."
-    },
-    "floor_return_implausible": {
-      "title": "The floor return sensor reads far warmer than any floor loop",
-      "description": "{entity} reads {reading} °C with the room at {room} °C, more than {bound} K above it. Water returning from a floor loop runs a few kelvin above the room it heats, so this is almost always the heat pump's own return or a buffer-tank sensor configured in the floor return field. The integration estimates how much heat the floor slab holds from that field: a reading this warm made the plan believe the slab was already full, and plan little or no heating while the rooms were below target. Until this clears, the reading is ignored and the slab is estimated by the model, as it is with no sensor. Under the sensor options, pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty; this notice clears on the next cycle once the reading is plausible."
     },
     "lower_floor_modelled": {
       "title": "The downstairs temperature is modelled, not measured",
@@ -2930,6 +2996,42 @@
           "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices."
         }
       }
+    },
+    "setup_check_building": {
+      "description": "The learned heat loss is {value} the one that area, building era, foundation and structure give together, the furthest the program can learn. Are the four answers right? A renovated house belongs in the period whose standard it now meets. Heat from a stove without a sensor, or from many people and appliances, also makes the learned loss look small. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The house does not lose heat as the building answers say"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} typically moves {value} when the pump starts to make hot water. The pump's own sensors and the hot water tank should warm then; a heating loop or buffer tank behind a tank or valve should not. Is it the right sensor, and is there a tank or valve between it and the pump? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "A sensor does not react to hot water as its place should"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: the loop's return is typically {value} above the room. Is this loop floor heating? If it feeds radiators, change the lower floor heating answer. If it is floor heating, the sensor may sit in the pump's own water or in a tank. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "A floor loop is warmer than floor heating gets"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: while the pump heats, the first should be the warmer one, but it has been the cooler one (typical difference {value}). Are the two swapped, or is one of them another sensor? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "Two temperature sensors look swapped"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: the pump ends its hot water runs before the tank reaches the set-point it was given, and its hottest water is then {value} each time. Is that the hottest water it can make? Then enter that temperature as the pump's highest water temperature, and the plan counts on it. The pump may also have a time limit of its own for hot water. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "Hot water stops below the planned temperature"
+    },
+    "setup_check_power": {
+      "description": "{sensors} has shown {value} while the pump ran, more than the highest power you entered. Is the figure the pump's electrical power, and does something else use the same meter? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The heat pump draws more than its entered highest power"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: the same sensor stands in two places that hold different water, or different air, in the system you described. Is one of them the wrong sensor, or is there no tank or valve between them? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "One sensor is chosen for two different waters"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: the two stay within {value} of each other while the pump runs, though a tank stands between them in the system you described. Is the first one a sensor in the pump's own water? Then the plan reads the loop as warmer than it is. Pick the sensor in the radiator or floor loop itself, or leave the field empty. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The loop return sensor follows the heat pump's own return"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} is typically {value} from your minimum hot water temperature in the hours you ask for hot water. Is it the sensor in the hot water tank, and is the minimum right? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit.",
+      "title": "The hot water sensor reads far under your minimum"
     }
   },
   "device": {

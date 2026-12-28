@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Hurtigoppsett",
-        "description": "Fortell optimalisereren hva anlegget ditt er, så ordner den resten. Neste skjermbilde tilbyr å lese entitetene til en varmepumpeenhet: velg enheten og send inn for å se forslag du kan redigere, eller la feltet stå tomt for å hoppe over. Alt som utelates her starter fra en fornuftig standardverdi du kan finjustere senere i Alternativer.",
+        "description": "Fortell optimalisereren hva anlegget ditt er, så ordner den resten. Et svar som en sensor du har valgt allerede gir, er slått på, og lagres først når du sender inn. Alt som utelates her starter fra en fornuftig standardverdi du kan finjustere senere i Alternativer.\n\n**Slått på på grunn av valgene dine**\n{proposed}",
         "data": {
           "two_zone": "Hus med to soner",
           "buffer_tank": "Buffertank",
@@ -810,7 +810,8 @@
           "modbus_prefill": "Forhåndsutfyll fra en varmepumpeenhet",
           "assistant": "AI-oppsettsassistent",
           "all_settings": "Alle innstillinger som tekst",
-          "back": "Tilbake"
+          "back": "Tilbake",
+          "setup_check": "Oppsettskontroll"
         }
       },
       "menu_comfort_hot_water": {
@@ -2281,6 +2282,20 @@
           "curve_learning_enabled": "De fleste varmekurver ble satt én gang, forsiktig, av en installatør som aldri kom tilbake. Dette lærer en stående korreksjon fra dager som holdt komforten med god margin — som kryper kjøligere med høyst seks tideler av en grad per uke, og hopper øyeblikkelig tilbake til installatørens kurve ved ethvert komfortbrudd. Den kan bare kjøle en for varm kurve, aldri varme.",
           "zone_groups": "Lagrer hele den foreslåtte sonelisten; fjern haken for å beholde sonene dine som de er."
         }
+      },
+      "setup_check": {
+        "description": "Hva sensorhistorikken for de siste ti dagene sier om det som er lagt inn. Ingenting endres her. Et spørsmål viser hva som ikke stemmer; send inn for å åpne sidene det gjelder.\n\n**Spørsmål**\n{question}\n\n**Stemmer**\n{fits}\n\n**Ikke vurdert, og hvorfor**\n{unchecked}\n\n**Foreslåtte verdier**\n{suggestions}",
+        "title": "Oppsettskontroll"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Ja, lagre denne verdien"
+        },
+        "data_description": {
+          "confirm": "Ingenting endres med mindre dette er krysset av: sendt inn uten avkrysning lagres ingenting."
+        },
+        "description": "{setting}\n\n- Målt: {measured} {unit}\n- Lagt inn: {entered}\n- Kilde: {source}{note}",
+        "title": "Bruk foreslått verdi"
       }
     },
     "error": {
@@ -2598,6 +2613,65 @@
         "yes": "Ja",
         "no": "Nei"
       }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "krever varmemåler eller COP-sensor før forslag",
+        "house_heat_loss": "Innlært varmetap for hele huset",
+        "learned_max_kw": "Innlært tak ved mildt vær",
+        "learned_min_kw": "Innlært laveste effekt",
+        "not_set": "ikke satt",
+        "out_of_widget_range": "utenfor tillatt innstillingsområde",
+        "outlet_limit": "Varmeste vann nådd under varmtvannskjøringer",
+        "power": "Høyeste målte effekt (p99)",
+        "preset_disarm_note": "Dette slår av utledning fra bygningssvarene slik at senere lagring ikke overskriver verdien din.",
+        "scale_at_limit": "den innlærte korreksjonen nådde grensen sin; sjekk bygningssvarene først",
+        "still_learning": "trenger flere innlærte målinger før forslag",
+        "take_over": "Bruk {value} for {setting}",
+        "transient_ceiling_cap": "holdes bare i planens område; lagres ikke som permanent grense"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "et rom: hvilket som helst rom kan være kjøligst",
+        "ask_heater": "svar først på om en elkolbe er på effektmåleren",
+        "blended_water": "en blanding av to vann: alle verdier mellom er riktige",
+        "cooling_not_known": "ukjent når pumpen kjøler",
+        "duty_not_known": "ukjent når pumpen lager varmtvann: velg sensoren for pågående oppgave",
+        "fire_heated": "varmes av ved, ikke av pumpen",
+        "fire_not_recorded": "en ovn: når det brenner, registreres ikke",
+        "heat_loss_typed": "varmetapet er skrevet inn, ikke tatt fra svarene om huset",
+        "heater_on_meter": "en elkolbe er på den samme effektmåleren",
+        "mains_water": "kaldtvannet følger bakken, ingenting her prøver det",
+        "may_be_one_water": "kan være det samme vannet: sitter sensoren før eller etter en tank eller ventil?",
+        "near_the_end": "nær grensen for hva som kan læres, ikke noe nytt spørsmål",
+        "no_floor_loop": "sløyfen er ikke oppgitt som gulvvarme",
+        "no_power_sensor": "krever en effektsensor for varmepumpen",
+        "no_set_point": "krever pumpens settpunkt for varmtvann",
+        "no_tank_sensor": "krever en varmtvannssensor",
+        "not_known_when_asked": "ukjent når det ble bedt om varmtvann",
+        "plant_room_air": "luften rundt tanken kan være varm eller like kald som ute",
+        "set_point": "et settpunkt, ikke en målt temperatur",
+        "still_learning": "varmetapet læres fortsatt",
+        "too_few_hours": "for få timer registrert",
+        "too_few_hours_since_change": "for få timer siden en innstilling eller termostaten sist ble endret",
+        "too_few_runs": "for få varmtvannsstarter registrert",
+        "two_circuits": "den nedre kretsen går utenom ventilen, så dette er to kretser",
+        "unblended_tank_water": "sløyfen får tankvann som ingen ventil blander, så den kan være varm"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Varmetap, lært mot besvart",
+        "hot_water_answer": "Reaksjon når varmtvann starter",
+        "loop_level": "Gulvsløyfens temperatur",
+        "order": "Varmere og kaldere side",
+        "outlet_limit": "Det varmeste vannet pumpen lager",
+        "power": "Høyeste effekt",
+        "same_sensor": "Egen sensor for hvert vann",
+        "same_water": "Sløyfens og pumpens vann atskilt",
+        "tank_level": "Varmtvannets temperatur"
+      }
     }
   },
   "issues": {
@@ -2744,14 +2818,6 @@
     "grid_fee_sign": {
       "title": "En konfigurert nettavgift er negativ",
       "description": "Nettavgiftslaget inneholder en sats på {rate} {currency}/kWh (fra inndata {source}). En overføringsavgift er en kostnad, så en negativ er nesten alltid en fortegnsfeil — og planen priser hver time den gjelder for som subsidiert, noe som favoriserer akkurat timene nettselskapet tar betalt for. Ingenting endres eller begrenses: planen fortsetter å prise med akkurat verdien som er konfigurert. Rett verdien på alternativsiden \"Overføringsavgifter og avtale\" (eller fiks avgiftssensoren), så fjernes dette varselet ved neste planleggingssyklus."
-    },
-    "return_sensor_shared": {
-      "title": "Pumpens retur og gulvkretsens retur er samme føler",
-      "description": "{entity} er valgt både som varmepumpens retur og som gulvkretsens retur. Anlegget har en buffertank eller en shunt mellom varmepumpen og gulvet, så de to kan ha ulik temperatur, og én føler kan ikke måle begge. Da kan gulvet bedømmes som varmere eller kaldere enn det er, og varmen planlegges feil. Tøm feltet for gulvkretsens returtemperatur under sensorinnstillingene, eller velg en føler i selve gulvkretsen. Mater varmepumpen gulvkretsene direkte, er én føler riktig, og du kan se bort fra dette."
-    },
-    "floor_return_implausible": {
-      "title": "Gulvreturføleren viser langt varmere enn noen gulvkrets",
-      "description": "{entity} viser {reading} °C mens rommet er på {room} °C, mer enn {bound} K over det. Vann som kommer tilbake fra en gulvkrets ligger noen få kelvin over rommet det varmer, så dette er nesten alltid varmepumpens egen retur eller en buffertanksensor konfigurert i feltet for gulvretur. Integrasjonen anslår hvor mye varme gulvplaten holder ut fra det feltet: en så varm avlesning fikk planen til å tro at platen allerede var full, og planlegge lite eller ingen oppvarming mens rommene var under målet. Frem til dette er løst ignoreres avlesningen, og platen anslås av modellen, slik det gjøres uten sensor. Under sensoralternativene, velg en sensor i selve gulvkretsen, etter eventuell buffertank eller shuntventil, eller la feltet stå tomt; dette varselet fjernes ved neste syklus når avlesningen er plausibel."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen i underetasjen er modellert, ikke målt",
@@ -2930,6 +2996,42 @@
           "price_entity_no_series": "Den sensoren publiserer ingen prisserie. Velg en prissensor fra en prisintegrasjon som Nord Pool, med dagens og morgendagens priser."
         }
       }
+    },
+    "setup_check_building": {
+      "description": "Det lærte varmetapet er {value} det som areal, byggeår, fundament og konstruksjon gir til sammen, så langt programmet kan lære. Er de fire svarene riktige? Et renovert hus hører til perioden med standarden det nå oppfyller. Varme fra en ovn uten sensor, eller fra mange mennesker og apparater, får også det lærte tapet til å se lite ut. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "Huset taper ikke varme slik svarene om huset sier"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} endrer seg typisk {value} når pumpen begynner å lage varmtvann. Pumpens egne sensorer og varmtvannsberederen skal da bli varmere; en varmesløyfe eller buffertank bak en tank eller ventil skal ikke det. Er det riktig sensor, og er det en tank eller ventil mellom den og pumpen? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "En sensor reagerer ikke på varmtvann slik plassen tilsier"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: returen fra sløyfen er typisk {value} over rommet. Er sløyfen gulvvarme? Går den til radiatorer, endre svaret om oppvarming i nedre etasje. Er den gulvvarme, kan sensoren sitte i pumpens eget vann eller i en tank. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "En gulvsløyfe er varmere enn gulvvarme blir"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: når pumpen varmer, skal den første være den varmeste, men den har vært den kaldeste (typisk forskjell {value}). Er de byttet om, eller er en av dem en annen sensor? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "To temperatursensorer ser ut til å være byttet om"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: pumpen avslutter varmtvannskjøringene før berederen når settpunktet den har fått, og det varmeste vannet er da {value} hver gang. Er det det varmeste vannet den kan lage? Oppgi i så fall den temperaturen som pumpens høyeste vanntemperatur, så regner planen med den. Pumpen kan også ha en egen tidsgrense for varmtvann. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "Varmtvannet stopper under den planlagte temperaturen"
+    },
+    "setup_check_power": {
+      "description": "{sensors} har vist {value} mens pumpen gikk, mer enn den høyeste effekten du har oppgitt. Er tallet pumpens elektriske effekt, og bruker noe annet den samme måleren? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "Varmepumpen trekker mer enn den oppgitte høyeste effekten"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: den samme sensoren står to steder som har ulikt vann, eller ulik luft, i anlegget du har beskrevet. Er en av dem feil sensor, eller er det ingen tank eller ventil imellom? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "Én sensor er valgt for to ulike vann"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: de to holder seg innenfor {value} av hverandre mens pumpen går, selv om det står en tank imellom i anlegget du har beskrevet. Sitter den første i pumpens eget vann? Da tror planen at sløyfen er varmere enn den er. Velg sensoren i selve radiator- eller gulvsløyfen, eller la feltet stå tomt. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "Sløyfens retursensor følger varmepumpens egen retur"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} ligger typisk {value} fra den laveste varmtvannstemperaturen din i timene du vil ha varmtvann. Er det sensoren i varmtvannsberederen, og er minimumet riktig? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer.",
+      "title": "Varmtvannssensoren viser langt under minimumet ditt"
     }
   },
   "device": {

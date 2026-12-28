@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Schnelleinrichtung",
-        "description": "Sage dem Optimierer, was für ein System du hast, den Rest erledigt er. Der nächste Bildschirm bietet an, die Entitäten eines Wärmepumpengeräts zu lesen: Wähle das Gerät und sende ab, um Vorschläge zu sehen, die du bearbeiten kannst, oder lass das Feld leer, um den Schritt zu überspringen. Alles, was du hier auslässt, startet mit einem sinnvollen Standardwert, den du später in den Optionen verfeinern kannst.",
+        "description": "Sage dem Optimierer, was für ein System du hast, den Rest erledigt er. Eine Antwort, die ein gewählter Sensor schon gibt, ist eingeschaltet und wird erst mit dem Absenden gespeichert. Alles, was du hier auslässt, startet mit einem sinnvollen Standardwert, den du später in den Optionen verfeinern kannst.\n\n**Eingeschaltet wegen deiner Auswahl**\n{proposed}",
         "data": {
           "two_zone": "Haus mit zwei Zonen",
           "buffer_tank": "Pufferspeicher",
@@ -810,7 +810,8 @@
           "modbus_prefill": "Aus einem Wärmepumpengerät vorbefüllen",
           "assistant": "KI-Einrichtungsassistent",
           "all_settings": "Alle Einstellungen als Text",
-          "back": "Zurück"
+          "back": "Zurück",
+          "setup_check": "Einrichtungsprüfung"
         }
       },
       "menu_comfort_hot_water": {
@@ -2281,6 +2282,20 @@
           "curve_learning_enabled": "Die meisten Heizkurven wurden einmal vorsichtig von einem Installateur eingestellt, der nie wiederkam. Dies lernt eine dauerhafte Korrektur aus Tagen, an denen der Komfort mit Reserve gehalten wurde – höchstens sechs Zehntelgrad pro Woche kühler, und bei jeder Komfortverfehlung sofort zurück auf die Kurve des Installateurs. Es kann nur eine zu heiße Kurve abkühlen, nie erhöhen.",
           "zone_groups": "Speichert die gesamte vorgeschlagene Zonenliste; abwählen, um deine Zonen unverändert zu lassen."
         }
+      },
+      "setup_check": {
+        "description": "Was der Verlauf deiner Sensoren aus den letzten zehn Tagen über die Eingaben sagt. Hier wird nichts geändert. Eine Frage nennt, was nicht passt; sende ab, um die betroffenen Seiten zu öffnen.\n\n**Fragen**\n{question}\n\n**Passt**\n{fits}\n\n**Nicht beurteilt, und warum**\n{unchecked}\n\n**Vorgeschlagene Werte**\n{suggestions}",
+        "title": "Einrichtungsprüfung"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Ja, diesen Wert speichern"
+        },
+        "data_description": {
+          "confirm": "Nichts ändert sich, sofern dies nicht angekreuzt ist: nicht angekreuzt abgesendet wird nichts gespeichert."
+        },
+        "description": "{setting}\n\n- Gemessen: {measured} {unit}\n- Eingetragen: {entered}\n- Quelle: {source}{note}",
+        "title": "Vorgeschlagenen Wert übernehmen"
       }
     },
     "error": {
@@ -2598,6 +2613,65 @@
         "yes": "Ja",
         "no": "Nein"
       }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "benötigt einen Wärmemengenzähler oder COP-Sensor vor einem Vorschlag",
+        "house_heat_loss": "Gelernter Gesamtwärmeverlust des Hauses",
+        "learned_max_kw": "Gelernte Obergrenze bei mildem Wetter",
+        "learned_min_kw": "Gelernte Mindestleistung",
+        "not_set": "nicht gesetzt",
+        "out_of_widget_range": "außerhalb des zulässigen Einstellbereichs",
+        "outlet_limit": "Höchste erreichte Vorlauftemperatur bei Warmwasserläufen",
+        "power": "Höchste gemessene Leistung (p99)",
+        "preset_disarm_note": "Dadurch wird die Ableitung aus den Gebäudeantworten ausgeschaltet, damit ein späteres Speichern deinen Wert nicht überschreibt.",
+        "scale_at_limit": "gelernte Korrektur erreichte ihre Grenze; prüfe zuerst die Gebäudeantworten",
+        "still_learning": "benötigt weitere gelernte Messwerte vor einem Vorschlag",
+        "take_over": "{value} für {setting} übernehmen",
+        "transient_ceiling_cap": "bleibt nur im Planungsband; wird nicht als dauerhaftes Limit gespeichert"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "ein Raum: Jeder Raum darf der kühlere sein",
+        "ask_heater": "beantworte zuerst, ob ein Heizstab über den Leistungsmesser läuft",
+        "blended_water": "eine Mischung zweier Wasser: Jeder Wert dazwischen ist richtig",
+        "cooling_not_known": "nicht bekannt, wann die Pumpe kühlt",
+        "duty_not_known": "nicht bekannt, wann die Pumpe Warmwasser macht: Wähle den Sensor für die laufende Aufgabe",
+        "fire_heated": "wird vom Feuer erwärmt, nicht von der Pumpe",
+        "fire_not_recorded": "ein Ofen: Wann das Feuer brennt, wird nicht aufgezeichnet",
+        "heat_loss_typed": "der Wärmeverlust ist eingetippt, nicht aus den Hausangaben",
+        "heater_on_meter": "ein Heizstab läuft über denselben Leistungsmesser",
+        "mains_water": "Kaltwasser folgt dem Erdreich, nichts hier prüft es",
+        "may_be_one_water": "kann dasselbe Wasser sein: Sitzt dieser Sensor vor oder nach einem Speicher oder Ventil?",
+        "near_the_end": "nahe am Ende des lernbaren Bereichs, keine neue Frage",
+        "no_floor_loop": "der Kreis ist nicht als Fußbodenheizung angegeben",
+        "no_power_sensor": "braucht einen Leistungssensor der Wärmepumpe",
+        "no_set_point": "braucht den Warmwasser-Sollwert der Pumpe",
+        "no_tank_sensor": "braucht einen Warmwassersensor",
+        "not_known_when_asked": "nicht bekannt, wann Warmwasser verlangt war",
+        "plant_room_air": "die Luft um den Speicher darf warm oder so kalt wie draußen sein",
+        "set_point": "ein Sollwert, keine gemessene Temperatur",
+        "still_learning": "der Wärmeverlust wird noch gelernt",
+        "too_few_hours": "zu wenige aufgezeichnete Stunden",
+        "too_few_hours_since_change": "zu wenige Stunden seit der letzten Änderung einer Einstellung oder des Thermostats",
+        "too_few_runs": "zu wenige aufgezeichnete Warmwasserstarts",
+        "two_circuits": "der untere Kreis läuft am Ventil vorbei, es sind also zwei Kreise",
+        "unblended_tank_water": "der Kreis bekommt ungemischtes Speicherwasser und darf warm sein"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Wärmeverlust, gelernt gegenüber beantwortet",
+        "hot_water_answer": "Reaktion beim Start von Warmwasser",
+        "loop_level": "Temperatur des Fußbodenkreises",
+        "order": "Wärmere und kühlere Seite",
+        "outlet_limit": "Heißestes Wasser der Pumpe",
+        "power": "Höchste Leistung",
+        "same_sensor": "Eigener Sensor für jedes Wasser",
+        "same_water": "Kreis- und Pumpenwasser getrennt",
+        "tank_level": "Warmwassertemperatur"
+      }
     }
   },
   "issues": {
@@ -2744,14 +2818,6 @@
     "grid_fee_sign": {
       "title": "Ein konfiguriertes Netzentgelt ist negativ",
       "description": "Die Netzentgelt-Ebene enthält einen Satz von {rate} {currency}/kWh (aus der Eingabe {source}). Ein Übertragungsentgelt ist eine Gebühr, ein negativer Wert daher fast immer ein Vorzeichenfehler – und der Plan bepreist jede betroffene Stunde als subventioniert und bevorzugt genau die Stunden, für die der Netzbetreiber Gebühren verlangt. Es wird nichts geändert oder begrenzt: Der Plan rechnet weiter genau mit dem konfigurierten Wert. Korrigiere den Wert auf der Optionsseite „Netzentgelte und Vertrag“ (oder repariere den Entgeltsensor), dann verschwindet dieser Hinweis im nächsten Planungszyklus."
-    },
-    "return_sensor_shared": {
-      "title": "Pumpenrücklauf und Fußbodenrücklauf sind derselbe Sensor",
-      "description": "{entity} ist sowohl als Rücklauf der Wärmepumpe als auch als Rücklauf des Fußbodenkreises eingetragen. Diese Anlage hat zwischen Wärmepumpe und Fußboden einen Pufferspeicher oder ein Mischventil, sodass beide verschieden warm sein können und ein Sensor nicht beide messen kann. Der Estrich wird dann womöglich wärmer oder kälter eingeschätzt, als er ist, und die Heizung falsch geplant. Leeren Sie in den Sensoroptionen das Feld für den Fußbodenrücklauf oder wählen Sie einen Sensor im Fußbodenkreis selbst. Speist die Wärmepumpe die Fußbodenkreise direkt, ist ein Sensor richtig und Sie können dies ignorieren."
-    },
-    "floor_return_implausible": {
-      "title": "Der Fußboden-Rücklaufsensor misst weit wärmer als jeder Fußbodenkreis",
-      "description": "{entity} misst {reading} °C bei {room} °C im Raum, also mehr als {bound} K darüber. Das Rücklaufwasser eines Fußbodenkreises liegt nur wenige Kelvin über dem beheizten Raum; meist ist hier der Rücklauf der Wärmepumpe selbst oder ein Pufferspeichersensor im Feld für den Fußboden-Rücklauf eingetragen. Aus diesem Feld schätzt die Integration, wie viel Wärme der Estrich hält: Ein so warmer Wert ließ den Plan glauben, der Estrich sei schon voll, und er plante wenig oder keine Heizung, obwohl die Räume unter dem Ziel lagen. Bis dieser Hinweis verschwindet, wird der Wert ignoriert und der Estrich vom Modell geschätzt, wie ohne Sensor. Wähle in den Sensoroptionen einen Sensor im Fußbodenkreis selbst, nach Pufferspeicher oder Mischventil, oder lass das Feld leer; der Hinweis verschwindet im nächsten Zyklus, sobald der Wert plausibel ist."
     },
     "lower_floor_modelled": {
       "title": "Die Temperatur im Untergeschoss wird modelliert, nicht gemessen",
@@ -2930,6 +2996,42 @@
           "price_entity_no_series": "Dieser Sensor veröffentlicht keine Preisreihe. Wähle einen Preissensor aus einer Preisintegration wie Nord Pool, mit den Preisen für heute und morgen."
         }
       }
+    },
+    "setup_check_building": {
+      "description": "Der gelernte Wärmeverlust ist {value} der Wert, den Fläche, Bauepoche, Fundament und Bauweise zusammen ergeben, weiter kann das Programm nicht lernen. Stimmen die vier Angaben? Ein saniertes Haus gehört in die Epoche, deren Standard es heute erfüllt. Auch Wärme aus einem Ofen ohne Sensor oder von vielen Menschen und Geräten lässt den gelernten Verlust klein aussehen. Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Das Haus verliert nicht so viel Wärme, wie die Hausangaben sagen"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} ändert sich typischerweise um {value}, wenn die Pumpe Warmwasser zu machen beginnt. Die Sensoren der Pumpe und der Warmwasserspeicher sollten dann wärmer werden, ein Heizkreis oder Puffer hinter einem Speicher oder Ventil nicht. Ist es der richtige Sensor, und liegt ein Speicher oder Ventil zwischen ihm und der Pumpe? Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Ein Sensor reagiert auf Warmwasser nicht so, wie es sein Platz erwarten lässt"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: Der Rücklauf des Kreises liegt typischerweise {value} über dem Raum. Ist dieser Kreis eine Fußbodenheizung? Versorgt er Heizkörper, ändere die Angabe zur Heizung im Untergeschoss. Ist er eine Fußbodenheizung, sitzt der Sensor vielleicht im Wasser der Pumpe oder in einem Speicher. Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Ein Fußbodenkreis ist wärmer, als eine Fußbodenheizung wird"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: Während die Pumpe heizt, sollte der erste der wärmere sein, er war aber der kühlere (typischer Unterschied {value}). Sind die beiden vertauscht, oder ist einer davon ein anderer Sensor? Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Zwei Temperatursensoren wirken vertauscht"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: Die Pumpe beendet ihre Warmwasserläufe, bevor der Speicher den vorgegebenen Sollwert erreicht, und ihr heißestes Wasser hat dann jedes Mal {value}. Ist das das heißeste Wasser, das sie machen kann? Dann trage diese Temperatur als höchste Wassertemperatur der Pumpe ein, und der Plan rechnet damit. Die Pumpe kann auch ein eigenes Zeitlimit für Warmwasser haben. Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Warmwasser bleibt unter der geplanten Temperatur"
+    },
+    "setup_check_power": {
+      "description": "{sensors} zeigte {value}, während die Pumpe lief, mehr als die eingetragene höchste Leistung. Ist die Zahl die elektrische Leistung der Pumpe, und läuft noch etwas anderes über denselben Zähler? Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Die Wärmepumpe zieht mehr als die eingetragene höchste Leistung"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: Derselbe Sensor steht an zwei Stellen, die in der beschriebenen Anlage verschiedenes Wasser oder verschiedene Luft haben. Ist einer davon der falsche Sensor, oder liegt weder Speicher noch Ventil dazwischen? Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Ein Sensor ist für zwei verschiedene Wasser gewählt"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: Die beiden bleiben innerhalb von {value} beieinander, während die Pumpe läuft, obwohl in der beschriebenen Anlage ein Speicher dazwischen steht. Sitzt der erste im Wasser der Pumpe? Dann hält der Plan den Kreis für wärmer, als er ist. Wähle den Sensor im Heizkörper- oder Fußbodenkreis selbst, oder lass das Feld leer. Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Der Rücklaufsensor des Kreises folgt dem Rücklauf der Wärmepumpe"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} liegt typischerweise {value} neben deiner niedrigsten Warmwassertemperatur, und zwar in den Stunden, in denen du Warmwasser willst. Ist es der Sensor im Warmwasserspeicher, und stimmt das Minimum? Es wurde nichts geändert. Die Seite Einrichtungsprüfung in den Optionen zeigt alle Funde; dieser Hinweis verschwindet, sobald der Eintrag geändert ist oder die Werte passen.",
+      "title": "Der Warmwassersensor liegt weit unter deinem Minimum"
     }
   },
   "device": {
