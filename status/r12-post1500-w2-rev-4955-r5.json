@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4955-r5",
+  "state": "done",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T17:06:01Z"
+  "updated_at": "2026-12-28T17:17:28Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4955-d9cd9c79"
+  ],
+  "note": "Fix review: merge 0caff3ef41cacea08aca974468025618b945546e (probe/rev-4955-d9cd9c79@6cc99a9e52e430a6795c8cf5a898b8ab47ca4ebb). Delta review of baa13de515..0caff3ef41 resolved all 3 Round 5 findings; disclosed 1/119 harness_headers failure under concurrent CPU load (uncontended CI to confirm 119/119)."
 }
