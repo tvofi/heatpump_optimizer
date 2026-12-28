@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T16:50:26Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-e-r2-89e1eaaf"
+  ],
+  "updated_at": "2026-12-28T17:12:40Z",
+  "note": "blocked; 879e9e5555a6942851f7b831c10dd7b517bdb9a8"
 }
