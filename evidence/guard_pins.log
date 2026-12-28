@@ -1,0 +1,50 @@
+
+=== Guard pins (#805 non-coordinator) ===
+  ok   an idle interval teaches the tank cooling rate
+  ok   a wood-coil install captions the hot-water tank
+  ok   a tz-aware wood slot against naive stamps still places energy
+  ok   a tenfold hour does not remain tenfold in the learned shape
+  ok   a legionella run-up stops once the ordinary floor already covers it
+  ok   a starting guess below a pinned bound is lifted to the bound
+  ok   an unchanged ceiling signature does not re-raise the notice
+  ok   a draw is folded, and skipped while external heat drives the tank
+  ok   the disinfection write-failed notice is raised once and cleared once
+Traceback (most recent call last):
+  File "<WT>/tests/guard_pins.py", line 9180, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "<WT>/tests/guard_pins.py", line 8793, in main
+    for name, ok in _gchv_night_mode_pins().items():
+                    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "<WT>/tests/guard_pins.py", line 512, in _gchv_night_mode_pins
+    run(on, 0)
+    ~~~^^^^^^^
+  File "<WT>/tests/guard_pins.py", line 501, in run
+    asyncio.run(pump_arbiter.apply(coord, when + timedelta(minutes=minutes)))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "<HOME>/.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "<HOME>/.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<WT>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1723, in apply
+    await _arbitrate(coord, held, inp, mode, now, faulted)
+  File "<WT>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1756, in _arbitrate
+    await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WT>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1125, in desired
+    space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord), rec), rec)
+  File "<WT>/custom_components/heatpump_optimizer/pump_arbiter.py", line 911, in _feedback
+    aim = max(_step_kw(inp.plan, now, switch, EntryConfig.from_mapping(inp.config)) or 0.0, (1 + FEEDBACK_DEADBAND_SHARE) * low)
+              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WT>/custom_components/heatpump_optimizer/pump_arbiter.py", line 558, in _step_kw
+    return None if i is None else duty_switch.heating_level_kw(result, i, rec, cfg)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "<WT>/custom_components/heatpump_optimizer/duty_switch.py", line 734, in heating_level_kw
+    legs = _plan_legs(result, _level_rule(rec, cfg), PLAN_STEP_MINUTES)
+                                                     ^^^^^^^^^^^^^^^^^
+NameError: name 'PLAN_STEP_MINUTES' is not defined
