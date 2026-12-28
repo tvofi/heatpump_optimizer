@@ -1381,7 +1381,7 @@
       },
       "building_preset": {
         "title": "Bygningstype og varmeavgivere",
-        "description": "Beskriv bygningen — hva den er bygget av, omtrent når den ble bygget, fundamentet, oppvarmet areal og hvordan hver etasje varmes opp — så regnes tallene i den termiske modellen ut for deg. Dette er bare startverdier — den selvlærende modellen finjusterer dem ut fra hvordan huset ditt faktisk oppfører seg, så de trenger ikke å være nøyaktige. La dette stå av hvis du har reelle verdier fra en energideklarasjon og heller vil oppgi dem direkte på siden for termisk modell.",
+        "description": "Beskriv bygningen — hva den er bygget av, omtrent når den ble bygget, fundamentet, oppvarmet areal og hvordan hver etasje varmes opp — så regnes tallene i den termiske modellen ut for deg. Dette er bare startverdier — den selvlærende modellen finjusterer dem ut fra hvordan huset ditt faktisk oppfører seg, så de trenger ikke å være nøyaktige. La dette stå av hvis du har reelle verdier fra en energideklarasjon og heller vil oppgi dem direkte på siden for termisk modell.\n\n{learned_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1427,16 +1427,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Ekstra varmetap mens det regner. 1,0 betyr at regn ikke gjør noen forskjell.",
-              "solar_heat_gain_coefficient": "0,6 er typisk for moderne vinduer med tre lag glass. Høyere betyr mer gratis varme på solrike dager.",
+              "solar_heat_gain_coefficient": "0,6 er typisk for moderne vinduer med tre lag glass. Høyere betyr mer gratis varme på solrike dager. Når solinnlæring er på, starter en endring den innlærte solfaktoren på nytt fra den nye verdien.",
               "wind_sensitivity_factor": "Hvor mye ekstra varme huset mister per m/s vind. Øk den hvis huset merkbart kjøles ned på vindfulle dager, så optimalisereren forvarmer i forkant.",
-              "window_area": "Kvadratmeter glass som får direkte sol. Brukes til å forutsi gratis solvarme."
+              "window_area": "Kvadratmeter glass som får direkte sol. Brukes til å forutsi gratis solvarme. Når solinnlæring er på, starter en endring den innlærte solfaktoren på nytt fra den nye verdien."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Termisk modell (ekspert)",
-        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et felt som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}",
+        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et felt som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
           "house_heat_loss_coefficient": "Varmetapskoeffisient (kW/°C)",
@@ -1455,10 +1455,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Hvor mye varme romluften, innredningen og den lette konstruksjonen lagrer per grad — omtrent 0,02 kWh/°C per m² oppvarmet areal for et tømmerhus, 0,05 eller mer for stein. I et hus med gulvvarme regnes det tunge gulvet og den oppvarmede platen separat under Termisk masse i gulvplaten, så dette tallet alene er ikke hele bygningen. I et radiatorhus med én sone legges det tunge gulvet i stedet til dette tallet, fordi radiatorkretsen selv holder nesten ingen varme. Et hus med to soner setter hver etasjes masse på siden Tosonemodell i stedet, så dette feltet tilbys bare for én sone.",
-          "house_heat_loss_coefficient": "Hvor raskt huset mister varme per grads forskjell mot utetemperaturen. Multipliser med forskjellen mellom inne og ute for å få effektbehovet: 0,25 kW/°C ved 20 graders forskjell gir omtrent 5 kW.",
+          "house_heat_loss_coefficient": "Hvor raskt huset mister varme per grads forskjell mot utetemperaturen. Multipliser med forskjellen mellom inne og ute for å få effektbehovet: 0,25 kW/°C ved 20 graders forskjell gir omtrent 5 kW. Å endre den forankrer den innlærte varmetapsfaktoren på nytt ut fra innsamlede data (stoler på ny verdi uten data, beholder målt tap når data finnes), både her og i set_thermal_parameters.",
           "slab_thermal_mass": "Varme lagret per grad i det varmen avgis gjennom: betongplaten i et hus med gulvvarme — bufferen som gjør at gulvet kan slås av i pristoppene — eller, med radiatorer, vannet og stålet i radiatorkretsen, som er langt mindre. Et radiatorhus på 100 m² havner nær 0,2 kWh/°C, en oppvarmet plate av samme størrelse nær 10.",
           "slab_heat_transfer": "Hvor raskt varmen går fra det lageret og inn i rommet. Lavere verdier betyr et tregt gulv som må lades lenger i forveien. En radiatorkrets er raskere selv om verdien er lavere, fordi den holder langt mindre varme: omtrent 0,2 for 100 m², mot omtrent 1 for et gulv av samme størrelse.",
-          "heat_pump_cop_nominal": "Enheter varme produsert per enhet strøm under normale forhold. Sjekk databladet; 3 til 4 er typisk for luft-til-vann, 4 til 5 for bergvarme.",
+          "heat_pump_cop_nominal": "Enheter varme produsert per enhet strøm under normale forhold. Sjekk databladet; 3 til 4 er typisk for luft-til-vann, 4 til 5 for bergvarme. Uten COP-kart starter en endring den innlærte COP-faktoren på nytt fra den nye verdien.",
           "heat_pump_max_power": "Elektrisk tilførsel ved full ytelse. Begrenser hvor mye billig strøm som kan lagres per time.",
           "heat_pump_min_power": "Laveste elektriske tilførsel varmepumpen kan gå på uten å slå seg av og på hele tiden.",
           "heat_pump_max_outlet_temp": "Det varmeste vannet pumpen leverer. En varmtvannslading går saktere når tanken nærmer seg den, og stopper der; la stå tomt hvis ukjent.",
@@ -1739,7 +1739,7 @@
       },
       "hot_water_tank": {
         "title": "Varmtvannsbereder og tilløp",
-        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.",
+        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.\n\n{learned_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1758,7 +1758,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
               "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
-              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
+              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer. Å endre den starter det innlærte varmetapet for tanken på nytt fra den innstilte verdien.",
               "shower_flow_lpm": "Strømningen i dusjhodet ditt. Brukes bare til å oversette tankens innhold til dusjminutter på sensoren Varmtvann: blandet."
             }
           },
@@ -1944,7 +1944,7 @@
       },
       "thermal_model_zones": {
         "title": "Tosonemodell",
-        "description": "Soneinndeling, overføring mellom etasjer og solorientering.\n\n{preset_warning}",
+        "description": "Soneinndeling, overføring mellom etasjer og solorientering.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1972,9 +1972,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Hvor mye varme som driver mellom de to etasjene. Høyere verdier betyr at oppvarming av den ene etasjen også varmer opp den andre, typisk for en åpen trapp.",
-              "lower_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt nedre etasje mister varme per grads forskjell mot utetemperaturen.",
+              "lower_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt nedre etasje mister varme per grads forskjell mot utetemperaturen. Å endre den forankrer den innlærte varmetapsfaktoren og soneforholdet på nytt ut fra innsamlede data (stoler på ny verdi uten data, beholder målt tap når data finnes).",
               "lower_floor_thermal_mass": "Bare for systemer med to soner. Varme lagret per grad i nedre etasje med varme i platen.",
-              "upper_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt øvre etasje mister varme per grads forskjell mot utetemperaturen.",
+              "upper_floor_heat_loss": "Bare for systemer med to soner. Hvor raskt øvre etasje mister varme per grads forskjell mot utetemperaturen. Å endre den forankrer den innlærte varmetapsfaktoren og soneforholdet på nytt ut fra innsamlede data (stoler på ny verdi uten data, beholder målt tap når data finnes).",
               "upper_floor_thermal_mass": "Bare for systemer med to soner. Varme lagret per grad i øvre etasje med radiatorer. Vanligvis mye lavere enn platen, så denne sonen reagerer raskere."
             }
           },
@@ -1987,7 +1987,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Bare for systemer med to soner. 0 betyr at all varme går til gulvplaten, 1 betyr at alt går til radiatorene. 0,4 betyr 40 prosent til radiatorer.",
-              "solar_orientation_factor": "Hvor godt vinduene vender mot sola i løpet av en dag. 1,0 passer for stort sett sørvendt glass; sett den lavere for vinduer mot øst eller vest som bare fanger en del av dagen.",
+              "solar_orientation_factor": "Hvor godt vinduene vender mot sola i løpet av en dag. 1,0 passer for stort sett sørvendt glass; sett den lavere for vinduer mot øst eller vest som bare fanger en del av dagen. Når solinnlæring er på, starter en endring den innlærte solfaktoren på nytt fra den nye verdien.",
               "upper_floor_area_ratio": "Andel av det samlede gulvarealet som ligger i øvre etasje. 0,5 betyr at de to etasjene er like store."
             }
           }

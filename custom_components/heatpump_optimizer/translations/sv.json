@@ -1381,7 +1381,7 @@
       },
       "building_preset": {
         "title": "Hustyp och värmesystem",
-        "description": "Beskriv huset — vad det är byggt av, ungefär när det byggdes, grunden, uppvärmd yta och hur varje våning värms — så räknas den termiska modellens värden ut åt dig. Det är bara startvärden — den självlärande modellen finjusterar dem utifrån hur ditt hus faktiskt beter sig, så de behöver inte vara exakta. Lämna av om du har riktiga värden från en energideklaration och hellre matar in dem själv på sidan för den termiska modellen.",
+        "description": "Beskriv huset — vad det är byggt av, ungefär när det byggdes, grunden, uppvärmd yta och hur varje våning värms — så räknas den termiska modellens värden ut åt dig. Det är bara startvärden — den självlärande modellen finjusterar dem utifrån hur ditt hus faktiskt beter sig, så de behöver inte vara exakta. Lämna av om du har riktiga värden från en energideklaration och hellre matar in dem själv på sidan för den termiska modellen.\n\n{learned_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1427,16 +1427,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Extra värmeförlust när det regnar. 1,0 betyder att regn inte spelar någon roll.",
-              "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar.",
+              "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar. När solinlärning är påslagen startar en ändring om den inlärda solfaktorn från det nya värdet.",
               "wind_sensitivity_factor": "Hur mycket extra värme huset förlorar per m/s vind. Höj den om huset märkbart kyls ned blåsiga dagar, så förvärmer optimeringen i förväg.",
-              "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme."
+              "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme. När solinlärning är påslagen startar en ändring om den inlärda solfaktorn från det nya värdet."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Termisk modell (expert)",
-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt fält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}",
+        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt fält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
@@ -1455,10 +1455,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Hur mycket värme rumsluften, inredningen och den lätta stommen lagrar per grad — ungefär 0,02 kWh/°C per m² uppvärmd yta för ett trähus, 0,05 eller mer för sten. I ett hus med golvvärme räknas det tunga golvet och den värmda plattan separat under Plattans termiska massa, så den här siffran ensam är inte hela byggnaden. I ett radiatorhus med en zon läggs i stället det tunga golvet till den här siffran, eftersom radiatorkretsen själv nästan inte rymmer någon värme. Ett tvåzonshus anger varje vånings massa på sidan \"Tvåzonsmodell\" i stället, så det här fältet visas bara för en zon.",
-          "house_heat_loss_coefficient": "Hur snabbt huset förlorar värme per grads skillnad mot uteluften. Multiplicera med skillnaden inne-ute för effektbehovet: 0,25 kW/°C vid 20 graders skillnad ger ungefär 5 kW.",
+          "house_heat_loss_coefficient": "Hur snabbt huset förlorar värme per grads skillnad mot uteluften. Multiplicera med skillnaden inne-ute för effektbehovet: 0,25 kW/°C vid 20 graders skillnad ger ungefär 5 kW. Om du ändrar den förankras den inlärda värmeförlustfaktorn om efter insamlad evidens (litar på det nya värdet utan evidens och behåller den uppmätta förlusten när evidens finns), här och i set_thermal_parameters.",
           "slab_thermal_mass": "Värme som lagras per grad i det som värmen levereras genom: betongplattan i ett golvvärmt hus — bufferten som gör att golvvärmen kan stängas av under pristoppar — eller, med radiatorer, vattnet och stålet i radiatorkretsen, som är långt mindre. Ett radiatorhus på 100 m² hamnar kring 0,2 kWh/°C, en värmd platta av samma storlek kring 10.",
           "slab_heat_transfer": "Hur snabbt värmen går från det lagret ut i rummet. Lägre värden innebär ett trögt golv som måste laddas längre i förväg. En radiatorkrets är snabbare trots att dess värde är lägre, eftersom den rymmer mycket mindre värme: ungefär 0,2 för 100 m², mot ungefär 1 för ett golv av samma storlek.",
-          "heat_pump_cop_nominal": "Enheter värme per enhet el under normala förhållanden. Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme.",
+          "heat_pump_cop_nominal": "Enheter värme per enhet el under normala förhållanden. Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme. Utan en COP-tabell startar en ändring om den inlärda COP-faktorn från det nya värdet.",
           "heat_pump_max_power": "Eleffekt vid full drift. Sätter taket för hur mycket billig el som kan lagras per timme.",
           "heat_pump_min_power": "Lägsta eleffekt pumpen klarar utan att börja starta och stanna.",
           "heat_pump_max_outlet_temp": "Det varmaste vatten pumpen levererar. En varmvattenladdning går långsammare när tanken närmar sig den och stannar där; lämna tomt om okänt.",
@@ -1739,7 +1739,7 @@
       },
       "hot_water_tank": {
         "title": "Varmvattentank och inlopp",
-        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.",
+        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1758,7 +1758,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
               "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
-              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
+              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet.",
               "shower_flow_lpm": "Ditt duschmunstyckes flöde. Används bara för att räkna om tankens innehåll till duschminuter på sensorn \"Varmvatten blandat\"."
             }
           },
@@ -1944,7 +1944,7 @@
       },
       "thermal_model_zones": {
         "title": "Tvåzonsmodell",
-        "description": "Zonuppdelning, värmeöverföring mellan våningar och solorientering.\n\n{preset_warning}",
+        "description": "Zonuppdelning, värmeöverföring mellan våningar och solorientering.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1972,9 +1972,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Hur mycket värme som vandrar mellan planen. Högre värde innebär att värme till ett plan också värmer det andra, typiskt vid öppen trappa.",
-              "lower_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt nedre planet förlorar värme per grads skillnad mot uteluften.",
+              "lower_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt nedre planet förlorar värme per grads skillnad mot uteluften. Om du ändrar den förankras den inlärda värmeförlustfaktorn och zonkvoten om efter insamlad evidens (litar på det nya värdet utan evidens och behåller den uppmätta förlusten när evidens finns).",
               "lower_floor_thermal_mass": "Endast tvåzonssystem. Värme som lagras per grad i det golvvärmda nedre planet.",
-              "upper_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt övre planet förlorar värme per grads skillnad mot uteluften.",
+              "upper_floor_heat_loss": "Endast tvåzonssystem. Hur snabbt övre planet förlorar värme per grads skillnad mot uteluften. Om du ändrar den förankras den inlärda värmeförlustfaktorn och zonkvoten om efter insamlad evidens (litar på det nya värdet utan evidens och behåller den uppmätta förlusten när evidens finns).",
               "upper_floor_thermal_mass": "Endast tvåzonssystem. Värme som lagras per grad i det radiatorvärmda övre planet. Oftast mycket lägre än plattan, så zonen reagerar snabbare."
             }
           },
@@ -1987,7 +1987,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Gäller endast tvåzonssystem. 0 betyder att all värme går till golvplattan, 1 att allt går till radiatorerna. 0,4 betyder 40 procent till radiatorer.",
-              "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen.",
+              "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen. När solinlärning är påslagen startar en ändring om den inlärda solfaktorn från det nya värdet.",
               "upper_floor_area_ratio": "Andel av total golvyta som ligger på övre planet. 0,5 betyder att planen är lika stora."
             }
           }

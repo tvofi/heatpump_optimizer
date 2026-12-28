@@ -4739,6 +4739,11 @@ def _p2_registry(sources):
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # R12-OWNER-LEARNED-EDITS (#4926, #4927, #4928, nominal COP): every numeric
+    # options-page setting matches its repair rule on reload and action.
+    "options_edit_learned_settings": (
+        "tests/features_model.py",
+        "options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone houses"),
     # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
     "plant_identity_held": (
         "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
@@ -53358,7 +53363,9 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
-    ('thermal_learning.py', 'ThermalLearning.reset_house'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_buffer'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.observe_frequency'): ('routed', (('freq_control.py', 'FrequencyMap.observe'),), 'hands the reading to the frequency map'),
@@ -53927,7 +53934,7 @@ _OW_PLANTS = {
     "a learner renamed": "bias = coord._learned.flow_bias", "a learner handed on": "f(coord._learned.flow_bias)", "the whole object": "f(coord._learned)",
     "a method by path": "attrgetter('_learned.vent_cusum.update')(coord)(1, 2)"}
 _ow_seen = {k: len(_one_way_in({"planted.py": ast.parse(v)}, *_ow_rule)) for k, v in _OW_PLANTS.items()}
-_ow_reads = "x = coord._learned.cop_scale; y = coord._learned.splits['g'].ratio; z = dict(coord._learned.splits); coord._learned.reset_house(); w = coord._learned.freq_map.summary(1, 2)"
+_ow_reads = "x = coord._learned.cop_scale; y = coord._learned.splits['g'].ratio; z = dict(coord._learned.splits); coord._learned.reset_cop(); w = coord._learned.freq_map.summary(1, 2)"
 R.check("... each planted change is refused; null control: reads, a copy and a named method are not",
         all(n >= 1 for n in _ow_seen.values()) and not _one_way_in({"planted.py": ast.parse(_ow_reads)}, *_ow_rule), f"{_ow_seen}")
 

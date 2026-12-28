@@ -37,6 +37,7 @@ from .const import (
     DHW_COOLING_REFERENCE_DELTA,
     DHW_DAYTYPE_BLEND_K,
     DOMAIN,
+    finite_float,
 )
 from .fabric_learning import sensor_changed
 from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
@@ -266,6 +267,7 @@ class StandbyCooling:
         self._publish = publish
         self._save = save
         self.configured: float = float(params().dhw_cooling_rate)
+        self.tank_volume: float | None = finite_float(getattr(params(), "dhw_tank_volume", None))
         self.rate: float = self.configured
         self.samples: int = 0
 
@@ -291,20 +293,29 @@ class StandbyCooling:
         another or none, so that an edit made before the next learned sample
         is still seen as one."""
         self.load(stored)
-        if "cooling_rate" in stored and stored.get("cooling_configured") != self.configured:
+        if "cooling_rate" in stored and (
+            stored.get("cooling_configured") != self.configured
+            or (self.tank_volume is not None and stored.get("cooling_tank_volume") != self.tank_volume)
+        ):
             await self._save()
 
     def superseded(self, stored: Mapping[str, Any]) -> bool:
-        """Whether the setting has been edited since ``stored`` was written
-        (#4926). A record from before the setting was stored says nothing of
-        that: it gives way only when nothing had been learned."""
+        """Whether the setting or tank volume has been edited since ``stored``
+        was written (#4926). A record from before either anchor was stored says
+        nothing of that: it gives way only when nothing had been learned."""
         began = stored.get("cooling_configured")
         if began is None:
-            return stored.get("cooling_samples") == 0
-        try:
-            return float(began) != self.configured
-        except (TypeError, ValueError, OverflowError):
-            return False
+            if stored.get("cooling_samples") == 0:
+                return True
+        else:
+            val = finite_float(began)
+            if val is not None and val != self.configured:
+                return True
+        stored_vol = stored.get("cooling_tank_volume")
+        if stored_vol is not None and self.tank_volume is not None:
+            vol = finite_float(stored_vol)
+            return vol is not None and vol != self.tank_volume
+        return False
 
     def apply(self, rate: float) -> None:
         """Clamp a cooling rate to a plausible range and push it to the model."""
@@ -319,6 +330,7 @@ class StandbyCooling:
         that can run before the startup read lands awaits the profile
         learner's ``async_wait_for_read`` first (ls-r1)."""
         self.configured = rate
+        self.tank_volume = finite_float(getattr(self._params(), "dhw_tank_volume", None))
         self.apply(rate)
         self.samples = 0
 
@@ -540,6 +552,7 @@ class DhwProfileLearner:
             "hourly_profile": self.hourly_profile,
             "cooling_rate": self.standby.rate, "cooling_samples": self.standby.samples,
             "cooling_configured": self.standby.configured,
+            **({"cooling_tank_volume": self.standby.tank_volume} if self.standby.tank_volume is not None else {}),
             # #18: additive — old loaders ignore these keys.
             "profile_weekday": self.profile_weekday,
             "profile_weekend": self.profile_weekend,

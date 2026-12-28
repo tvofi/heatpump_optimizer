@@ -1381,7 +1381,7 @@
       },
       "building_preset": {
         "title": "Gebäudetyp und Heizflächen",
-        "description": "Beschreibe das Gebäude – woraus es gebaut ist, ungefähr wann es gebaut wurde, sein Fundament, die beheizte Fläche und wie jede Etage beheizt wird –, und die Werte des thermischen Modells werden für dich berechnet. Das sind nur Startwerte – das selbstlernende Modell verfeinert sie anhand des tatsächlichen Verhaltens deines Hauses, sie müssen also nicht exakt sein. Lass dies aus, wenn du echte Werte aus einem Energieausweis hast und sie lieber direkt auf der Seite des thermischen Modells eingibst.",
+        "description": "Beschreibe das Gebäude – woraus es gebaut ist, ungefähr wann es gebaut wurde, sein Fundament, die beheizte Fläche und wie jede Etage beheizt wird –, und die Werte des thermischen Modells werden für dich berechnet. Das sind nur Startwerte – das selbstlernende Modell verfeinert sie anhand des tatsächlichen Verhaltens deines Hauses, sie müssen also nicht exakt sein. Lass dies aus, wenn du echte Werte aus einem Energieausweis hast und sie lieber direkt auf der Seite des thermischen Modells eingibst.\n\n{learned_note}",
         "data": {
           "after_save": "Nach dem Speichern"
         },
@@ -1427,16 +1427,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Zusätzlicher Wärmeverlust bei Regen. 1,0 bedeutet, dass Regen keinen Unterschied macht.",
-              "solar_heat_gain_coefficient": "0,6 ist typisch für moderne Dreifachverglasung. Höhere Werte bedeuten mehr kostenlose Wärme an sonnigen Tagen.",
+              "solar_heat_gain_coefficient": "0,6 ist typisch für moderne Dreifachverglasung. Höhere Werte bedeuten mehr kostenlose Wärme an sonnigen Tagen. Bei aktiver Solar-Lernfunktion startet eine Änderung den gelernten Solarfaktor mit dem neuen Wert neu.",
               "wind_sensitivity_factor": "Wie viel zusätzliche Wärme das Haus pro m/s Wind verliert. Erhöhe den Wert, wenn das Haus an windigen Tagen spürbar auskühlt, damit der Optimierer vorher vorheizt.",
-              "window_area": "Quadratmeter Verglasung mit direkter Sonneneinstrahlung. Dient zur Vorhersage des kostenlosen solaren Wärmeeintrags."
+              "window_area": "Quadratmeter Verglasung mit direkter Sonneneinstrahlung. Dient zur Vorhersage des kostenlosen solaren Wärmeeintrags. Bei aktiver Solar-Lernfunktion startet eine Änderung den gelernten Solarfaktor mit dem neuen Wert neu."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Thermisches Modell (Experten)",
-        "description": "Die Rohwerte hinter dem thermischen Modell, die sonst nur bei der Einrichtung abgefragt werden. Ein leer gelassenes Feld behält seinen aktuellen Wert und wird nie gespeichert, ein Haus mit einer Zone bleibt also ein Haus mit einer Zone. Die Zwei-Zonen-Werte stehen auf der Seite „Zwei-Zonen-Modell“: Steht „Zwei-Zonen-Modell“ auf „Automatisch“, schaltet das Speichern eines Zonenwerts das Zwei-Zonen-Modell ein; „An“ oder „Aus“ erzwingt es in die eine oder andere Richtung.\n\n{preset_warning}",
+        "description": "Die Rohwerte hinter dem thermischen Modell, die sonst nur bei der Einrichtung abgefragt werden. Ein leer gelassenes Feld behält seinen aktuellen Wert und wird nie gespeichert, ein Haus mit einer Zone bleibt also ein Haus mit einer Zone. Die Zwei-Zonen-Werte stehen auf der Seite „Zwei-Zonen-Modell“: Steht „Zwei-Zonen-Modell“ auf „Automatisch“, schaltet das Speichern eines Zonenwerts das Zwei-Zonen-Modell ein; „An“ oder „Aus“ erzwingt es in die eine oder andere Richtung.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Thermische Masse des Hauses (kWh/°C)",
           "house_heat_loss_coefficient": "Wärmeverlustkoeffizient (kW/°C)",
@@ -1455,10 +1455,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Wie viel Wärme Raumluft, Einrichtung und leichte Bauteile pro Grad speichern – etwa 0,02 kWh/°C pro m² beheizter Fläche bei einem Holzhaus, 0,05 oder mehr bei Stein. In einem Haus mit Fußbodenheizung werden der schwere Boden und der beheizte Estrich separat unter „Thermische Masse des Estrichs“ erfasst, dieser Wert allein ist also nicht das ganze Gebäude. In einem Heizkörperhaus mit einer Zone wird der schwere Boden stattdessen zu diesem Wert addiert, weil der Heizkreis selbst fast keine Wärme speichert. Ein Zwei-Zonen-Haus legt die Masse jedes Geschosses stattdessen auf der Seite „Zwei-Zonen-Modell“ fest; dieses Feld wird daher nur für eine Zone angeboten.",
-          "house_heat_loss_coefficient": "Wie schnell das Haus pro Grad Temperaturdifferenz zur Außenseite Wärme verliert. Multipliziere mit der Differenz zwischen Innen und Außen, um die nötige Heizleistung zu erhalten: 0,25 kW/°C bei 20 Grad Differenz ergeben etwa 5 kW.",
+          "house_heat_loss_coefficient": "Wie schnell das Haus pro Grad Temperaturdifferenz zur Außenseite Wärme verliert. Multipliziere mit der Differenz zwischen Innen und Außen, um die nötige Heizleistung zu erhalten: 0,25 kW/°C bei 20 Grad Differenz ergeben etwa 5 kW. Eine Änderung verankert den gelernten Wärmeverlustfaktor entsprechend der vorhandenen Messbasis neu (ohne Daten gilt der neue Wert, mit mehr Daten bleibt der gemessene Verlust erhalten), hier und in set_thermal_parameters.",
           "slab_thermal_mass": "Pro Grad gespeicherte Wärme in dem, worüber die Wärme abgegeben wird: der Betonestrich eines Hauses mit Fußbodenheizung – der Puffer, der es erlaubt, den Boden in Preisspitzen abzuschalten – oder, bei Heizkörpern, das Wasser und der Stahl des Heizkörperkreises, der weit kleiner ist. Ein Haus mit Heizkörpern von 100 m² liegt bei etwa 0,2 kWh/°C, ein beheizter Estrich gleicher Größe bei etwa 10.",
           "slab_heat_transfer": "Wie schnell Wärme aus diesem Speicher in den Raum gelangt. Niedrigere Werte bedeuten einen trägen Boden, der weiter im Voraus geladen werden muss. Ein Heizkörperkreis ist trotz seines niedrigeren Werts schneller, weil er weit weniger Wärme speichert: etwa 0,2 bei 100 m², gegenüber etwa 1 bei einem Boden gleicher Größe.",
-          "heat_pump_cop_nominal": "Erzeugte Wärme pro eingesetzter Einheit Strom unter Normalbedingungen. Prüfe das Datenblatt; 3 bis 4 ist typisch für Luft-Wasser, 4 bis 5 für Erdwärme.",
+          "heat_pump_cop_nominal": "Erzeugte Wärme pro eingesetzter Einheit Strom unter Normalbedingungen. Prüfe das Datenblatt; 3 bis 4 ist typisch für Luft-Wasser, 4 bis 5 für Erdwärme. Ohne COP-Kennfeld startet eine Änderung den gelernten COP-Faktor mit dem neuen Wert neu.",
           "heat_pump_max_power": "Elektrische Leistungsaufnahme bei voller Leistung. Begrenzt, wie viel günstiger Strom pro Stunde gespeichert werden kann.",
           "heat_pump_min_power": "Niedrigste elektrische Leistungsaufnahme, bei der die Wärmepumpe laufen kann, ohne zu takten.",
           "heat_pump_max_outlet_temp": "Das heißeste Wasser, das die Pumpe liefert. Eine Warmwasserladung wird langsamer, je näher der Speicher ihr kommt, und endet dort; leer lassen, wenn unbekannt.",
@@ -1739,7 +1739,7 @@
       },
       "hot_water_tank": {
         "title": "Warmwasserspeicher und Zulauf",
-        "description": "Speichergröße, Kaltwasserzulauf und erweitertes Warmwasser-Lernen.",
+        "description": "Speichergröße, Kaltwasserzulauf und erweitertes Warmwasser-Lernen.\n\n{learned_note}",
         "data": {
           "after_save": "Nach dem Speichern"
         },
@@ -1758,7 +1758,7 @@
             "data_description": {
               "dhw_cooling_rate": "Wie schnell der Speicher abkühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Abkühlung deines Speichers und verfeinert ihn automatisch. Ein Speicher, der die Wärme gut hält, kann weiter im Voraus geladen werden, sodass mehr Heizenergie in günstige Stunden fällt. Wird der Wert geändert, beginnt das Lernen mit dem neuen Wert von vorn.",
               "dhw_daily_consumption": "Ungefähr wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Damit wird berechnet, wie viel vor jedem Zeitraum gespeichert werden soll.",
-              "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen.",
+              "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen. Eine Änderung startet den gelernten Speicherwärmeverlust mit dem eingestellten Wert neu.",
               "shower_flow_lpm": "Durchfluss deines Duschkopfs. Wird nur verwendet, um den Speicherinhalt in Duschminuten auf dem Sensor „Warmwasser-Mischwasser“ umzurechnen."
             }
           },
@@ -1944,7 +1944,7 @@
       },
       "thermal_model_zones": {
         "title": "Zwei-Zonen-Modell",
-        "description": "Zonenaufteilung, Wärmeübertragung zwischen den Etagen und Sonnenausrichtung.\n\n{preset_warning}",
+        "description": "Zonenaufteilung, Wärmeübertragung zwischen den Etagen und Sonnenausrichtung.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Nach dem Speichern"
         },
@@ -1972,9 +1972,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Wie viel Wärme zwischen den beiden Etagen wandert. Höhere Werte bedeuten, dass das Heizen einer Etage auch die andere erwärmt, typisch für ein offenes Treppenhaus.",
-              "lower_floor_heat_loss": "Nur für Zwei-Zonen-Systeme. Wie schnell die untere Etage pro Grad Temperaturdifferenz zur Außenluft Wärme verliert.",
+              "lower_floor_heat_loss": "Nur für Zwei-Zonen-Systeme. Wie schnell die untere Etage pro Grad Temperaturdifferenz zur Außenluft Wärme verliert. Eine Änderung verankert den gelernten Wärmeverlustfaktor und das Zonenverhältnis entsprechend der vorhandenen Messbasis neu (ohne Daten gilt der neue Wert, mit mehr Daten bleibt der gemessene Verlust erhalten).",
               "lower_floor_thermal_mass": "Nur für Zwei-Zonen-Systeme. Pro Grad gespeicherte Wärme in der über den Estrich beheizten unteren Etage.",
-              "upper_floor_heat_loss": "Nur für Zwei-Zonen-Systeme. Wie schnell die obere Etage pro Grad Temperaturdifferenz zur Außenluft Wärme verliert.",
+              "upper_floor_heat_loss": "Nur für Zwei-Zonen-Systeme. Wie schnell die obere Etage pro Grad Temperaturdifferenz zur Außenluft Wärme verliert. Eine Änderung verankert den gelernten Wärmeverlustfaktor und das Zonenverhältnis entsprechend der vorhandenen Messbasis neu (ohne Daten gilt der neue Wert, mit mehr Daten bleibt der gemessene Verlust erhalten).",
               "upper_floor_thermal_mass": "Nur für Zwei-Zonen-Systeme. Pro Grad gespeicherte Wärme in der über Heizkörper beheizten oberen Etage. Meist deutlich geringer als beim Estrich, daher reagiert diese Zone schneller."
             }
           },
@@ -1987,7 +1987,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Nur für Zwei-Zonen-Systeme. 0 bedeutet, dass alle Wärme in den Estrich geht, 1, dass sie vollständig an die Heizkörper geht. 0.4 bedeutet 40 Prozent an die Heizkörper.",
-              "solar_orientation_factor": "Wie gut die Fenster im Tagesverlauf zur Sonne zeigen. 1.0 passt zu überwiegend nach Süden gerichteter Verglasung; senke den Wert für Fenster nach Osten oder Westen, die nur einen Teil des Tages Sonne bekommen.",
+              "solar_orientation_factor": "Wie gut die Fenster im Tagesverlauf zur Sonne zeigen. 1.0 passt zu überwiegend nach Süden gerichteter Verglasung; senke den Wert für Fenster nach Osten oder Westen, die nur einen Teil des Tages Sonne bekommen. Bei aktiver Solar-Lernfunktion startet eine Änderung den gelernten Solarfaktor mit dem neuen Wert neu.",
               "upper_floor_area_ratio": "Anteil der gesamten Wohnfläche, der im Obergeschoss liegt. 0.5 bedeutet, dass beide Etagen gleich groß sind."
             }
           }

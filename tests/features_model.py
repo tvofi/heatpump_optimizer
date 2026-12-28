@@ -12514,5 +12514,421 @@ R.check(
     repr(_m8_wl_got),
 )
 
-sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+# R12-OWNER-LEARNED-EDITS (#4927, #4928, heat_pump_cop_nominal, #4926 follow-ups) and P2 options-edit census.
+R.section("R12-OWNER-LEARNED-EDITS: #4927, #4928, nominal COP, #4926 follow-ups, and P2 options-edit census")
+import dataclasses as _oe_dc  # noqa: E402
+from heatpump_optimizer import config_flow as _oe_cf  # noqa: E402
+from heatpump_optimizer import services as _oe_svc  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _oe_cfg  # noqa: E402
 
+_OE_ONE = {
+    "dhw_enabled": True,
+    "solar_aperture_learning_enabled": True,
+    _tr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.i",
+    _tr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.o",
+    "heat_pump_power_entity": "sensor.p",
+    "buffer_tank_volume": 500.0,
+    "mixing_valve_mode": "manual",
+}
+_OE_HOUSES = {
+    "one zone": _OE_ONE,
+    "two zones": {**_OE_ONE, "two_zone_mode": "on", "lower_floor_temp_entity": "sensor.l"},
+}
+_OE_REANCHOR_KEYS = ("house_heat_loss_coefficient", "upper_floor_heat_loss", "lower_floor_heat_loss")
+_OE_SVC_KEYS = set(_oe_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema) - {"entry_id"}
+
+
+def _oe_make(house, options, entry_id):
+    return Coord(FakeHass({}), FakeEntry(data=dict(house), options=dict(options), entry_id=entry_id))
+
+
+def _oe_reads(coord):
+    p = coord._ctx._thermal_params
+    out = {
+        f.name: float(v)
+        for f in _oe_dc.fields(p)
+        if isinstance(v := getattr(p, f.name), (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    }
+    out["UA in use"] = p.heat_loss_coefficient * p.house_heat_loss_scale
+    out["upper UA in use"] = p.upper_floor_heat_loss * p.house_heat_loss_scale
+    out["lower UA in use"] = p.lower_floor_heat_loss * p.house_heat_loss_scale * p.lower_floor_loss_ratio
+    out["solar in use"] = p.window_area * p.solar_heat_gain_coefficient * p.solar_orientation_factor * p.solar_aperture_scale
+    out["COP at 0 C"] = float(coord._thermal_model.compute_cop(0.0))
+    return out
+
+
+def _oe_learn(house, entry_id, samples, *, house_scale=1.3, cop_scale=1.15, solar_scale=0.6, dhw_mult=1.5):
+    _le_disk._DISK.clear()
+    a = _oe_make(house, {}, entry_id)
+    l = learners_of(a)
+    l._apply_house_scale(house_scale)
+    l._apply_cop_scale(cop_scale)
+    l.solar_aperture.update(n=float(samples), scale=solar_scale)
+    l.house_heat_loss_samples = l.cop_samples = samples
+    tank = a._dhw_learner.standby
+    tank.apply(tank.rate * dhw_mult)
+    tank.samples = samples
+
+    async def _save():
+        await l.async_save()
+        await a._dhw_learner.async_save_profile()
+
+    asyncio.run(_save())
+    return dict(_le_disk._DISK)
+
+
+def _oe_load_coord(house, options, entry_id, disk):
+    _le_disk._DISK.clear()
+    _le_disk._DISK.update(disk)
+    c = _oe_make(house, options, entry_id)
+
+    async def _read():
+        await learners_of(c).async_load()
+        await c._dhw_learner.async_load_profile()
+
+    asyncio.run(_read())
+    return c
+
+
+def _oe_action_coord(house, options, entry_id, disk):
+    c = _oe_load_coord(house, {}, entry_id, disk)
+
+    async def _no_refresh(*_a, **_k):
+        return None
+
+    c.async_request_refresh = _no_refresh
+    asyncio.run(c.async_update_thermal_params(dict(options)))
+    return c
+
+
+def _oe_page_keys():
+    def _walk(o, inside=False):
+        for k, v in o.items():
+            if isinstance(v, dict):
+                yield from _walk(v, k == "data")
+            elif inside:
+                yield k
+
+    with open(Path(__file__).resolve().parents[1] / "custom_components/heatpump_optimizer/strings.json", encoding="utf-8") as f:
+        return sorted(set(_walk(_le_json.load(f)["options"])))
+
+
+def _oe_expected_ua(house, key, new_val, scale, samples):
+    """Independent #86 blend expectation for an edit on one heat-loss field."""
+    p0 = _oe_make(house, {}, "oe_exp_base")._ctx._thermal_params
+    p1 = _oe_make(house, {key: new_val}, "oe_exp_new")._ctx._thermal_params
+    phi = 1.0 - (1.0 - 0.02) ** samples
+    total_then = (p0.upper_floor_heat_loss + p0.lower_floor_heat_loss) if p0.two_zone_enabled else p0.heat_loss_coefficient
+    total_now = (p1.upper_floor_heat_loss + p1.lower_floor_heat_loss) if p1.two_zone_enabled else p1.heat_loss_coefficient
+    if abs(total_now / total_then - 1.0) <= 0.05:
+        new_scale = scale
+    else:
+        want_total = (1.0 - phi) * total_now + phi * (total_then * scale)
+        new_scale = want_total / total_now
+    return {
+        "UA in use": p1.heat_loss_coefficient * new_scale,
+        "upper UA in use": p1.upper_floor_heat_loss * new_scale,
+        "lower UA in use": p1.lower_floor_heat_loss * new_scale,
+    }
+
+
+_oe_summary = []
+_oe_census_ok = True
+_oe_census_detail = []
+for _oe_hname, _oe_house in _OE_HOUSES.items():
+    _le_disk._DISK.clear()
+    _oe_fresh = _oe_reads(_oe_make(_oe_house, {}, "oe_a"))
+    _oe_disk = _oe_learn(_oe_house, "oe_b", 300)
+    _oe_kept = _oe_reads(_oe_load_coord(_oe_house, {}, "oe_b", _oe_disk))
+    _oe_parsed = _oe_cfg.from_mapping(_oe_house)
+    _oe_reached, _oe_red, _oe_act_diff = 0, [], []
+    for _oe_key in _oe_page_keys():
+        _oe_v = getattr(_oe_parsed, _oe_key, None)
+        if isinstance(_oe_v, bool) or not isinstance(_oe_v, (int, float)) or not _oe_v:
+            continue
+        _le_disk._DISK.clear()
+        _oe_want = _oe_reads(_oe_make(_oe_house, {_oe_key: _oe_v * 1.2}, "oe_c"))
+        _oe_moved = [f for f in _oe_want if f in _oe_kept and abs(_oe_want[f] - _oe_fresh.get(f, _oe_want[f])) > 1e-9]
+        _oe_reached += bool(_oe_moved)
+        if not _oe_moved:
+            continue
+        _oe_got = _oe_reads(_oe_load_coord(_oe_house, {_oe_key: _oe_v * 1.2}, "oe_b", _oe_disk))
+        _oe_target = dict(_oe_want)
+        if _oe_key in _OE_REANCHOR_KEYS:
+            _oe_target.update(_oe_expected_ua(_oe_house, _oe_key, _oe_v * 1.2, 1.3, 300))
+        _oe_off = [f for f in _oe_moved if f in _oe_got and abs(_oe_got[f] - _oe_target[f]) > 1e-5]
+        if _oe_off:
+            _oe_red.append(f"{_oe_key}:{_oe_off}")
+        if _oe_key in _OE_SVC_KEYS and not (
+            _oe_hname == "two zones" and _oe_key == "house_heat_loss_coefficient"
+        ):
+            _oe_act = _oe_reads(_oe_action_coord(_oe_house, {_oe_key: _oe_v * 1.2}, "oe_b", _oe_disk))
+            _oe_saved_disk = dict(_le_disk._DISK)
+            _oe_act_reloaded = _oe_reads(_oe_load_coord(_oe_house, {_oe_key: _oe_v * 1.2}, "oe_b", _oe_saved_disk))
+            _oe_diff = [
+                f for f in _oe_moved
+                if abs(_oe_act[f] - _oe_got[f]) > 1e-5 or abs(_oe_act_reloaded[f] - _oe_got[f]) > 1e-5
+            ]
+            if _oe_diff:
+                _oe_act_diff.append(f"{_oe_key}:{_oe_diff}")
+    _oe_learned = sum(abs(_oe_kept[f] - _oe_fresh.get(f, _oe_kept[f])) > 1e-9 for f in _oe_kept)
+    _oe_summary.append((_oe_hname, _oe_reached, _oe_learned, _oe_red, _oe_act_diff))
+    if _oe_reached < 40 or _oe_learned < 10 or _oe_red or _oe_act_diff:
+        _oe_census_ok = False
+        _oe_census_detail.append(f"{_oe_hname}: reached={_oe_reached} learned={_oe_learned} red={_oe_red} action_diff={_oe_act_diff}")
+
+# Unchanged option keeps all 10 learned readings with 0 store writes.
+_oe_unchanged_saves = []
+for _oe_hname, _oe_house in _OE_HOUSES.items():
+    _oe_disk = _oe_learn(_oe_house, "oe_keep", 300)
+    _oe_tk = "heatpump_optimizer_oe_keep_thermal_learning"
+    _oe_dk = "heatpump_optimizer_oe_keep_dhw_profile"
+    _oe_s0 = (_le_disk.SAVE_COUNTS.get(_oe_tk, 0), _le_disk.SAVE_COUNTS.get(_oe_dk, 0))
+    _oe_c = _oe_load_coord(_oe_house, {}, "oe_keep", _oe_disk)
+    _oe_s1 = (_le_disk.SAVE_COUNTS.get(_oe_tk, 0), _le_disk.SAVE_COUNTS.get(_oe_dk, 0))
+    _oe_unchanged_saves.append((_oe_hname, _oe_s1[0] - _oe_s0[0], _oe_s1[1] - _oe_s0[1]))
+
+# Zero-sample null control: every edited setting lands on its exact configured value.
+_oe_zero_red = []
+for _oe_hname, _oe_house in _OE_HOUSES.items():
+    _le_disk._DISK.clear()
+    _oe_fresh = _oe_reads(_oe_make(_oe_house, {}, "oe_z0"))
+    _oe_disk = _oe_learn(_oe_house, "oe_zb", 0, house_scale=1.3, cop_scale=1.15, solar_scale=0.6, dhw_mult=1.5)
+    _oe_parsed = _oe_cfg.from_mapping(_oe_house)
+    for _oe_key in (*_OE_REANCHOR_KEYS, "window_area", "solar_heat_gain_coefficient", "solar_orientation_factor", "heat_pump_cop_nominal", "dhw_cooling_rate"):
+        if _oe_hname == "two zones" and _oe_key == "house_heat_loss_coefficient":
+            continue
+        _oe_v = getattr(_oe_parsed, _oe_key, None)
+        if not _oe_v:
+            continue
+        _le_disk._DISK.clear()
+        _oe_want = _oe_reads(_oe_make(_oe_house, {_oe_key: _oe_v * 1.2}, "oe_zc"))
+        _oe_got = _oe_reads(_oe_load_coord(_oe_house, {_oe_key: _oe_v * 1.2}, "oe_zb", _oe_disk))
+        _oe_moved = [f for f in _oe_want if abs(_oe_want[f] - _oe_fresh.get(f, _oe_want[f])) > 1e-9]
+        if any(abs(_oe_got[f] - _oe_want[f]) > 1e-5 for f in _oe_moved):
+            _oe_zero_red.append((_oe_hname, _oe_key))
+
+R.check(
+    "options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone houses",
+    _oe_census_ok and not _oe_zero_red and all(t == 0 and d == 0 for _n, t, d in _oe_unchanged_saves),
+    f"summary={_oe_summary} details={_oe_census_detail} zero_red={_oe_zero_red} unchanged_saves={_oe_unchanged_saves}",
+)
+
+# #4927: page and set_thermal_parameters follow the exact same #86 re-anchor law across 0, 10, 25, 300 samples.
+_oe_4927_rows = []
+for _oe_n in (0, 10, 25, 300):
+    _oe_d = _oe_learn(_OE_ONE, f"oe_4927_{_oe_n}", _oe_n, house_scale=1.3)
+    _oe_p = _oe_reads(_oe_load_coord(_OE_ONE, {"house_heat_loss_coefficient": 0.30}, f"oe_4927_{_oe_n}", _oe_d))["UA in use"]
+    _oe_ntk = f"heatpump_optimizer_oe_4927_{_oe_n}_thermal_learning"
+    _oe_ns0 = _le_disk.SAVE_COUNTS.get(_oe_ntk, 0)
+    _oe_a = _oe_reads(_oe_action_coord(_OE_ONE, {"house_heat_loss_coefficient": 0.30}, f"oe_4927_{_oe_n}", _oe_d))["UA in use"]
+    _oe_ns1 = _le_disk.SAVE_COUNTS.get(_oe_ntk, 0)
+    _oe_ndoc = _le_json.loads(_le_disk._DISK[_oe_ntk])
+    _oe_nanchor = _oe_ndoc.get("data", _oe_ndoc).get("house_heat_loss_anchor")
+    _oe_4927_rows.append((_oe_n, round(_oe_p, 3), round(_oe_a, 3), _oe_ns1 - _oe_ns0, _oe_nanchor))
+R.check(
+    "#4927: house_heat_loss_coefficient matches #86 re-anchor across page and action at 0, 10, 25, 300 samples",
+    _oe_4927_rows == [
+        (0, 0.3, 0.3, 1, 0.3), (10, 0.281, 0.281, 1, 0.3), (25, 0.258, 0.258, 1, 0.3), (300, 0.195, 0.195, 1, 0.3)
+    ],
+    repr(_oe_4927_rows),
+)
+_oe_4927_small_d = _oe_learn(_OE_ONE, "oe_4927_small", 300, house_scale=1.3)
+_oe_4927_tk = "heatpump_optimizer_oe_4927_small_thermal_learning"
+_oe_4927_s0 = _le_disk.SAVE_COUNTS.get(_oe_4927_tk, 0)
+_oe_4927_small_p = _oe_load_coord(_OE_ONE, {"house_heat_loss_coefficient": 0.153}, "oe_4927_small", _oe_4927_small_d)
+_oe_4927_small_p_saves = _le_disk.SAVE_COUNTS.get(_oe_4927_tk, 0) - _oe_4927_s0
+_oe_4927_small_a_base = _oe_load_coord(_OE_ONE, {}, "oe_4927_small", _oe_4927_small_d)
+_oe_4927_s1 = _le_disk.SAVE_COUNTS.get(_oe_4927_tk, 0)
+asyncio.run(_oe_4927_small_a_base.async_update_thermal_params({"house_heat_loss_coefficient": 0.153}))
+_oe_4927_small_a_saves = _le_disk.SAVE_COUNTS.get(_oe_4927_tk, 0) - _oe_4927_s1
+R.check(
+    "#4927: a sub-5% heat-loss edit keeps the scale, samples and anchor on both page and action",
+    learners_of(_oe_4927_small_p).house_heat_loss_scale == 1.3
+    and learners_of(_oe_4927_small_p).house_heat_loss_samples == 300
+    and learners_of(_oe_4927_small_a_base).house_heat_loss_scale == 1.3
+    and learners_of(_oe_4927_small_a_base).house_heat_loss_samples == 300
+    and _oe_4927_small_p_saves == 0
+    and _oe_4927_small_a_saves == 0,
+    f"p=({learners_of(_oe_4927_small_p).house_heat_loss_scale}, {learners_of(_oe_4927_small_p).house_heat_loss_samples}, saves={_oe_4927_small_p_saves}) "
+    f"a=({learners_of(_oe_4927_small_a_base).house_heat_loss_scale}, {learners_of(_oe_4927_small_a_base).house_heat_loss_samples}, saves={_oe_4927_small_a_saves})",
+)
+
+# #4928: solar aperture anchor on window_area, shgc, orientation, unchanged product, pre-fix store, and snapshot rollback.
+_oe_sol_d = _oe_learn(_OE_ONE, "oe_sol", 300, solar_scale=0.6)
+_oe_sol_c = _oe_load_coord(_OE_ONE, {"window_area": 6.0}, "oe_sol", _oe_sol_d)
+_oe_sol_same = _oe_load_coord(_OE_ONE, {"window_area": 20.0, "solar_heat_gain_coefficient": 0.35}, "oe_sol", _oe_sol_d)
+_oe_sol_act_same = _oe_action_coord(_OE_ONE, {"window_area": 10.0}, "oe_sol", _oe_sol_d)
+_oe_sol_act_edit = _oe_action_coord(_OE_ONE, {"window_area": 6.0}, "oe_sol", _oe_sol_d)
+_oe_sol_old_disk = dict(_oe_sol_d)
+_oe_sol_old_doc = _le_json.loads(_oe_sol_old_disk["heatpump_optimizer_oe_sol_thermal_learning"])
+_oe_sol_old_doc.get("data", _oe_sol_old_doc).pop("solar_aperture_anchor", None)
+_oe_sol_old_disk["heatpump_optimizer_oe_sol_thermal_learning"] = _le_json.dumps(_oe_sol_old_doc)
+_oe_sol_old_kept = _oe_load_coord(_OE_ONE, {}, "oe_sol", _oe_sol_old_disk)
+_oe_sol_old_after = dict(_le_disk._DISK)
+_oe_sol_old_edited = _oe_load_coord(_OE_ONE, {"window_area": 6.0}, "oe_sol", _oe_sol_old_after)
+_oe_sol_snap = learners_of(_oe_load_coord(_OE_ONE, {}, "oe_sol", _oe_sol_d)).payload()
+_oe_sol_rb_edit = _oe_load_coord(_OE_ONE, {"window_area": 6.0}, "oe_sol_rb", {})
+learners_of(_oe_sol_rb_edit)._ports.publish(solar_aperture_scale=0.8)
+learners_of(_oe_sol_rb_edit).restore(_oe_sol_snap)
+_oe_sol_rb_same = _oe_load_coord(_OE_ONE, {}, "oe_sol_rb2", {})
+learners_of(_oe_sol_rb_same).restore(_oe_sol_snap)
+_oe_sol_0_disk = _oe_learn(_OE_ONE, "oe_sol0", 0, solar_scale=0.6)
+_oe_sol_0_doc = _le_json.loads(_oe_sol_0_disk["heatpump_optimizer_oe_sol0_thermal_learning"])
+_oe_sol_0_doc.get("data", _oe_sol_0_doc).pop("solar_aperture_anchor", None)
+_oe_sol_0_disk["heatpump_optimizer_oe_sol0_thermal_learning"] = _le_json.dumps(_oe_sol_0_doc)
+_oe_sol_0_loaded = _oe_load_coord(_OE_ONE, {}, "oe_sol0", _oe_sol_0_disk)
+R.check(
+    "#4928: solar_aperture resets on aperture edit, action edit, pre-fix zero-sample store, and stale snapshot; keeps on unchanged product",
+    abs(_oe_reads(_oe_sol_c)["solar in use"] - 6.0 * 0.7 * 0.7) < 1e-6
+    and abs(learners_of(_oe_sol_c).solar_aperture["scale"] - 1.0) < 1e-9
+    and learners_of(_oe_sol_c).solar_aperture["n"] == 0.0
+    and abs(learners_of(_oe_sol_same).solar_aperture["scale"] - 0.6) < 1e-9
+    and abs(learners_of(_oe_sol_act_same).solar_aperture["scale"] - 0.6) < 1e-9
+    and abs(learners_of(_oe_sol_act_edit).solar_aperture["scale"] - 1.0) < 1e-9
+    and _oe_sol_act_edit._ctx._thermal_params.solar_aperture_scale == 1.0
+    and abs(learners_of(_oe_sol_old_kept).solar_aperture["scale"] - 0.6) < 1e-9
+    and abs(learners_of(_oe_sol_old_edited).solar_aperture["scale"] - 1.0) < 1e-9
+    and abs(learners_of(_oe_sol_rb_edit).solar_aperture["scale"] - 1.0) < 1e-9
+    and _oe_sol_rb_edit._ctx._thermal_params.solar_aperture_scale == 1.0
+    and abs(learners_of(_oe_sol_rb_same).solar_aperture["scale"] - 0.6) < 1e-9
+    and abs(learners_of(_oe_sol_0_loaded).solar_aperture["scale"] - 1.0) < 1e-9,
+    f"edit={learners_of(_oe_sol_c).solar_aperture} same={learners_of(_oe_sol_same).solar_aperture} "
+    f"act_same={learners_of(_oe_sol_act_same).solar_aperture} act_edit={learners_of(_oe_sol_act_edit).solar_aperture} "
+    f"old_kept={learners_of(_oe_sol_old_kept).solar_aperture['scale']} old_edit={learners_of(_oe_sol_old_edited).solar_aperture['scale']} "
+    f"rb_edit={learners_of(_oe_sol_rb_edit).solar_aperture['scale']} rb_same={learners_of(_oe_sol_rb_same).solar_aperture['scale']} "
+    f"old0={learners_of(_oe_sol_0_loaded).solar_aperture['scale']}",
+)
+
+# heat_pump_cop_nominal: anchor resets cop_scale on nameplate edits (page, action, rollback, pre-fix), but not under a COP map.
+_oe_cop_d = _oe_learn(_OE_ONE, "oe_cop", 300, cop_scale=1.15)
+_oe_cop_want = float(_oe_make(_OE_ONE, {"heat_pump_cop_nominal": 4.025}, "oe_cop_w")._thermal_model.compute_cop(0.0))
+_oe_cop_c = _oe_load_coord(_OE_ONE, {"heat_pump_cop_nominal": 4.025}, "oe_cop", _oe_cop_d)
+_oe_cop_act = _oe_action_coord(_OE_ONE, {"heat_pump_cop_nominal": 4.025}, "oe_cop", _oe_cop_d)
+_oe_cop_act_same = _oe_action_coord(_OE_ONE, {"heat_pump_cop_nominal": 3.5}, "oe_cop", _oe_cop_d)
+_oe_cop_old_disk = dict(_oe_cop_d)
+_oe_cop_old_doc = _le_json.loads(_oe_cop_old_disk["heatpump_optimizer_oe_cop_thermal_learning"])
+_oe_cop_old_doc.get("data", _oe_cop_old_doc).pop("cop_nominal_anchor", None)
+_oe_cop_old_disk["heatpump_optimizer_oe_cop_thermal_learning"] = _le_json.dumps(_oe_cop_old_doc)
+_oe_cop_old_kept = _oe_load_coord(_OE_ONE, {}, "oe_cop", _oe_cop_old_disk)
+_oe_cop_old_after = dict(_le_disk._DISK)
+_oe_cop_old_edited = _oe_load_coord(_OE_ONE, {"heat_pump_cop_nominal": 4.025}, "oe_cop", _oe_cop_old_after)
+_oe_cop_snap = learners_of(_oe_load_coord(_OE_ONE, {}, "oe_cop", _oe_cop_d)).payload()
+_oe_cop_rb_edit = _oe_load_coord(_OE_ONE, {"heat_pump_cop_nominal": 4.025}, "oe_cop_rb", {})
+learners_of(_oe_cop_rb_edit)._apply_cop_scale(1.2)
+learners_of(_oe_cop_rb_edit).cop_samples = 50
+learners_of(_oe_cop_rb_edit).restore(_oe_cop_snap)
+_oe_cop_rb_same = _oe_load_coord(_OE_ONE, {}, "oe_cop_rb2", {})
+learners_of(_oe_cop_rb_same).restore(_oe_cop_snap)
+_oe_cop_map_house = {**_OE_ONE, "heat_pump_cop_map": _CM_TEXT}
+_oe_cop_map_d = _oe_learn(_oe_cop_map_house, "oe_copm", 300, cop_scale=1.15)
+_oe_cop_map_c = _oe_load_coord(_oe_cop_map_house, {"heat_pump_cop_nominal": 4.025}, "oe_copm", _oe_cop_map_d)
+_oe_cop_map_act = _oe_action_coord(_oe_cop_map_house, {"heat_pump_cop_nominal": 4.025}, "oe_copm", _oe_cop_map_d)
+R.check(
+    "heat_pump_cop_nominal: cop_scale resets on nominal COP edit (page, action, rollback, pre-fix), unchanged under COP map",
+    abs(float(_oe_cop_c._thermal_model.compute_cop(0.0)) - _oe_cop_want) < 1e-6
+    and learners_of(_oe_cop_c).cop_scale == 1.0
+    and learners_of(_oe_cop_c).cop_samples == 0
+    and learners_of(_oe_cop_act).cop_scale == 1.0
+    and learners_of(_oe_cop_act).cop_samples == 0
+    and abs(learners_of(_oe_cop_act_same).cop_scale - 1.15) < 1e-9
+    and abs(learners_of(_oe_cop_old_kept).cop_scale - 1.15) < 1e-9
+    and learners_of(_oe_cop_old_edited).cop_scale == 1.0
+    and learners_of(_oe_cop_rb_edit).cop_scale == 1.0
+    and learners_of(_oe_cop_rb_edit).cop_samples == 0
+    and abs(learners_of(_oe_cop_rb_same).cop_scale - 1.15) < 1e-9
+    and abs(learners_of(_oe_cop_map_c).cop_scale - 1.15) < 1e-9
+    and abs(learners_of(_oe_cop_map_act).cop_scale - 1.15) < 1e-9
+    and not _m8_tl._anchor_moved({"k": "bad"}, "k", 6.0, 300),
+    f"cop={learners_of(_oe_cop_c).cop_scale}/{learners_of(_oe_cop_c).cop_samples} "
+    f"act={learners_of(_oe_cop_act).cop_scale} act_same={learners_of(_oe_cop_act_same).cop_scale} "
+    f"old_kept={learners_of(_oe_cop_old_kept).cop_scale} old_edit={learners_of(_oe_cop_old_edited).cop_scale} "
+    f"rb_edit={learners_of(_oe_cop_rb_edit).cop_scale} rb_same={learners_of(_oe_cop_rb_same).cop_scale} "
+    f"map={learners_of(_oe_cop_map_c).cop_scale} map_act={learners_of(_oe_cop_map_act).cop_scale}",
+)
+
+# #4926 follow-up: edited dhw_tank_volume invalidates learned tank cooling rate (page, action, rollback, pre-fix).
+_oe_tv_house = {**_OE_ONE, "dhw_tank_volume": 200.0, "dhw_cooling_rate": 0.5}
+_oe_tv_disk = _oe_learn(_oe_tv_house, "oe_tv", 300, dhw_mult=0.6)
+_oe_tv_page = _oe_load_coord(_oe_tv_house, {"dhw_tank_volume": 300.0}, "oe_tv", _oe_tv_disk)
+_oe_tv_same = _oe_load_coord(_oe_tv_house, {"dhw_tank_volume": 200.0}, "oe_tv", _oe_tv_disk)
+_oe_tv_dk = "heatpump_optimizer_oe_tv_dhw_profile"
+_oe_tv_s0 = _le_disk.SAVE_COUNTS.get(_oe_tv_dk, 0)
+_oe_tv_act = _oe_action_coord(_oe_tv_house, {"dhw_tank_volume": 300.0}, "oe_tv", _oe_tv_disk)
+_oe_tv_s1 = _le_disk.SAVE_COUNTS.get(_oe_tv_dk, 0)
+_oe_tv_saved = _le_json.loads(_le_disk._DISK[_oe_tv_dk])
+_oe_tv_saved_data = _oe_tv_saved.get("data", _oe_tv_saved)
+_oe_tv_act_same = _oe_action_coord(_oe_tv_house, {"dhw_tank_volume": 200.0}, "oe_tv", _oe_tv_disk)
+_oe_tv_old_disk = dict(_oe_tv_disk)
+_oe_tv_old_doc = _le_json.loads(_oe_tv_old_disk["heatpump_optimizer_oe_tv_dhw_profile"])
+_oe_tv_old_doc.get("data", _oe_tv_old_doc).pop("cooling_tank_volume", None)
+_oe_tv_old_disk["heatpump_optimizer_oe_tv_dhw_profile"] = _le_json.dumps(_oe_tv_old_doc)
+_oe_tv_old_kept = _oe_load_coord(_oe_tv_house, {}, "oe_tv", _oe_tv_old_disk)
+_oe_tv_old_after = dict(_le_disk._DISK)
+_oe_tv_old_edited = _oe_load_coord(_oe_tv_house, {"dhw_tank_volume": 300.0}, "oe_tv", _oe_tv_old_after)
+_oe_tv_snap = _oe_load_coord(_oe_tv_house, {}, "oe_tv", _oe_tv_disk)._dhw_learner.payload()
+_oe_tv_rb_edit = _oe_load_coord(_oe_tv_house, {"dhw_tank_volume": 300.0}, "oe_tv_rb", {})
+_oe_tv_rb_edit._dhw_learner.apply_payload(_oe_tv_snap)
+_oe_tv_rb_same = _oe_load_coord(_oe_tv_house, {}, "oe_tv_rb2", {})
+_oe_tv_rb_same._dhw_learner.apply_payload(_oe_tv_snap)
+_oe_tv_owner = _le_dl.StandbyCooling(lambda: _le_ns(dhw_cooling_rate=0.5, dhw_tank_volume=200.0), lambda **_kw: None, None)
+R.check(
+    "#4926 follow-up: editing dhw_tank_volume resets the learned tank cooling rate to its configured rate",
+    _le_used(_oe_tv_page) == (0.5, 0)
+    and _le_used(_oe_tv_same) == (0.3, 300)
+    and _le_used(_oe_tv_act) == (0.5, 0)
+    and (_oe_tv_s1 - _oe_tv_s0, _oe_tv_saved_data.get("cooling_tank_volume"), _oe_tv_saved_data.get("cooling_samples")) == (1, 300.0, 0)
+    and _le_used(_oe_tv_act_same) == (0.3, 300)
+    and _le_used(_oe_tv_old_kept) == (0.3, 300)
+    and _le_used(_oe_tv_old_edited) == (0.5, 0)
+    and _le_used(_oe_tv_rb_edit) == (0.5, 0)
+    and _le_used(_oe_tv_rb_same)[0] == 0.3
+    and not _oe_tv_owner.superseded({"cooling_rate": 2.5, "cooling_configured": "bad", "cooling_tank_volume": "bad"}),
+    f"page={_le_used(_oe_tv_page)} same={_le_used(_oe_tv_same)} act={_le_used(_oe_tv_act)} "
+    f"act_same={_le_used(_oe_tv_act_same)} old_kept={_le_used(_oe_tv_old_kept)} "
+    f"old_edit={_le_used(_oe_tv_old_edited)} rb_edit={_le_used(_oe_tv_rb_edit)} rb_same={_le_used(_oe_tv_rb_same)}",
+)
+
+# #4926 follow-up: options pages surface live learned values via description_placeholders["learned_note"].
+def _oe_show_note(step_id, data, lang="en"):
+    hass = FakeHass({})
+    hass.config.language = lang
+    entry = FakeEntry(data=dict(_OE_ONE), entry_id=f"oe_note_{step_id}_{lang}")
+    entry.runtime_data = None if data is None else _le_ns(data=data)
+    flow = _oe_cf.HeatPumpOptimizerOptionsFlow(entry)
+    flow.hass = hass
+    res = asyncio.run(getattr(flow, f"async_step_{step_id}")())
+    return (res.get("description_placeholders") or {}).get("learned_note")
+
+
+_oe_pub_learned = {
+    "dhw_cooling_rate": 0.42,
+    "dhw_cooling_samples": 120,
+    "house_heat_loss_scale": 1.3,
+    "house_heat_loss_effective": 0.195,
+    "house_heat_loss_samples": 300,
+    "lower_floor_loss_ratio": 1.25,
+    "lower_floor_loss_samples": 80,
+    "cop_scale": 1.15,
+    "cop_samples": 200,
+    "solar_aperture": {"scale": 0.6, "samples": _tr_const.SOLAR_APERTURE_MIN_SAMPLES},
+}
+_oe_notes = {s: _oe_show_note(s, _oe_pub_learned) for s in ("hot_water_tank", "thermal_model", "thermal_model_zones", "building_preset")}
+_oe_notes_empty = {s: _oe_show_note(s, {"dhw_cooling_samples": 0, "house_heat_loss_samples": 0, "lower_floor_loss_samples": 0, "cop_samples": 0, "solar_aperture": {"scale": 1.0, "samples": _tr_const.SOLAR_APERTURE_MIN_SAMPLES - 1}}) for s in _oe_notes}
+_oe_note_none = _oe_show_note("hot_water_tank", None)
+_oe_note_map = _oe_show_note("thermal_model", {**_oe_pub_learned, "cop_basis": "map"})
+_oe_note_sv = _oe_show_note("hot_water_tank", _oe_pub_learned, lang="sv")
+R.check(
+    "#4926 follow-up: options pages display live learned values when samples exist and empty string otherwise",
+    "0.42" in (_oe_notes["hot_water_tank"] or "")
+    and "1.30" in (_oe_notes["thermal_model"] or "") and "1.15" in (_oe_notes["thermal_model"] or "")
+    and "1.25" in (_oe_notes["thermal_model_zones"] or "")
+    and "0.60" in (_oe_notes["building_preset"] or "")
+    and "1.15" not in (_oe_note_map or "")
+    and "0.42" in (_oe_note_sv or "") and _oe_note_sv != _oe_notes["hot_water_tank"]
+    and _oe_note_none == ""
+    and all(v == "" for v in _oe_notes_empty.values()),
+    f"notes={_oe_notes} empty={_oe_notes_empty} none={_oe_note_none!r} map={_oe_note_map!r} sv={_oe_note_sv!r}",
+)
+
+sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

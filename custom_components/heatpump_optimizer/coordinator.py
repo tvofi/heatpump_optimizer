@@ -2044,6 +2044,7 @@ _THERMAL_PARAM_FIELDS = {
     "ecl110_displace_min": "ecl110_displace_min",
     "ecl110_displace_max": "ecl110_displace_max",
 }
+_THERMAL_LEARNER_KEYS: Final = frozenset(("house_heat_loss_coefficient", "upper_floor_heat_loss", "lower_floor_heat_loss", CONF_BUFFER_COOLING_RATE, "window_area", "solar_heat_gain_coefficient", "solar_orientation_factor", "heat_pump_cop_nominal"))
 #: Service keys converted on the way in: (key, attribute, conversion).
 _THERMAL_PARAM_CONVERSIONS = (
     (CONF_DHW_SCHEDULE_ENABLED, "dhw_schedule_enabled", bool),
@@ -4384,38 +4385,34 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         half of it. A store it resets is read first (ls-r1): a write before
         its startup read lands is overwritten by that read.
         """
-        resets_fabric = "house_heat_loss_coefficient" in params or CONF_BUFFER_COOLING_RATE in params
-        if resets_fabric:
+        touches_thermal = bool(_THERMAL_LEARNER_KEYS & params.keys())
+        touches_dhw = CONF_DHW_COOLING_RATE in params or "dhw_tank_volume" in params
+        if touches_thermal:
             await self._learned.store.async_wait_for_read()
-        if CONF_DHW_COOLING_RATE in params:
+        if touches_dhw:
             await self._dhw_learner.async_wait_for_read()
-
+        prior_params = _ctx_of(self)._thermal_params
         _publish_params(self, **_thermal_param_changes(params))
-        # The displace limits are mirrored for the MQTT publisher, which
-        # clamps against them without going through the model.
         if "ecl110_displace_min" in params:
             self._ecl110_displace_min = params["ecl110_displace_min"]
         if "ecl110_displace_max" in params:
             self._ecl110_displace_max = params["ecl110_displace_max"]
-        if "house_heat_loss_coefficient" in params:
-            # A new nameplate invalidates the learned correction: start
-            # over from "trust the configuration". The save below records
-            # the anchor just applied, so the restart pairs this reset with
-            # the options (#86: 0.80x wrong from an in-memory-only change).
-            self._learned.reset_house()
+        save_thermal = self._learned.sync_settings(prior_params)
         if CONF_BUFFER_COOLING_RATE in params:
             self._learned.reset_buffer(float(params[CONF_BUFFER_COOLING_RATE]))
+            save_thermal = True
+        save_dhw = False
         if CONF_DHW_COOLING_RATE in params:
-            # An explicit value replaces the learned one and resets its
-            # sample count, so the learner starts from it again.
             self._dhw_learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
+            save_dhw = True
+        elif "dhw_tank_volume" in params and _ctx_of(self)._thermal_params.dhw_tank_volume != prior_params.dhw_tank_volume:
+            self._dhw_learner.standby.reset(self._dhw_learner.standby.configured)
+            save_dhw = True
         ctx = _ctx_of(self)
         self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
-
-        # One write for either reset, saved before the options write reloads the entry.
-        if resets_fabric:
+        if save_thermal:
             await self._learned.async_save()
-        if CONF_DHW_COOLING_RATE in params:
+        if save_dhw:
             await self._dhw_learner.async_save_profile()
 
         # D1-s2-53: entry options persist the call; the write reloads the entry.

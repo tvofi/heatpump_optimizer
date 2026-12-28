@@ -15317,7 +15317,8 @@ _FR_FACTS = {
     "thermal_learning": {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
-        "lower_floor_loss_anchor", "heat_loss_zone_entities", "measured_cop", "snow_accum_cm",
+        "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
+        "solar_aperture_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
@@ -15974,10 +15975,11 @@ async def _race_restore_snapshot(c):
 
 
 _RACES = {
-    "set_thermal_parameters resets the learned heat loss": (
+    "set_thermal_parameters re-anchors the learned heat loss": (
         _thermal_load,
         lambda c: c.async_update_thermal_params({"house_heat_loss_coefficient": 0.3}),
-        lambda c: (learners_of(c).house_heat_loss_scale, learners_of(c).house_heat_loss_samples), (1.0, 0)),
+        lambda c: (round(learners_of(c).house_heat_loss_scale, 4), learners_of(c).house_heat_loss_samples),
+        (round(((1.0 - (1.0 - 0.98**40)) * 0.3 + (1.0 - 0.98**40) * 0.15 * 1.7) / 0.3, 4), 40)),
     "set_thermal_parameters resets the buffer cooling rate": (
         _thermal_load,
         lambda c: c.async_update_thermal_params({"buffer_cooling_rate": 2.0}),
@@ -16308,15 +16310,19 @@ R.check(
 )
 
 # The special cases exist because each has a consequence beyond itself.
+_pc_prev_ua = param_coord._ctx._thermal_params.heat_loss_coefficient
 learners_of(param_coord).house_heat_loss_samples = 50
 learners_of(param_coord)._apply_house_scale(1.8)
 asyncio.run(
     param_coord.async_update_thermal_params({"house_heat_loss_coefficient": 0.3})
 )
+_pc_phi = 1.0 - 0.98 ** 50
+_pc_want_scale = ((1.0 - _pc_phi) * 0.3 + _pc_phi * _pc_prev_ua * 1.8) / 0.3
 R.check(
-    "a new nameplate heat loss resets what was learned against the old one",
-    learners_of(param_coord).house_heat_loss_scale == 1.0
-    and learners_of(param_coord).house_heat_loss_samples == 0,
+    "a new nameplate heat loss re-anchors what was learned against the old one (#4927)",
+    abs(learners_of(param_coord).house_heat_loss_scale - _pc_want_scale) < 1e-6
+    and learners_of(param_coord).house_heat_loss_samples == 50,
+    f"got ({learners_of(param_coord).house_heat_loss_scale}, {learners_of(param_coord).house_heat_loss_samples}) want ({_pc_want_scale}, 50)",
 )
 
 asyncio.run(
@@ -70711,7 +70717,9 @@ _P5_DISPOSED = {
     "_init_insurance": "construction",
     "ThermalLearning.__init__": "construction",
     "_inert_folds": "construction, and what a rollback clears first",
-    "reset_house": "the user's service write resets the scale and its count",
+    "reset_cop": "the nominal COP edit resets the COP scale and its count",
+    "reset_solar_aperture": "the solar aperture edit resets the solar factor and its count",
+    "sync_settings": "aligns learned state with edited settings using _reanchor and the reset helpers",
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",

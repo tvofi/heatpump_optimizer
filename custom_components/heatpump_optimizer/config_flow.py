@@ -3520,6 +3520,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             if not errors:
                 return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
+        if step_id in settings_index.LEARNED_PAGES:
+            placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id)}
         return self.async_show_form(
             step_id=step_id,
             errors=errors,

@@ -1385,8 +1385,8 @@ turning the preset on.
 |---|---|---|---|
 | Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on *Thermal model (expert)* switches this back off, so your own number stays; re-saving *Thermal model (expert)* unchanged does not. |
 | The six questionnaire fields | as setup | see setup step 5 | Identical questions and choices; one field list serves both flows. |
-| Window area facing the sun | 10 m² | 0.01–50 | Glazing that gets direct sun. Not derived by the preset. |
-| How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. |
+| Window area facing the sun | 10 m² | 0.01–50 | Glazing that gets direct sun. Not derived by the preset. When solar aperture learning is on, changing it restarts the learned solar factor. |
+| How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. When solar aperture learning is on, changing it restarts the learned solar factor. |
 | Wind sensitivity | 0.03 | 0.0–0.5 | As setup step 7. |
 | Rain sensitivity | 1.15 | 1.0–1.5 | As setup step 7. |
 
@@ -1401,10 +1401,10 @@ the per-floor numbers live on **Two-zone model**.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | House thermal mass | the setup value | 0.5–80 kWh/°C | Heat stored per degree by the room air, furnishings and light fabric. Not shown while the two-zone model is on, which uses each zone's own mass instead. |
-| Heat loss coefficient | the setup value | 0.01–1.0 kW/°C | Heat lost per degree of indoor-outdoor difference. Not shown while the two-zone model is on, which uses each zone's own heat loss instead. |
+| Heat loss coefficient | the setup value | 0.01–1.0 kW/°C | Heat lost per degree of indoor-outdoor difference. Not shown while the two-zone model is on, which uses each zone's own heat loss instead. Changing it re-anchors the learned heat-loss factor by collected evidence, here and in `set_thermal_parameters`. |
 | Slab floor thermal mass | the setup value | 0.1–60 kWh/°C | Heat stored per degree by the slab or the radiator circuit. |
 | Slab-to-room heat transfer | the setup value | 0.02–5.0 kW/°C | How fast that store gives its heat to the room. |
-| Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. |
+| Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. Without a COP map, changing it restarts the learned COP factor. |
 | Heat pump max power | the setup value | 1–20 kW | Electrical input at full output. |
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh, and the pump charges a buffer tank behind a mixing valve no hotter. |
@@ -1517,12 +1517,12 @@ energy meter beside it, which the page checks.
 | Two-zone model | Automatic | Automatic · On · Off | *Automatic* means two-zone as soon as any zone value has ever been saved — which can only ever turn it on. **Off is the only way back to single-zone**, because values written during setup live where the options flow cannot erase them. *On* forces two-zone using the values below or their defaults. |
 | Upper floor thermal mass | the setup value | 0.25–60 kWh/°C | Heat stored in the upper zone. |
 | Lower floor thermal mass | the setup value | 0.25–60 kWh/°C | Heat stored in the lower zone. |
-| Upper floor heat loss | the setup value | 0.001–1.0 kW/°C | The upper zone's own loss coefficient. |
-| Lower floor heat loss | the setup value | 0.001–1.0 kW/°C | The lower zone's own loss coefficient. |
+| Upper floor heat loss | the setup value | 0.001–1.0 kW/°C | The upper zone's own loss coefficient. Changing it re-anchors the learned heat-loss factor and zone ratio by collected evidence. |
+| Lower floor heat loss | the setup value | 0.001–1.0 kW/°C | The lower zone's own loss coefficient. Changing it re-anchors the learned heat-loss factor and zone ratio by collected evidence. |
 | Inter-zone heat transfer (kW/°C) | see setup | kW/°C | How fast heat moves between the two floors. |
 | Share of heat going to radiators | see setup | 0–1 | Share of heat delivered through radiators rather than the slab. |
 | Upper floor area ratio | see setup | 0.1–0.9 | Splits the solar gain between the floors. |
-| Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. |
+| Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. When solar aperture learning is on, changing it restarts the learned solar factor. |
 
 ### Hot water tank and inlet
 
@@ -1531,7 +1531,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Hot water tank size | 200 L | 50–1500 | A larger tank stores more cheap electricity and can skip more expensive hours. |
+| Hot water tank size | 200 L | 50–1500 | A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. |
 | Hot water used per day | 150 L/day | 50–1500 | Roughly your household's daily draw. Used to size what to store before each period. |
 | Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0 | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. Changing it restarts the learning from the new value. |
 | Cold water inlet temperature | 10.0 °C | 2–25 | Yearly average temperature of the water refilling the tank. Change it only if you have measured yours. |

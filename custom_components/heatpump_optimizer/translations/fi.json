@@ -1381,7 +1381,7 @@
       },
       "building_preset": {
         "title": "Rakennustyyppi ja lämmönluovuttimet",
-        "description": "Kuvaa rakennus — mistä se on rakennettu, suunnilleen milloin, sen perustus, lämmitettävä pinta-ala ja miten kukin kerros lämmitetään — niin lämpömallin luvut lasketaan puolestasi. Nämä ovat vain lähtöarvoja — itseoppiva malli tarkentaa niitä sen mukaan, miten talosi todellisuudessa käyttäytyy, joten niiden ei tarvitse olla tarkkoja. Jätä tämä pois, jos sinulla on todelliset arvot energiatodistuksesta ja haluat syöttää ne suoraan lämpömallin sivulla.",
+        "description": "Kuvaa rakennus — mistä se on rakennettu, suunnilleen milloin, sen perustus, lämmitettävä pinta-ala ja miten kukin kerros lämmitetään — niin lämpömallin luvut lasketaan puolestasi. Nämä ovat vain lähtöarvoja — itseoppiva malli tarkentaa niitä sen mukaan, miten talosi todellisuudessa käyttäytyy, joten niiden ei tarvitse olla tarkkoja. Jätä tämä pois, jos sinulla on todelliset arvot energiatodistuksesta ja haluat syöttää ne suoraan lämpömallin sivulla.\n\n{learned_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1427,16 +1427,16 @@
             },
             "data_description": {
               "rain_heat_loss_multiplier": "Ylimääräinen lämpöhäviö sateen aikana. 1,0 tarkoittaa, ettei sade vaikuta mitään.",
-              "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä.",
+              "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä. Kun aurinkoaukon oppiminen on päällä, muutos aloittaa opitun aurinkokertoimen alusta uudesta arvosta.",
               "wind_sensitivity_factor": "Kuinka paljon ylimääräistä lämpöä talo menettää tuulen m/s:a kohti. Nosta arvoa, jos talo jäähtyy selvästi tuulisina päivinä, jolloin optimoija esilämmittää etukäteen.",
-              "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen."
+              "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen. Kun aurinkoaukon oppiminen on päällä, muutos aloittaa opitun aurinkokertoimen alusta uudesta arvosta."
             }
           }
         }
       },
       "thermal_model": {
         "title": "Lämpömalli (asiantuntija)",
-        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty kenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}",
+        "description": "Lämpömallin raa'at luvut, joita muuten kysytään vain asennuksen aikana. Tyhjäksi jätetty kenttä säilyttää nykyisen arvonsa eikä sitä koskaan tallenneta, joten yksivyöhykkeinen talo pysyy yksivyöhykkeisenä. Kaksivyöhykearvot ovat Kaksivyöhykemalli-sivulla: kun Kaksivyöhykemalli on tilassa Automaattinen, vyöhykearvon tallentaminen ottaa kaksivyöhykemallin käyttöön, ja Päällä tai Pois pakottaa sen kumpaankin suuntaan.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "house_thermal_mass": "Talon lämpömassa (kWh/°C)",
           "house_heat_loss_coefficient": "Lämpöhäviökerroin (kW/°C)",
@@ -1455,10 +1455,10 @@
         },
         "data_description": {
           "house_thermal_mass": "Kuinka paljon lämpöä huoneilma, kalusteet ja kevyet rakenteet varaavat astetta kohti — noin 0,02 kWh/°C lämmitetyn pinta-alan neliömetriä (m²) kohti puutalossa, 0,05 tai enemmän kivitalossa. Lattialämmitteisessä talossa raskas lattia ja lämmitetty laatta lasketaan erikseen kohdassa Lattialaatan lämpömassa, joten tämä luku yksin ei kata koko rakennusta. Yksivyöhykkeisessä patteritalossa raskas lattia lisätään sen sijaan tähän lukuun, koska patteripiiri itse sisältää lähes olemattoman määrän lämpöä. Kaksivyöhykkeisessä talossa kunkin kerroksen massa asetetaan sen sijaan Kaksivyöhykemalli-sivulla, joten tätä kenttää tarjotaan vain yhdelle vyöhykkeelle.",
-          "house_heat_loss_coefficient": "Kuinka nopeasti talo menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Kerro sisä- ja ulkolämpötilan erolla, niin saat tarvittavan lämmitystehon: 0,25 kW/°C 20 asteen erolla tarkoittaa noin 5 kW:a.",
+          "house_heat_loss_coefficient": "Kuinka nopeasti talo menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Kerro sisä- ja ulkolämpötilan erolla, niin saat tarvittavan lämmitystehon: 0,25 kW/°C 20 asteen erolla tarkoittaa noin 5 kW:a. Muuttaminen ankkuroi opitun lämpöhäviökertoimen uudelleen kerätyn näytön mukaan (ilman näyttöä luotetaan uuteen arvoon, näytön kertyessä säilytetään mitattu häviö), sekä täällä että set_thermal_parameters-palvelussa.",
           "slab_thermal_mass": "Asteeseen varastoitunut lämpö siinä, minkä kautta lämpö luovutetaan: lattialämmitteisessä talossa betonilaatta — puskuri, jonka ansiosta lattian voi kytkeä pois päältä hintapiikkien ajaksi — tai patterien kohdalla patteripiirin vesi ja teräs, mikä on paljon vähemmän. 100 m²:n patteritalossa arvo on noin 0,2 kWh/°C, samankokoisessa lämmitetyssä laatassa noin 10.",
           "slab_heat_transfer": "Kuinka nopeasti lämpö siirtyy tästä varastosta huoneeseen. Pienemmät arvot tarkoittavat hidasta, vaisua lattiaa, joka täytyy ladata pidemmälle etukäteen. Patteripiiri on nopeampi, vaikka sen arvo on pienempi, koska se sisältää paljon vähemmän lämpöä: noin 0,2 100 m²:lle, kun samankokoisella lattialla noin 1.",
-          "heat_pump_cop_nominal": "Tuotettu lämpö yhtä sähköyksikköä kohti normaaliolosuhteissa. Tarkista datalehdestä; ilma-vesilämpöpumpulle tyypillinen arvo on 3–4, maalämpöpumpulle 4–5.",
+          "heat_pump_cop_nominal": "Tuotettu lämpö yhtä sähköyksikköä kohti normaaliolosuhteissa. Tarkista datalehdestä; ilma-vesilämpöpumpulle tyypillinen arvo on 3–4, maalämpöpumpulle 4–5. Ilman COP-karttaa muutos aloittaa opitun COP-kertoimen alusta uudesta arvosta.",
           "heat_pump_max_power": "Sähkön ottoteho täydellä teholla. Rajoittaa, kuinka paljon halpaa sähköä voidaan varastoida tunnissa.",
           "heat_pump_min_power": "Pienin sähköteho, jolla pumppu voi toimia ilman jatkuvaa päälle- ja poiskytkeytymistä.",
           "heat_pump_max_outlet_temp": "Kuuminta vettä, jota pumppu tuottaa. Käyttövesilataus hidastuu säiliön lähestyessä sitä ja pysähtyy siihen; jätä tyhjäksi, jos ei tiedossa.",
@@ -1739,7 +1739,7 @@
       },
       "hot_water_tank": {
         "title": "Käyttövesivaraaja ja sisääntulo",
-        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.",
+        "description": "Varaajan koko, kylmävesisisääntulo ja edistynyt käyttöveden oppiminen.\n\n{learned_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1758,7 +1758,7 @@
             "data_description": {
               "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin. Jos muutat arvoa, oppiminen alkaa alusta uudesta arvosta.",
               "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
-              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja.",
+              "dhw_tank_volume": "Litroina. Suurempi varaaja varastoi enemmän halpaa sähköä ja voi ohittaa enemmän kalliita tunteja. Muuttaminen aloittaa opitun varaajan lämpöhäviön alusta asetetusta arvosta.",
               "shower_flow_lpm": "Suihkupäänne virtaama. Käytetään vain muuntamaan varaajan sisältö suihkuminuuteiksi Käyttövesi: sekoitettu -anturissa."
             }
           },
@@ -1944,7 +1944,7 @@
       },
       "thermal_model_zones": {
         "title": "Kaksivyöhykemalli",
-        "description": "Vyöhykejako, kerrosten välinen siirto ja aurinkosuuntaus.\n\n{preset_warning}",
+        "description": "Vyöhykejako, kerrosten välinen siirto ja aurinkosuuntaus.\n\n{preset_warning}\n\n{learned_note}",
         "data": {
           "after_save": "Tallennuksen jälkeen"
         },
@@ -1972,9 +1972,9 @@
             },
             "data_description": {
               "inter_zone_heat_transfer": "Kuinka paljon lämpöä siirtyy kerrosten välillä. Suuremmat arvot tarkoittavat, että toisen kerroksen lämmittäminen lämmittää myös toista, mikä on tyypillistä avoimelle porrashuoneelle.",
-              "lower_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti alakerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran.",
+              "lower_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti alakerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Muuttaminen ankkuroi opitun lämpöhäviökertoimen ja vyöhykesuhteen uudelleen kerätyn näytön mukaan (ilman näyttöä luotetaan uuteen arvoon, näytön kertyessä säilytetään mitattu häviö).",
               "lower_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö laattalämmitteisessä alakerrassa.",
-              "upper_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti yläkerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran.",
+              "upper_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti yläkerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Muuttaminen ankkuroi opitun lämpöhäviökertoimen ja vyöhykesuhteen uudelleen kerätyn näytön mukaan (ilman näyttöä luotetaan uuteen arvoon, näytön kertyessä säilytetään mitattu häviö).",
               "upper_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö pattereilla lämmitetyssä yläkerrassa. Yleensä paljon pienempi kuin laatassa, joten tämä vyöhyke reagoi nopeammin."
             }
           },
@@ -1987,7 +1987,7 @@
             },
             "data_description": {
               "radiator_power_fraction": "Vain kaksivyöhykejärjestelmille. 0 tarkoittaa, että kaikki lämpö menee lattialaattaan, 1 että kaikki menee pattereille. 0,4 tarkoittaa 40 prosenttia pattereille.",
-              "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä.",
+              "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä. Kun aurinkoaukon oppiminen on päällä, muutos aloittaa opitun aurinkokertoimen alusta uudesta arvosta.",
               "upper_floor_area_ratio": "Yläkerrassa olevan kokonaislattiapinta-alan osuus. 0,5 tarkoittaa, että kerrokset ovat saman kokoiset."
             }
           }

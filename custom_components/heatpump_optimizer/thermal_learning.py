@@ -82,7 +82,103 @@ COP_HEALTH_CUSUM_KEY: Final = "cop_health_cusum_measured"
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
 # What the re-anchor reads back; a store missing any is adopted on load.
 HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
+#: Configured nameplate/aperture values the learned COP and solar ratios were fitted against.
+COP_NOMINAL_ANCHOR_KEY: Final = "cop_nominal_anchor"
+SOLAR_APERTURE_ANCHOR_KEY: Final = "solar_aperture_anchor"
 THERMAL_LEARNING_STORE_VERSION = 1
+
+
+def _fresh_solar_aperture() -> dict[str, float]:
+    return {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0}
+
+
+def _solar_aperture_product(params: ThermalParameters) -> float:
+    return round(float(params.window_area * params.solar_heat_gain_coefficient * params.solar_orientation_factor), 6)
+
+
+def _cop_nominal_anchor(params: ThermalParameters) -> float:
+    return round(float(params.cop_nominal), 6)
+
+
+def _anchor_moved(stored: Mapping[str, Any], anchor_key: str, live: float, samples: Any) -> bool:
+    """Whether an edited setting supersedes a stored learned ratio (#4928, nominal COP).
+
+    A store written before the anchor existed gives way only when nothing had been
+    learned, matching ``StandbyCooling.superseded``; a save adopts the live anchor.
+    """
+    began = stored.get(anchor_key)
+    if began is None:
+        return samples == 0
+    val = finite_float(began)
+    return val is not None and val != live
+
+
+def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sensors: Any, live: Mapping[str, Any]) -> bool:
+    """Whether loading ``stored`` must persist updated anchors once."""
+    raw_ap = stored.get("solar_aperture")
+    cop_save = params.cop_map is None and (
+        COP_NOMINAL_ANCHOR_KEY not in stored
+        or _anchor_moved(stored, COP_NOMINAL_ANCHOR_KEY, _cop_nominal_anchor(params), stored.get("cop_samples"))
+    )
+    sol_save = SOLAR_APERTURE_ANCHOR_KEY not in stored or (
+        isinstance(raw_ap, dict)
+        and _anchor_moved(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(params), raw_ap.get("n"))
+    )
+    return (
+        not isinstance(sensors, Mapping)
+        or set(sensors) != set(live)
+        or not all(k in stored for k in HEAT_LOSS_ANCHOR_KEYS)
+        or cop_law.law_moved(stored, params.cop_map)
+        or cop_save
+        or sol_save
+    )
+
+
+def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParameters) -> bool:
+    """Align learned state with settings edited by ``set_thermal_parameters`` (#4927, #4928)."""
+    changed, params = False, learner._ports.params()
+    if (prior_params.heat_loss_coefficient, prior_params.upper_floor_heat_loss, prior_params.lower_floor_heat_loss) != (
+        params.heat_loss_coefficient, params.upper_floor_heat_loss, params.lower_floor_heat_loss
+    ):
+        prior = heat_loss_anchors(
+            prior_params, learner._ports.config(), learner._meter.earned, learner.splits[LOWER].ratio
+        ) | zone_learning.saved_splits(prior_params, learner.splits)
+        changed = learner._reanchor(prior) or changed
+    if _solar_aperture_product(prior_params) != _solar_aperture_product(params):
+        learner.reset_solar_aperture()
+        changed = True
+    if params.cop_map is None and _cop_nominal_anchor(prior_params) != _cop_nominal_anchor(params):
+        learner.reset_cop()
+        changed = True
+    return changed
+
+
+def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any]) -> None:
+    """Load stored solar aperture unless its configured product moved (#4928)."""
+    raw_ap = stored.get("solar_aperture")
+    if not isinstance(raw_ap, dict):
+        return
+    if _anchor_moved(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(learner._ports.params()), raw_ap.get("n")):
+        _LOGGER.info("The solar aperture changed; the learned solar factor starts again")
+        learner.reset_solar_aperture()
+        return
+    for key, lo in (("n", 0.0), ("mx", 0.0), ("my", -np.inf), ("cov", -np.inf), ("var", 0.0), ("scale", -np.inf)):
+        learner.solar_aperture[key] = _at_least(raw_ap.get(key), lo, learner.solar_aperture[key])
+    learner.solar_aperture["scale"] = float(np.clip(learner.solar_aperture["scale"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))
+
+
+def _cop_load_key(learner: ThermalLearning, stored: Mapping[str, Any], params: ThermalParameters) -> str | None:
+    """The stored key to load COP scale from, or None when learning is off, the law moved, or nominal COP moved."""
+    if not learns_cop(learner._ports.config()):
+        return None
+    cop_key = cop_law.scale_key(stored, params.cop_map, COP_STORE_KEY)
+    if cop_key is not None and params.cop_map is None and _anchor_moved(
+        stored, COP_NOMINAL_ANCHOR_KEY, _cop_nominal_anchor(params), stored.get("cop_samples")
+    ):
+        _LOGGER.info("The nominal COP changed; the learned COP scale starts again")
+        learner.reset_cop()
+        return None
+    return cop_key
 # COP learning. Slower than the house-loss learner because a single interval's
 # ratio of commanded to measured power is noisy: compressor start transients,
 # defrost cycles and any auxiliary heater all land in the measurement.
@@ -312,7 +408,7 @@ class ThermalLearning:
         #: Per (3 degC bucket, reference curve): a hot-water sample is judged against its own curve (#12).
         self.cop_baseline: dict[tuple[int, bool | str], list[float]] = {}
         self.capacity_envelope: dict[int, list[float]] = {}
-        self.solar_aperture: dict[str, float] = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0}
+        self.solar_aperture: dict[str, float] = _fresh_solar_aperture()
         self.internal_gains_profile: list[float] | None = None
         self.curve_learner = CurveLearner()
         self.freq_map = FrequencyMap()
@@ -329,10 +425,18 @@ class ThermalLearning:
         self.curve_learner.open_day, self.curve_learner.open_worst = today.open_day, today.open_worst
         self._reanchor(stored)
 
-    def reset_house(self) -> None:
-        """A new nameplate invalidates the learned correction (#86); the caller saves."""
-        self._apply_house_scale(DEFAULT_HOUSE_HEAT_LOSS_SCALE)
-        self.house_heat_loss_samples = 0
+    def reset_cop(self) -> None:
+        """A new nominal COP invalidates the learned correction; the caller saves."""
+        self._apply_cop_scale(self._ports.config().cop_scale)
+        self.cop_samples = 0
+
+    def reset_solar_aperture(self) -> None:
+        """A new solar aperture invalidates the learned factor (#4928); the caller saves."""
+        self.solar_aperture = _fresh_solar_aperture()
+        self._ports.publish(solar_aperture_scale=1.0)
+
+    def sync_settings(self, prior_params: ThermalParameters) -> bool:
+        return _sync_learned_settings(self, prior_params)
 
     def reset_buffer(self, rate: float) -> None:
         """An explicit rate replaces the learned one; the caller saves."""
@@ -391,8 +495,7 @@ class ThermalLearning:
         stored = without_swapped(stored, sensors, live := learner_entities(self._ports.config()))
         self._load_scalars(stored)
         # Re-anchored before anything solves; gated write, last: `updated_at` defeats the hash skip.
-        save = self._reanchor(stored) or not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all(  # a moved COP law is written once, under its anchor
-            k in stored for k in HEAT_LOSS_ANCHOR_KEYS) or cop_law.law_moved(stored, self._ports.params().cop_map)
+        save = self._reanchor(stored) or _needs_anchor_save(stored, self._ports.params(), sensors, live)
         self.measured_cop = MeasuredCop.from_dict(stored.get("measured_cop") if COP_BASELINE_KEY in stored else None)
 
         # v4.0.0 T4a — the detectors' memory. Absent from every pre-T4
@@ -436,6 +539,7 @@ class ThermalLearning:
             # correction that evaporated on restart silently re-based
             # all costs on the nameplate figure.
             COP_STORE_KEY: self.cop_scale,
+            COP_NOMINAL_ANCHOR_KEY: _cop_nominal_anchor(self._ports.params()),
             "cop_samples": self.cop_samples,
             **cop_law.anchor_entry(self._ports.params().cop_map),
             "measured_cop": self.measured_cop.as_dict(),  # the sensor's value, kept across a restart
@@ -462,6 +566,7 @@ class ThermalLearning:
             "solar_aperture": {
                 k: round(float(v), 6) for k, v in self.solar_aperture.items()
             },
+            SOLAR_APERTURE_ANCHOR_KEY: _solar_aperture_product(self._ports.params()),
             "internal_gains_profile": (
                 [round(float(g), 4) for g in self.internal_gains_profile]
                 if self.internal_gains_profile is not None
@@ -604,18 +709,17 @@ class ThermalLearning:
     def _load_scalars(self, stored: Mapping[str, Any]) -> None:
         """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser
         (a COP scale learned on another law than the one in force is not loaded: ``cop_law.scale_key``, nor one turned off)."""
+        params = self._ports.params()
         n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
             ("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_rate),
             ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_scale),
             ("lower_floor_loss_ratio", "lower_floor_loss_samples",
              lambda ratio: self._apply_split(LOWER, self.splits[LOWER]._replace(ratio=ratio))),
-            (learns_cop(self._ports.config())
-             and cop_law.scale_key(stored, self._ports.params().cop_map, COP_STORE_KEY) or None,
-             "cop_samples", self._apply_cop_scale))]
+            (_cop_load_key(self, stored, params), "cop_samples", self._apply_cop_scale))]
         cur = (self.buffer_cooling_samples, self.house_heat_loss_samples, self.splits[LOWER].samples, self.cop_samples)
         self.buffer_cooling_samples, self.house_heat_loss_samples, lower, self.cop_samples = (c if v is None else v for v, c in zip(n, cur))
         self.splits[LOWER] = self.splits[LOWER]._replace(samples=lower)
-        for group, split in zone_learning.stored_splits(stored, self._ports.params().zone_groups).items():
+        for group, split in zone_learning.stored_splits(stored, params.zone_groups).items():
             self._apply_split(group, split)
 
     def _load_folds(self, stored: Mapping[str, Any]) -> None:
@@ -626,17 +730,7 @@ class ThermalLearning:
         """
         self.cop_baseline.update(_learned_pairs(stored.get(COP_BASELINE_KEY), cop_law.baseline_bucket))
         self.capacity_envelope.update(_learned_pairs(stored.get("capacity_envelope"), int, least=0))
-        raw_ap = stored.get("solar_aperture")
-        if isinstance(raw_ap, dict):
-            for key, lo in (("n", 0.0), ("mx", 0.0), ("my", -np.inf), ("cov", -np.inf), ("var", 0.0), ("scale", -np.inf)):
-                self.solar_aperture[key] = _at_least(raw_ap.get(key), lo, self.solar_aperture[key])
-            self.solar_aperture["scale"] = float(
-                np.clip(
-                    self.solar_aperture["scale"],
-                    SOLAR_APERTURE_MIN,
-                    SOLAR_APERTURE_MAX,
-                )
-            )
+        _restore_solar_aperture(self, stored)
         self.internal_gains_profile = restored_gains_profile(stored.get("internal_gains_profile"), self.internal_gains_profile)
         raw_curve = stored.get("curve_learner")
         if isinstance(raw_curve, dict) and heat_curve.commanded(self._ports.config()):

@@ -32,7 +32,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 
-from .const import CONF_AFTER_SAVE, DOMAIN
+from .const import CONF_AFTER_SAVE, DOMAIN, SOLAR_APERTURE_MIN_SAMPLES, finite_float
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -384,3 +384,41 @@ def text_step(nodes: Sequence[Any], schema_of: Callable[..., vol.Schema]
                                     description_placeholders={TEXT_PLACEHOLDER: render(settings, menus)})
 
     return step
+
+
+LEARNED_PAGES: Final = ("hot_water_tank", "thermal_model", "thermal_model_zones", "building_preset")
+_LEARNED_TEXT: Final = {
+    "en": {"dhw": "Learned tank heat loss in use: {v:.2f} °C/h ({n} samples).", "hl": "Learned heat-loss factor in use: {v:.2f}x ({n} samples).", "lr": "Learned lower-floor loss ratio in use: {v:.2f}x ({n} samples).", "cop": "Learned COP factor in use: {v:.2f}x ({n} samples).", "sol": "Learned solar factor in use: {v:.2f}x ({n} samples)."},
+    "sv": {"dhw": "Inlärd värmeförlust för tanken i bruk: {v:.2f} °C/h ({n} prov).", "hl": "Inlärd värmeförlustfaktor i bruk: {v:.2f}x ({n} prov).", "lr": "Inlärd förlustkvot för nedervåning i bruk: {v:.2f}x ({n} prov).", "cop": "Inlärd COP-faktor i bruk: {v:.2f}x ({n} prov).", "sol": "Inlärd solfaktor i bruk: {v:.2f}x ({n} prov)."},
+    "de": {"dhw": "Gelernter Speicherwärmeverlust aktiv: {v:.2f} °C/h ({n} Messungen).", "hl": "Gelernter Wärmeverlustfaktor aktiv: {v:.2f}x ({n} Messungen).", "lr": "Gelerntes Verlustverhältnis Untergeschoss aktiv: {v:.2f}x ({n} Messungen).", "cop": "Gelernter COP-Faktor aktiv: {v:.2f}x ({n} Messungen).", "sol": "Gelernter Solarfaktor aktiv: {v:.2f}x ({n} Messungen)."},
+    "fi": {"dhw": "Opittu varaajan lämpöhäviö käytössä: {v:.2f} °C/h ({n} näytettä).", "hl": "Opittu lämpöhäviökerroin käytössä: {v:.2f}x ({n} näytettä).", "lr": "Opittu alakerran häviösuhde käytössä: {v:.2f}x ({n} näytettä).", "cop": "Opittu COP-kerroin käytössä: {v:.2f}x ({n} näytettä).", "sol": "Opittu aurinkokerroin käytössä: {v:.2f}x ({n} näytettä)."},
+    "nb": {"dhw": "Innlært varmetap for tank i bruk: {v:.2f} °C/h ({n} målinger).", "hl": "Innlært varmetapsfaktor i bruk: {v:.2f}x ({n} målinger).", "lr": "Innlært tapsforhold for underetasje i bruk: {v:.2f}x ({n} målinger).", "cop": "Innlært COP-faktor i bruk: {v:.2f}x ({n} målinger).", "sol": "Innlært solfaktor i bruk: {v:.2f}x ({n} målinger)."},
+    "da": {"dhw": "Indlært varmetab for beholder i brug: {v:.2f} °C/h ({n} målinger).", "hl": "Indlært varmetabsfaktor i brug: {v:.2f}x ({n} målinger).", "lr": "Indlært tabsforhold for underetage i brug: {v:.2f}x ({n} målinger).", "cop": "Indlært COP-faktor i brug: {v:.2f}x ({n} målinger).", "sol": "Indlært solfaktor i brug: {v:.2f}x ({n} målinger)."},
+}
+
+
+def learned_note(hass: Any, entry: Any, step_id: str) -> str:
+    """Live learned-value notice for options pages whose edits re-anchor or restart a learner."""
+    data = getattr(getattr(entry, "runtime_data", None), "data", None)
+    if not isinstance(data, Mapping):
+        return ""
+    lang = (hass.config.language or "en").split("-")[0]
+    text = _LEARNED_TEXT.get(lang, _LEARNED_TEXT["en"])
+    sol = data.get("solar_aperture") if isinstance(data.get("solar_aperture"), Mapping) else {}
+    rows = {
+        "hot_water_tank": (("dhw", data.get("dhw_cooling_rate"), data.get("dhw_cooling_samples"), 1),),
+        "thermal_model": (
+            ("hl", data.get("house_heat_loss_scale"), data.get("house_heat_loss_samples"), 1),
+            ("cop", data.get("cop_scale"), 0 if data.get("cop_basis") == "map" else data.get("cop_samples"), 1),
+        ),
+        "thermal_model_zones": (
+            ("hl", data.get("house_heat_loss_scale"), data.get("house_heat_loss_samples"), 1),
+            ("lr", data.get("lower_floor_loss_ratio"), data.get("lower_floor_loss_samples"), 1),
+        ),
+        "building_preset": (("sol", sol.get("scale"), sol.get("samples"), SOLAR_APERTURE_MIN_SAMPLES),),
+    }[step_id]
+    return "\n".join(
+        text[k].format(v=num, n=int(cnt))
+        for k, v, n, need in rows
+        if (num := finite_float(v)) is not None and (cnt := finite_float(n)) is not None and cnt >= need
+    )

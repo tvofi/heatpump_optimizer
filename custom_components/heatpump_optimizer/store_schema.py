@@ -326,6 +326,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "re-derived from the group's configured sensor on save; the load reads it to void "
             "a ratio whose sensor changed")),
         c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
+        "cop_nominal_anchor": Domain("real", _POS, unread=(
+            "compared with the nominal COP in force, never installed (ThermalLearning._load_scalars)")),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.
         # The measurement (at, cop, and the tank temperature it was taken at)
@@ -358,6 +360,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
+        "solar_aperture_anchor": _Z._replace(unread=(
+            "compared with the configured solar aperture product, never installed (ThermalLearning._load_folds)")),
         "internal_gains_profile": _ABSENT, "internal_gains_profile/#": Domain(
             "real", 0.0, whole="an unreadable hour drops the learned profile whole to the fallback"),
         "curve_learner/bias": Domain("real", BIAS_MIN, BIAS_MAX),
@@ -495,6 +499,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
         "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
                                      unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
+        "cooling_tank_volume": Domain("real", _POS,
+                                      unread="compared with the tank volume in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,
     },
