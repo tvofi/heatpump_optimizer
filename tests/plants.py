@@ -546,6 +546,7 @@ class _FbCoord:
         config = {
             "pump_duty_mode": "control", "space_setpoint_entity": _FB_SET,
             "space_setpoint_unit": unit, "heat_pump_return_temp_entity": _FB_RETURN,
+            **({"heat_pump_supply_temp_entity": _FB_RETURN} if unit == "flow" else {}),
             "flow_min_lift_k": lift, "flow_heat_c": ceiling,
         }
         # The controller's own limits on the set-point as sensors (a Luxtronik's
