@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T18:48:57Z",
+  "updated_at": "2026-12-28T18:53:38Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w3-fix-batch-q-ag-r5-closures",
     "r12-post1500-w3-carry-audit-nzone-and-card"
   ],
-  "load_avg": 6.01,
-  "mem_free_mb": 12781,
+  "load_avg": 4.18,
+  "mem_free_mb": 11290,
   "note": "3/3 post-15:00Z jobs active"
 }
