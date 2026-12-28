@@ -1,0 +1,45 @@
+# baseline=7dd68dd  horizon=24h
+# procs_at_start=0 load1=3.91
+
+=== Stress and economics ===
+RESULT reference_solve_cpu_s=85.4063 s
+RESULT reference_thread_factor=0.999968
+RESULT winter_typical.comfort_terms_calls_per_solve=35 calls
+RESULT winter_typical.comfort_terms_calls_per_gradient=0.0449294 calls/grad
+RESULT winter_typical.cost_terms_batch_calls_per_solve=779 calls
+RESULT winter_typical.cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT winter_typical.batch_rows_per_solve=75563 rows
+RESULT winter_typical.batch_rows_per_gradient=97 rows/grad
+RESULT winter_typical.njev=779 grads
+RESULT winter_typical.comfort_terms_cpu_share_pct=0.14528 pct
+RESULT winter_typical.cost_terms_family_share_pct=12.6519 pct
+RESULT winter_typical.simulate_batch_cpu_share_pct=75.6346 pct
+RESULT winter_typical.comfort_over_simulate_batch=0.00192082
+RESULT winter_typical.solve_wall_s_PROVISIONAL=5.70132 s
+RESULT winter_typical.solve_cpu_s_PROVISIONAL=5.57892 s
+RESULT winter_typical.thread_factor=1
+RESULT flat_NULL.comfort_terms_calls_per_solve=32 calls
+RESULT flat_NULL.comfort_terms_calls_per_gradient=0.047619 calls/grad
+RESULT flat_NULL.cost_terms_batch_calls_per_solve=672 calls
+RESULT flat_NULL.cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT flat_NULL.batch_rows_per_solve=65184 rows
+RESULT flat_NULL.batch_rows_per_gradient=97 rows/grad
+RESULT flat_NULL.njev=672 grads
+RESULT flat_NULL.comfort_terms_cpu_share_pct=0.159056 pct
+RESULT flat_NULL.cost_terms_family_share_pct=12.4974 pct
+RESULT flat_NULL.simulate_batch_cpu_share_pct=76.1903 pct
+RESULT flat_NULL.comfort_over_simulate_batch=0.00208762
+RESULT flat_NULL.solve_wall_s_PROVISIONAL=4.79677 s
+RESULT flat_NULL.solve_cpu_s_PROVISIONAL=4.69207 s
+RESULT flat_NULL.thread_factor=1
+RESULT cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT batch_rows_per_gradient=97 rows/grad
+RESULT null_control_batched_calls_per_gradient_delta=0 calls/grad
+RESULT cpu_ratio_vs_reference=0.0653221
+RESULT null_control_comfort_share_delta_pp=0.0137762 pp
+RESULT null_control_calls_per_gradient_delta=0.00268965 calls/grad
+RESULT null_control_family_share_delta_pp=-0.154505 pp
+RESULT thread_factor=1.0004
+RESULT load1=3.2207
+RESULT swapins=-1
+RESULT concurrent_gate_procs=0
