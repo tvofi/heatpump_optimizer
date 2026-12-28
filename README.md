@@ -125,15 +125,18 @@ it observes and advises until you explicitly turn writing on.
 
 **Stays out of trouble.** A staleness watchdog treats a sensor that stopped
 updating as missing and pauses learning rather than training on a flatline. Open
-windows are detected and freeze the learners. Away mode sets back deeply and
-buys the recovery heat in the cheapest hours before you get home; a holiday
+windows are detected and freeze the learners that read room air. Away mode sets
+back deeply; within the 24-hour horizon it plans recovery in the cheapest hours
+before you get home, and past the horizon it holds setback until return minus
+the estimated ramp minus 1 h; a holiday
 calendar switches to its own comfort band and hot-water windows instead. An
 optional mould guard watches surface humidity. Safety — tank minimums, the
 legionella clock, the comfort floor — releases pinned slots it cannot honour and
 tells you which.
 
 **Fits your Home Assistant.** Entity names are translated into 6 languages (English, Swedish, German, Finnish, Norwegian Bokmål and Danish) and follow your Home Assistant language, without touching entity ids
-or history. Monetary units follow your instance currency.
+or history. Monetary units follow the price feed's declared currency, or your
+instance currency when the feed declares none.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/readme/mermaid-how-the-pieces-fit-dark.png">
@@ -239,7 +242,9 @@ of three kinds of control; the heat curve and the compressor frequency are in
 [Supported heat pumps and controls](#supported-heat-pumps-and-controls).
 
 **The next addition worth making: an indoor temperature sensor.** Without
-one, nothing measures the room: every plan starts from an assumed 21 °C, and
+one (and with no room thermometer list), only the first plan starts from an
+assumed 21 °C — later plans carry the previous plan's predicted room
+temperature at the current time — and
 the Indoor Temperature sensor and the thermostat's current temperature stay
 unavailable. With one, every plan starts from the room as it actually is,
 the house's heat-loss estimate is corrected against what the room really
@@ -339,20 +344,16 @@ list below is what no install gets, and the limits of each path:
   — the mean of the three highest hourly consumption peaks, priced per kW
   (typically 30–90 SEK/kW). Other markets' tariff structures are not
   modelled.
-- **The step-response experiment will not run on a typical slab house.** The
-  system-identification experiment fits a one-state model of the house, and
-  on a typical Nordic slab build the slab's own mode is too slow against the
-  experiment's five-hour window for that fit to be honest. The integration
-  refuses to arm the experiment on such a house and names the reason in the
-  log, rather than running a night of excitation whose result the fit's
-  guards would silently discard. A house whose floor coupling is fast enough
-  passes the same gate, and there a two-state estimator sits behind
-  it: a grey-box fit of the heat-loss coefficient and the slab mode's
-  own time constant — never the slab-mass/coupling split, which no window
-  length can identify — carrying the ported intercept ridge and further
-  gated on the window's own residual noise staying under ~0.02 °C, refusing
-  by name where it does not. The slab constants themselves are always
-  trusted from configuration.
+- **The step-response experiment trusts the configured slab constants and checks
+  uncertainty, not a residual-noise threshold.** The arm check refuses a house
+  with more than one configured zone group (`zone_groups` in
+  `seed_from_plant()`), or a plant whose room mass, slab mass or slab-to-room
+  coupling is missing or zero; a slow Nordic slab still arms. The fit runs a two-state slab model over the
+  five-hour window using the configured slab mass and coupling as fixed inputs
+  (never trying to separate them from the window) and refuses to adopt the
+  fitted heat-loss coefficient when its 95 % confidence half-width on `log UA`
+  exceeds ±10 % (`log(1.10)`). There is no ~0.02 °C residual-noise gate; the
+  one-state fast-mode check applies only to the cadence-gap fallback.
 
 Where the integration is heading, by what it will do, is in
 [ROADMAP.md](./ROADMAP.md).
@@ -375,7 +376,7 @@ the Marketplace installs from that asset. The button above is the short way
 to open this repository in your own Home Assistant: it does steps 1 and 2 for
 you, in the Marketplace from 2026.11 and in HACS before it.
 
-1. Add this repository to the Marketplace as a custom repository.
+1. Add this repository to the Marketplace as a custom repository: `https://github.com/tvofi/heatpump_optimizer`, category **Integration**.
 2. Install **Heat Pump Cost Optimizer**.
 3. Restart Home Assistant.
 4. Go to **Settings → Devices & services → Add integration → Heat Pump Cost
@@ -385,7 +386,7 @@ you, in the Marketplace from 2026.11 and in HACS before it.
 
 Before 2026.11 the same four steps run in HACS:
 
-1. Add this repository to HACS as a custom repository.
+1. Add this repository to HACS as a custom repository: `https://github.com/tvofi/heatpump_optimizer`, category **Integration**.
 2. Install **Heat Pump Cost Optimizer**.
 3. Restart Home Assistant.
 4. Go to **Settings → Devices & services → Add integration → Heat Pump Cost
@@ -403,15 +404,16 @@ Before 2026.11 the same four steps run in HACS:
 The integration follows Home Assistant's standard removal: **Settings →
 Devices & services → Heat Pump Cost Optimizer → ⋮ → Delete**, once per entry
 if you set up more than one heat pump. Deleting the entry removes its device
-and every one of its entities and ends the optimizer's control of the heat pump. Three
-things are left behind on purpose, because deleting them is your call:
+and every one of its entities and ends the optimizer's control of the heat pump. Two
+things are left behind on purpose (while actuators are restored on unload),
+because deleting them is your call:
 
-- **The heat pump keeps its last command.** The last setpoint the optimizer
-  wrote to your thermostat, or the last heat-curve displacement it published over MQTT, stays
-  in force until you set the pump's own controls back. A power switch the
-  optimizer turned off is turned back on. A heat-curve entity is written back
-  when the integration unloads (0 for an offset, the value it held before the
-  first write for a stored parameter).
+- **Actuators are restored on unload.** Unloading or deleting the entry runs
+  every registered restorer: the heat pump's power switch, operating mode,
+  space and hot-water set-points, circulation pumps, compressor frequency,
+  mixing valve, disinfection switch, heat-curve entity (0 for an offset, or
+  the stored baseline for a persistent parameter), and MQTT displace (0). Any
+  value that cannot be restored is logged as a warning to reset by hand.
 - **The learned state.** Every entry keeps its learners and ledgers in 22 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
@@ -603,9 +605,9 @@ Every field and its range is documented in
 - **The first days.** The heat-loss scale, tank cooling rates and the COP curve
   start correcting themselves as soon as there is data to correct them with.
   Watch **Prediction Accuracy** and **Input Problem**.
-- **The first weeks.** Hot-water draw quantiles and the heavy-day demand sensor
-  need weeks of observation before they mean anything, and stay unavailable
-  until they do.
+- **The first weeks.** Hot-water draw quantiles need weeks of observation
+  before they settle; the heavy-day demand sensor (disabled by default) becomes
+  available after a single draw occurrence.
 
 ## Entities
 
@@ -643,7 +645,7 @@ group it is in.
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Optimization Mode | — | Current mode: auto, comfort, economy, boost or off | |
-| Heat Pump Action | — | What the plan is doing now: `off` (neither circuit runs), `hot_water` (only the tank heats), `eco`, `normal`, `pre_heat` or `boost`, `comfort` while comfort mode holds, `idle` before there is a plan to run or once it is empty, and `system_identification` while the step-response experiment drives the pump | |
+| Heat Pump Action | — | What the plan is doing now: `off` (neither circuit runs), `hot_water` (only the tank heats), `eco`, `normal`, `pre_heat` or `boost`, `comfort` while comfort mode holds, unknown before the first plan, `idle` once a plan has no active step (or while both channels are blocked), and `system_identification` while the step-response experiment drives the pump | |
 | Optimal Setpoint | °C | The current plan step's heating power, written as a temperature: the coldest acceptable temperature at no heat, the warmest acceptable at full power, linear between. It is not the room temperature the plan aims for; the comfort settings are | Read Recommended Power for the power itself |
 | Recommended Power | kW | The electrical power the current plan step asks for | |
 | Cost Electricity Price (now) | CUR/kWh | The price the plan is being made against right now | |
@@ -657,7 +659,7 @@ group it is in.
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Optimization Schedule | — | The whole 24 h schedule, in attributes | Diagnostic; not recorded |
-| Optimization Schedule Steps | — | How many steps that schedule has, as a number | Diagnostic; unknown until the first solve, 0 for an empty one |
+| Optimization Schedule Steps | — | How many steps that schedule has, as a number | Diagnostic; unknown before the first refresh payload, `0` before the first solve or for an empty schedule |
 | Plan Space Heating (next 24 h) | — | Planned space-heating slots plus the full-horizon forecast | Backs the card; forecast not recorded |
 | Plan DHW Heating (next 24 h) | — | Planned hot-water slots plus the full-horizon forecast | Backs the card; forecast not recorded |
 | DHW Heating Schedule | — | The whole 24 h of planned hot-water heating periods | Not recorded |
@@ -668,12 +670,12 @@ group it is in.
 
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
-| Plan Predicted Savings | CUR | Saving over 24 h against a simulated conventional thermostat following the same comfort schedule, with no wood: heat from wood counts in the saving, firewood's cost does not | Only the hot-water half of the baseline is always-on |
+| Plan Predicted Savings | CUR | Saving over 24 h against a simulated conventional thermostat following the same comfort schedule, with no wood: heat from wood counts in the saving, less an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` otherwise) | Only the hot-water half of the baseline is always-on |
 | Plan Savings Percentage | % | The same saving as a percentage; unknown when the thermostat's cost is near zero | |
 | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
 | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
 | DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water |  |
-| Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and not firewood's cost | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
+| Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and `saving_wood_cost` says whether an estimated firewood cost was subtracted (`estimated`) or missing price/sensors left it uncounted (`not_counted`) | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
 | Cost Contract Comparison | CUR/kWh | How far below the month's flat-consumer average the shifting landed; the three settled totals — hourly spot, monthly-average spot, fixed price — ride in attributes | Diagnostic; disabled by default; needs a configured contract comparison |
 | Lifetime Space Heating Cost | CUR | Accumulating cost | |
 | DHW Cost (lifetime) | CUR | Accumulating cost |  |
@@ -733,8 +735,8 @@ group it is in.
 |---|---|---|---|
 | Prediction Accuracy | °C | Mean indoor-temperature error, with the signed bias and the last diagnosis in attributes | Diagnostic; unavailable until an interval has been scored |
 | Learning Comfort Weight | — | The comfort weight in force, learned or configured | Diagnostic |
-| Heat-Curve Displace | °C | The parallel shift commanded to the controller's heat curve, over MQTT or to the heat-curve entity | Diagnostic; disabled by default unless a heat-curve MQTT topic or entity is configured at setup; unavailable without one |
-| Heat-Curve Effective Displace | °C | The shift the controller has actually reached, after its own lag | Diagnostic; disabled by default unless a heat-curve MQTT topic or entity is configured at setup; unavailable without one |
+| Heat-Curve Displace | °C | The parallel shift commanded to the controller's heat curve, over MQTT or to the heat-curve entity | Diagnostic; disabled by default on new installs (heat-curve settings live in Options, not initial setup — enable it from the device page after configuring); unavailable without a command topic or entity |
+| Heat-Curve Effective Displace | °C | The shift the controller has actually reached, after its own lag | Diagnostic; disabled by default on new installs (heat-curve settings live in Options, not initial setup — enable it from the device page after configuring); unavailable without a topic or entity |
 | Valve Target Recommendation | °C | What to set a manual mixing valve to, and why | Diagnostic; disabled by default and unavailable until a throttling mixing-valve mode is configured (manual, smart read or smart write) — a valve-less install gets neither a hidden sensor nor one stuck at unknown |
 | Sensor-Gap Advisor | CUR | Estimated extra cost per month, in your currency, from the highest-value empty sensor slot | Diagnostic; outdoor, house meter, DHW probe |
 | Wood-Burn Night Advisor | — | 48 h light/skip advice when the wood furnace is on | Diagnostic; disabled by default; advisory only — never lights the stove |
@@ -797,6 +799,16 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
 | Heat Pump Optimizer | climate | A virtual thermostat for your comfort target |
+
+### Conditional hybrid entities
+
+Created only when **A priced second heat source heats the house** is turned on (changing it reloads the entry):
+
+| Entity | Platform | What it tells you / does |
+|---|---|---|
+| Second Heat Source Status | sensor | Diagnostic `enum` reporting the hybrid source state: `active`, `standby`, `no_cost`, `disabled`, `manual`, `cooling`, `off`, `availability_unknown`, `stale`, or `refused`. Attributes carry any `refusal`, `freeze_reason` and `space_learning_frozen` fields plus unrecorded cost diagnostics (`pump_heat_cost`, `cheaper_steps`, `step_cheaper`). |
+| Second Heat Source | switch | Marks the second heat source available to the plan; turning it off sets the source definitively unavailable (`disabled`). |
+| Second Heat Source Manual Control | switch | Suspends automated planning for the second heat source (`manual`) while keeping it in place. |
 
 **Optimizer Active** turns the optimizer on and off. Turning it on only acts from
 *off* — it never clobbers a comfort or economy mode you selected deliberately.
@@ -1020,8 +1032,9 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 29 pages — 27 with fields to fill in plus two read-only pages, an
-overview of your system and every setting as text — in a three-level menu: seven
+menu of 29 pages — 25 settings pages, two read-only pages (an
+overview of your system and every setting as text), one search page (**Find a
+setting**) and one action page (**Reset to factory defaults**) — in a three-level menu: seven
 entries on the first level, six groups of pages and **Find a setting**, and each
 settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
@@ -1164,7 +1177,7 @@ Each clears itself once the cause is gone.
 - **The space-heating set-point entity is not reporting** — the set-point entity is missing or unreadable. Check it, or clear the slot.
 - **The heat pump reports a fault; the plan is suspended** — the pump's fault alarm has been on for 10 minutes, so the optimizer stops changing its mode and set-points and does not switch it off until the alarm clears; the notice then clears itself. Read the code on the pump's own display or app.
 - **The heat pump's mode reads cooling while the plan asks for heat** — the pump is in Cooling or Cooling + DHW, which a power cut, a reconnect or a fault reset can leave it in, and the plan or a boost asks for heat. The optimizer leaves a cooling pump alone, its power switch included, and never changes the mode back. Set a heating mode on the pump; the notice clears when the mode leaves cooling. On an install with no cooling circuit, turn on **No cooling circuit** on the Heat pump telemetry page, and the optimizer writes a heating mode back itself.
-- **The heat pump stays in cooling after the optimizer wrote a heating mode** — **No cooling circuit** is on and the optimizer wrote a heating mode, but the pump's mode still reads cooling. It writes again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump; the notice clears when the mode leaves cooling.
+- **The heat pump stays in cooling after the optimizer wrote a heating mode** — **No cooling circuit** is on and the optimizer wrote a heating mode, but the pump's mode still reads cooling. It writes again on each optimization cycle, and every 5 minutes while the plan keeps the heat pump power switch on. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump; the notice clears when the mode leaves cooling.
 - **The heat pump does not hold a setting the optimizer wrote** — the pump reads back something else after two writes. To change the pump by hand, turn **Optimizer Active** off first.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.
@@ -1302,7 +1315,7 @@ before installing; it applies with full force.
 | [docs/configuration.md](./docs/configuration.md) | Every setup field and options page, every service field, and the hydronic layout catalog |
 | [docs/setup.md](./docs/setup.md) | The setup flow screen by screen, with pictures: quick setup, the device pre-fill, and the full wizard |
 | [docs/dashboard-card.md](./docs/dashboard-card.md) | The card: options, interactions, editing limits |
-| [docs/automations.md](./docs/automations.md) | Complete automation examples using only the entities and services the integration creates |
+| [docs/automations.md](./docs/automations.md) | Complete automation examples built around the integration's entities, services and events (with placeholder charger and notify targets) |
 | [docs/architecture.md](./docs/architecture.md) | Module map and how a plan is made, for anyone reading or changing the code |
 | [docs/heat-curve.md](./docs/heat-curve.md) | Heat-curve control, three ways: MQTT topics (for example a Danfoss ECL110), an offset entity, a stored curve parameter |
 | [DISCLAIMER.md](./DISCLAIMER.md) | The full disclaimer |
