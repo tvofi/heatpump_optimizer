@@ -25571,7 +25571,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-owner-bug-cause",
-    "commit": "32c488f378765ec08c2f011285ecb0fc3c2d1d41",
+    "commit": "d29f5d5e5dc4983a8c0106814909118f8bf970bf",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4961,
@@ -25618,7 +25618,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "32c488f378765ec08c2f011285ecb0fc3c2d1d41",
+    "commit": "d29f5d5e5dc4983a8c0106814909118f8bf970bf",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4961,
