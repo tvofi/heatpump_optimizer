@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-rev-batch-q-ag-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T15:16:47Z"
+  "updated_at": "2026-12-28T15:38:10Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-q-ag-r3-e2b4f5ac"
+  ],
+  "note": "verdict blocked (missing-translations, mutation-ledger-regression) c777fb3c5338 at a00f107d77: 72 setup_check keys dropped (tests/setup_check.py 4/235 failed) and e1fe43fe80 reverted in mutation_survivors.json"
 }
