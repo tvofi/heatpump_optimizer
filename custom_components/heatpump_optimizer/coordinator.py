@@ -5464,19 +5464,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``pump_mode``, so the user can see that the mode costs them comfort.
         """
         if limits.space_blocked or limits.dhw_blocked:
-            _LOGGER.info(
-                "Heat pump reports mode %s: planning without %s for this "
-                "horizon",
-                self._pump_signals.mode.label,
-                " and ".join(
-                    name
-                    for name, blocked in (
-                        ("space heating", limits.space_blocked),
-                        ("hot water", limits.dhw_blocked),
-                    )
-                    if blocked
-                ),
-            )
+            blocked = " and ".join(name for name, on in (("space heating", limits.space_blocked), ("hot water", limits.dhw_blocked)) if on)
+            _LOGGER.info("Heat pump reports mode %s: planning without %s for this horizon", self._pump_signals.mode.label, blocked)
         self._legionella.check_mode_block(limits.dhw_blocked)
 
     def _solve_landed(self, result: OptimizationResult, solve_now: datetime) -> None:

@@ -2819,7 +2819,7 @@
               "combi_store": "Miten yhdistelmävaraajasi toimii?"
             },
             "data_description": {
-              "combi_store": "Valitse 'Kyllä, lämmin vesi päällä ja lämmitysvesi alla' kerrostuneelle varaajalle (osuus 0), 'Ei selvää eroa' sekoittuneelle (osuus 0,7) tai 'Säiliö säiliössä' (osuus 0)."
+              "combi_store": "Valitse \"Kyllä, lämmin vesi päällä ja lämmitysvesi alla\" kerrostuneelle varaajalle (osuus 0), \"Ei selvää eroa\" sekoittuneelle (osuus 0,7) tai \"Säiliö säiliössä\" (osuus 0)."
             }
           }
         },

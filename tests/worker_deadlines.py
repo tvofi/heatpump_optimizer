@@ -372,13 +372,14 @@ def shortened_solves(R, make_coord):
     # The worker itself: a computer on which a solve of more than 75000 units never ends.
     _quiet(coord)
     mod._run_in_process(_os.getpid, ())
-    saved = (mod.PROCESS_REPLY_TIMEOUT_S, mod._warm_seeded)
+    pipe = coord._pipeline
+    saved = (mod.PROCESS_REPLY_TIMEOUT_S, pipe._optimizer)
     mod.PROCESS_REPLY_TIMEOUT_S = 12.0
-    mod._warm_seeded = lambda _c, inner: _harness.TooSlowOptimizer(inner, first, 40.0)
+    pipe._optimizer = lambda record: _harness.TooSlowOptimizer(saved[1](record), first, 40.0)
     try:
         said = _asyncio.run(coord.async_run_optimization())
     finally:
-        mod.PROCESS_REPLY_TIMEOUT_S, mod._warm_seeded = saved
+        mod.PROCESS_REPLY_TIMEOUT_S, pipe._optimizer = saved
     plan, gate = coord._optimization_result, _gate.gate_for(coord)
     R.check(
         "a computer that never finishes a full solve gets a plan: with none in force the shortened one follows the killed one at once",

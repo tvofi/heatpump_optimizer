@@ -2819,7 +2819,7 @@
               "combi_store": "How does your combi store behave?"
             },
             "data_description": {
-              "combi_store": "Choose 'Yes, hot water on top and heating water below' for a layered store (share 0), 'No clear difference' for a mixed store (share 0.7), or 'Tank in tank' (share 0)."
+              "combi_store": "Choose \"Yes, hot water on top and heating water below\" for a layered store (share 0), \"No clear difference\" for a mixed store (share 0.7), or \"Tank in tank\" (share 0)."
             }
           }
         },

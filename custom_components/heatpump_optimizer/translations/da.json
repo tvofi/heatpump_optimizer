@@ -2819,7 +2819,7 @@
               "combi_store": "Hvordan opfører din kombitank sig?"
             },
             "data_description": {
-              "combi_store": "Vælg 'Ja, varmt vand øverst og varmevand nederst' for en lagdelt tank (andel 0), 'Ingen tydelig forskel' for en blandet tank (andel 0,7) eller 'Tank-i-tank' (andel 0)."
+              "combi_store": "Vælg \"Ja, varmt vand øverst og varmevand nederst\" for en lagdelt tank (andel 0), \"Ingen tydelig forskel\" for en blandet tank (andel 0,7) eller \"Tank-i-tank\" (andel 0)."
             }
           }
         },

@@ -3149,8 +3149,6 @@ class _Horizon:
     extra_starts: tuple[np.ndarray, ...] | None = None
     #: The part of ``temp_min_bounds`` the room lift raised (#3616); the solve does not read it.
     room_lifts: np.ndarray | None = None
-    #: What the solve may spend, units (``work``); None for a full solve.
-    work_budget: float | None = None
     #: The input prices before the risk premium, what a bill pays (D2-s3-01).
     #: ``None`` means ``prices`` carries no premium.
     raw_prices: np.ndarray | None = None
@@ -3241,6 +3239,8 @@ class SolveLimits:
     #: is lifted. Read for attribution only: the lift is already in
     #: ``min_temp_margins``.
     room_lifts: np.ndarray | None = None
+    #: What the solve may spend, units (``work``); None for a full solve.
+    work_budget: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -4889,30 +4889,14 @@ class HeatPumpOptimizer:
     def _warm_start_starts(self, n_steps: int) -> tuple[np.ndarray, ...] | None:
         """The caller's previous plan as one extra candidate (#1295).
 
-        The optimizer keeps no memory of its own solves, so this is an input:
-        ``_prev_shipped_plan`` is set by the caller that knows the previous
-        plan -- in production ``solve_pipeline.SolvePipeline._optimizer``, which rebuilds this
-        optimizer every solve and so is the only seat that can carry the plan
-        across an MPC cycle. L-BFGS-B is then restarted from that point, a lead
-        no structural seed reproduces. It is the previous plan on its own
-        clock: the caller hands it at offset 0, not shifted by the steps
-        elapsed since it was made. It is a *candidate*, not a warm start
-        that bypasses the multi-start -- ``_multi_start_minimize`` scores it
-        against every structural seed and keeps the cheapest, so a stale or
-        wrong-shaped plan can lose, never win.
+        ``_prev_shipped_plan``, set by ``solve_pipeline.SolvePipeline._optimizer``, on its own
+        clock and not shifted by the steps elapsed since. ``_multi_start_minimize``
+        scores it against every structural seed, so a stale plan can lose, never win.
 
-        It rides on the FIRST solve of a call only: the pin-release loop and
-        the cap-tighten repair correct a plan the caller already changed, not
-        fresh re-plans, so an extra candidate there would buy solves and no
-        plan.
-
-        A different step count means the caller is planning a different
-        horizon (the coordinator's own horizon is fixed, but a service call or
-        a test need not match it), and a plan of the wrong width is dropped
-        rather than clipped or padded into a plausible-looking guess. Its
-        levels are clipped to this solve's top: a band narrowed since the
-        previous plan (R10-COP-GATE part D, item D6) would otherwise score the
-        candidate at levels this solve cannot book.
+        It rides on the first solve of a call only: the later ones correct a plan
+        the caller already changed. One made for another horizon is dropped, and
+        its levels are clipped to this solve's top, which a narrowed band lowers
+        (R10-COP-GATE part D, item D6).
         """
         prev = getattr(self, "_prev_shipped_plan", None)
         if prev is None or len(prev) != n_steps:

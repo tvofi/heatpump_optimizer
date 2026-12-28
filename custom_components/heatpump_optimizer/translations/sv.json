@@ -2819,7 +2819,7 @@
               "combi_store": "Hur beter sig din kombitank?"
             },
             "data_description": {
-              "combi_store": "Välj 'Ja, varmvatten överst och värmevatten under' för en skiktad tank (andel 0), 'Ingen tydlig skillnad' för en blandad tank (andel 0,7) eller 'Tank-i-tank' (andel 0)."
+              "combi_store": "Välj \"Ja, varmvatten överst och värmevatten under\" för en skiktad tank (andel 0), \"Ingen tydlig skillnad\" för en blandad tank (andel 0,7) eller \"Tank-i-tank\" (andel 0)."
             }
           }
         },
