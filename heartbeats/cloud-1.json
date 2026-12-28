@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-28T15:53:26Z",
+  "updated_at": "2026-12-28T15:53:35Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w2-ci-4961-selftest",
     "r12-post1500-w2-ci-4963-r4"
   ],
-  "load_avg": "4.63",
-  "mem_free_mb": 13862,
-  "note": "3 active subagent(s); last r12-post1500-w2-ci-4961-selftest -> claimed"
+  "load_avg": "4.66",
+  "mem_free_mb": 13682,
+  "note": "3 active subagent(s); last r12-post1500-w2-ci-4963-r4 -> claimed"
 }
