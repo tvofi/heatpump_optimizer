@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w3-ci-pr-mm-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T17:43:27Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-pr-mm-r3-7b54c195"
+  ],
+  "updated_at": "2026-12-28T17:49:23Z",
+  "note": "PASS: pushed 9d4032eec354604feecd0e7c254ea70d7cecfa8f (all 11 checks passed, 1611 self-tests / 0 failed)"
 }
