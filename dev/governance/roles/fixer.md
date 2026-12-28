@@ -32,8 +32,8 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    ledger's own mutant before claiming a kill (#2445).
 3. **Re-execute the finding's harness on your branch**: before and after, with
    the head SHA measured, in the PR body. It may not be at your head — a round's
-   `D*/*.py` harnesses stay out of the tree (a Linux-only closure re-derivation;
-   commit `21acaf8e`) and its register can merge after you — so run it from the
+   `D*/*.py` harnesses may merge after you (and registers
+   merge later; `COMMON.md` "Harnesses committed in place") — so run it from the
    baseline export and cite `$EXPORT/<path>` with its sha1, which `figure_lint`
    reports unverified, not refused. A harness measuring what the fix rightly
    leaves alone reads flat at both ends: say so, and add a sha1-cited companion
@@ -71,7 +71,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    every red `prepr.sh` step 6d predicts is repaired before the handoff
    (a red `UNDER-SCOPED` or `INHERITED CLAIMS` is answered by naming it), and
    the body passes `tools/pr/prepr.sh`, run on a committed tree, and answers each
-   line it prints from the D12 matrix check or a changed instrument's bare
+   line it prints from a changed instrument's bare
    self-test. **Prepr runs scoped** (tvofi, 2026-11-15):
    `PREPR_SKIP_CLOSURES=1`, plus `PREPR_SKIP_CODE=1` for a text-only delta
    since the last clean run; a full run only where the change reaches what

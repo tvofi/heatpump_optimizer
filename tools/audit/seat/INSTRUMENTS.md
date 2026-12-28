@@ -13,20 +13,20 @@ briefs under `dev/governance/`, the architecture score under
 (`bugclasses.json`, `scopes.json`, `rotation.json`, `finding.schema.json`)
 under `dev/audit/config/`. `dev/audit/harnesses/` holds the
 re-runnable measurement harnesses a fixer or judge lands with a PR — 
-`dev/audit/README.md` indexes them; anything a later seat must rerun belongs there
+`dev/audit/README.md` sets the harness contract; anything a later seat must rerun belongs there
 (fixer contract step 18), not in a session's scratch.
 
 ## tools/audit/
 
-- [`app_approve.sh`](instruments/app_approve.sh.md) — approves a pull request as the `hpo-approver` App at one exact head SHA
-- [`app_comment.sh`](instruments/app_comment.sh.md) — posts one fix-review verdict on a PR as `hpo-approver` and reads the posted comment back byte-identical
-- [`app_push.sh`](instruments/app_push.sh.md) — pushes a branch and opens or re-bodies its pull request as the `hpo-author` App
+- [`app_approve.sh` (tools/pr/)](instruments/app_approve.sh.md) — approves a pull request as the `hpo-approver` App at one exact head SHA
+- [`app_comment.sh` (tools/pr/)](instruments/app_comment.sh.md) — posts one fix-review verdict on a PR as `hpo-approver` and reads the posted comment back byte-identical
+- [`app_push.sh` (tools/pr/)](instruments/app_push.sh.md) — pushes a branch and opens or re-bodies its pull request as the `hpo-author` App
 - [`depgraph.py` (tools/pr/)](instruments/depgraph.py.md) — compares GitHub's dependency graph with the tree's pins
 - [`figure_block.py` (tools/pr/)](instruments/figure_block.py.md) — renders the registered figures and refuses a PR body that stores a figure block
 - [`head_note.py` (tools/pr/)](instruments/head_note.py.md) — prefixes a note under a body's `## Head` heading, found as `checkPrBody`'s `sections()` reads it (outside a fence, `##`, whitespace, `Head`)
 - [`outside.py` (tools/pr/)](instruments/outside.py.md) — the outside-contributor contract (decision 0017): admission, the three path classes, the class-O check and its one mandated approval writer
 - [`role_pack.py` (tools/policy/)](instruments/role_pack.py.md) — renders one seat's policy pack: its role contract, the rules its reads load and the INSTRUMENTS.md entries it names, verbatim, in one file
-- [`approve_held_runs.sh`](instruments/approve_held_runs.sh.md) — approves the workflow runs GitHub holds `action_required` on a branch
+- [`approve_held_runs.sh` (tools/pr/)](instruments/approve_held_runs.sh.md) — approves the workflow runs GitHub holds `action_required` on a branch
 - [`check_scopes.py`](instruments/check_scopes.py.md) — proves the finder scopes are disjoint and complete within each dimension
 - [`enumerate.py`](instruments/enumerate.py.md) — prints one audit universe, one item per line, so a finder reports examined over a command's output
 - [`product_reads.py`](instruments/product_reads.py.md) — reads `operation` and `generality` off a cell ledger, counting a row only on the read's own witness
@@ -38,10 +38,10 @@ re-runnable measurement harnesses a fixer or judge lands with a PR —
 - [`machinery_ratchet.py`](instruments/machinery_ratchet.py.md) — caps the nonproduction merges and the nonproduct churn per product line in main's newest merge window, graded in `governance.yml`'s `policy-docs`
 - [`merge_fastpath.py`](instruments/merge_fastpath.py.md) — classifies a changed file as workflow, claim, grader or budget for `merge_train.py`'s batch routing
 - [`merge_throughput.py`](instruments/merge_throughput.py.md) — measures whether merges land inside the previous merge's gate window often enough to justify a merge queue
-- [`preflight.sh`](instruments/preflight.sh.md) — mechanical checks on anything the orchestrator publishes (merge body, issue body, comment, brief)
+- [`preflight.sh` (tools/pr/)](instruments/preflight.sh.md) — mechanical checks on anything the orchestrator publishes (merge body, issue body, comment, brief)
 - [`prepare_baseline.sh`](instruments/prepare_baseline.sh.md) — builds a round's audit baseline
-- [`prepr.sh`](instruments/prepr.sh.md) — the pre-PR self-check on your own branch and body
-- [`push.sh`](instruments/push.sh.md) — pushes a branch and attaches a body that has already passed the contract check, in that order (#678)
+- [`prepr.sh` (tools/pr/)](instruments/prepr.sh.md) — the pre-PR self-check on your own branch and body
+- [`push.sh` (tools/pr/)](instruments/push.sh.md) — pushes a branch and attaches a body that has already passed the contract check, in that order (#678)
 - [`worktree_gc.sh`](instruments/worktree_gc.sh.md) — collects a merged PR's worktree, branch and seat scratch
 
 ## tools/audit/seat/
@@ -68,11 +68,11 @@ standing-seat liveness step keep the seats alive.
 - [`cloud_dispatch.py`](instruments/cloud_dispatch.py.md) — renders the whole cloud-runner trigger payload (reviewer, fixer, probe, designer, design-reviewer)
 - [`cloud_relay.sh`](instruments/cloud_relay.sh.md) — the orchestrator's half of a cloud reviewer's return
 - [`daemonize.py`](instruments/daemonize.py.md) — detaches one long-running instrument from the session that started it
-- [`delivery_row.sh`](instruments/delivery_row.sh.md) — the one seat-script writer of a PR's own `**open**` row on its branch, sourced by `open_pr.sh`, `update_pr.sh` and `handoff_push.sh`
+- [`delivery_row.sh`](instruments/delivery_row.sh.md) — the one seat-script writer of a PR's own `**open**` row on its branch, sourced by `open_pr.sh` and `update_pr.sh`
 - [`failure_logs.sh`](instruments/failure_logs.sh.md) — answers why a PR's newest red at its live head is red
 - [`flow_metrics.py`](instruments/flow_metrics.py.md) — a round's flow over one window
 - [`gantt_drift.py`](instruments/gantt_drift.py.md) — compares the replanned gantt with the real state and prints one `GANTT-SLIP` line per unacknowledged IDLE, LATE or CLOSURE slip
-- [`gh_read.py`](instruments/gh_read.py.md) — the read rule every seat instrument's GitHub READS are under
+- [`gh_read.py`](instruments/gh_read.py.md) — the retry/backoff wrapper most seat GitHub reads import (some scripts call `gh` directly)
 - [`gh_read_run.py`](instruments/gh_read_run.py.md) — runs one `gh` read under `gh_read.py`'s rule, for a workflow step
 - [`handoff_push.sh`](instruments/handoff_push.sh.md) — the legacy one-shot
 - [`handover_prompt.py`](instruments/handover_prompt.py.md) — generates the next-session prompt from the roster (and optionally a resume doc)
@@ -140,7 +140,7 @@ standing-seat liveness step keep the seats alive.
 - [`finder_overlap.py`](instruments/finder_overlap.py.md) — seats independent twin finders on product-dimension `scopes.json` areas (single or `--all`; `D5/D6/D11/D13` single unless asked; never `owner_only`), joins reports for the judge, estimates per-area/dimension overlap + unseen bugs, and reads `tokens.tsv` seat/token deltas (`unread` on missing finder ledger)
 - [`owner_only.py`](instruments/owner_only.py.md) — launches a session of an owner-only audit dimension under a seat account and an allow-listed environment, and probes that the account can publish nothing
 - [`corpus_mirror.py`](instruments/corpus_mirror.py.md) — reads every published source once into the private root for an owner-only dimension, one serial stream under `gh_read.py`'s budget floor, pausing at its cursor
-- [`leak_detectors.py`](instruments/leak_detectors.py.md) — candidate spans of already-published data by class, written only under the private root, and the location harness a finding cites
+- [`leak_detectors.py` (tools/audit/)](instruments/leak_detectors.py.md) — candidate spans of already-published data by class, written only under the private root, and the location harness a finding cites
 - [`loop_ledger.py`](instruments/loop_ledger.py.md) — the convergence record per round and week: escapes by found_by and owning dimension, injected, refix and card L1's countermeasure loop, read from the roster fields `roster_edit.py set-field` validates; unread on a partial ledger
 - [`outside_intake.py`](instruments/outside_intake.py.md) — lists submissions by outside users since a cursor with what each is owed (triage, answer, reply), and answers or refuses one, marked so none is answered twice
 - [`postmerge.py`](instruments/postmerge.py.md) — after a merge: the record-issue line, the roster stage and main's suite state (the state docs are the plan-beat's); a failed step is printed OWED and opens the ledger's `postmerge-owed`
@@ -152,11 +152,11 @@ standing-seat liveness step keep the seats alive.
 - [`verdict_audit.py`](instruments/verdict_audit.py.md) — maps every open PR to its latest verdict and holder; prints `UNHELD` lines
 - [`survivor_list.py`](instruments/survivor_list.py.md) — refuses a `mutation-vacuous` verdict that omits a survivor its evidence's driver output reports; `bus.sh push-verdict` runs it
 - [`mutant_router.py`](instruments/mutant_router.py.md) — routes `survivors.txt` and `mutation_table.py` survivor outputs into deduped, risk-ranked top-5 per-module fixer briefs (`--changed-files`, `--format md|json`, `--self-test`)
-- [`bare_array.py`](instruments/bare_array.py.md) — refuses two macOS bash 3.2 failures in tracked `tools/**/*.sh`: a bare `"${name[@]}"` (empty under a caller's `set -u`) and a `case` pattern lacking its `(` in `$( )` (`--check`, `--self-test`)
+- [`bare_array.py`](instruments/bare_array.py.md) — refuses three macOS bash 3.2 failures in tracked `tools/**/*.sh`: a bare `"${name[@]}"` (empty under a caller's `set -u`), a `case` pattern lacking its `(` in `$( )`, and a non-neutral here-document inside `$( )` (`--check`, `--self-test`)
 - [`shell_hazard.py`](instruments/shell_hazard.py.md) — refuses `wc`, `sed -i`, planted-`HOME` and early-exit-pipe hazards in `tools/**/*.sh` (`--check [--all]`, `--self-test`)
 - [`nightly_ha_local.sh`](instruments/nightly_ha_local.sh.md) — runs `tests/nightly_ha.py` at a named Home Assistant version with no Docker daemon: a `docker run` shim over a mount namespace and a venv
 - [`tmp_paths.py`](instruments/tmp_paths.py.md) — refuses a tracked script, workflow or decision record that depends on a temp or machine path (`--check`, `--self-test`)
-- [`update_pr.sh`](instruments/update_pr.sh.md) — brings an open PR branch to its head + a code SHA (merge) + origin/main (merge), adds the PR's own delivery row when the head lacks it (`delivery_row.sh`), prefixes ## Head with what happened, pushes as `hpo-author`
+- [`update_pr.sh`](instruments/update_pr.sh.md) — brings an open PR branch to its head + a code SHA (merge) + origin/main (merged when `DIRTY` or `merge-tree` conflicts), adds the PR's own delivery row when the head lacks it (`delivery_row.sh`), prefixes ## Head with what happened, pushes as `hpo-author`
 - [`wt_sync.sh`](instruments/wt_sync.sh.md) — snapshots every worktree whose state is not already on origin (unpushed commits, uncommitted or untracked files) to `origin/wip-sync/<slug>`
 - [`shims/seat-python`, `shims/seat-python3`](instruments/shims_seat-python.md) — the seat interpreter
 - [`shims/seat-gh`](instruments/shims_seat-gh.md) — the seat's `gh`: one log line per call (caller, subcommand, api path, no values), then the real gh
@@ -171,4 +171,4 @@ standing-seat liveness step keep the seats alive.
 - [`agy_board.sh`](instruments/agy_board.sh.md) — read-only Antigravity orchestrator snapshot (sync check, standing daemons, disk headroom, undisposed lines, resume summary, cloud health; `--self-test`)
 - [`agy_wake.sh`](instruments/agy_wake.sh.md) — Antigravity reactive wake runner cycling `$HPO_STATE_DIR/s9/wake.sh` cleanly for turn wakeups (`--self-test`)
 - [`agy_compact_done.sh`](instruments/agy_compact_done.sh.md) — Antigravity-isolated post-compact proof verifier (corpus sha12, daemons, relay freshness, sync, overlays; `--self-test`)
-- [`hpo_exec.sh`](instruments/hpo_exec.sh.md) — Antigravity seat-environment bash wrapper pinning Python 3.14, seat `PATH`, and `tvofi` noreply git identity (`--env-only`, `--self-test`)
+- [`hpo_exec.sh`](instruments/hpo_exec.sh.md) — Antigravity seat-environment bash wrapper pinning `PYTHON`, seat `PATH`, and `tvofi` noreply git identity (`--env-only`, `--self-test`)
