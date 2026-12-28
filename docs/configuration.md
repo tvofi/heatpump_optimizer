@@ -327,7 +327,7 @@ single field takes the same grammar, including day selectors such as
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Wind sensitivity | 0.03 | 0.0–0.5 | Extra heat loss per m/s of wind — 0.03 means 3 % more loss per m/s. Raise it if the house noticeably cools on windy days. |
-| Rain sensitivity | 1.15 | 1.0–1.5 | Loss multiplier while it is raining. 1.0 means rain makes no difference. |
+| Rain sensitivity | 1.15 | 1.0–1.5 | Loss multiplier while it is raining, scaling linearly above 0.1 mm/h to full strength at 2 mm/h. 1.0 means rain makes no difference. |
 
 Saving this page moves to the review screen.
 
@@ -448,8 +448,7 @@ saved.
 No fields. Every setting the pages show for this installation, one line each
 as `label [key]: value`, grouped under a heading per page and per section, in
 the server's language. A slot with nothing assigned reads empty; a value the
-page pre-fills but nobody saved prints that default. A text you
-emptied yourself reads empty. Select the block to copy
+page pre-fills but nobody saved prints that default. Select the block to copy
 it, for instance into a support request. The price token, the entry name, the
 location — stored or the Home Assistant home the solar field defaults to — and
 person and calendar entities are hidden, by the same redaction as
@@ -559,7 +558,7 @@ The temperatures the schedule holds the tank to:
 |---|---|---|---|
 | Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
 | Let the tank cool to | 20 °C | 10–55 | How cold the tank may get between periods. The default is roughly room temperature — nothing is spent at all. |
-| Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. With a combi tank, the plan stops the heat pump's space heating at this limit too, unless your radiators or floors need warmer water in cold weather, or *Hot water temperature you need* takes a hotter tank (45 °C at the tap takes about 51 °C in the tank): then it goes to that temperature and no higher. Other heat, such as a wood fire, can go above the limit. |
+| Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. With a combi tank, the plan stops the heat pump's space heating at this limit too. It goes higher only if your radiators or floors need warmer water in cold weather, or *Hot water temperature you need* requires a hotter tank (45 °C at the tap takes about 51 °C in the tank). Other heat, such as a wood fire, can go above the limit. |
 | Heat pump DHW set-point entity | none | `number` / `input_number` / `climate` / `water_heater` | Optional. The pump's own DHW set-point, used to notice when it cannot be read and, with **Pump duty control** at Control, written with the hot water set-point above. A `climate` is read and written for its set-point only ([A mode select you built yourself](#a-mode-select-you-built-yourself)). |
 | Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated to the anti-legionella temperature. Whether to run this cycle follows local guidance; ask your installer. |
 | Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. |
@@ -700,9 +699,7 @@ field genuinely clears it. The electricity price source, Tibber API token and
 weather forecast are stored in the entry's connection data and changed via
 **Reconfigure** (or **Reauthenticate** for an expired token). Meters, solar
 irradiance and compressor frequency are on **Power and solar sensors**; mode /
-defrost / online / fault are on **Heat pump telemetry**. The two frost hold
-fields have a **Frost hold** group of their own. A sensor on a field the page
-did not show, because its switch was off, is kept when the switch is turned on.
+defrost / online / fault are on **Heat pump telemetry**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -728,9 +725,6 @@ did not show, because its switch was off, is kept when the switch is turned on.
 | Controller's maximum set-point (`space_setpoint_high_limit_c`) | none | 30–70 °C | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the pump accepts, typed by hand, for a set-point entity whose own maximum is higher than what the pump takes. No space water set-point above it is written, a boost's included. With the sensor in the row above as well, the lower of the two applies; one below the lowest heating value (the gate plus one step of the set-point entity) is left out and logged, and so is one below the entity's own minimum, which the gate already sits above. Empty: the entity's own maximum applies. |
 
 ### Power and solar sensors
-
-The four flow-meter fields are in the **Water flow meters** group, apart from
-the compressor's frequency.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -1354,7 +1348,7 @@ hold their values, so on a house the boiler heats most of the winter they
 learn only in the hours the heat pump carries alone. Under cooling the source
 is not planned.
 
-**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends, because neither model has a room-heat term. A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off. With a firing sensor the coefficient is not learned: the firing energy then fixes how much heat the model releases, so the house's response says nothing about the coefficient. An entered value is always used as given, and the learned values are saved across restarts. Picking a kind for a slot set to None stores its preset in each field you left empty, and keeps a value you typed in the same save. Changing the kind of a slot already in use writes the new kind's preset over all of its numbers, a value typed in that same save included, so enter your own numbers in a later save. Empty either of those two fields and save again to have it learned; an emptied field of another number falls back to the kind's preset. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
+**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends, because neither model has a room-heat term. A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off. With a firing sensor the coefficient is not learned: the firing energy then fixes how much heat the model releases, so the house's response says nothing about the coefficient. An entered value is always used as given, and the learned values are saved across restarts. Picking a kind for a slot set to None stores its preset in each field you left empty, and keeps a value you typed in the same save. Changing the kind of a slot already in use writes the new kind's preset over all of its numbers, a value typed in that same save included, so enter your own numbers in a later save. Clear a field and save again to have it learned. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
 
 | Setting | Default | Range | What it does |
 |---|---|---|---|
@@ -1398,9 +1392,8 @@ turning the preset on.
 
 ### Thermal model (expert)
 
-The raw single-zone numbers, otherwise only asked at setup. **A number
-left empty keeps its current value and is never saved.** The COP map is the
-exception: empty its field and save, and the map is removed. Buffer tank size
+The raw single-zone numbers, otherwise only asked at setup. **A field
+left empty keeps its current value and is never saved.** Buffer tank size
 lives on *Heating system and heat storage*; window area and the glazing
 coefficient live on *Building type and emitters*; the two-zone switch and
 the per-floor numbers live on **Two-zone model**.
@@ -1533,7 +1526,7 @@ energy meter beside it, which the page checks.
 
 ### Hot water tank and inlet
 
-Tank size, daily draw, inlet water, heavy hot water days and the disinfection extras. The
+Tank size, daily draw, inlet water and the disinfection extras. The
 **Comfort & hot water → Hot water** page is the schedule and the hold temperatures.
 
 | Setting | Default | Range | What it means |
