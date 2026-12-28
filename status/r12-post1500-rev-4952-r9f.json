@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "6f27867a00f2b222de983ded9bf40894",
-  "updated_at": "2026-12-28T15:05:14Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T15:39:25Z",
+  "note": "blocked (features_plan _cbs_big DHW breach + claimed_drift + h9_batch_cost_loop) ref=b782b76c1b07155c77475412aa36215a96645dc0"
 }
