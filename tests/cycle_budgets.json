@@ -11,8 +11,8 @@
   "loop_calls": 8716,
   "payload_b": 90590,
   "retained_b_per_cycle": 56,
-  "solves": 2,
-  "yields": 736
+  "solves": 1,
+  "yields": 472
  },
  "winter/1z/space": {
   "loop_calls": 8621,
