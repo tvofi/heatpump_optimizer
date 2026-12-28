@@ -1,0 +1,66 @@
+{
+  "job": "r12-post1500-w2-ci-batch-e-r2",
+  "role": "ciproxy",
+  "pr": "batch-e-r2",
+  "ref": "refs/heads/handoff/r12-batch-e-r2",
+  "head": "91edbd6e72a926e785ec810fee42de9f18f45d11",
+  "status": "PASS",
+  "passed": true,
+  "generated_at": "2026-12-28T17:03:06Z",
+  "checks": [
+    {
+      "name": "tests/structure.py",
+      "command": "python3 tests/structure.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 25,
+      "summary": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "name": "tests/closure.py no-copies",
+      "command": "python3 tests/closure.py no-copies",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 18,
+      "summary": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "name": "tests/guard_pins.py",
+      "command": "python3 tests/guard_pins.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 5,
+      "summary": "guard_pins OK"
+    },
+    {
+      "name": "tests/comment_ratchet.py",
+      "command": "python3 tests/comment_ratchet.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 4,
+      "summary": "comment_ratchet OK"
+    },
+    {
+      "name": "tests/features_model.py",
+      "command": "python3 tests/features_model.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 6,
+      "summary": "features_model OK"
+    },
+    {
+      "name": "tests/mutation_table.py --scope changed --max 0",
+      "command": "python3 tests/mutation_table.py --scope changed --max 0",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 8,
+      "summary": "mutation_table OK"
+    }
+  ],
+  "totals": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "elapsed_s": 66
+  }
+}
