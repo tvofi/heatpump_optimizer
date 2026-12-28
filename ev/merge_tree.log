@@ -1,0 +1,9 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/class_ratchet.py: merged as a set (1227 entries)
+  closures.tests/entities.py: merged as a set (1137 entries)
+  closures.tests/harness_headers.py: merged as a set (867 entries)
+  inert_reads.tests/class_ratchet.py: merged as a set (1620 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1388 entries)
+  re-run the gate that owns this file before pushing
+c83f42ad5c6533e11ad25e124e61a29721c797ae
+MT_RC=0
