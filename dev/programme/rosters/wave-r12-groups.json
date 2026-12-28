@@ -15108,7 +15108,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
-    "commit": "d09a894e4ceab247815fcffac65bc8ffaa89a1da",
+    "commit": "d8fb904b53e4bcf33e60e0b6cc3f14d9cf5ecd76",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": 4972,
