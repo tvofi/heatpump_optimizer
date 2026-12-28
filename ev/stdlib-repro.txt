@@ -1,0 +1,18 @@
+=== python3 -I -S tools/replay/install_replay.py --self-test ===
+Traceback (most recent call last):
+  File "tools/replay/install_replay.py", line 646, in <module>
+    raise SystemExit(main())
+  File "tools/replay/install_replay.py", line 632, in main
+    return self_test()
+  File "tools/replay/install_replay.py", line 520, in self_test
+    from harness import Results
+  File "tests/harness.py", line 31, in <module>
+    from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+  File "tests/hastub/homeassistant/config_entries.py", line 47, in <module>
+    import voluptuous as vol
+ModuleNotFoundError: No module named 'voluptuous'
+RC=1
+
+=== sys.path stripped of site-packages/dist-packages ===
+Same ModuleNotFoundError: No module named 'voluptuous' at tests/hastub/homeassistant/config_entries.py:47
+RC=1

@@ -1,0 +1,16 @@
+_same(1, True): True
+_same(True, 1): True
+_same(1.0, True): True
+_same([1], (1,)): True
+_same(None, None): True
+_in_windows mon-fri on Sat: True
+_entry_config missing: None
+_entry_config options=None: {'a': 1}
+_entry_config options=[]: None
+_entry_config data=None: None
+_entry_config override: {'a': 2}
+_entry_config empty: {}
+settings_proof all unread: []
+Probe after early-exit iter + direct lookup of foo -> read: set()
+Probe after 2nd lookup of foo -> read: {'foo'}
+replay_all with options=None -> rc= 0 out= install-1    recorded           NOT RUN: the replay raised: TypeError: 'NoneType' object is not iterable

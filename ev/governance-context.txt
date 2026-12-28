@@ -1,0 +1,19 @@
+.github/workflows/governance.yml lines 285-1065 (job instrument-self-tests):
+- lines 595-601: step id=install-replay runs `python3 -I tools/replay/install_replay.py --self-test`
+- lines 580-589: preceding step id=release-speed is explicitly documented "Standard library only"
+- lines 1042-1060: only setup-python / pip install in the job is regret-oracle-python / regret-oracle, with `update-environment: false`, after line 600
+- grep setup-python|pip install|update-environment in lines 280-1065 returns only lines 1042-1059 (regret-oracle)
+
+.github/workflows/tests.yml vs 7a25706861^2:
+- 7a25706861^2 lines 1566-1569:
+      - name: Refuse the install replay's planted faults
+        env:
+          PYTHONPATH: tests/hastub
+        run: python3 tools/replay/install_replay.py --self-test
+- HEAD: git diff b1664ef07e3fa44f15db86339a46a1a063e71bfd...HEAD -- .github/workflows/tests.yml is empty
+- tests/closure.py:3910:
+    reach.add("tools/replay/install_replay.py")  # its self-test is a step of the lane
+
+tools/ci/selftest_closures.json:
+- has install-replay: False
+- has release-speed: True
