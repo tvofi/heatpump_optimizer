@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4958-on-d2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T15:53:23Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4958-243ccf66"
+  ],
+  "updated_at": "2026-12-28T16:22:51Z",
+  "note": "Fix review: merge 6b73fcb2e20d (62a567af0ae5) 210 survivors accounted, collisions=0"
 }
