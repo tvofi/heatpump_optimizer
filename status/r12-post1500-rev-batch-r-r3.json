@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-rev-batch-r-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T15:16:47Z"
+  "updated_at": "2026-12-28T15:41:26Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-r-r3-db9475a5"
+  ],
+  "note": "verdict blocked (claims, harness) b2bc601a592b at 0f961af082: claimed_drift.txt claims-for 11.3.1 vs VERSION 11.3.2 (env_drift fails) and stress.py shoulder economics omits colder room"
 }
