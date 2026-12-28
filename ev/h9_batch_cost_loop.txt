@@ -1,0 +1,37 @@
+=== H9_HORIZON=24 ===
+RESULT reference_solve_cpu_s=78.2138 s
+RESULT reference_thread_factor=0.999999
+RESULT winter_typical.comfort_terms_calls_per_solve=37 calls
+RESULT winter_typical.comfort_terms_calls_per_gradient=0.0430233 calls/grad
+RESULT winter_typical.cost_terms_batch_calls_per_solve=860 calls
+RESULT winter_typical.cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT winter_typical.batch_rows_per_solve=83420 rows
+RESULT winter_typical.batch_rows_per_gradient=97 rows/grad
+RESULT winter_typical.njev=860 grads
+RESULT flat_NULL.cost_terms_batch_calls_per_solve=749 calls
+RESULT flat_NULL.cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT flat_NULL.batch_rows_per_solve=72653 rows
+RESULT flat_NULL.batch_rows_per_gradient=97 rows/grad
+RESULT flat_NULL.njev=749 grads
+RESULT cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT batch_rows_per_gradient=97 rows/grad
+RESULT null_control_batched_calls_per_gradient_delta=0 calls/grad
+
+=== H9_HORIZON=12 ===
+RESULT reference_solve_cpu_s=71.7181 s
+RESULT reference_thread_factor=0.999708
+RESULT winter_typical.comfort_terms_calls_per_solve=43 calls
+RESULT winter_typical.comfort_terms_calls_per_gradient=0.0723906 calls/grad
+RESULT winter_typical.cost_terms_batch_calls_per_solve=594 calls
+RESULT winter_typical.cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT winter_typical.batch_rows_per_solve=29106 rows
+RESULT winter_typical.batch_rows_per_gradient=49 rows/grad
+RESULT winter_typical.njev=594 grads
+RESULT flat_NULL.cost_terms_batch_calls_per_solve=595 calls
+RESULT flat_NULL.cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT flat_NULL.batch_rows_per_solve=29155 rows
+RESULT flat_NULL.batch_rows_per_gradient=49 rows/grad
+RESULT flat_NULL.njev=595 grads
+RESULT cost_terms_batch_calls_per_gradient=1 calls/grad
+RESULT batch_rows_per_gradient=49 rows/grad
+RESULT null_control_batched_calls_per_gradient_delta=0 calls/grad

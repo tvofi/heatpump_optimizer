@@ -1,0 +1,53 @@
+=== SkylakeX ===
+exit 132 (Illegal instruction; host CPU flags: avx avx2 fma sse sse2 sse4_1 sse4_2 ssse3)
+
+=== CORE=Haswell ===
+BIG sign=+1 ok=True late=0.000000 obj=41.144972152583 cost=27.578206268592 breach=0.000000000000
+  arm=off final_short=True short_seq=[] step_max_deltas=[]
+  arm=both final_short=False short_seq=[True, True, False] step_max_deltas=[0.328183, 0.11754, 0.106908, 0.096833, 0.066281, 0.064407]
+BIG sign=-1 ok=True late=0.000000 obj=41.249675086038 cost=27.683140882724 breach=0.000000000000
+  arm=off final_short=True short_seq=[] step_max_deltas=[]
+  arm=both final_short=False short_seq=[True, True, True, True, True, True, True, True, False] step_max_deltas=[0.197757, 0.10613, 0.073943, 0.067953, 0.077171, 0.061231, 0.064494, 0.069723, 0.055684, 0.061337, 0.060441, 0.065928]
+TAIL c=21.2 sign=+1 ok=True late=0.000000 obj=36.328768 cost=26.538159 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.2 sign=-1 ok=True late=0.000000 obj=36.328768 cost=26.538159 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.3 sign=+1 ok=True late=0.000000 obj=36.231310 cost=26.666110 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.3 sign=-1 ok=True late=0.000000 obj=34.753162 cost=26.360667 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.5 sign=+1 ok=True late=0.000000 obj=34.865393 cost=25.841099 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.5 sign=-1 ok=True late=0.000000 obj=35.375600 cost=25.924454 breach=0.000000 final_shorts=[True, False]
+TAIL c=23.0 sign=+1 ok=True late=0.000000 obj=35.102049 cost=25.897338 breach=0.000000 final_shorts=[True, False]
+TAIL c=23.0 sign=-1 ok=True late=0.000000 obj=35.007726 cost=25.363208 breach=0.000000 final_shorts=[True, False]
+CORE=Haswell ALL_OK=True
+
+=== CORE=Sandybridge ===
+BIG sign=+1 ok=True late=0.000000 obj=41.063310631727 cost=27.494956872634 breach=0.000000000000
+  arm=off final_short=True short_seq=[] step_max_deltas=[]
+  arm=both final_short=False short_seq=[True, True, False] step_max_deltas=[0.232829, 0.113122, 0.113394, 0.081527, 0.060518, 0.058021]
+BIG sign=-1 ok=True late=0.000000 obj=41.249680681788 cost=27.683184284941 breach=0.000000000000
+  arm=off final_short=True short_seq=[] step_max_deltas=[]
+  arm=both final_short=False short_seq=[True, True, True, True, True, True, True, True, False] step_max_deltas=[0.197789, 0.106129, 0.073932, 0.067953, 0.077168, 0.061231, 0.06449, 0.069748, 0.05567, 0.061334, 0.059243, 0.065858]
+TAIL c=21.2 sign=+1 ok=True late=0.000000 obj=36.174283 cost=26.453460 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.2 sign=-1 ok=True late=0.000000 obj=36.174283 cost=26.453460 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.3 sign=+1 ok=True late=0.000000 obj=35.753323 cost=26.333710 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.3 sign=-1 ok=True late=0.000000 obj=37.432161 cost=25.899792 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.5 sign=+1 ok=True late=0.000000 obj=34.886778 cost=25.903092 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.5 sign=-1 ok=True late=0.000000 obj=34.987579 cost=25.606707 breach=0.000000 final_shorts=[True, False]
+TAIL c=23.0 sign=+1 ok=True late=0.000000 obj=35.003954 cost=25.628875 breach=0.000000 final_shorts=[True, False]
+TAIL c=23.0 sign=-1 ok=True late=0.000000 obj=35.028621 cost=25.602747 breach=0.000000 final_shorts=[True, False]
+CORE=Sandybridge ALL_OK=True
+
+=== CORE=Nehalem ===
+BIG sign=+1 ok=True late=0.000000 obj=41.169152412109 cost=27.609301850251 breach=0.000000000000
+  arm=off final_short=True short_seq=[] step_max_deltas=[]
+  arm=both final_short=False short_seq=[True, True, True, True, True, False] step_max_deltas=[0.184676, 0.11953, 0.110584, 0.090292, 0.074539, 0.073528, 0.076898, 0.070101, 0.04088]
+BIG sign=-1 ok=True late=0.000000 obj=41.249712850875 cost=27.683182367499 breach=0.000000000000
+  arm=off final_short=True short_seq=[] step_max_deltas=[]
+  arm=both final_short=False short_seq=[True, True, True, True, True, True, True, True, False] step_max_deltas=[0.197789, 0.106129, 0.073932, 0.067953, 0.077168, 0.061232, 0.064489, 0.069747, 0.05567, 0.061333, 0.060441, 0.065929]
+TAIL c=21.2 sign=+1 ok=True late=0.000000 obj=35.855617 cost=26.930769 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.2 sign=-1 ok=True late=0.000000 obj=36.206457 cost=26.429125 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.3 sign=+1 ok=True late=0.000000 obj=35.599692 cost=26.196663 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.3 sign=-1 ok=True late=0.000000 obj=34.662795 cost=26.272693 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.5 sign=+1 ok=True late=0.000000 obj=35.008196 cost=25.561911 breach=0.000000 final_shorts=[True, False]
+TAIL c=21.5 sign=-1 ok=True late=0.000000 obj=35.472580 cost=25.965985 breach=0.000000 final_shorts=[True, False]
+TAIL c=23.0 sign=+1 ok=True late=0.000000 obj=35.676766 cost=26.128923 breach=0.000000 final_shorts=[True, False]
+TAIL c=23.0 sign=-1 ok=True late=0.000000 obj=35.676766 cost=26.128923 breach=0.000000 final_shorts=[True, False]
+CORE=Nehalem ALL_OK=True

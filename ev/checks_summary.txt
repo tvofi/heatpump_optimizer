@@ -1,0 +1,38 @@
+archscore/gate.py (--base 8eb4a0f4f7608feb81ee015a876dcdebb7dad08f --head d036fe5100e05b4aa099b8363e0c4679839b8335 --body /dev/null):
+  merge base 8eb4a0f4f760, head d036fe5100e0
+  Architecture score: dS +3.7071 IMPROVES
+    duplication_copies 3 -> 2  +3.7054
+    coord_footprint 2485 -> 2482  +0.0017
+  PASS: dS +3.7071 IMPROVES, no gate metric rose
+  ARCH_RC=0
+
+structure.py:
+  STRUCTURE RATCHET PASSED (dead_methods 0<=0, dead_nested_functions 0<=0, dead_top_level_symbols 0<=0, duplication_copies 1<=1, functions_cc_over_15 23<=23, functions_cc_over_25 6<=6, import_cycle_modules 0<=0, in_function_copies 0<=0, inherited_excess_loc 765<=765, max_cc 44<=44, max_class_loc 6552<=6552, max_method_loc 333<=333, methods_over_150 10<=10, methods_over_200 5<=5, module_excess_loc 19606<=19606, name_kept_members 34<=34, seam_cut_total 398<=398, unloaded_package_imports 0<=0)
+
+closure.py no-copies:
+  closure: no test file defines a symbol production also defines
+  CLOSURE_RC=0
+
+brief_lint.mjs:
+  BRIEF_LINT_RC=0
+
+combi_shortfall_steps mutation proof (tests/features_plan.py:11389-11397):
+  orig: [(8, 0.8), (3, 0.0)] pass: True
+  mut range(2): [(4, 0.4), (3, 0.0)] killed: True
+  mut GUARD_OFF allclose: [(8, 0.8), (8, 0.0)] killed: True
+  EDGE rounds=1: (4, 0.4)
+  EDGE 2-cycle rounds=4: (16, [0.0, 0.0])
+  EDGE fixed_point rounds=4: (5, [0.0, 0.0])
+
+ref_privacy.py --check:
+  ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 6607 line(s) added since 8eb4a0f4f760 judged, 0 refused
+
+tmp_paths.py --check:
+  tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 8eb4a0f4f760
+
+merge-tree checks:
+  09343ad8b8 vs 8eb4a0f4f760: LEDGER-MERGE resolved tests/closures.json -> 3653c2f0dffebb93927e023b38a163e68aea5d20 (matches d036fe5100 byte-for-byte)
+  origin/main (5420958c86) vs d036fe5100: ad41427fb3c6e4bd75b0be7a16621d87d151302b (exit 0, clean)
+  dev/governance/roles/ diff since merge-base: empty
+  VERSION / manifest.json / RELEASE_NOTES.md diff vs 8eb4a0f4f760: empty
+  tests/features_actuation.py:8966 _af_coord adds dhw_everyday_max_c=55.0; no SimpleNamespace stub in tests/ has dhw_max_temp without dhw_everyday_max_c

@@ -1,0 +1,12 @@
+claims hygiene: 8eb4a0f4f7608feb81ee015a876dcdebb7dad08f ok
+
+=== Haswell 8eb4a0f4f760 -> d036fe5100 ===
+  away_setback: 215 leaves (sample: ['away_setback.deferred_energy_cost: 30.539868 vs 30.540428', 'away_setback.lower_temp_trajectory[52]: 16.53859 vs 16.538591', 'away_setback.lower_temp_trajectory[53]: 16.476861 vs 16.476862', 'away_setback.lower_temp_trajectory[54]: 16.424217 vs 16.424221'])
+  capacity_tariff: 37 leaves (sample: ['capacity_tariff.deferred_energy_cost: 27.01651 vs 27.016509', 'capacity_tariff.lower_temp_trajectory[83]: 18.117837 vs 18.117838', 'capacity_tariff.lower_temp_trajectory[89]: 17.797446 vs 17.797447', 'capacity_tariff.lower_temp_trajectory[94]: 17.522729 vs 17.52273'])
+  cool_rainy_summer: 2 leaves (sample: ['cool_rainy_summer.slab_temp_trajectory[70]: 21.985358 vs 21.985357', 'cool_rainy_summer.slab_temp_trajectory[83]: 21.628661 vs 21.62866'])
+  dhw_cold_tank: 2 leaves (sample: ['dhw_cold_tank.slab_temp_trajectory[34]: 24.463998 vs 24.463999', 'dhw_cold_tank.slab_temp_trajectory[81]: 19.266178 vs 19.266177'])
+  horizon_48h: 127 leaves (sample: ['horizon_48h.deferred_energy_cost: 32.608418 vs 32.608419', 'horizon_48h.lower_temp_trajectory[26]: 20.592151 vs 20.59215', 'horizon_48h.lower_temp_trajectory[67]: 18.979468 vs 18.979467', 'horizon_48h.lower_temp_trajectory[68]: 18.951934 vs 18.951933'])
+  mild_windy_rain: 10 leaves (sample: ['mild_windy_rain.lower_temp_trajectory[38]: 21.65515 vs 21.655149', 'mild_windy_rain.power_schedule[1]: 0.067804 vs 0.067805', 'mild_windy_rain.power_schedule[2]: 0.14485 vs 0.144852', 'mild_windy_rain.power_schedule[3]: 0.47429 vs 0.474281'])
+  start_below_band: 0 leaves (sample: [])
+
+All 7 scenarios are non-combi (away_setback, capacity_tariff, cool_rainy_summer, dhw_cold_tank, horizon_48h, mild_windy_rain, start_below_band).

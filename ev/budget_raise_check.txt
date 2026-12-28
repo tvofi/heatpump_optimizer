@@ -1,0 +1,22 @@
+base: 8eb4a0f4f7608feb81ee015a876dcdebb7dad08f
+head: d036fe5100e05b4aa099b8363e0c4679839b8335
+merge: 6d537d9aaa73a358fa8427f04d93e48406d7b8bb (parents e0222dce6b, 0a62438dcd)
+
+budget_raise_gate.raises_between(base, head):
+PATHS_CHECKED: 11 RAISES: 1
+  RAISE: tests/features_frozen_budgets.json: spans: [...] (a pinned value the gate cannot sign as routine)
+
+Line presence for "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on":
+  e0222dce6b:243:  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
+  0a62438dcd:243:  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
+  8eb4a0f4f760:243:  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
+  5420958c86:243:  "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on",
+  d036fe5100: MISSING
+
+Prior commit 7c53716945 message:
+  The freeze list keeps the frost hold's section
+  The section moved to tests/features_surface.py. The list may name a section that is gone; taking the name out counts as a budget raise, so it stays.
+
+tests/features_frozen_budgets.json lines: 105357 -> 105292
+wc -l tests/features.py: 105292
+features_freeze.py --check: FEATURES FREEZE: HOLDS (0 refusal(s))
