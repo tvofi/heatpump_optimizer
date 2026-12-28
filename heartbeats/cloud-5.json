@@ -1,11 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T18:32:27Z",
+  "updated_at": "2026-12-28T18:32:45Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "5.71",
-  "mem_free_mb": 12129,
-  "note": "idle polling tick 5"
+  "free_slots": 1,
+  "active_jobs": [
+    "r12-post1500-w3-ci-batch-v-dev-and-card",
+    "r12-post1500-w3-fix-batch-v-card-r2"
+  ],
+  "load_avg": "5.72",
+  "mem_free_mb": 12034,
+  "note": "2/3 active jobs; polling"
 }
