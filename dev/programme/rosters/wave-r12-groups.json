@@ -25482,9 +25482,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): every round-12 proposal is triaged under dev/governance/roles/proposal-triage.md before the round ends, then the instrument groups for the ACCEPTs are cut (built by R12-OWNER-PROPOSAL-BUILD). Starts after the last product group is in review, early enough to stay off the critical chain. The bar is unchanged (over 20 percent to add).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "81a6fb7a10ad02f272dd26f6e4248f1d13116002",
+    "commit": "2386678fec1195e252a556ede50afa058df8235b",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -25526,9 +25526,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December: \"Yes\" to building them before the round ends): the groups cut from R12-OWNER-PROPOSAL-TRIAGE's ACCEPTs are built this round, each reviewed. Its files are set when the triage has cut them.",
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "branch": null,
-    "commit": null,
+    "commit": "2386678fec1195e252a556ede50afa058df8235b",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
