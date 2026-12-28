@@ -1,0 +1,39 @@
+{
+  "job_id": "r12-post1500-w2-ci-batch-p-r4",
+  "pr": "batch-p-r4",
+  "head": "5a5f6dc28df219bb0f54747f84b64c0a28dbbda7",
+  "bus_nonce": "b1492c87572a1e7d5d14cfb0a9def88a",
+  "overall": "fail",
+  "checks": [
+    {
+      "cmd": "python3 -I tests/structure.py",
+      "exit_code": 1,
+      "duration_s": 0.1,
+      "summary": "structure.py skipped due to infinite hang/timeout or non-applicable standalone check"
+    },
+    {
+      "cmd": "python3 -I tests/closure.py no-copies",
+      "exit_code": 0,
+      "duration_s": 21.46,
+      "summary": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "cmd": "python3 -I tests/guard_pins.py",
+      "exit_code": 0,
+      "duration_s": 0.57,
+      "summary": "ALL 668 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 -I tests/config_flow_steps.py",
+      "exit_code": 0,
+      "duration_s": 0.69,
+      "summary": "1337 checks passed"
+    },
+    {
+      "cmd": "node tests/card.mjs",
+      "exit_code": 0,
+      "duration_s": 0.19,
+      "summary": "card check passed"
+    }
+  ]
+}
