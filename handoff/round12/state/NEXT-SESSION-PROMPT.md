@@ -20,7 +20,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-TEXT-comments-production (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-comments-tooling (stage in-review, branch `handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms`): `git fetch origin handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-dev-docs (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-CLASS-CLOSE-PRODUCT (stage carries-open, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-CLASS-CLOSE-GOV (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-LEDGERED-SURVIVORS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
