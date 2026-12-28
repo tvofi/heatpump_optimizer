@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T19:28:26Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/rev-install-replay-carries-9bead086"
+  ],
+  "updated_at": "2026-12-28T19:34:36Z",
+  "note": "merge; b3ebeea0c963d284553a7a7de844988322eed959"
 }
