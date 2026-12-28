@@ -561,8 +561,8 @@ def _walk(r: dict) -> "list[dict] | None":
     if not isinstance(jobs, list):
         raise _refusal(f"{kind} push run {r.get('id')} carries no jobs list; "
                        "--gather-runs embeds them (fail closed)")
-    if not jobs and r.get("conclusion") == "startup_failure":
-        return None  # the workflow never started: no job ran, no tests work
+    if not jobs and r.get("conclusion") in ("startup_failure", "cancelled"):
+        return None  # the workflow never ran a job: no tests work
     counted = ((lambda n: n.startswith(TESTS_JOB_PREFIX)) if kind == "CI"
                else (lambda n: True))
     ran = [j for j in jobs if j.get("completed_at")]
@@ -1362,9 +1362,10 @@ def self_test() -> int:
             ck(f"null: {label} on a jobs read still refuses by name", want in msg and "runs/1/jobs" in msg,
                msg or "no refusal")
         sf = {"id": 7, "path": ".github/workflows/ci.yml", "status": "completed", "jobs": []}
-        walked, msg = safe(lambda: _walk({**sf, "conclusion": "startup_failure"}))
-        ck("a startup_failure CI run with no jobs is out of the window (it did no tests work)",
-           walked is None and not msg, msg or f"walked {walked}")
+        for c in ("startup_failure", "cancelled"):
+            walked, msg = safe(lambda c=c: _walk({**sf, "conclusion": c}))
+            ck(f"a {c} CI run with no jobs is out of the window (it did no tests work)",
+               walked is None and not msg, msg or f"walked {walked}")
         for c in ("failure", "success", None):
             msg = refused(lambda: _walk({**sf, "conclusion": c}))
             ck(f"null: a {c} CI run with no jobs still refuses", "fail closed" in msg and "push run 7" in msg,
