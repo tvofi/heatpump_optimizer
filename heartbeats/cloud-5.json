@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T19:33:43Z",
+  "updated_at": "2026-12-28T19:36:03Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w3-rev-install-replay-carries",
     "r12-post1500-w3-rev-batch-v-card-r2"
   ],
-  "load_avg": "3.88",
-  "mem_free_mb": 12858,
-  "note": "polling tick 2"
+  "load_avg": "3.28",
+  "mem_free_mb": 12554,
+  "note": "polling tick 4"
 }
