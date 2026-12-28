@@ -1,11 +1,11 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-28T15:02:51Z",
+  "updated_at": "2026-12-28T22:15:18Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": 7.04,
-  "mem_free_mb": 13144,
-  "note": "aborted pre-15:00Z jobs; polling for >=2026-12-28T15:00Z jobs (0 found)"
+  "load_avg": 0.31,
+  "mem_free_mb": 15295,
+  "note": "polling >=2026-12-28T15:00Z (11 found)"
 }
