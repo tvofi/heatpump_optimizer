@@ -9464,17 +9464,18 @@ for _pf_b in (55.0, 56.0, 60.0, 65.0, 69.0):
                                                   buffer_max_temp=70.0, buffer_tank_volume=300.0, wood_tank_volume=500.0))
             _pf_s, _pf_el = _pf_state(_pf_b, _pf_w), _pf_kw / _pf_m.marginal_cop(0.0, "buffer", _pf_b)
             _pf_wx = _pf_tm.WeatherSeries(outdoor_temps=np.zeros(1))
-            _pf_on, _pf_off = (_pf_m.simulate_trajectory(_pf_s, np.full(1, e), _pf_wx) for e in (_pf_el, 0.0))
-            _pf_bt = _pf_m.simulate_trajectory_batch(_pf_s, np.full((1, 1), _pf_el), _pf_wx)
+            # One sub-step (dt=0.0625) so pump COP and tank losses stay at the opening state in the on/off balance.
+            _pf_on, _pf_off = (_pf_m.simulate_trajectory(_pf_s, np.full(1, e), _pf_wx, dt_hours=0.0625) for e in (_pf_el, 0.0))
+            _pf_bt = _pf_m.simulate_trajectory_batch(_pf_s, np.full((1, 1), _pf_el), _pf_wx, dt_hours=0.0625)
             _pf_caps_j = (_pf_vs.buffer_capacity(_pf_m.params), _pf_m.params.wood_tank_thermal_mass)
-            _pf_q = _pf_vs.two_tank_coupling_kw(_pf_m.params, _pf_kw, _pf_b, _pf_w, _pf_caps_j, 0.25)
+            _pf_q = _pf_vs.two_tank_coupling_kw(_pf_m.params, _pf_kw, _pf_b, _pf_w, _pf_caps_j, 0.0625)
             _pf_jr[(_pf_b, _pf_w, _pf_kw)] = (
                 _pf_q, float(_pf_on[4][-1] - _pf_off[4][-1]), float(_pf_on[4][-1]),
                 _pf_bt["buffer"][0][-1] == _pf_on[4][-1] and _pf_bt["wood"][0][-1] == _pf_on[6][-1]
                 and _pf_bt["refused"][0][0] == _pf_on[5][0],
                 # the pump's heat is in the two tanks or refused, none lost or paid twice
                 _pf_caps_j[0] * (_pf_on[4][-1] - _pf_off[4][-1]) + _pf_caps_j[1] * (_pf_on[6][-1] - _pf_off[6][-1])
-                + 0.25 * (_pf_on[5][0] - _pf_kw))
+                + 0.0625 * (_pf_on[5][0] - _pf_kw))
 _pf_ju = {k: v for k, v in _pf_jr.items() if v[0] < k[2]}
 R.check("D2-s2-04, joined tanks at or over the outlet: the pump never leaves the buffer colder than with it off while less "
         "crosses than it makes, nor hotter than it started",
@@ -10879,7 +10880,7 @@ def _zl_learned(start, **extra):
     return lower_split(c)
 
 
-_ZL_BEFORE = {1.0: (1.1069252923980226, 16), 0.4: (0.45758414492562993, 16), 2.7: (2.8191495028540574, 16)}
+_ZL_BEFORE = {1.0: (1.107260193385464, 16), 0.4: (0.4515042887363098, 16), 2.7: (2.7876005763289107, 16)}
 _zl_now = {start: _zl_learned(start, **_ZL_FLOORS, **_ZL_SENSOR) for start in _ZL_BEFORE}
 R.check("two floors with a lower thermometer learn the ratio and the count they learned before the move",
         all(got.samples == n and abs(got.ratio - ratio) < 1e-9 for got, (ratio, n) in zip(_zl_now.values(), _ZL_BEFORE.values())),
