@@ -1777,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
           "heat_pump_supply_temp_entity": "Vorlauftemperatur",
           "heat_pump_return_temp_entity": "Rücklauftemperatur",
-          "after_save": "Nach dem Speichern"
+          "after_save": "Nach dem Speichern",
+          "heater_on_power_meter": "Heizstab am Leistungsmesser"
         },
         "data_description": {
           "heat_pump_mode_entity": "Optional. Die eigene Modusauswahl der Wärmepumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, außer die Steuerung der Pumpenfunktion steht auf Steuern oder „Kein Kühlkreis“ ist eingeschaltet. Eine Wärmepumpe im Kühl- oder reinen Warmwassermodus kann das Haus nicht heizen, und eine im reinen Heizmodus kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan Wärme versprechen, die die Wärmepumpe gerade nicht liefern kann. Bleibt sie leer, geht der Optimierer davon aus, dass die Wärmepumpe alles kann.",
@@ -1798,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Optional. Ein, solange die Wärmepumpe mit reduzierter Verdichterdrehzahl läuft, was die meisten Geräte Nachtmodus oder Flüstermodus nennen. Was die Wärmepumpe dann aufnimmt und abgibt, entspricht nicht ihrem uneingeschränkten Verhalten, daher lernt der Optimierer aus diesen Intervallen weder Effizienz noch Leistung. Für Kosten und Wärmebilanz verwendet er weiterhin die gemessene Leistung, denn ein drehzahlbegrenzter Verdichter nimmt genau das auf, was der Zähler anzeigt.",
           "heat_pump_supply_temp_entity": "Optional. Die Wassertemperatur, die die Wärmepumpe an das Heizsystem abgibt. Der Optimierer liest sie und lernt, wie weit dein System von seiner eigenen Heizkurve abweicht, zum Beispiel bei einer steiler eingestellten Kurve als im Modell. Den Sensor zuzuweisen verändert auch die geplante Effizienz und die Kosten für Warmwasser, weil der Plan dann damit rechnet, dass das Wasser der Pumpe heißer ist als der Speicher, den sie lädt. Für sich allein wird die gelernte Abweichung nur aufgezeichnet. Sie verändert Pläne und Kosten nur, wenn „Vorlauftemperaturanhebung bepreisen (kein Mischventil)“ auf der Seite des Heizsystems eingeschaltet ist; andernfalls nimmt die gelernte Effizienz den Mehraufwand für heißeres Wasser weiter auf. Am nützlichsten bei einem System ohne Pufferspeicher, bei dem die Wärmepumpe Heizkörper oder Fußbodenschleifen direkt speist.",
           "heat_pump_return_temp_entity": "Optional. Die Wassertemperatur, die zur Wärmepumpe zurückkommt. Beachte, um welche Leitung es sich handelt: um den Rücklauf der Wärmepumpe selbst. Speist die Wärmepumpe die Fußbodenschleifen direkt, ist das zugleich der Rücklauf des Bodens und kann derselbe Sensor sein, den du bereits für die Fußbodenrücklauftemperatur gewählt hast. Hinter einem Pufferspeicher oder Mischventil ist es völlig anderes Wasser, und den Rücklauf der Wärmepumpe in das Feld für den Fußbodenrücklauf einzutragen ergibt eine falsche Schätzung der Estrichtemperatur.",
-          "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
+          "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt.",
+          "heater_on_power_meter": "Läuft ein Heizstab ohne eigenes Signal über diesen Zähler? Die Einrichtungsprüfung vergleicht den Zähler nur dann mit der eingetragenen höchsten Leistung, wenn kein solcher Heizstab darüber laufen kann. Leer lassen, wenn du es nicht weißt."
         }
       },
       "hot_water_tank": {
@@ -2589,6 +2591,12 @@
         "direct": "Heizkörper oder Gebläsekonvektoren",
         "slab": "Fußbodenheizung",
         "none": "Keine Wärmeübergabe"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nein"
       }
     }
   },

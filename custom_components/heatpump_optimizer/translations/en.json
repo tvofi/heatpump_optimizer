@@ -1777,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
           "heat_pump_return_temp_entity": "Return water temperature",
-          "after_save": "After saving"
+          "after_save": "After saving",
+          "heater_on_power_meter": "Electric heater on the power meter"
         },
         "data_description": {
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
@@ -1798,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
           "heat_pump_supply_temp_entity": "Optional. The water temperature the pump is sending out to the heating system. The optimizer reads it and learns how far your system runs from its own weather curve, for example a curve set steeper than the model's. Assigning the sensor also changes the planned hot water efficiency and cost, because the plan then counts on the pump's water being hotter than the tank it charges. On its own the learned offset is recorded only. It changes plans and costs only when \"Price the supply temperature lift\" on the heating system page is on; otherwise the learned efficiency still absorbs the extra work of pushing hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly.",
           "heat_pump_return_temp_entity": "Optional. The water temperature coming back to the pump. Note which pipe this is: it is the pump's own return. On a system where the pump feeds the floor loops directly, that is also the floor's return and may be the same sensor you already chose for the floor return temperature. Behind a buffer tank or a mixing valve it is different water entirely, and putting the pump's return into the floor return field will give a wrong estimate of the slab temperature.",
-          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
+          "heater_on_power_meter": "Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. Leave empty if you do not know."
         }
       },
       "hot_water_tank": {
@@ -2589,6 +2591,12 @@
         "direct": "Radiators or fan coils",
         "slab": "Underfloor heating",
         "none": "No emitter"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Yes",
+        "no": "No"
       }
     }
   },

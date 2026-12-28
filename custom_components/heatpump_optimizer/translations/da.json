@@ -1777,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Begrænset effekt (nattilstand)",
           "heat_pump_supply_temp_entity": "Fremløbstemperatur",
           "heat_pump_return_temp_entity": "Returtemperatur",
-          "after_save": "Efter gem"
+          "after_save": "Efter gem",
+          "heater_on_power_meter": "Elpatron på effektmåleren"
         },
         "data_description": {
           "heat_pump_mode_entity": "Valgfrit. Pumpens egen tilstandsvælger - køling, opvarmning, varmt vand eller en kombination af to. Kun læsning, medmindre Pumpens driftsstyring er sat til Styr, eller Ingen kølekreds er slået til. En pumpe i en tilstand med kun køling eller kun varmt vand kan ikke opvarme huset, og en i en tilstand med kun opvarmning kan ikke lave varmt vand, så uden denne kan planen love varme, som pumpen ikke kan levere lige nu. Hvis feltet er tomt, antager optimeringen, at pumpen kan det hele.",
@@ -1798,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Valgfrit. Til, mens pumpen kører med reduceret kompressorhastighed, som de fleste enheder kalder nattilstand eller lydsvag tilstand. Hvad pumpen trækker og leverer, er da ikke det, den ville gøre uden begrænsning, så optimeringen holder op med at lære effektivitet og kapacitet af de intervaller. Den bruger fortsat den målte effekt til omkostnings- og varmeregnskab, fordi en kompressor med begrænset hastighed stadig trækker præcis det, måleren siger.",
           "heat_pump_supply_temp_entity": "Valgfrit. Den vandtemperatur, pumpen sender ud til varmesystemet. Optimeringen læser den og lærer, hvor langt dit system afviger fra sin egen vejrkurve, f.eks. en kurve, der er sat stejlere end modellens. At tildele sensoren ændrer også den planlagte effektivitet og omkostning for varmt vand, fordi planen så regner med, at pumpens vand er varmere end den beholder, det opvarmer. Alene registreres den indlærte forskydning kun. Den ændrer kun planer og omkostninger, når \"Prissæt løftet af fremløbstemperaturen\" på siden for varmesystemet er slået til; ellers optager den indlærte effektivitet stadig det ekstra arbejde med at presse varmere vand ud. Mest nyttig på et system uden buffertank, hvor pumpen forsyner radiatorerne eller gulvslyngerne direkte.",
           "heat_pump_return_temp_entity": "Valgfrit. Den vandtemperatur, der kommer tilbage til pumpen. Bemærk, hvilket rør det er: det er pumpens egen retur. På et system, hvor pumpen forsyner gulvslyngerne direkte, er det også gulvets retur og kan være den samme sensor, du allerede har valgt til returtemperaturen i gulvet. Bag en buffertank eller en blandeventil er det helt andet vand, og hvis du lægger pumpens retur ind i feltet for gulvretur, får du et forkert skøn af pladens temperatur.",
-          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
+          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter.",
+          "heater_on_power_meter": "Er der en elpatron uden sit eget signal på denne måler? Opsætningstjekket sammenligner kun måleren med den højeste effekt, du har indtastet, når ingen sådan elpatron kan være på den. Lad feltet stå tomt, hvis du ikke ved det."
         }
       },
       "hot_water_tank": {
@@ -2589,6 +2591,12 @@
         "direct": "Radiatorer eller ventilatorkonvektorer",
         "slab": "Gulvvarme",
         "none": "Ingen varmeafgiver"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
       }
     }
   },

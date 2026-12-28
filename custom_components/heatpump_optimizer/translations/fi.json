@@ -1777,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Kapasiteetti rajoitettu (yötila)",
           "heat_pump_supply_temp_entity": "Menoveden lämpötila",
           "heat_pump_return_temp_entity": "Paluuveden lämpötila",
-          "after_save": "Tallennuksen jälkeen"
+          "after_save": "Tallennuksen jälkeen",
+          "heater_on_power_meter": "Sähkövastus tehomittarissa"
         },
         "data_description": {
           "heat_pump_mode_entity": "Valinnainen. Pumpun oma tilavalitsin - jäähdytys, lämmitys, lämmin vesi tai kahden yhdistelmä. Vain luku, ellei Pumpun toimintatilan ohjaus ole tilassa Ohjaus tai Ei jäähdytyspiiriä ole päällä. Jäähdytys- tai vain lämminvesitilassa oleva pumppu ei voi lämmittää taloa, eikä vain lämmitystilassa oleva voi tehdä lämmintä vettä, joten ilman tätä suunnitelma voi luvata lämpöä, jota pumppu ei juuri nyt pysty tuottamaan. Jos tyhjä, optimoija olettaa pumpun osaavan kaiken.",
@@ -1798,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Valinnainen. Päällä, kun pumppu toimii alennetulla kompressorin nopeudella, jota useimmat yksiköt kutsuvat yötilaksi tai hiljaiseksi tilaksi. Sen silloin ottama ja tuottama teho ei ole sitä, mitä se tekisi rajoittamatta, joten optimoija lakkaa oppimasta hyötysuhdetta ja kapasiteettia näiltä jaksoilta. Se käyttää edelleen mitattua tehoa kustannus- ja lämpölaskentaan, koska nopeusrajoitettu kompressori ottaa silti täsmälleen sen, mitä mittari sanoo.",
           "heat_pump_supply_temp_entity": "Valinnainen. Veden lämpötila, jota pumppu lähettää lämmitysjärjestelmään. Optimoija lukee sen ja oppii, kuinka kaukana järjestelmäsi on omasta säätökäyrästään, esimerkiksi mallin käyrää jyrkemmäksi asetettu käyrä. Anturin määrittäminen muuttaa myös lämpimän veden suunniteltua hyötysuhdetta ja kustannusta, koska suunnitelma olettaa silloin pumpun veden olevan kuumempaa kuin varaaja, jota se lataa. Yksinään opittu poikkeama vain tallennetaan. Se muuttaa suunnitelmia ja kustannuksia vain, kun lämmitysjärjestelmäsivun \"Hinnoittele menoveden lämpötilan nosto\" on päällä; muuten opittu hyötysuhde imee silti kuumemman veden työntämisen lisätyön. Hyödyllisin järjestelmässä ilman puskurivaraajaa, jossa pumppu syöttää patterit tai lattiapiirit suoraan.",
           "heat_pump_return_temp_entity": "Valinnainen. Pumppuun palaavan veden lämpötila. Huomaa, mikä putki tämä on: se on pumpun oma paluu. Järjestelmässä, jossa pumppu syöttää lattiapiirit suoraan, se on myös lattian paluu ja voi olla sama anturi, jonka jo valitsit lattialämmityksen paluuveden lämpötilaksi. Puskurivaraajan tai sekoitusventtiilin takana se on aivan eri vettä, ja pumpun paluun laittaminen lattian paluun kenttään antaa väärän arvion laatan lämpötilasta.",
-          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
+          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi.",
+          "heater_on_power_meter": "Onko tämän mittarin takana sähkövastus, jolla ei ole omaa signaalia? Asetusten tarkistus vertaa mittaria asettamaasi suurimpaan tehoon vain, kun mittarissa ei voi olla tällaista vastusta. Jätä tyhjäksi, jos et tiedä."
         }
       },
       "hot_water_tank": {
@@ -2589,6 +2591,12 @@
         "direct": "Patterit tai puhallinkonvektorit",
         "slab": "Lattialämmitys",
         "none": "Ei lämmönluovutinta"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Kyllä",
+        "no": "Ei"
       }
     }
   },

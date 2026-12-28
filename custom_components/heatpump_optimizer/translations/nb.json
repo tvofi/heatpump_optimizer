@@ -1777,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Kapasitetsbegrenset (nattmodus)",
           "heat_pump_supply_temp_entity": "Turvanntemperatur",
           "heat_pump_return_temp_entity": "Returtemperatur",
-          "after_save": "Etter lagring"
+          "after_save": "Etter lagring",
+          "heater_on_power_meter": "Elkolbe på effektmåleren"
         },
         "data_description": {
           "heat_pump_mode_entity": "Valgfritt. Pumpens egen modusvelger - kjøling, oppvarming, varmtvann eller en kombinasjon av to. Bare lesing, med mindre Styring av pumpedrift er satt til Styr eller Ingen kjølekrets er på. En pumpe i en modus med bare kjøling eller bare varmtvann kan ikke varme huset, og en i en modus med bare oppvarming kan ikke lage varmtvann, så uten dette kan planen love varme pumpen for øyeblikket ikke kan levere. Hvis feltet står tomt, antar optimalisereren at pumpen kan alt.",
@@ -1798,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Valgfritt. På mens pumpen går med redusert kompressorhastighet, som de fleste enheter kaller nattmodus eller stille modus. Det pumpen trekker og leverer da er ikke det den ville gjort uten begrensning, så optimalisereren slutter å lære effektivitet og kapasitet fra de intervallene. Den fortsetter å bruke den målte effekten til kostnads- og varmeregnskap, fordi en kompressor med begrenset hastighet fortsatt trekker akkurat det måleren sier.",
           "heat_pump_supply_temp_entity": "Valgfritt. Vanntemperaturen pumpen sender ut til varmesystemet. Optimalisereren leser den og lærer hvor langt systemet ditt avviker fra sin egen værkurve, for eksempel en kurve satt brattere enn modellens. Å tilordne sensoren endrer også den planlagte effektiviteten og kostnaden for varmtvann, fordi planen da regner med at pumpens vann er varmere enn tanken det varmer. Alene registreres det lærte avviket bare. Det endrer planer og kostnader bare når \"Prissett løftet i turtemperatur (ingen shuntventil)\" på siden for varmesystemet er på; ellers absorberer den lærte effektiviteten fortsatt det ekstra arbeidet med å presse varmere vann. Mest nyttig på et system uten buffertank, der pumpen mater radiatorene eller gulvslyngene direkte.",
           "heat_pump_return_temp_entity": "Valgfritt. Vanntemperaturen som kommer tilbake til pumpen. Merk hvilket rør dette er: det er pumpens egen retur. På et system der pumpen mater gulvslyngene direkte er det også gulvets retur og kan være samme sensor du allerede valgte for returtemperatur for gulvvarme. Bak en buffertank eller en shuntventil er det helt annet vann, og å sette pumpens retur i feltet for gulvretur gir et feil estimat av platetemperaturen.",
-          "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
+          "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre.",
+          "heater_on_power_meter": "Er det en elkolbe uten eget signal på denne måleren? Oppsettskontrollen sammenligner måleren med den høyeste effekten du har oppgitt bare når ingen slik elkolbe kan være på den. La feltet stå tomt hvis du ikke vet."
         }
       },
       "hot_water_tank": {
@@ -2589,6 +2591,12 @@
         "direct": "Radiatorer eller viftekonvektorer",
         "slab": "Gulvvarme",
         "none": "Ingen varmeavgiver"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nei"
       }
     }
   },

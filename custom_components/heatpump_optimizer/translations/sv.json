@@ -1777,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
           "heat_pump_supply_temp_entity": "Framledningstemperatur",
           "heat_pump_return_temp_entity": "Returtemperatur",
-          "after_save": "Efter sparande"
+          "after_save": "Efter sparande",
+          "heater_on_power_meter": "Elpatron på effektmätaren"
         },
         "data_description": {
           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning eller Ingen kylkrets är på. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
@@ -1798,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Valfritt. På medan pumpen går med sänkt kompressorvarvtal, vilket de flesta aggregat kallar nattläge eller tystläge. Vad pumpen drar och levererar då är inte vad den skulle göra obegränsad, så optimeringen slutar lära sig verkningsgrad och kapacitet av de intervallen. Den fortsätter använda den uppmätta effekten för kostnad och energiredovisning, eftersom en varvtalsbegränsad kompressor ändå drar exakt det mätaren säger.",
           "heat_pump_supply_temp_entity": "Valfritt. Vattentemperaturen pumpen skickar ut till värmesystemet. Optimeringen läser av den och lär sig hur långt din anläggning ligger från modellens egen framledningskurva, till exempel en kurva som är brantare inställd än modellens. Att ange givaren ändrar också den planerade verkningsgraden och kostnaden för varmvatten, eftersom planen då räknar med att pumpens vatten är varmare än tanken det laddar. På egen hand registreras den inlärda avvikelsen bara. Den påverkar planer och kostnader endast när \"Prissätt framledningstemperaturens lyft (ingen shuntventil)\" på sidan för värmesystemet är på; annars tar den inlärda verkningsgraden fortfarande upp det extra arbetet med att trycka ut varmare vatten. Mest användbart på en anläggning utan ackumulatortank, där pumpen matar radiatorerna eller golvslingorna direkt.",
           "heat_pump_return_temp_entity": "Valfritt. Vattentemperaturen som kommer tillbaka till pumpen. Tänk på vilket rör det gäller: det är pumpens egen retur. På en anläggning där pumpen matar golvslingorna direkt är det också golvets retur, och kan vara samma givare som du redan valt för golvets returtemperatur. Bakom en ackumulatortank eller en shuntventil är det helt annat vatten, och att lägga pumpens retur i fältet för golvets retur ger en felaktig uppskattning av betongplattans temperatur.",
-          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
+          "heater_on_power_meter": "Går en elpatron utan egen signal genom den här mätaren? Inställningskontrollen jämför mätaren med den högsta effekt du angett bara när ingen sådan elpatron kan gå genom den. Lämna tomt om du inte vet."
         }
       },
       "hot_water_tank": {
@@ -2589,6 +2591,12 @@
         "direct": "Radiatorer eller fläktkonvektorer",
         "slab": "Golvvärme",
         "none": "Ingen värmeavgivare"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
       }
     }
   },
