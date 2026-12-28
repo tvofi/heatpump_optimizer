@@ -11113,6 +11113,7 @@
   ],
   "tests/entities.py": [
    "LICENSE",
+   "dev/audit/config/bundles.json",
    "dev/audit/config/objective.json",
    "dev/audit/harnesses/r10_ci_layout_u5/run_part.py",
    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
