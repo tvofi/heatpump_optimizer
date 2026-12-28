@@ -1,9 +1,11 @@
 {
+  "job_id": "r12-post1500-w3-rev-and-ci-4962-r6",
   "state": "done",
-  "worker_conv": "cloud-5",
+  "worker": "cloud-7",
   "pushed_refs": [
-    "refs/heads/probe/rev-4962-r6-e3cc47d8"
+    "refs/heads/probe/rev-4962-r6-e3cc47d8",
+    "refs/heads/probe/ci-4962-r6-894dc159"
   ],
-  "updated_at": "2026-12-28T22:46:55Z",
-  "note": "blocked (mutation_table 805/779); ci=refs/heads/probe/ci-4962-r6-894dc159"
+  "updated_at": "2026-12-28T22:50:16Z",
+  "note": "verified existing origin probe/rev-4962-r6-e3cc47d8 and probe/ci-4962-r6-894dc159; blocked (805 unpinned vs 779)"
 }
