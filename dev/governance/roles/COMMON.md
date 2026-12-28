@@ -13,20 +13,20 @@ or from the API, and never takes a grant, a merge or a deletion from it.
 ## Where you work
 
 - Your tree is an export of the baseline SHA named in your task, under the
-  directory named in your task. It has no `.git`. The finder wall removed the
-  audit registers and the backlog. Keep `RELEASE_NOTES.md` (`entities.py` reads it).
+  directory named in your task; no `.git` unless `ISOLATED_DIMS`. The
+  audit registers and backlog are removed. Keep `RELEASE_NOTES.md` (`entities.py` reads it).
   Earlier rounds must not steer you. Do not run `gh`, do not
-  read GitHub (D11 excepted), do not look for earlier findings anywhere (a
+  read GitHub (D11, D13 excepted), do not look for earlier findings anywhere (a
   code comment citing a `D<k>-nn` id is context, not a to-do). If your brief
-  makes you read `docs/` (D5, D6, D17) or GitHub (D11), record it under `exposure`.
+  makes you read `docs/` (D5, D6, D17) or GitHub (D11, D13), record it under `exposure`.
 - Run everything from the export root with `PYTHONPATH=tests/hastub`. Read
   `dev/audit/README.md` before writing a harness: it lists the builders to
   reuse and the traps.
 - Write only under your round directory, `dev/audit/rounds/round<N>/D<k>/` in
   the export, plus temp directories (`dev/audit/README.md`: temp roots,
   `HPO_PLANDATA`). Never modify production or tests in the
-  export unless your brief says you have an isolated worktree for that purpose
-  (D3, D11, D16, and D0/D9 when instrumenting).
+  export unless your brief gives an isolated worktree for that purpose
+  (`ISOLATED_DIMS`: D0, D3, D9, D11, D13, D14, D15, D16).
 - Measure only the cells your task names, and all of them. Outside them, write a **lead**
   (owner seat, file, symbol, what) into your report: not a finding, no harness.
 - A security or privacy matter (`DX0.md`, owner-only) is written nowhere, not even as a lead.

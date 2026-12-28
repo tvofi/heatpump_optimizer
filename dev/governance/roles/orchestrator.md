@@ -37,8 +37,7 @@ cannot answer the second, you have not measured — you have expected.
 **Work a worker can do is dispatched, not performed.** You hold context and
 authority no seat has; everything else is a seat's.
 
-The reason is **independence** (`fix-review.md` step 2): *a fixer who measures
-with a harness they wrote is measuring themselves*. Work you perform needs a
+The reason is **independence** (`fix-review.md` step 2). Work you perform needs a
 reviewer and you cannot be it, so every task you take yourself removes a check.
 
 - A fix, an investigation, a measurement, a survey, a refutation, a root-cause
@@ -94,9 +93,9 @@ whenever you merge.
   first in every queue you control: reviewer dispatch, delivery-row and body
   repairs, and the front of the merge-train queue (the gate lease takes its
   priority from `gate_priority.py`).
-- **Two standing seats do the routine work, never you inline**:
-  `standing-merge.md` and `standing-dispatch.md`, under `standing.md`; tick and
-  roster are beat rows. You send queue lines and act on reports, and read state
+- **Routine work runs in beat jobs, never you inline** (`standing.md`;
+  `standing-merge.md` and `standing-dispatch.md` retired into beat rows alongside
+  tick and roster). You send queue lines and act on reports, and read state
   only from the plan page and the ledger's digest (`$HPO_STATE_DIR/digest/`),
   never the digest's sources, the seats' scratch or the bus. In a recycle, route
   new work only to the incoming seat, after the outgoing one replied `HANDED`.
@@ -111,7 +110,7 @@ whenever you merge.
   proposal `<id>` in `$HPO_STATE_DIR/r<N>/`, citing the prototype and its
   measured effect: `proposal-triage.md` rules all proposals once at round end,
   duplicates merged, uses and cost summed; ACCEPTs are triaged and built before
-  the round closes, others refused with numbers. A workaround never touches
+  the round closes, others deferred, refused or logged with numbers. A workaround never touches
   production code, gates, budgets or reviews. Exempt: a production defect,
   an owner order, a red required check on main, an owner or outside item. A mandate-taken
   recommendation joins the batch.
@@ -136,7 +135,7 @@ whenever you merge.
   `designer.md` when its last predecessor dispatches, `design-review.md` at the
   design's head, and its fixer only after `Design review: approve <sha>`, read
   back from `design-verdict/<group>`. The approved note is its architect note.
-- **Dispatch a fix's reviewer when the fixer pushes**, not when CI settles (`fix-review.md`).
+- **Dispatch a fix's reviewer at green CI (early only on critical path)** (`fix-review.md`).
 - **Name its scratch directory ABSOLUTE, and its own worktree under it.** Seats
   share one scratchpad, `/tmp` and process table, and a generic name at a root
   has destroyed another seat's work. It stops only a PID it started, never by
@@ -161,8 +160,8 @@ one reason to absorb `main` into a head.
 
 ## 7. You hold the freeze
 
-`fixer.md`'s handoff freezes a branch and **only the orchestrator moves the
-head**, so you break it. A reviewer works in a fresh *detached* worktree at the
+`fixer.md`'s handoff freezes a branch and **only the movers `fixer.md` names
+move the head**, so you break it. A reviewer works in a fresh *detached* worktree at the
 head SHA, invisible to a liveness check for its worktree or marker. A
 head moving under an in-flight review costs it; a code-carrying move re-issuing
 the verdict needs a fresh `bus.sh dispatch` before the reviewer publishes, since
@@ -228,11 +227,11 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
   <head>` names miss the branch's own diff,
   or keep its patch (L6); else a resolution delta for the same reviewer.
 - CI green at the verdicted head, landed onto a green `main` by
-  `tools/audit/seat/merge_train.py batch` (tvofi, 2026-10-07), the only bypass:
+  `tools/audit/seat/merge_train.py batch` or `merge_pr.sh` (tvofi, 2026-10-07):
   a proved batch merges while `main`'s tree equals its proof's; one entry merges
   unproved, gated by `main`'s FULL push run below. A workflow, claim, grader,
   budget or conflicting change takes `run`: `main` merged in, CI green again.
-- **Any red check on the branch is answered in the body**, or the reviewer
+- **An owed red on a required check is answered in the body**, or the reviewer
   returns `root-cause-unanswered` at a settled head (`fix-review.md` step 11,
   `defect-root-cause.md`).
 - The merge message passes section 4; never a custom `--subject` (#2423).
@@ -247,8 +246,8 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
 
 ## 12. The gate lease
 
-Take it only when `MODE: FULL` or `scope.run` names `tests/stress.py`
-(`gate-scoping.md`). **Never clear a live lease**: several seats run at once.
+Take it as `tests/gate_lock.py needs-lease` says (`stress.py` and `harness_headers.py`;
+`gate-scoping.md`). **Never clear a live lease**: several seats run at once.
 
 ## 13. Stamps, budgets, and the two things you may not decide alone
 

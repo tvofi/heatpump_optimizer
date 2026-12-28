@@ -1830,8 +1830,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # topics -- with no topic stored the coordinator runs no MQTT surface at
     # all, so the form's suggestion and the key's absence must agree, and an
     # untouched heat_curve save stays the no-op #100 promised. A user with
-    # an ECL110 types their topics; DEFAULT_*_TOPIC still fills a key left
-    # alone only when the surface exists (coordinator._ecl110_topic).
+    # an ECL110 types their topics; ``EntryConfig`` defaults all three empty,
+    # and ``heat_curve`` publishes nothing while both command topics are empty.
     _F("heat_curve", CONF_ECL110_DISPLACE_SET_TOPIC, "", str),
     _F("heat_curve", CONF_ECL110_COMMAND_TOPIC, "", str),
     _F("heat_curve", CONF_ECL110_STATE_TOPIC, "", str),
