@@ -56,7 +56,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .valve_store import floor_weighted_room, valve_ua
+from .valve_store import valve_ua
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -217,74 +217,20 @@ def _zone_heat_loss(plant: ThermalParameters) -> float:
 def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
     """The candidate's steady state and hold heat power (kW), sensor at ``observed``.
 
-    The house held its temperature before the experiment, so the hidden
-    stores start where the candidate's own heat balance puts them. One zone:
-    the slab sits the hold's offset above the room. Two zones (#1524): the
-    sensor is the upper zone, the hold's heat Q splits by
-    ``radiator_power_fraction`` between it and the slab under the hidden
-    lower zone, and the two zones' balance is linear in (Q, T_lower). Behind a
-    throttling valve (R8-P5c) the tank is a hidden store too: wide open, each
-    circuit draws its emitter UA times (tank - its zone), so the balance of the
-    two zones, the slab and the tank is linear in (Q, T_lower, T_slab, T_tank).
-    Zone groups solve the same balance over every group (:func:`_held_groups`).
+    The house held its temperature before the experiment, so the hidden stores
+    start where the candidate's own heat balance puts them (:func:`_held_groups`).
     """
-    p = model.params
-    if p.nzone_active:
-        return _held_groups(model, observed, outdoor)
-    k_slab = p.slab_heat_transfer_floored
-    gains = p.internal_gains
-    if not p.two_zone_enabled:
-        ua = p.heat_loss_coefficient * p.house_heat_loss_scale
-        q_hold = ua * (observed - outdoor) - gains
-        return ThermalState(
-            room_temperature=observed,
-            slab_temperature=observed + q_hold / k_slab,
-            outdoor_temperature=outdoor,
-            upper_floor_temperature=observed,
-        ), float(q_hold)
-    area, rad, k_i = p.upper_floor_area_ratio, p.radiator_power_fraction, p.inter_zone_transfer
-    u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
-    u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
-    up_rhs = u_up * (observed - outdoor) + k_i * observed - gains * area
-    lo_rhs = -u_lo * outdoor - k_i * observed - gains * (1.0 - area)
-    if not is_throttling(p.mixing_valve_mode):
-        (q_hold, lower), *_ = np.linalg.lstsq(
-            np.array([[rad, k_i], [1.0 - rad, -(u_lo + k_i)]]),
-            np.array([up_rhs, lo_rhs]), rcond=None,
-        )
-        slab = lower + (1.0 - rad) * q_hold / k_slab
-        tank = ThermalState.buffer_tank_temperature
-    else:
-        e = p.max_electrical_power * p.cop_nominal_floored / p.emitter_design_delta_t_floored
-        a_r, a_f, k_b = rad * e, (1.0 - rad) * e, p.buffer_tank_heat_loss_coefficient
-        (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
-            np.array([
-                [0.0, k_i, 0.0, a_r],
-                [0.0, -(u_lo + k_i + k_slab), k_slab, 0.0],
-                [0.0, k_slab, -(a_f + k_slab), a_f],
-                [1.0, 0.0, a_f, -(a_r + a_f + k_b)],
-            ]),
-            np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
-            rcond=None,
-        )
-    return ThermalState(
-        room_temperature=floor_weighted_room(observed, lower, area),
-        slab_temperature=float(slab),
-        outdoor_temperature=outdoor,
-        upper_floor_temperature=observed,
-        lower_floor_temperature=float(lower),
-        buffer_tank_temperature=float(tank),
-    ), float(q_hold)
+    return _held_groups(model, observed, outdoor)
 
 
 def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
-    """:func:`_held_equilibrium` of zone groups, the first one's thermometer at ``observed``.
+    """:func:`_held_equilibrium` over ``params.zones``, the first zone's thermometer at ``observed``.
 
-    A slab passes on what its emitter gives it, so each group's air takes
-    ``share * Q``, or behind a wide-open valve ``draw * (tank - air)``. The groups'
+    A slab passes on what its emitter gives it, so each zone's air takes
+    ``share * Q``, or behind a wide-open valve ``draw * (tank - air)``. The zones'
     air is then linear in one figure, ``Q`` or the tank, which ``observed`` fixes.
     """
-    p, zones = model.params, zone_arrays(model.params.zone_groups)
+    p, zones = model.params, zone_arrays(model.params.zones)
     loss = zone_loss(model, [0.0], [0.0])[0]
     free = loss * outdoor + p.internal_gains * zones.area_share
     balance = np.diag(loss + zones.conductance.sum(axis=1)) - zones.conductance
@@ -292,13 +238,13 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     gives = zones.emitter_share
     if valved:
         ua = gives * valve_ua(p)
-        gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
+        gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
         balance = balance + np.diag(gives)
     rest, per_unit = np.linalg.solve(balance, np.stack([free, gives], axis=1)).T
     driver = (observed - rest[0]) / per_unit[0]
     air = rest + per_unit * driver
     heat = gives * (driver - air) if valved else gives * driver
-    slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab)
+    slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))
     tank = driver if valved else ThermalState.buffer_tank_temperature
     stood = p.buffer_tank_heat_loss_coefficient * (driver - p.buffer_room_temp) if valved else 0.0
     state = ThermalState(outdoor_temperature=outdoor, buffer_tank_temperature=float(tank))
@@ -450,11 +396,7 @@ class HousePlant:
         ``capacity`` their mass, as :meth:`SystemIdentification.arm` seeds the
         fit -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
-        two_zone = p.two_zone_enabled
-        if p.several_zones and p.nzone_active:
-            mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
-        else:
-            mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
+        mass = (sum(g.thermal_mass_kwh_per_k for g in p.zone_groups) if p.several_zones and p.nzone_active else p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass)
         return cls(
             ua=p.house_heat_loss_base * p.house_heat_loss_scale,
             capacity=mass,
@@ -831,7 +773,7 @@ def _simulate_slab_path(
 #: tau in [0.1, 200] -- so this band only stops the *divergence* the audit
 #: measured (R6 D7-03 #1396/#1397): a candidate whose log-UA walks outward
 #: makes ``np.exp`` overflow to +inf (an OverflowError inside
-#: ``ThermalModel._substeps_and_loss``' ``int(np.ceil(...))``) or, staying
+#: ``zone_physics.nzone_substeps``' ``math.ceil(...)``) or, staying
 #: finite at ~1e19 kW/K, drives the rollout's substep count to ~2.6e17 and
 #: hangs the event loop. ``exp`` over this band is finite and keeps the worst
 #: substep count bounded (the loose bound is ~4-5 decades outside the seed on

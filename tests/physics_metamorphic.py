@@ -85,7 +85,8 @@ def _two_zone_equilibrium(
     """Exact steady-state ``(q_thermal_kw, t_lower, t_slab)`` at ``target_upper_c``."""
     p = model.params
     r = p.radiator_power_fraction
-    u_u, u_l = model._zone_loss(0.0, 0.0)
+    from heatpump_optimizer import zone_groups as zg_mod
+    u_u, u_l = zg_mod.zone_loss(model, [0.0], [0.0])[0]
     g_u = p.internal_gains * p.upper_floor_area_ratio
     g_l = p.internal_gains * (1.0 - p.upper_floor_area_ratio)
     c = p.inter_zone_transfer
@@ -97,6 +98,41 @@ def _two_zone_equilibrium(
     q_th, t_lower = np.linalg.solve(mat, rhs)
     t_slab = t_lower + (1.0 - r) * q_th / p.slab_heat_transfer
     return float(q_th), float(t_lower), float(t_slab)
+
+
+
+def _exact_step_mean_air(
+    zones, u_eff: np.ndarray, air0: np.ndarray, slab0: np.ndarray,
+    free_kw: np.ndarray, emit_kw: np.ndarray, outdoor_temp: float, dt_hours: float,
+) -> np.ndarray:
+    """Mean air temperature over ``[0, dt_hours]`` for the exact constant-input linear step (8-point Gauss-Legendre)."""
+    k = len(zones.c_air)
+    slabs = np.flatnonzero(zones.is_slab)
+    n_tot = k + len(slabs)
+    g = np.zeros((n_tot, n_tot))
+    g[:k, :k] = -zones.conductance
+    idx = np.arange(k)
+    g[idx, idx] += u_eff + zones.conductance.sum(axis=1) + zones.k_slab
+    s_idx = k + np.arange(len(slabs))
+    g[slabs, s_idx] = g[s_idx, slabs] = -zones.k_slab[slabs]
+    g[s_idx, s_idx] = zones.k_slab[slabs]
+    c = np.concatenate([zones.c_air, zones.c_slab[slabs]])
+    q = np.zeros(n_tot)
+    q[:k] = free_kw + u_eff * outdoor_temp
+    for j in range(k):
+        q[zones.heated[j]] += emit_kw[j]
+    x0 = np.concatenate([air0, slab0[slabs]])
+    root = np.sqrt(c)
+    rate, mode = np.linalg.eigh(g / (root[:, None] * root))
+    nodes, weights = np.polynomial.legendre.leggauss(8)
+    ts = 0.5 * dt_hours * (nodes + 1.0)
+    mean_x = np.zeros(n_tot)
+    for t, w in zip(ts, weights):
+        dec = np.maximum(rate * t, np.finfo(np.float64).tiny)
+        phi = (mode * np.exp(-dec)) @ mode.T * (root / root[:, None])
+        gain = (mode * (-np.expm1(-dec) / dec * t)) @ mode.T / (root[:, None] * root)
+        mean_x += 0.5 * w * (phi @ x0 + gain @ q)
+    return mean_x[:k]
 
 
 def _step_energy_residual(
@@ -119,6 +155,7 @@ def _step_energy_residual(
     Returns stored energy change minus net boundary inflows times ``dt_hours``.
     Internal transfers cancel identically across coupled stores.
     """
+    from heatpump_optimizer import zone_groups as zg_mod
     p = model.params
     throttled = p.mixing_valve_mode in tm_mod.mixing_valve.THROTTLING_MODES
     two_tank = p.two_zone_enabled and throttled and valve_store.two_tank_active(p, state)
@@ -137,10 +174,25 @@ def _step_energy_residual(
     q_wood_ref = model._step_wood_refused
 
     if p.two_zone_enabled:
-        u_u, u_l = model._zone_loss(wind_speed, precipitation)
-        q_env_loss = u_u * (state.upper_floor_temperature - outdoor_temp) + u_l * (
-            state.lower_floor_temperature - outdoor_temp
-        )
+        u_eff = zg_mod.zone_loss(model, [wind_speed], [precipitation])[0]
+        zones = zg_mod.zone_arrays(p.zones)
+        q_buf_loss_pre = p.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - p.buffer_room_temp)
+        if throttled:
+            # Infer actual emitter delivery per circuit from tank draw (exact mean requires emitter heat)
+            flow_set = valve_store.nzone_flow_set(p, u_eff[None], [outdoor_temp], None)[0]
+            circ = valve_store.zone_circuits(p)
+            node = zones.node(*zg_mod.zone_temperatures(p, state))[:, None]
+            tanks = (np.array([state.buffer_tank_temperature]),
+                     np.array([state.wood_tank_temperature]) if two_tank and state.wood_tank_temperature is not None else None)
+            exo_eff = q_buf_exo if q_buf_exo >= 0.0 else float(valve_store.combi_net_floored_kw(p.dhw_store, state.buffer_tank_temperature, q_buf_exo, dt_hours))
+            charge = q_pump + (0.0 if two_tank else q_ext) + exo_eff
+            got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, None)
+            emit_kw = got.stores[:, 0] + (0.0 if got.source is None else got.source[:, 0])
+        else:
+            emit_kw = zones.emitter_share * (q_pump + q_ext - q_buf_ref)
+        free_kw = zones.solar_share * q_solar + zones.area_share * q_int
+        air_mean = _exact_step_mean_air(zones, u_eff, *zg_mod.zone_temperatures(p, state), free_kw, emit_kw, outdoor_temp, dt_hours)
+        q_env_loss = float(np.dot(u_eff, air_mean - outdoor_temp))
         d_e = (
             p.upper_floor_thermal_mass * (nxt.upper_floor_temperature - state.upper_floor_temperature)
             + p.lower_floor_thermal_mass * (nxt.lower_floor_temperature - state.lower_floor_temperature)
@@ -156,8 +208,20 @@ def _step_energy_residual(
         q_net = q_pump + q_ext + q_solar + q_int + q_src + q_buf_exo - q_env_loss - q_buf_loss - q_wood_loss - q_buf_ref - q_wood_ref
         return float(d_e - q_net * dt_hours)
 
-    u_eff = model.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind_speed, precipitation)
-    q_env_loss = u_eff * (state.room_temperature - outdoor_temp)
+    u_arr = zg_mod.zone_loss(model, [wind_speed], [precipitation])[0]
+    u_eff = float(u_arr[0])
+    zones = zg_mod.zone_arrays(p.zones)
+    if throttled:
+        c_buf = valve_store.buffer_capacity(p)
+        q_buf_loss_pre = p.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - p.buffer_room_temp)
+        emit_1 = (q_pump + q_ext + q_src + q_buf_exo - q_buf_loss_pre - q_buf_ref
+                  - c_buf * (nxt.buffer_tank_temperature - state.buffer_tank_temperature) / dt_hours)
+        emit_kw = np.array([emit_1])
+    else:
+        emit_kw = zones.emitter_share * (q_pump + q_ext - q_buf_ref)
+    free_kw = zones.solar_share * q_solar + zones.area_share * q_int
+    air_mean = _exact_step_mean_air(zones, u_arr, *zg_mod.zone_temperatures(p, state), free_kw, emit_kw, outdoor_temp, dt_hours)
+    q_env_loss = float(u_eff * (air_mean[0] - outdoor_temp))
     d_e = (
         p.room_thermal_mass * (nxt.room_temperature - state.room_temperature)
         + p.slab_thermal_mass * (nxt.slab_temperature - state.slab_temperature)
@@ -335,8 +399,8 @@ def _check_dimensional_round_trips(rec: Results, rng: np.random.Generator) -> No
     )
 
 
-def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
-    """Run an 8-hour constant-weather flat-price solve from equilibrium."""
+def _flat_case(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
+    """The optimizer and inputs of an 8-hour constant-weather flat-price day from equilibrium."""
     cfg = house(two_zone=two_zone, dhw=False, mixing_valve_mode=valve)
     params = tm_mod.ThermalParameters.from_config(cfg)
     params.dhw_enabled = False
@@ -369,12 +433,123 @@ def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float,
     )
     n = 16
     start = datetime(2026, 1, 15, tzinfo=_STHLM)
-    return opt.optimize(inputs=solve_inputs(
+    return opt, solve_inputs(
         initial_state=state,
         prices=np.full(n, flat_price),
         outdoor_temps=np.full(n, outdoor_c),
         start_time=start,
-    ))
+    )
+
+
+def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
+    """Solve :func:`_flat_case`."""
+    opt, inputs = _flat_case(two_zone, valve, outdoor_c, flat_price, carnot=carnot)
+    return opt.optimize(inputs=inputs)
+
+
+def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[str, float], str]:
+    """What one fixed tank charge saves at a flat price: as production credits it, and control.
+
+    Two fixed plans, no solve: hold the house, and hold it with the last
+    ``steps`` steps at full power. The extra electricity is paid at the flat
+    price; production credits the extra heat twice, in the savings settlement
+    (``_deferred_energy_cost``) and in the objective (``_terminal_cost``). At a
+    flat price heat bought early saves nothing, so either net saving above zero
+    is an over-credit. The solver may or may not ship such a plan, by its BLAS
+    kernel; these figures do not depend on it.
+
+    The control prices each tank kelvin at the COP the simulation charges at
+    that temperature (a fine midpoint sum), and the slab and room at the plain
+    curve, each up to its cap, the objective's tank share times its survival.
+    """
+    price = 1.5
+    opt, inputs = _flat_case(False, "smart_read", outdoor_c, price, carnot=True)
+    model, p, state = opt.model, opt.model.params, inputs.state
+    prices, outdoor = inputs.forecast.prices, inputs.forecast.outdoor_temps
+    n, dt = len(prices), opt.config.dt_hours
+    q_need = p.heat_loss_coefficient * (21.0 - outdoor_c) - p.internal_gains
+    hold = np.full(n, q_need / model.compute_cop(outdoor_c))
+    charge = hold.copy()
+    charge[-steps:] = p.max_electrical_power
+    runs = [
+        model.simulate_trajectory(state, plan, tm_mod.WeatherSeries(outdoor_temps=outdoor), dt_hours=dt)
+        for plan in (hold, charge)
+    ]
+    ends = [
+        tm_mod.ThermalState(
+            room_temperature=r[0][-1], slab_temperature=r[1][-1],
+            outdoor_temperature=outdoor_c, buffer_tank_temperature=r[4][-1],
+        )
+        for r in runs
+    ]
+    paid = price * float(np.sum(charge - hold)) * dt
+    caps = opt._settlement_caps(outdoor)
+    terminal, _ = opt._terminal_cost(prices, outdoor)
+    left = [terminal(r[0], r[1], r[2], r[3], r[4]) for r in runs]
+    booked = {
+        "settlement": -paid - opt._deferred_energy_cost(ends[0], ends[1], prices, outdoor, caps=caps),
+        "objective": -paid - (left[1] - left[0]),
+    }
+    low, high = (min(e.buffer_tank_temperature, caps["buffer"]) for e in ends)
+    kelvin = low + (np.arange(400) + 0.5) * (high - low) / 400
+    tank = p.buffer_tank_thermal_mass * (high - low) * float(np.mean(
+        [1.0 / model.marginal_cop(outdoor_c, "buffer", store_temp=float(t)) for t in kelvin]))
+    mass = (
+        p.slab_thermal_mass * (min(ends[1].slab_temperature, caps["slab"]) - min(ends[0].slab_temperature, caps["slab"]))
+        + p.room_thermal_mass * (min(ends[1].room_temperature, caps["room"]) - min(ends[0].room_temperature, caps["room"]))
+    ) / model.compute_cop(outdoor_c)
+    survival = opt._buffer_survival(outdoor, None, caps["buffer"], None)
+    control = {
+        "settlement": price * (mass + tank) - paid,
+        "objective": price * (mass + survival * tank) - paid,
+    }
+    return booked, control, f"out={outdoor_c:.0f} steps={steps} paid={paid:.3f} buf={low:.2f}->{high:.2f}"
+
+
+def _held_drift(
+    two_zone: bool, valve: str, outdoor_c: float, *, direct: bool = False,
+    valve_target_c: float | None = None, sun_w_m2: float = 0.0,
+) -> tuple[float, float, float]:
+    """How far one hour of the thermostat moves its own held state, the floors' spread, and its need, kW."""
+    opt, inputs = _flat_case(two_zone, valve, outdoor_c, 1.0, carnot=valve != "none")
+    p = opt.model.params
+    if direct:
+        p.topology_layout_override = "valve_upper_direct_slab"
+    if valve_target_c is not None:
+        p.mixing_valve_target = valve_target_c
+    calm = tm_mod.WeatherSeries(
+        outdoor_temps=np.full(2, outdoor_c), wind_speeds=np.zeros(2), precipitation=np.zeros(2),
+        solar_radiation=np.full(2, sun_w_m2))
+    held = opt_mod._thermostat_held_state(opt.model, inputs.state, calm, 21.0, 0.5)
+    power, end = opt._compute_baseline_power(calm, inputs.state, 0.5, np.full(2, 21.0))
+    zones = ("upper_floor_temperature", "lower_floor_temperature", "slab_temperature")
+    moved = max(abs(getattr(end, z) - getattr(held, z)) for z in zones)
+    return moved, abs(held.upper_floor_temperature - held.lower_floor_temperature), float(power[0])
+
+
+def _uncapped_two_floor(outdoor_c: float) -> tuple[float, float]:
+    """A flat-price two-floor saving booked with no heat cap, and what its plan's cooler floors kept in.
+
+    With every stored kWh settled, at both ends, a flat price leaves one way to
+    save: lose less heat through the walls than the reference does.
+    """
+    opt, inputs = _flat_case(True, "none", outdoor_c, 1.5)
+    model, real = opt.model, opt._deferred_energy_cost
+    with mock.patch.object(opt, "_deferred_energy_cost", lambda *a, caps=None, **k: real(*a, **k)):
+        res = opt.optimize(inputs=inputs)
+    n, dt = len(res.power_schedule), opt.config.dt_hours
+    calm = tm_mod.WeatherSeries(
+        outdoor_temps=np.full(n, outdoor_c), wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n))
+    held = opt_mod._thermostat_held_state(model, inputs.state, calm, 21.0, dt)
+    ref = model.simulate_trajectory(held, np.asarray(res.baseline_power_schedule), calm, dt_hours=dt)
+    from heatpump_optimizer import zone_groups as zg_mod
+    u_upper, u_lower = zg_mod.zone_loss(model, [0.0], [0.0])[0]
+    ref_u, res_u = np.asarray(ref[2]), np.asarray(res.upper_temp_trajectory)
+    ref_l, res_l = np.asarray(ref[3]), np.asarray(res.lower_temp_trajectory)
+    kept = dt * (
+        u_upper * float(np.sum(0.5 * (ref_u[:-1] + ref_u[1:] - res_u[:-1] - res_u[1:])))
+        + u_lower * float(np.sum(0.5 * (ref_l[:-1] + ref_l[1:] - res_l[:-1] - res_l[1:]))))
+    return res.predicted_savings, 1.5 * kept / model.compute_cop(outdoor_c)
 
 
 def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> None:
@@ -405,6 +580,45 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         "flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at",
         -0.35 <= res_v.predicted_savings <= 0.05,
         f"sav={res_v.predicted_savings:.4f} def={res_v.deferred_energy_cost:.4f} buf={res_v.buffer_temp_trajectory[0]:.2f}->{res_v.buffer_temp_trajectory[-1]:.2f}",
+    )
+    cells = [_fixed_charge(out, steps) for out in (-10.0, 0.0, 7.0) for steps in (1, 2, 4)]
+    for term in ("settlement", "objective"):
+        worst = max(cells, key=lambda c: c[0][term])
+        rec.check(
+            f"flat-price 1z valved: the {term} credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)",
+            worst[0][term] <= 1e-9,
+            f"worst sav={worst[0][term]:.4f} {worst[2]}",
+        )
+        off = max(cells, key=lambda c: abs(c[0][term] - c[1][term]))
+        rec.check(
+            f"flat-price 1z valved: the {term} prices a tank charge at the COP of each kelvin it spans",
+            abs(off[0][term] - off[1][term]) <= 5e-3,
+            f"worst booked={off[0][term]:.4f} control={off[1][term]:.4f} {off[2]}",
+        )
+
+    for label, valve, direct in (("no valve", "none", False), ("valve", "smart_read", False), ("slab shunt", "manual", True)):
+        # A mild day, a winter day, and one past the pump, where the house has sagged to what the rating holds.
+        moved, spread, power = (list(v) for v in zip(*(
+            _held_drift(True, valve, out, direct=direct) for out in (12.0, 0.0, -32.0))))
+        rec.check(
+            f"two-floor held state ({label}): the reference's own step leaves it where it starts, floors apart",
+            max(moved) <= 2e-3 and min(spread) > 0.02 and 0.1 < power[0] < power[1] < power[2] <= 6.0,
+            f"moved={moved} K spread={spread} K power={power} kW",
+        )
+    one_circuit = {
+        "radiators at the curve's top, the slab shunt's tank above it": _held_drift(True, "manual", -10.0, direct=True, valve_target_c=18.0),
+        "sun-warmed floors, a circuit that draws nothing": _held_drift(True, "manual", 5.0, sun_w_m2=300.0, valve_target_c=18.0),
+    }
+    rec.check(
+        "two-floor held state: steady where one circuit is capped or idle",
+        all(moved <= 1e-6 and power > 0.0 for moved, _, power in one_circuit.values()),
+        repr(one_circuit),
+    )
+    saved, kept = _uncapped_two_floor(0.0)
+    rec.check(
+        "flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.05",
+        abs(saved - kept) <= 2e-3 and abs(saved) <= 0.05,
+        f"sav={saved:.4f} envelope={kept:.4f}",
     )
 
     res_2 = _flat_solve(True, "none", 0.0, 1.5)
@@ -598,7 +812,8 @@ def _check_energy_conservation(rec: Results, rng: np.random.Generator) -> None:
         max_step_err = 0.0
         cum_err = 0.0
         for i in range(steps):
-            n_sub, _, _ = model._substeps_and_loss(float(wi[i]), float(ra[i]), dt_h)
+            from heatpump_optimizer import zone_groups as zg_mod, zone_physics as zp_mod
+            n_sub = zp_mod.nzone_substeps(model.params, zg_mod.zone_arrays(model.params.zones), dt_h, valve_store.two_tank_active(model.params, state))
             step_dt = dt_h / n_sub
             nxt = model.simulate_step(
                 state, float(pw[i]), float(ot[i]), float(wi[i]), float(ra[i]), float(so[i]),
@@ -643,7 +858,8 @@ def _check_energy_conservation(rec: Results, rng: np.random.Generator) -> None:
     cfg_stiff = house(two_zone=True, dhw=False, mixing_valve_mode="smart_read", buffer_tank_volume=10.0)
     p_stiff = tm_mod.ThermalParameters.from_config(cfg_stiff)
     m_stiff = tm_mod.ThermalModel(p_stiff)
-    n_sub, _, _ = m_stiff._substeps_and_loss(0.0, 0.0, dt_h)
+    from heatpump_optimizer import zone_groups as zg_mod, zone_physics as zp_mod
+    n_sub = zp_mod.nzone_substeps(m_stiff.params, zg_mod.zone_arrays(m_stiff.params.zones), dt_h, False)
     st_s = tm_mod.ThermalState(
         room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
         slab_temperature=22.0, outdoor_temperature=-5.0, buffer_tank_temperature=60.0,
@@ -740,7 +956,8 @@ def _check_booked_vs_metered_parity(rec: Results, rng: np.random.Generator) -> N
                     batch_bad.append((cell, "wood", w_diff))
 
             p_el = float(sched[0])
-            n_sub_m, _, _ = model._substeps_and_loss(3.0, 0.0, dt_h)
+            from heatpump_optimizer import zone_groups as zg_mod, zone_physics as zp_mod
+            n_sub_m = zp_mod.nzone_substeps(model.params, zg_mod.zone_arrays(model.params.zones), dt_h, valve_store.two_tank_active(model.params, st))
             dt_m = dt_h / n_sub_m
             unforced_m = model.simulate_step(st, p_el, -2.0, 3.0, 0.0, 80.0, dt_hours=dt_m)
             cop = (
@@ -967,12 +1184,13 @@ def _apply_perturbation(name: str | None):
             yield
         return
     if name == "energy-sign-invert":
-        orig = tm_mod.ThermalModel._single_zone_rates
+        from heatpump_optimizer import zone_groups as zg_mod
+        orig = zg_mod.zone_loss
 
-        def _bad_rates(self, q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_kw=None):
-            return orig(self, q_slab_to_room, -q_loss, q_internal, q_solar, thermal_power, room_kw)
+        def _bad_loss(model, wind_speeds, precipitation):
+            return -orig(model, wind_speeds, precipitation)
 
-        with mock.patch.object(tm_mod.ThermalModel, "_single_zone_rates", _bad_rates):
+        with mock.patch.object(zg_mod, "zone_loss", _bad_loss), mock.patch.object(tm_mod, "zone_loss", _bad_loss):
             yield
         return
     if name == "dst-wall-clock":

@@ -118,10 +118,9 @@ def flow_setpoint(
     temperatures; the effective proportional gain is the emitter UA itself,
     in kW/K, which no step length can distort.
     """
-    q_hold = max(
-        0.0, heat_loss_coefficient * max(0.0, target_temp - outdoor_temp) - free_heat_kw
-    )
-    return target_temp + q_hold / max(emitter_ua, 1e-6)
+    dt = target_temp - outdoor_temp
+    q_hold = heat_loss_coefficient * (dt if dt > 0.0 else 0.0) - free_heat_kw
+    return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if emitter_ua > 1e-6 else 1e-6)
 
 
 def target_above_comfort(target: float, comfort_ceiling: float) -> bool:
@@ -137,19 +136,13 @@ def target_above_comfort(target: float, comfort_ceiling: float) -> bool:
 
 
 def audit_target(notices: Any, hass: Any, params: Any) -> None:
-    """Raise or clear the repair for a valve target above the comfort ceiling."""
+    """Raise or clear the repairs for a valve target above the comfort ceiling, and for a circuit that takes the water of a store
+    that also makes the hot water with no valve between. What is hot enough for the tap then heats that circuit's rooms too."""
     target, ceiling = params.mixing_valve_target, params.comfort_ceiling
     high = target_above_comfort(target, ceiling)
     notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,
                    {"target": f"{target:g}", "ceiling": f"{ceiling:g}"} if high else None)
-
-
-def emitter_delivery(*, mix_temp: float, zone_temp: float, ua: float) -> float:
-    """Heat one emitter circuit delivers at the mixed flow temperature, in kW.
-
-    Never negative: a valve can shut, but it cannot cool a house.
-    """
-    return max(0.0, ua * (mix_temp - zone_temp))
+    notices.report(hass, "combi_store_direct_slab", True if params.dhw_store.combi and not params.combi_store_limited else None)
 
 
 @dataclass(frozen=True)
@@ -257,3 +250,12 @@ class ValveTarget:
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
         self.commanded_c = None
+
+
+def can_schedule_store(params: Any) -> bool:
+    """Whether a hold schedule can be written to a real buffer store (#4586)."""
+    return bool(
+        params.mixing_valve_mode == MODE_SMART_WRITE
+        and params.valve_write_configured
+        and params.buffer_is_store
+    )

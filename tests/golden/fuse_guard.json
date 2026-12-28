@@ -896,6 +896,10 @@
   "avg_future_precip_mmh": 0.0,
   "avg_future_wind_ms": 2.0,
   "dhw_cooling_rate": 0.3,
+  "dhw_floor_breach_c": 0.419,
+  "dhw_floor_breach_causes": [
+   "idle_fuse"
+  ],
   "dhw_hold_hours": 28.0,
   "dhw_idle_min_temperature": 20.0,
   "dhw_in_demand_window": false,

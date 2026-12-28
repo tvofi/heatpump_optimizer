@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_cap_per_cop_kw GUARD_OFF 97b05f34",
-  "old": "    if params.pump_max_outlet_c is None:",
-  "reason": "Equivalent (GUARD_OFF, `if params.pump_max_outlet_c is None:` -> `if False:`): with no maximum outlet the mutant falls through to `dhw_heat_cap_kw(heat_per_cop_kw(params, params.max_electrical_power), temp, params.charge_offset_dhw_k, None)`, whose own first guard `if ceiling_c is None or ...: return None` returns the same None for every temp and offset; `heat_per_cop_kw` on the finite configured power is pure and cannot raise, so `dhw_cap_per_cop_kw` returns None on every input either way and the guard only spares a call.",
-  "verdict": "equivalent"
-}
