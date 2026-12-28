@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "42cfd2bcf75639f6c71ac962c236c90a",
-  "updated_at": "2026-12-28T15:05:07Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T20:04:29Z",
+  "note": "FAIL (replay.py 3/233 + stress.py 5/139 + harness_headers 1/119) ref=c6344a2891491ecdf6ec3eb69db2e2ea98af9cfb"
 }
