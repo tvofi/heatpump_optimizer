@@ -1334,8 +1334,8 @@ _hy_hot1h = _hy_vs.single_valve_rates(
     _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src)
 _hy_tiny = _hy_params(True, litres=2.0)
 _hy_tb = _hy_vs.two_zone_lift(
-    _hy_tiny, (25.0, 20.0, 40.0), 30.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
-_hy_tb_want = _hy_vs.buffer_capacity(_hy_tiny) * (40.0 - 20.0) / 0.25
+    _hy_tiny, (25.0, 20.0, 23.0), 24.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 15.0))
+_hy_tb_want = _hy_vs.buffer_capacity(_hy_tiny) * (23.0 - 20.0) / 0.25
 _hy_wood_st = ThermalState(buffer_tank_temperature=40.0, wood_tank_temperature=60.0)
 _hy_wood_p = _hy_params(True)
 _hy_wood_p.wood_tank_configured = True
@@ -1350,20 +1350,21 @@ R.check(
     and float(_hy_hot1[0]) == 0.0 and float(_hy_hot1[3]) == 0.0
     and all(float(x) == 0.0 for x in _hy_hot2h) and float(_hy_hot1h[0]) == 0.0
     and float(_hy_hot1h[3]) == 0.0
-    and abs(float(_hy_tb[0] + _hy_tb[1]) - _hy_tb_want) < 1e-12 and float(_hy_tb[2] + _hy_tb[3]) == 0.0
+    and float(_hy_tb[0]) == 0.0 and abs(float(_hy_tb[1]) - _hy_tb_want) < 1e-6
     and _hy_vs.two_tank_active(_hy_params(True), _hy_wood_st) is False
     and _hy_vs.two_tank_active(_hy_wood_p, _hy_wood_st) is True,
     f"hold {_hy_low_hold}; zone above {[float(x) for x in _hy_hot2]} / {float(_hy_hot1[0])}; "
     f"bounded {float(_hy_tb[0] + _hy_tb[1])} want {_hy_tb_want}",
 )
 
-# Stiff series step (alpha > 2): exponential step-averaging keeps tank_out monotonic and below max(flow_set, tank_in).
+# Stiff series step (alpha > 2): smooth step-averaged integration keeps tank_out monotonic across lift_c,
+# continuous across alpha = 1, accurate with thermal_power/q_buf_loss, and respects source.capacity_kw clipping.
 _hy_stiff_p = _hy_params(False, design_dt=15.0, litres=500.0)
 _hy_stiff_p.max_electrical_power = 8.0
 _hy_stiff_p.heat_loss_coefficient = 0.25
 _hy_stiff_src = _hy_vs.SourceStep(12.0, None, 5.0)
 _hy_stiff_fl = _hy_vs.valve_flow_set(_hy_stiff_p, None, -15.5, _hy_stiff_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_stiff_p))
-_hy_stiff_tanks = (30.0, 32.0, 34.0, 35.0, 36.0)
+_hy_stiff_tanks = (30.0, 32.0, 34.0, 35.0, 36.0, _hy_stiff_fl - 0.01, _hy_stiff_fl + 0.01, _hy_stiff_fl + 1.0)
 _hy_stiff_out0 = [
     tc + 0.25 * float(_hy_vs.single_valve_rates(
         _hy_stiff_p, tc, 29.96, 0.0, -15.5, _hy_stiff_p.heat_loss_coefficient, None, 0.25, _hy_stiff_src)[1])
@@ -1384,34 +1385,94 @@ for _tc in _hy_stiff_tanks:
     _sr, _sf, _, _ = _hy_vs.two_zone_lift(
         _hy_stiff_p2, (29.96, 29.96, _tc), _hy_stiff_fl, 0.0, _ql, 0.25, _hy_stiff_src)
     _hy_stiff_out2.append(_tc + 0.25 * float((-_sr - _sf - _ql) / _hy_stiff_c2))
+# Continuity across alpha = 1 (volume 1035 L vs 1034 L) and hold_temp_c=50 (fl=42.0 vs 42.5)
+_hy_a1_outs = []
+for _lit in (1035.0, 1034.0):
+    _pv = _hy_params(False, design_dt=15.0, litres=_lit)
+    _pv.max_electrical_power = 8.0
+    _pv.heat_loss_coefficient = 0.25
+    _hy_a1_outs.append(35.0 + 0.25 * float(_hy_vs.single_valve_rates(
+        _pv, 35.0, 29.96, 0.0, -15.5, _pv.heat_loss_coefficient, None, 0.25, _hy_stiff_src)[1]))
+_hy_h50_src = _hy_vs.SourceStep(12.0, 50.0, 5.0)
+_hy_h50_outs = []
+for _fl_h in (42.0, 42.5):
+    _ql_h = _hy_vs.buffer_loss_kw(_hy_stiff_p2, 35.0)
+    _sr, _sf, _, _ = _hy_vs.two_zone_lift(_hy_stiff_p2, (29.96, 29.96, 35.0), _fl_h, 0.0, _ql_h, 0.25, _hy_h50_src)
+    _hy_h50_outs.append(35.0 + 0.25 * float((-_sr - _sf - _ql_h) / _hy_stiff_c2))
+# 200-substep series_lift reference at thermal_power=12.0 kW (verifies pump + loss integration)
+_hy_ref_t = 35.0
+_hy_ref_ql = _hy_vs.buffer_loss_kw(_hy_stiff_p, 35.0)
+_hy_ref_q = _hy_vs.valve_ua(_hy_stiff_p) * (_hy_stiff_fl - 29.96)
+_hy_ref_cb = _hy_vs.buffer_capacity(_hy_stiff_p)
+for _ in range(200):
+    _rs, _ = _hy_vs.series_lift(
+        [(_hy_ref_q, 29.96)], _hy_stiff_fl, _hy_ref_t,
+        lambda d: _hy_vs.tank_bounded_draw(d, 12.0, _hy_ref_ql, _hy_ref_cb, _hy_ref_t, 29.96, 0.25 / 200),
+        _hy_stiff_src, 15.0)
+    _hy_ref_t += (0.25 / 200) * (12.0 - float(_rs[0]) - _hy_ref_ql) / _hy_ref_cb
+# Clipped source.capacity_kw=1.0 asymmetric two-zone case (no sign flip) + low hold_temp_c < flow_c
+_hy_clip2 = _hy_vs.two_zone_lift(
+    _hy_stiff_p2, (20.0, 35.0, 35.0), 45.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(1.0, None, 5.0))
+_hy_h50_mid = _hy_vs.two_zone_lift(_hy_stiff_p2, (29.96, 29.96, 45.0), 42.0, 0.0, 0.0, 0.25, _hy_h50_src)
+_hy_h50_uar, _hy_h50_uaf = _hy_vs.two_zone_uas(_hy_stiff_p2)
+_hy_h50_cs = [(_hy_h50_uar * (42.0 - 29.96), 29.96), (_hy_h50_uaf * (42.0 - 29.96), 29.96)]
+_hy_h50_t, _hy_h50_ref_st = 45.0, 0.0
+for _ in range(200):
+    _hs, _ = _hy_vs.series_lift(
+        _hy_h50_cs, 42.0, _hy_h50_t,
+        lambda d: _hy_vs.tank_bounded_draw(d, 0.0, 0.0, _hy_stiff_c2, _hy_h50_t, 29.96, 0.25 / 200),
+        _hy_h50_src, 15.0)
+    _hy_h50_ref_st += float(_hs[0] + _hs[1])
+    _hy_h50_t -= (0.25 / 200) * float(_hs[0] + _hs[1]) / _hy_stiff_c2
+_hy_eq_above = _hy_vs.two_zone_lift(_hy_stiff_p2, (50.0, 50.0, 52.0), 42.0, 0.0, 0.0, 0.25, _hy_h50_src)
+# Scalar-vs-batch parity on two_zone_lift
+_hy_b_t = np.array([30.0, _hy_stiff_fl - 0.01, _hy_stiff_fl + 0.01])
+_hy_b_z = np.full(3, 29.96)
+_hy_b_res = _hy_vs.two_zone_lift(_hy_stiff_p2, (_hy_b_z, _hy_b_z, _hy_b_t), _hy_stiff_fl, np.full(3, 12.0), np.zeros(3), 0.25, _hy_stiff_src)
+_hy_s_res = [_hy_vs.two_zone_lift(_hy_stiff_p2, (29.96, 29.96, float(t)), _hy_stiff_fl, 12.0, 0.0, 0.25, _hy_stiff_src) for t in _hy_b_t]
+_hy_par_diff = max(abs(float(_hy_b_res[k][i]) - float(_hy_s_res[i][k])) for i in range(3) for k in range(4))
 R.check(
-    "hybrid source at alpha > 2: tank_out is monotonic in tank_in and return water never "
-    "heats the store above max(flow_set, tank_in) in single- or two-zone valve steps",
+    "hybrid source step-averaged series_lift: monotonic across tank_c=lift_c, continuous across alpha=1, "
+    "integrates thermal_power/q_buf_loss accurately, respects source.capacity_kw clipping, and preserves scalar/batch parity",
     all(_hy_stiff_out0[i] <= _hy_stiff_out0[i + 1] + 1e-9 for i in range(len(_hy_stiff_tanks) - 1))
     and all(_hy_stiff_outp[i] <= _hy_stiff_outp[i + 1] + 1e-9 for i in range(len(_hy_stiff_tanks) - 1))
     and all(_hy_stiff_out2[i] <= _hy_stiff_out2[i + 1] + 1e-9 for i in range(len(_hy_stiff_tanks) - 1))
     and all(o <= max(_hy_stiff_fl, tc) + 1e-9 for tc, o in zip(_hy_stiff_tanks, _hy_stiff_out0))
-    and all(o <= max(_hy_stiff_fl, tc) + 1e-9 for tc, o in zip(_hy_stiff_tanks, _hy_stiff_out2)),
-    f"flow={_hy_stiff_fl:.2f} out0={[round(x,2) for x in _hy_stiff_out0]} outp={[round(x,2) for x in _hy_stiff_outp]} out2={[round(x,2) for x in _hy_stiff_out2]}",
+    and all(o <= max(_hy_stiff_fl, tc) + 1e-9 for tc, o in zip(_hy_stiff_tanks, _hy_stiff_out2))
+    and abs(_hy_a1_outs[1] - _hy_a1_outs[0]) < 0.02
+    and abs(_hy_h50_outs[1] - _hy_h50_outs[0]) < 0.5
+    and abs(_hy_stiff_outp[3] - _hy_ref_t) < 0.05
+    and abs(float(_hy_clip2[0] + _hy_clip2[1]) - (-1.0)) < 1e-6
+    and abs(float(_hy_clip2[2] + _hy_clip2[3]) - 1.0) < 1e-6
+    and _hy_par_diff == 0.0 and abs(float(_hy_h50_mid[0] + _hy_h50_mid[1]) - _hy_h50_ref_st / 200.0) < 0.05 and all(float(x) == 0.0 for x in _hy_eq_above),
+    f"flow={_hy_stiff_fl:.2f} out0={[round(x,2) for x in _hy_stiff_out0]} a1={_hy_a1_outs} h50={_hy_h50_outs} "
+    f"p12={_hy_stiff_outp[3]:.3f} ref={_hy_ref_t:.3f} clip={float(_hy_clip2[0]+_hy_clip2[1]):.3f} par={_hy_par_diff}",
 )
 
 # The single-zone step's balance: emitter heat is the store's share plus the
-# source's (invariant iii), and the tank pays only its share.
+# source's (invariant iii), and the tank pays only its share; at equilibrium
+# (thermal_power == q_buf_loss) with the tank at the return, the source carries
+# the whole curve delivery and the tank stays put.
 _hy_p = _hy_params(False)
 _hy_flow = _hy_vs.valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p))
 _hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
+_hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
+_hy_emit = _hy_vs.valve_ua(_hy_p) * (_hy_flow - 22.0)
+_hy_q0, _hy_dT0, _, _hy_src0 = _hy_vs.single_valve_rates(
+    _hy_p, _hy_ret, 22.0, _hy_loss, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_q, _hy_dT, _, _hy_src = _hy_vs.single_valve_rates(
     _hy_p, _hy_ret, 22.0, 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
-_hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
-_hy_emit = _hy_vs.valve_ua(_hy_p) * (_hy_flow - 22.0)
 R.check(
-    "hybrid source, single-zone step: with the tank at the return the slab gets the whole curve "
-    "delivery from the source and the tank keeps the pump's heat less its loss",
-    abs(float(_hy_q) - _hy_emit) < 1e-9 and abs(float(_hy_src) - _hy_emit) < 1e-9
-    and abs(float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p) - (3.0 - _hy_loss)) < 1e-9,
-    f"emitters {float(_hy_q):.6f} want {_hy_emit:.6f}, source {float(_hy_src):.6f}, "
-    f"tank {float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p):.6f} want {3.0 - _hy_loss:.6f}",
+    "hybrid source, single-zone step: with the tank at return and net power zero the source "
+    "carries the whole curve delivery; with positive pump power the warmed store shares the load "
+    "and tank balance holds exactly",
+    abs(float(_hy_q0) - _hy_emit) < 1e-9 and abs(float(_hy_src0) - _hy_emit) < 1e-9 and abs(float(_hy_dT0)) < 1e-9
+    and abs(float(_hy_q) - _hy_emit) < 1e-9 and 0.0 < float(_hy_src) < _hy_emit
+    and abs(float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p) - (3.0 - (float(_hy_q) - float(_hy_src)) - _hy_loss)) < 1e-9,
+    f"eq q0={float(_hy_q0):.6f} src0={float(_hy_src0):.6f} dT0={float(_hy_dT0):.6f}; "
+    f"p3 q={float(_hy_q):.6f} src={float(_hy_src):.6f} bal={float(_hy_dT)*_hy_vs.buffer_capacity(_hy_p):.6f}",
 )
 
 # D12 rows the kernel's source argument reaches beyond the arms above (owner
@@ -3996,9 +4057,9 @@ def _hb_curve(**cfg):
 
 def _hb_cells(**cfg):
     """(two-zone kernel, curve, per tank row: (space row, store row, replayed kWh)): under every
-    return (15), between return and curve (curve - 1 K) and above the curve (curve + 0.5 K)."""
+    return (15), between return and curve (curve - 1 K) and well above the curve (curve + 4.0 K)."""
     curve, out = _hb_curve(**cfg), []
-    for tank in (15.0, curve - 1.0, curve + 0.5):
+    for tank in (15.0, curve - 1.0, curve + 4.0):
         c = _hb_replayed(tank, **cfg)
         f = _hy_cm._freeze_facts(c)
         out.append((f.hybrid_source, f.hybrid_store_charge, _hy.observed(c).interval))
@@ -4007,22 +4068,22 @@ def _hb_cells(**cfg):
 
 _hb_zc = {k: _hb_cells(**v) for k, v in _HB_ZONES.items()}
 _hb_zr = {k: (two, [r[:2] for r in rows]) for k, (two, _, rows) in _hb_zc.items()}
-_hb_kwh28 = {k: _hy.observed(_hb_replayed(28.0, **v)).interval for k, v in (("one", _HB_ONE), ("two", _HB_2Z))}
+_hb_kwh29 = {k: _hy.observed(_hb_replayed(29.5, **v)).interval for k, v in (("one", _HB_ONE), ("two", _HB_2Z))}
 R.check(
     "the replayed interval on each zone layout (one / two on / auto): the source lifts each circuit "
     "to its own kernel's curve, so a tank under the return raises both rows, one between return and "
-    "curve the space row only, one above the curve neither, on two zones as on one; auto without a "
-    "zone key replays the one-zone figures exactly and auto with one the two-zone figures; the "
-    "two-zone curve sits below 28 C and the one-zone curve above it, so a 28 C tank delivers source "
-    "heat on one zone and none on two (review a0466dec's (2.8156, 0.0) against (0.0, 0.0))",
+    "curve the space row only, one staying above the curve neither, on two zones as on one; auto "
+    "without a zone key replays the one-zone figures exactly and auto with one the two-zone figures; "
+    "the two-zone curve sits below 29.5 C and the one-zone curve above it, so a 29.5 C tank delivers "
+    "source heat on one zone and none on two",
     all(rows == [(True, True), (True, False), (False, False)] for _, rows in _hb_zr.values())
     and [two for two, _ in _hb_zr.values()] == [False, True, False, True]
     and all(r[2][0] > 0.0 for _, _, rows in _hb_zc.values() for r in rows[:2])
     and all(r[2] == (0.0, 0.0) for _, _, rows in _hb_zc.values() for r in rows[2:])
     and _hb_zc["auto, no zone key"] == _hb_zc["one zone"] and _hb_zc["auto, a zone key"] == _hb_zc["two zones on"]
-    and _hb_zc["two zones on"][1] < 28.0 < _hb_zc["one zone"][1]
-    and _hb_kwh28["one"][0] > 0.0 and _hb_kwh28["two"] == (0.0, 0.0),
-    f"{_hb_zc} 28C={_hb_kwh28}",
+    and _hb_zc["two zones on"][1] < 29.5 < _hb_zc["one zone"][1]
+    and _hb_kwh29["one"][0] > 0.0 and _hb_kwh29["two"] == (0.0, 0.0),
+    f"{_hb_zc} 29.5C={_hb_kwh29}",
 )
 
 _HB_SMALL = {_hb_c.CONF_BUFFER_TANK_VOLUME: 10.0}
@@ -4039,12 +4100,13 @@ _hb_heat = {(z, v): _hb_heat_rows(**zc, **vc) for z, zc in (("one", _HB_ONE), ("
 _hb_heat_seen = list(_HB_METERS)
 R.check(
     "the replayed interval with a heat meter present or absent, on one zone and two: the step "
-    "receives the meter's kW as the pump's heat (absent: None, the draw times the COP); behind a "
-    "750 L tank the energy bound is slack, so the source's share, set by the tank against the curve "
-    "and return, moves by no bit; behind 10 L the bound binds, so more measured pump heat leaves the "
-    "source less to give (0 > 2 > 8 kW, strictly), and no meter differs from a metered 0 kW",
-    all(len(set(r)) == 1 for (z, v), r in _hb_heat.items() if v == "750 L")
-    and all(r[1] > r[2] > r[3] > 0.0 and r[0] != r[1] for (z, v), r in _hb_heat.items() if v == "10 L")
+    "receives the meter's kW as the pump's heat (absent: None, the draw times the COP); with "
+    "step-averaged tank dynamics more measured pump heat warms the store and leaves the source "
+    "strictly less to give (0 > 2 > 8 kW) on both 750 L and 10 L (stronger on 10 L), and no meter "
+    "differs from a metered 0 kW",
+    all(r[1] > r[2] > r[3] > 0.0 and r[0] != r[1] for r in _hb_heat.values())
+    and all((_hb_heat[(z, "10 L")][1] - _hb_heat[(z, "10 L")][3]) > (_hb_heat[(z, "750 L")][1] - _hb_heat[(z, "750 L")][3])
+            for z in ("one", "two"))
     and [m[0] for m in _hb_heat_seen] == [None, 0.0, 2.0, 8.0] * 4,
     f"{_hb_heat} seen={_hb_heat_seen}",
 )
@@ -4063,12 +4125,13 @@ _hb_house_seen = [m[1] for m in _HB_METERS]
 R.check(
     "the replayed interval with a house flow meter present or absent, on one zone and two: the step "
     "receives the meter's kW and its emitters deliver it, so under the return the source's kWh less "
-    "what it charged into the store is the metered kW times the 0.25 h; the source scales with the "
-    "metered delivery (4 kW gives four times 1 kW's kWh) and keeps each row's sign: the store-charge "
-    "row raised under the return only; absent, the unmetered row of the zone check",
+    "what it charged into the store is the metered kW times the 0.25 h; above the return, 4 kW "
+    "metered draws strictly more source heat than 1 kW (over 4x as the heavier draw cools the store "
+    "faster) and keeps each row's sign: the store-charge row raised under the return only; absent, "
+    "the unmetered row of the zone check",
     all(abs((s - q) - h * 0.25) < 1e-3 and q > 0.0
         for rows in _hb_house.values() for (s, q), h in zip(rows[0][1:], (1.0, 4.0)))
-    and all(abs(r[2][0] - 4.0 * r[1][0]) < 1e-3 * r[2][0] and r[1][0] > 0.0 and r[1][1] == r[2][1] == 0.0
+    and all(r[2][0] > 4.0 * r[1][0] and r[1][0] > 0.0 and r[1][1] == r[2][1] == 0.0
             for r in (rows[1] for rows in _hb_house.values()))
     and _hb_house["one"][0][0] == _hb_zc["one zone"][2][0][2] and _hb_house["two"][1][0] == _hb_zc["two zones on"][2][1][2]
     and _hb_house_seen == [None, 1.0, 4.0] * 4,

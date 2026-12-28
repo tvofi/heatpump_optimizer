@@ -3560,6 +3560,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return run_self_test(allow_known_d2_red=args.allow_known_d2_red)
 
+    rc = 0
     if args.curated_only:
         curated = load_curated_fixtures(ROOT)
         described, desc_status = load_described_installs(ROOT)
@@ -3590,7 +3591,10 @@ def main(argv: list[str] | None = None) -> int:
             f"described={len(described)} described_status={desc_status or 'ok'} "
             f"suspect_identical={len(suspects)} failed={failed}"
         )
-        return 0 if failed == 0 and not suspects else 1
+        if failed != 0 or suspects:
+            rc = 1
+        if not args.probe_combi:
+            return rc
 
     if args.select:
         curated = load_curated_fixtures(ROOT)
@@ -3633,14 +3637,17 @@ def main(argv: list[str] | None = None) -> int:
         suspects = detect_suspect_identical([r["out"] for r in results])
         for s in suspects:
             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
-        return 0 if failed == 0 and not suspects else 1
+        if failed != 0 or suspects:
+            rc = 1
+        if not args.probe_combi:
+            return rc
 
     if args.probe_combi:
         c24 = check_combi_24h_lane()
         c42 = check_combi_cap_4942((6,))
         c39 = check_combi_step_size_4939_4941()
         print(json.dumps({"combi_24h": c24, "combi_4942": c42, "combi_4939_4941": c39}))
-        return 0 if (c24["ok"] and c42["ok"] and c39["ok"]) else 1
+        return 0 if (rc == 0 and c24["ok"] and c42["ok"] and c39["ok"]) else 1
 
     if args.nightly:
         curated = load_curated_fixtures(ROOT)

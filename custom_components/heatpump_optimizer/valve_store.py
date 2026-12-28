@@ -722,30 +722,40 @@ def _circuit_total(terms: list[Any]) -> Any:
     return total
 
 
-def _series_step_tank(
-    circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
-    c_buf: float, dt_hours: float, source: SourceStep, design_dt_k: float,
-) -> Any:
-    """Exponential step-average tank temperature when the series water-side step is stiff (alpha > 1)."""
-    spread = source.design_spread_k / design_dt_k
-    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
-    rows = [(q, ret := flow_c - np.maximum(0.0, flow_c - z) * spread, lift_c - ret) for q, z in circuits]
-    gs = [np.where(sp > 0.0, q / np.where(sp > 0.0, sp, 1.0), 0.0) for q, _, sp in rows]
-    q_st0s = [np.where(sp > 0.0, g * (tank_c - ret), q) for (q, ret, sp), g in zip(rows, gs)]
-    alpha = _circuit_total(gs) * dt_hours / c_buf
-    safe_a = np.where(alpha > 1.0, alpha, 1.0)
-    phi2 = (1.0 + np.expm1(-safe_a) / safe_a) / safe_a
-    return np.where((tank_c < lift_c) & (alpha > 1.0), tank_c - (_circuit_total(q_st0s) * dt_hours / c_buf) * phi2, tank_c)
+def _cap_store(stores: list[Any], bound: Callable[[Any], Any]) -> list[Any]:
+    """Scale circuit store draws alike to stay within the caller's tank energy bound."""
+    drawn = _circuit_total(stores)
+    bounded = bound(drawn)
+    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
+    return [st * scale for st in stores]
 
 
 def _step_series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any, floor_c: Any,
     thermal_power: Any, q_buf_loss: Any, c_buf: float, dt_hours: float, source: SourceStep, design_dt_k: float,
 ) -> tuple[list[Any], list[Any]]:
-    """Step-averaged :func:`series_lift` with ``tank_bounded_draw`` for all valve-store laws."""
-    t_bar = _series_step_tank(circuits, flow_c, tank_c, c_buf, dt_hours, source, design_dt_k)
-    return series_lift(
-        circuits, flow_c, t_bar, lambda d: tank_bounded_draw(d, thermal_power, q_buf_loss, c_buf, tank_c, floor_c, dt_hours), source, design_dt_k)
+    """Step-averaged :func:`series_lift` integrating tank dynamics smoothly across ``dt_hours``."""
+    spread = source.design_spread_k / design_dt_k
+    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
+    g_tot = _circuit_total([np.where(pos := (sp := lift_c - (flow_c - np.maximum(0.0, flow_c - z) * spread)) > 0.0, q / np.where(pos, sp, 1.0), 0.0) for q, z in circuits])
+    n_sub, dt = 8, dt_hours / 8
+    t_cur, st_acc, src_acc = tank_c, [0.0] * len(circuits), [0.0] * len(circuits)
+    for _ in range(n_sub):
+        st0, src0 = series_lift(circuits, flow_c, t_cur, lambda d: d, source, design_dt_k)
+        net0 = thermal_power - _circuit_total(st0) - q_buf_loss
+        dT0, above = net0 * dt / c_buf, t_cur > lift_c
+        f_hi = np.where(above, np.where(neg := dT0 < 0.0, np.minimum(1.0, (t_cur - lift_c) / np.where(neg, -dT0, 1.0)), 1.0), 0.0)
+        f_lo = 1.0 - f_hi
+        a = g_tot * (f_lo * dt) / c_buf
+        safe_a = np.where(big := a > 1e-6, a, 1.0)
+        phi2 = np.where(big, (1.0 + np.expm1(-safe_a) / safe_a) / safe_a, 0.5 - a / 6.0)
+        t_bar = np.where(above, lift_c, t_cur) + (net0 * (f_lo * dt) / c_buf) * phi2
+        st_lo, src_lo = series_lift(circuits, flow_c, t_bar, lambda d: d, source, design_dt_k)
+        sts = _cap_store([f_hi * s0 + f_lo * sl for s0, sl in zip(st0, st_lo)], lambda d: tank_bounded_draw(d, thermal_power, q_buf_loss, c_buf, t_cur, floor_c, dt))
+        srcs = [f_hi * r0 + f_lo * rl for r0, rl in zip(src0, src_lo)]
+        t_cur = t_cur + (thermal_power - _circuit_total(sts) - q_buf_loss) * dt / c_buf
+        st_acc, src_acc = [acc + s for acc, s in zip(st_acc, sts)], [acc + r for acc, r in zip(src_acc, srcs)]
+    return [acc / n_sub for acc in st_acc], [acc / n_sub for acc in src_acc]
 
 
 def series_lift(
@@ -791,10 +801,7 @@ def series_lift(
     )
     sources = [src * clip for src in sources]
     stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
-    drawn = _circuit_total(stores)
-    bounded = bound(drawn)
-    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)
-    return [st * scale for st in stores], sources
+    return _cap_store(stores, bound), sources
 
 
 
