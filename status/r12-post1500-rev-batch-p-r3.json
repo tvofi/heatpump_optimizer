@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-rev-batch-p-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T15:26:46Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-p-r3-3718b9bd"
+  ],
+  "updated_at": "2026-12-28T15:43:48Z",
+  "note": "BLOCK: pushed 11b10f50280a1a008b0993a91114558e2fb92440 (_store_emptied restores cleared conditional _STORED slot after unrelated validation refusal)"
 }
