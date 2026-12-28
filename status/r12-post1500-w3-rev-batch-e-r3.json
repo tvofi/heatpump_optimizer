@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-batch-e-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T19:12:14Z"
+  "updated_at": "2026-12-28T19:30:58Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-e-r3-417a3abc"
+  ],
+  "note": "Fix review: blocked e841f89ce59613dc5807842ea2815bc0ffca03f2 test-failure (probe/rev-batch-e-r3-417a3abc@4f2669c6f5d0ce74cd347d02c96b2419a19e419f). emitters.py unclassified in tests/closures.json (3 entities.py fails); merge 91c8fde7c7 removed R11-OWNER-FROST-HOLD from features_frozen_budgets.json spans. Prior 3 r2 blockers resolved; typing_ruler 9/9, structure 25/25, guard_pins 667/667, features_cycle 101/101 PASS."
 }
