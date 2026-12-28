@@ -1,7 +1,9 @@
 {
   "job_id": "r12-post1500-w3-pin-batch-t-shard3",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T19:56:07Z",
-  "updated_at": "2026-12-28T19:56:07Z"
+  "updated_at": "2026-12-28T21:56:56Z",
+  "pushed_refs": [],
+  "note": "quota pause; superseded by w3-pin-batch-t-s*of6-v2"
 }

@@ -3,5 +3,6 @@
   "state": "claimed",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T20:32:57Z",
-  "updated_at": "2026-12-28T20:32:57Z"
+  "updated_at": "2026-12-28T21:56:56Z",
+  "note": "resumed after quota reset (8 pins already in worktree)"
 }
