@@ -1,6 +1,6 @@
 {
-  "job_id": "r12-post1500-w3-fix-and-rev-batch-v-docs-r3",
   "state": "claimed",
-  "worker": "cloud-3",
-  "updated_at": "2026-12-28T20:13:31Z"
+  "worker_conv": "cloud-5",
+  "updated_at": "2026-12-28T20:13:39Z",
+  "note": "claimed by cloud-5"
 }
