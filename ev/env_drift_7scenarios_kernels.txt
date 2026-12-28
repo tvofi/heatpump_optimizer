@@ -1,0 +1,16 @@
+=== KERNEL Haswell ===
+  away_setback: 200 leaves (sample: ['deferred_energy_cost: 30.540083 -> 30.540413', 'lower_temp_trajectory[53]: 16.476861 -> 16.476862', 'lower_temp_trajectory[54]: 16.424219 -> 16.42422', 'lower_temp_trajectory[55]: 16.381612 -> 16.381615'])
+  capacity_tariff: 581 leaves (sample: ['compressor_starts: 5 -> 9', 'deferred_energy_cost: 27.016509 -> 34.245745', "dhw_reasons[20]: 'idle_other_channel' -> 'idle_coasting'", "dhw_reasons[21]: 'idle_other_channel' -> 'idle_coasting'"])
+  cool_rainy_summer: 2 leaves (sample: ['slab_temp_trajectory[70]: 21.985358 -> 21.985357', 'slab_temp_trajectory[83]: 21.628661 -> 21.62866'])
+  dhw_cold_tank: 2 leaves (sample: ['power_schedule[24]: 0.324267 -> 0.324266', 'slab_temp_trajectory[34]: 24.463999 -> 24.463998'])
+  horizon_48h: 347 leaves (sample: ['deferred_energy_cost: 32.608414 -> 32.608419', 'lower_temp_trajectory[35]: 20.399054 -> 20.399053', 'lower_temp_trajectory[39]: 20.234356 -> 20.234355', 'lower_temp_trajectory[44]: 20.004392 -> 20.004391'])
+  mild_windy_rain: 10 leaves (sample: ['lower_temp_trajectory[38]: 21.65515 -> 21.655149', 'power_schedule[1]: 0.067804 -> 0.067805', 'power_schedule[2]: 0.14485 -> 0.144852', 'power_schedule[3]: 0.47429 -> 0.474281'])
+  start_below_band: 0 leaves (BYTE-IDENTICAL)
+=== KERNEL SkylakeX ===
+  away_setback: 177 leaves (sample: ['deferred_energy_cost: 30.540091 -> 30.540135', 'lower_temp_trajectory[53]: 16.476861 -> 16.476862', 'lower_temp_trajectory[56]: 16.348581 -> 16.348582', 'lower_temp_trajectory[57]: 16.324674 -> 16.324675'])
+  capacity_tariff: 15 leaves (sample: ['deferred_energy_cost: 27.016509 -> 27.016508', 'lower_temp_trajectory[35]: 20.147078 -> 20.147079', 'lower_temp_trajectory[46]: 19.720467 -> 19.720468', 'lower_temp_trajectory[77]: 18.409132 -> 18.409133'])
+  cool_rainy_summer: 149 leaves (sample: ['deferred_energy_cost: 1.679925 -> 1.679921', 'lower_temp_trajectory[61]: 20.776409 -> 20.77641', 'lower_temp_trajectory[63]: 20.85983 -> 20.859831', 'lower_temp_trajectory[64]: 20.897282 -> 20.897284'])
+  dhw_cold_tank: 0 leaves (BYTE-IDENTICAL)
+  horizon_48h: 526 leaves (sample: ['deferred_energy_cost: 32.608415 -> 32.608418', 'lower_temp_trajectory[26]: 20.592151 -> 20.59215', 'lower_temp_trajectory[28]: 20.580092 -> 20.580091', 'lower_temp_trajectory[35]: 20.399054 -> 20.399053'])
+  mild_windy_rain: 9 leaves (sample: ['lower_temp_trajectory[38]: 21.65515 -> 21.655149', 'power_schedule[1]: 0.067804 -> 0.067805', 'power_schedule[2]: 0.14485 -> 0.144853', 'power_schedule[3]: 0.47429 -> 0.47428'])
+  start_below_band: 32 leaves (sample: ['deferred_energy_cost: -13.579748 -> -13.579749', 'lower_temp_trajectory[62]: 17.363905 -> 17.363904', 'power_schedule[52]: 1.997781 -> 1.997785', 'power_schedule[53]: 0.108738 -> 0.108735'])

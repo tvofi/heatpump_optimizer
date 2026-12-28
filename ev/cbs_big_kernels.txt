@@ -1,0 +1,12 @@
+=== Haswell ===
+  sign=1: ok=True late=0.000000 obj=41.144972152583 cost=27.578206268592 dhw_breach=0.0
+  sign=-1: ok=False late=0.000000 obj=41.085025683539 cost=27.511932391142 dhw_breach=163.3213912657716
+=== SkylakeX ===
+  sign=1: ok=False late=0.000000 obj=41.145805985464 cost=27.569944165329 dhw_breach=198.0519374347267
+  sign=-1: ok=False late=0.000000 obj=41.085053352737 cost=27.511965822606 dhw_breach=163.24911734129088
+=== Sandybridge ===
+  sign=1: ok=True late=0.000000 obj=41.063310631727 cost=27.494956872634 dhw_breach=0.0
+  sign=-1: ok=False late=0.000000 obj=41.085051403626 cost=27.511959746591 dhw_breach=163.3008795284674
+=== Nehalem ===
+  sign=1: ok=False late=0.000000 obj=41.014621128184 cost=27.444172921516 dhw_breach=130.15047714125316
+  sign=-1: ok=False late=0.000000 obj=41.085073746700 cost=27.511987268136 dhw_breach=163.23592793423103

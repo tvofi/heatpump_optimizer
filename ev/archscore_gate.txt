@@ -1,0 +1,6 @@
+merge base b1664ef07e3f, head f4c07fb25076
+Architecture score: dS +3.7071 IMPROVES
+  duplication_copies 3 -> 2  +3.7054
+  coord_footprint 2485 -> 2482  +0.0017
+PASS: dS +3.7071 IMPROVES, no gate metric rose
+ARCH_RC=0

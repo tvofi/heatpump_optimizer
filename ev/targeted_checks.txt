@@ -1,0 +1,15 @@
+head=f4c07fb250762703b5b09394260e68f88b897045
+base=b1664ef07e3fa44f15db86339a46a1a063e71bfd
+github_pr_head=70ea1cfeb42c6e1dd3fb60d1da5bbc5dac3db7b6
+valve_store.py:303: [('GUARD_OFF', 'elif False:')] syntax_errors: []
+ranked_starts behavior check: PASS (ValueError/ArithmeticError/RuntimeError caught+DEBUG, TypeError propagated, all-skipped raises ValueError)
+stress.py plant_axes: 54 plants, unsampled=[]
+mutation_table inventory: 12212 unpinned: 774 max_unpinned_sites: 779 (ratchet base 247 at b1664ef07e3f)
+env_drift.py --claims-only b1664ef07e3fa44f15db86339a46a1a063e71bfd: claims hygiene: b1664ef07e3fa44f15db86339a46a1a063e71bfd ok (rc=0)
+merge-tree --write-tree origin/main HEAD: 7c3bbfcc4f26035078b14d7a1968cccece5cbe98 (rc=0)
+VERSION=11.3.2; VERSION, manifest.json, RELEASE_NOTES.md diff empty vs origin/main
+carry fold carry-{4451,4590,4658}.json -> wave-r12-groups.json R12-SEAM-solver-objective carry: control/remeasure/brief/stage/from/effect all True
+origin/main b1664ef07e3f failed/cancelled check-runs: 0
+CI 70ea1cfeb4 fast (3.14, 2/4): FAIL nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK  [(41.1458059854637, 27.56994416532875)]
+CI 70ea1cfeb4 fast (3.14, 4/4): ok dhw_cold_tank is byte-identical to b1664ef07e3fa44f15db86339a46a1a063e71bfd here; DRIFT start_below_band: 32 leaves moved
+CI 70ea1cfeb4 mutation: 810 unpinned vs 247 at base; mutation-autofix: skip-measure-failed
