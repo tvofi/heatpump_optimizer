@@ -1,0 +1,24 @@
+=== closure.py no-copies ===
+closure: no test file defines a symbol production also defines
+=== env_drift.py --claims-only ===
+claims hygiene: origin/main ok
+=== rules_sync & brief_lint (from task log) ===
+=== BRIEF LINT & RULES SYNC ===
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+RC_RULES=0
+
+LEGACY-CONTROL ok: the default roster refuses a live-group collision and accepts an uncovered carry; the legacy set is within its cap and each member still needs the exemption
+
+LEGACY-LISTED-CLEAN ok: a listed carry that lints clean is refused, so is one held only by a stale path:line citation, one that needs the exemption otherwise is not, and the vacuous check is told apart
+
+TREEREV ok: treeListing lists the named revision (adds and deletes), differs from the checkout, and throws on an unresolvable one
+
+PLAYBOOK ok: the renamed fixture is refused for its 7 moved instruments and the null fixture lints clean
+
+REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
+RC_BRIEF=0
+=== git merge-tree --write-tree origin/main HEAD ===
+829f45c1f0a061e1017d9eafcc461defe5daa241
+=== VERSION / manifest.json / RELEASE_NOTES.md diff ===
+(empty = untouched)

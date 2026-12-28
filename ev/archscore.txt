@@ -1,0 +1,6 @@
+merge base e4261c786f00, head 4e8e9bd15dc1
+Architecture score: dS +0.0035 IMPROVES
+  coord_footprint 2478 -> 2472  +0.0035
+PASS: dS +0.0035 IMPROVES, no gate metric rose
+RC_ARCH=0
+=== CHECKING off_restore.py _stop vs circulation.py ===

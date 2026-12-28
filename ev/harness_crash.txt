@@ -1,0 +1,6 @@
+space_pump_should_run: (*, plan_heat_now: 'bool', plan_heat_next: 'bool', curve_driven: 'bool', rails: 'Sequence[tuple[float, float]]', outdoor_temp: 'float | None') -> 'tuple[bool, str]'
+has zone_temps: False
+has floor_rails: True
+CRASH: TypeError space_pump_should_run() got an unexpected keyword argument 'zone_temps'
+  <redacted>/.gemini/jetski/brain/e0d09bbe20f82e8db67a447d90f67bea/scratch/publish_verdict.py:103 in main: H.play("synth", w, "stop", False, False, 1, 50.0, hours=1, settle=0)
+  <wt>/dev/audit/harnesses/r12_circulation_tank_stop.py:174 in play: a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, zone_temps=list(s.T), floor_temp=lo, outdoor_temp=out)[0]

@@ -1,0 +1,35 @@
+  ok   buffer sensor read every cycle, a write held in the first interval: 1 folded
+  ok   buffer sensor read every cycle, null: no hold: 2 folded
+  ok   one held write a day leaves the room's 24 h lead bucket what it is with none
+  ok   one held write a day leaves the tank's 24 h lead bucket what it is with none
+  ok   a prediction standing through a failed solve, a hold in it: 0 paired
+  ok   a prediction standing through a failed solve, null: no hold: 1 paired
+  ok   an experiment's step after failed solves, a hold since its last sample: stood down for ['supply_held']
+  ok   an experiment's step after failed solves, null: no hold: stood down for []
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the interval the hold is in
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the next one
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: an interval that a failed cycle made longer
+  ok   early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   supply_held: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   frost_hold: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   the accuracy pass asks from its own sample's start, in every kind it asks
+  ok   the tank learner's draws asks from its own sample's start, in every kind it asks
+  ok   the curve learner asks from its own sample's start, in every kind it asks
+  ok   a cut's last instant: now while it holds, the next cycle, a refused resume, and no later
+
+-- R12-OWNER-CIRCULATION-PLANNING: behind a proven tank the space pump stands while the rooms are warm
+  ok   the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest target
+  ok   it holds until the coldest zone is back at that target, and its own changes wait 30 minutes
+  ok   each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at each limit it holds
+  ok   a stand of 24 h is broken for 10 minutes and goes on while the rooms stay warm
+  ok   a clock set back leaves the age unknowable: no wait is counted from it
+  ok   a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone groups or a wood tank the plan does not model
+  ok   the tank line reads the store that a fire or an outside source warms: the wood tank's top, else the buffer; with neither, none
+Traceback (most recent call last):
+  File "<wt>/tests/features_actuation.py", line 9257, in <module>
+    _ts_seen = (_ts_zones("indoor_temp_entity", "lower_floor_temp_entity"), _ts_zones("indoor_temp_entity"), _ts_zones("lower_floor_temp_entity"), _ts_zones(),
+                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<wt>/tests/features_actuation.py", line 9253, in _ts_zones
+    return _ts_ps.zone_temps(seen, params.two_zone_enabled, listed)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.pump_schedule' has no attribute 'zone_temps'

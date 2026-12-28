@@ -1,0 +1,10 @@
+=== Stale mutation ledger pins across touched modules ===
+STALE: tests/mutation_ledger/killed_by/away.py/_planned_fields.RETURN_DEL.a238aded.json (base_stale=new_in_diff) old='    return {**_widened(_setback_fields(opt_config, None), widen_by), "away_until": until, "away_band": fields}'
+STALE: tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_valve_target.BOOLOP.ebd49933.json (base_stale=True) old='                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.several_zones,'
+STALE: tests/mutation_ledger/killed_by/off_restore.py/async_let_go.GUARD_OFF.543eae2e.json (base_stale=False) old='    if reason == "remove":  # an entry not loaded since a restart was never watched'
+=== tests/features_model.py commented-out R.section lines ===
+L2855: '# ====================================================================R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit\'s meter at the emitter node")'
+L4682: '# ====================================================================R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")'
+=== off_restore.async_let_go timeout and remove watch probes ===
+timeout_bound: elapsed=0.265s vs STOP_WAIT_S=0.200s (exceeded=True)
+remove_watches: before=1 after=1

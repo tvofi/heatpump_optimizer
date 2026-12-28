@@ -1,0 +1,16 @@
+=== git log e4261c786f..4e8e9bd15d ===
+4e8e9bd15d tests(structure): record tighter budgets on pre-stacked #4962 onto D2 r9e + #4970 + #4951
+c4258adad2 Merge #4962 (fix/r12-owner-circulation-planning-p1-r4 4a90b20185) onto pre-stacked D2 r9e + #4970 + #4951
+4a90b20185 ci: pin killed mutants
+d8ffd46d0e Merge bot commit 3732c35474cb (ci: pin killed mutants) into 233ba0f8e4d0
+3732c35474 ci: pin killed mutants
+233ba0f8e4 Merge remote-tracking branch 'origin/main' into HEAD
+0922c56a7c record: the delivery row for #4962
+577b0352e2 Merge remote-tracking branch 'origin/main' into fix/r12-owner-circulation-planning-p1-r4
+e97c9da964 Remove 8 stale mutation ledger pins replaced by R12-OWNER-CIRCULATION-PLANNING
+aab9df3299 Apply R12-OWNER-CIRCULATION-PLANNING cleanly on origin/main
+=== class LOC delta (e4261c786f vs 4e8e9bd15d) ===
+base HeatPumpOptimizerCoordinator=6517, EntryConfig=312
+head HeatPumpOptimizerCoordinator=6495 (-22), EntryConfig=313 (+1)
+coordinator.py lines: base=9761 head=9751 (-10)
+structure_budgets tightened: class_excess_loc 15207->15197 (-10), max_class_loc 6517->6495 (-22), module_excess_loc 19503->19493 (-10)

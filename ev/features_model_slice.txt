@@ -1,0 +1,9 @@
+=== features_model.py R12 slice ===
+
+=== CIRC MODEL SLICE ===
+
+-- R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from the learners
+  ok   a pump that stood refuses every kind that reads heat reaching a room, the comfort and the occupancy kind with them; one that changed the store too; null control: with no fact every kind is taken as before
+  ok   the reason stands behind the inputs' own faults and ahead of an open window, which the heat-loss learner looks past
+
+ALL 2 FEATURE CHECKS (MODEL SEAM) PASSED
