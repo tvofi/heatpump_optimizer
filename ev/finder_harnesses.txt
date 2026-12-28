@@ -1,0 +1,21 @@
+disinfection_reopen.py:
+  BASE 4b559714ef6e:
+    0 min legionella     tank 50.0  boost True  holding no such word  hours since 160.0
+   15 min legionella     tank 56.0  boost True  holding no such word  hours since 160.25
+   30 min idle_coasting  tank 61.0  boost False  holding no such word  hours since 0.0
+   45 min legionella     tank 59.0  boost True  holding no such word  hours since 0.25
+  HEAD bd8a6dacd56b:
+    0 min legionella     tank 50.0  boost True  holding True  hours since 160.0
+   15 min legionella     tank 56.0  boost True  holding True  hours since 160.25
+   30 min idle_coasting  tank 61.0  boost False  holding False  hours since 0.0
+   45 min legionella     tank 59.0  boost False  holding False  hours since 0.25
+
+disinfection_cycle.py --restart:
+  BASE 4b559714ef6e:
+    reading 40         level used  40.0  published 40.0  hot water planned, first 3 h 1.76 kWh, 24 h 4.89 kWh
+    kept 40, 1 h old   level used  55.0  published 55.0  hot water planned, first 3 h 0.30 kWh, 24 h 3.44 kWh
+    nothing stored     level used  55.0  published 55.0  hot water planned, first 3 h 0.30 kWh, 24 h 3.44 kWh
+  HEAD bd8a6dacd56b:
+    reading 40         level used  40.0  published 40.0  hot water planned, first 3 h 1.76 kWh, 24 h 4.89 kWh
+    kept 40, 1 h old   level used  39.8  published None  hot water planned, first 3 h 1.78 kWh, 24 h 4.91 kWh
+    nothing stored     level used  45.0  published None  hot water planned, first 3 h 1.33 kWh, 24 h 4.56 kWh

@@ -1,0 +1,13 @@
+strings.json == translations/en.json: True
+All 6 translations (da, de, en, fi, nb, sv) contain all 8 legionella issue keys with exact placeholder parity:
+  dhw_legionella_overdue, dhw_legionella_overdue_never, dhw_legionella_unreachable,
+  dhw_legionella_unreachable_stopped, dhw_legionella_unreachable_moved,
+  dhw_legionella_unreachable_bound, dhw_legionella_unreachable_programme_off,
+  dhw_legionella_unreachable_max_outlet
+Stale prose check across README.md and docs/*.md:
+  - 22 files: 0 matches (README.md updated to 23 files)
+  - has not been disinfected for: 0 matches
+  - is not reaching the disinfection temperature: 0 matches
+  - not being disinfected: 0 matches
+  - 90 min (disinfection): 0 matches (all 5 matches are unrelated plan-stale, space-heating, external-heat, peak-tracker rules)
+Notice translation_key mapping in running_cycle.py / legionella_notices.py: all cause strings map to existing translation keys.

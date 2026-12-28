@@ -1,0 +1,19 @@
+Target head: bd8a6dacd56bd23eda6d5175ec379358b5cea966 (refs/heads/handoff/r12-pr4970-r8)
+Merge base:  4b559714ef6ed1d2aa1876036241ed89a947bfb3 (origin/main b1664ef07e3fa44f15db86339a46a1a063e71bfd)
+Live PR #4970 head: ea7a5c604deb95dcd36bb37cb4e8a4b04a19a212 (state=OPEN, mergeStateStatus=BLOCKED)
+Check-runs on bd8a6dacd56bd23eda6d5175ec379358b5cea966: 0
+Check-runs on 4781717534aef127093719b19205107898b5cf5e: 0
+
+Prior head ea7a5c604deb95dcd36bb37cb4e8a4b04a19a212 (run 52239672076 / 52239670493):
+- budget-raise-gate / budget-raise-gate: failure (RAISE tests/cycle_budgets.json: winter/1z/dhw.yields: 736 -> 472; approval on 997133f5f594 does not carry)
+- tests / mutation: failure (472 unpinned vs 254 at 267af13547f9ff708e93c209b5fc5abacd93abd5; 218 added)
+- tests / mutation-pins (1): success; tests / mutation-pins (4): success
+- tests / mutation-pins (2,3,5-12): cancelled
+- tests / mutation-autofix: cancelled
+- tests / closures: cancelled; tests / closures-autofix: cancelled
+- tests / coverage, coverage-ratchet, ci-ratchet, lane-proofs, graders-head-copy: cancelled
+- governance / instrument-self-tests: cancelled
+- gate: failure (and one cancelled)
+- tests / fast (3.14, 1-4/4): success
+- tests / arch-instrument, browser, typing, replay, briefs, nightly-status, closure-scope: success
+- codeql / Analyze (actions, javascript-typescript, python), CodeQL, hassfest, validate-hacs, arch-score, env-matrix, wave-script, policy-docs: success

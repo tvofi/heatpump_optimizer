@@ -1,0 +1,20 @@
+review_carry.py 997133f5f5947efd5b4e77d1ec7fb58949125440 bd8a6dacd56bd23eda6d5175ec379358b5cea966:
+  review_carry: FRESH-REVIEW (why: fff44e5cf57f2e3090e67085b0a8a7fbf2470f35 is not the automatic merge of its parents)
+  branch-only commits since 997133f5f594:
+    fff44e5cf Merge origin/main into HEAD (docs/configuration.md conflict resolution kept both sides)
+    248e91410 Compact two updated checks in tests/features.py to fit frozen 105525-line budget (whitespace only)
+    82ef0b8e2 Re-record winter/1z/dhw cycle budget: solves 2->1, yields 736->472
+    4492c284e Merge commit 82ef0b8e2e5b59d4bfb036fba076800881673b25
+    6076c1ff9 Merge origin/main into fix-4970-r7 (clean on custom_components/)
+    15ba6ba05 Bind local tanks: TankMemory in coordinator.py (avoids name_kept_members +1 after #4971) and wrap line in tests/features.py (105524 lines, preserves laundering null control)
+    ea7a5c604 Merge commit 15ba6ba05e94c068a1e43cbd78ed8f1edb64af98
+    478171753 Merge origin/main 4b559714ef6e into HEAD (clean; empty diff vs parent 1 on custom_components/, structure_budgets.json, cycle_budgets.json, tests/golden/)
+    bd8a6dacd test(mutation): pin 20 killed mutants for Batch M (#4970)
+
+budget_raise_gate.py --base 4b559714ef6ed1d2aa1876036241ed89a947bfb3 --head bd8a6dacd56bd23eda6d5175ec379358b5cea966 --pr 4970 --repo tvofi/heatpump_optimizer:
+  RAISE tests/cycle_budgets.json: winter/1z/dhw.yields: 736 -> 472 (a floor went down)
+  RESULT budget_raises=1 count
+  REFUSED: tvofi's approval is on 997133f5f594, not this head bd8a6dacd56b, and does not carry: 997133f5f594 does not merge automatically onto 4b559714ef6e
+
+Earned check on winter/1z/dhw:
+  thermal_model.py:2021 constructor default dhw_temperature=55.0 vs store_temp_for_tap(dhw_min_temp)=45.0; tank_memory.stand_in returns 45.0 ("assumed") when unsensed with no prior reading/plan.

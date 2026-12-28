@@ -1,0 +1,20 @@
+mutation_table.py --scope changed --base origin/main --max 0 at bd8a6dacd56b:
+  MUTATION TABLE REFUSED -- 445 unpinned site(s) against 247 at the ratchet base 4b559714ef6ed1d2aa1876036241ed89a947bfb3, 198 of them added by this diff.
+
+Commit bd8a6dacd56b adds 20 files under tests/mutation_ledger/killed_by/:
+  - dhw_charges.py/shows_a_cycle.CMP_BOUND.8a69276e.json records killed_by tests/features_inputs.py via rc=-9 (SIGKILL, not rc=1)
+  - 5 pins record killed_by tests/structure.py (dhw_charges.py/hold_steps.RETURN_DEL.417f1ed9, legionella.py/@module.GUARD_OFF.e1433e05, and legionella.py/cycle_interrupt.GUARD_OFF.{0b4424c4,7d9f7711,8488adb8}); repo holds 113 pre-existing structure.py pins.
+
+Independent targeted mutation proofs (all 8 clean controls passed, working tree restored clean):
+  - shows_a_cycle.CMP_BOUND.8a69276e: rc=1 killed=True err=AssertionError
+  - hold_steps.RETURN_DEL.417f1ed9: rc=1 killed=True err=AssertionError
+  - cycle_interrupt.GUARD_OFF.0b4424c4: rc=1 killed=True err=AssertionError
+  - cycle_interrupt.GUARD_OFF.7d9f7711: rc=1 killed=True err=AssertionError
+  - cycle_interrupt.GUARD_OFF.8488adb8: rc=1 killed=True err=AssertionError
+  - legionella.py:read_record confirmed: rc=1 killed=True err=AssertionError
+  - boost.py:_dhw_floor cycle_refused: rc=1 killed=True err=AssertionError
+  - tank_memory.py:stand_in assumed: rc=1 killed=True err=AssertionError: (55.0, 'assumed')
+
+Driver verification:
+  - tests/features_dhw.py on shows_a_cycle.CMP_BOUND.8a69276e: rc=1 elapsed=90.0s fails=6
+    (first: FAIL R12: closed loop, slow top, 1 K/h loss and space heating together: the cycle is confirmed within 1.5 h and the pump stays on hot water  [hours=None hot_share=0.00 space=True])

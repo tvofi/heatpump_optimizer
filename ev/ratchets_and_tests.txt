@@ -1,0 +1,23 @@
+Head: bd8a6dacd56bd23eda6d5175ec379358b5cea966
+Merge base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+Role contract drift (dev/governance/roles/): empty
+VERSION, custom_components/heatpump_optimizer/manifest.json, RELEASE_NOTES.md: untouched
+git merge-tree --write-tree origin/main HEAD: 431ce83df00095a809d9e7dacf53de6200c05bac (exit 0, clean)
+
+Passed directly at bd8a6dacd56b:
+- tests/structure.py: STRUCTURE RATCHET PASSED (25/25 ok; class_excess_loc 15335 <= 15335, inherited_excess_loc 763 <= 763, max_class_loc 6555 <= 6555, module_excess_loc 19601 <= 19601, name_kept_members 34 <= 34, dead_methods 0 <= 0)
+- tests/guard_pins.py: ALL 663 GUARD PIN CHECKS PASSED
+- tests/features_dhw.py: ALL 198 FEATURE CHECKS (DHW SEAM) PASSED
+- tests/features_inputs.py: ALL 380 FEATURE CHECKS (inputs) PASSED
+- tests/block_duty.py: ALL 286 BLOCK DUTY CHECKS PASSED
+- tests/comment_ratchet.py --base origin/main: comment_ratchet: OK (base=4b559714ef6e files=265 long_units_base=1911 long_units_head=1911)
+- tests/env_drift.py --claims-only origin/main: claims hygiene: origin/main ok
+- tests/closure.py selftest: ok (11s)
+- tests/closure.py no-copies: no test file defines a symbol production also defines
+- dev/audit/rounds/round4/D6/claims.py: claims_extracted=125 claims_checked=125 claims_true=123 claims_false=0 claims_stale=0 claims_unverifiable=2 (C109, C111)
+- tests/validate.py: ok (151s) [inside tests/run.sh before timeout]
+- tests/edge.py: ok (191s) [inside tests/run.sh before timeout]
+- tests/backtest.py: ok (231s) [inside tests/run.sh before timeout]
+
+Incomplete locally:
+- GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=4b559714ef6ed1d2aa1876036241ed89a947bfb3 bash tests/run.sh selected 41 scripts (3 skipped: arch_score, ha_contract, layout) and exited -1 at the 600s runtime ceiling while running env_drift.py --all, features.py, and boost_drift_replay.py. Those remaining scoped scripts (including env_drift.py --all and cycle_lane.py) were not completed locally; orphan child processes and temp dirs were cleaned up and gate lock released.
