@@ -41,11 +41,7 @@
 /.agents/                                 @tvofi
 /.claude/skills/steward/SKILL.md          @tvofi
 /.claude/workflows/web-fragments.md       @tvofi
-/tools/audit/briefs/                      @tvofi
-/tools/audit/README.md                    @tvofi
-/tools/audit/harnesses/README.md          @tvofi
 /tests/README.md                          @tvofi
-/docs/decisions/                          @tvofi
 /.github/PULL_REQUEST_TEMPLATE.md         @tvofi
 # Where lane RO moves the owned paths above (tests/layout.json), owned before
 # anything moves (R9-RO-2): a copy put there early is reviewed like the file
@@ -77,7 +73,6 @@
 # and decision 0018 section 3's session reads (R11-NO-READ-BUILDERS-C): rule loads,
 # instrument refusals with their outcome, workflow run lines.
 /tools/audit/seat/session_yield.py        @tvofi
-/dev/audit/harnesses/README.md            @tvofi
 /.github/CODEOWNERS                       @tvofi
 # The ratchet caps (`*_budgets.json`) carry no owner (decision 0013 as amended
 # 2026-09-24): a raise is the owner's, a routine edit is not, and a path pattern
@@ -85,7 +80,6 @@
 # refuses any raise the owner has not approved at the head.
 # Its program stays owned though pinned: a forged exact tally line passes its
 # self-test, and only ownership stops that (#1583 review, the tally-forgery gap).
-/.claude/workflows/budget_raise_gate.py   @tvofi
 /tools/policy/budget_raise_gate.py        @tvofi
 # The superseded-run canceller (R10-CI-CONCURRENCY): holds `actions: write` in
 # tests.yml/codeql.yml and runs as the pull request's own copy in governance's

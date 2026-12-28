@@ -610,7 +610,7 @@ def drive_spec(script: str, ref: str | None) -> tuple[list[str], dict[str, str]]
     env_drift.py is the drift step and takes its ref after --all
     (tests/run.sh lane_golden); stress.py reads GOLDEN_REF from the
     environment, as the gate exports it. Every other recorded script runs
-    bare, and so does env_drift.py when no ref survived the skip check.
+    bare. env_drift.py falls back to `--all origin/main` when no ref survived the skip check.
     """
     if script == "tests/env_drift.py":
         return ["--all", ref or "origin/main"], {}
@@ -624,8 +624,8 @@ def drive_spec(script: str, ref: str | None) -> tuple[list[str], dict[str, str]]
 # A survivor is not automatically a defect (#1217, D3-07): a mutant measured
 # EQUIVALENT to its original -- no input can tell the two apart -- cannot be
 # killed by any check, so counting it as a gap makes the recorded fraction
-# read worse than the suite is. The marks live in tests/mutation_budgets.json
-# under "survivor_triage", keyed by the site's content anchor (see
+# read worse than the suite is. The marks live one file per mark under
+# tests/mutation_ledger/survivor_triage/, keyed by the site's content anchor (see
 # `anchor_sites` below) and pinned to the exact `old` line text the triage was
 # made on: an entry whose file, enclosing def, operator OR line text no longer
 # matches is not applied, because a mark must not outlive the line it explains.
@@ -3016,7 +3016,7 @@ def driver_order(rel: str, drivers: list[str], seconds: dict[str, float],
     in `rel`, that chance read off the ledger's measured kills (`killed_by`) --
     the file's own, shrunk toward the whole ledger's so a file with none still
     has one, and never zero. Cheapest-first alone drove every cheap driver
-    before tests/features.py, which holds 197 of the ledger's 232 kills.
+    before tests/features.py, which held 197 of 232 kills originally (4,194 of 10,718 killed_by files at this merge base).
 
     Order cannot change a verdict: a mutant is killed iff SOME driver kills it
     and LIVES only once every driver ran (`drive_pool`). Only which driver is
@@ -3939,7 +3939,7 @@ def deferred_drivers(needed: list[str], scope: str) -> list[str]:
     kill or LIVES verdict moves. What can move is the headline: when no mutant
     reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 0) or a killed
     null control (REFUSED, exit 1) now leaves the table PASSED (exit 0), with a
-    line naming the driver as never run. --scope full keeps the eager refusal.
+    line naming the driver as never run. --scope full defers EXCLUSIVE drivers via SCOPE_DEFERRED.
     """
     return [s for s in needed if s in EXCLUSIVE and scope == "changed"]
 
@@ -4036,7 +4036,7 @@ def recorded_seconds() -> dict[str, float]:
 #: `--drain` directory the `mutation-ledger` artifact already carries. A data
 #: file, not a policy one: it holds one script's wall-clock seconds in the
 #: 3-worker pool, the cost `driver_timeout` must bound but the solo recording
-#: in tests/closures.json cannot state (RCA-1565-mutation-timeouts).
+#: in tests/closures_recorded/ cannot state (RCA-1565-mutation-timeouts).
 POOL_SECONDS_NAME = "pool_seconds.json"
 
 
@@ -4170,7 +4170,7 @@ class Deferred(Exception):
 # The pin drive's fixture: the driver seconds the two overrun incidents paid
 # (tests.yml's baseline lines on #1779 and #1887: features.py 563 s,
 # env_drift.py 484 s, entities.py 108 s), and the ledger's kill pattern --
-# features.py holds 197 of the ledger's 232 kills, so every site's likeliest
+# features.py held 197 of 232 kills in the incident-time pattern this fixture models (4,194 of 10,718 killed_by files at this merge base), so every site's likeliest
 # killer is its costliest driver.
 SELFTEST_COST = {"tests/features.py": 563.0, "tests/env_drift.py": 484.0,
                  "tests/entities.py": 108.0, "tests/finite_boundary.py": 42.0,
@@ -4561,7 +4561,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     # The deterministic inventory + completeness ledger (#1412). Source-only:
     # no clone, no baseline, no solve, and it covers the WHOLE tree -- the
-    # 3816 sites the sampled pool never draws. It runs before the sample
+    # 11,746 inventory sites at this merge base, including those the sampled pool never draws. It runs before the sample
     # because the ratchet is over the whole tree, not over the diff's pool.
     form = ledger_form_problems(budgets) + layout_problems()
     if form:

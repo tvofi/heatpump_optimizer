@@ -6278,21 +6278,15 @@ R.check(
     + "; ".join(f"{s!r}: {why}" for s, why in _rt_leaked),
 )
 
-# (6) The grammar the UI PROMISES is the grammar the form accepts. The
-# options-flow help text names its examples in quotes (straight double quotes
-# or German low-high quotes after #4547, plus straight single quotes so any
-# reverted example is still checked); every one of them must pass the form's
-# own verdict. This is where the split was visible to a user without reading
-# any code: "Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30" is the
-# string all shipped language files tell you to type, and spec_problem called
-# it invalid_dhw_windows. Read out of the files so a new example cannot be
-# added without being checked.
+# (6) The grammar the UI PROMISES is the grammar the form accepts. Help text
+# quotes examples in double, German low-high (#4547), or single quotes; every
+# one must pass the form's verdict. "Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su
+# 08:00-09:30" appears in all shipped language files; read out so new examples
+# are checked too.
 import json as _rt_json  # noqa: E402
 import re as _rt_re  # noqa: E402
 
-_RT_QUOTED_SPEC = _rt_re.compile(
-    r"""'([^']*)'|"([^"]*)"|„([^“”]*)[“”]"""
-)
+_RT_QUOTED_SPEC = _rt_re.compile(r"""'([^']*)'|"([^"]*)"|„([^“”]*)[“”]""")
 _rt_examples = {}
 for _rt_f in ("strings.json", *SHIPPED_CATALOGUES):
     with open(f"custom_components/heatpump_optimizer/{_rt_f}", encoding="utf-8") as _fh:
@@ -6303,11 +6297,9 @@ for _rt_f in ("strings.json", *SHIPPED_CATALOGUES):
             for key, value in node.items():
                 if key == "dhw_windows" and isinstance(value, str):
                     out.update(
-                        q
-                        for _groups in _RT_QUOTED_SPEC.findall(value)
+                        q for _groups in _RT_QUOTED_SPEC.findall(value)
                         if (q := next((_g for _g in _groups if _g), ""))
-                        and _rt_re.search(r"\d", q)
-                        and "-" in q
+                        and _rt_re.search(r"\d", q) and "-" in q
                     )
                 _rt_walk(value, out)
         elif isinstance(node, list):
