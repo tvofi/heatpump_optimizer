@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-rev-and-ci-batch-v-unified",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:36:35Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-v-unified-8130a02b",
+    "refs/heads/probe/ci-batch-v-d4cbc5b8"
+  ],
+  "updated_at": "2026-12-28T22:45:11Z",
+  "note": "Fix review: merge d4cbc5b8f62a610fab7239a7f44921ec2e42fa54; structure passed, closure selftest 1/137 failed in CI-RECEIPT.md"
 }
