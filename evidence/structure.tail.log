@@ -1,0 +1,60 @@
+  grid           25     22     75     21     96
+  views          18      3     80      9     89
+  seam_cut_total = 397
+
+########## RESULT lines ##########
+RESULT class_excess_loc=15197 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=123 count
+RESULT coordinator_module_reach=12 count
+RESULT coordinator_multiassigned_attrs=87 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_class_constants=4 count
+RESULT dead_methods=0 count
+RESULT dead_nested_functions=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=1 count
+RESULT functions_cc_over_15=23 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=0 count
+RESULT inherited_excess_loc=763 count
+RESULT max_cc=44 count
+RESULT max_class_loc=6495 count
+RESULT max_method_loc=333 count
+RESULT methods_over_150=10 count
+RESULT methods_over_200=5 count
+RESULT module_excess_loc=19472 count
+RESULT name_kept_members=34 count
+RESULT seam_cut_total=397 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 4b559714ef6e) ##########
+  ok   class_excess_loc 15197 <= 15197
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 123 <= 123
+  ok   coordinator_module_reach 12 <= 12
+  ok   coordinator_multiassigned_attrs 87 <= 87
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 1 <= 1
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 0 <= 0
+  ok   inherited_excess_loc 763 <= 763
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 6495 <= 6495
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 10 <= 10
+  ok   methods_over_200 5 <= 5
+  ok   module_excess_loc 19472 <= 19472
+  ok   name_kept_members 34 <= 34
+  ok   seam_cut_total 397 <= 397
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
