@@ -1,7 +1,12 @@
 {
   "job_id": "r12-post1500-w3-hotfix-runner-calibrated-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T19:52:33Z",
-  "updated_at": "2026-12-28T19:52:33Z"
+  "updated_at": "2026-12-28T20:32:57Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-hotfix-runner-calibrated-limits-and-redos",
+    "refs/heads/probe/fix-hotfix-runner-calibrated-r4-d80b2376"
+  ],
+  "note": "Resolved both blockers + minor notes + cap_problem 4-file comment_ratchet parity (6d14bfaa64 on refs/heads/handoff/r12-hotfix-runner-calibrated-limits-and-redos + REPORT 3c47dc826b on refs/heads/probe/fix-hotfix-runner-calibrated-r4-d80b2376; gate_lock --accept 48/48 both unscaled & HPO_PROBE_S=40.0 + standalone _gl_stub_tree, host_probe 9/9, mutant_guard 530/0, replay 53/53, closure 137/137, structure/layout/comment_ratchet/policy_lint/tmp_paths/ref_privacy OK)"
 }
