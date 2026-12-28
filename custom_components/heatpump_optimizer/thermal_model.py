@@ -45,7 +45,7 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
+    MeteredStep, SecondSource, SourceStep, buffer_capacity, combi_net_floored_kw, dhw_coil_debit,
     StepLimits, direct_excess_kw, direct_limits, floor_weighted_room, limits_at, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, tank_charge_rate, two_tank_active, two_zone_lift, two_zone_uas, valve_flow_set,
     valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
@@ -625,17 +625,17 @@ class ThermalParameters:
     @property
     def nzone_active(self) -> bool:
         """Whether the house runs its configured zone groups, whatever its other zone settings say."""
-        return bool(self.zone_groups)
+        return self.zone_groups != ()
 
     @property
     def two_floors(self) -> bool:
         """Whether the house runs the upper and the lower floor: two zones, and no zone groups."""
-        return self.two_zone_enabled and not self.nzone_active
+        return self.two_zone_enabled and not self.zone_groups
 
     @property
     def several_zones(self) -> bool:
         """Whether the house has more than one heated zone: its groups, or its two floors."""
-        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled
+        return len(self.zone_groups) > 1 if self.zone_groups else self.two_zone_enabled
 
     @property
     def zone_heat_losses(self) -> tuple[float, ...]:
@@ -788,12 +788,12 @@ class ThermalParameters:
     @property
     def cop_nominal_floored(self) -> float:
         """``cop_nominal``, never below 1.0 (a heat pump delivers at least its draw)."""
-        return max(self.cop_nominal, 1.0)
+        return self.cop_nominal if self.cop_nominal > 1.0 else 1.0
 
     @property
     def emitter_design_delta_t_floored(self) -> float:
         """``emitter_design_delta_t`` in kelvin, never below 1.0, for dividing by."""
-        return max(self.emitter_design_delta_t, 1.0)
+        return self.emitter_design_delta_t if self.emitter_design_delta_t > 1.0 else 1.0
 
     @property
     def ecl110_pid_tau_hours(self) -> float:
@@ -3759,7 +3759,7 @@ class ThermalModel:
                 p.upper_floor_heat_loss, wind_speed, precipitation
             ),
             self.effective_heat_loss_coefficient(
-                p.lower_floor_heat_loss_learned, wind_speed * 0.5, precipitation * 0.5
+                p.lower_floor_heat_loss * p.lower_floor_loss_ratio, wind_speed * 0.5, precipitation * 0.5
             ),
         )
 
@@ -3980,7 +3980,7 @@ class ThermalModel:
         either scalar step passes the tank as its flow temperature.
         """
         p = self.params
-        if flow_carnot_eligible:
+        if flow_carnot_eligible and (p.charge_offset_space_k or p.pump_max_outlet_c is not None):
             T_buf = charging_outlet_c(T_buf, p.charge_offset_space_k, p.pump_max_outlet_c)
         if p.cop_map is not None:
             tank = flow_carnot_eligible and p.cop_flow_carnot
@@ -4099,9 +4099,8 @@ class ThermalModel:
         ua, ceiling_c, sure = limits.ua, limits.ceiling_c, limits.sure
         store = p.dhw_store
         ua_rad, ua_floor = two_zone_uas(p)
-        direct = p.slab_fed_direct
-        ua_valve = ua if throttled else 0.0
-        C_w = p.wood_tank_thermal_mass
+        direct, ua_valve, C_w = p.slab_fed_direct, (ua if throttled else 0.0), p.wood_tank_thermal_mass
+        buf_ua, buf_room = p.buffer_tank_heat_loss_coefficient, p.buffer_room_temp
 
         T_upper = upper[:, 0].copy()
         T_lower = lower[:, 0].copy()
@@ -4139,7 +4138,7 @@ class ThermalModel:
             # refused figure averages over substeps exactly as it does.
             refused_acc = np.zeros_like(buf[:, 0])
             if p.two_zone_enabled and throttled:  # the curve's inputs are per step
-                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second, room_i)
+                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second, room_i, direct=direct)
             for _sub in range(n_sub):
                 dt = dt_hours / n_sub
                 exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)
@@ -4150,7 +4149,7 @@ class ThermalModel:
                     p, self._batch_cop(out_i, hum[i], T_buf, True), power_i, factor=pl_i)
                 if p.two_zone_enabled:
                     u_upper, u_lower = u_first, u_second
-                    q_buf_loss = buffer_loss_kw(p, T_buf)
+                    q_buf_loss = buf_ua * (T_buf - buf_room)
                     thermal_power = pump_heat_i + (0.0 if two_tank else ext)
                     if throttled and exo_i:
                         thermal_power = thermal_power + exo_sub

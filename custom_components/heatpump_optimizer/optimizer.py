@@ -147,7 +147,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import evaluations_in_order, ranked_starts, run_in_order, run_sequentially
+from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1638,10 +1638,11 @@ class _Descents:
     (#4859). With no ``law`` batch there is nothing to lift, and scipy
     differences ``objective`` itself."""
 
-    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
+    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int, memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = None) -> None:
         self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
         self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
-        self.memo: dict[bytes, Any] = {}
+        free_memo, self._law_memo = ({}, {}) if memos is None else memos
+        self.memo: dict[bytes, Any] = self._law_memo if self.batch is self.law else free_memo
         self.lifted, self.lawful = 0, 0  # evaluations of the runs without the ceiling and under it, their restarts aside
 
     def run(self, x0: np.ndarray) -> Any:
@@ -1659,12 +1660,12 @@ class _Descents:
             free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
             if free == self.objective(res.x, *args):
                 return res
-            self.batch, self.memo = self.law, {}
+            self.batch, self.memo = self.law, self._law_memo
 
 
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
-    cands: list[np.ndarray], maxiter: int,
+    cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
 ) -> list[np.ndarray]:
     """Continuation for a two-zone solve's starts (R9-F2.1).
 
@@ -1685,6 +1686,9 @@ def _with_continuation(
         moved = [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
     finally:
         opt._breach_width_k = 0.0
+    if score_batch is not None and len(moved) > 1:
+        vals = batch_scores(moved, pair[0], score_batch)
+        return [moved[i] for i in sorted(range(len(moved)), key=vals.__getitem__)[:_CONTINUATION_KEPT]]
     return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
 
 
@@ -1731,6 +1735,10 @@ def _gil_yield() -> None:
     _time_mod.sleep(0)
 
 
+def _batch_scorer(batch_objective: Callable[..., Any] | None, bounds: list[tuple[float, float]], args: tuple[Any, ...]) -> Callable[[np.ndarray], Any] | None:
+    return (lambda rows: batch_objective(rows, *args)) if batch_objective is not None and _bounds_supported_by_batch(bounds) else None
+
+
 def _multi_start_minimize(
     objective: Callable[..., float],
     candidates: list[np.ndarray],
@@ -1767,34 +1775,30 @@ def _multi_start_minimize(
             _memo_val = float(objective(x, *a))
         return _memo_val
 
-    starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
-
+    shared_memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = ({}, {}) if len(bounds) >= 64 else None
+    score_batch = _batch_scorer(batch_objective, bounds, args) if shared_memos is not None else None
+    starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates, score_batch)
     kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
 
     def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
-        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
+        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter, shared_memos)
         batch = own.batch
         try:
             return own.run(starts[index]), law or own.batch is not batch
         finally:
-            own.memo.clear()
+            if shared_memos is None:
+                own.memo.clear()
 
-    ended: list[tuple[float, Any]] = []
-    last_error: Exception | None = None
-    with _one_blas_thread():  # runs that overlap would give back each other's count
-        outcomes = (run_sequentially if len(bounds) >= 64 else run_in_order)(descend, len(starts))
-    for outcome in outcomes:
-        if isinstance(outcome, Exception):
-            last_error = outcome
-            continue
-        res, _ = outcome
-        # Every solved candidate is polished (``_Descents.run``), not only the
-        # raw best: that shipped up to 1.40% above the best the same starts
-        # reach (#1208). The polish is about a third of the solve; every
-        # cheaper form measured moved the shipped plan (#1463).
-        score = float(memoized(res.x, *args))
-        if np.isfinite(score):
-            ended.append((score, res))
+    try:
+        with _one_blas_thread():  # runs that overlap would give back each other's count
+            outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
+        # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
+        ended, last_error = scored_outcomes(
+            outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,
+        )
+    finally:
+        if shared_memos is not None:
+            shared_memos[0].clear(); shared_memos[1].clear()
     if not ended:
         raise last_error or ValueError("all starting points failed")
     ended.sort(key=lambda end: end[0])
@@ -3706,27 +3710,21 @@ def _terminal_row_cost(
         (mass * survival, name, cap) for mass, name, cap, survival in stores
     )
     is_buffer = tuple(name == "buffer" for _, name, _ in terms)
+    cop_denom = max(cop_end, 1e-6)
 
     def row_cost(term_values: Iterable[float]) -> float:
-        # The buffer's deficit converts at the COP of the temperatures it spans
-        # (``buffer_per_cop``); everything else at the plain curve. ``None``
-        # where the two do not differ, so every unthrottled configuration
-        # keeps the single-sum arithmetic -- and therefore the solver's
-        # descent path -- bit for bit.
+        # The buffer's deficit converts at the COP of the temperatures it spans (``buffer_per_cop``).
         if buffer_per_cop is not None:
-            deficit = 0.0
-            buffer_deficit = 0.0
+            deficit = buffer_deficit = 0.0
             for buffered, term in zip(is_buffer, term_values):
                 if buffered:
                     buffer_deficit += term
                 else:
                     deficit += term
-            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)
+            per_cop = deficit / cop_denom + (buffer_per_cop(buffer_deficit) if buffer_deficit else 0.0)
             return refill_price * (per_cop if refill is None else refill(per_cop, deficit + buffer_deficit))
         deficit = sum(term_values)
-        if refill is not None:
-            return refill_price * refill(deficit / max(cop_end, 1e-6), deficit)
-        return refill_price * deficit / max(cop_end, 1e-6)
+        return refill_price * (deficit / cop_denom if refill is None else refill(deficit / cop_denom, deficit))
 
     return row_cost, terms
 
@@ -5316,17 +5314,10 @@ class HeatPumpOptimizer:
         *,
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
+        _refused: tuple[np.ndarray, np.ndarray, np.ndarray | None] | None = None,
     ) -> bool:
-        """Lower per-step power ceilings where the plan charged a full tank.
-
-        Re-simulates the returned space schedule and reads the heat the
-        buffer cap refused at each step. A refusing step gets its ceiling cut
-        to the power whose heat the tank could actually take, converted at
-        that step's own COP (the flow temperature is the cap itself, since
-        that is where the tank sits when it refuses). Mutates ``power_caps``
-        in place and returns whether anything changed.
-        """
-        schedule, dhw, refused = _refused_heat(
+        """Lower per-step power ceilings where the plan charged a full tank (mutates ``power_caps``)."""
+        schedule, dhw, refused = _refused if _refused is not None else _refused_heat(
             self, weather, initial_state, result, dt, valve_targets, step_hours)
         if refused is None:
             return False
@@ -5366,19 +5357,23 @@ class HeatPumpOptimizer:
         into a full store beats one whose lower score credits refused draw.
         Equal refusals fall through to ``_better_objective``, and a failed
         re-solve never leaves a solved plan behind."""
-        ref_cur = _refused_kwh(_refused_heat(self, weather, initial_state, result, dt, valve_targets, step_hours)[2], dt)
+        def _check(plan: OptimizationResult) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray | None], float]:
+            info = _refused_heat(self, weather, initial_state, plan, dt, valve_targets, step_hours)
+            return info, _refused_kwh(info[2], dt)
+
+        refused, ref_cur = _check(result)
         for _ in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
-                    weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours):
+                    weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours, _refused=refused):
                 break
             state = _arm_state(self)
             again = solve(_cap_tighten_starts(
                 np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power))
-            ref_next = _refused_kwh(_refused_heat(self, weather, initial_state, again, dt, valve_targets, step_hours)[2], dt)
+            next_refused, ref_next = _check(again)
             if _better_arrived(result, again, ref_cur, ref_next) is result:
                 _arm_state(self, state)
                 break
-            result, ref_cur = again, ref_next
+            result, refused, ref_cur = again, next_refused, ref_next
         return result
 
     def _safety_release_steps(
@@ -5697,7 +5692,7 @@ class HeatPumpOptimizer:
         free_batch = partial(descent_batch, held=False)
         move_starts = (
             partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
-            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds))
+            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(

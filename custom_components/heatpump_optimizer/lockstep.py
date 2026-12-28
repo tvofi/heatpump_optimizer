@@ -188,17 +188,72 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     return [lane.outcome for lane in lanes]
 
 
-def ranked_starts(score_of: Callable[[np.ndarray], float], candidates: Sequence[np.ndarray]) -> list[np.ndarray]:
-    """The candidates that score finite, best first."""
-    scored = []
-    for guess in candidates:
-        try:
-            score = score_of(guess)
-        except Exception:
-            _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
+def batch_scores(
+    points: Sequence[np.ndarray],
+    score_of: Callable[[np.ndarray], float],
+    batch_score: Callable[[np.ndarray], Any] | None = None,
+    memo: dict[bytes, Any] | None = None,
+) -> list[float]:
+    """Score ``points`` once per distinct array, reusing ``memo`` and ``batch_score`` when available."""
+    seen: dict[bytes, float] = {}
+    missing: dict[bytes, np.ndarray] = {}
+    keys: list[bytes] = []
+    for pt in points:
+        arr = np.asarray(pt, dtype=float)
+        k = arr.tobytes()
+        keys.append(k)
+        if k in seen or k in missing:
             continue
-        if np.isfinite(score):
-            scored.append((score, guess))
+        if memo is not None and k in memo:
+            seen[k] = float(memo[k][0])
+        else:
+            missing[k] = arr
+    if len(missing) > 1 and batch_score is not None:
+        m_keys = list(missing)
+        m_vals = np.asarray(batch_score(np.asarray([missing[k] for k in m_keys], dtype=float)), dtype=float)
+        for k, v in zip(m_keys, m_vals):
+            seen[k] = float(v)
+    else:
+        for k, arr in missing.items():
+            seen[k] = float(score_of(arr))
+    return [seen[k] for k in keys]
+
+
+def scored_outcomes(
+    outcomes: Sequence[Any],
+    score_of: Callable[[np.ndarray], float],
+    batch_score: Callable[[np.ndarray], Any] | None = None,
+    memo: dict[bytes, Any] | None = None,
+) -> tuple[list[tuple[float, Any]], Exception | None]:
+    """Score non-failing ``outcomes`` (best-effort batch/memo), returning ``(ended, last_error)``."""
+    good_res = [o[0] for o in outcomes if not isinstance(o, Exception)]
+    last_error = next((o for o in reversed(outcomes) if isinstance(o, Exception)), None)
+    vals = batch_scores([r.x for r in good_res], score_of, batch_score, memo)
+    return [(s, r) for s, r in zip(vals, good_res) if np.isfinite(s)], last_error
+
+
+def ranked_starts(
+    score_of: Callable[[np.ndarray], float],
+    candidates: Sequence[np.ndarray],
+    batch_score: Callable[[np.ndarray], Any] | None = None,
+) -> list[np.ndarray]:
+    """The candidates that score finite, best first."""
+    scored: list[tuple[float, np.ndarray]] = []
+    if batch_score is not None and len(candidates) > 1:
+        try:
+            vals = batch_scores(candidates, score_of, batch_score)
+            scored = [(s, g) for s, g in zip(vals, candidates) if np.isfinite(s)]
+        except Exception:
+            _LOGGER.debug("Batch start scoring failed; falling back to scalar", exc_info=True)
+    if not scored:
+        for guess in candidates:
+            try:
+                score = score_of(guess)
+            except Exception:
+                _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
+                continue
+            if np.isfinite(score):
+                scored.append((score, guess))
     if not scored:
         raise ValueError("no usable starting point")
     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
