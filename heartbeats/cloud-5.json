@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T21:18:45Z",
+  "updated_at": "2026-12-28T21:19:56Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "w3-pin-batch-t-s1of6-v2",
     "w3-pin-batch-t-s2of6-v2"
   ],
-  "load_avg": "0.17",
-  "mem_free_mb": 15073,
-  "note": "polling tick 4"
+  "load_avg": "0.13",
+  "mem_free_mb": 15059,
+  "note": "polling tick 5"
 }
