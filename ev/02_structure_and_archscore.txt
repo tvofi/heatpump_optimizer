@@ -1,0 +1,28 @@
+tests/structure.py (rc=0):
+  ok   115 counting rules hold
+  RESULT class_excess_loc=15229 count
+  RESULT duplication_copies=0 count
+  RESULT module_excess_loc=19627 count
+  ok   25/25 ratchet keys vs tests/structure_budgets.json (recorded_at 0e416f880c48)
+  STRUCTURE RATCHET PASSED
+
+tests/structure_budgets.json deltas:
+  vs 0e416f880c: class_excess_loc 15335 -> 15229 (-106), module_excess_loc 19640 -> 19627 (-13), duplication_copies 1 -> 0 (-1), 0 raises
+  vs baeae985f395: class_excess_loc 15234 -> 15229 (-5), module_excess_loc 19634 -> 19627 (-7), duplication_copies 0 -> 0 (0)
+
+tools/audit/archscore/score.py --diff 0e416f880c 9ccce04a6ab22299bb327945402bd2c98099e2f0 (rc=0):
+  Architecture score: dS +3.7054 IMPROVES
+    duplication_copies 3 -> 2  +3.7054
+
+tools/audit/archscore/score.py --diff baeae985f395 9ccce04a6ab22299bb327945402bd2c98099e2f0 (rc=0):
+  Architecture score: dS +0.0000 NULL
+    unread_private_globals 1 -> 0  (gate only)
+
+tools.audit.archscore.counters.unread_private_globals:
+  main_0e416: unread_private_globals=0
+  r4_baeae9: unread_private_globals=1
+  r5_9ccce0: unread_private_globals=0
+  r5_without_assign (res._ranked_dhw_breach_cost = plan.ranked_dhw_breach_cost removed): unread_private_globals=1
+
+tests/arch_score_head.py (rc=0):
+  ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED

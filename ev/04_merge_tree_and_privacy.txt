@@ -1,0 +1,18 @@
+git merge-tree --write-tree origin/main 9ccce04a6ab22299bb327945402bd2c98099e2f0 (rc=0):
+  LEDGER-MERGE: resolved tests/closures.json
+    inert_reads.tests/class_ratchet.py: merged as a set (1620 entries)
+    inert_reads.tests/harness_headers.py: merged as a set (1388 entries)
+  f65dc6361bc235aa4fc00733aacd1e219f5f720a
+
+git merge-tree --write-tree 0e416f880c 9ccce04a6ab22299bb327945402bd2c98099e2f0 (rc=0):
+  d0c5afa6a840da508d4ec252baedc933ca021b57
+
+Protected files diff (0e416f880c..9ccce04a6a): empty for VERSION, custom_components/heatpump_optimizer/manifest.json, RELEASE_NOTES.md
+r4..r5 diff: empty for tests/golden/, tests/features_frozen_budgets.json, VERSION, manifest.json, RELEASE_NOTES.md
+0e416f880c..origin/main (5316ce35843d): empty for custom_components/, tests/structure_budgets.json, tests/features_frozen_budgets.json, tests/golden/claimed_drift.txt
+
+tools/audit/seat/ref_privacy.py --check --ref 9ccce04a6ab22299bb327945402bd2c98099e2f0 (rc=0):
+  38 file(s) with a push site, 14 guarded, 812 line(s) added since 0e416f880c48 judged, 0 refused
+tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff/r12-pr4964-r5 --commits 9ccce04a6ab22299bb327945402bd2c98099e2f0 --over baeae985f395 --strict (rc=0)
+tools/audit/seat/tmp_paths.py --check (rc=0):
+  tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 0e416f880c48

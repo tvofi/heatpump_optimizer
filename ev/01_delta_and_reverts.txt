@@ -1,0 +1,20 @@
+HEAD: 9ccce04a6ab22299bb327945402bd2c98099e2f0
+Parents: baeae985f3951382f1e398ad3e1335f06a146f3c 0e416f880c488d0d67600b2907b38a4f490a7830
+origin/main at review end: 5316ce35843dce194572cc44c6ccf5796ab4b40a
+
+Module line counts and AST equality:
+- custom_components/heatpump_optimizer/config_flow.py: 618=4034 659=4030 main(0e416)=4032 r4=4030 r5=4035 | AST 618==659: True, r4==r5: True, main==r5: False
+  class HeatPumpOptimizerConfigFlow: main=685 r4=684 r5=686
+  class HeatPumpOptimizerOptionsFlow: main=549 r4=549 r5=549
+  step_id="temperature" vol.Schema(_wizard_fields(...)) restored multi-line at lines 3084-3099; line 3169 (_NAMEPLATE_DEFAULTS) pre-existing.
+- custom_components/heatpump_optimizer/const.py: 618=2089 659=2087 main(0e416)=2087 r4=2087 r5=2089 | AST 618==659: True, r4==r5: True, main==r5: False
+  CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY restored 3-line parenthesized at lines 182-184.
+- custom_components/heatpump_optimizer/entry_config.py: 618=687 659=684 main(0e416)=686 r4=684 r5=687 | AST 618==659: True, r4==r5: True, main==r5: False
+  class EntryConfig: main=312 r4=310 r5=313
+  parsed dict comprehension restored 5-line at lines 452-456.
+- custom_components/heatpump_optimizer/optimizer.py: 618=6816 659=6812 main(0e416)=6815 r4=6811 r5=6797 | AST 618==659: True, r4==r5: False, main==r5: False
+  class HeatPumpOptimizer: main=3119 r4=3021 r5=3011
+  REASON_* imports restored 6-line at lines 78-83.
+  _build_result params: ['self', 'h', 'plan', 'savings', 'deferred_cost', 'fuel_cost', 'dhw_temps', 'dhw_cost', 'combi_dhw_fraction', 'predictive_info', 'dhw_in_window', 'dhw_ready', 'dhw_legionella_step', 'dhw_floors'] (14 total, 13 excl self).
+  _Solved.ranked_dhw_breach_cost default=None; _solve_with_dhw passes ranked_dhw_breach_cost=shipped.dhw_breach_cost; _framed assigns res._ranked_dhw_breach_cost = plan.ranked_dhw_breach_cost and returns res.
+  _fr_sites: {'_anticipatory_weights': 1, '_build_result': 1, '_compute_baseline_power': 1, '_planned_fuel_sek': 1, '_settle_horizon': 1, '_solve_objectives': 1, 'savings': 1}

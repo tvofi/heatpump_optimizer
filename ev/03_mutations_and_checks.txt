@@ -1,0 +1,33 @@
+tests/mutation_table.py --scope changed --base baeae985f395 --max 0 (rc=0):
+  247 unpinned site(s) of 11830 candidate sites, 247 at the ratchet base baeae985f3951382f1e398ad3e1335f06a146f3c; the ledger agrees with the deterministic inventory
+  MUTATION TABLE PASSED (empty pool)
+
+tests/mutation_table.py --scope changed --base 0e416f880c --max 0 (rc=0):
+  247 unpinned site(s) of 11830 candidate sites, 247 at the ratchet base 0e416f880c488d0d67600b2907b38a4f490a7830; the ledger agrees with the deterministic inventory
+  MUTATION TABLE PASSED (empty pool)
+
+tests/mutation_table.py --scope changed --base origin/main --max 0 (rc=0):
+  247 unpinned site(s) of 11830 candidate sites, 247 at the ratchet base 0e416f880c488d0d67600b2907b38a4f490a7830; the ledger agrees with the deterministic inventory
+  MUTATION TABLE PASSED (empty pool)
+
+Pinned ledger delta (baeae985f395..9ccce04a6a):
+  added:   tests/mutation_ledger/killed_by/entry_config.py/EntryConfig.from_mapping.BOOLOP.576e32d5.json
+  deleted: tests/mutation_ledger/killed_by/entry_config.py/EntryConfig.from_mapping.BOOLOP.6b269f15.json
+  added:   tests/mutation_ledger/killed_by/optimizer.py/_framed.RETURN_DEL.636fec37.json
+
+Targeted mutant executions (venv python, PYTHONPATH=tests/hastub):
+  tests/wood_advisor.py baseline: rc=0 (ALL 38 wood-advisor checks PASSED)
+  576e32d5 mutant (if f.metadata or f.name in merged): rc=1 KeyError: 'away_presence_entity'
+  tests/plan_view.py baseline: rc=0 (plan reason codes, price provenance and slot energy OK)
+  636fec37 mutant (_framed return res -> pass): rc=1 AttributeError: 'NoneType' object has no attribute 'manual_pins_active' and no __dict__ for setting new attributes
+
+Other checks:
+  tests/guard_pins.py: ALL 662 GUARD PIN CHECKS PASSED
+  tests/env_drift.py --claims-only origin/main: claims hygiene: origin/main ok
+  tests/closure.py no-copies: closure: no test file defines a symbol production also defines
+  tools/audit/classes/n_objective_as_money.py --check: RESULT seams=0
+  tests/features_frozen_budgets.json: lines=105351, wc -l tests/features.py=105351 (0e416f880c: 105357)
+  extreme_prices part-load derate (_bp_derate_booked): ok=True walk=7024.311456372789 booked=7024.311456372789 pairs=[(0.0, 7024.311456372789), (0.0, 7024.311456372789)]
+  away_setback (dhw=True): status=optimal power_len=96 dhw_len=96 cost=31.5601 base=88.5192 sav=26.4191 def=30.5401 fuel={} breach=2145.8188 ranked=2145.818849664136
+  dhw_cold_tank (dhw=True): status=optimal power_len=96 dhw_len=96 cost=32.0420 base=124.8691 sav=59.9646 def=32.8624 fuel={} breach=2527.3536 ranked=2527.3535607209383
+  away_setback (dhw_enabled=False): status=optimal power_len=96 cost=22.4317 base=73.6881 sav=20.7096 ranked=None
