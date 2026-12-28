@@ -1,0 +1,104 @@
+$ python3 -I tools/audit/seat/selftest_mutants.py --self-test
+  ok   merge_pr_head_moved: anchor unique in tools/audit/seat/merge_pr.sh
+  ok   merge_pr_head_moved: mutant differs
+  ok   fold_wrong_round: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_wrong_round: mutant differs
+  ok   fold_wrong_round: mutated python parses
+  ok   fold_missing_nearest: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_missing_nearest: mutant differs
+  ok   fold_missing_nearest: mutated python parses
+  ok   fold_empty_mechanism: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_empty_mechanism: mutant differs
+  ok   fold_empty_mechanism: mutated python parses
+  ok   fold_sweep_unknown_class: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_sweep_unknown_class: mutant differs
+  ok   fold_sweep_unknown_class: mutated python parses
+  ok   fold_missing_beyond_finding: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_missing_beyond_finding: mutant differs
+  ok   fold_missing_beyond_finding: mutated python parses
+  ok   fold_inline_unresolved_ref: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_inline_unresolved_ref: mutant differs
+  ok   fold_inline_unresolved_ref: mutated python parses
+  ok   fold_class_enum_missing: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_class_enum_missing: mutant differs
+  ok   fold_class_enum_missing: mutated python parses
+  ok   fold_class_enum_bad_char: anchor unique in tools/audit/fold_ledger.py
+  ok   fold_class_enum_bad_char: mutant differs
+  ok   fold_class_enum_bad_char: mutated python parses
+  ok   dispatch_brief_unread_prompt: anchor unique in tools/audit/seat/agy_dispatch_brief.py
+  ok   dispatch_brief_unread_prompt: mutant differs
+  ok   dispatch_brief_unread_prompt: mutated python parses
+  ok   compact_done_missing_corpus: anchor unique in tools/audit/seat/agy_compact_done.sh
+  ok   compact_done_missing_corpus: mutant differs
+  ok   compact_done_missing_hooks: anchor unique in tools/audit/seat/agy_compact_done.sh
+  ok   compact_done_missing_hooks: mutant differs
+  ok   compact_done_dead_daemon: anchor unique in tools/audit/seat/agy_compact_done.sh
+  ok   compact_done_dead_daemon: mutant differs
+  ok   ci_pause_skip_fork: anchor unique in tools/audit/seat/ci_pause.py
+  ok   ci_pause_skip_fork: mutant differs
+  ok   ci_pause_skip_fork: mutated python parses
+  ok   ci_pause_unreadable_comments: anchor unique in tools/audit/seat/ci_pause.py
+  ok   ci_pause_unreadable_comments: mutant differs
+  ok   ci_pause_unreadable_comments: mutated python parses
+  ok   ci_probe_push_unreadable: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_push_unreadable: mutant differs
+  ok   ci_probe_push_unreadable: mutated python parses
+  ok   ci_probe_push_failed: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_push_failed: mutant differs
+  ok   ci_probe_push_failed: mutated python parses
+  ok   ci_probe_dispatch_bad_workflow: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_dispatch_bad_workflow: mutant differs
+  ok   ci_probe_dispatch_bad_workflow: mutated python parses
+  ok   ci_probe_bad_f_flag: anchor unique in tools/audit/seat/ci_probe.py
+  ok   ci_probe_bad_f_flag: mutant differs
+  ok   ci_probe_bad_f_flag: mutated python parses
+  ok   cloud_dispatch_unknown_model: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_unknown_model: mutant differs
+  ok   cloud_dispatch_unknown_model: mutated python parses
+  ok   cloud_dispatch_reviewer_no_pr: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_reviewer_no_pr: mutant differs
+  ok   cloud_dispatch_reviewer_no_pr: mutated python parses
+  ok   cloud_dispatch_cirunner_bad_args: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_cirunner_bad_args: mutant differs
+  ok   cloud_dispatch_cirunner_bad_args: mutated python parses
+  ok   cloud_dispatch_unknown_role: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_unknown_role: mutant differs
+  ok   cloud_dispatch_unknown_role: mutated python parses
+  ok   cloud_dispatch_empty_cid: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_empty_cid: mutant differs
+  ok   cloud_dispatch_empty_cid: mutated python parses
+  ok   cloud_dispatch_no_repo_dir: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_no_repo_dir: mutant differs
+  ok   cloud_dispatch_no_repo_dir: mutated python parses
+  ok   cloud_dispatch_bad_id: anchor unique in tools/audit/seat/agy_cloud_dispatch.py
+  ok   cloud_dispatch_bad_id: mutant differs
+  ok   cloud_dispatch_bad_id: mutated python parses
+  ok   text_ledger_plant_refusal: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_plant_refusal: mutant differs
+  ok   text_ledger_plant_refusal: mutated python parses
+  ok   text_ledger_short_row: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_short_row: mutant differs
+  ok   text_ledger_short_row: mutated python parses
+  ok   text_ledger_noclaim_verdict: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_noclaim_verdict: mutant differs
+  ok   text_ledger_noclaim_verdict: mutated python parses
+  ok   text_ledger_unknown_kind: anchor unique in tools/audit/text_ledger.py
+  ok   text_ledger_unknown_kind: mutant differs
+  ok   text_ledger_unknown_kind: mutated python parses
+  ok   plan_audit_ablate: anchor unique in tools/audit/seat/plan_audit.py
+  ok   plan_audit_ablate: mutant differs
+  ok   plan_audit_ablate: mutated python parses
+  ok   plan_audit_stale_fork: anchor unique in tools/audit/seat/plan_audit.py
+  ok   plan_audit_stale_fork: mutant differs
+  ok   plan_audit_stale_fork: mutated python parses
+  ok   plan_audit_instrument_mismatch: anchor unique in tools/audit/seat/plan_audit.py
+  ok   plan_audit_instrument_mismatch: mutant differs
+  ok   plan_audit_instrument_mismatch: mutated python parses
+  ok   worktree_gc_class_c_unpushed: anchor unique in tools/audit/worktree_gc.sh
+  ok   worktree_gc_class_c_unpushed: mutant differs
+  ok   scorecard_window_cancel: anchor unique in tools/audit/seat/scorecard.py
+  ok   scorecard_window_cancel: mutant differs
+  ok   scorecard_window_cancel: mutated python parses
+  ok   mutant_guard: no defects on self
+selftest_mutants self-test: 103 checks, 0 failed
+EXIT_CODE=0
