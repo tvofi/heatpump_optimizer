@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/tmp/wt-rev-batch-i2-r8/dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py", line 36, in <module>
+    rows = [arm(r, unset) for r in R]
+            ~~~^^^^^^^^^^
+  File "/tmp/wt-rev-batch-i2-r8/dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py", line 29, in arm
+    d = dict(rig.walk("expert"))
+             ~~~~~~~~^^^^^^^^^^
+  File "/tmp/wt-rev-batch-i2-r8/dev/audit/rounds/round11/D17/s2/rig.py", line 157, in walk
+    return asyncio.run(_walk(path, ov))[0]["data"]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/wt-rev-batch-i2-r8/dev/audit/rounds/round11/D17/s2/rig.py", line 117, in _walk
+    assert r.get("step_id") == "user_sensors", r
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'type': 'form', 'step_id': 'price_tibber', 'data_schema': <Schema({'tibber_token': <homeassistant.helpers.selector.TextSelector object at 0x7d8b18698830>}, extra=PREVENT_EXTRA, required=False) object at 0x7d8b20c76b50>, 'errors': {}}
