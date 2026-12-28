@@ -1,15 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T19:37:09Z",
+  "updated_at": "2026-12-28T19:37:24Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
     "r12-post1500-w3-ci-batch-v-dev-and-card",
-    "r12-post1500-w3-rev-install-replay-carries",
-    "r12-post1500-w3-rev-batch-v-card-r2"
+    "r12-post1500-w3-rev-batch-v-card-r2",
+    "r12-post1500-w3-fix-batch-e-r4-closures-and-span"
   ],
-  "load_avg": "3.27",
-  "mem_free_mb": 12370,
-  "note": "polling tick 5"
+  "load_avg": "3.06",
+  "mem_free_mb": 12349,
+  "note": "3/3 active jobs"
 }
