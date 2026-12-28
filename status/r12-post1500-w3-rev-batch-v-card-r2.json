@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T19:30:22Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-v-card-r2-ad4d0949"
+  ],
+  "updated_at": "2026-12-28T19:41:30Z",
+  "note": "blocked (card.mjs reasons.pump_mode_dhw); f570407bb163338bebaf85d072c65c3c7ca4c45a"
 }
