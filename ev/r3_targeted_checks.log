@@ -1,0 +1,59 @@
+=== Batch R r3 (b2bc601a592b5eaab92b3cb46a9743b33cd53911) targeted checks ===
+merge-base with origin/main (b1664ef07e3fa44f15db86339a46a1a063e71bfd): 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+git merge-tree --write-tree origin/main HEAD: 79119e0968e32971d1bb76cfcbf5afa0f408e6e6 (rc=0, clean)
+VERSION: HEAD=11.3.2, MB=11.3.2, origin/main=11.3.2 (untouched)
+manifest.json / RELEASE_NOTES.md diff vs MB: empty (untouched)
+dev/governance/roles/ diff MB...origin/main: empty (current)
+
+1) tests/golden/claimed_drift.txt
+   VERSION=11.3.2
+   claimed_drift.txt claims-for=11.3.1 (MB=11.3.2, origin/main=11.3.2)
+   card_claimed_drift.txt claims-for=11.3.2
+   entries=32, unique=20, duplicate_fixture_names=12
+   duplicates: valve_storage_flat_prices, everything_on, tariff_plus_two_zone,
+     valve_storage, valve_storage_small_tank, valve_storage_smart_write,
+     valve_upper_direct_slab, winter_two_zone_dhw, winter_two_zone_no_dhw,
+     wood_coil, wood_two_tank, wood_two_tank_smart_write
+
+2) tests/stress.py shoulder Economics (two_zone=False, dhw=False)
+   raw predicted_cost=4.572597921769391, thermostat baseline=3.9569520829046168 (raw-base=+0.6156)
+   opt_base=13.577279984333252, opt_def=2.6998579111894507, opt_sav=6.304824151374412
+   m_room=10.0, m_slab=5.0, room_end=21.000 vs base=21.319 (dE_room=-3.1876 kWh)
+   slab_end=23.346 vs base=22.301 (dE_slab=+5.2277 kWh), dE_tot=+2.0401 kWh
+   outdoor[-1]=9.7592, outdoor mean=6.0, cop_end=3.7414, cop_mean=3.4125
+   prices[-1]=0.8000, _refill_price(prices)=0.8000
+   slab_only_credit=+1.1178 -> net_slab_only=3.4548 (< 3.9570)
+   room_credit_last=-0.6816 -> net_both_last=4.1364 (> 3.9570, FAIL)
+   room_credit_p25=-0.7473, slab_credit_p25=+1.2256 -> net_both_p25=4.0943 (> 3.9570, FAIL)
+   opt thermal kWh=29.6700 (avg COP 3.6416), base thermal kWh=23.9088 (avg COP 3.4155)
+   opt active steps: [4..19, 82..95]; base active steps: [0..24, 91..95]
+
+3) tests/features_model.py D2-s2-04 joined tanks balance
+   nzone_substeps(dt=0.25)=4, dt=0.125->2, dt=0.0625->1
+   dt=0.25: max_bal=0.310279, bad_count=0 (at (55,20,12): buf_on=37.6508, buf_off=51.6276, wood_on=34.0935, wood_off=20.0000, ref=0.0000)
+   dt=0.125: max_bal=0.0374214, bad_count=0
+   dt=0.0625: max_bal=3.77476e-15, bad_count=0
+   dt=0.03125: max_bal=4.69069e-15, bad_count=0
+   dt=0.01: max_bal=3.75394e-15, bad_count=0
+
+4) tests/features_model.py _ZL_BEFORE exact-step learner pin
+   start=1.0: got=1.107260193385464, samples=16 (pinned 1.107260193385464; MB 1.1069252923980226)
+   start=0.4: got=0.4515042887363098, samples=16 (pinned 0.4515042887363098; MB 0.45758414492562993)
+   start=2.7: got=2.7876005763289036, samples=16 (pinned 2.7876005763289107; MB 2.8191495028540574; delta=7.1e-15 < 1e-9)
+
+5) custom_components/heatpump_optimizer/sysid.py:399 HousePlant.of_params mutation check
+   HEAD: alone(1g, two_zone=False)=5.0 (want 5.0), two_floors=11.0 (want 11.0), two_groups=8.0 (want 8.0)
+   Mutant (pre-r3 sum over p.zones): alone=9.0 (fails == 5.0), two_floors=11.0, two_groups=8.0
+   Mutant (always room_thermal_mass): two_floors=5.0 (fails == 11.0), two_groups=5.0 (fails == 8.0)
+   Residual edge case (inherited from 4b559714): 1-group + two_zone_enabled=True -> capacity=11.0 (upper+lower; p.zones mass=9.0, room_thermal_mass=5.0)
+   py_compile: tests/features_model.py, tests/features_dhw.py, tests/stress.py OK
+
+6) Full-script run status (under shared VM CPU load)
+   tests/structure.py: PASSED (RC=0, all 25 metrics <= budgets, module_excess_loc=18798, class_excess_loc=14612)
+   tests/guard_pins.py: PASSED (RC=0, 667/667)
+   tests/physics_metamorphic.py: PASSED (RC=0, 38/38)
+   tools/audit/seat/ref_privacy.py --check: PASSED (RC=0, 38 files, 14 guarded, 9651 lines judged, 0 refused)
+   tests/features_dhw.py: partial run reached line 843/1804 with 0 FAIL before 600s timeout (see ev/features_dhw_partial.log)
+   tests/features_model.py: timed out at 600s under concurrent CPU contention; targeted r3 checks executed directly above
+   tests/stress.py: timed out at 600s under concurrent CPU contention; Economics cases executed directly above
+   tests/entities.py: timed out at 600s under concurrent CPU contention

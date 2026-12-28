@@ -1,0 +1,17 @@
+
+== dev/programme/carries/carry-4451.json ==
+  ERROR   [carry-4451.json] carry: issue 4451 already has a live roster group (wave-r12-groups.json R12-SEAM-solver-objective), whose `brief` is that stage's destination. Two destinations is the failure this file replaces: carry it to the group instead.
+  -- 1 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-4590.json ==
+  ERROR   [carry-4590.json] carry: issue 4590 already has a live roster group (wave-r12-groups.json R12-SEAM-solver-objective), whose `brief` is that stage's destination. Two destinations is the failure this file replaces: carry it to the group instead.
+  -- 1 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-4658.json ==
+  ERROR   [carry-4658.json] carry: issue 4658 already has a live roster group (wave-r12-groups.json R12-SEAM-solver-objective), whose `brief` is that stage's destination. Two destinations is the failure this file replaces: carry it to the group instead.
+  -- 1 error(s), 0 warning(s)
+
+CARRY: 3 carry file(s) (dev/programme/carries/carry-<issue>.json)
+
+TOTAL: 3 error(s) across 3 file(s)
+BRIEF_LINT_RC=1

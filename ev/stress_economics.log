@@ -1,0 +1,10 @@
+
+=== Stress and economics ===
+winter: raw=23.2800 base=88.9623 m_room=10.0 m_slab=5.0 dE_slab=-27.3782kWh dE_room=-39.1486kWh dE_tot=-66.5268kWh net_slab_only=33.7896 net_both_last=48.8175 net_both_p25=56.1361 room_end=17.086 base_room_end=21.001 slab_end=21.001 base_slab_end=26.477
+   comfort_cost/pen/opt: raw_def=29.3110 opt_base=110.0624 min_room=17.086 max_room=21.000 setpoint=21.000 target=None
+winter_extreme: raw=41.4000 base=170.3501 m_room=10.0 m_slab=5.0 dE_slab=-17.2059kWh dE_room=-36.6266kWh dE_tot=-53.8325kWh net_slab_only=51.5612 net_both_last=73.1916 net_both_p25=76.5559 room_end=17.338 base_room_end=21.001 slab_end=23.035 base_slab_end=26.477
+   comfort_cost/pen/opt: raw_def=30.4682 opt_base=213.7947 min_room=17.316 max_room=21.000 setpoint=21.000 target=None
+shoulder: raw=4.5726 base=3.9570 m_room=10.0 m_slab=5.0 dE_slab=+5.2277kWh dE_room=-3.1876kWh dE_tot=+2.0401kWh net_slab_only=3.4548 net_both_last=4.1364 net_both_p25=4.0943 room_end=21.000 base_room_end=21.319 slab_end=23.346 base_slab_end=22.301
+   comfort_cost/pen/opt: raw_def=2.6999 opt_base=13.5773 min_room=20.734 max_room=21.531 setpoint=21.000 target=None
+flat: raw=68.5991 base=78.2310 m_room=10.0 m_slab=5.0 dE_slab=+1.6798kWh dE_room=-15.1929kWh dE_tot=-13.5131kWh net_slab_only=67.6071 net_both_last=76.5795 net_both_p25=77.4240 room_end=19.482 base_room_end=21.001 slab_end=26.812 base_slab_end=26.477
+   comfort_cost/pen/opt: raw_def=4.1372 opt_base=89.6503 min_room=17.480 max_room=21.000 setpoint=21.000 target=None
