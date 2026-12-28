@@ -14716,10 +14716,7 @@ const ADVISOR_SUFFIXES = {
 const ADVISOR_OPT_IN = {
   wood: { step: "building", on: (plan) => plan.statEntity("_wood_burn_advisor"),
     configured: (topo) => topo && topo.wood && topo.wood.present },
-  fuse: { step: "grid", on: (plan) => {
-    const st = plan.statEntity("_cost_monthly_peak_power");
-    return attrsOf(st).fuse_advisor;
-  } },
+  fuse: { step: "grid", on: (plan) => statAttrs(plan, "_cost_monthly_peak_power").fuse_advisor },
   frequency: { step: "metering", on: (plan) => plan.statEntity("_compressor_frequency_advisor"),
     configured: (topo) => (topoSlot(topo, "compressor_freq_sensor") || {}).entity },
 };
