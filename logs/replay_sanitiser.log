@@ -1,0 +1,181 @@
+reading the recorder: SQLite database /tmp/tmp2obzjxu_/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp87adoedo/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp4gq1a6q4/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpw3kez2iu/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp7nj67txs/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp8b5o6ow8/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp4e21a4c1/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp13stqe3n/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp_d45zlu3/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpaj3scebj/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpr6y2cvlh/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpt61ct0pn/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp9t48mevs/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpflbjot2c/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp198c4oz4/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp_1zkr87z/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpnih8pvc_/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpex91t5cl/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpmg1vixhf/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpw5gusd0g/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp4alvcejw/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpsz9vetix/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpay23sg_t/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpfdjq__fn/home-assistant_v2.db
+left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
+reading the recorder: SQLite database /tmp/tmp7ouo333c/home-assistant_v2.db
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   sanitised:install-away.json :: 
+  ok   a10_location:install-away.json :: {'a10:no_precise_location': [True, '0 coordinate(s) beyond 2 dp']}
+  ok   away_coverage:install-away.json :: 2 away event(s)
+  ok   fixture_identity:install-away.json :: 
+  ok   sanitised:synthetic-dhw-only.json :: 
+  ok   a10_location:synthetic-dhw-only.json :: {'a10:no_precise_location': [True, '0 coordinate(s) beyond 2 dp']}
+  ok   away_coverage:synthetic-dhw-only.json :: 0 away event(s)
+  ok   fixture_identity:synthetic-dhw-only.json :: 
+  ok   control:fixture_identity_names_each :: install-2026-01-02-away.json: a date in the name; install-2026-01-02-away.json: entry.options.solar_location is not the placeholder; install-2026-01-02-away.json: entry.options.building_era is not the questionnaire default
+  ok   control:sanitiser_refuses :: entry.data.tibber_token: a credential-named key carries a value; entry.data.solar_location.latitude=59.334591: 6 decimals; states.camera.x[0][2].entity_picture: a credential-named key carries a value; states.camera.x[0][2].entity_picture: text outside the allowlist; states.camera.x[0].entity_picture: attribute outside the allowlist
+  ok   control:sanitise_clears :: dropped 2 value(s)
+  ok   leak_probe:capital_Latitude:export_drops :: written, survived=[]
+  ok   leak_probe:capital_Latitude:check_refuses :: states.sensor.heat_pump_power[0][2].Latitude=59.334591: 6 decimals; states.sensor.heat_pump_power[0][2].Longitude=18.06324: 5 decimals; states.sensor.heat_pump_power[0].Latitude: attribute outside the allowlist
+  ok   leak_probe:lat_lon_short:export_drops :: written, survived=[]
+  ok   leak_probe:lat_lon_short:check_refuses :: states.sensor.heat_pump_power[0][2].lat=59.334591: 6 decimals; states.sensor.heat_pump_power[0][2].lon=18.06324: 5 decimals; states.sensor.heat_pump_power[0].lat: attribute outside the allowlist
+  ok   leak_probe:coord_list:export_drops :: written, survived=[]
+  ok   leak_probe:coord_list:check_refuses :: states.sensor.heat_pump_power[0].location: attribute outside the allowlist
+  ok   leak_probe:coord_string:export_drops :: written, survived=[]
+  ok   leak_probe:coord_string:check_refuses :: states.sensor.heat_pump_power[0][2].gps: text outside the allowlist; states.sensor.heat_pump_power[0].gps: attribute outside the allowlist
+  ok   leak_probe:basic_auth_url:export_drops :: written, survived=[]
+  ok   leak_probe:basic_auth_url:check_refuses :: states.sensor.heat_pump_power[0][2].stream_source: text outside the allowlist; states.sensor.heat_pump_power[0].stream_source: attribute outside the allowlist
+  ok   leak_probe:apikey_query:export_drops :: written, survived=[]
+  ok   leak_probe:apikey_query:check_refuses :: states.sensor.heat_pump_power[0][2].url: text outside the allowlist; states.sensor.heat_pump_power[0].url: attribute outside the allowlist
+  ok   leak_probe:pin_code:export_drops :: written, survived=[]
+  ok   leak_probe:pin_code:check_refuses :: states.sensor.heat_pump_power[0][2].pin: a credential-named key carries a value; states.sensor.heat_pump_power[0][2].access_code: a credential-named key carries a value; states.sensor.heat_pump_power[0].pin: attribute outside the allowlist
+  ok   leak_probe:psk:export_drops :: written, survived=[]
+  ok   leak_probe:psk:check_refuses :: states.sensor.heat_pump_power[0][2].wifi_psk: a credential-named key carries a value; states.sensor.heat_pump_power[0][2].private_key: a credential-named key carries a value; states.sensor.heat_pump_power[0][2].private_key: text outside the allowlist
+  ok   leak_probe:email:export_drops :: written, survived=[]
+  ok   leak_probe:email:check_refuses :: states.sensor.heat_pump_power[0][2].account_email: a credential-named key carries a value; states.sensor.heat_pump_power[0][2].account_email: text outside the allowlist; states.sensor.heat_pump_power[0].account_email: attribute outside the allowlist
+  ok   leak_probe:serial_mac:export_drops :: written, survived=[]
+  ok   leak_probe:serial_mac:check_refuses :: states.sensor.heat_pump_power[0][2].serial_number: a credential-named key carries a value; states.sensor.heat_pump_power[0][2].serial_number: text outside the allowlist; states.sensor.heat_pump_power[0][2].mac: a credential-named key carries a value
+  ok   leak_probe:entry_address:export_drops :: written, survived=[]
+  ok   leak_probe:entry_address:check_refuses :: entry.data.tibber_home: an address-like token (a word, then a house number); entry.data.tibber_home: not an entry key of this integration
+  ok   leak_probe:entry_url_in_allowed_key:export_drops :: written, survived=[]
+  ok   leak_probe:entry_url_in_allowed_key:check_refuses :: entry.data.ecl110_state_topic: text outside the allowlist
+  ok   leak_probe:state_address:export_drops :: written, survived=[]
+  ok   leak_probe:state_address:check_refuses :: states.sensor.heat_pump_power[0][1]: an address-like token (a word, then a house number)
+  ok   leak_probe:n1_options_dict:export_drops :: written, survived=[]
+  ok   leak_probe:n1_options_dict:check_refuses :: states.sensor.heat_pump_power[0].options: not the shape this attribute has
+  ok   leak_probe:n2_currency_name:export_drops :: written, survived=[]
+  ok   leak_probe:n2_currency_name:check_refuses :: states.sensor.heat_pump_power[0].currency: not the shape this attribute has
+  ok   leak_probe:n3_options_address:export_drops :: written, survived=[]
+  ok   leak_probe:n3_options_address:check_refuses :: states.sensor.heat_pump_power[0][2].options[0]: an address-like token (a word, then a house number); states.sensor.heat_pump_power[0][2].options[1]: an address-like token (a word, then a house number); states.sensor.heat_pump_power[0].options: not the shape this attribute has
+  ok   leak_probe:n4_token_in_series:export_drops :: written, survived=[]
+  ok   leak_probe:n4_token_in_series:check_refuses :: states.sensor.heat_pump_power[0].today: not the shape this attribute has
+  ok   leak_probe:state_n10_host_path:export_drops :: written, survived=[]
+  ok   leak_probe:state_n10_host_path:check_refuses :: states.sensor.heat_pump_power[0][1]: text outside the allowlist
+  ok   leak_probe:n11_host_path_unit:export_drops :: written, survived=[]
+  ok   leak_probe:n11_host_path_unit:check_refuses :: states.sensor.heat_pump_power[0][2].unit_of_measurement: text outside the allowlist; states.sensor.heat_pump_power[0].unit_of_measurement: not the shape this attribute has
+  ok   leak_probe:entry_n13_text_in_entity_key:export_drops :: written, survived=[]
+  ok   leak_probe:entry_n13_text_in_entity_key:check_refuses :: entry.data.weather_entity: an address-like token (a word, then a house number); entry.data.weather_entity: must hold entity ids only
+  ok   leak_probe:n14_mac_no_colons:export_drops :: written, survived=[]
+  ok   leak_probe:n14_mac_no_colons:check_refuses :: states.sensor.heat_pump_power[0][2].options[0]: text outside the allowlist; states.sensor.heat_pump_power[0].options: not the shape this attribute has
+  ok   leak_probe:state_street_number:export_drops :: written, survived=[]
+  ok   leak_probe:state_street_number:check_refuses :: states.sensor.heat_pump_power[0][1]: an address-like token (a word, then a house number)
+  ok   leak_probe:entry_free_text:export_drops :: written, survived=[]
+  ok   leak_probe:entry_free_text:check_refuses :: entry.data.ecl110_state_topic: free text
+  ok   tibber_price:one_home_picked :: sensor.electricity_price_home_a rows=25
+  ok   tibber_price:none_refused :: refused: the Tibber price source needs a recorded price sensor; found 0 usable of 0 Tibber price sensor(s) in the registry. Pass --price-entity SENSOR, one of: none
+  ok   tibber_price:two_homes_refused :: refused: the Tibber price source needs a recorded price sensor; found 2 usable of 2 Tibber price sensor(s) in the registry. Pass --price-entity SENSOR, one of: sensor.electricity_price_home_a, sensor.electricity_price_home_b
+  ok   tibber_price:flag_overrides_two :: sensor.electricity_price_home_b rows=25
+  ok   tibber_price:flag_overrides_one :: sensor.electricity_price_home_b rows=25
+  ok   tibber_price:entry_names_one :: sensor.electricity_price_home_b rows=25
+  ok   tibber_price:disabled_skipped :: sensor.electricity_price_home_a rows=25
+  ok   tibber_price:unrecorded_skipped :: sensor.electricity_price_home_b rows=25
+  ok   tibber_price:unavailable_skipped :: sensor.electricity_price_home_a rows=25
+  ok   tibber_price:entity_source_untouched :: None rows=0
+  ok   tibber_price:refusal_names_no_candidate :: the Tibber price source needs a recorded price sensor; found 2 usable of 2 Tibber price sensor(s) in the registry. Pass --price-entity SENSOR | the Tibber price source needs a recorded price sensor; found 0 usable of 1 Tibber price sensor(s) in the registry. Pass --price-entity SENSOR
+  ok   away_toggle:export_carries_role_not_id :: id present=False
+  ok   recorder:db_url_whole_day_read :: in-window rows [('select.heat_pump_mode', 1), ('sensor.dhw_temp', 288), ('sensor.heat_pump_power', 288), ('sensor.indoor_temp', 144), ('sensor.outdoor_temp', 144), ('sensor.price', 24), ('weather.weather', 24)]
+  ok   recorder:db_url_read_only_session_selects_only :: 29 statement(s), first ['SET SESSION TRANSACTION READ ONLY']
+  ok   recorder:db_url_secret_resolved :: keys ['charset', 'database', 'host', 'password', 'user']
+  ok   recorder:db_url_credentials_never_printed :: printed and written text searched for the user and the password
+  ok   recorder:db_url_connect_refusal_names_no_credential :: reading the recorder: MySQL/MariaDB database
+refused: cannot open the recorder MySQL/MariaDB database read-only: RuntimeError
+  ok   recorder:open_line_names_kind_and_db_path :: ['reading the recorder: SQLite database /tmp/tmpa94sl1tl/label-canary-recorder.db'] ['reading the recorder: MySQL/MariaDB database']
+  ok   recorder:open_line_url_branch_carries_no_url_value :: the URL branch's stderr searched for the user, password and host
+  ok   recorder:open_recorder_line:default :: ['reading the recorder: SQLite database']
+  ok   recorder:open_recorder_line:db_path :: ['reading the recorder: SQLite database /tmp/tmpa94sl1tl/label-canary-recorder.db']
+  ok   recorder:open_recorder_line:mysql_url :: ['reading the recorder: MySQL/MariaDB database']
+  ok   recorder:open_recorder_line:sqlite_url :: ['reading the recorder: SQLite database']
+  ok   recorder:open_recorder_lines_carry_no_url_value :: leaked []
+  ok   recorder:unsupported_scheme_refusal_prints_none_of_the_url :: refused: the recorder URL is neither SQLite nor MySQL/MariaDB, the two this export reads
+  ok   recorder:db_url_password_with_delimiter_read:slash :: password fragment printed or not passed whole
+  ok   recorder:db_url_password_with_delimiter_read:hash :: password fragment printed or not passed whole
+  ok   recorder:db_url_password_with_delimiter_read:query :: password fragment printed or not passed whole
+  ok   recorder:db_url_password_with_delimiter_read:plain :: password fragment printed or not passed whole
+  ok   recorder:db_url_flag_read :: hadb
+  ok   recorder:sqlite_db_url_named_by_kind_not_path :: reading the recorder: SQLite database
+wrote /tmp/tmpa94sl1tl/out.json: 9 entities, 1017 state rows, 2026-01-15T00:00:00+01:00 .. 2026-01-16T00:00:00+01:00
+
+  ok   recorder:db_url_driver_missing_refused_by_name :: L/MariaDB database is MySQL/MariaDB, and reading it needs the MySQLdb or pymysql module, which the Home Assistant container ships: run this inside it (the SSH add-on's `docker exec -it homeassistant`)
+  ok   recorder:stale_sqlite_near_empty_day_refused :: _v2.db holds no state in [2026-01-15T00:00:00+01:00, 2026-01-16T00:00:00+01:00) for 7 of 7 mapped input(s): select.heat_pump_mode, sensor.heat_pump_power, sensor.dhw_temp, sensor.indoor_temp, sensor.price, sensor.outdoor_temp, weather.weather (masked ids; is this the recorder Home Assistant writes?)
+  ok   recorder:db_url_emptied_window_refused_naming_inputs_and_recorder :: tabase holds no state in [2026-01-15T00:00:00+01:00, 2026-01-16T00:00:00+01:00) for 7 of 7 mapped input(s): select.heat_pump_mode, sensor.heat_pump_power, sensor.dhw_temp, sensor.indoor_temp, sensor.price, sensor.outdoor_temp, weather.weather (masked ids; is this the recorder Home Assistant writes?)
+  ok   recorder:sqlite_db_url_refusal_names_kind_not_path :: put(s): select.heat_pump_mode, sensor.heat_pump_power, sensor.dhw_temp, sensor.indoor_temp, sensor.price, sensor.outdoor_temp, weather.weather (masked ids; is this the recorder Home Assistant writes?)
+  ok   recorder:retired_key_left_out :: left out: entity id(s) under 1 entry key(s) this integration does not read (heat_pump_entity)
+reading the recorder: SQLite database /tmp/tmpicuzluq9/mariadb-backing.db
+wrote /tmp/tmpicuzluq9/out.json: 9 entities, 1017 state rows, 2026-01-15T00:00:00+01:00 .. 2026-01-16T00:00:00+01:00
+
+  ok   recorder:read_key_unrecorded_refused :: p/tmpyyxzlbci/mariadb-backing.db
+refused: refusing to write: the recorder SQLite /tmp/tmpyyxzlbci/mariadb-backing.db holds no state in [2026-01-15T00:00:00+01:00, 2026-01-16T00:00:00+01:00) for 1 of 8 mapped input(s): climate.heat_pump_switch (masked ids; is this the recorder Home Assistant writes?)
+  ok   recorder:url_from_configuration:inline_quoted :: matched
+  ok   recorder:url_from_configuration:inline_plain :: matched
+  ok   recorder:url_from_configuration:secret :: matched
+  ok   recorder:url_from_configuration:include :: matched
+  ok   recorder:url_from_configuration:nested_key_ignored :: matched
+  ok   recorder:url_from_configuration:no_db_url :: matched
+  ok   recorder:url_from_configuration:no_file :: matched
+  ok   mask:entry_entities_renamed_to_their_role :: ['select.heat_pump_mode', 'sensor.dhw_temp', 'sensor.heat_pump_power', 'sensor.indoor_temp', 'sensor.outdoor_temp', 'sensor.price', 'weather.weather']
+  ok   mask:published_ids_hashed :: ['climate.e_ac61a3e761', 'sensor.e_2cdc621bcb']
+  ok   mask:street_in_entity_ids_and_names_absent_from_export :: written
+  ok   mask:check_refuses_unmapped_id_naming_class_not_token :: states.<unmasked id>[0].colour: attribute outside the allowlist; 2 entity id(s) not masked to a role or a hashed id, 1 holding an address-like token (a word, then a house number)
+  ok   mask:check_refuses_address_text_naming_class_not_token :: states.climate.e_ac61a3e761[0][1]: an address-like token (a word, then a house number)
+  ok   mask:seal_refuses_unmapped_id_naming_class_not_token :: refusing to write: 2 entity id(s) not masked to a role or a hashed id, 1 holding an address-like token (a word, then a house number)
+  ok   mask:check_refuses_a_document_with_its_times_nulled :: window.start: not an ISO time; states: 1017 row(s) with no ISO update time
+  ok   mask:null_committed_fixture_passes_the_check :: check_file
+  ok   mask:id_as_any_dict_key_renamed_and_refused_unrenamed :: masked keys ['sensor.e_31807d0348']; unrenamed refused 1
+  ok   mask:id_only_as_a_list_item_refused :: list_item
+  ok   mask:id_only_as_a_states_key_refused :: states_key
+  ok   mask:entities_list_ids_take_their_numbered_role :: {'sensor.a': 'sensor.room_sensor_n1', 'sensor.b': 'sensor.room_sensor_n2'}
+  ok   mask:a_payload_that_is_no_document_has_no_violation :: a list payload: []
+  ok   mask:id_under_key_off_the_allowlist_seals_masked :: 4 states
+  ok   mask:id_under_list_beside_a_non_id_seals_masked :: 4 states
+  ok   mask:id_in_list_under_a_kept_key_beside_a_non_id_seals_masked :: 4 states
+  ok   mask:id_in_list_under_an_entities_key_beside_a_non_id_seals_masked :: 4 states
+  ok   mask:build_export_passes_conf_to_document :: written
+  ok   mask:debugger_replay_document_passes_conf_to_document :: sealed
+  ok   mask:clean_export_writes_a_non_empty_replay :: 
+  ok   mask:planted_unmasked_id_still_refused :: planted id
+  ok   leak_copy:bool_under_a_credential_key_is_no_credential :: bool []; string ['tibber_token: a credential-named key carries a value']
+  ok   leak_copy:copy_inside_a_list_dropped :: {'attrs': {'options': ['off', None]}}
+  ok   leak_copy:string_copy_in_attribute_dropped :: sealed
+  ok   leak_copy:number_copy_refused_naming_its_place_not_its_value :: refusing to write: 1 dropped credential value(s) survive elsewhere in the payload, at states[sensor.indoor_temp].attributes.temperature
+  ok   leak_copy:null_number_inside_a_longer_one_sealed :: 
+  ok   leak_copy:dropped_text_inside_timestamps_keeps_them :: sealed
+  ok   leak_copy:credential_text_inside_timestamps_keeps_them :: sealed
+  ok   leak_copy:state_words_under_a_credential_key_not_searched :: sealed
+  ok   cut_day:every_cycle_instant_reads_as_the_whole_export :: 96/96 instants equal, 96 rows kept of 582
+  ok   cut_day:price_series_kept_to_the_export_end :: 192/192 quarters equal
+  ok   cut_day:no_published_entity_kept :: ['sensor.indoor_temp', 'sensor.price']
+  ok   cut_day:away_command_from_the_paired_switch_restart_skipped :: [['2026-10-30T08:15:00+00:00', True, '2026-11-02T08:00:00+00:00'], ['2026-10-30T10:30:00+00:00', False, None]]
+  ok   cut_day:reload_is_every_published_entity_gone_and_no_input :: ['2026-10-30T09:15:00+00:00']
+  ok   cut_day:control_times_on_the_lane_grid :: ['2026-10-30T08:15:00+00:00', '2026-10-30T10:30:00+00:00', '2026-10-30T09:15:00+00:00']
+  ok   cut_day:null_restart_with_inputs_gone_is_no_reload :: []
+  ok   cut_day:null_day_without_a_command_has_none :: {'away': [], 'reloads': []}
+  ok   cut_day:two_paired_switches_refused :: 2 published switches turned on as the away return time was set; expected exactly one
+  ok   pv_forecast:roundtrip_detailedForecast :: violations=[] c=[np.True_, np.True_, np.True_, np.True_]
+  ok   pv_forecast:roundtrip_detailedHourly :: violations=[] c=[np.True_, np.True_, np.True_, np.True_]
+  ok   pv_forecast:roundtrip_watts :: violations=[] c=[np.True_, np.True_, np.True_, np.True_]
+  ok   pv_forecast:roundtrip_canonical_wh :: violations=[] c=[np.True_, np.True_, np.True_, np.True_]
+  ok   pv_forecast:bypath_replay_doc :: rows=2 unit=kW kind=period err=None
+  ok   pv_forecast:r3c_tuple_entities_redacted :: {'room_temperature_entities': ['**REDACTED**', 'sensor.room_1'], 'pv_forecast_entities': ['**REDACTED**', 'sensor.pv_fc']}
+replay sanitiser: 145 total, 0 failed

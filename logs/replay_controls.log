@@ -1,0 +1,54 @@
+  ok   control:finite :: bad=['sensor.x=nan'] good=[]
+  ok   control:unit :: bad=["sensor.x: temperature in 'kW'", "sensor.x: state 'hot_water' not in its options"] good=[]
+  ok   control:state_class :: bad=['sensor.x: monetary+measurement'] good=[]
+  ok   control:total_increasing :: bad=['sensor.a: fell 0.83 -> 0.66 (cycles 0 -> 1)', 'sensor.b: fell 0.83 -> 0.66 (cycles 0 -> 2)'] good=[]
+  ok   control:no_default :: bad=['sensor.x=22.0'] good=[]
+  ok   control:no_default:setpoint_value_on_a_reading :: bad=['sensor.x=21.0'] good=[]
+  ok   control:no_default:setpoint_at_an_unconfigured_default :: bad=['sensor.valve_target_recommendation=22.0'] good=[]
+  ok   control:no_default:setpoint_keys_are_published_config :: recommend_target(comfort_max=21.5)=21.5; keys ['valve_target_recommendation']
+  ok   control:agreement:attribute :: bad=["sensor.hpa: state 'off' while its heat_pump_on attribute is true"] good=[]
+  ok   control:agreement:plan :: bad=["sensor.hpa: state 'off' while the plan's current step draws space + DHW power"] good=[]
+  ok   control:agreement:power :: bad=["sensor.hpa: power_kw 0.0 while the plan's current step draws 2.00 kW"] good=[]
+  ok   control:agreement:climate :: bad=["climate.x: hvac_action 'idle' while the current action has heat_pump_on"] good=[]
+  ok   control:not_frozen :: bad=['sensor.out stayed 3.0 at cycle 4 while sensor.in moved 3.0 -> 2.0'] good=[]
+  ok   control:not_frozen:one_value_beside_zeros :: bad=['sensor.out stayed 3.0 at cycle 4 while sensor.in moved 3.0 -> 2.0'] good=[]
+  ok   control:not_frozen:record_held :: bad=['sensor.row.tank_close stayed 3.0 at cycle 4 while sensor.in moved 3.0 -> 2.0'] good=[]
+  ok   control:not_frozen:record_keys_name_the_ledger_row :: DutyStepSensor key duty_step; row keys ['actual', 'planned', 'start', 'tank_close', 'tank_open', 'verdict']
+  ok   control:cycle_cost:cpu :: bad=['cpu_ratio 4.2 over its budget 2.97'] good=[]
+  ok   control:cycle_cost:memory :: bad=['peak_kib 8 over its budget 5.657'] good=[]
+  ok   control:cycle_cost:loose_budget :: bad=['cpu_ratio 2.1: budget 6.3 cannot see a 2x cycle; re-record 2.97', 'peak_kib 4: budget 12 cannot see a 2x cycle; re-record 5.657'] good=[]
+  ok   control:cycle_cost:unrecorded :: bad=['no recorded budget: record cpu_ratio=2.97', 'no recorded budget: record peak_kib=5.657'] good=[]
+  ok   control:cycle_cost:loop_thread :: bad=['loop_cpu_ratio 1.419 over its budget 1.004'] good=[]
+  ok   control:cycle_cost:loop_normaliser :: ratio 0.7097: solve x3 moved=False, loop_ref x2 moved=True
+  ok   control:cycle_cost:cpu_normaliser :: cpu_ratio 2.1: solve x3 moved=True
+  ok   control:cycle_cost:class_rule :: bad=["COST_CLASS_BUDGETS['synthetic-dhw-only.json'] {'ref23': {'cpu_ratio': 3.63}, 'ref28': {}, 'ref31': {}, 'ref38': {}, 'ref40': {}, 'ref47': {}, 'ref53': {}} is not the rule's {'ref23': {}, 'ref28': {}, 'ref31': {}, 'ref38': {}, 'ref40': {}, 'ref47': {}, 'ref53': {}}", 'synthetic-dhw-only.json: cpu_ratio is keyed both flat and by class'] good=[]
+  ok   control:cycle_cost:loop_classes :: classes=['lref83', 'lref116', 'lref133', 'lref159'] clean_ok=[True, True, True, True] 2x_red={'lref83': True, 'lref116': True, 'lref133': True, 'lref159': True} fallback_ok=True
+  ok   control:cycle_cost:draws :: 175 jobs, 632 runs; synthetic-dhw-only.json jobs by class {'ref53': 11, 'ref31': 33, 'ref28': 2, 'ref23': 18, 'ref47': 49, 'ref40': 3, 'ref38': 2}; offenders []; nulls named [['job 127046649273 synthetic-dhw-only.json (ruler 52.12, class ref53): clean cpu_ratio 1.56 over its budget 1.436'], ['job 125051003592 synthetic-dhw-only.json (ruler 41.96, class ref40): clean cpu_ratio 0.9987: budget 2.74 cannot see a 2x cycle; re-record 1.412']]
+  ok   control:cycle_cost:level_shift :: classes examined ['ref23', 'ref28', 'ref31', 'ref38', 'ref40', 'ref47', 'ref53']; offenders []; owner []; down 6/6; up 6/6; miss_3147=3 miss_3349=11 flip_3147=3 flip_3349=11 bad_factors=True
+  ok   control:cycle_cost:band_edges :: {'ref23': (19.36, 25.63), 'ref28': (25.63, 29.17), 'ref31': (29.17, 35.81), 'ref38': (35.81, 38.92), 'ref40': (38.92, 42.96), 'ref47': (42.96, 51.12), 'ref53': (51.12, 57.34)}
+  ok   control:cycle_cost:runner_class_fallback :: fallback {9.68: {'peak_kib': 2686.0, 'loop_cpu_ratio': 0.1838, 'cpu_ratio': 2.5966}, 57.34: {'peak_kib': 2686.0, 'loop_cpu_ratio': 0.1838, 'cpu_ratio': 1.4361}, 114.68: {'peak_kib': 2686.0, 'loop_cpu_ratio': 0.1838, 'cpu_ratio': 1.4361}}; lines ["graded on the job's rulers: ref_ms 9.68 (class None), loop_ref_ms 165.7", "WARNING runner class unknown: synthetic-dhw-only.json ref_ms 9.68 lies in no band of COST_RUNNER_CLASSES; graded on the FALLBACK budget {'peak_kib': 2686.0, 'loop_cpu_ratio': 0.1838, 'cpu_ratio': 2.5966} (borrowed from class ref23); append this job's rows to COST_DRAWS (tools/audit/seat/replay_draws.py) and re-derive the tables to admit it"]; flat_notice=None
+  ok   control:cycle_cost:lane_prints_notice :: failures held 0, over the ref53 border 1, unbanded 0; unbanded notice printed True; ref53 job 124414072168 unbanded 2 failures, refused by name True; null as drawn/x1.1079/x2 [[], [], ['cpu_ratio 3.121 over its budget 2.708']]
+  ok   control:cycle_cost:supersession :: superseded ['a1', 'a2', 'c1', 'c2', 'd1', 'd2', 'e1', 'e2']; bands {'ref22': (19.0, 25.0), 'ref26': (25.0, 27.0), 'ref28': (27.0, 29.0), 'ref30': (29.0, 33.25), 'ref36': (33.25, 37.75), 'ref40': (37.75, 42.0), 'ref43': (42.0, 46.5), 'ref50': (46.5, 52.0), 'ref53': (52.0, 56.5), 'ref60': (56.5, 61.75), 'ref63': (61.75, 66.15)}; flat {'cpu_ratio': 1.9748, 'loop_cpu_ratio': 0.1414}, flat without the cut {'cpu_ratio': 1.9748}; graded []; kept outlier named ['job b2 synthetic-dhw-only.json (ruler 31, class ref30): clean loop_cpu_ratio 0.5 over its budget 0.1414']; no anchor names a1 ['job a1 synthetic-dhw-only.json (ruler 20, class ref22): clean loop_cpu_ratio 0.5 over its budget 0.1414']
+  ok   control:cycle_cost:cpu_spike_confirmation :: clean=(0, 0), cpu_ok=(0, 1), loop_ok=(0, 1), cpu_2x=(1, 1), loop_2x=(1, 1), none=(1, 1), mem=(1, 0), cpu_mem=(1, 0), floor=(1, 0), func=(2, 0), arm=True, arm_miss=(2, 0), short_cpu=(2, 0), short_loop=(2, 0), zero_cyc=(2, 0), zero_ent=(2, 0), skip_base_ok=True, skip_blocked=True
+  ok   control:cycle_cost:arms_skipped_never_everywhere :: bad=['every committed fixture skips the doubled-cost arms'] good=[]
+  ok   control:cycle_cost:arms_skipped_committed_only :: bad=['gone.json: skipped but not a committed fixture'] good=[]
+  ok   control:headroom:over_the_cap :: bad=["lane wall time 1798.0 s > 0.8 x (30 min - 20 s) = 1424.0 s; raise the replay job's timeout-minutes to at least 38"] good=[]
+  ok   control:headroom:cap_covers_the_budget :: bad=["lane wall time 4932.6 s > 0.8 x (57 min - 20 s) = 2720.0 s; raise the replay job's timeout-minutes to at least 104"] good=[]
+  ok   control:headroom:cap_unread :: bad=['no replay timeout-minutes in tests.yml'] good=[]
+  ok   control:headroom:reads_the_replay_job :: read 45
+  ok   control:headroom:cap_read_is_linear :: read None in 0.000 s
+  ok   control:away:covered_names_are_committed :: bad=['install-awya.json: declares away coverage but is not a committed fixture'] good=[]
+  ok   control:cycle_cost:short_doubling :: bad=['injected 0.93 x the clean span, a doubling is >= 1'] good=[]
+  ok   control:cycle_cost:unmetered_doubling :: bad=['injected nan x the clean span, a doubling is >= 1'] good=[]
+  ok   control:away:view :: bad=["t: commanded away, the plan's view active=False override=True recovery=False floor=15.0 target=15.0"] good=[]
+  ok   control:away:override :: bad=["t: commanded away, the plan's view active=True override=False recovery=False floor=15.0 target=15.0"] good=[]
+  ok   control:away:floor :: bad=["t: commanded away, the plan's view active=True override=True recovery=False floor=18.0 target=15.0"] good=[]
+  ok   control:away:replayed :: bad=['2026-01-01T10:15:00+00:00: the recorded command holds away=True, the replay carried away=False'] good=[]
+  ok   control:away:coverage_needs_a_command :: bad=['install-away.json declares away coverage but records no active command'] good=[]
+  ok   control:away:coverage_needs_a_commanded_cycle :: bad=['the fixture declares away coverage but the replay carried no commanded cycle'] good=[]
+  ok   control:cycle_cost:coverage :: bad=['coordinator.py: no function ran in the traced cycle'] good=[]
+  ok   control:cold_restart:only_the_windows_own_in_order :: 60 of 181: [datetime.datetime(2026, 1, 14, 23, 0, tzinfo=datetime.timezone.utc)] to [datetime.datetime(2026, 1, 15, 0, 59, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600)))]
+  ok   control:cold_restart:after_solved_cycle_publishes_not_run :: cold_restarts=[{'t': '2026-01-14T23:30:00+00:00', 'optimization_status': 'not_run', 'solve_time_ms': 0, 'action_mode': None, 'first_solve_pending': True, 'inputs_read': True}] counts={'finite': 0, 'unit': 0, 'state_class': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}
+  ok   control:cold_restart:at_cycle_zero_publishes_not_run :: cold_restarts=[{'t': '2026-01-14T23:00:00+00:00', 'optimization_status': 'not_run', 'solve_time_ms': 0, 'action_mode': None, 'first_solve_pending': True, 'inputs_read': True}] counts={'finite': 0, 'unit': 0, 'state_class': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}
+  ok   control:cold_restart:null_reload_records_none :: cold_restarts=[] counts={'finite': 0, 'unit': 0, 'state_class': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}
+replay controls: 53 total, 0 failed

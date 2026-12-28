@@ -1,0 +1,9 @@
+HPO_PROBE_S = 40.0
+1 _gl_run_sh_leases_stress: True other.py_ran_unleased=True stress (ran while held, after release) by JOBS={'1': (False, True), '3': (False, True)} never-taken label refused cleanly=True
+2 _gl_stress_off_pull_requests: 8 eq= True {('pull_request', 'auto', 'readme'): (False, True), ('pull_request', 'auto', 'stress'): (True, False), ('pull_request', 'auto', 'budgets'): (True, False), ('pull_request', 'auto', 'rename'): (True, False), ('pull_request', 'auto', 'bad_base'): (True, False), ('pull_request', 'full', 'readme'): (True, False), ('push', 'auto', 'readme'): (True, False), ('local', 'auto', 'readme'): (True, False)}
+3 _gl_run_sh_wait_unrun: {'map': (True, "absent: ran=True row=['x-001', '0', '0', '<python3> tests/stress.py']; present: ran=False serial=['x-001', '0', '5', '#skip tests/stress.py'] lanes=['x-001', '0', '5', '#skip tests/stress.py']"), 'word': (True, "lane console words=['SKIP']")}
+4 _mut_lease_arm: local= (False, True) ci= (True, True)
+5 _csel_routes: 24 eq= True
+6 _csel_keys: 6 {'lease tests/features.py': 'case_select run tests/features.py --sample | lease tests/features.py', 'shard tests/features.py': 'nothing | #skip tests/features.py', 'argc tests/features.py': 'features --x', 'lease tests/entities.py': 'case_select run tests/entities.py --sample | lease tests/entities.py', 'shard tests/entities.py': 'nothing | #skip tests/entities.py', 'argc tests/entities.py': 'entities --x'}
+6 _csel_keys matches exact _csel_kwant (6/6 ok)
+ALL 6 _gl_stub_tree CALLERS PASSED UNDER HPO_PROBE_S=40.0

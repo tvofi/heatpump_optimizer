@@ -1,0 +1,16 @@
+
+=== Stress and economics ===
+  ok   reject non_dict: tests/stress_budgets.json: p blas_ratios='Haswell' is not a non-empty mapping
+  ok   reject empty: tests/stress_budgets.json: p blas_ratios={} is not a non-empty mapping
+  ok   reject blank_key: tests/stress_budgets.json: p blas_ratios key '' is not a non-empty string
+  ok   reject ws_key: tests/stress_budgets.json: p blas_ratios key '   ' is not a non-empty string
+  ok   reject case_dupe: tests/stress_budgets.json: p blas_ratios has duplicate arch key 'haswell' (collides with 'Haswell')
+  ok   reject ws_case_dupe: tests/stress_budgets.json: p blas_ratios has duplicate arch key 'Haswell' (collides with ' Haswell ')
+  ok   reject nan: tests/stress_budgets.json: p blas_ratios.Haswell=nan is not finite: every comparison against NaN is false and nothing exceeds Infinity, so this cap would be an unlimited raise
+  ok   reject inf: tests/stress_budgets.json: p blas_ratios.Haswell=inf is not finite: every comparison against NaN is false and nothing exceeds Infinity, so this cap would be an unlimited raise
+  ok   reject zero: tests/stress_budgets.json: p blas_ratios.Haswell=0.0 is at or below 0
+  ok   reject neg: tests/stress_budgets.json: p blas_ratios.Haswell=-1.0 is at or below 0
+  ok   reject bool_true: tests/stress_budgets.json: p blas_ratios.Haswell=True is a boolean, which Python compares as 1; record the number
+  ok   reject bool_false: tests/stress_budgets.json: p blas_ratios.Haswell=False is a boolean, which Python compares as 0; record the number
+  ok   factors: 3.0 3.5 1.8 1.8
+STRESS BLAS UNIT CHECKS PASSED (live_blas_arch=Haswell, committed_problems=[])

@@ -1,0 +1,3 @@
+  raise: tests/stress_budgets.json: winter/tariff+cycle.blas_ratios.Haswell: None -> 229.15 (a pinned value the gate cannot sign as routine)
+  raise: tests/stress_budgets.json: winter/tariff+pv+cycle.blas_ratios.Haswell: None -> 233.1 (a pinned value the gate cannot sign as routine)
+budget_raise_gate stress_budgets raises count: 2

@@ -1,0 +1,9 @@
+  ok   pragmas 10 <= 10
+       custom_components/heatpump_optimizer/config_flow.py: 1
+       custom_components/heatpump_optimizer/coordinator.py: 1
+       custom_components/heatpump_optimizer/dhw_planner.py: 2
+       custom_components/heatpump_optimizer/inputs.py: 1
+       custom_components/heatpump_optimizer/optimizer.py: 5
+  skip coverage -- no --coverage payload; the pragma row still ran
+
+COVERAGE RATCHET PASSED

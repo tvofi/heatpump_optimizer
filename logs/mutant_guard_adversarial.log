@@ -1,0 +1,7 @@
+  ok   long -C status: got=False exp=False (0.55 ms)
+  ok   long -C dir checkout: got=True exp=True (0.82 ms)
+  ok   long -c k=v restore: got=True exp=True (1.12 ms)
+  ok   long spaces checkout: got=True exp=True (0.09 ms)
+  ok   many semicolons: got=True exp=True (3.39 ms)
+  ok   quoted path sep: got=False exp=False (0.00 ms)
+MUTANT GUARD ADVERSARIAL CHECKS PASSED

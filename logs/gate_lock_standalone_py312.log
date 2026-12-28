@@ -1,0 +1,11 @@
+  ok   standalone probe='40.0' scale=1.785714 exp=1.785714
+  ok   standalone probe='60.0' scale=2.000000 exp=2.000000
+  ok   standalone probe='' scale=1.000000 exp=1.000000
+  ok   standalone probe='bad' scale=1.000000 exp=1.000000
+  ok   standalone probe='-5' scale=1.000000 exp=1.000000
+  ok   standalone probe='nan' scale=1.000000 exp=1.000000
+  ok   standalone probe='inf' scale=1.000000 exp=1.000000
+  ok   standalone probe='10.0' scale=1.000000 exp=1.000000
+  info full_60=2.500000 vs standalone_60=2.000000 (diff=0.500000)
+  ok   py312 mock: scale(40.0)=1.785714, scale(60.0)=2.500000
+GATE LOCK STANDALONE AND PY312 CHECKS PASSED

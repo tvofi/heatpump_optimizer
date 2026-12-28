@@ -1,0 +1,10 @@
+  ok   reuses PROBE_REFERENCE_S for 3.13 and 3.14 ({'3.13': 22.12, '3.14': 22.4})
+  ok   work(1) matches recorded checksum
+  ok   null: missing/invalid probe_s returns factor 1.0
+  ok   fast runner (20s, 22.12s, 25s) stays tight (60..68m)
+  ok   30s runner lands near 81m, slow EPYC 40-45s scales to 108-122m, 50s caps at 130m
+  ok   unprobed falls back to fallback_minutes
+  ok   py 3.14 uses its own reference (22.40)
+  ok   env_probe_s rejects blank/invalid/non-positive values
+  ok   record_probe_env appends HPO_PROBE_S to GITHUB_ENV
+HOST PROBE SELF-TEST PASSED

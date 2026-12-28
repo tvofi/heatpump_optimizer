@@ -1,0 +1,3 @@
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: .github/workflows/tests.yml changes the gate itself, so every closure is suspect
