@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-rev-4970-r8",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T15:20:49Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4970-2a7dcd6c"
+  ],
+  "updated_at": "2026-12-28T15:45:48Z",
+  "note": "Fix review: blocked bd8a6dacd5 (4587f849f85a) ci-red: 198 unpinned mutation sites + budget-raise-gate + missing/red CI"
 }
