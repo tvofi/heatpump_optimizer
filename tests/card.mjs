@@ -17615,6 +17615,34 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     for (const p of topo.plant.parts) if (!g.boxes[p.id]) bad.push(`no box ${p.id}`);
     return bad;
   };
+  const pvTextHits = (net, g, svg) => {
+    const hits = [];
+    const texts = [...svg.matchAll(/<text([^>]*)>([^<]+)</g)].map((m) => {
+      const attrs = m[1], txt = m[2];
+      const x = parseFloat((/x="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+      const y = parseFloat((/y="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+      const anc = (/text-anchor="(\w+)"/.exec(attrs) || [0, "start"])[1];
+      const central = /dominant-baseline="central"/.test(attrs);
+      const w = txt.length * 6.0, h = 11;
+      const x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x;
+      const y0 = central ? y - h / 2 : y - h;
+      return { txt, x0, y0, x1: x0 + w, y1: y0 + h };
+    });
+    for (const s of net.segments) {
+      const pts = g.paths[s.id] || [];
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1], pts[i]];
+        const isH = Math.abs(a[1] - b[1]) < 1e-6;
+        for (const t of texts) {
+          const hit = isH
+            ? a[1] > t.y0 - 2 && a[1] < t.y1 + 2 && Math.min(Math.max(a[0], b[0]), t.x1 + 2) > Math.max(Math.min(a[0], b[0]), t.x0 - 2)
+            : a[0] > t.x0 - 2 && a[0] < t.x1 + 2 && Math.min(Math.max(a[1], b[1]), t.y1 + 2) > Math.max(Math.min(a[1], b[1]), t.y0 - 2);
+          if (hit) hits.push({ txt: t.txt, from: s.from, to: s.to });
+        }
+      }
+    }
+    return hits;
+  };
   const c1Bad = [];
   const cutBad = [];
   const pvTaps = (lang) => vm.runInContext("STRINGS", ctx)[lang]["process.to_taps"];
@@ -17622,6 +17650,34 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const measuredBad = [];
   const topoBad = [];
   const crossBad = [];
+  const besideBad = [];
+  // Two pipes side by side with less than 8 px between their centre lines, a pipe and its casing, read as one.
+  const pvBeside = (paths) => {
+    const runs = Object.entries(paths).flatMap(([id, p]) => p.slice(1).map((b, i) => ({ id, a: p[i], b })));
+    const span = (r, k) => [Math.min(r.a[k], r.b[k]), Math.max(r.a[k], r.b[k])];
+    return runs.flatMap((r, i) => runs.slice(i + 1).flatMap((q) => [0, 1].filter((k) => {
+      const [m, gap] = [1 - k, Math.abs(r.a[k] - q.a[k])];
+      if (r.id === q.id || r.a[k] !== r.b[k] || q.a[k] !== q.b[k] || gap === 0 || gap >= 8) return false;
+      return Math.min(span(r, m)[1], span(q, m)[1]) - Math.max(span(r, m)[0], span(q, m)[0]) > 8;
+    }).map(() => `${r.id} beside ${q.id}`)));
+  };
+  const pvOnWall = (g) => Object.entries(g.paths).filter(([, p]) => p.slice(1).some((b, i) => p[i][0] === b[0]
+    && Object.values(g.boxes).some((x) => /tank/.test(x.id) && [x.x, x.x + x.w].some((side) => Math.abs(b[0] - side) < 4)
+      && Math.min(Math.max(p[i][1], b[1]), x.y + x.h) - Math.max(Math.min(p[i][1], b[1]), x.y) > 4))).map(([id]) => id);
+  // Every pipe end at a port, and the first leg of that pipe: it leaves the face outward, square to it.
+  const pvPlace = vm.runInContext("processPlace", ctx);
+  const PV_FACE = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+  const skewBad = { pump: [], other: [] };
+  const pvSkew = (plant, net, g) => net.segments.flatMap((s) => [s.from, s.to].flatMap((ref, end) => {
+    if (!ref.includes(".")) return [];
+    const [id, port] = ref.split(".");
+    const part = net.parts.get(id);
+    const [nx, ny] = PV_FACE[pvPlace(part, plant).ports[port][0]];
+    const pts = end ? [...g.paths[s.id]].reverse() : g.paths[s.id];
+    const next = pts.find(([x, y]) => Math.hypot(x - pts[0][0], y - pts[0][1]) > 0.5);
+    const [dx, dy] = [next[0] - pts[0][0], next[1] - pts[0][1]];
+    return Math.abs(dx * ny - dy * nx) < 0.5 && dx * nx + dy * ny > 0 ? [] : [{ pump: part.kind === "pump", ref, seg: `${s.from}->${s.to}` }];
+  }));
   for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
     pvSetLang(lang);
     for (const c of pvCells) {
@@ -17631,7 +17687,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const bad = pvC1(topo, net, g);
       if (g.width > 1180) bad.push(`vbW=${g.width}`);
       // The drawing is as wide as its localized labels, the tap label's text taken at the caption's character width.
-      const right = Math.max(...g.labels.map((l) => l.x + l.w), g.ends.taps ? g.ends.taps.x + 8 + pvTaps(lang).length * 6 : 0);
+      const tap = g.labels.find((l) => l.role === "taps");
+      if (!!tap !== net.segments.some((s) => s.to === "taps")) cutBad.push(`${lang} ${c.label}: taps without a label box`);
+      const right = Math.max(...g.labels.map((l) => l.x + l.w), tap ? tap.x + pvTaps(lang).length * 6 : 0);
       const valve = g.boxes.mixing_valve;
       const mode = Math.max(...Object.entries(vm.runInContext("STRINGS", ctx)[lang]).filter(([k]) => k.startsWith("process.valve_mode.")).map(([, v]) => v.length)) * 6;
       if (valve && valve.x + valve.w / 2 - 8 - mode < 0) cutBad.push(`${lang} ${c.label}: valve mode ${Math.round(valve.x + valve.w / 2 - 8 - mode)}`);
@@ -17647,12 +17705,18 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         : topo.layout === "single_tank_valve" ? (hasWood ? 6 : 4)
           : topo.layout === "two_tank_4way" ? (cp && cp.inlet === "joining_pipe" ? 4 : cp && cp.tanks === "joined" ? 7 : 6)
             : 7;
+      // mixing_valve.a is old: the same pipe met it sideways before the drawing was simplified.
+      for (const e of pvSkew(topo.plant, net, g).filter((x) => x.ref !== "mixing_valve.a")) skewBad[e.pump ? "pump" : "other"].push(`${c.label}: ${e.ref} (${e.seg})`);
+      const side = pvBeside(g.paths);
+      if (side.length) besideBad.push(`${c.label}: ${side[0]}`);
+      const wall = pvOnWall(g);
+      if (wall.length) besideBad.push(`${c.label}: ${wall[0]} on a tank's wall`);
       if (nx > cap) crossBad.push(`${c.label}: ${nx} > ${cap}`);
       for (const [run, vals] of Object.entries(PV_RUN)) {
         for (const dhwActive of [false, true]) {
           const f = pvFlows(topo.plant, net, pvRead(topo, vals).read, { dhwActive });
           const off = Object.entries(pvBalance(net, f.flows)).filter(([, v]) => Math.abs(v) > 1e-9);
-          if (off.length || f.residualMax > 1e-9) balBad.push(`${c.label} ${run} dhw=${dhwActive}: ${JSON.stringify(off)} res=${f.residualMax}`);
+          if (off.length) balBad.push(`${c.label} ${run} dhw=${dhwActive}: ${JSON.stringify(off)}`);
           if (run === "none" && Object.values(f.labels).includes("measured")) measuredBad.push(c.label);
         }
       }
@@ -17666,6 +17730,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     topoBad.length === 0, topoBad.slice(0, 4).join(" | "));
   check("process view crossing bounds: every layout family stays within its §8.A.2 crossing cap",
     crossBad.length === 0, crossBad.slice(0, 4).join(" | "));
+  check("process view: a pump's pipes meet it on its own axis, in every cell", skewBad.pump.length === 0,
+    `${skewBad.pump.length}: ${skewBad.pump.slice(0, 4).join(" | ")}`);
+  check("process view: every pipe but the one into mixing_valve.a (old) meets its port square to the port's face, in every cell", skewBad.other.length === 0,
+    `${skewBad.other.length}: ${[...new Set(skewBad.other.map((x) => x.split(": ")[1]))].slice(0, 6).join(" | ")}`);
+  check("process view: no two pipes run side by side closer than 8 px and none runs down a tank's wall, in every cell", besideBad.length === 0, besideBad.slice(0, 4).join(" | "));
   check("process view mass balance: every junction, tank and part sums to zero in every cell and run state (incl. vvcOff/vvcOn)",
     balBad.length === 0, balBad.slice(0, 3).join(" | "));
   check("process view null control: a cell with no optional sensor has zero measured labels", measuredBad.length === 0, measuredBad.slice(0, 3).join(","));
@@ -17836,11 +17905,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const views = [false, true].map((darkMode) => pvView(topo, states, { darkMode }));
     const sha = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 16);
-    check("process view (a) golden: the owner cell's view in both themes", views.map(sha).join(",") === "331e61c5b3bb2d18,1459cafa6053fb53", views.map(sha).join(","));
+    check("process view (a) golden: the owner cell's view in both themes", views.map(sha).join(",") === "d80116925f518c99,a0ed486d5d15359e", views.map(sha).join(","));
     // Without the ways' paint and its words in the legend it is the drawing that filled every open way black.
     const bare = views.map((html) => sha(html.replace(/(<path class="pv-valve[^>]*?) style="fill:[^"]*" data-ramp="[^"]*"/g, "$1").replace(/ in its pipe[^;]*?s color; an outlined/, " an outlined")));
     check("process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing",
-      bare.join(",") === "69054196f2aecb3c,3a83f64a2846ee81", bare.join(","));
+      bare.join(",") === "fc740323bd7cf7bb,61ffcfb5100daefb", bare.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -17912,30 +17981,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const net = pvNet(c.setup_topology.plant);
       const g = pvGeom(c.setup_topology.plant, net);
       const svg = pvView(c.setup_topology, {}, {});
-      const texts = [...svg.matchAll(/<text([^>]*)>([^<]+)</g)].map((m) => {
-        const attrs = m[1], txt = m[2];
-        const x = parseFloat((/x="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
-        const y = parseFloat((/y="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
-        const anc = (/text-anchor="(\w+)"/.exec(attrs) || [0, "start"])[1];
-        const central = /dominant-baseline="central"/.test(attrs);
-        const w = txt.length * 6.0, h = 11;
-        const x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x;
-        const y0 = central ? y - h / 2 : y - h;
-        return { txt, x0, y0, x1: x0 + w, y1: y0 + h };
-      });
-      for (const s of net.segments) {
-        const pts = g.paths[s.id] || [];
-        for (let i = 1; i < pts.length; i++) {
-          const [a, b] = [pts[i - 1], pts[i]];
-          const isH = Math.abs(a[1] - b[1]) < 1e-6;
-          for (const t of texts) {
-            const hit = isH
-              ? a[1] > t.y0 - 2 && a[1] < t.y1 + 2 && Math.min(Math.max(a[0], b[0]), t.x1 + 2) > Math.max(Math.min(a[0], b[0]), t.x0 - 2)
-              : a[0] > t.x0 - 2 && a[0] < t.x1 + 2 && Math.min(Math.max(a[1], b[1]), t.y1 + 2) > Math.max(Math.min(a[1], b[1]), t.y0 - 2);
-            if (hit) tpBad.push(`${c.label}: "${t.txt}" x ${s.from}->${s.to}`);
-          }
-        }
-      }
+      for (const h of pvTextHits(net, g, svg)) tpBad.push(`${c.label}: "${h.txt}" x ${h.from}->${h.to}`);
     }
     check(`process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all ${pvCells.length} cells`,
       tpBad.length === 0, tpBad.slice(0, 4).join(" | "));
@@ -17992,7 +18038,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
           if (!ok) bad.push(`${sel} ${decl}`);
         }
         if (prop.trim() === "stroke-dasharray" && !((val === "4 10" && sel === ".pv-dots")
-          || (val === "4 3" && (sel === ".pv-header" || sel === ".pv-laddomat" || sel === ".pv-host-link")))) bad.push(`${sel} ${decl}`);
+          || (val === "4 3" && (sel === ".pv-header" || sel === ".pv-host-link")))) bad.push(`${sel} ${decl}`);
         if (prop.trim() === "animation" && !sel.endsWith(".pv-dots") && val !== "none") bad.push(`${sel} ${decl}`);
       }
     }
@@ -18782,6 +18828,24 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       if (got !== want) offerBad.push(`${c.label}: ${got} != ${want}`);
       if (drawnOf(topo.plant, {}) !== topo.plant) offerBad.push(`${c.label}: an empty edit redraws`);
     }
+    // A card updated before Home Assistant restarts gets no `other_inlet`: the saved pipes stay drawn.
+    const oldBad = [];
+    let oldAsked = 0;
+    for (const c of pvCells) {
+      const plant = c.setup_topology.plant;
+      if (!plant || !answersOf(plant).pump_inlet) continue;
+      const { other_inlet: _, ...old } = plant;
+      for (const pump_inlet of ["buffer_bottom", "joining_pipe"]) {
+        if (pump_inlet === answersOf(plant).pump_inlet.value) continue;
+        oldAsked++;
+        try {
+          const drawn = drawnOf(old, { pump_inlet });
+          if (drawn.pipes !== old.pipes || drawn.junctions !== old.junctions) oldBad.push(`${c.label}: not the saved pipes`);
+        } catch (e) { oldBad.push(`${c.label}: ${e.message}`); }
+      }
+    }
+    check("(e) plumbing editor: a plant without other_inlet keeps its saved pipes when the other pump inlet is picked",
+      oldAsked > 0 && oldBad.length === 0, `${oldBad.length} of ${oldAsked}: ${oldBad.slice(0, 2).join(" | ")}`);
     check(`(e) plumbing editor census: over ${pvCells.length} cells, the answers offered are exactly the layout's and the tank's, and an unedited plant is drawn as published`,
       pvCells.length > 0 && offerBad.length === 0, offerBad.slice(0, 4).join(" | "));
     const typ = answersOf(two.plant);

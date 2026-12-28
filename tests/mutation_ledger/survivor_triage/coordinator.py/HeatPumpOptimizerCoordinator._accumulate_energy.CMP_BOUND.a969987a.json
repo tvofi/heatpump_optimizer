@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._accumulate_energy CMP_BOUND a969987a",
-  "old": "            fraction = part.hours / elapsed_hours if len(parts) > 1 else 1.0",
-  "reason": "Equivalent (CMP_BOUND, `len(parts) > 1` -> `>= 1`): the two differ only when len(parts) == 1, and there interval_parts has set that part's hours to elapsed_hours itself, so part.hours / elapsed_hours is x / x = 1.0 exactly for every finite non-zero x. The one caller reaches _accumulate_energy only under accuracy.pairs_interval, 0.05 <= elapsed <= 2.0.",
-  "verdict": "equivalent"
-}

@@ -182,6 +182,19 @@ class FakeBus:
         return [fn for kind, fn in self.listeners if kind == event_type]
 
 
+class EndedTask:
+    """The task a fake hass answers for a coroutine it does not leave running: done at once, as ``asyncio.Task`` tells it."""
+
+    def add_done_callback(self, fn) -> None:
+        fn(self)
+
+    def done(self) -> bool:
+        return True
+
+    def cancel(self) -> bool:
+        return False
+
+
 class EagerHass:
     """A hass whose ``async_create_task`` starts the coroutine as upstream's
     eager background task does (``eager_start=True``): it runs up to its
@@ -197,7 +210,7 @@ class EagerHass:
         try:
             coro.send(None)
         except StopIteration:
-            return None
+            return EndedTask()
         coro.close()
         raise AssertionError("a background task suspended under EagerHass")
 
@@ -226,7 +239,7 @@ class FakeHass:
         # is not run. Nothing here awaits the setup tasks, and leaving the coroutine
         # un-awaited emits a warning that looks like a test failure.
         coro.close()
-        return None
+        return EndedTask()
 
     def async_add_shutdown_job(self, hassjob, *args):
         """Upstream: kept until the returned callback removes it; awaited before the stop event."""
@@ -633,6 +646,10 @@ class FakeEntry:
 
     def async_on_unload(self, func):
         self._on_unload.append(func)
+
+    def async_create_task(self, hass, target, name=None, eager_start=True):
+        """Upstream starts it through ``hass``, loaded or not, and awaits it at unload."""
+        return hass.async_create_task(target, name, eager_start)
 
     def async_create_background_task(self, hass, target, name, eager_start=True):
         """Upstream hands the task to ``hass.async_create_background_task`` and

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:emitter_circuits CMP_BOUND ae2044af",
+  "killed_by": "tests/features_model.py",
+  "old": "    if p.emitter_evidence <= 0.0 or evidence_stay(p) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if p.emitter_evidence < 0.0 or evidence_stay(p) is not None:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

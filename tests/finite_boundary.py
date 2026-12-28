@@ -1590,7 +1590,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._fuse_advisor = {"month": "2026-01", "current_fuse_a": 25, "candidate_fuse_a": 20,
                            "candidate_kw": 13.8, "feasible": True, "comfort_shortfall_c": 0.0,
                            "worst_margin_kw": 2.5, "cost_delta_sek_month": -30.0}
-    coord._fuse_advisor_at = t0
+    coord._fuse_advisor_due = t0
     # Two days, so a probe on one day's cell has a neighbour to leave alone.
     _price_tiles_mod.book(coord).update({"target_plus_1": {
         "overrides": {"target_temp": 22.0, "comfort_temp_day": 22.0},
@@ -2301,6 +2301,12 @@ def _a6_enrich(coord, t0) -> None:
         # on it (an arbitrary learned profile moves an ulp).
         setattr(learner, name, [low if h % 2 else 2.0 - low for h in range(24)])
     learner.draw_stats.reservoirs["evening"] = [3.5, 4.5, 2.0]
+    # The emitters' evidence, scored between this coordinator's own end points:
+    # an empty record is refused whole on load, leaving its leaves unprobed.
+    from heatpump_optimizer import emitter_evidence, emitters
+    record = emitter_evidence.record_of(coord)
+    record.ends = tuple(x for end in emitters.emitter_ends(coord._ctx._thermal_params) for x in end)
+    record.scores, record.windows, record.index = -0.5 - abs(emitter_evidence.GRID * 10.0 - 5.0), 5, 5
 
 
 def _a6_savers():
@@ -2351,7 +2357,7 @@ def _a6_roundtrip(store: str, payload, savers) -> tuple[object, list[str]]:
         asyncio.run(LOADERS[store](coord))
         if store == "ledger":  # the fuse advisor's own reader of this store
             loaded = asyncio.run(_coord_mod._stored_fuse_advisor(coord._ledger_store))
-            coord._fuse_advisor, coord._fuse_advisor_at = loaded or ({}, None)
+            coord._fuse_advisor, coord._fuse_advisor_due = loaded or ({}, None)
         if store == "snapshots":  # the ring is opaque until a restore reads it
             asyncio.run(coord.async_restore_learned_snapshot())
         _storage._DISK.clear()
@@ -3247,6 +3253,7 @@ def _finite_float_census() -> None:
 
 def _i1_pins_arm() -> None:
     from heatpump_optimizer.coordinator import _dhw_inlet_c
+    from heatpump_optimizer.inputs import InputReader
     from heatpump_optimizer.flow_lift import FlowCurveBias
     from heatpump_optimizer.price_model import PriceShapeModel, HOURS_PER_DAY
     from heatpump_optimizer.dhw_draws import DrawStats
@@ -3257,10 +3264,11 @@ def _i1_pins_arm() -> None:
     # into `-5.0 < value`, which no closure script notices.
     now = _dt_util.utcnow()
     hass = FakeHass({"sensor.inlet": FakeState("-5.0", last_updated=now, unit=None)})
+    inlet = _dhw_inlet_c(InputReader(hass, {}), "sensor.inlet")
     R.check(
         "_dhw_inlet_c keeps the inclusive lower plausibility bound (-5.0 is valid)",
-        _dhw_inlet_c(hass, "sensor.inlet") == -5.0,
-        f"got {_dhw_inlet_c(hass, 'sensor.inlet')!r}",
+        inlet == -5.0,
+        f"got {inlet!r}",
     )
 
     # D3-s2-01 (weakened(low)): FlowCurveBias.from_dict's isfinite guard is

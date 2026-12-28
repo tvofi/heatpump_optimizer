@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_dhw_start_below_c RETURN_DEL 1a613a1b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp) if target_c is None else target_c, hysteresis)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=18."
+}

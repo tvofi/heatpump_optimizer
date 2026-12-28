@@ -534,9 +534,22 @@ def emitter_configs(repo):
     em = const_assign(pt, "EMITTERS")
     if not isinstance(em, (ast.Tuple, ast.List)):
         raise Refuse("presets.py: no EMITTERS tuple/list literal")
+    from_const = {
+        a.asname or a.name: a.name
+        for n in pt.body
+        if isinstance(n, ast.ImportFrom) and n.level == 1 and n.module == "const"
+        for a in n.names
+    }
     levels = []
     for e in em.elts:
-        v = e if isinstance(e, ast.Constant) else const_assign(pt, e.id) if isinstance(e, ast.Name) else None
+        if isinstance(e, ast.Constant):
+            v = e
+        elif isinstance(e, ast.Name):
+            v = const_assign(pt, e.id)
+            if v is None and e.id in from_const:
+                v = const_assign(ct, from_const[e.id])
+        else:
+            v = None
         if not isinstance(v, ast.Constant) or not isinstance(v.value, str):
             raise Refuse(f"presets.py: unreadable EMITTERS element {ast.dump(e)}")
         levels.append(v.value)

@@ -280,6 +280,7 @@ _BUCKET = "a bucket's value and its sample count are one entry: an unreadable ha
 _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loader reads only the _measured keys"
 _READING = "the measurement is one reading: an unreadable time, COP or tank temperature drops it whole"
 _FLOW_STATE = "the bias and its sample count are one estimator state: an unreadable half restarts the learner"
+_EMITTERS = "the emitters' evidence is one set of scores between two end points: an unreadable part drops it whole"
 _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
                         whole="a charging offset's window is one median: an unreadable sample empties it to the prior")
 #: ``debugger._repair`` keeps a stored cycle row whole or drops it: one bad
@@ -379,6 +380,12 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "flow_bias/charge_dhw": _ABSENT, "flow_bias/charge_dhw/#": _CHARGE_SAMPLE,
         "flow_bias/coupling": _ABSENT, "flow_bias/coupling/#": Domain(
             "real", 0.0, 1.0, whole="the coupling share's window is one median: an unreadable sample empties it to the prior"),
+        # The emitters' evidence (EmitterEvidence.load): read whole or not at all.
+        "emitter_evidence/position": Domain("real", 0.0, 1.0, whole=_EMITTERS),
+        "emitter_evidence/windows": _COUNT._replace(whole=_EMITTERS),
+        "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
+        "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
+            "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
         "updated_at": _AT,
     },
     "price_model": {
@@ -480,7 +487,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             ("candidate_fuse_a", Domain("real", _POS)), ("candidate_kw", Domain("real", _POS)),
             ("feasible", _FLAG), ("comfort_shortfall_c", _Z), ("worst_margin_kw", _R),
             ("cost_delta_sek_month", _N), ("error", _TEXT))},
-        "fuse_advisor_at": _AT0,
+        # "_at" is the last-asked stamp written before "_due": read, never written.
+        "fuse_advisor_at": _AT0, "fuse_advisor_due": Domain("instant", null=True, ahead_h=7 * 24),
         # The price tiles' horizon (price_tiles.py): the shadow solve's
         # overrides, and per local day the sum and count of its monthly figures.
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),

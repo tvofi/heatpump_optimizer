@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:_first_circuit CMP_BOUND d36062d8",
+  "killed_by": "tests/features_model.py",
+  "old": "    return min(want * series_kw_k / (series_kw_k - want) if series_kw_k > want else math.inf, SERIES_CAP * want)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return min(want * series_kw_k / (series_kw_k - want) if series_kw_k >= want else math.inf, SERIES_CAP * want)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

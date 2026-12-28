@@ -67,7 +67,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from .const import DOMAIN, SOLVING_MODES
 from .payload import Payload
 
 _LOGGER = logging.getLogger(__name__)
@@ -179,7 +179,7 @@ class SolveGate:
     took: dict[str, tuple[float, float, bool]] = field(default_factory=dict)
     #: The current main solve's one background what-if has been spent.
     background_taken: bool = False
-    #: The last refresh's solve answer: None ran, else its reason code.
+    #: The last refresh's answer: None solved, else its reason code; the coordinator names a price failure's as it raises it.
     reason: str | None = None
     #: A user what-if is solving.
     user_running: bool = False
@@ -261,7 +261,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
 
 def mode_superseded(gate: SolveGate, mode: str) -> bool:
     """Whether a fixed ``mode`` replaced the optimizer mode the main solve started in (D1-s1-02)."""
-    return gate.entry_mode in (MODE_AUTO, MODE_ECONOMY) and mode not in (MODE_AUTO, MODE_ECONOMY)
+    return gate.entry_mode in SOLVING_MODES and mode not in SOLVING_MODES
 
 
 def worker_stopping(hass: Any) -> bool:
@@ -289,7 +289,7 @@ async def async_publish_solved(
     A publication that raises is logged by ``step`` and never keeps the pump from its write.
     """
     extras, gate.extras = gate.extras, ()
-    if gate.unplanned is not None and (extras or mode not in (MODE_AUTO, MODE_ECONOMY)):
+    if gate.unplanned is not None and (extras or mode not in SOLVING_MODES):
         gate.unplanned()
         gate.unplanned = None
     if not extras:
@@ -444,18 +444,9 @@ async def async_optimize_now(coord: Any) -> str | None:
     """
     gate = gate_for(coord)
     gate.reason = None
-    if coord.mode not in (MODE_AUTO, MODE_ECONOMY):
+    if coord.mode not in SOLVING_MODES:
         gate.reason = await coord.async_run_optimization()
     await coord.async_refresh()
     if coord.last_update_success:
         return gate.reason
-    return _fetch_failure(coord.last_exception) or gate.reason or "refresh_failed"
-
-
-def _fetch_failure(error: Any) -> str | None:
-    """The price source's failure in a refresh that raised ``error``: it ended before its solve (D6-s8-01)."""
-    key = str(getattr(error, "translation_key", None))
-    if key == "tibber_auth_failed":
-        return "sign_in_refused"
-    # Every price-failure class keys under tibber_fetch_failed (#3798).
-    return "no_prices" if key.startswith("tibber_fetch_failed") else None
+    return gate.reason or "refresh_failed"
