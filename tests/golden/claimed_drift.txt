@@ -85,6 +85,12 @@ winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solv
 wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit
 wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
+coord_all_features  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
+coord_dhw  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
+coord_grid_fee  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
+coord_minimal  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
+coord_pv_forecast_sensor  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
+coord_two_zone  # data/dhw_legionella_last_confirmed and sensors/dhw_temperature.extra_state_attributes/dhw_legionella_last_confirmed enter (null): last confirmed disinfection timestamp (R12-OWNER-DISINFECTION-CYCLE)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -931,3 +937,10 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+
+# R12-OWNER-DISINFECTION-CYCLE (Batch M): ADD-ONLY, base -> head, two null
+# leaves on each of the six coordinator captures:
+# data.dhw_legionella_last_confirmed and
+# sensors.dhw_temperature.extra_state_attributes.dhw_legionella_last_confirmed.
+# coord_dhw.json already carried both; the other five committed fixtures gain
+# those exact two keys by hand with no numeric leaf touched.

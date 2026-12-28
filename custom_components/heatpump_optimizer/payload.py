@@ -240,6 +240,8 @@ class CurrentAction(TypedDict, total=False):
     pre_heat_urgency: float
     space_reason: str | None
     dhw_reason: str | None
+    plan_start: datetime | None  # both for the legionella guard only (``planned_cycle``); never published
+    cycle_shown: bool
     boost_space: bool
     boost_dhw: bool
     why_now: WhyNow
@@ -916,7 +918,7 @@ class ThermalView(PlanSettingsView, total=False):
     slab_temperature: float
     upper_floor_temperature: float
     lower_floor_temperature: float
-    buffer_tank_temperature: float
+    buffer_tank_temperature: float | None
     floor_return_temperature: float | None
     reading_ok: dict[str, bool]
     #: ``None`` while a configured irradiance source yields no reading (#4491).
@@ -936,9 +938,15 @@ class DisinfectionView(TypedDict, total=False):
     dhw_disinfection_switch: DisinfectionSwitch
 
 
-class DhwView(DisinfectionView, total=False):
+class LegionellaView(DisinfectionView, total=False):
+    """``LegionellaGuard.view``: the last confirmed cycle and the switch's."""
+
+    dhw_legionella_last_confirmed: str | None
+
+
+class DhwView(LegionellaView, total=False):
     dhw_enabled: bool
-    dhw_temperature: float
+    dhw_temperature: float | None
     dhw_setpoint: float
     dhw_min_temperature: float
     dhw_usage_profile: list[float]

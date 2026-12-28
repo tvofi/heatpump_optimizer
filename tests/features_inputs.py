@@ -6876,21 +6876,23 @@ def _sb_guard(last, attempt=None, days=8):
     c._thermal_params.dhw_legionella_enabled = True
     c._thermal_params.dhw_legionella_interval_days = 7.0
     g = c._legionella
-    saves, save = [], g.async_save
+    saves, save, at_hour = [], g.async_save, 0
 
     async def counted():
-        saves.append(1)
+        saves.append(at_hour)
         await save()
 
     reader = _InReader(FakeHass({}), {}, now=_wp_dt.now)
     seen = []
 
     async def run():
+        nonlocal at_hour
         await g.async_load()
         g.async_save = counted
         g.last_cycle = _SB_T0 + last
         g.attempt = None if attempt is None else _SB_T0 + attempt
         for hour in range(days * 24 + 1):
+            at_hour = hour
             _wp_dt.freeze(_SB_T0 + timedelta(hours=hour))
             seen.append(await g.async_observe(None, reader))
 
@@ -6898,7 +6900,7 @@ def _sb_guard(last, attempt=None, days=8):
         _sb_asyncio.run(run())
         stored = _sb_json.loads(_sb_storage._DISK.get(g.store._key, "{}"))
         return _SbNs(seen=seen, due=g.due_in_hours(), last=g.last_cycle, attempt=g.attempt,
-                     stored=stored.get("last_cycle"), saves=len(saves))
+                     stored=stored.get("last_cycle"), saves=saves)
     finally:
         _wp_dt.freeze(None)
         _sb_storage._DISK.clear()
@@ -6908,12 +6910,13 @@ _sb_g = _sb_guard(timedelta(days=400))
 R.check("a completion stamped 400 days ahead counts from the first cycle and falls due after one interval",
         _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 192.0 and _sb_g.due == -24.0,
         f"hours_since {_sb_g.seen[0]} .. {_sb_g.seen[-1]}, due in {_sb_g.due}")
-R.check("and the re-anchored stamp is saved, once",
-        _sb_g.saves == 1 and _sb_g.stored is not None and datetime.fromisoformat(_sb_g.stored) == _SB_T0, f"{_sb_g.stored}")
+R.check("and the re-anchored stamp is saved, once (before the overdue-period save past the interval)",
+        _sb_g.saves == [0, 169] and _sb_g.stored is not None and datetime.fromisoformat(_sb_g.stored) == _SB_T0,
+        f"saves={_sb_g.saves} stored={_sb_g.stored}")
 _sb_g = _sb_guard(timedelta(days=-1))
-R.check("null: a stamp in the past counts as it did, and is not rewritten",
-        _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == 0,
-        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
+R.check("null: a stamp in the past counts as it did, and is not rewritten before the overdue-period save",
+        _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == [145],
+        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last} saves={_sb_g.saves}")
 _sb_g = _sb_guard(timedelta(days=390), timedelta(days=400), days=1)
 R.check("completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest",
         _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 24.0 and _sb_g.attempt == _SB_T0 == _sb_g.last,
@@ -6955,8 +6958,8 @@ _sb_why = []
 for _sb_below in ("unread", 1.0, 1.5):
     _sb_short(True, _sb_below, _sb_why)
 R.check("a probe's close says why: unread, at temperature within 1 K of the target, else short of it",
-        [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
-         for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
+        [next((w for w in ("no usable tank reading", "could not be confirmed", "was not confirmed") if w in m), m)
+         for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "was not confirmed"], str(_sb_why))
 
 
 

@@ -137,6 +137,8 @@ def in_domain(domain: Domain, value: Any, key: bool = False) -> bool:
 #: every entry through the real loaders), so this table only declares.
 #: Shorthands for the table below.
 _POS = math.nextafter(0.0, 1.0)
+#: A completion is its time and its confirmation together.
+_CONFIRMED = "a completion without both its time and its confirmation is not one"
 UNDECLARED = Domain("text")
 _R, _Z, _N = Domain("real"), Domain("real", 0.0), Domain("real", null=True)
 _Z0 = Domain("real", 0.0, null=True)
@@ -506,9 +508,14 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "dhw_legionella": {
         # The attempt and its peak are one record: the peak is read only
         # beside a readable attempt (``LegionellaGuard.async_load``).
-        "last_cycle": _AT0, "last_attempt_peak": _R,
+        "last_cycle": _AT0._replace(whole=_CONFIRMED), "last_attempt_peak": _R,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
         "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,
+        "confirmed": _FLAG._replace(whole=_CONFIRMED),
+        "counted_from": _AT0,
+        # A running boost, resumed while younger than its bound.
+        "cycle_started": _AT0, "cycle_peak": _R, "cycle_programme_on": _FLAG, "cycle_programme_off": _FLAG,
+        "overdue_periods": _COUNT, "last_attempt_stalled": _FLAG,
     },
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
@@ -588,6 +595,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     # slab_keep.py: the last slab estimate and the instant it held (#4239).
     "slab_state": {"slab_c": _R, "at": _AT._replace(ahead_told=True)},
+    # tank_memory.py: each tank's last real reading, its instant and its sensor.
+    "tank_memory": {f"{tank}/{leaf}": domain for tank in ("dhw", "buffer") for leaf, domain in {
+        "level_c": _R, "at": _AT._replace(ahead_told=True), "entity_id": _TEXT}.items()},
     # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244), and the
     # learned surface coefficient and decay time with their sample counts (D3b).
     "room_source": {

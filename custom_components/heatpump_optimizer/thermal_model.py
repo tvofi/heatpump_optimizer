@@ -556,6 +556,8 @@ class ThermalParameters:
     dhw_elastic_legionella_enabled: bool = False
     dhw_legionella_min_interval_days: float = 5.0
     dhw_legionella_price_ceiling: Any = None
+    #: Extra headroom above dhw_legionella_temp for coarse tank sensors (K).
+    dhw_cycle_headroom_c: float = 0.0
     #: T4a #11 (gated): extra readiness the coordinator asks for when the
     #: immersion element keeps rescuing late tanks, °C. 0 = inert.
     dhw_ready_margin_c: float = 0.0
@@ -986,9 +988,9 @@ class ThermalParameters:
     @property
     def dhw_cycle_temp(self) -> float | None:
         """°C held through a cycle: the higher of the everyday charge (``dhw_everyday_max_c``) and the
-        disinfection temperature, as a cycle never lowers the tank; else ``None``."""
+        disinfection temperature plus headroom, as a cycle never lowers the tank; else ``None``."""
         target = self.dhw_disinfection_temp
-        return None if target is None else max(self.dhw_setpoint, self.dhw_everyday_max_c, target)
+        return None if target is None else max(self.dhw_setpoint, self.dhw_everyday_max_c, target + self.dhw_cycle_headroom_c)
 
     def effective_dhw_draw_pattern(self) -> list[float]:
         """Hourly draw multipliers restricted to the configured demand windows.
@@ -2081,6 +2083,15 @@ class ThermalState:
     # group without a slab holds its place there. None: no groups, or not yet stepped.
     zone_temperatures: tuple[float, ...] | None = None
     zone_slab_temperatures: tuple[float, ...] | None = None
+    # False: a tank level kept or assumed (``tank_memory``), never published as measured.
+    dhw_publishable: bool = True
+    buffer_publishable: bool = True
+
+    def dhw_shown(self, held: float | None) -> float | None:
+        """The hot water temperature to publish: ``held``, a reading of this setup, else this level where publishable."""
+        if held is not None:
+            return held
+        return self.dhw_temperature if self.dhw_publishable else None
 
 
 def weather_or_calm(
