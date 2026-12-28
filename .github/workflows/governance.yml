@@ -588,6 +588,18 @@ jobs:
           python3 -I tools/replay/release_speed.py --self-test | tee "$RUNNER_TEMP/release-speed-self-test.txt"
           grep -Eq '^release_speed self-test: [1-9][0-9]* passed, 0 failed$' "$RUNNER_TEMP/release-speed-self-test.txt"
 
+      # The install replay harness's own refusals and null control
+      # (R12-OWNER-INSTALL-REPLAY): wrongly stored/misspelt/unread bundle keys
+      # refused, identical houses marked suspect, a tree against itself moves
+      # nothing.
+      - name: Show the install replay harness refusing invalid bundles and holding its null control
+        id: install-replay
+        if: steps.scope.outputs.install-replay == 'true'
+        run: |
+          set -euo pipefail
+          python3 -I tools/replay/install_replay.py --self-test | tee "$RUNNER_TEMP/install-replay-self-test.txt"
+          grep -Eq '^ALL [1-9][0-9]* install replay checks PASSED$' "$RUNNER_TEMP/install-replay-self-test.txt"
+
       # Decision 0018 section 3's session reads (R11-NO-READ-BUILDERS-C): loads per
       # rule, each instrument refusal by exit status with its outcome, a run line per
       # Workflow call, and a class given no transcripts NO-READ, offline.
