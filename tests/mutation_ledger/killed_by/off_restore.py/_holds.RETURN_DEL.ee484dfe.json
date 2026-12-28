@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_holds RETURN_DEL ee484dfe",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return any(_STOP_RESTORES.get(key) for key in keys)",
+  "reason": "Measured by running the power-switch section of tests/features_actuation.py on a copy of the tree with the line replaced by the ledger's own RETURN_DEL mutant: `pass` answered None for every key, so the stop restored nothing: 'a stop turns a held switch on once' went red; the unmutated copy passed."
+}

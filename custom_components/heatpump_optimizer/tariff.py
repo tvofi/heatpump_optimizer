@@ -414,12 +414,12 @@ class PeakTracker:
         return max(base, today[1]) if today is not None else base
 
     def today_peak(self, tariff: CapacityTariff, when: datetime) -> tuple[int, float] | None:
-        """``(when.toordinal(), kw)`` when ``when`` already holds a billed peak under ``distinct_days`` (#4663)."""
+        """``(when.toordinal(), kw)`` under ``distinct_days``, 0 kW on a day with no billed peak yet (#4663)."""
         if not tariff.distinct_days:
             return None
         day_key = when.date().isoformat()
         best = max((kw for kw, d in zip(self.peaks, self.peak_days) if d == day_key), default=0.0)
-        return (when.toordinal(), float(best)) if best > 0.0 else None
+        return when.toordinal(), float(best)
 
     def as_dict(self) -> dict[str, Any]:
         return {

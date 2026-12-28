@@ -13196,7 +13196,7 @@ def _two_zone_rad_demand():
                        lower_floor_temperature=23.0, slab_temperature=30.0,
                        buffer_tank_temperature=24.0, outdoor_temperature=-5.0)
     return _thermostat_demand(
-        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _tp.slab_heat_transfer_floored)
+        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
 
 
 # Unvalved, the two-zone reference still replaces the tank's standing loss
@@ -13212,7 +13212,7 @@ def _two_zone_unvalved_loss():
             _um, ThermalState(room_temperature=21.0, upper_floor_temperature=21.0,
                               lower_floor_temperature=21.0, slab_temperature=25.0,
                               buffer_tank_temperature=tank, outdoor_temperature=-5.0),
-            21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _up.slab_heat_transfer_floored)
+            21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     return _at(50.0) - _at(20.0), _up.buffer_tank_heat_loss_coefficient * 30.0
 
 
@@ -13241,7 +13241,7 @@ def _single_valve_charge_landing():
     _ss = ThermalState(room_temperature=21.0, slab_temperature=25.0,
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
-        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
+        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25, pump_kw=_sd)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
@@ -13513,7 +13513,7 @@ R.check(
 
 
 class _FakeResult:
-    power_schedule = _full
+    power_schedule, dhw_power_schedule = _full, []
 
 
 _caps = np.full(96, _cp.max_electrical_power)
@@ -48728,16 +48728,15 @@ def _tz_unchanged():
     return _tz_out
 
 
-# Literals recorded at 78d3b4022154 (R11-SEAM-two-zone-slab's base): the
-# unvalved curve and the direct slab's curve and 96-step day keep their bits.
+# direct_flow_carnot keeps its bits; install direct slab follows the zone curve.
 _tz_same = _tz_unchanged()
 R.check(
-    "two-zone valve curve: an unvalved install's curve and a direct slab's curve and day keep their bits",
+    "two-zone valve curve: unvalved keeps its bits; direct slab uses the zone curve",
     _tz_same == {
         "direct_flow_carnot": (30.142857142857146, 35.85714285714286, 41.57142857142857),
         "install direct slab": (
-            23.1, 24.4125, 25.725, 24.631875, 30.367533973730524, 35.368439723147205,
-            44.028566572860214, 56.0),
+            23.394311333018198, 25.119494504845193, 26.844677676672184, 25.401626889141312,
+            30.39508774300592, 35.3909176024767, 44.044291216184156, 56.0),
     },
     repr(_tz_same),
 )
@@ -49626,11 +49625,11 @@ R.check(
 # target, 0 kW above it -- September's 81 % and October's negative month.
 # Both topologies, the DHW path on the two-zone one.
 from profiles import house as _hb_house, prices as _hb_prices, weather as _hb_weather
+from heatpump_optimizer import zone_solver as _hb_zs
 from heatpump_optimizer.optimizer import (
     HeatPumpOptimizer as _HbOpt,
     OptimizationConfig as _HbCfg,
     _baseline_target as _hb_target,
-    _floor_demand_at_target as _hb_floor_demand,
     _thermostat_held_state as _hb_held_state,
 )
 from heatpump_optimizer.thermal_model import (
@@ -49690,17 +49689,16 @@ for _hb_two, _hb_dhw in ((False, False), (True, True)):
         # And it is the steady holding power, not merely a common one: the
         # slab-fed demand at the step's comfort target (midnight: the night
         # temperature) over this step's COP (no DHW, no external heat here).
-        _hb_q = _hb_floor_demand(
-            _hb_opt.model, _hb_opt.config.get_comfort_temp(0.0, when=_hb_t0), float(_hb_out[0]), float(_hb_wind[0]), float(_hb_rain[0]),
-            float(_hb_sol[0]),
-        )
+        _hb_u, _hb_sun, _hb_gain = _hb_zs.demand_terms(
+            _hb_opt.model, _hb_zs.zone_table(_hb_opt.model.params), float(_hb_wind[0]), float(_hb_rain[0]), float(_hb_sol[0]))[0]
+        _hb_q = _hb_u * (_hb_opt.config.get_comfort_temp(0.0, when=_hb_t0) - float(_hb_out[0])) - _hb_sun - _hb_gain
         _hb_cop = _hb_opt.model.compute_cop(float(_hb_out[0]))
         R.check(
             "the booked thermostat step is the steady holding power at target",
             abs(_hb_first[0] - max(0.0, _hb_q) / _hb_cop) < 1e-9,
             f"{_hb_first[0]!r} vs {max(0.0, _hb_q) / _hb_cop!r}",
         )
-        # The oracle above shares _floor_demand_at_target with production; the
+        # The oracle above shares demand_terms with production; the
         # plant model does not. One plant step from the held house at the
         # booked power leaves the room at target (the two-zone loss terms on a
         # single-zone house drift it 0.06 K).
@@ -72253,9 +72251,10 @@ finally:
     _f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize = _f21_real
 R.check(
     "R9-F2.1 P3: the continuation refines every start, the extra ones too, "
-    "within the multi-start's own iteration budget, and hands on two",
+    "within the multi-start's own iteration budget, and adds two moved ones after them",
     len(_f21_given_two) >= 4 and _f21_budgets_two == [7] * len(_f21_given_two)
-    and all(np.all(c == -1.0) for c in _f21_moved[:2]) and len(_f21_moved) == 2 + len(_f21_given) - len(_f21_given_two),
+    and all(np.array_equal(a, b) for a, b in zip(_f21_moved, _f21_given_two))
+    and all(np.all(c == -1.0) for c in _f21_moved[len(_f21_given_two):][:2]) and len(_f21_moved) == 2 + len(_f21_given),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",
 )
@@ -72448,18 +72447,18 @@ def _f22_batch(mat, *_a):
 
 
 def _f22_solve(batch):
-    state = {"depth": 0, "inside": 0}
+    state, get_ident = {"runs": set(), "inside": 0}, __import__("threading").get_ident  # one thread per start
     real_min = _grad_optmod._scoped_minimize
 
     def tracking(*a, **k):
-        state["depth"] += 1
+        state["runs"].add(get_ident())
         try:
             return real_min(*a, **k)
         finally:
-            state["depth"] -= 1
+            state["runs"].discard(get_ident())
 
     def counted(x, *a):
-        if state["depth"]:
+        if get_ident() in state["runs"]:
             state["inside"] += 1
         return _f22_obj(x, *a)
 
@@ -74182,7 +74181,7 @@ def _r10s_solve(run=None):
     def sm(fun, x0, *a, **kw):
         rec = {
             "jac": kw.get("jac") is not None, "scalar": 0, "thread": _r10s_threads.get_ident(),
-            "kind": ("continuation" if opt._breach_width_k > 0.0
+            "kind": ("continuation" if opt._breach_width_k > 0.0 or opt._breach_price_share < 1.0
                      else "committed" if committing else "multi-start"),
         }
         runs.append(rec)
@@ -87943,7 +87942,7 @@ def _pli_tighten(derate):
     full = np.full(96, p.max_electrical_power)
 
     class _Res:
-        power_schedule = full
+        power_schedule, dhw_power_schedule = full, []
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)

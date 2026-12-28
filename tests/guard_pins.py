@@ -1848,7 +1848,8 @@ def _mts_pin_tracker():
     return ([tracker(*p).threshold_kw(trf) for p in ((9.0,), (9.0, 7.0, 5.0), (9.0, 7.0, 5.0, 4.0))]
             == [9.0, 5.0, 5.0]
             and tracker(9.0, 7.0).today_peak(trf, on) == (on.toordinal(), 9.0)
-            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) is None)
+            and tracker(9.0, 7.0).today_peak(trf, on + timedelta(days=9)) == (on.toordinal() + 9, 0.0)
+            and tracker(9.0, 7.0).threshold_kw(trf, on + timedelta(days=9)) == 7.0)
 
 
 def _mts_pin_kernels():

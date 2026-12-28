@@ -39,6 +39,7 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
+    same_setting,
     finite_float, typed_number, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
     CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
     DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
@@ -2493,10 +2494,10 @@ def _omit_unstored_computed(
         except Exception:  # noqa: BLE001 - leave a value we cannot recompute
             _LOGGER.debug("Computed default %s not recomputed; value kept", row.key, exc_info=True)
             continue
-        if _same_setting(computed, cleaned[row.key]):
+        if same_setting(computed, cleaned[row.key]):
             del cleaned[row.key]
     for key, value in list(cleaned.items()):
-        if key in current and _same_setting(current[key], value):
+        if key in current and same_setting(current[key], value):
             cleaned[key] = current[key]
     return cleaned
 
@@ -2578,27 +2579,10 @@ def _omit_unstored_defaults(
         key: value
         for key, value in user_input.items()
         if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
-                and (value == "" or _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
+                and (value == "" or same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
         and (current.get(key) is not None or key not in _ABSENT_FALLBACKS
-             or not _same_setting(_ABSENT_FALLBACKS[key], value))
+             or not same_setting(_ABSENT_FALLBACKS[key], value))
     }
-
-
-def _same_setting(stored: Any, posted: Any) -> bool:
-    """True when a form rewrite did not change the setting, only its type."""
-    if (mixed := isinstance(stored, bool) != isinstance(posted, bool)) or stored == posted:
-        return not mixed
-    if isinstance(stored, str) and isinstance(posted, (int, float)):
-        try:
-            return stored == str(posted) or type(posted)(stored) == posted
-        except (TypeError, ValueError):
-            return False
-    if isinstance(posted, str) and isinstance(stored, (int, float)):
-        try:
-            return posted == str(stored) or type(stored)(posted) == stored
-        except (TypeError, ValueError):
-            return False
-    return False
 
 
 def _clear_absent(
@@ -3620,7 +3604,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # before the answers reach the mapping and handed back to the save.
             answers = {key: value for key, value in user_input.items() if key != CONF_AFTER_SAVE}
             routing = {key: value for key, value in user_input.items() if key == CONF_AFTER_SAVE}
-            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None:
+            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, same_setting)) is not None:
                 derived, answered = written
                 return await self._save_or_menu({**derived, **routing}, answered=answered)
             if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
@@ -4020,6 +4004,6 @@ def assistant_runtime() -> assistant_flow.FlowContext:
         option_pages=_OPTION_PAGES, option_fields=_OPTION_FIELDS, page_rows=_page_rows,
         page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
         saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
-        flatten_input=_flatten_section_input, same_setting=_same_setting,
+        flatten_input=_flatten_section_input, same_setting=same_setting,
         dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
     )

@@ -173,9 +173,8 @@ def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: M
     for section, marker, widget in _fields(schema):
         if errors.get(key := str(marker)) not in _NAMING_ERRORS:
             continue
-        path = f"component.{DOMAIN}.{flow_type}.step.{step_id}." + (f"sections.{section}." if section else "")
-        label = async_get_cached_translations(
-            flow.hass, flow.hass.config.language, flow_type, DOMAIN).get(f"{path}data.{key}") or key
+        label = field_label(async_get_cached_translations(
+            flow.hass, flow.hass.config.language, flow_type, DOMAIN), step_id, section, key, flow_type)
         bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
         named.append(named_range(label, bounds.get("min"), bounds.get("max"), bounds.get("unit_of_measurement")))
     return {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
@@ -210,9 +209,10 @@ def _fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
     return out
 
 
-def field_label(translations: Mapping[str, str], step: str, section: str | None, key: str) -> str:
-    """An options field's label in ``translations``, else its key."""
-    path = f"component.{DOMAIN}.options.step.{step}." + (f"sections.{section}." if section else "")
+def field_label(translations: Mapping[str, str], step: str | None, section: str | None, key: str,
+                flow_type: str = "options") -> str:
+    """A field's label in ``translations``, else its key."""
+    path = f"component.{DOMAIN}.{flow_type}.step.{step}." + (f"sections.{section}." if section else "")
     return translations.get(f"{path}data.{key}") or key
 
 
