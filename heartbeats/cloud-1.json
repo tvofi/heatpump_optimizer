@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-28T19:47:00Z",
+  "updated_at": "2026-12-28T19:48:56Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-post1500-ci-4952-r9f-scoped",
-    "r12-post1500-w2-ci-4961-selftest",
-    "r12-post1500-w2-ci-4963-r4"
+    "r12-post1500-w2-ci-4961-selftest"
   ],
-  "load_avg": "6.07",
-  "mem_free_mb": 14514,
-  "note": "polling queue"
+  "load_avg": "5.57",
+  "mem_free_mb": 14511,
+  "note": "2 active subagent(s); last r12-post1500-w2-ci-4963-r4 -> done"
 }
