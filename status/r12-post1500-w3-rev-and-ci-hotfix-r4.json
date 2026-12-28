@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-rev-and-ci-hotfix-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T20:36:51Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-hotfix-r4-131384f7",
+    "refs/heads/probe/ci-hotfix-r4-6d14bfaa"
+  ],
+  "updated_at": "2026-12-28T20:50:58Z",
+  "note": "APPROVE + PASS: rev b11c565a93c8 + ci 8a4321cbf3a9 (both gate_lock blockers, barrier parity, bundles.json, ReDoS #89/#90 all PASS)"
 }
