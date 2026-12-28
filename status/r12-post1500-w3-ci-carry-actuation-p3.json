@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w3-ci-carry-actuation-p3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T19:04:04Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-carry-actuation-p3-dc0f4beb"
+  ],
+  "updated_at": "2026-12-28T19:26:54Z",
+  "note": "PASS (6a5de17110e4): 5/5 checks passed (structure, closure, 661 guard pins, mutation_table, 652 features_actuation)"
 }
