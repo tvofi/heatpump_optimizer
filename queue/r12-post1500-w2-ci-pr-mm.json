@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-pr-mm",
+  "kind": "ciproxy",
+  "pr": "pr-mm",
+  "ref": "refs/heads/handoff/r12-owner-merge-methods",
+  "head": "b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce",
+  "nonce": "f36241a47c93dcea3a89985ee18a9559",
+  "created_at": "2026-12-28T16:10:33Z",
+  "priority": 1,
+  "prompt": "Stand-in CI for PR-MM (b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce): run batch_build.py --self-test, roster_sync.py --self-test, postmerge.py --self-test, merge_train.py --self-test, plan_page.py --self-test, plan_public.py --self-test, state_docs.py --self-test, r10_roster_sync_mutants.py --self-test, selftest_wiring.py --check, node tools/policy/policy_lint.mjs --budgets, node tools/policy/policy_lint.mjs, node tools/policy/rules_sync.mjs --check, node tools/policy/brief_lint.mjs, tests/structure.py, tests/closure.py no-copies, tests/comment_ratchet.py, tools/pr/ci_predict.py. Push CI-RECEIPT.md + logs/ to refs/heads/probe/ci-pr-mm-b3f00d85.\n\nUse bus-nonce: f36241a47c93dcea3a89985ee18a9559 in verdict.md if review."
+}

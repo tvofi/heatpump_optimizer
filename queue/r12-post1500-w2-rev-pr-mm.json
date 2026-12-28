@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-pr-mm",
+  "kind": "review",
+  "pr": "pr-mm",
+  "ref": "refs/heads/handoff/r12-owner-merge-methods",
+  "head": "b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce",
+  "nonce": "9a4c951e85cecc8f0c87cf9fea11a731",
+  "created_at": "2026-12-28T16:10:33Z",
+  "priority": 1,
+  "prompt": "Adversarial fix-review of PR-MM (permanent Round 13 R12-OWNER-MERGE-METHODS implementation + plan_page.py batch/wave swimlane visualization + P-R12-CIPROXY-SELFTEST-CANCELLED) at b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce (parent b1664ef07e3). Verify: (1) role-split policy updates in orchestrator.md, standing-dispatch.md, standing-merge.md (0 budget raises in policy_lint.mjs --budgets, rules_sync.mjs --check, brief_lint.mjs); (2) .github/workflows/tests.yml HOST_PROBE_DT > 35s 1-attempt SLOW_RUNNER guard on coverage; (3) batch_build.py Track A/B/S prelude.py routing, 45-file/3500-LOC caps, constituent Fixes union check, --max 0 mutant gate (156/156 self-test); (4) roster_sync.py ## What it holds MERGED transition (106/106 + r10_roster_sync_mutants 101/101); (5) postmerge.py batch_issues_owed (97/97); (6) merge_train.py fail-closed ciproxy cancelled-selftest waiver (998/998); (7) plan_page.py batch/wave viz (174/174 + plan_public + state_docs); (8) selftest_wiring.py --check, structure.py, ci_predict.py, merge-tree vs origin/main. Push verdict.md + ev/ to refs/heads/probe/rev-pr-mm-9a4c951e.\n\nUse bus-nonce: 9a4c951e85cecc8f0c87cf9fea11a731 in verdict.md if review."
+}
