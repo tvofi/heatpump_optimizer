@@ -1,0 +1,7 @@
+  bill    alone      47.19   plan      35.96
+  starts  alone     107.00   plan       7.00
+  under   alone       0.00   plan       0.00
+  over    alone       0.00   plan       0.00
+  short   alone       2.89   plan       0.05
+  water   alone       0.00   plan       0.00
+RESULT rows=1 better=1 same=0 worse=0 unread=0 median=-6.80

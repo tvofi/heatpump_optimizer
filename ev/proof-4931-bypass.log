@@ -1,0 +1,5 @@
+head: ast_check_passes=True
+drop_run_what_if_hass: ast_check_passes=True
+drop_hass_and_add_unguarded_in_update_data: ast_check_passes=True
+runtime_with_hass: warnings=[]
+runtime_without_hass_default_None: warnings=['Price tile skipped: process worker exited rc=None: write to closed file (first occurrence; repeats log at DEBUG)']

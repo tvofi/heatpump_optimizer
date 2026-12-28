@@ -1,0 +1,8 @@
+WORSE matrix row 21 summer_cool winter_moderate number 42.8281 against 47.3282; bill 20.916 against 36.847; short 2.061 against 0.633; water 0.0 against 0.0; under 0.0 against 0.0; over 0.0 against 0.0;
+  bill    alone      36.85   plan      20.92
+  starts  alone      95.00   plan      14.00
+  under   alone       0.00   plan       0.00
+  over    alone       0.00   plan       0.00
+  short   alone       0.63   plan       2.06
+  water   alone       0.00   plan       0.00
+RESULT rows=1 better=0 same=0 worse=1 unread=0 median=-4.50

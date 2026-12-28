@@ -1,0 +1,30 @@
+  ok   an evening above the ceiling: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound
+  ok   ... and the learned mean of the sampled hours is that solved mean
+  ok   a night below zero: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound
+  ok   ... and the learned mean of the sampled hours is that solved mean
+
+-- #4926: an edit of a setting a learner owns counts; an unchanged one keeps what was learned
+  ok   an edited tank heat loss is what the model reads, 0 samples stored (#4926)
+  ok   an edited tank heat loss is what the model reads, 1 samples stored (#4926)
+  ok   an edited tank heat loss is what the model reads, 300 samples stored (#4926)
+  ok   an unchanged tank heat loss keeps the learned rate and count, tank sensor True
+  ok   an unchanged tank heat loss keeps the learned rate and count, tank sensor False
+  ok   a start with the setting unchanged leaves the stored document as it was
+  ok   a first start with an empty store writes nothing
+  ok   ... control, a start after an edit writes once
+  ok   a rate learned after an edit survives the next start
+  ok   putting the old value back is an edit too
+  ok   what is learned after set_thermal_parameters survives its reload
+  ok   an older store with nothing learned gives way to the setting
+  ok   an older store keeps its learned rate
+  ok   an edit after the first start on an older store counts, with no sample between
+  ok   restoring a snapshot from before an edit keeps the new setting
+  ok   restoring a snapshot of the same setting brings its rate back
+  ok   a record with no sample count and no setting is not called superseded
+
+-- #4934: outdoor forecast anchoring to live thermometer
+  ok   #4934 null control: matching live thermometer returns forecast unchanged
+  ok   #4934: 2 K colder live thermometer anchors step 0 and decays exponentially with tau=6h
+  ok   #4934: 2 K colder live outdoor temp plans more near-term heat and keeps light house warmer under real 10 C
+
+ALL 749 FEATURE CHECKS (MODEL SEAM) PASSED

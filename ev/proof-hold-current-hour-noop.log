@@ -1,0 +1,8 @@
+live outdoor state: 10.0
+health.live outdoor: 10.0
+forecast_arrays.outdoor_temps[:8]: [10.0, 10.0, 10.0, 10.0, 12.0, 12.0, 12.0, 12.0]
+horizon_weather.outdoor_temps[:8]: [10.0, 10.0, 10.0, 10.0, 12.0, 12.0, 12.0, 12.0]
+equal: True
+delta at step 0: 0.0
+step 4 (hour 1) raw vs anchored: 12.0 12.0
+direct _anchor_outdoor (bypassing coordinator) [:8]: [10.0, 10.0816, 10.1599, 10.235, 10.307, 10.3761, 10.4424, 10.506]
