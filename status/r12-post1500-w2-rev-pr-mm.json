@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-pr-mm",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T16:12:51Z"
+  "updated_at": "2026-12-28T16:31:13Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-pr-mm-9a4c951e"
+  ],
+  "note": "verdict blocked (ciproxy-waiver) b3f00d856d76 at c422467c79 (bus-nonce 9a4c951e85cecc8f0c87cf9fea11a731): layout guard red on orchestrator.md, 5 fail-open edges in P-R12-CIPROXY-SELFTEST-CANCELLED, SLOW_RUNNER has no retry consumer"
 }
