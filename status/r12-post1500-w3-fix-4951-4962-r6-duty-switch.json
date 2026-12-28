@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T22:26:49Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pr4951-r6"
+  ],
+  "updated_at": "2026-12-28T22:33:56Z",
+  "note": "done; 4962=refs/heads/handoff/r12-pr4962-r6-on-4951r6; summary=refs/heads/probe/fix-4951-4962-r6-72c13e71"
 }
