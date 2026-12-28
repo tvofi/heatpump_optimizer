@@ -655,14 +655,15 @@ const STRINGS = {
     // when configured -- the label reports that unit state: the optimizer
     // is not choosing to skip the channel, the pump cannot serve it.
     "reasons.pump_mode":
-      "Paused by the pump's operating mode",
+      "Paused by the pump's operating mode (set on the unit itself)",
     "reasons.pump_mode_dhw":
-      "No hot water: the pump's operating mode cannot heat water " +
-      "(heat-only or cooling). Switch the pump to a mode that includes " +
-      "hot water.",
+      "No hot water: the pump's operating mode -- set on the unit -- " +
+      "cannot heat water (heat-only or cooling). Switch the unit to a " +
+      "mode that includes hot water.",
     "reasons.pump_mode_space":
-      "No heating: the pump's operating mode cannot heat rooms " +
-      "(hot-water-only or cooling). Switch the pump to a heating mode.",
+      "No heating: the pump's operating mode -- set on the unit -- " +
+      "cannot heat rooms (hot-water-only or cooling). Switch the unit " +
+      "to a heating mode.",
     "reasons.idle": "Not heating",
     "reasons.boost": "A boost you turned on",
     "reasons.block": "A block you turned on",
