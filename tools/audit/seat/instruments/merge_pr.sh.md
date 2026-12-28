@@ -13,7 +13,11 @@
   runs from origin/main's blob or not at all (the train's rule): it is
   compared before whose head is read, and every file of the train's
   `OUTSIDE_MAIN_COPIES` before the contract; a stale copy refuses `OUTSIDE
-  REFUSE: ... is not origin/main's copy`. Before its CI wait it runs
+  REFUSE: ... is not origin/main's copy`. Before approving and again before
+  `gh pr merge`, it requires `merge_train.py posted-verdict` to exit 0 with
+  `VERDICT <head> <comment-id>` for the live head (P851), printing
+  `VERDICT REFUSE: ...` and exiting 1 otherwise without reposting local
+  `VERDICT.md`. Before its CI wait it runs
   `merge_train.py unstale` (below) at the head. Then one
   `merge_train.py classify --stage merge` decides (R11-INSTR-head-readiness
   part D): ready proceeds, GitHub's UNSTABLE admitted exactly when every red
