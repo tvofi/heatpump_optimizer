@@ -5,10 +5,10 @@ unstamped). This is the worklist for every issue open at that moment — 61 of
 them — planned in one pass after three sessions stood down and handed over
 (`tvofi-claude-09` and `tvofi-claude-40`, both on #201; `cloud-ratchet` is
 one-way). What those stand-downs established that is still in force was folded
-into `docs/HANDOVER.md` when the dated handover series was retired (#518).
+into `dev/programme/HANDOVER.md` when the dated handover series was retired (#518).
 
-It supersedes `docs/plan-open-issues.md`, which covered #86–#101 and is
-complete. The audit register stays `docs/audit-2026-09.md`; this file is the
+It supersedes `dev/archive/plans/plan-open-issues.md`, which covered #86–#101 and is
+complete. The audit register stays `dev/programme/register/audit-2026-09.md`; this file is the
 delivery plan, that file is the evidence.
 
 **Session:** `tvofi-claude-web`, label `owner:claude-web`, branch prefix
@@ -21,7 +21,7 @@ decomposition program runs to its end state.
 
 ## Why this order
 
-Five principles decide it, each a measured fact rather than a preference.
+Six principles decide it, each a measured fact rather than a preference.
 
 1. **Instruments before the fixes they judge.** `structure.py --record` cannot
    tell an improvement from a regression (#370), headroom never fails (#350),
@@ -148,13 +148,13 @@ open issue has a closing group.
 ## Delivery status
 
 Updated as the program lands; each row names the release that carried it.
-Where this record — the frozen table plus `docs/delivery/` — and a wave body
+Where this record — the frozen table plus `dev/programme/delivery/` — and a wave body
 disagree, the record is the truth.
 
 **Frozen for new pull-request rows** (owner, #201 comment 5704121269): every
 branch appended here, so each merge left every other open branch `DIRTY` — 31
 row-only conflicts in 40 merges (5704098870). A pull request now writes its row
-as `docs/delivery/<N>.md`, anchored `- [#N](…/pull/N)`. `policy_lint --record`
+as `dev/programme/delivery/<N>.md`, anchored `- [#N](…/pull/N)`. `policy_lint --record`
 reads both; its default run, on every pull request, refuses this table or the
 anchored rows below growing past the counts frozen with it. Rows already here
 stay valid.
@@ -174,7 +174,7 @@ stay valid.
 | **3L** | mid-programme leftovers, one burst | #400 #401 #404 #405 #408 #457 #460 #463 #465 | after Wave 3 | **done** — **3L-G1** #470 (`81aa0c3`). **3L-G2** #472 (`2abe2f7`). **3L-G3** #474 (`e8adfe4`) + #479 (`8ea27d4`) + #480 (`162e759`). **3L-G4** #477 (`531d8b7`). **3L-G5** #483 (`6f02b8a`) closed #408. **3L-G7** #485 (`bf08217`) closed #460. **3L-G8** #487 (`a19ba03`). **3L-G9** #489 (`b29fd1e`) closed #463. **3L-G10** #492 (`e4bc375`) closed #465. **3L-G6** (#457) never implemented: the seat returned NEEDS_CONTEXT (no production `conflict` symbol; nearest twins are read-only `setup_overview` and `reconfigure`), and the owner then closed #457 as `COMPLETED` by hand on 2026-09-06T03:40:23Z with no PR and no commits. Discharged, not blocked — do not reopen it and do not invent a backend. **W4-G6** (S5) merged #529 (`8281f54`); **W4-G7** (S6) merged #537 (`d04ed89`); **W4-G8** (S7) merged #551 (`0f9eb71`); **W4-G9** (S8) merged #555 (`52d38d9`); **W4-G11** (S10) merged #543 (`e072b2d`, closed #304). Next is W4-G10 (S9, #224). Do not stamp. #481 leftover closed. #412 stays last of the programme |
 | 4 | the #193 decomposition programme, S0–S13 | #193 #223 #224 #225, and **#304 as S11's precursor** | one per stage | **CLOSED — S0–S13 delivered or recorded-halted; #193 closes with the W4-G14 close-out, #740 (its row below)** — S9 landed in eight pull requests (#557, #586, #631, #642 the recorded optimize 30–50 halt, #646, #657, #663, #666) and **#224 closed 2026-09-10** on the owner's instruction with stage 5 delivered as a design brief on the issue; **S12 (W4-G13) is a recorded halt, #637 (`30a202e`)** — no subsystem API to migrate tests to, re-confirmed at the close-out's merge base, the S0/S1 facades stay, and the seam moves once sequenced to S12 are owed by no stage; S11 #597 (`0323c5b`), which **shut #223** — it is CLOSED — S0 #497 (`c197b01`), S1 #500 (`67e1cf3`, closed #377; **corrected 2026-09-06**: the reported 138-point drop across all five cuts was `structure.py` losing sight of `getattr(self, "_ctx", self)` references S1 introduced 131 of, not decoupling — fixed by #512, S1's other results (`CoordinatorContext`, the attribute count, the facades) stand unchanged), S2 #502 (`d979110`, review `merge` 5558785350), S3 #506 (`5a4e6ff`, review `merge` 5559638736 at `258b245`: cut_views 94→85, coordinator_loc/max_class_loc 10305→10164, functions_cc_over_15 39→38, methods_over_150 21→20; earlier `blocked` 5559418212 at `341c596` cleared). **S4 (W4-G5, fetch) is a RECORDED HALT, merged as `e46fb15` (#508), with no production change** — measured then as 92 of cut_fetch's 115 being other seams reading the 15 fetch-owned attrs (60) and calling into fetch (32); **re-measured after #512**, cut_fetch is 132, not 115 (the whole +17 is fetch's own reads of attributes it does not own, previously invisible through the same idiom — see the roster note for the full recount), the other-seams-reaching-in share is unchanged in absolute count at 92, and the halt's actual basis — the judge's #193 finding that no component of size>1 detaches at any k — is untouched, so the seam move stays sequenced to S12/W4-G13, not banned. **S5 (W4-G6, dhw) merged as `8281f54` (#529, review `merge` 5561488083)**: cut_dhw 194→103 (-91, -47%), cut_learning 350→321, total cut across all five seams 1022→902 and `core` 15→14 (the control that distinguishes a real decoupling from moving points to a neighbouring seam). **The constraint S5 produced, carried into the W4-G7/G8/G9/G13 briefs:** the ownership lever is legitimate only where a seam's entire contact with an attribute is the assignment — no reads, no other writes — demonstrated per attribute, never assumed; `_helper(self, ...)` at S3 and `getattr(self, "_ctx", self)` at S1 were both refused on exactly that. Measured by moving twelve non-hot-water attributes `_init_dhw_learning` misplaced into a new `_init_thermal_learning` (learning seam). #193 closed by W4-G14. Roster `.claude/workflows/wave-4-groups.json`. #225 stays closed. #412 not in this wave. Do not stamp |
 | R | reliability, instruments and harness — hotfixes and findings made alongside Wave 4, not wave work | #510 #511 #513 #518 closed | v6.3.16 (`#512`, `#515`); unstamped (`#517`, `#519`) | **delivered 2026-09-06** — #512 fixed `structure.py`'s cut-walk blindness to `getattr(self, "_ctx", self)`, closed #510; #515 fixed the release-critical unpickle failure (every install produced no plan), closed #511; #517 added `tests/deployment_shape.py`, closed #513; #519 consolidated the handover series into one file, closed #518. Detail below |
-| UX | the UX programme: **34 items in five lanes**, B/C/D/E concurrent with the waves, **F immediately after Wave 5 and #412** (owner, 2026-09-10) | tracking **#558**; items land under their own numbers (#509 done, #516 = E4) | **B, C, D, E and F are all on `main`** | **lanes B, C, D started 2026-09-07; B, C, D and E all merged by 2026-09-09.** **F landed as [#891](https://github.com/tvofi/heatpump_optimizer/pull/891) `67a61fb`, which closed #558.** Read the delivered state from `.claude/workflows/wave-ux-groups.json`, not from a count here. Docket: the *Optimizer UX Docket* artifact. Independence is by **file**, not only by budget — see the collision table below |
+| UX | the UX programme: **34 items in five lanes**, B/C/D/E concurrent with the waves, **F immediately after Wave 5 and #412** (owner, 2026-09-10) | tracking **#558**; items land under their own numbers (#509 done, #516 = E4) | **B, C, D, E and F are all on `main`** | **lanes B, C, D started 2026-09-07; B, C, D and E all merged by 2026-09-09.** **F landed as [#891](https://github.com/tvofi/heatpump_optimizer/pull/891) `67a61fb`, which closed #558.** Read the delivered state from `dev/archive/rosters/wave-ux-groups.json`, not from a count here. Docket: the *Optimizer UX Docket* artifact. Independence is by **file**, not only by budget — see the collision table below |
 | 5 | typing lane, and the coverage deficit #195 raised | #303 #195 | per tranche | **#303 CLOSED 2026-09-11: the census reads 0, from the 427 the issue records** — W5-G1 through W5-G4 all `done` (#596, #636, the W5-G3 batches #705/#758/#765, and #769 plus #770 for the last two modules). The two owner decisions that took the final four errors are `scipy-stubs` in the ruler's pinned third-party set and `max_cc` 48 → 50 for a narrowing. **Seam moves: W5-G9 `done` (#750), W5-G10 `done` (#771)** — `coordinator_loc` 9999 → **9093** across the two, `cross_seam_edges` 145 → 140, `classes_over_300` raised once per move on the owner's word. **#195 CLOSED 2026-09-12** by [#889](https://github.com/tvofi/heatpump_optimizer/pull/889) (`c2ce1d0`): W5-G8, the residual enumerator reports nothing below the bar. W5-G7 tranche 6 is [#885](https://github.com/tvofi/heatpump_optimizer/pull/885) (`6be6055`). Earlier W5-G7 tranches: [#788](https://github.com/tvofi/heatpump_optimizer/pull/788) (`eb4d5b7`), [#812](https://github.com/tvofi/heatpump_optimizer/pull/812) (`2684125`), [#842](https://github.com/tvofi/heatpump_optimizer/pull/842) (`26105cb`), [#858](https://github.com/tvofi/heatpump_optimizer/pull/858) (`cb424f9`), [#867](https://github.com/tvofi/heatpump_optimizer/pull/867) (`c31beb5`). Released **v6.4.3** (`8a899cc`). |
 | last | CI Node majors, then **UX lane F** | #412, then UX F1/F2 | after Wave 5 | **#412 CLOSED 2026-09-11** by [#767](https://github.com/tvofi/heatpump_optimizer/pull/767) (`c504e3a`): every action that still declared `node20` is on its lowest `node24` major, 48 occurrences over seven usages, and the set was larger than the three the deprecation warning names. **Lane F landed as [#891](https://github.com/tvofi/heatpump_optimizer/pull/891) `67a61fb` and closed #558.** #195 closed by [#889](https://github.com/tvofi/heatpump_optimizer/pull/889) (`c2ce1d0`), released v6.4.3. |
 | feat | seven product features from the 2026-09-09 ideation | #703 #701 #697 #698 #700 #699 #702 | after Wave 5 / own PRs | **Shipped on `main` as [#707](https://github.com/tvofi/heatpump_optimizer/pull/707) (`c2e9200`).** Pulse (#703), Nord Pool entity (#701), 15-min clock (#697), DSO catalog (#698), weekend/holiday profiles (#700), sensor-gap € (#699), wood-burn advisor (#702). Issues CLOSED completed. Not wave work. #195 and #303 are closed. |
@@ -324,7 +324,7 @@ What this binds:
 - **B12 should land after C1-C4.** A hero generated from the card's own renderer
   bakes in whatever the card looks like that day, and today that includes C2's
   colliding time-axis end labels and C1's low-contrast lane labels — both are
-  visible in the interim asset at `docs/img/card-plan-chart.svg`.
+  visible in the interim asset at `docs/img/card/card-plan-chart.png`.
 
 Re-measure rather than quote: the pipeline is two upstream repositories that
 move independently of this one, and the versions above are what they pinned on
@@ -351,7 +351,7 @@ Do not fold 3L into a closed Wave 3. 3L-G10 merged as #492 (`e4bc375`); #465 clo
 
 ### Wave 4 — #193 decomposition, S0–S13 (closed 2026-09-10 by W4-G14)
 
-Roster: `.claude/workflows/wave-4-groups.json`. Serial, one group per stage. Worker briefs live out of tree under `~/wt/briefs/w4-gN-*.md` (same convention as 3L). **#223 issue text allows parallel with coordinator moves; this table does not authorize a second lane.** Plan numbers the registry as **S11**; #193 numbers it S10 — the issue number is the stable reference. **#304 is S11's precursor** (W4-G11), not Wave 5. **#225 is closed** (triage B1) — struck in the roster, do not reopen. **#412 is not in this wave.** **#457 / 3L-G6 is not Wave 4**, and #457 is closed `COMPLETED` (2026-09-06) with nothing shipped — do not go looking for that work. S2–S8 and plan S12 have no child issue: they track #193 and must not `Closes #193`. A survey stage **halts** (record only, no invented backend) when the named seam is not extractable at this merge-base, an open PR holds the region, or a ratchet metric would rise. The `model` column names Claude seats for groups not yet started and the model that actually ran for groups already delivered — see Model routing.
+Roster: `dev/archive/rosters/wave-4-groups.json`. Serial, one group per stage. Worker briefs live out of tree under `~/wt/briefs/w4-gN-*.md` (same convention as 3L). **#223 issue text allows parallel with coordinator moves; this table does not authorize a second lane.** Plan numbers the registry as **S11**; #193 numbers it S10 — the issue number is the stable reference. **#304 is S11's precursor** (W4-G11), not Wave 5. **#225 is closed** (triage B1) — struck in the roster, do not reopen. **#412 is not in this wave.** **#457 / 3L-G6 is not Wave 4**, and #457 is closed `COMPLETED` (2026-09-06) with nothing shipped — do not go looking for that work. S2–S8 and plan S12 have no child issue: they track #193 and must not `Closes #193`. A survey stage **halts** (record only, no invented backend) when the named seam is not extractable at this merge-base, an open PR holds the region, or a ratchet metric would rise. The `model` column names Claude seats for groups not yet started and the model that actually ran for groups already delivered — see Model routing.
 
 | group | stage | issues | model | after | scope |
 |---|---|---|---|---|---|
@@ -372,7 +372,7 @@ Roster: `.claude/workflows/wave-4-groups.json`. Serial, one group per stage. Wor
 
 ### Wave 5 — #303 typing (CLOSED) and #195 coverage (CLOSED)
 
-Roster: `.claude/workflows/wave-5-groups.json`. After Wave 4. Serial. **#304 is not here.** **#412 is not here.** #303 is four named tranches (parent may split G3 further). **The seam moves #193 sequenced to S12 are this wave's W5-G9 (dhw profile learner) and W5-G10 (legionella guard), approved by the owner 2026-09-10 from a simulation through `tests/structure.py`'s `seam_metrics`**; W5-G4 and W5-G7 run after W5-G9, W5-G7 in parallel with typing, and #195 closes in W5-G8. Models are the Claude seats of the 2026-09-06 routing.
+Roster: `dev/archive/rosters/wave-5-groups.json`. After Wave 4. Serial. **#304 is not here.** **#412 is not here.** #303 is four named tranches (parent may split G3 further). **The seam moves #193 sequenced to S12 are this wave's W5-G9 (dhw profile learner) and W5-G10 (legionella guard), approved by the owner 2026-09-10 from a simulation through `tests/structure.py`'s `seam_metrics`**; W5-G4 and W5-G7 run after W5-G9, W5-G7 in parallel with typing, and #195 closes in W5-G8. Models are the Claude seats of the 2026-09-06 routing.
 
 | group | issues | model | after | scope |
 |---|---|---|---|---|
@@ -382,7 +382,7 @@ Roster: `.claude/workflows/wave-5-groups.json`. After Wave 4. Serial. **#304 is 
 | **W5-G4** | #303 | Opus 5 | W5-G3 | `coordinator.py` typing after Wave 4 seams. May `Closes #303` |
 | **W5-G5** | #195 | Sonnet 5 | W5-G4 | `climate.py` / `open_meteo.py` / `frontend.py`. No coordinator |
 | **W5-G6** | #195 | Sonnet 5 | W5-G5 | `diagnosis.py` / `curve_learning.py` / `grid_fee.py` / `switch.py`. Cleanup is not this tranche |
-| **W5-G7** | #195 | Opus 5 | W5-G9, W5-G10 | `coordinator.py` coverage — the deficit is read from `tools/audit/w5-partition/partition.py` at the seat's merge base, never carried here — after the seam moves, in parallel with W5-G4 (owner, 2026-09-10). Four regional test-only tranches. Leaves #195 open; W5-G8 closes it |
+| **W5-G7** | #195 | Opus 5 | W5-G9, W5-G10 | `coordinator.py` coverage — the deficit is read from `tools/coverage/partition.py` at the seat's merge base, never carried here — after the seam moves, in parallel with W5-G4 (owner, 2026-09-10). Four regional test-only tranches. Leaves #195 open; W5-G8 closes it |
 | **W5-G8** | #195 | Opus 5 | W5-G7 | The residual: every below-bar module that is not `coordinator.py`, enumerated by `partition.py` at the seat's merge base. `Closes #195` on its last pull request |
 | **W5-G9** | #193 follow-on | Opus 5 | — | The dhw profile/draws learner leaves the coordinator for one class in a new module: the only candidate under which every ratchet row falls, `cross_seam_fraction` included. `classes_over_300` rises by one (owner-approved). **Merged as #750 (`6978107`).** Leaves #193 closed; no closing keyword |
 | **W5-G10** | #193 follow-on | Opus 5 | W5-G9, R1 | The legionella guard leaves the coordinator; gated on R1, which replaces `cross_seam_fraction` with the absolute cross-edge count because a cohesive extraction raises the ratio while the count falls. Policy-adjacent, owner approves R1's merge |
@@ -418,7 +418,7 @@ and #201 carries the volatile half and points at it.
 
 Neither carries a closing keyword: no tracked issue covers them. Round 4's
 findings are **reported, not established** — no panel, no judge, no issue — so
-nothing in `docs/audit-2026-09.md` claims them yet.
+nothing in `dev/programme/register/audit-2026-09.md` claims them yet.
 
 **Every other open issue, with its disposition.** "Not mentioned" is not a
 disposition, so each open issue is scheduled, deferred with a reason, or
@@ -469,7 +469,7 @@ self-reference below: the check pages the listing with a `--limit`, which is a
 **sliding window**, so the oldest rows fall out as new work merges and any count
 decays by roughly one per merge. Two runs minutes apart disagree. Run it; do not
 read it off this page. Those documents reach only into the low hundreds and the double
-digits respectively, and `docs/audit-2026-08.md` carries no issue or
+digits respectively, and `dev/archive/audits/audit-2026-08.md` carries no issue or
 pull-request reference at all — so this is not an artifact of citation style.
 
 **Why the baseline is named, and why two figures that used to be here are
@@ -490,7 +490,7 @@ something that reads as complete while covering a fraction.
 | issue | disposition | carried by |
 |---|---|---|
 | **#504** ruler will not install (Python 3.13.1 < 3.13.2) | **scheduled — W5-G1, as a precondition of it.** The choice between raising the box, re-pinning, or CI-only is made *in* that PR, with its reason | W5-G1 |
-| ~~**#505**~~ #195 tranches no longer cover the below-bar tail | **DONE** — closed by [#728](https://github.com/tvofi/heatpump_optimizer/pull/728). The partition is no longer a list of module names, which is the defect rather than the symptom: `coordinator.py` is W5-G7 and **every other below-bar module is W5-G8**, the residual group this PR creates, whose scope a seat reads by running `tools/audit/w5-partition/partition.py` at its own merge base. No coverage figure is recorded here or in a brief — every one the roster carried was superseded before the seat holding it started, twice for `coordinator.py`. The pull-forward this issue asked about is spent: `process_worker.py` was untested when #505 measured it, #540 pinned it the next day and #654 lifted it again, so it is one ordinary member of the residual. leaves #195 open | [#728](https://github.com/tvofi/heatpump_optimizer/pull/728), then W5-G7 and W5-G8 |
+| ~~**#505**~~ #195 tranches no longer cover the below-bar tail | **DONE** — closed by [#728](https://github.com/tvofi/heatpump_optimizer/pull/728). The partition is no longer a list of module names, which is the defect rather than the symptom: `coordinator.py` is W5-G7 and **every other below-bar module is W5-G8**, the residual group this PR creates, whose scope a seat reads by running `tools/coverage/partition.py` at its own merge base. No coverage figure is recorded here or in a brief — every one the roster carried was superseded before the seat holding it started, twice for `coordinator.py`. The pull-forward this issue asked about is spent: `process_worker.py` was untested when #505 measured it, #540 pinned it the next day and #654 lifted it again, so it is one ordinary member of the residual. leaves #195 open | [#728](https://github.com/tvofi/heatpump_optimizer/pull/728), then W5-G7 and W5-G8 |
 | **#509** diagnostics publish home latitude/longitude unredacted | **CLOSED by [#535](https://github.com/tvofi/heatpump_optimizer/pull/535), merged `eda0236`.** Coordinates coarsened; `config.name` redacted. The "land it before #522" sequencing was void: #522's review measured that the lane never calls diagnostics. | shipped |
 | ~~**#514**~~ Python floor undeclared, 3.14 untested | **DONE** — closed by #520, merged `36b71dd` | [#520](https://github.com/tvofi/heatpump_optimizer/pull/520) |
 | ~~**#516**~~ config-flow options are ungrouped | **DONE** — closed by [#653](https://github.com/tvofi/heatpump_optimizer/pull/653), merged `7e830d6`. Capture landed first in #568, which is docket sequencing rule 4: a capture must see a change before the change is made. leaves #558 open | [#653](https://github.com/tvofi/heatpump_optimizer/pull/653) |
@@ -842,8 +842,8 @@ inside it rather than after it.
 - [#755](https://github.com/tvofi/heatpump_optimizer/pull/755) — **merged `a325ebd`**: leftover #533 **A6/A11/A12/A13**. Four corrupt stores must not raise or apply; a failing service raises; an older schema version migrates; the currency follows the EUR instance. Host pins demand the checks by name. Does not touch the nightly-ha production files #754 owns. leaves #533 open. leaves #201 open.
 - [#766](https://github.com/tvofi/heatpump_optimizer/pull/766) — **row written before the merge**, and it is this pull request: leftover-row that truths the #533 cell after leftover named work landed on main. Closes #533. leaves #201 open.
 - [#769](https://github.com/tvofi/heatpump_optimizer/pull/769) — **row written before the merge**, and it is this pull request: **#303, `optimizer.py` whole**: 52 errors to 4. The solver wrappers and their closures, the legionella helpers' keyword-only parameters, the bare generics on the horizon and the result assembler, and ten `Any` returns through numpy's stubs. Three closures renamed so a memo stops shadowing the objective it wraps; no value moves — 55 golden scenarios byte-identical at 6 dp. **The residual of 4 is refused by caps, not by code**: two `import-untyped` that are the pinned ruler's own third-party set, and two `index` whose narrowing takes `optimize` from `max_cc` 48, the recorded cap, to 50. Both are owner decisions, named in the body. leaves #303 open. leaves #201 open.
-- [#770](https://github.com/tvofi/heatpump_optimizer/pull/770) — **row written before the merge**, and it is this pull request: **W5-G4, `coordinator.py` whole**: 83 errors to zero, and #303's census ends at 4. The annotations were **paid for, not raised** — `coordinator_loc` and `max_class_loc` end at 9599 against a cap of 9604, re-recorded, after the first pass cost 36 lines and one `functions_cc_over_15` row. One bug this branch wrote is in its own mutation proof: a scripted edit left the two-zone heat-loss branch without a `return`, and `tests/features.py` names it. W5-G3 and W5-G4 both flip to `done`. **#303 stays open on the residual of 4** with the two owner decisions that would close it. leaves #195 open. leaves #201 open.
-- [#771](https://github.com/tvofi/heatpump_optimizer/pull/771) — **row written before the merge**, and it is this pull request: **W5-G4, `coordinator.py` whole**: 83 errors to zero, and #303's census ends at 4. The annotations were **paid for, not raised** — `coordinator_loc` and `max_class_loc` end at 9599 against a cap of 9604, re-recorded, after the first pass cost 36 lines and one `functions_cc_over_15` row. One bug this branch wrote is in its own mutation proof: a scripted edit left the two-zone heat-loss branch without a `return`, and `tests/features.py` names it. W5-G3 and W5-G4 both flip to `done`. **#303 stays open on the residual of 4** with the two owner decisions that would close it. leaves #195 open. leaves #201 open.
+- [#770](https://github.com/tvofi/heatpump_optimizer/pull/770) — **row written before the merge**, and it is this pull request: **W5-G4, `coordinator.py` whole**: 83 errors to zero, and #303's census ends at 4. The annotations were **paid for, not raised** — `coordinator_loc` and `max_class_loc` end at 9599 against a cap of 9604, re-recorded, after the first pass cost 36 lines and one `functions_cc_over_15` row. One bug this branch wrote is in its own mutation proof: a scripted edit left the two-zone heat-loss branch without a `return`, and `tests/features.py` names it. W5-G3 and W5-G4 both flip to `done`. **#303** stayed on the residual of 4 here before #772 closed it at census 0. leaves #195 open. leaves #201 open.
+- [#771](https://github.com/tvofi/heatpump_optimizer/pull/771) — **row written before the merge**, and it is this pull request: **W5-G10, the legionella guard leaves `coordinator.py` for `legionella.py`**: twelve methods and eleven attributes move into `LegionellaGuard`, dropping `coordinator_loc` and `max_class_loc` 9599 → 9093 with `classes_over_300` 10 → 11 (owner-approved); #303 is now closed at census 0 (#772). leaves #195 open. leaves #201 open.
 - [#772](https://github.com/tvofi/heatpump_optimizer/pull/772) — **row written before the merge**, and it is this pull request: the record for W5-G10's merge, and #195's map. W5-G10's `resume` flips to `done` (#771, `ec263d8`), which closes every Wave 5 group except the two #195 ones. The Wave 5 table row now records #303 **closed** with its census at 0 and both seam moves merged; the `last` row records #412 **closed**, so lane F waits on Wave 5 alone. W5-G7's and W5-G8's briefs carry the coverage map measured on 2026-09-11 with this group's own instrument — 91.8 % overall, 1,237 missed over 55 modules, `coordinator.py` holding 642 at 83.4 % and 24 other modules holding 407 — each with a re-measure instruction, because W5-G10 moved a module out of that file after the measurement. leaves #195 open. leaves #558 open. leaves #201 open.
 - [#788](https://github.com/tvofi/heatpump_optimizer/pull/788) — **row written before the merge**, and it is this pull request: **W5-G7 tranche 1 of 4** (#195). Twenty-four checks over six methods of the coordinator's core seam — the ECL110 state handler's four payload shapes and its malformed arm, the live PV production reading, the away override, the accuracy store's two refusal paths, and the setpoint override that is the comfort learner's only evidence. `coordinator.py` 83.3 % → 85.4 %, 75 statements newly covered and 0 newly missed. Eighteen mutations, sixteen failing a check by name; the two that cannot are production findings recorded in the body — a redundant non-value guard in the PV reader and a redundant parse in `async_set_away`. Test-only. leaves #195 open. leaves #201 open.
 - [#812](https://github.com/tvofi/heatpump_optimizer/pull/812) — **row written before the merge**, and it is this pull request: **W5-G7 tranche 2 of 4** (#195). Sixty checks over the five learners of the coordinator's learning seam — the buffer-cooling learner's nine rejecting arms and its alpha asymmetry, one check per `except` arm of the thermal-learning store loader against a well-formed payload as the null control, the price-shape learner's two seen-sets, the quiet-comfort recorder including 300 flat against 300 swinging periods for the flatness guard, and the two replay learners' rejecting arms. Test-only, plus this row, the roster and the handover. **Two production findings reported rather than tested into false coverage**: four unreachable lines in `_async_learn_price_shape`, whose keys cannot fail `fromisoformat`, and a warming guard in `_async_learn_buffer_cooling` that rejects nothing the volume-derived floor does not already reject. **A measurement discipline it corrected in itself**, carried into tranches 3 and 4: the mutation table ran three rounds, and every one of its nineteen first-round passes was answered rather than reported as a ratio — six inputs an earlier guard had already rejected, seven guards whose removal escaped as an exception and ended the script instead of failing the check named for it, three store arms writing the value their attribute already held, and seven guards that are genuinely subsumed and are reported as findings. W5-G4's roster `resume` is truthed from `in-review` to `done` in the same commit — #770 merged as `4da4cce` and the field had said `in-review` since. leaves #195 open. leaves #201 open.
@@ -857,7 +857,7 @@ inside it rather than after it.
 - [#759](https://github.com/tvofi/heatpump_optimizer/pull/759) — **merged `1fd2487`, and its row is written here because nobody wrote one before it**: `.claude/workflows/gh_comment.py`, a comment poster that composes no field flag and **exits non-zero unless the posted comment reads back byte-identical**, and `.claude/rules/comment-readback.md`, the `paths:`-scoped rule that requires the read-back without naming the flag. Landed with the owner's approval for the policy half and for the `fixer.md` cap raise it carried. The defect it closes: a flag that posts the **literal path** instead of the file and exits `0`, which three reviewers reproduced in one day after being warned against it in their own prompts — which is also the evidence for the ruling that a prompt-stated warning closes a defect only when compliance produces an artifact another seat reads. leaves #201 open.
 - [#761](https://github.com/tvofi/heatpump_optimizer/pull/761) — **merged `691f109`, row written after the merge**: nightly-ha A5 unstored computed defaults and A14 cached `__getattr__`, the container lane's leftovers after #755. Not this lane's work; recorded here because the Delivery-status table covers every merge, not every lane. leaves #533 open.
 - [#764](https://github.com/tvofi/heatpump_optimizer/pull/764) — **merged `dc03619`, row written after the merge**: nightly-ha A5 keeps the stored type when a select retypes `'60'` to `60`. Same lane as the row above. **The scheduled `Tests` run failed on 2026-09-09 and 2026-09-10 on both `nightly-ha` matrix arms with `ModuleNotFoundError: No module named 'voluptuous'`** — the host half of the driver dying before Docker was reached — and the install step that answers it is on `main` but has not yet been exercised by a cron, so `nightly-status` stays red on every branch until one concludes green. leaves #533 open.
-- [#762](https://github.com/tvofi/heatpump_optimizer/pull/762) — **row written before the merge, and it is this pull request**, `Closes #752`: `checkRecord` tested `#<pr>` against the whole region, so a sentence inside another pull request's row discharged the obligation — including one saying it is NOT dispositioning that number. A line anchoring a pull request now speaks for that pull request alone; table cells, rows anchored to an ISSUE number and the handover's prose bullets are untouched and each is pinned. The plainer predicates were measured over every first-parent head in a range before being rejected — `tools/audit/record-predicate/sweep.mjs` is that measurement and stays in the tree, with its own `--self-test` and an `API_REFUSALS=` line beside every figure. **#741's own row is not written here**: [#745](https://github.com/tvofi/heatpump_optimizer/pull/745) has owned it since #748's row said so, and this pull request does not take another lane's row — it merges after #745, which is the sequencing this change creates and the body measures. **The cost, stated:** a merge dispositioned ONLY from inside another row is now refused, and the remedy is the row the rule asks for anyway. leaves #201 open.
+- [#762](https://github.com/tvofi/heatpump_optimizer/pull/762) — **row written before the merge, and it is this pull request**, `Closes #752`: `checkRecord` tested `#<pr>` against the whole region, so a sentence inside another pull request's row discharged the obligation — including one saying it is NOT dispositioning that number. A line anchoring a pull request now speaks for that pull request alone; table cells, rows anchored to an ISSUE number and the handover's prose bullets are untouched and each is pinned. The plainer predicates were measured over every first-parent head in a range before being rejected — `tools/policy/record-predicate/sweep.mjs` is that measurement and stays in the tree, with its own `--self-test` and an `API_REFUSALS=` line beside every figure. **#741's own row is not written here**: [#745](https://github.com/tvofi/heatpump_optimizer/pull/745) has owned it since #748's row said so, and this pull request does not take another lane's row — it merges after #745, which is the sequencing this change creates and the body measures. **The cost, stated:** a merge dispositioned ONLY from inside another row is now refused, and the remedy is the row the rule asks for anyway. leaves #201 open.
 - [#785](https://github.com/tvofi/heatpump_optimizer/pull/785) — **merged `c4eefd3`, row written after the merge**: refuse a sysid fit whose shrunk drift landed in UA. Closed #778. `node .claude/workflows/policy_lint.mjs --record --since v6.3.20` at `origin/main` `4409e49` named this pull request among the three without a disposition. leaves #201 open.
 - [#786](https://github.com/tvofi/heatpump_optimizer/pull/786) — **merged `a31bce4`, row written after the merge**: last_* prefix pin; unread last_dhw_refused dropped. Closed #780. Same `--record` run at `4409e49` named it. Not this leftover-row's implementation. leaves #201 open.
 - [#787](https://github.com/tvofi/heatpump_optimizer/pull/787) — **merged `4409e49`, row written after the merge**: Carnot flow correction no longer inverts COP as outdoor rises. Closed #776. Same `--record` run at `4409e49` named it. Not this leftover-row's implementation. #745's #759/#761/#764 stay #745's. The Wave-5 table `[render]` at plan line 82 stays #768's. leaves #201 open.
@@ -1320,20 +1320,20 @@ programme runs.
 The seven `[policy] recurring friction:` issues the governance cron filed
 (#1069, #1070, #1078, #1079, #1087, #1094, #1095). They are **not** in the
 Delivery-status table: `row-freeze` refuses a new row there, and
-`docs/delivery/<N>.md` is one file per pull request, not per issue. This
+`dev/programme/delivery/<N>.md` is one file per pull request, not per issue. This
 section is the destination `delivery-status-tracking.md` section 5 names — the
 plan — and section 5's re-check is a **seat's grep**, not a check.
 
 **No instrument reads this section, and an earlier draft of this paragraph said
 one did.** `recordRegion` builds its region from the plan's `## Delivery status`
-section alone, plus `docs/delivery/` and the whole handover, so a different `##`
+section alone, plus `dev/programme/delivery/` and the whole handover, so a different `##`
 is outside it — `policy_lint --record` is byte-identical with these eighty-five
 lines present and deleted, down to `RENDER`, which does not even count the seven
 items. That is the honest control for this section rather than a claim of
 coverage: it is written for a reading seat, and nothing refuses it if it rots.
 `checkRowFreeze` gates on the same section, which is why a new `##` correctly
 does not trip `row-freeze`. Whether an instrument **should** read it is owed
-work, recorded in `docs/HANDOVER.md`; it is not built here.
+work, recorded in `dev/programme/HANDOVER.md`; it is not built here.
 
 **Re-derived, not carried.** Every issue body states its window as
 `v6.5.1..origin/main` and its count under the pre-#1119 classifier. Re-run with #1119's
@@ -1362,7 +1362,7 @@ states its window or it states nothing.
   `3056151`: `ruleBindingOverTree` answers what its entries name — which paths
   load which rule. **Residual, and the reason it is not closed here**: #1116's
   body miscounts `--list`'s coverage of the corpus checks, and the `--list`
-  discoverability fix is deferred; both are in `docs/HANDOVER.md` under *Owed
+  discoverability fix is deferred; both are in `dev/programme/HANDOVER.md` under *Owed
   from #1116*. Its key also still measures over threshold in the filing window.
 - **[#1070](https://github.com/tvofi/heatpump_optimizer/issues/1070)
   (`ratchet-budgets.md`) — DEFERRED**; the "root-cause seat in flight" this row
@@ -1379,7 +1379,7 @@ states its window or it states nothing.
   [#1119](https://github.com/tvofi/heatpump_optimizer/pull/1119)'s merge and
   the re-key, then re-measure. The unresolved half is older than the
   classifier: two branches owing a carry to the same role contract cannot both
-  comply, which `docs/HANDOVER.md` records as owed and no seat may decide.
+  comply, which `dev/programme/HANDOVER.md` records as owed and no seat may decide.
 - **[#1079](https://github.com/tvofi/heatpump_optimizer/issues/1079)
   (`brief-citations.md`) — re-dispositioned at `2296de3`, still DEFERRED.
   Two counts, kept apart, each with its own window and head:**
@@ -1680,7 +1680,7 @@ alone.
   quoting this one — it changes with every merge. **This is programme-closing work**,
   sequenced by principle 6 rather than filed: an issue is not the instrument for
   propagation. #627 was opened for it and closed. It is carried **here** and not
-  in `docs/HANDOVER.md`: that file is at its cap, and `writing-for-agents.md`
+  in `dev/programme/HANDOVER.md`: that file is at its cap, and `writing-for-agents.md`
   forbids paying for an addition by cutting evidence, so at its cap it can
   take nothing new. That is a real constraint on the living handover and is
   itself owed work — see `## Standing rules`.
@@ -1848,7 +1848,7 @@ alone.
   separate question that this row no longer asserts an answer to, because the
   premise it rested on is denied by S10.
 
-- **`docs/HANDOVER.md` cannot accept a new fact, and the fix is a graduation
+- **`dev/programme/HANDOVER.md` cannot accept a new fact, and the fix is a graduation
   rule rather than a higher cap.** The deadlock is structural and is recorded
   under `## Standing rules`: the file is at its cap, the cap is one-sided by
   design, and `writing-for-agents.md` — which governs that file — says
@@ -2035,7 +2035,7 @@ session reads this file first.
   as "not the cause", while `--record` reads the **working tree**, so copying a
   file in changes the answer — isolate with `git rm --cached`, and establish
   which model a check uses before believing a negative result. These belong in
-  `docs/HANDOVER.md` and are here because that file is at its cap; see the
+  `dev/programme/HANDOVER.md` and are here because that file is at its cap; see the
   carried finding below.
 - **CLOSED by #660.** `docs/HANDOVER.md` was at its cap and could not accept a new fact.
   `writing-for-agents.md` governs it — *precision outranks concision, always*,
@@ -2051,7 +2051,7 @@ session reads this file first.
   owed work and needs the owner**: either the cap rises with a stated case, or
   spent content graduates out of the file deliberately. Until then, a session's
   durable findings land here.
-- **Fixer** (`tools/audit/briefs/fixer.md`): failing test first, importing the
+- **Fixer** (`dev/governance/roles/fixer.md`): failing test first, importing the
   production symbol; mutation proof pasted into the PR body; the finding's own
   harness re-run before and after at the measured head SHA; a null control on
   every cost, gain or time claim; a learner or guard measured at both ends of
@@ -2081,8 +2081,8 @@ session reads this file first.
   honestly be paid for elsewhere — **raises** the budget because the capability
   is worth the structure it costs. All three are a decision, not bookkeeping,
   and all three carry their reason in the commit message. A raise additionally
-  **requires the repository owner's explicit confirmation before the branch is
-  pushed**: it is not a fixer's, a reviewer's or a judge's call, so an agent
+  **requires the repository owner's explicit confirmation (or a mandate in force) before
+  the PR can merge**: it is not a fixer's, a reviewer's or a judge's call, so an agent
   that wants one stops and asks. It is not a route for accommodating
   sloppiness, an unexamined refactor or an unmeasured feature — the first
   question is still whether the lines can be paid for elsewhere — but a metric
@@ -2120,7 +2120,7 @@ The orchestrator seat is this session's parent (Opus 5), which executes
 | fixer on tests, tooling or docs | **Sonnet 5** | groups the wave file marks `"fixerModel": "sonnet"` |
 | record / roster / truth-up / citation-freshness PR | **Sonnet 5** | mechanical docs edits; no measured claim of their own |
 | read-only reporting | **Sonnet 5** | Reconcile, post-merge gate watching, the pre-merge checklist, label hygiene, release-notes source material, issue digests, wave inventories, the #303 typing and #195 coverage inventories |
-| stamp | scripted `stamp.py` via `web-stamp.js`, drafted by **Sonnet 5** under orchestrator oversight | rule 4 refuses notes omitting a merged PR, and the refusals are the product; the orchestrator reads every refusal |
+| stamp | scripted `stamp.py` via `web-stamp.js`, drafted by **Opus** under orchestrator oversight | rule 4 refuses notes omitting a merged PR, and the refusals are the product; the orchestrator reads every refusal |
 
 **Routing moved to Claude models on 2026-09-06**, at the W4-G3 merge (`d979110`).
 Delivery-status rows for groups delivered before that date name the model that
@@ -2144,7 +2144,7 @@ Haiku 4.5 (unused today). `tierOk` still applies. The tokens do not need editing
 **An architectural reviewer on the same model as its fixer is still a fresh
 agent, not the fixer continuing.** Independence here is procedural, not
 model-family: the reviewer works in a fresh worktree at the head SHA and
-measures with the **finder's** harness, per `tools/audit/briefs/fix-review.md`.
+measures with the **finder's** harness, per `dev/governance/roles/fix-review.md`.
 
 ## What the runner changes
 
@@ -2166,9 +2166,9 @@ to reach for. The rest still stands and is why it is kept.
 - **the gate lock is scoped to the runs that need it.** The rule is
   `gate-scoping.md`'s: `tests/gate_lock.py needs-lease` names each script's
   exclusive lease, heavy slot or none, for what `closure.py select` runs.
-  Measured on this tree: a test file selects one script, the card five, and
-  none of them `stress.py`; `optimizer.py` and `coordinator.py` select
-  sixteen and do. The trap the rule is written around is that a gate file or
+  Measured on this tree: a test file selects one script, the card ten, and
+  none of them `stress.py`; `optimizer.py` selects thirty-eight (including
+  `stress.py`), and `coordinator.py` selects thirty-three (without `stress.py`). The trap the rule is written around is that a gate file or
   an unmapped file prints **zero** selected scripts while meaning *run
   everything* — so it keys on the mode line, never on the count. What is run
   locally regardless is the evidence CI cannot produce: the mutation proof,
@@ -2210,9 +2210,9 @@ So that an aborted session loses nothing:
 | PR opened | the issue: PR link and head SHA |
 | reviewer verdict | the PR: `Fix review: …` with RESULT lines |
 | cannot finish | the issue: `state at stop:` naming branch, pushed SHA, last green check, what is missing |
-| wave end | this file's Delivery status, `docs/audit-2026-09.md` status cells, a #201 comment |
-| a merge that settles a decision, corrects the record or leaves work owed | `docs/HANDOVER.md`, in that merge's own PR |
-| stand-down | a #201 comment — running seats, unpushed branches, next action. Durable state is already in `docs/HANDOVER.md` and is not repeated |
+| wave end | this file's Delivery status, `dev/programme/register/audit-2026-09.md` status cells, a #201 comment |
+| a merge that settles a decision, corrects the record or leaves work owed | `dev/programme/HANDOVER.md`, in that merge's own PR |
+| stand-down | a #201 comment — running seats, unpushed branches, next action. Durable state is already in `dev/programme/HANDOVER.md` and is not repeated |
 
 The per-group briefs are committed too, not only the wave tables above.
 The Wave 1b, 2 and 3 rosters closed every group and were archived out of the
@@ -2222,8 +2222,8 @@ still worth reading before re-deriving anything, because several groups exist
 only to stop a fixer redoing work a judge already refuted — W1-G13 names the
 measured fix for #258 and the harness that must not be used to check it.
 Wave 3L is `.claude/workflows/wave-3l-groups.json`.
-Wave 4 is `.claude/workflows/wave-4-groups.json` and Wave 5 is
-`.claude/workflows/wave-5-groups.json`. Each group's `resume.stage` says where that
+Wave 4 is `dev/archive/rosters/wave-4-groups.json` and Wave 5 is
+`dev/archive/rosters/wave-5-groups.json`. Each group's `resume.stage` says where that
 group stands and carries the merge SHA when it has landed; read that field rather
 than a progress note here, which is stale by the next merge.
 
@@ -2267,8 +2267,8 @@ left to the reader's eye, because the crossing sits within a few pixels of a
 frame edge. A figure whose caption cannot fail is a drawing, not evidence.
 
 **Figure generators live in `docs/img/`, beside their output.** `docs/` is on
-`tests/closure.py`'s `INERT` list, so a generator there needs no closure entry
-and editing one selects no gate script. Under `tools/` a generator is an orphan
+`tests/closure.py`'s `INERT` list, though a generator importing packaged
+modules (`make_model_figures.py`) still selects a closure. Under `tools/` a generator is an orphan
 until `closure.py` names it, and `closure.py` is a `GATE_FILE`: classifying it
 would force `MODE: FULL` on every documentation branch that touched the list.
 

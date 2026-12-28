@@ -70,17 +70,17 @@ def dhw_coil_debit(
     return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)
 
 
-#: A charging offset below this, kelvin, prices the store itself: a learner
-#: with no evidence, or an install with no supply probe, reads 0 and every
-#: price is the one before the outlet law existed (R11-OWNER-TWO-TANK-COUPLING-COP).
+#: A charging offset below this, kelvin, prices the store itself: an install
+#: with no supply probe reads 0, while a probed install below
+#: ``FLOW_BIAS_MIN_SAMPLES`` returns its prior (``ChargeOffset.offset_k``).
 CHARGE_OFFSET_MIN_K = 0.5
 
 
 def charging_outlet_c(store_c: Any, offset_k: float, ceiling_c: float | None = None) -> Any:
-    """The pump's outlet while it charges a store at ``store_c``, degC:
-    the store plus the charging offset, never above the pump's maximum
-    outlet where one is configured. Elementwise, so the batch twin's rows
-    take the scalar step's own float."""
+    """The pump's outlet while it charges a store at ``store_c``, degC.
+    Returns ``store_c`` unclipped below ``CHARGE_OFFSET_MIN_K``; otherwise adds
+    ``offset_k`` and caps at ``ceiling_c`` when set. Elementwise for the batch
+    twin."""
     if not offset_k >= CHARGE_OFFSET_MIN_K:
         return store_c
     outlet = store_c + offset_k
