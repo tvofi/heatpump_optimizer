@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "7127f5330ad6aca62d3c51b0a4618bc7",
-  "updated_at": "2026-12-28T20:23:48Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T20:53:52Z",
+  "note": "blocked (_anchor_outdoor no-op + #4931 AST bypass) rev=1e409c875f ci=a5675c66fc"
 }
