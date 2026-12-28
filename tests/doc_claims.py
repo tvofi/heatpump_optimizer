@@ -5109,10 +5109,11 @@ def power_feedback_facts() -> dict[str, str]:
 
     return {
         "start hold": f"first {pa.FEEDBACK_START_HOLD.total_seconds() / 60:g} minutes of a run",
-        "rate": f"{pa.FEEDBACK_RATE_K_PER_MIN:g} K per minute",
-        "window": f"averaged over {pa.FEEDBACK_WINDOW.total_seconds() / 60:g} minutes",
-        "deadband": f"within {pa.FEEDBACK_DEADBAND_SHARE * 100:g} % of the planned level",
-        "lower bound": f"no lower than {pa.FEEDBACK_DOWN_K:g} K below the inlet",
+        "gain": f"{pa.FEEDBACK_K_PER_KW:g} K per kW",
+        "window": f"longer than {pa.FEEDBACK_WINDOW.total_seconds() / 60:g} minutes",
+        "floor share": f"{pa.FEEDBACK_DEADBAND_SHARE * 100:g} % above the pump's minimum power",
+        "lower bound": f"no lower than {pa.FEEDBACK_DOWN_K:g} K below the controlled temperature",
+        "offset bound": f"±{pa.FEEDBACK_OFFSET_K:g} K",
     }
 
 
@@ -5924,11 +5925,12 @@ MECHANISM_DEFAULTS: tuple[tuple[str, str, str, str], ...] = (
     ("docs/configuration.md", r"The hold value, for when the plan is not in charge, is (\d+) °C", "mod:pump_arbiter.FLOW_HOLD_C", "pump duty hold"),
     ("docs/configuration.md", r"are written (\d+) K lower \(the rated", "mod:pump_arbiter.RETURN_SUPPLY_OFFSET_K", "return spread"),
     ("docs/configuration.md", r"The lift at the lowest level is (\d+) K over the inlet", "const:DEFAULT_FLOW_MIN_LIFT_K", "flow lift"),
-    ("docs/configuration.md", r"value for the first (\d+) minutes of a run", "td:pump_arbiter.FEEDBACK_START_HOLD", "feedback start hold"),
-    ("docs/configuration.md", r"nudges the heating value ([\d.]+) K per minute", "mod:pump_arbiter.FEEDBACK_RATE_K_PER_MIN", "feedback rate"),
-    ("docs/configuration.md", r"averaged over (\d+) minutes", "td:pump_arbiter.FEEDBACK_WINDOW", "feedback window"),
-    ("docs/configuration.md", r"within (\d+) % of the planned level", "pct:pump_arbiter.FEEDBACK_DEADBAND_SHARE", "feedback deadband"),
-    ("docs/configuration.md", r"It goes no lower than ([\d.]+) K below the inlet", "mod:pump_arbiter.FEEDBACK_DOWN_K", "feedback floor"),
+    ("docs/configuration.md", r"for the first (\d+)\s+minutes of a run", "td:pump_arbiter.FEEDBACK_START_HOLD", "feedback start hold"),
+    ("docs/configuration.md", r"plus ([\d.]+) K per kW", "mod:pump_arbiter.FEEDBACK_K_PER_KW", "feedback gain"),
+    ("docs/configuration.md", r"gap longer than (\d+) minutes", "td:pump_arbiter.FEEDBACK_WINDOW", "feedback window"),
+    ("docs/configuration.md", r"floored at (\d+) % above the pump's minimum power", "pct:pump_arbiter.FEEDBACK_DEADBAND_SHARE", "feedback floor share"),
+    ("docs/configuration.md", r"It goes no lower than ([\d.]+) K below the controlled temperature", "mod:pump_arbiter.FEEDBACK_DOWN_K", "feedback floor"),
+    ("docs/configuration.md", r"within\s+±([\d.]+) K\)", "mod:pump_arbiter.FEEDBACK_OFFSET_K", "feedback offset bound"),
     ("docs/configuration.md", r"minimum \(never below (\d+) °C\) on hot-water-only steps", "mod:pump_arbiter.FLOW_GATE_C", "GCHV space gate"),
     ("docs/configuration.md", r"to its minimum \(never below (\d+) °C\)\s+on space-only steps", "mod:pump_arbiter.DHW_GATE_C", "GCHV DHW gate"),
     ("docs/configuration.md", r"a stop within (\d+) minutes of a counted switch", "s2m:duty_switch.STOP_WINDOW_S", "duty switch stop window"),

@@ -229,11 +229,19 @@ def cls_key(role, model, size):
     return f"{role}/{fam(model)}/{size if role == 'fixer' else '-'}"
 
 
+def model_for(g, role="fixer"):
+    gm = (g or {}).get("model")
+    if isinstance(gm, str):
+        return gm or "opus"
+    if isinstance(gm, dict):
+        return gm.get(role) or "opus"
+    return "opus"
+
+
 def fire_class(f, gmap):
     g = gmap.get(f["group"]) if f.get("group") else None
     size = (g or {}).get("size") or "-"
-    gm = (g or {}).get("model") or {}
-    model = f["model"] or gm.get("reviewer" if f["role"] == "reviewer" else "fixer") or "opus"
+    model = f["model"] or model_for(g, "reviewer" if f["role"] == "reviewer" else "fixer")
     return cls_key(f["role"], model, size)
 
 
@@ -379,8 +387,7 @@ ONE_SEAT_POOL = [{"fixer": 1, "reviewer": 1, "designer": 0, "design-reviewer": 0
 
 def simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, sims):
     size = g.get("size") or "M"
-    gm = g.get("model") or {}
-    fm, rm = gm.get("fixer") or "opus", gm.get("reviewer") or "opus"
+    fm, rm = model_for(g, "fixer"), model_for(g, "reviewer")
     if stage == "owner-act":
         return 0.0, 0.0, {}, None
     if stage == "carries-open":
@@ -476,7 +483,7 @@ def build(args, ledger_lines, roster, tokens, cap, prev, now):
         stage, pr = stage_of(g, opened)
         fired = per.get(g["group"].lower(), collections.Counter())
         p50, p90, seats, size_used = simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, args.sims)
-        fm = (g.get("model") or {}).get("fixer") or "opus"
+        fm = model_for(g, "fixer")
         res[g["group"]] = {"stage": stage, "pr": pr, "size": g.get("size"), "class": cls_key("fixer", fm, g.get("size") or "M"),
                            "p50": round(p50, 3), "p90": round(p90, 3), "seats": seats,
                            "basis": (f"{stage}: remaining seats sampled from closed {size_used} groups"
@@ -527,8 +534,8 @@ def self_test():
         {"group": "G-ALPHA-WORK", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "done"}},
         {"group": "G-BRAVO-WORK", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "done"}},
         {"group": "G-OPEN", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "in-progress", "pr": 9001}},
-        {"group": "G-NEW", "size": "S", "model": {"fixer": "opus"}, "resume": {"stage": "not-started"}},
-        {"group": "G-OWN", "size": "S", "kind": "owner-step", "resume": {"stage": "not-started"}},
+        {"group": "G-NEW", "size": "S", "model": "sonnet", "resume": {"stage": "not-started"}},
+        {"group": "G-OWN", "size": "S", "kind": "owner-step", "model": None, "resume": {"stage": "not-started"}},
     ]}
 
     def ledger(extra_fix_h=None, n_recent=0):

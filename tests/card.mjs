@@ -19848,6 +19848,652 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
 }
 
+// R12-PROP-UNTRANSLATED-SPLICE-BARRIER (P869, N-untranslated-splice):
+// Static JS splice barrier paired with tests/features_surface.py's Python arms
+// (#3798). Two arms over the card's JavaScript:
+// - js-errmsg: no raw exception text (`.message`, `String(err)`,
+//   `err.toString()`, `${err}`, catch-bound parameter read the same way,
+//   `{ message }` destructured from an error, or bare error object passed into
+//   `L(...)` outside `serviceFailureText`/`failedCall`) outside
+//   `serviceFailureText`.
+// - js-errfield: no `.error` property read inside the placeholders argument of
+//   `L(key, vars)` (directly or through one same-scope alias / destructure).
+// Disclosed bounds: `serviceFailureText` itself keeps one exact
+// `return (err && err.message) || String(err);` fallback statement for
+// rejections with no key or an unresolved key. Only that single statement is
+// exempted. Dynamic computed keys (`const k = "message"; err[k]`) and aliases
+// beyond one hop are outside this lexical pass.
+{
+  const REGEX_KW = new Set(["return", "throw", "case", "in", "of", "instanceof", "typeof", "void", "delete", "new", "else", "do", "yield", "await"]);
+  const isIdStart = (c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
+  const isIdPart = (c) => isIdStart(c) || (c >= 48 && c <= 57);
+  const isWs = (c) => c === 32 || c === 9 || c === 13 || c === 10;
+  const blankKeepNl = (s, a, b) => {
+    let r = "";
+    for (let i = a; i < b; i++) if (s.charCodeAt(i) === 10) r += "\n";
+    return r;
+  };
+  const blankSpacesKeepNl = (s, a, b) => {
+    let r = "", run = a;
+    for (let i = a; i < b; i++) {
+      if (s.charCodeAt(i) === 10) { r += " ".repeat(i - run) + "\n"; run = i + 1; }
+    }
+    return r + " ".repeat(b - run);
+  };
+  const lexJsForSplice = (s) => {
+    const n = s.length;
+    const parts = [];
+    let i = 0, canRegex = true, brace = 0, lastChar = "", lastWasValue = false;
+    let prev1 = "", prev2 = "", lastBracketPart = -1, bracketCanIndex = false;
+    const tpl = [];
+    const emit = (chunk) => { if (chunk) parts.push(chunk); };
+    const noteTok = (ch) => { prev2 = prev1; prev1 = ch; };
+    const readTpl = () => {
+      const start = i;
+      while (i < n) {
+        const c = s.charCodeAt(i);
+        if (c === 92) { i += 2; continue; }
+        if (c === 96) { emit(blankSpacesKeepNl(s, start, i) + "`"); i++; canRegex = false; lastChar = "`"; lastWasValue = true; noteTok("`"); return; }
+        if (c === 36 && s.charCodeAt(i + 1) === 123) {
+          emit(blankSpacesKeepNl(s, start, i) + "${"); i += 2;
+          tpl.push(brace); brace++; canRegex = true; lastChar = "{"; lastWasValue = false; noteTok("{"); return;
+        }
+        i++;
+      }
+      emit(blankSpacesKeepNl(s, start, n));
+    };
+    while (i < n) {
+      const c = s.charCodeAt(i), d = s.charCodeAt(i + 1);
+      if (c === 47 && d === 47) {
+        const st = i; i += 2;
+        while (i < n && s.charCodeAt(i) !== 10) i++;
+        emit(" ".repeat(i - st));
+        continue;
+      }
+      if (c === 47 && d === 42) {
+        const st = i; i += 2;
+        while (i < n && !(s.charCodeAt(i) === 42 && s.charCodeAt(i + 1) === 47)) i++;
+        if (i < n) i += 2;
+        emit(blankSpacesKeepNl(s, st, i));
+        continue;
+      }
+      if (c === 34 || c === 39 || c === 96) {
+        if (lastChar === "[" && lastBracketPart >= 0 && bracketCanIndex) {
+          let j = i + 1, ok = true;
+          while (j < n && s.charCodeAt(j) !== c) {
+            const ch = s.charCodeAt(j);
+            if (ch === 92 || (c === 96 && ch === 36 && s.charCodeAt(j + 1) === 123)) { ok = false; break; }
+            j++;
+          }
+          const prop = ok && j < n ? s.slice(i + 1, j) : "";
+          if (ok && j < n && prop.length > 0 && isIdStart(prop.charCodeAt(0)) && [...prop].every((ch, idx) => idx === 0 || isIdPart(ch.charCodeAt(0)))) {
+            let k = j + 1;
+            while (k < n && isWs(s.charCodeAt(k))) k++;
+            if (s.charCodeAt(k) === 93) {
+              // Replace optional-chaining `?.` immediately before `[` with spaces, and `[` with `.`.
+              let p = lastBracketPart - 1, foundDot = -1;
+              while (p >= 0 && /^\s+$/.test(parts[p])) p--;
+              if (p >= 0 && parts[p] === ".") {
+                foundDot = p; p--;
+                while (p >= 0 && /^\s+$/.test(parts[p])) p--;
+                if (p >= 0 && parts[p] === "?") { parts[p] = " "; parts[foundDot] = " "; }
+              }
+              parts[lastBracketPart] = ".";
+              emit(prop + blankKeepNl(s, i + 1, k + 1));
+              i = k + 1; canRegex = false; lastChar = "a"; lastWasValue = true; lastBracketPart = -1; noteTok("a");
+              continue;
+            }
+          }
+        }
+        if (c === 96) { emit("`"); i++; readTpl(); continue; }
+        const st = i; i++;
+        while (i < n && s.charCodeAt(i) !== c) { if (s.charCodeAt(i) === 92) i += 2; else i++; }
+        if (i < n) i++;
+        emit(s[st] + blankSpacesKeepNl(s, st + 1, Math.max(st + 1, i - 1)) + (i - 1 > st ? s[i - 1] : ""));
+        canRegex = false; lastChar = s[st]; lastWasValue = true; noteTok(s[st]);
+        continue;
+      }
+      if (c === 47 && canRegex) {
+        const st = i; i++;
+        let inCls = false;
+        while (i < n) {
+          const ch = s.charCodeAt(i);
+          if (ch === 92) { i += 2; continue; }
+          if (ch === 91) inCls = true;
+          else if (ch === 93) inCls = false;
+          else if (ch === 47 && !inCls) { i++; break; }
+          i++;
+        }
+        let fl = i;
+        while (fl < n && ((s.charCodeAt(fl) >= 65 && s.charCodeAt(fl) <= 90) || (s.charCodeAt(fl) >= 97 && s.charCodeAt(fl) <= 122))) fl++;
+        emit("/" + blankSpacesKeepNl(s, st + 1, Math.max(st + 1, i - 1)) + "/" + s.slice(i, fl));
+        i = fl; canRegex = false; lastChar = "/"; lastWasValue = true; noteTok("/");
+        continue;
+      }
+      if (isIdStart(c)) {
+        const st = i; i++;
+        while (i < n && isIdPart(s.charCodeAt(i))) i++;
+        const id = s.slice(st, i);
+        emit(id);
+        const kw = REGEX_KW.has(id);
+        canRegex = kw; lastChar = "a"; lastWasValue = !kw; noteTok(kw ? "k" : "a");
+        continue;
+      }
+      if (c >= 48 && c <= 57) {
+        const st = i; i++;
+        while (i < n && (isIdPart(s.charCodeAt(i)) || s.charCodeAt(i) === 46)) i++;
+        emit(s.slice(st, i));
+        canRegex = false; lastChar = "0"; lastWasValue = true; noteTok("0");
+        continue;
+      }
+      const ch = s[i];
+      if (c === 123) { brace++; emit(ch); i++; canRegex = true; lastChar = ch; lastWasValue = false; noteTok(ch); continue; }
+      if (c === 125) {
+        brace--;
+        if (tpl.length && brace === tpl[tpl.length - 1]) { tpl.pop(); emit(ch); i++; readTpl(); continue; }
+        emit(ch); i++; canRegex = true; lastChar = ch; lastWasValue = false; noteTok(ch); continue;
+      }
+      if (c === 91) {
+        bracketCanIndex = lastWasValue || (prev1 === "." && prev2 === "?");
+        lastBracketPart = parts.length;
+      }
+      emit(ch); i++;
+      if (!isWs(c)) {
+        canRegex = c !== 41 && c !== 93;
+        lastChar = ch;
+        lastWasValue = c === 41 || c === 93;
+        noteTok(ch);
+      }
+    }
+    return { text: parts.join(""), brace, tplDepth: tpl.length };
+  };
+  const balancedEnd = (text, openIdx, openCh, closeCh) => {
+    let depth = 0;
+    for (let i = openIdx; i < text.length; i++) {
+      if (text[i] === openCh) depth++;
+      else if (text[i] === closeCh && --depth === 0) return i;
+    }
+    return -1;
+  };
+  const splitTop = (expr, sep) => {
+    const out = [];
+    let p = 0, b = 0, k = 0, start = 0;
+    for (let i = 0; i < expr.length; i++) {
+      const ch = expr[i];
+      if (ch === "(") p++; else if (ch === ")") p--;
+      else if (ch === "[") b++; else if (ch === "]") b--;
+      else if (ch === "{") k++; else if (ch === "}") k--;
+      else if (ch === sep && p === 0 && b === 0 && k === 0) { out.push(expr.slice(start, i)); start = i + 1; }
+    }
+    out.push(expr.slice(start));
+    return out;
+  };
+  const objectValues = (expr) => {
+    const t = expr.trim();
+    if (!t.startsWith("{") || balancedEnd(t, 0, "{", "}") !== t.length - 1) return [t];
+    const inner = t.slice(1, -1).trim();
+    if (!inner) return [];
+    const vals = [];
+    for (const part of splitTop(inner, ",")) {
+      const e = part.trim();
+      if (!e) continue;
+      if (e.startsWith("...")) { vals.push(...objectValues(e.slice(3))); continue; }
+      let p = 0, b = 0, k = 0, colon = -1;
+      for (let i = 0; i < e.length; i++) {
+        const ch = e[i];
+        if (ch === "(") p++; else if (ch === ")") p--;
+        else if (ch === "[") b++; else if (ch === "]") b--;
+        else if (ch === "{") k++; else if (ch === "}") k--;
+        else if (ch === ":" && p === 0 && b === 0 && k === 0) { colon = i; break; }
+      }
+      vals.push(...(colon >= 0 ? objectValues(e.slice(colon + 1)) : [e]));
+    }
+    return vals;
+  };
+  const stripBalancedCalls = (expr, fnRe) => {
+    let cur = expr, guard = 0;
+    while (guard++ < 32) {
+      fnRe.lastIndex = 0;
+      const m = fnRe.exec(cur);
+      if (!m) break;
+      const open = m.index + m[0].length - 1;
+      const close = balancedEnd(cur, open, "(", ")");
+      if (close < 0) break;
+      cur = cur.slice(0, m.index) + " " + cur.slice(close + 1);
+    }
+    return cur;
+  };
+  const reEsc = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+  const safeErrStrip = (expr, nameRe) => expr.replace(
+    new RegExp(`(?<![.\\w$])(?:${nameRe})\\s*(?:\\?\\.|\\.)\\s*(?:translation_domain|translation_key|code|translation_placeholders(?!\\s*(?:\\?\\.|\\.)))\\b`, "g"),
+    " "
+  );
+  const extractParamName = (rawParam) => {
+    const p = rawParam.trim();
+    const id = /^([A-Za-z_$][\w$]*)$/.exec(p);
+    if (id) return { name: id[1], msgDestructure: false };
+    if (p.startsWith("{")) {
+      return { name: null, msgDestructure: /(?:^|[{,\s])message(?:\s*:|\s*[}=,])/.test(p) };
+    }
+    return { name: null, msgDestructure: false };
+  };
+  const lineIndex = (text) => {
+    const nl = [];
+    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) nl.push(i);
+    return (idx) => {
+      let lo = 0, hi = nl.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (nl[mid] < idx) lo = mid + 1; else hi = mid; }
+      return lo + 1;
+    };
+  };
+  const collectCatchScopes = (text) => {
+    const scopes = [];
+    // try { ... } catch (param) { ... }
+    const tryCatch = /\bcatch\s*\(/g;
+    let m;
+    while ((m = tryCatch.exec(text)) !== null) {
+      if (text[m.index - 1] === ".") continue;
+      const pOpen = m.index + m[0].length - 1;
+      const pClose = balancedEnd(text, pOpen, "(", ")");
+      if (pClose < 0) continue;
+      let bOpen = pClose + 1;
+      while (bOpen < text.length && isWs(text.charCodeAt(bOpen))) bOpen++;
+      if (text[bOpen] !== "{") continue;
+      const bClose = balancedEnd(text, bOpen, "{", "}");
+      if (bClose < 0) continue;
+      const p = extractParamName(text.slice(pOpen + 1, pClose));
+      scopes.push({ start: bOpen, end: bClose + 1, name: p.name, msgAt: p.msgDestructure ? pOpen : -1 });
+    }
+    // .catch(handler)
+    const dotCatch = /(?:\?\.|\.)\s*catch\s*(?:\?\.)?\s*\(/g;
+    while ((m = dotCatch.exec(text)) !== null) {
+      const cOpen = m.index + m[0].length - 1;
+      const cClose = balancedEnd(text, cOpen, "(", ")");
+      if (cClose < 0) continue;
+      const arg = text.slice(cOpen + 1, cClose);
+      const lead = /^\s*(?:async\s+)?/.exec(arg)[0].length;
+      const rest = arg.slice(lead);
+      let pRaw = null, bodyStart = cOpen + 1 + lead;
+      if (rest.startsWith("function")) {
+        const fp = /^function\s*(?:[A-Za-z_$][\w$]*)?\s*\(/.exec(rest);
+        if (fp) {
+          const pOpen = bodyStart + fp[0].length - 1;
+          const pClose = balancedEnd(text, pOpen, "(", ")");
+          if (pClose >= 0) { pRaw = text.slice(pOpen + 1, pClose); bodyStart = pClose + 1; }
+        }
+      } else if (rest.startsWith("(")) {
+        const pClose = balancedEnd(text, bodyStart, "(", ")");
+        if (pClose >= 0 && /^\s*=>/.test(text.slice(pClose + 1, cClose))) {
+          pRaw = text.slice(bodyStart + 1, pClose);
+          bodyStart = pClose + 1 + /^\s*=>/.exec(text.slice(pClose + 1, cClose))[0].length;
+        }
+      } else {
+        const arrow = /^([A-Za-z_$][\w$]*)\s*=>/.exec(rest);
+        if (arrow) { pRaw = arrow[1]; bodyStart += arrow[0].length; }
+      }
+      if (pRaw !== null) {
+        const firstParam = splitTop(pRaw, ",")[0] || "";
+        const p = extractParamName(firstParam);
+        scopes.push({ start: bodyStart, end: cClose, name: p.name, msgAt: p.msgDestructure ? cOpen : -1 });
+      }
+    }
+    return scopes;
+  };
+  const functionScopes = (text) => {
+    // Returns top-level function/method blocks (depth 0 functions, depth 1 class methods).
+    const ranges = [];
+    const stack = [];
+    let classDepth = -1;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === "{") {
+        if (stack.length === 0 && /\bclass\s+[A-Za-z_$][\w$]*(?:\s+extends\s+[\w$.]+)?\s*$/.test(text.slice(Math.max(0, i - 80), i))) {
+          classDepth = 0;
+        }
+        const isFn = (classDepth < 0 && stack.length === 0) || (classDepth >= 0 && stack.length === classDepth + 1);
+        stack.push({ start: i, isFn });
+      } else if (ch === "}" && stack.length) {
+        const top = stack.pop();
+        if (top.isFn) ranges.push({ start: top.start, end: i + 1 });
+        if (classDepth >= 0 && stack.length === classDepth) classDepth = -1;
+      }
+    }
+    return ranges;
+  };
+  const STMT_START_RE = /^(?:const|let|var|return|if|for|while|try|catch|finally|throw|switch|function|class)(?![\w$])|^[A-Za-z_$][\w$]*\s*=(?![=>])/;
+  const readStmtSlice = (text, start) => {
+    let p = 0, b = 0, k = 0;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === ";" && p === 0 && b === 0 && k === 0) return text.slice(start, i);
+      if (ch === "(") p++;
+      else if (ch === ")") p = Math.max(0, p - 1);
+      else if (ch === "[") b++;
+      else if (ch === "]") b = Math.max(0, b - 1);
+      else if (ch === "{") k++;
+      else if (ch === "}") {
+        if (k === 0 && p === 0 && b === 0) return text.slice(start, i);
+        k--;
+      } else if (ch === "\n" && p === 0 && b === 0 && k === 0) {
+        const soFar = text.slice(start, i).trimEnd();
+        const prev = soFar ? soFar[soFar.length - 1] : "=";
+        if (!/[=?:,&|^!~<>*/%+-]/.test(prev) || /(?:\+\+|--)$/.test(soFar)) {
+          let j = i + 1;
+          while (j < text.length && isWs(text.charCodeAt(j))) j++;
+          if (STMT_START_RE.test(text.slice(j))) return text.slice(start, i);
+        }
+      }
+    }
+    return text.slice(start);
+  };
+  const stripFnBlocks = (rhs) => {
+    let out = "", i = 0;
+    while (i < rhs.length) {
+      if (rhs[i] === "=" && rhs[i + 1] === ">") {
+        out += "=>";
+        i += 2;
+        let j = i;
+        while (j < rhs.length && isWs(rhs.charCodeAt(j))) j++;
+        if (rhs[j] === "{") {
+          const close = balancedEnd(rhs, j, "{", "}");
+          if (close >= 0) { out += " "; i = close + 1; continue; }
+        }
+        continue;
+      }
+      if (rhs.startsWith("function", i) && (i === 0 || !isIdPart(rhs.charCodeAt(i - 1))) && !isIdPart(rhs.charCodeAt(i + 8))) {
+        let j = i + 8;
+        while (j < rhs.length && isWs(rhs.charCodeAt(j))) j++;
+        while (j < rhs.length && isIdPart(rhs.charCodeAt(j))) j++;
+        while (j < rhs.length && isWs(rhs.charCodeAt(j))) j++;
+        if (rhs[j] === "(") {
+          const pClose = balancedEnd(rhs, j, "(", ")");
+          if (pClose >= 0) {
+            let b = pClose + 1;
+            while (b < rhs.length && isWs(rhs.charCodeAt(b))) b++;
+            if (rhs[b] === "{") {
+              const close = balancedEnd(rhs, b, "{", "}");
+              if (close >= 0) { out += " "; i = close + 1; continue; }
+            }
+          }
+        }
+      }
+      out += rhs[i++];
+    }
+    return out;
+  };
+  const collectErrorAliases = (scopeText) => {
+    const aliases = new Set();
+    const assignRe = /(?<![.\w$!<>=])(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=(?![=>])/g;
+    let m;
+    while ((m = assignRe.exec(scopeText)) !== null) {
+      const rhs = stripFnBlocks(readStmtSlice(scopeText, assignRe.lastIndex));
+      if (/(?:\?\.|\.)\s*error\b/.test(rhs)) aliases.add(m[1]);
+    }
+    const destRe = /\{([^{}]*)\}\s*=(?![=>])/g;
+    while ((m = destRe.exec(scopeText)) !== null) {
+      const rhs = stripFnBlocks(readStmtSlice(scopeText, destRe.lastIndex));
+      if (/\b(?:err|error|exc)\b/.test(rhs) && !/\.error\b/.test(rhs)) continue;
+      for (const part of splitTop(m[1], ",")) {
+        const dm = /^\s*error\s*(?::\s*([A-Za-z_$][\w$]*))?\s*(?:=[\s\S]*)?$/.exec(part);
+        if (dm) aliases.add(dm[1] || "error");
+      }
+    }
+    return aliases;
+  };
+  const SAFE_HELPER_RE = /\b(?:serviceFailureText|failedCall)\s*\(/g;
+  const scanSpliceSites = (src, opts = {}) => {
+    const exemptSft = opts.exemptServiceFailureText !== false;
+    const lex = opts.prelex || lexJsForSplice(src);
+    const hits = { errmsg: [], errfield: [], lexOk: lex.brace === 0 && lex.tplDepth === 0, sftFound: false, sftHasLocalize: false, sftLines: 0 };
+    const lineOf = lineIndex(lex.text);
+    const sftRe = /^function serviceFailureText\([^)]*\)\s*\{/m;
+    const sftM = sftRe.exec(lex.text);
+    let scanText = lex.text;
+    if (sftM) {
+      const open = sftM.index + sftM[0].length - 1;
+      const close = balancedEnd(lex.text, open, "{", "}");
+      if (close >= 0) {
+        const body = lex.text.slice(sftM.index, close + 1);
+        hits.sftFound = true;
+        hits.sftHasLocalize = /hass\.localize\s*\(/.test(body);
+        hits.sftLines = lineOf(close) - lineOf(sftM.index) + 1;
+        if (exemptSft && hits.sftHasLocalize) {
+          const fbRe = /return\s*\(\s*err\s*&&\s*err\.message\s*\)\s*\|\|\s*String\s*\(\s*err\s*\)\s*;/;
+          const fbM = fbRe.exec(body);
+          if (fbM) {
+            const fStart = sftM.index + fbM.index;
+            const fEnd = fStart + fbM[0].length;
+            scanText = lex.text.slice(0, fStart) + blankSpacesKeepNl(lex.text, fStart, fEnd) + lex.text.slice(fEnd);
+          }
+        }
+      }
+    }
+    const pushErr = (idx, why) => hits.errmsg.push(`${lineOf(idx)}: ${why}`);
+    const pushField = (idx, why) => hits.errfield.push(`${lineOf(idx)}: ${why}`);
+    const scopes = collectCatchScopes(scanText);
+    const errNamesAt = (idx) => {
+      const names = new Set(["err", "error", "exc"]);
+      for (const sc of scopes) if (sc.name && idx >= sc.start && idx < sc.end) names.add(sc.name);
+      return [...names].map(reEsc).join("|");
+    };
+    for (const sc of scopes) if (sc.msgAt >= 0) pushErr(sc.msgAt, "catch destructures message");
+    // 1. Property .message on err/error/exc/catch-bound names, or on .error.message
+    let m;
+    const msgRe = /(?<![.\w$])([A-Za-z_$][\w$]*)\s*(?:\?\.|\.)\s*message\b/g;
+    while ((m = msgRe.exec(scanText)) !== null) {
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(m[1])) pushErr(m.index, `${m[1]}.message`);
+    }
+    const errMsgChain = /(?:\?\.|\.)\s*error\s*(?:\?\.|\.)\s*message\b/g;
+    while ((m = errMsgChain.exec(scanText)) !== null) pushErr(m.index, ".error.message");
+    // 2. .toString() on err/error/exc/catch-bound names
+    const toStrRe = /(?<![.\w$])([A-Za-z_$][\w$]*)\s*(?:\?\.|\.)\s*toString\s*(?:\?\.)?\s*\(/g;
+    while ((m = toStrRe.exec(scanText)) !== null) {
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(m[1])) pushErr(m.index, `${m[1]}.toString()`);
+    }
+    // 3. String(...) over error objects, .message, or .error
+    const strRe = /(?<![.\w$])String\s*(?:\?\.)?\s*\(/g;
+    while ((m = strRe.exec(scanText)) !== null) {
+      const open = m.index + m[0].length - 1;
+      const close = balancedEnd(scanText, open, "(", ")");
+      if (close < 0) continue;
+      const nre = errNamesAt(m.index);
+      const arg = safeErrStrip(stripBalancedCalls(scanText.slice(open + 1, close), SAFE_HELPER_RE), nre);
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b|(?:\\?\\.|\\.)\\s*(?:message|error)\\b`).test(arg)) {
+        pushErr(m.index, "String(err)");
+      }
+    }
+    // 4. Template literal ${...} splicing an error object
+    const tplRe = /\$\{/g;
+    while ((m = tplRe.exec(scanText)) !== null) {
+      const close = balancedEnd(scanText, m.index + 1, "{", "}");
+      if (close < 0) continue;
+      const nre = errNamesAt(m.index);
+      const inner = safeErrStrip(stripBalancedCalls(scanText.slice(m.index + 2, close), SAFE_HELPER_RE), nre);
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b`).test(inner)) pushErr(m.index, "${err}");
+    }
+    // 4b. Implicit string coercion / binary + concatenation: err + "", "" + err, (err) + "", text + err, err += ..., s += err
+    const coerceRhsRe = /(?:(?<![.\w$)\]])\(\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\s*\)(?:\s*\))*|(?<![.\w$])([A-Za-z_$][\w$]*))\s*(?:\+(?![=+])|\+=)/g;
+    while ((m = coerceRhsRe.exec(scanText)) !== null) {
+      const id = m[1] || m[2];
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(id)) pushErr(m.index, `${id} + ""`);
+    }
+    const coerceLhsRe = /(?:["'`\w$)\]]\s*\+(?![=+])|\+=)\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\b(?!\s*(?:\?\.|\.))/g;
+    while ((m = coerceLhsRe.exec(scanText)) !== null) {
+      const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
+      if (names.test(m[1])) pushErr(m.index, `"" + ${m[1]}`);
+    }
+    // 5. Destructuring { message } = err
+    const destMsgRe = /\{([^{}]*)\}\s*=(?![=>])/g;
+    while ((m = destMsgRe.exec(scanText)) !== null) {
+      if (!/(?:^|[,\s])message(?:\s*:|\s*[}=,]|\s*$)/.test(m[1])) continue;
+      const rhs = stripFnBlocks(readStmtSlice(scanText, destMsgRe.lastIndex));
+      const nre = errNamesAt(m.index);
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b|(?:\\?\\.|\\.)\\s*error\\b`).test(rhs)) pushErr(m.index, "{ message } = err");
+    }
+    // 6. L(key, vars): raw error objects (js-errmsg) and .error / 1-hop aliases (js-errfield)
+    const fnRanges = functionScopes(scanText);
+    const aliasesCache = new Map();
+    const aliasesAt = (idx) => {
+      const hit = fnRanges.find((r) => idx >= r.start && idx < r.end);
+      const key = hit ? hit.start : -1;
+      if (!aliasesCache.has(key)) aliasesCache.set(key, collectErrorAliases(hit ? scanText.slice(hit.start, hit.end) : scanText));
+      return aliasesCache.get(key);
+    };
+    const lCallRe = /(?<!\.)(?<![\w$])L\s*\(/g;
+    while ((m = lCallRe.exec(scanText)) !== null) {
+      const open = m.index + m[0].length - 1;
+      const close = balancedEnd(scanText, open, "(", ")");
+      if (close < 0) continue;
+      const args = splitTop(scanText.slice(open + 1, close), ",");
+      if (args.length < 2) continue;
+      const nre = errNamesAt(m.index);
+      const aliases = aliasesAt(m.index);
+      const aliasRe = aliases.size ? new RegExp(`(?<![.\\w$])(?:${[...aliases].map(reEsc).join("|")})\\b`) : null;
+      for (const rawVal of objectValues(args[1])) {
+        const val = safeErrStrip(stripBalancedCalls(rawVal, SAFE_HELPER_RE), nre);
+        if (/(?:\?\.|\.)\s*error\b/.test(val)) pushField(m.index, "L(..., { .error })");
+        else if (aliasRe && aliasRe.test(val)) pushField(m.index, "L(..., { errorAlias })");
+        if (new RegExp(`(?<![.\\w$])(?:${nre})\\b`).test(val)) pushErr(m.index, "L(..., { err })");
+      }
+    }
+    return hits;
+  };
+  const liveLex = lexJsForSplice(cardSrc);
+  const live = scanSpliceSites(cardSrc, { prelex: liveLex });
+  check("untranslated-splice precondition: card lexes cleanly and serviceFailureText is bounded with hass.localize",
+    live.lexOk && live.sftFound && live.sftHasLocalize && live.sftLines > 0 && live.sftLines < 40,
+    JSON.stringify({ lexOk: live.lexOk, sftFound: live.sftFound, sftHasLocalize: live.sftHasLocalize, sftLines: live.sftLines }));
+  check("js-errmsg: no raw err.message / String(err) / exception text splice outside serviceFailureText",
+    live.errmsg.length === 0, live.errmsg.join(" | "));
+  check("js-errfield: no .error field spliced into L(key, vars)",
+    live.errfield.length === 0, live.errfield.join(" | "));
+  // Mutation control on the live card: dropping the serviceFailureText exemption must flag its fallback line.
+  const unexempt = scanSpliceSites(cardSrc, { prelex: liveLex, exemptServiceFailureText: false });
+  check("mutation control: removing serviceFailureText exemption makes js-errmsg flag its fallback",
+    unexempt.errmsg.length >= 2 && unexempt.errmsg.some((h) => h.includes("err.message")) && unexempt.errmsg.some((h) => h.includes("String(err)")),
+    unexempt.errmsg.join(" | "));
+  // Mutation control: an extra err.message or binary + err splice inside serviceFailureText must not be blanked.
+  const sftExtra = cardSrc.replace("if (text) return text;", 'if (text) return text + " " + err.message;');
+  const sftExtraHits = scanSpliceSites(sftExtra);
+  const sftConcatLhs = cardSrc.replace("if (text) return text;", "if (text) return text + err;");
+  const sftConcatLhsHits = scanSpliceSites(sftConcatLhs);
+  const sftConcatRhs = cardSrc.replace("if (text) return text;", "if (text) return err + text;");
+  const sftConcatRhsHits = scanSpliceSites(sftConcatRhs);
+  check("mutation control: extra err.message or + err splice inside serviceFailureText is caught by js-errmsg",
+    sftExtra !== cardSrc && sftExtraHits.errmsg.some((h) => h.includes("err.message"))
+    && sftConcatLhs !== cardSrc && sftConcatLhsHits.errmsg.length > 0
+    && sftConcatRhs !== cardSrc && sftConcatRhsHits.errmsg.length > 0,
+    `extra=[${sftExtraHits.errmsg.join(", ")}] lhs=[${sftConcatLhsHits.errmsg.join(", ")}] rhs=[${sftConcatRhsHits.errmsg.join(", ")}]`);
+  // Planted-defect controls in the live card (one in a new method, one in an existing method).
+  const plantedA = cardSrc.replace(/^class ManualPlan \{\n/m, (hdr) => `${hdr}  planted(err) {\n    return L("errors.could_not_save", { err: (err && err.message) || err });\n  }\n`);
+  const plantedBoth = plantedA.replace(/^  async run\(\) \{\n/m, (hdr) => `${hdr}    return L("errors.could_not_simulate", { err: first.error });\n`);
+  const livePlanted = scanSpliceSites(plantedBoth);
+  check("planted live control: js-errmsg catches a planted err.message splice and js-errfield catches a planted first.error splice",
+    plantedA !== cardSrc && plantedBoth !== plantedA
+    && livePlanted.errmsg.some((h) => h.includes("err.message"))
+    && livePlanted.errfield.some((h) => h.includes("L(..., { .error })")),
+    `errmsg=[${livePlanted.errmsg.join(", ")}] errfield=[${livePlanted.errfield.join(", ")}]`);
+  // Domain corpus (alternate spellings, quotes, optional chaining, catch names, multiline, 1-hop aliases).
+  const wrap = (body) => `function serviceFailureText(hass, err) {\n  if (hass && typeof hass.localize === "function") return hass.localize("k", {});\n  return (err && err.message) || String(err);\n}\nclass Box {\n  m(err, error, exc, first, res, key, val, reason, hass, p) {\n    ${body}\n  }\n}\n`;
+  const badErrmsg = [
+    "return err.message;",
+    "return err?.message;",
+    'return err["message"];',
+    "return err['message'];",
+    "return err[`message`];",
+    "return err\n      .message;",
+    "return String(err);",
+    "return String((err && err.message) || err);",
+    "return err.toString();",
+    "return `${err}`;",
+    'return err + "";',
+    'return "" + err;',
+    'return (err) + "";',
+    'return (( err )) + "";',
+    'return "" + (err);',
+    'return "" + (( err ));',
+    'return text + err;',
+    'return err + text;',
+    'let out = ""; out += err;',
+    'let out = ""; out += (err);',
+    "try { f(); } catch (boom) { return boom.message; }",
+    "try { f(); } catch (boom) { return String(boom); }",
+    "try { f(); } catch (e) { return e.message; }",
+    "try { f(); } catch (e) { return String(e); }",
+    "try { f(); } catch ({ message }) { return message; }",
+    "p.catch((boom) => boom.message);",
+    "p.catch((boom) => String(boom));",
+    "p.catch(({ message }) => message);",
+    "const { message } = err; return message;",
+    "const { message } =\n  err;\nreturn message;",
+    'return L("errors.could_not_save", { err: (err && err.message) || err });',
+    'return L("errors.could_not_save", { err: String(err) });',
+    'return L("errors.could_not_save", { err });',
+    'return L("errors.could_not_save", { err: err });',
+    "return error.message;",
+    "return exc.message;",
+    "return res.error.message;",
+  ];
+  const missedErrmsg = badErrmsg.filter((b) => scanSpliceSites(wrap(b)).errmsg.length === 0);
+  check(`js-errmsg domain corpus catches all ${badErrmsg.length} planted exception-splice spellings`,
+    missedErrmsg.length === 0, missedErrmsg.join(" | "));
+  const badErrfield = [
+    'return L("errors.could_not_simulate", { err: first.error });',
+    'return L("errors.could_not_simulate", { err: first?.error });',
+    'return L("errors.could_not_simulate", { err: first["error"] });',
+    "return L(\"errors.could_not_simulate\", { err: first['error'] });",
+    "return L(\"errors.could_not_simulate\", { err: first[`error`] });",
+    'return L(\n      "errors.could_not_simulate",\n      { err: first.error }\n    );',
+    'return L("errors.could_not_simulate", { err: (first && first.error) || "" });',
+    'return L("errors.could_not_simulate", { err: `${first.error}` });',
+    'return L("advisor.apply_failed", { error: first.error });',
+    'const msg = first.error; return L("errors.could_not_simulate", { err: msg });',
+    'const msg =\n  first.error;\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg =\n  tmp = first.error;\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg = (\n  first.error\n);\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg = key\n  ? first.error\n  : "fallback";\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const f = () => { const msg = first.error; return L("errors.could_not_simulate", { err: msg }); };',
+    'const { error } = first; return L("errors.could_not_simulate", { err: error });',
+    'const { error } = first; return L("errors.could_not_simulate", { error });',
+    'const { error: msg } = first; return L("errors.could_not_simulate", { err: msg });',
+    "return L(key, { err: first.error });",
+  ];
+  const missedErrfield = badErrfield.filter((b) => scanSpliceSites(wrap(b)).errfield.length === 0);
+  check(`js-errfield domain corpus catches all ${badErrfield.length} planted .error-splice spellings`,
+    missedErrfield.length === 0, missedErrfield.join(" | "));
+  const cleanSpellings = [
+    'return failedCall(hass, "errors.could_not_save", err);',
+    "return serviceFailureText(hass, err);",
+    'return L("errors.no_answer");',
+    "return L(CONFIG_CHECKS[key].error);",
+    'return L("errors.could_not_save", { err: reason, error: reason });',
+    "return String(val);",
+    "return `component.${err.translation_domain}.exceptions.${err.translation_key}.message`;",
+    '// err.message String(err) L("errors.x", { err: first.error })',
+    '/* err.message String(err) L("errors.x", { err: first.error }) */',
+    "try { f(); } catch (e) { return null; }",
+    "p.catch(() => {});",
+    'const msg = "err.message"; return msg;',
+    'return L(key, { err: serviceFailureText(hass, err) });',
+    "const edgeKey = (e) => `${e[0]}>${e[1]}`; return edgeKey;",
+    "const m = /err\\.message|String\\(err\\)/; return m;",
+    'const xs = ["message"]; return xs;',
+    'const k = "prefix:" + err.translation_key; return k;',
+    'const k = "prefix:" + serviceFailureText(hass, err); return k;',
+    'const k = serviceFailureText(hass, err) + "!"; return k;',
+    'const f = () => { const msg = first.error; return msg; }; return L("errors.x", { err: f });',
+  ];
+  const falsePos = cleanSpellings.filter((b) => {
+    const r = scanSpliceSites(wrap(b));
+    return r.errmsg.length > 0 || r.errfield.length > 0;
+  });
+  check(`null control: all ${cleanSpellings.length} clean spellings pass both js-errmsg and js-errfield`,
+    falsePos.length === 0, falsePos.join(" | "));
+}
+
 // R12-OWNER-CARD-MODULES, part 1: a service call and what is said of its outcome have one owner each.
 // `ruleSites`: the card's code lines (a comment may name a rule) that write a rule out. `want` counts the
 // owner and the sites that ask something else, which `why` names.
