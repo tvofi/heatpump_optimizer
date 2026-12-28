@@ -1,7 +1,8 @@
 {
   "job_id": "r12-post1500-w3-pin-batch-e-shard2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:00:40Z",
-  "note": "claimed"
+  "updated_at": "2026-12-28T19:18:25Z",
+  "note": "infeasible on 4-vCPU VM (~610.7 CPU-h for 1043 sites; 600s run_command cap; needs --shard K/N + CI runner)"
 }

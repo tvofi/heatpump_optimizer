@@ -1,8 +1,7 @@
 {
   "job_id": "r12-post1500-w3-pin-batch-e-shard1",
-  "state": "failed",
-  "requeue": true,
+  "state": "claimed",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:17:48Z",
-  "note": "blocked: baseline tests/features_inputs.py KeyError 'slab' at battery.py:303 on e841f89ce5"
+  "updated_at": "2026-12-28T19:18:25Z",
+  "note": "claimed"
 }
