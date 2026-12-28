@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:47:19Z",
+  "updated_at": "2026-12-28T19:49:48Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r12-post1500-w3-ci-install-replay-carries",
     "r12-post1500-w3-restack-4962-on-4951-r4"
   ],
-  "load_avg": 4.73,
-  "mem_free_mb": 14331,
-  "note": "done hotfix-runner-calibrated-r3; active=2"
+  "load_avg": 2.52,
+  "mem_free_mb": 14129,
+  "note": "active=2"
 }
