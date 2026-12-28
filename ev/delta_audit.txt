@@ -1,0 +1,23 @@
+Delta range: 34912ffebbe6f72f180a0c756a88a5ed23b74fe6..f8c4c917019b59ba9ae372ef07d4f52b76a9f3bf
+Commits:
+  12a185b360640bd9d6ac1e7cde9147e1b967dcfa | hpo-fixer <70032254+tvofi@users.noreply.github.com> | Merge handoff/r12-pr4970-r9 (e760bbdd) into PR #4951 stack r3
+  f8c4c917019b59ba9ae372ef07d4f52b76a9f3bf | hpo-fixer <70032254+tvofi@users.noreply.github.com> | fix(dhw,mutation): fix shows_a_cycle stub limited attr and re-pin dhw_cycle_temp (#4951)
+  (merged side) e760bbdd5d85b1bff5ece4b29484d59689ee1926 | tvofi <70032254+tvofi@users.noreply.github.com> | test(mutation): pin remaining 198 sites and re-record shows_a_cycle (#4970)
+Files outside tests/mutation_ledger/: M tests/features_dhw.py (0 custom_components/ changes)
+197 ledger files from e760bbdd5d match 12a185b360 identically (empty diff).
+tests/features_dhw.py diff 34912ffebb..12a185b360 matches bd8a6dacd5..e760bbdd5d (line offsets only).
+tank_memory.py diff e760bbdd5d..f8c4c91701: empty (both added survivor_triage entries carry verbatim).
+f8c4c91701 edits:
+  tests/features_dhw.py:2147-2148 adds limited=False/limited=True to _r12_own/_r12_shared
+  replaces ThermalParameters.dhw_cycle_temp.{CLAMP_DROP,RETURN_DEL}.695a2dd2.json with 86bcaeda.json (tests/guard_pins.py, rc=1 failed=18)
+  shows_a_cycle.CMP_BOUND.8a69276e.json re-recorded in 12a185b360 from tests/features_inputs.py (rc=-9) to tests/features_dhw.py (rc=1 failed=6)
+Added ledger files (34912ffebb..f8c4c91701): 196 (194 killed_by + 2 survivor_triage), covering 198 live sites.
+  multi-site anchors (2 sites each):
+    legionella.py:LegionellaGuard._adopt CMP_BOUND d3218cdd
+    tank_memory.py:TankMemory.async_note CMP_BOUND 2c902512
+Added/modified killed_by pins: 195 (tests/features_dhw.py: 187, tests/guard_pins.py: 6, tests/features_inputs.py: 1, tests/features_actuation.py: 1); 0 rc=-*, 0 tests/structure.py.
+Untouched vs merge-base 4b559714ef6e: VERSION, custom_components/heatpump_optimizer/manifest.json, RELEASE_NOTES.md.
+Untouched in delta: tests/golden/, tests/*budgets*.json, tests/closures.json.
+closure.py no-copies: rc=0
+env_drift.py --claims-only: rc=0 (claims hygiene: origin/main ok)
+ref_privacy.py guard (34912ffebb..f8c4c91701): rc=0

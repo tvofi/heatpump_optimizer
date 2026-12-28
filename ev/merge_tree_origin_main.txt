@@ -1,0 +1,13 @@
+HEAD: f8c4c917019b59ba9ae372ef07d4f52b76a9f3bf (refs/heads/handoff/r12-pr4951-r4-on-4970r9)
+origin/main: 8eb4a0f4f7608feb81ee015a876dcdebb7dad08f (moved from 5316ce35843dce194572cc44c6ccf5796ab4b40a during review)
+merge-base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+Command: git merge-tree --write-tree origin/main HEAD
+Exit code: 1
+Tree: dd67d86583bf3f3fe480b374d668b2f12d797c99
+Auto-resolved via LEDGER-MERGE:
+  tests/structure_budgets.json (module_excess_loc: 19661 + both deltas = 19482)
+  tests/closures.json (set merges on class_ratchet.py, entities.py, harness_headers.py)
+Content conflicts (outside claim files):
+  tests/features.py (lines 93096-93102 in git merge-file -p: _ds_uses allowlist; origin/main adds "forget_closed", "heating_level_kw", "run_open" from #4972)
+  tests/features_frozen_budgets.json ("lines": 105459 on HEAD vs 105357 on origin/main; merge-base 105525)
+Claim files (tests/golden/claimed_drift.txt, tests/golden/card_claimed_drift.txt): no MERGE-CLAIM conflict marker.

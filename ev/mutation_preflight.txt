@@ -1,0 +1,26 @@
+HEAD: f8c4c917019b59ba9ae372ef07d4f52b76a9f3bf
+cap_problems: 0
+triage_routing_problems: 0
+ledger_form_layout_problems: 0
+completeness_problems: 0
+stale_pins_closure: 0
+total_sites: 12456
+dispositions: 11263
+unpinned: 805
+rbase: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+base_unpinned: 247
+added_unpinned_sites: 564
+added_unpinned_keys: 531
+ratchet_refusal: 1
+max_unpinned_sites: 779
+total_cap_refusal: 805 unpinned site(s) against max_unpinned_sites=779: pin or triage the excess
+Anchor checks:
+  8a69276e: live=2 (dhw_charges.py:661 shows_a_cycle CMP_BOUND/GUARD_OFF), both pinned
+  86bcaeda: live=2 (thermal_model.py:1003 ThermalParameters.dhw_cycle_temp CLAMP_DROP/RETURN_DEL), both pinned
+  695a2dd2: live=0, ledger=0
+  10e8abd9: live=1 (dhw_charges.py:206 hold_steps RETURN_DEL, store.limited), unpinned
+  417f1ed9: live=0, ledger=0
+  7431f72e: live=2 (mixing_valve.py:79 flow_needs_two_zone BOOLOP/RETURN_DEL), both pinned
+ci_predict.py --base origin/main --only mutation:
+  531 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+  CI PREDICT: no closures, fast, governance or instrument red predicted against 4b559714ef6e (a data-file read is not seen)

@@ -1,0 +1,11 @@
+PR #4951: feat(r12): Batch H — emitter conductance P1, simplify P04/P05/P17, class-close-product P4
+headRefName: fix/r12-batch-h-v1131
+headRefOid: ee96147bce31b056db207a4873fe42bd49046d72
+mergeable: CONFLICTING
+mergeStateStatus: DIRTY
+Non-SUCCESS/SKIPPED checks on ee96147bce31:
+  gate: FAILURE, CANCELLED
+  tests / mutation, tests / mutation-pins, tests / mutation-autofix: CANCELLED
+  tests / coverage, tests / coverage-ratchet, tests / closures, tests / closures-autofix: CANCELLED
+  tests / graders-head-copy, tests / lane-proofs, tests / ci-ratchet: CANCELLED
+  governance / instrument-self-tests, sweep-self: CANCELLED

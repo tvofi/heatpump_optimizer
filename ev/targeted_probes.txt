@@ -1,0 +1,10 @@
+py_compile tests/features_dhw.py: OK
+shows_a_cycle baseline on _r12_table (6 rows): [(True, True), (False, False), (False, False), (True, True), (False, False), (False, False)]
+hold_steps(own, 0.25)=0, hold_steps(shared, 0.25)=2, hold_steps(combi=True limited=False, 0.25)=0
+shows_a_cycle(combi=True limited=False, [60.0, 55.0, 59.5, 58.0], 60.0, 0.25)=True
+shows_a_cycle CMP_BOUND (run > wanted) fails on _r12_table: 2/6
+dhw_cycle_temp baseline: (58.0, 62.0, None)
+dhw_cycle_temp CLAMP_DROP on (setpoint=55.0, legionella=58.0): 55.0 (expected 58.0)
+dhw_cycle_temp RETURN_DEL on active cycle params: None
+typing_ruler.py --mypy: refused (mypy 2.4.1, homeassistant-stubs 2026.9.3, scipy-stubs absent)
+Host-load cancellations: full tests/features_dhw.py, tests/guard_pins.py, tests/structure.py, and mutant_run.py --copy-tree timed out/cancelled while concurrent replay.py/stress.py jobs saturated all 4 cores; orphaned child processes cleaned up.
