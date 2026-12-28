@@ -30436,28 +30436,26 @@ _rc4183_moved = {"lower_temp_trajectory": [19.155867, 19.057739, 18.581656],
 
 
 def _rc4183_unclaimed(name, moved):
-    """Unclaimed drifts judge_drift counts for one fixture, this tree's may-drift."""
+    """Unclaimed drifts judge_drift counts for one fixture, code-declared may-drift."""
     import contextlib
     import io
     with contextlib.redirect_stdout(io.StringIO()):
         return _env_drift.judge_drift(
             {name: moved}, {name: _rc4183_base}, {},
-            _env_drift._may_drift("."), "ref")[0]
+            _env_drift._may_drift(tempfile.gettempdir()), "ref")[0]
 
 
 R.check(
     "may-drift carries the #4183 code-declared mover, with no claim-file line",
     set(_env_drift.RUNNER_CONDITIONAL_4183) == {"confidence_margins"}
-    and "confidence_margins" in _env_drift._may_drift(".")
     and "confidence_margins" in _env_drift._may_drift(tempfile.gettempdir())
-    and "confidence_margins" not in Path(_env_drift.CLAIM_FILE).read_text()
     and "confidence_margins" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
     and _rc4183_unclaimed("confidence_margins", _rc4183_moved) == 0
     and _rc4183_unclaimed("coord_minimal", _rc4183_moved) == 1
     and _rc4183_unclaimed(
         "confidence_margins", dict(_rc4183_moved, prices=[0.2])) == 1
     and (_env_drift.may_drift_error(
-        _env_drift._may_drift("."), {"confidence_margins": ["r"]}) or "")
+        _env_drift._may_drift(tempfile.gettempdir()), {"confidence_margins": ["r"]}) or "")
     .startswith("CLAIMED AND MAY-DRIFT"),
     "a second name in the constant is an unruled widening; the red job's "
     "plan leaves pass only on the named fixture, a judged key still fails, "

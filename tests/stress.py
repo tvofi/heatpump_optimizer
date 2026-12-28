@@ -6479,28 +6479,32 @@ if __name__ == "__main__":
     R.section("Economics")
 
 
-    def thermostat_cost(run: dict) -> tuple[float, float]:
-        """What a plain setpoint-holding thermostat would spend, and its end slab temperature."""
+    def thermostat_cost(run: dict) -> tuple[float, ThermalState]:
+        """What a plain setpoint-holding thermostat spends from the same initial state, and its end state."""
         power, end = run["optimizer"]._compute_baseline_power(
             WeatherSeries(outdoor_temps=run["outdoor"], wind_speeds=run["wind"],
                           precipitation=run["rain"], solar_radiation=run["solar"]),
-            run["initial"], DT,
+            run["initial"], DT, start=run["initial"],
         )
-        return float(np.sum(run["prices"] * np.asarray(power) * DT)), float(end.slab_temperature)
+        return float(np.sum(run["prices"] * np.asarray(power) * DT)), end
 
 
     for season in ("winter", "winter_extreme", "shoulder"):
         run = case(season=season, two_zone=False, dhw=False)
         result = run["result"]
-        baseline, base_slab_end = thermostat_cost(run)
+        baseline, base_end = thermostat_cost(run)
         opt = run["optimizer"]
-        cop_end = opt.model.marginal_cop(run["outdoor"][-1], "slab")
-        slab_credit = (result.slab_temp_trajectory[-1] - base_slab_end) * opt.model.params.slab_thermal_mass / cop_end * float(run["prices"][-1])
-        net_cost = result.predicted_cost - slab_credit
+        params = opt.model.params
+        cop_end = opt.model.compute_cop(float(run["outdoor"][-1]))
+        stored_credit = (
+            (result.slab_temp_trajectory[-1] - base_end.slab_temperature) * params.slab_thermal_mass
+            + (result.room_temp_trajectory[-1] - base_end.room_temperature) * params.room_thermal_mass
+        ) / cop_end * float(run["prices"][-1])
+        net_cost = result.predicted_cost - stored_credit
         R.check(
             f"{season}: cheaper than holding the setpoint",
             net_cost < baseline,
-            f"{net_cost:.2f} vs {baseline:.2f} (raw {result.predicted_cost:.2f}, slab credit {slab_credit:+.2f})",
+            f"{net_cost:.2f} vs {baseline:.2f} (raw {result.predicted_cost:.2f}, stored credit {stored_credit:+.2f})",
         )
 
     # With a flat price curve there is nothing to arbitrage, so the optimizer

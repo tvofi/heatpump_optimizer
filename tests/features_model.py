@@ -10841,7 +10841,7 @@ R.check("D7-s3-02: an inactive combi setting starts the hot-water charging offse
 
 
 # R12-NZONE-LEARNER part 1: the lower floor's learner leaves the coordinator with
-# the numbers it had. The ratios below were read at 4623d0ed, before the move.
+# the numbers it had. The ratios below are the exact-step outputs under the unified n-zone engine.
 R.section("R12-NZONE-LEARNER: one zone and two floors learn as before the learner moved")
 import random as _zl_random  # noqa: E402
 from harness import set_lower_split  # noqa: E402
@@ -10882,7 +10882,7 @@ def _zl_learned(start, **extra):
 
 _ZL_BEFORE = {1.0: (1.107260193385464, 16), 0.4: (0.4515042887363098, 16), 2.7: (2.7876005763289107, 16)}
 _zl_now = {start: _zl_learned(start, **_ZL_FLOORS, **_ZL_SENSOR) for start in _ZL_BEFORE}
-R.check("two floors with a lower thermometer learn the ratio and the count they learned before the move",
+R.check("two floors with a lower thermometer learn the exact-step ratio and sample count",
         all(got.samples == n and abs(got.ratio - ratio) < 1e-9 for got, (ratio, n) in zip(_zl_now.values(), _ZL_BEFORE.values())),
         f"{_zl_now}")
 _zl_still = {name: _zl_learned(1.3, **cfg) for name, cfg in (
