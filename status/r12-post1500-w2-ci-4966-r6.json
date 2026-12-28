@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-ci-4966-r6",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T16:46:52Z"
+  "state": "done",
+  "updated_at": "2026-12-28T17:05:43Z",
+  "pushed_refs": [
+    "refs/heads/probe/ci-4966-7051b43e@aadca7349aa53c93ffd0699ff5a576feaaf55134"
+  ],
+  "note": "ciproxy PASS (all 6 checks rc=0): structure, closure_no_copies, comment_ratchet (1909->1907), guard_pins (661/661), features_model (751/751), mutation_table --scope changed --max 0 (247/247 empty pool)"
 }
