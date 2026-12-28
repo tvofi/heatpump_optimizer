@@ -1394,7 +1394,7 @@ def _lbfgsb_run(
         )
         jac = True
     # The unit stride is for any descent; here it serves the ones whose slope needs it, those that price a store's shortfall.
-    short = getattr(getattr(batch_objective, "asks", batch_objective), "keywords", {}).get("store_short")
+    short = t.keywords.get("store_short") if isinstance(t := getattr(batch_objective, "asks", batch_objective), partial) else None
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
         _unit_stride_minimize if jac and short is not None else _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
