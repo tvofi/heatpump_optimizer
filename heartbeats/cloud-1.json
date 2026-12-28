@@ -1,7 +1,7 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-28T23:04:12Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T23:04:38Z",
+  "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
@@ -9,7 +9,7 @@
     "r12-post1500-w3-pin-batch-e-s1of4-v2",
     "r12-post1500-p0-pin-4952-r9g-m05of12"
   ],
-  "load_avg": "6.24",
-  "mem_free_mb": 12556,
-  "note": "3 active subagent(s); claimed r12-post1500-p0-pin-4952-r9g-m05of12"
+  "load_avg": "6.47",
+  "mem_free_mb": 12528,
+  "note": "polling queue"
 }
