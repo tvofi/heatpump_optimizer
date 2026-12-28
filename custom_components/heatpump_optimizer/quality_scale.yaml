@@ -202,7 +202,7 @@ rules:
       One half of the rule does not hold. The integration's library "must be
       typed as well, and ship a py.typed file", and hassfest asks the same of
       every manifest requirement or a types- stub package for it:
-      threadpoolctl ships neither (optimizer.py resolves it by name for that
+      scipy and threadpoolctl ship neither (optimizer.py resolves them by name for that
       reason), so the row is todo and the manifest carries the tier
       tests/entities.py derives from the rows (D10-s3-01). What holds: the
       integration ships py.typed (qs_py_typed_files=1); every entry

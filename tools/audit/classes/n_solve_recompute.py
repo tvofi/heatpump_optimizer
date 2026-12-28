@@ -1,9 +1,10 @@
 """N-solve-recompute sweep enumerator (round 11, SW2).
 
-Seam: a call site in the package that makes the planner solve run --
-a coordinator refresh (async_request_refresh / async_refresh /
-async_refresh_now), async_run_optimization, _await_optimize or
-optimize_in_process -- outside the coordinator's own update body.  Each
+Seam: a call or argument matched by name alone against TRIGGERS
+(async_request_refresh, async_refresh, async_refresh_now,
+async_run_optimization, _await_optimize, optimize_in_process) outside
+_async_update_data. Name-only matching also lists non-planner calls
+such as self._open_meteo.async_refresh. Each
 seam is one trigger of a full solve; the sweep then asks whether the
 trigger's purpose needs the solve it buys (D9-s1-01: a diagnose press
 re-solves to publish an analysis that needs none).
@@ -47,7 +48,7 @@ def seams(root):
             if isinstance(node, ast.Call):
                 f = node.func
                 name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
-                if name is None:  # passed as an argument: run_in_executor(optimize_in_process, ...)
+                if name is None:  # non-name callable; node.args is matched below for every call
                     pass
                 hits = [name] if name in TRIGGERS else []
                 for a in node.args:
