@@ -101,7 +101,7 @@ def plan_horizon(
 
     def column(values: Any, offset: int = 0, fill: Any = None) -> list[Any]:
         flat = values[offset:offset + n] if values is not None and len(values) else []  # one flat run: no recursion a value
-        have = [v.item() if isinstance(v, np.generic) else v for v in flat]
+        have = flat.tolist() if isinstance(flat, np.ndarray) else [v.item() if isinstance(v, np.generic) else v for v in flat]
         return have + [fill] * (n - len(have))
 
     zones = result.zone_trajectories(params.two_zone_enabled)

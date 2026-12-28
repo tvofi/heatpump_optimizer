@@ -4328,21 +4328,19 @@ class ThermalModel:
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
             draw_i, hum_i = float(dhw_draw_rates[i]), step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
-            level = sp_i + dw_i
-            dhw_level = dw_i if dhw_alone else level
-            step = partial(
-                self.simulate_step,
-                state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
-                ext_kw[i], targets[i],
-                hum_i, float(hours[i]) if gains_hours_matter else None, source=lift[i],
-                room_heat_kw=rooms[i],
-                level_kw=level, limits=limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i))
-            exo_i = 0.0
+            level, lim_i = sp_i + dw_i, limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
+            dhw_level, hr_i = (dw_i if dhw_alone else level), (float(hours[i]) if gains_hours_matter else None)
             if store is not None:
-                exo_i = _combi_flux_beside(
-                    store, state.buffer_tank_temperature, dw_i, step, draw_i,
-                    partial(dhw_charge_kw, self, state.buffer_tank_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level), dt_hours)
-            state = step(buffer_exo_kw=exo_i)
+                step = partial(self.simulate_step, state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i],
+                               solar_radiation[i], dt_hours, ext_kw[i], targets[i], hum_i, hr_i, source=lift[i],
+                               room_heat_kw=rooms[i], level_kw=level, limits=lim_i)
+                exo_i = _combi_flux_beside(store, state.buffer_tank_temperature, dw_i, step, draw_i, partial(
+                    dhw_charge_kw, self, state.buffer_tank_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level), dt_hours)
+                state = step(buffer_exo_kw=exo_i)
+            else:
+                state = self.simulate_step(state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i],
+                                           solar_radiation[i], dt_hours, ext_kw[i], targets[i], hum_i, hr_i,
+                                           source=lift[i], room_heat_kw=rooms[i], level_kw=level, limits=lim_i, buffer_exo_kw=0.0)
             source_kw[i] = self._step_source_kw
 
             if coil and state.wood_tank_temperature is not None:
