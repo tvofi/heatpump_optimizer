@@ -1,0 +1,31 @@
+  ok   R12-SEAM-money-tariff a descent's peak slopes under the highest window
+  ok   R12-SEAM-money-tariff capacity envelope guard
+  ok   R12-SEAM-kernel-time accuracy replay/from_dict/_stored_promise
+  ok   R12-SEAM-kernel-time coordinator _stored_isoformat/_outage_reading/_immersion_dhw_margin
+  ok   R12-SEAM-kernel-time dhw_approach source_stamp/passed_minutes
+  ok   R12-SEAM-kernel-time disinfection release boundary
+  ok   R12-SEAM-kernel-time draw_range take_pass SEGMENT_MAX_MIN
+  ok   R12-SEAM-kernel-time duty_switch served_leg boundary
+  ok   R12-SEAM-kernel-time fault_hold holding boundary
+  ok   R12-SEAM-kernel-time heat_curve _age_s
+  ok   R12-SEAM-kernel-time plan_step covering_index DST/bounds
+  ok   R12-SEAM-kernel-time price_tiles take bounds
+  ok   R12-SEAM-kernel-time pump_arbiter _leased boundary
+  ok   R12-SEAM-kernel-time snapshots due boundary
+  ok   R12-SEAM-kernel-time supply_hold _ends_soon boundary
+  ok   R12-SEAM-kernel-time an entry holds until the next begins
+  ok   R12-SEAM-kernel-time an inner gap wider than its predecessor's span is still covered
+  ok   R12-SEAM-kernel-time the last entry's end is excluded, one predecessor's span on
+  ok   R12-SEAM-kernel-time a lone entry holds for the lone span
+  ok   R12-SEAM-kernel-time epoch seconds read the same
+  ok   R12-SEAM-kernel-time both ends of the UTC range are stored instants
+  ok   R12-SEAM-kernel-time past either end is none
+  ok   R12-SEAM-kernel-time a naive stamp kept naive is no range question
+  ok   R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
+  ok   R12-MUTATION scenario_offer control: a scenario already on keeps its stored entity
+  ok   R12-MUTATION scenario_offer an entity scenario with no entity asks for no state
+  ok   R12-MUTATION scenario_offer a flat scenario does not read the entity stored beside it
+  ok   R12-MUTATION scenario_offer control: an entity scenario reads its entity
+
+ALL 658 GUARD PIN CHECKS PASSED
+guard_pins exit=0

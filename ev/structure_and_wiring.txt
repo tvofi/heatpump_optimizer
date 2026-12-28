@@ -1,0 +1,45 @@
+=== tests/structure.py ===
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at d8f38327b872) ##########
+  ok   class_excess_loc 15335 <= 15335
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 123 <= 123
+  ok   coordinator_module_reach 12 <= 12
+  ok   coordinator_multiassigned_attrs 89 <= 89
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 1 <= 1
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 2 <= 2
+  ok   inherited_excess_loc 765 <= 765
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 6558 <= 6558
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 11 <= 11
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 19661 <= 19661
+  ok   name_kept_members 34 <= 34
+  ok   seam_cut_total 398 <= 398
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+structure exit=0
+=== tests/guard_pins.py ===
+Traceback (most recent call last):
+  File "./tests/guard_pins.py", line 32, in <module>
+    import heatpump_optimizer.legionella as legionella_mod
+  File "./custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+guard_pins exit=1
+=== selftest_wiring.py --check ===
+selftest_wiring: 184 self-testing, 184 wired, 0 unwired
+selftest_wiring: 5 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+selftest_wiring exit=0
