@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-4955-head",
+  "kind": "fix-review",
+  "pr": "4955",
+  "ref": "refs/heads/fix/r12-batch-tools-4",
+  "head": "baa13de515e4454a47240fea417de131ed2d02d8",
+  "nonce": "0ed3bf11b521d8e1f260aaa017e714d8",
+  "created_at": "2026-12-28T16:18:14Z",
+  "priority": 1,
+  "prompt": "Adversarial fix-review (dev/governance/roles/fix-review.md) for PR #4955 (Tools Batch 4) at baa13de515e4454a47240fea417de131ed2d02d8 (refs/heads/fix/r12-batch-tools-4) vs origin/main. Verify code, tests, self-tests, and policy checks; publish verdict.md to refs/heads/probe/rev-4955-0ed3bf11."
+}
