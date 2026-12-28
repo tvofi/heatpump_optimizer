@@ -1,7 +1,6 @@
 {
-  "job_id": "r12-post1500-w3-fix-and-rev-batch-t-r5",
   "state": "claimed",
-  "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:21:08Z",
-  "note": "claimed"
+  "worker_conv": "cloud-5",
+  "updated_at": "2026-12-28T22:21:27Z",
+  "note": "claimed by cloud-5"
 }
