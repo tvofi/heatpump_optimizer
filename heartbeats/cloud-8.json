@@ -1,14 +1,11 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T17:11:29Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T14:57:42Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": [
-    "fix-r12-seam-solver-tank-credit-r5",
-    "fix-r12-owner-emitter-p2-r3"
-  ],
-  "load_avg": 5.01,
-  "mem_free_mb": 13548,
-  "note": "rev-4965-docs8 done; 2 active"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 5.46,
+  "mem_free_mb": 13527,
+  "note": "requeued tank-credit-r5 and emitter-p2-r3 after sandbox shutdown; polling"
 }

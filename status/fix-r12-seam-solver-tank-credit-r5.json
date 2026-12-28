@@ -1,7 +1,8 @@
 {
   "job_id": "fix-r12-seam-solver-tank-credit-r5",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-8",
-  "updated_at": "2026-12-27T16:57:38Z",
-  "note": "claimed"
+  "updated_at": "2026-12-28T14:57:42Z",
+  "note": "BLOCKED: sandbox daily time allowance exhausted before push; 6 rebased commits and uncommitted fixes ready in worktree"
 }
