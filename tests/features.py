@@ -42190,7 +42190,8 @@ _lg_hold_gap = _lg_coord(dhw_free_disinfection_enabled=True)
 _lg_cycle_obs(_lg_hold_gap, [55.0, 58.0, 59.6])
 R.check(
     "…raises 'cannot reach temperature' below the 0.5 K hold margin (59.2 °C), and none once inside it when only the hold fell short (59.6 °C)",
-    any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_gap.hass, "issues", [])) and _lg_hold_gap._legionella.last_cycle == _LG_LAST and _lg_hold_gap._legionella.attempt_peak == 59.6 and not any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_hold_gap.hass, "issues", [])),
+    any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_gap.hass, "issues", []))
+    and _lg_hold_gap._legionella.last_cycle == _LG_LAST and _lg_hold_gap._legionella.attempt_peak == 59.6 and not any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_hold_gap.hass, "issues", [])),
     f"59.2 issues={[i[1] for i in getattr(_lg_gap.hass, 'issues', [])]} 59.6 issues={[i[1] for i in getattr(_lg_hold_gap.hass, 'issues', [])]}",
 )
 # With the flag off the observer credits at 59.0, so nothing is recorded here.
