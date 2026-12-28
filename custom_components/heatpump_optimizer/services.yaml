@@ -8,7 +8,8 @@
 # a non-admin user's call raises Unauthorized, an automation's runs):
 # set_thermal_parameters, apply_schedule, apply_topology, assign_entity,
 # factory_reset, debug_collect, reset_heat_loss_learners,
-# restore_learned_snapshot. Every other action is open to every user.
+# restore_learned_snapshot, export_tuning_brief, suggest_settings. Every other
+# action is open to every user.
 run_optimization:
   # No fields to describe: SERVICE_SCHEMA_RUN_OPTIMIZATION is vol.Schema({}).
   # The name and description live in the translation catalogues like every

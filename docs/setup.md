@@ -108,7 +108,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
 
 [7] Read each refresh for the buffer tank and a combi store; while the sensor is absent, unavailable or stale, the tank room temperature number applies.
 
-[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when the firewood price is known (`saving_wood_cost` is `estimated` when priced, `not_counted` when unpriced).
+[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` when missing price/sensors leave it uncounted).
 
 [9] A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it.
 
