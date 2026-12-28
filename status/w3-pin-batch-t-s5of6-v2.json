@@ -1,1 +1,8 @@
-{"state": "cancelled", "updated_at": "2026-12-28T21:59:16Z", "note": "cancelled: 0914beb has baseline red in tests/features_cycle.py (rc=1 failed=2); awaiting r12-batch-t-r4"}
+{
+  "job_id": "w3-pin-batch-t-s5of6-v2",
+  "state": "failed",
+  "worker": "cloud-3",
+  "updated_at": "2026-12-28T22:34:51Z",
+  "pushed_refs": [],
+  "note": "Blocked: MUTATION TABLE INCONCLUSIVE (baseline red in tests/features_cycle.py at 0914beb31d44, rc=1 failed=2: solve_gate.solve_finished reads work_budget/work_spent/solve_time_ms/work_dropped missing on _SpResult at tests/features_cycle.py:1207-1216). Nothing pushed."
+}
