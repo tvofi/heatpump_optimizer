@@ -1,19 +1,18 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:40:45Z",
+  "updated_at": "2026-12-28T22:43:06Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-post1500-p0-pin-4952-r9g-m01of12",
     "r12-post1500-p0-pin-4952-r9g-m02of12",
     "r12-post1500-w3-rev-and-ci-batch-v-unified"
   ],
   "load_avg": [
-    26.37,
-    23.41,
-    19.77
+    24.53,
+    23.8,
+    20.43
   ],
-  "mem_free_mb": 1908,
-  "note": "busy; 3/3 active"
+  "mem_free_mb": 3523,
+  "note": "requeued m01of12 (600s timeout); 2/3 active"
 }
