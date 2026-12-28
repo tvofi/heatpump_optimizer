@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-rev-batch-v-strings",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T18:20:05Z",
-  "updated_at": "2026-12-28T18:20:05Z"
+  "updated_at": "2026-12-28T18:53:33Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-v-strings-b7eca035"
+  ],
+  "note": "Fix review: merge 426a32b2bf8bb49832cb018d68e6ab8ebc99a7fd pushed to refs/heads/probe/rev-batch-v-strings-b7eca035 (798c97471f; 2308 keys/0 drops across 7 locales, config_flow_steps 1339/1339, setup_check 302/302, guard_pins 668/668, structure/comment_ratchet/policy_lint/ref_privacy OK)"
 }
