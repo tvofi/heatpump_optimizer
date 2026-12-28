@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-rev-batch-i2-r6",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T15:04:58Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-i2-r6-368bc09c"
+  ],
+  "updated_at": "2026-12-28T15:20:49Z",
+  "note": "Fix review: blocked 3c285eac26 (a703f15e2cad) merge-regression dropping P08/P14/P09"
 }
