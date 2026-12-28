@@ -1,0 +1,32 @@
+head: baeae985f3951382f1e398ad3e1335f06a146f3c
+parents: 06ac2a1756f7f3a07a16ca602dab6d4957430d76 0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+origin/main: 0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+previous_main_in_06ac: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+merge_tree_vs_origin_main: afd673858c46aca65b60f420bccf962825cf4196 (exit 0)
+dev/governance/roles/ diff vs origin/main: empty
+protected files (VERSION, manifest.json, RELEASE_NOTES.md) diff vs origin/main: empty
+
+content-only diff (4b559714..06ac2a1756) vs (0a62438dcd..baeae985f3) excluding budget JSONs and index/@@ headers: EMPTY
+
+tests/features.py line counts:
+  4b559714:   105524 (manifest 105525)
+  06ac2a1756: 105518 (manifest 105519, delta -6)
+  0a62438dcd: 105357 (manifest 105357)
+  baeae985f3: 105351 (manifest 105351, delta -6)
+features_freeze.tree_refusals(): []
+
+tests/structure_budgets.json:
+  4b559714:   module_excess_loc=19661 class_excess_loc=15335 duplication_copies=1
+  06ac2a1756: module_excess_loc=19655 class_excess_loc=15234 duplication_copies=0
+  0a62438dcd: module_excess_loc=19640 class_excess_loc=15335 duplication_copies=1
+  baeae985f3: module_excess_loc=19634 class_excess_loc=15234 duplication_copies=0
+  remerge-diff: LEDGER-MERGE resolved tests/structure_budgets.json: 19661 + (-6) + (-21) = 19634
+
+budget_raise_gate.py --base origin/main --head baeae985f3951382f1e398ad3e1335f06a146f3c --pr 4964:
+  RESULT budget_raises=0 count
+  PASS: no budget raise; no owner review is owed
+
+review_carry.py:
+  06ac2a175 -> baeae985f: FRESH-REVIEW (non-automatic merge of tests/features_frozen_budgets.json)
+  5303cc16f -> baeae985f: FRESH-REVIEW
+  d0eadbba6 -> baeae985f: FRESH-REVIEW

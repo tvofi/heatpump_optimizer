@@ -1,0 +1,42 @@
+mutation_table.py --scope changed --base origin/main --max 0 (rc=0):
+  247 unpinned site(s) of 11829 candidate sites, 247 at the ratchet base 0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af; the ledger agrees with the deterministic inventory
+  MUTATION TABLE -- scope changed: 5 production file(s) whose code this diff adds or modifies
+  no mutant is both generatable and drivable
+  MUTATION TABLE PASSED (empty pool)
+
+guard_pins.py (rc=0):
+  ALL 662 GUARD PIN CHECKS PASSED
+
+closure.py no-copies (rc=0):
+  closure: no test file defines a symbol production also defines
+
+env_drift.py --claims-only origin/main (rc=0):
+  claims hygiene: origin/main ok
+
+env_drift.py --all origin/main:
+  TIMED OUT at 10m command timeout (exit -1) under 4-core CPU contention from concurrent CI runs on host.
+  OPENBLAS_CORETYPE=SkylakeX: import numpy reports Core: SkylakeX, but 64x64 matmul fails with SIGILL (rc=132). Host CPU flags show avx2/fma and no avx512*.
+
+tests/features_plan.py:
+  Full script timed out at 10m command timeout (exit -1) under the same host CPU contention.
+  Targeted execution of lines 11723-11966 verbatim (rc=0):
+    6/6 ok: one frame around both solve paths (R12-MOVE-M6-SOLVE-FRAME)
+    11/11 ok: R12-OWNER-NIGHT-MINIMUM: night_min_offset floor and comfort band
+    ALL 17 BATCH L TARGETED PASSED
+
+tests/golden/config_flow.json diff (0a62438dcd -> baeae985f3): 5 additive leaves:
+  _initial.temperature.night_min_offset (added)
+  comfort.band.fields.night_min_offset (added)
+  _seeded.comfort.band.fields.night_min_offset (added)
+  find_setting.setting.config.options: 227 -> 228, added=['comfort/night_min_offset'], removed=[]
+  _seeded.find_setting.setting.config.options: 263 -> 264, added=['comfort/night_min_offset'], removed=[]
+
+translations parity (vs strings.json):
+  da.json: missing=0 extra=0 nmo=4 nbl=5
+  de.json: missing=0 extra=0 nmo=4 nbl=5
+  en.json: missing=0 extra=0 nmo=4 nbl=5
+  fi.json: missing=0 extra=0 nmo=4 nbl=5
+  nb.json: missing=0 extra=0 nmo=4 nbl=5
+  sv.json: missing=0 extra=0 nmo=4 nbl=5
+
+tests/entities.py _error_codes (lines 18544-18551): omits "night_below_limit" (non-blocking).

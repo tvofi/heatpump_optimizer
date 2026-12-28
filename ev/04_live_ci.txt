@@ -1,0 +1,21 @@
+PR #4964: OPEN feat(r12): Batch L — R12-OWNER-NIGHT-MINIMUM + R12-MOVE-M6-SOLVE-FRAME
+PR headRefName: fix/r12-batch-l
+PR headRefOid: 5303cc16fbdbc42c10c860c150be9b21d256b4d7
+PR mergeable: CONFLICTING mergeStateStatus: DIRTY
+PR check-runs at 5303cc16fbdb: 43 total, 42 SUCCESS/SKIPPED, 1 CANCELLED (sweep-self)
+PR comments: 0
+PR reviews:
+  2026-12-27T16:42:52Z APPROVED (standing mandate 7995383668, head 62fecd61d359; does not mention 65915c84f67f)
+  2026-12-27T22:10:19Z APPROVED (standing mandate 7995383668, head 062f6914c7c7; does not mention 65915c84f67f)
+
+Handoff head baeae985f3951382f1e398ad3e1335f06a146f3c check-runs: 0 total
+Prior review ref: refs/heads/probe/rev-4964-d3d65d48 (316ae88eaccb202fb5ca8ebbfda8fa7cb15069d2, 2026-12-27T17:08:52Z)
+  verdict: blocked d0eadbba678e4ec26eb88795badd408e18e085e0 metric-gamed (65915c84f67f)
+Autofix commits on branch history:
+  aaac929458 (2026-12-28T01:03:13Z): ci: pin killed mutants (9 files, includes EntryConfig.from_mapping.BOOLOP.6b269f15.json)
+  5303cc16fb (2026-12-28T06:01:52Z): ci: pin killed mutants (1 file: OptimizationConfig.get_temp_bounds.CLAMP_DROP.73594f74.json)
+4b559714..0a62438dcd first-parent commits merged into baeae985f3:
+  b1664ef07e Merge pull request #4976 from tvofi/record/autofix
+  c39e539356 Merge pull request #4975 from tvofi/handoff/selftest-absorb
+  0a62438dcd Merge pull request #4972 from tvofi/fix/r12-seam-actuation-feedback-p2-r3
+Overlap with Batch L files: strings.json, translations/*.json, docs/configuration.md, tests/entities.py, tests/features.py, tests/features_frozen_budgets.json, tests/structure_budgets.json (zero overlap in comfort_band.py, config_flow.py, const.py, entry_config.py, optimizer.py).

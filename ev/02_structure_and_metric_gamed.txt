@@ -1,0 +1,52 @@
+python3 -I tests/structure.py (rc=0):
+  RESULT class_excess_loc=15234 count
+  RESULT const_modules_over_50=4 count
+  RESULT coordinator_attrs=123 count
+  RESULT coordinator_module_reach=12 count
+  RESULT coordinator_multiassigned_attrs=89 count
+  RESULT coordinator_private_reach=0 count
+  RESULT dead_class_constants=4 count
+  RESULT dead_methods=0 count
+  RESULT dead_nested_functions=0 count
+  RESULT dead_top_level_symbols=0 count
+  RESULT duplication_copies=0 count
+  RESULT functions_cc_over_15=23 count
+  RESULT functions_cc_over_25=6 count
+  RESULT import_cycle_modules=0 count
+  RESULT in_function_copies=2 count
+  RESULT inherited_excess_loc=765 count
+  RESULT max_cc=44 count
+  RESULT max_class_loc=6558 count
+  RESULT max_method_loc=333 count
+  RESULT methods_over_150=11 count
+  RESULT methods_over_200=6 count
+  RESULT module_excess_loc=19634 count
+  RESULT name_kept_members=34 count
+  RESULT seam_cut_total=398 count
+  RESULT unloaded_package_imports=0 count
+  RESULT thread_factor=1.0 ratio
+  STRUCTURE RATCHET PASSED (25/25 ok)
+
+65915c84f67f ancestor of baeae985f3: TRUE
+ast.dump(..., include_attributes=False) identity (618ba99df8 -> 65915c84f67f):
+  config_flow.py:    4034 -> 4030 (-4 module LOC; HeatPumpOptimizerConfigFlow 686 -> 684, -2 class LOC) ast_same=True
+  const.py:          2089 -> 2087 (-2 module LOC) ast_same=True
+  entry_config.py:    687 ->  684 (+0 module LOC; EntryConfig 313 -> 310, -3 class LOC) ast_same=True
+  optimizer.py:      6816 -> 6812 (-4 module LOC) ast_same=True
+All 5 formatting hunks verified present verbatim in baeae985f3:
+  config_flow DEFAULT_ pack: True
+  config_flow vol.Schema pack: True
+  const.py CAP_LIMITED 1-line: True
+  entry_config.py parsed 2-line: True
+  optimizer.py REASON pack: True
+
+module_excess vs 0a62438dcd (limit 2000):
+  config_flow.py: 2032 -> 2030 (-2); without 65915c84f67f (-4) => +2
+  const.py:         87 ->   87 (+0); without 65915c84f67f (-2) => +2
+  entry_config.py:   0 ->    0 (+0); EntryConfig -3 class_excess_loc
+  optimizer.py:   4815 -> 4811 (-4); without 65915c84f67f (-4) => +0
+  comfort_band.py:   0 ->    0 (+0)
+Total 65915c84f67f AST-identical delta: module_excess=-10, class_excess=-5
+Without 65915c84f67f:
+  module_excess_loc = 19634 - (-10) = 19644 vs origin/main budget 19640 (+4)
+  class_excess_loc  = 15234 - (-5)  = 15239 vs origin/main budget 15335 (-96)
