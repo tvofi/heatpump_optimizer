@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-4961-r5",
+  "kind": "fix-review",
+  "pr": "4961",
+  "ref": "refs/heads/handoff/r12-pr4961-r5",
+  "head": "483b4932dacebc0409d24063dca70b67be042990",
+  "nonce": "cb42d945fee9738de85ac7a3a93584de",
+  "created_at": "2026-12-28T16:52:13Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review (dev/governance/roles/fix-review.md) for PR #4961 r5 (Tools Batch 7) at 483b4932dacebc0409d24063dca70b67be042990 (refs/heads/handoff/r12-pr4961-r5) over delta 7473c797ea7e6ae6ae50b4d11a461b37458074a0..483b4932dacebc0409d24063dca70b67be042990 against prior blocking verdict origin/probe/rev-4961-2c1f8745. Verify prepr.sh tests/golden.py fix, finder_overlap.py validation bounds + 37 mutants, tests/card.mjs P869 4 lexical fixes + mutants, bugclasses.json line pin, and clean merge with origin/main 0a62438dcd9d; publish orphan verdict.md to refs/heads/probe/rev-4961-cb42d945."
+}
