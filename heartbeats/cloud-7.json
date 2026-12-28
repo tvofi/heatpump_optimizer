@@ -1,15 +1,15 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:17:28Z",
+  "updated_at": "2026-12-28T22:20:53Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
   "load_avg": [
-    17.89,
-    16.95,
-    13.68
+    12.93,
+    15.45,
+    13.79
   ],
-  "mem_free_mb": 9745,
-  "note": "requeued pin-4952-r9g-s2-v2 (10m timeout); 0/3 active"
+  "mem_free_mb": 8917,
+  "note": "polling; 0/3 active"
 }
