@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-4958-on-d2",
+  "kind": "review",
+  "pr": "4958",
+  "ref": "refs/heads/handoff/r12-pr4958-on-d2",
+  "head": "6b73fcb2e20",
+  "nonce": "243ccf661494ffead752f2cbad3cfa06",
+  "created_at": "2026-12-28T15:52:09Z",
+  "priority": 1,
+  "prompt": "Adversarial fix-review of PR #4958 (R12-LEDGERED-SURVIVORS, 210 triaged survivors, Fixes #3800) rebased onto D2 r9f at refs/heads/handoff/r12-pr4958-on-d2. Verify mutation_table.py --scope changed --base origin/handoff/r12-pr4952-r9f, survivor/killed_by collisions = 0, structure.py, closure.py no-copies, guard_pins.py, and affected test scripts. Push verdict.md + ev/ to refs/heads/probe/rev-4958-243ccf66.\n\nUse bus-nonce: 243ccf661494ffead752f2cbad3cfa06 in verdict.md if review."
+}

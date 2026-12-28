@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-4963-r4",
+  "kind": "review",
+  "pr": "4963",
+  "ref": "refs/heads/handoff/r12-pr4963-r4",
+  "head": "84d5833db0cb7cd01cb2701d825f99753f93cc40",
+  "nonce": "69da87c5f4916fe7ba6f3c607269a79f",
+  "created_at": "2026-12-28T15:52:09Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review of PR #4963 (Tools Batch 6) r4 at 84d5833db0cb7cd01cb2701d825f99753f93cc40 (parent 2ba4f9dd0899): verify 379 dev/audit/harnesses/*.py entries added to closures[tests/entities.py], prepr.sh zz_planted.mjs pinert fix (prepr.sh --self-test 632/632), closure.py selftest 137/137, structure.py, policy_lint.mjs, and 0 UNDER-SCOPED predictions. Push verdict.md + ev/ to refs/heads/probe/rev-4963-69da87c5.\n\nUse bus-nonce: 69da87c5f4916fe7ba6f3c607269a79f in verdict.md if review."
+}

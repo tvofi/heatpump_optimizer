@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-batch-u-r3",
+  "kind": "ciproxy",
+  "pr": "batch-u-r3",
+  "ref": "refs/heads/handoff/r12-batch-u-r3",
+  "head": "2abde70f2c5017ade494749929a86b136db18d6d",
+  "nonce": "f92e6ee066c961201b2fbb1f2d7bc249",
+  "created_at": "2026-12-28T15:52:09Z",
+  "priority": 1,
+  "prompt": "Stand-in CI for Batch U r3 (2abde70f2c5017ade494749929a86b136db18d6d vs b1664ef07e3): run selftest_wiring.py --check, install_replay.py --self-test, structure.py, closure.py no-copies, comment_ratchet.py, ci_predict.py, tests/entities.py. Push CI-RECEIPT.md + logs/ to refs/heads/probe/ci-batch-u-r3-2abde70f.\n\nUse bus-nonce: f92e6ee066c961201b2fbb1f2d7bc249 in verdict.md if review."
+}

@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-batch-u-r3",
+  "kind": "review",
+  "pr": "batch-u-r3",
+  "ref": "refs/heads/handoff/r12-batch-u-r3",
+  "head": "2abde70f2c5017ade494749929a86b136db18d6d",
+  "nonce": "f489a13ffa0a55a354a852846b034233",
+  "created_at": "2026-12-28T15:52:09Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review of Batch U r3 (2abde70f2c5017ade494749929a86b136db18d6d, base origin/main b1664ef07e3) against prior block probe/rev-batch-u-r2-864fbae9: verify governance.yml install-replay removed, tests.yml replay-job step restored, install_replay.py options:null & _same(1,True) & Probe.copying fixed, selftest_wiring.py --check 185/185, install_replay.py --self-test 20/20, structure.py, closure.py no-copies, comment_ratchet.py, ci_predict.py. Push verdict.md + ev/ to refs/heads/probe/rev-batch-u-r3-f489a13f.\n\nUse bus-nonce: f489a13ffa0a55a354a852846b034233 in verdict.md if review."
+}

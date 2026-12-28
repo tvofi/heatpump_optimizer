@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-4961-head",
+  "kind": "review",
+  "pr": "4961",
+  "ref": "refs/heads/fix/r12-batch-tools-7",
+  "head": "7473c797ea7e6ae6ae50b4d11a461b37458074a0",
+  "nonce": "2c1f87455076432eb754b19094849da9",
+  "created_at": "2026-12-28T15:52:09Z",
+  "priority": 1,
+  "prompt": "Adversarial fix-review of PR #4961 (Tools Batch 7: finder-pairs + P849/P850/P851/P852/P869) at live head 7473c797ea7e6ae6ae50b4d11a461b37458074a0 (base origin/main b1664ef07e3). Verify policy_lint.mjs --budgets, brief_lint.mjs, structure.py, closure.py no-copies, guard_pins.py, selftest_wiring.py --check, merge-tree clean. Push verdict.md + ev/ to refs/heads/probe/rev-4961-2c1f8745.\n\nUse bus-nonce: 2c1f87455076432eb754b19094849da9 in verdict.md if review."
+}
