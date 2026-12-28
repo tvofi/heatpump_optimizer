@@ -624,6 +624,11 @@ class ThermalParameters:
         return self.lower_floor_heat_loss * self.lower_floor_loss_ratio
 
     @property
+    def zones(self) -> tuple[ZoneGroupSpec, ...]:
+        """The house's zones in order: its configured groups, or the one zone or two floors that stand in for them."""
+        return self.zone_groups or legacy_zone_groups(self)
+
+    @property
     def nzone_active(self) -> bool:
         """Whether the house runs its configured zone groups, whatever its other zone settings say."""
         return self.zone_groups != ()
@@ -644,43 +649,34 @@ class ThermalParameters:
 
     @property
     def zone_heat_losses(self) -> tuple[float, ...]:
-        """Each zone group's loss after the learned redistribution, kW/°C: its
-        share of the house's configured loss, before the learned scale."""
-        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))
+        """Each zone's loss after the learned redistribution, kW/°C, before the learned scale."""
+        ratios = self.zone_loss_ratios if self.zone_groups else (1.0, self.lower_floor_loss_ratio)
+        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, ratios))
 
     @property
     def zone_loss_bases(self) -> tuple[float, ...]:
-        """Each zone group's share of the house's configured loss, kW/°C: what its learned ratio multiplies."""
-        house = (self.upper_floor_heat_loss + self.lower_floor_heat_loss if self.two_zone_enabled
-                 else self.heat_loss_coefficient)
-        shares = sum(g.ua_share for g in self.zone_groups)
+        """Each zone's configured loss, kW/°C, which its learned ratio multiplies. Configured
+        groups state weights: they divide the loss the one zone or the two floors state."""
+        own = tuple(g.ua_share for g in legacy_zone_groups(self))
+        if not self.zone_groups:
+            return own
+        house, shares = sum(own), sum(g.ua_share for g in self.zone_groups)
         return tuple(house * g.ua_share / shares for g in self.zone_groups)
 
     @property
     def house_heat_loss_base(self) -> float:
         """The whole house's configured loss, kW/°C, before the learned scale.
 
-        Both zones with the learned split where there are two, so a figure
-        built on it is the loss the dynamics actually use.
+        Every zone at its learned ratio, so a figure built on it is the loss
+        the dynamics actually use.
         """
-        if self.nzone_active:
-            return sum(self.zone_heat_losses)
-        if self.two_zone_enabled:
-            return self.upper_floor_heat_loss + self.lower_floor_heat_loss_learned
-        return self.heat_loss_coefficient
+        return sum(self.zone_heat_losses)
 
     @property
     def envelope_thermal_mass(self) -> float:
-        """Heat capacity inside the envelope as the dynamics store it, kWh/°C.
-
-        The zones -- or the single room -- and the emitter slab between them:
-        the stores the house's loss drains (R10-SCORES). The room mass alone
-        left out the slow mass ``presets.derive`` puts in the slab of a
-        floor-heated house, and on a two-zone house is a mass the two-zone
-        step never reads.
-        """
-        groups = self.zone_groups or legacy_zone_groups(self)
-        return sum(g.thermal_mass_kwh_per_k for g in groups) + sum(g.slab_mass_kwh_per_k for g in groups)
+        """Heat capacity inside the envelope as the dynamics store it, kWh/°C: every
+        zone's air and slab, the stores the house's loss drains (R10-SCORES)."""
+        return sum(g.thermal_mass_kwh_per_k for g in self.zones) + sum(g.slab_mass_kwh_per_k for g in self.zones)
 
     #: Memo for `buffer_tank_heat_loss_coefficient`, keyed on its own inputs.
     #: `init=False` and `compare=False` so it is neither a constructor argument
@@ -3196,11 +3192,11 @@ class ThermalModel:
 
     def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on the house's loss."""
+        own behind a throttling valve at zero wind; else `flow_setpoint` on the house's loss."""
         p = self.params
-        if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not zone_bypasses_valve(p):
+        if p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
-        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.slab_fed_direct:
+        if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
                 self.effective_heat_loss_coefficient(p.heat_loss_coefficient), 0.0)
             return valve_flow_set(p, indoor_target, outdoor_temp, u, valve_ua(p), u_lower)

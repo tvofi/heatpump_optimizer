@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_let_go GUARD_OFF 2d4a51f5",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if held.let_go_by is None:",
-  "reason": "Measured by running tests/features_actuation.py on a clone at 05b0909199 with the line replaced by the ledger's own GUARD_OFF mutant (`if False:`): rc=0 failed=0 to rc=1 failed=1."
-}
