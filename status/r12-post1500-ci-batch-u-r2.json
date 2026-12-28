@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-ci-batch-u-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T15:17:25Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-u-7c9ae7af"
+  ],
+  "updated_at": "2026-12-28T17:43:27Z",
+  "note": "FAIL receipt pushed: 9aa9b8355541bec25e2f70da3fa42e81e410e5c5 (43/45 run.sh; entities.py 3/3487 + stress.py 1/139 failed)"
 }
