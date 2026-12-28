@@ -4710,12 +4710,12 @@ _cc_v3_rep = _cc_v3.repair
 _cc_v3_over = lambda row: int(np.sum(row.space > row.repair[: row.n] + 1e-3))
 _cc_v3_under = _cc_solve(None, cfg=_cc_v3_cfg, state={"buffer_tank_temperature": 44.5}, weather="winter_mild", again_less=10.0)
 R.check(
-    "clamped caps V3: a repaired buffer cap is 0 or at least p_min, none of the plan in (0, p_min), and the plan passes a cap "
-    "only where the re-solve under it cost more; null: a re-solve that costs less ships under its caps",
+    "clamped caps V3: a repaired buffer cap is 0 or at least p_min, none of the plan in (0, p_min), and repair picks the "
+    "round with less refused heat even at a higher score; null: a discount on an earlier round does not beat zero refusal",
     _cc_v3_rep is not None
     and not bool(np.any((_cc_v3_rep > 1e-9) & (_cc_v3_rep < _CC_PMIN - 1e-9)))
-    and _cc_v3.sub == 0 and _cc_v3_over(_cc_v3) > 0 and _cc_v3.kept.objective_value < _cc_v3.again[-1].objective_value
-    and _cc_v3_under.kept is _cc_v3_under.again[0] and bool(np.all(_cc_v3_under.space <= _cc_v3_under.caps_again[0][: _cc_v3.n] + 1e-3)),
+    and _cc_v3.sub == 0 and _cc_v3_over(_cc_v3) == 0 and _cc_v3.kept is _cc_v3.again[-1]
+    and _cc_v3_under.kept is _cc_v3_under.again[-1] and bool(np.all(_cc_v3_under.space <= _cc_v3_under.repair[: _cc_v3.n] + 1e-3)),
     "repair=None" if _cc_v3_rep is None else
     f"sub-floor repaired={int(np.sum((_cc_v3_rep > 1e-9) & (_cc_v3_rep < _CC_PMIN - 1e-9)))} "
     f"over-repair={_cc_v3_over(_cc_v3)} sub={_cc_v3.sub} kept={_cc_v3.kept.objective_value} "

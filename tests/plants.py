@@ -1000,22 +1000,22 @@ def _hp_sim_cops(model, res, weather, i, humidity=None):
     state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
                      outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
     seen = []
-    law = model.compute_cop
+    law = model._batch_cop
 
     flow = buf if (res.buffer_temp_trajectory and _mv.is_throttling(model.params.mixing_valve_mode)) else None
 
-    def spy(*a, **k):
-        cop = law(*a, **k)
-        if (k.get("flow_temp") is None) == (flow is None):
-            seen.append((k.get("flow_temp"), cop))
+    def spy(outdoor_c, humidity_c, tank, throttled):
+        cop = law(outdoor_c, humidity_c, tank, throttled)
+        if throttled == (flow is not None):
+            seen.append((float(tank[0]) if throttled else None, float(np.asarray(cop).reshape(-1)[0])))
         return cop
 
-    model.compute_cop = spy
+    model._batch_cop = spy
     try:
         model.simulate_step(state, res.power_schedule[i], float(out[i]), float(wind[i]), float(rain[i]),
                             float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
     finally:
-        del model.compute_cop
+        del model._batch_cop
     return flow, seen
 
 
