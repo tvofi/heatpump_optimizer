@@ -1,11 +1,15 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-28T14:57:42Z",
-  "state": "polling",
+  "updated_at": "2026-12-28T14:58:36Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": 5.46,
-  "mem_free_mb": 13527,
-  "note": "requeued tank-credit-r5 and emitter-p2-r3 after sandbox shutdown; polling"
+  "free_slots": 0,
+  "active_jobs": [
+    "fix-r12-text-comments-tooling-r3",
+    "fix-r12-gov-selftest-refusals-r2",
+    "fix-r12-move-m7-store-schema-r2"
+  ],
+  "load_avg": 4.79,
+  "mem_free_mb": 13203,
+  "note": "claimed 3 jobs: text-comments-tooling-r3, gov-selftest-refusals-r2, move-m7-store-schema-r2"
 }
