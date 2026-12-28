@@ -7322,9 +7322,8 @@ R.check("the same house is served in full once the space solve prices the miss",
 
 
 def _bp_hold(serve=True, better=None, combi=True):
-    """#4183's question on two floors over a 750 l combi store, or that buffer and a tank of its own for hot water, at -10 C with two price peaks: the plan at the fixed valve target and
-    the one that holds the store for the peak, each ``(objective, its hot-water miss as priced)``, and whether the hold plan ships.
-    ``serve=False`` leaves the miss out of the space solves' own price, ``better`` takes the place of the ranking of those two."""
+    """#4183 two-peak -10 C combi vs separate tank: fixed vs hold ``(objective, DHW miss)`` and hold selection.
+    ``serve=False`` omits miss from space solves; ``better`` overrides ranking."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
         cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0, dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=0.85)),
@@ -11425,8 +11424,7 @@ R.check("a plan that sends less heat into a full store beats one whose lower sco
 
 
 def _cbs_steps(cell, priced):
-    """Whether each both arm's solves price the store's shortfall as they should: first at what a kelvin of the store costs at
-    the dearest kWh, never less than before, at last at the ranking's own price, the levels between them in even ratios."""
+    """Check both arms price store shortfall monotonically in even ratios from one kelvin at peak price to the ranking price."""
     prices, params = np.where(np.arange(48) < 16, *cell[1]), _pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=cell[2])
     cop = _dsp_om.ThermalModel(params).marginal_cop(0.0, "dhw", params.dhw_store.charge_max_temp, None)
     levels = np.geomspace(max(cell[1]) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)

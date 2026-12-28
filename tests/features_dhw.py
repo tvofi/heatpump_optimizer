@@ -1057,8 +1057,7 @@ R.check(
 
 
 def _lim_pass(space, hot, limits=None, **house):
-    """Plans through what every plan of a combi store ships through: the two plans, what it adds, what a second pass changes, the walk, the steps a cycle asks for, the
-    steps heating was taken off at, and whether the cap repair then lowers a ceiling, beside the hot water's flux and without it."""
+    """Run a combi store plan through _within_limits, re-check idempotence, joint walk, cycle steps, curtailed heating, and buffer cap tightening with and without DHW flux."""
     opt, h, rec, draws, need = _lim_asked(limits, **house)
     space, hot = np.full(96, space) * np.ones(96), np.full(96, hot) * np.ones(96)
     got = _lim_om._within_limits(opt, h, rec, draws, space, hot, 6.0)

@@ -697,8 +697,7 @@ def execute_row(
         )
 
     res = solved(st)
-    # Heat a fire stored before the day began was free to the plan and no part of the reference, which burns no wood, so on so short a day the saving may pass
-    # 100 %: the bound is held on the same day without that heat.
+    # Pre-stored fire heat is free to the plan but absent from the reference; on short days savings can exceed 100%, so recheck without stored heat.
     if (res.savings_percentage or 0.0) > 100.0 and (st.wood_tank_temperature or 0.0) > st.room_temperature:
         res = solved(replace(st, wood_tank_temperature=st.room_temperature))
     ok_opt, opt_detail = validate_optimizer_result(
