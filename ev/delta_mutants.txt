@@ -1,0 +1,5 @@
+SURVIVED           NULL_CONTROL               
+KILLED(rc=1)       away_454_return_del        FAIL the band is the solve's own over the next 24 h: its highest target, set back while away, and the configured one onc
+KILLED(rc=1)       or_820_remove_guard_off    AssertionError: remove did not call _disarm_unwatched
+KILLED(rc=1)       or_824_timeout_not_at      AssertionError: exceeded STOP_WAIT_S bound: 0.362s
+KILLED(rc=1)       or_831_drop_unwatch        AssertionError: remove leaked watch: 1

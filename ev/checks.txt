@@ -1,0 +1,25 @@
+head: c29e1417880ed6305fac9a94c4f2285560ad3562
+parents: eaa5f16e923724518b403326f32341dcb6b99642 (merge of 4e8e9bd15dc1 and r12-pr4951-stack-r2 67de17c30c6f)
+prior-block: probe/rev-4962-4805c9de (4e8e9bd15dc1584ed5ffb767d0b5b0a227a26106)
+merge-base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+origin/main: b1664ef07e3fa44f15db86339a46a1a063e71bfd
+roles-diff-on-main: empty
+merge-tree: exit 0, tree b49a8d8b6fbbb77d3a82c984d4e4318aefb27f71
+protected-files-vs-e4261c786f: VERSION, manifest.json, RELEASE_NOTES.md, tests/golden/claimed_drift.txt, tests/golden/card_claimed_drift.txt untouched
+typing_ruler.py --mypy (pinned mypy 2.4.1, homeassistant-stubs 2026.9.3, scipy-stubs 1.18.1.1): PASS (ALL 9 typing-ruler checks PASSED, 0 errors grew, 0 type_ignores grew)
+structure.py: PASS (STRUCTURE RATCHET PASSED; class_excess_loc=15197, max_class_loc=6495, module_excess_loc=19493, methods_over_150=10, methods_over_200=5, functions_cc_over_15=23, in_function_copies=0, seam_cut_total=397)
+closure.py no-copies: PASS (closure: no test file defines a symbol production also defines)
+guard_pins.py: PASS (ALL 670 GUARD PIN CHECKS PASSED)
+features_actuation.py: PASS (ALL 716 FEATURE CHECKS (ACTUATION SEAM) PASSED)
+features_model.py: ast.parse OK; split lines 2856 and 4684 verified; R12-OWNER-CIRCULATION-PLANNING slice ALL 2 CIRC MODEL SLICE PASSED
+r12_circulation_tank_stop.py play() (summer_warm, summer_typical, step_h=2.0, hours=24, settle=0): PASS (today still=0.0, stop still=5.517, longest=5.517, number=76.968)
+off_restore.async_let_go remove watch: before=1 after=0 called=1
+off_restore.async_let_go stop timeout: restore_entered=True elapsed=0.242s (STOP_WAIT_S=0.24s) watches_left=0
+updated-pins: away.py/_planned_fields.RETURN_DEL.a238aded.json matches line 454 (unique); off_restore.py/async_let_go.GUARD_OFF.543eae2e.json matches line 820 (unique)
+delta-mutants: 5 total, 4 killed, 1 survived (NULL_CONTROL); see ev/delta_mutants.txt
+env_drift.py --claims-only: claims hygiene: origin/main ok
+rules_sync.mjs --check: RULES-SYNC ok
+brief_lint.mjs: 3 pre-existing errors in dev/programme/carries/carry-{4451,4590,4658}.json (R12-SEAM-solver-objective), untouched by #4962
+ref_privacy.py --check: 38 file(s) with a push site, 14 guarded, 353301 line(s) added since 4b559714ef6e judged, 0 refused
+ref_privacy.py guard (c29e141788 over eaa5f16e92 --strict): exit 0
+not-run: full GATE_SCOPE=auto suite, full tests/features_model.py, full r12_circulation_tank_stop.py D12 sweep (d12_no_worse/rows.json absent), live GitHub check-runs (no gh access)
