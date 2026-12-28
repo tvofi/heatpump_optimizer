@@ -617,6 +617,16 @@ def main() -> int:
         lambda: far.blocked.get("space") == NOW + timedelta(hours=2),
     )
 
+    exact_lead = boost_mod.BoostState()
+    exact_lead.blocked["space"] = NOW + timedelta(hours=2)
+    exact_lead.expire(NOW)
+    check(
+        "a block dated exactly at its length limit is not flagged held_to_length",
+        lambda: exact_lead.blocked.get("space") == NOW + timedelta(hours=2)
+        and not exact_lead.held_to_length
+        and far.held_to_length,
+    )
+
     space_boost = boost_mod.BoostState()
     space_boost.set("space", True, NOW)
     space_boost.set("space", True, NOW, block=True)
