@@ -1,0 +1,2 @@
+tools/pr/prepr.sh:3424: replaced tests/features_plan.py with tests/golden.py in fast/mixed self-test arms
+tools/pr/prepr.sh:3446-3451: updated closures_verdict assertions to expect tests/golden.py

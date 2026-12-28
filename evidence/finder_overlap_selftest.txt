@@ -1,0 +1,8 @@
+MUTANTS count: 37
+  finding_num ascii digits in MUTANTS: True
+  ledger unadmitted dim in MUTANTS: True
+  ledger unknown seat key in MUTANTS: True
+  ledger negative tokens in MUTANTS: True
+exit=0
+finder_overlap self-test: ok (with mutants)
+(all 37 mutants killed, including finding_num ascii digits, ledger unadmitted dim, ledger unknown seat key, ledger negative tokens)
