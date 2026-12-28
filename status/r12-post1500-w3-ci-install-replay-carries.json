@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w3-ci-install-replay-carries",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:11:32Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-install-replay-carries-627b671c"
+  ],
+  "updated_at": "2026-12-28T19:50:05Z",
+  "note": "FAIL receipt pushed: c9e45f675743b121b6a5a129e69782c79a80a43e (14/15 passed; entities.py 3/3489 pre-existing/shallow)"
 }
