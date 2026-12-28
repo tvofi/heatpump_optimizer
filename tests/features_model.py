@@ -5547,13 +5547,15 @@ R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, its caps a
 _rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
     _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
 _rs_hw_pad = _rs_hw(np.array([[1.0, 2.0], [3.0, 4.0]]))
-_rs_hw_odd = _rs_hw(np.ones((4, 3)))
+_rs_hw_wide = [_rs_hw(np.ones((2, k))).tolist() for k in (1, 2, 3, 5)]
 R.check(
-    "the horizon's room heat is padded with zero rows to the horizon, cut to it, and None when all-zero or not (n, 2)",
+    "the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table",
     _rs_hw_pad is not None and _rs_hw_pad.tolist() == [[1.0, 2.0], [3.0, 4.0], [0.0, 0.0], [0.0, 0.0]]
-    and _rs_hw(np.zeros((4, 2))) is None and _rs_hw_odd is None and _rs_hw(None) is None
+    and _rs_hw_wide == [[[1.0] * k] * 2 + [[0.0] * k] * 2 for k in (1, 2, 3, 5)]
+    and all(_rs_hw(none) is None for none in (np.zeros((4, 2)), np.zeros((4, 3)), np.ones(4), np.ones((4, 0)), None))
+    and _rs_hw(np.vstack([np.zeros((4, 3)), np.ones((2, 3))])) is None
     and _rs_hw(np.ones((6, 2))).shape == (4, 2),
-    f"{_rs_hw_pad} {_rs_hw_odd}",
+    f"{_rs_hw_pad} {_rs_hw_wide}",
 )
 R.check(
     "room heat deducts from the demand as a non-negative gain, and None leaves it",
@@ -5566,11 +5568,11 @@ R.check(
 _rs_sw = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
     SimpleNamespace(
         model=SimpleNamespace(
-            params=SimpleNamespace(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
-                                   lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5),
+            params=_tr_tm.ThermalParameters(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                            lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5),
             compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
             compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
-        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+        target=21.0, _stored_thermal_energy=lambda s: 0.0),
     SimpleNamespace(
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0),
@@ -5668,11 +5670,11 @@ R.check("two zones: upper-only room heat leaves the slab settlement cap where No
 _rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
     SimpleNamespace(
         model=SimpleNamespace(
-            params=SimpleNamespace(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
-                                   lower_floor_heat_loss_learned=0.2, upper_floor_area_ratio=0.5),
+            params=_tr_tm.ThermalParameters(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                            lower_floor_heat_loss=0.2, upper_floor_area_ratio=0.5),
             compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
             compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
-        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+        target=21.0, _stored_thermal_energy=lambda s: 0.0),
     SimpleNamespace(
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0,
@@ -8073,7 +8075,7 @@ R.check("near the outlet's ceiling the taper binds the forward law, its per-COP 
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 0.2, 9.0, 3.0)) - (_tp_cap - 0.2)) < 1e-9
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 4.0, 1.0, 3.0))) < 1e-9, repr(_tp_cap))
 
-_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, 0.0, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
+_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, _pl_opt.heat_price.tank_refill_per_cop(lambda _t: 0.0, 50.0, 1.0), ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
                                    lambda per_cop, heat: 1.25 * per_cop)[0]([1.0, 1.0])
 _z_bat = _pl_bat.build(replace(_iv_p, two_zone_enabled=False), _pf_st0, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0,
                        dhw_max=55.0, cop=0.0)
@@ -8087,7 +8089,7 @@ R.check("a zero COP prices a refill, a battery charge and a step finitely, at th
 # The combi flux the plan is scored on, and the flux exchange's, are derated at
 # the compressor's level, space + hot water: real solves, each series against
 # the per-step law at the space plan it stands beside. No derate reads no level:
-# shown 1 kW up, as whether a plan there runs both legs at once is the solver's.
+# shown 1 kW down, as whether a plan runs both legs at once, and at full load, is the solver's.
 from profiles import solve_inputs as _lx_inputs  # noqa: E402
 
 _lx_h = np.arange(96) / 4.0
@@ -8122,7 +8124,7 @@ for _tz_on in (False, True):
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
         _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
         _lx_got[_tz_on, _d] = tuple(
-            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp + 1.0, 0.0 * _lx_sp))
+            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp - 1.0, 0.0 * _lx_sp))
 R.check(
     "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read",
     _lx_got == {(z, d): (True, d == 0.0, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
@@ -8139,13 +8141,15 @@ for _d in (0.0, 0.2):
 R.check("the flux exchange hands the space step a combi flux derated at the level of both legs",
         _lx_ex == {0.0: (True, [False] * 4), 0.2: (True, [True, False, False, True])}, repr(_lx_ex))
 _lx_seen = []
-with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0):
+with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0), \
+        mock.patch.object(_pl_opt, "_walked_breach", lambda *a: 0.0):
     try:
         _pl_opt._combi_flux_exchange(
-            _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None),
+            _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None, _dhw_requirement=None, _space_avail=None,
+                   _combi_dhw_fraction=None),
             _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
                    heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None),
-            _NS_P6(charge_runs=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
+            _NS_P6(charge_runs=None, builds={}), _lx_sp, _lx_dw, np.ones(4), 5.0)
     except ZeroDivisionError:
         pass
 R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and _lx_seen[0] is _lx_sp, repr(_lx_seen))
@@ -8575,8 +8579,8 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
     _rk_arms: list[object] = []
 
     def _rk_lowest(opt: object, through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
-        def kept(arm: str, first: object) -> object:
-            _seen.append(through(arm, first))
+        def kept(arm: str) -> object:
+            _seen.append(through(arm))
             return _seen[-1]
         return _real(opt, kept, branch)
 
@@ -11942,6 +11946,34 @@ _sf_open = _sf_drift(_SfBar(0.0))
 _sf_edge = (_sf_drift(_sf_f[0]), _sf_drift(float(np.nextafter(_sf_f[0], 0.0))))
 R.check("#4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference",
         _sf_edge[0] == 0.0 and _sf_edge[1] == _sf_open > 0.0, f"{_sf_edge} {_sf_open} F={_sf_f[0]:.3f}")
+
+# -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+
+_bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
+_bt_base = np.array([0.5, 0.5, 1.0, 0.0])
+
+
+def _bt_bill(price, threshold):
+    return _bt_tar.PeakBilling(price_per_kw=price, threshold_kw=threshold, window_minutes=60, dt_hours=1.0,
+                               peaks_averaged=2, window_factors=np.array([1.0, 0.5, 1.0, 1.0]))
+
+
+def _bt_read(bill):
+    """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
+    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+            _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
+            _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
+
+
+_bt_off = {(p, t): _bt_read(_bt_bill(p, t)) for p, t in ((0.0, 2.0), (-5.0, 2.0), (40.0, float("inf")), (40.0, float("nan")))}
+R.check("a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch",
+        all(v == ([0.0] * 3, [0.0] * 3, True, True) for v in _bt_off.values()), f"{_bt_off}")
+_bt_on = _bt_read(_bt_bill(40.0, 2.0))
+R.check("a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch",
+        _bt_on[0] == _bt_on[1] and _bt_on[2:] == (False, False) and _bt_on[0][1] == 0.0 and min(_bt_on[0][0], _bt_on[0][2]) > 0.0
+        and np.allclose(_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None), [0.0, 1.25, 1.0, 3.0], atol=0.2),
+        f"{_bt_on} {_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None)}")
 
 R.section("D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one")
 import asyncio as _asyncio  # noqa: E402

@@ -119,6 +119,15 @@ def scored(objective: Callable[..., float], *plan: Any) -> PlanScore:
     return terms[0]
 
 
+def _plan_score(
+    total: float, shared: Mapping[str, float], penalty: float, pull: float,
+    below: Mapping[tuple[str, str], float], held: dict[str, tuple[np.ndarray, np.ndarray]],
+) -> PlanScore:
+    return PlanScore(
+        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
+                **below, ("ceiling", ""): penalty - sum(below.values())}, held)
+
+
 def zone_scores(
     comfort: Callable[..., tuple[float, float]], temps: Mapping[str, np.ndarray], two_zone: bool,
     floors: np.ndarray, ceilings: np.ndarray, shared: Mapping[str, float], total: float,
@@ -136,10 +145,24 @@ def zone_scores(
         (FLOOR, zone): comfort(*(t if z == zone else resting for z, t in temps.items()), floors, np.full_like(floors, np.inf))[0]
         for zone in zones
     }
-    return PlanScore(
-        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
-                **below, ("ceiling", ""): penalty - sum(below.values())},
-        {zone: (temps[zone][1:], floors) for zone in zones})
+    return _plan_score(total, shared, penalty, pull, below, {zone: (temps[zone][1:], floors) for zone in zones})
+
+
+def group_scores(
+    comfort: Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[float, float]],
+    groups: Sequence[str], air: np.ndarray, floors: np.ndarray, ceilings: np.ndarray,
+    shared: Mapping[str, float], total: float,
+) -> PlanScore:
+    """``zone_scores`` for ``[K, n + 1]`` group air and ``[K, n]`` bounds, one minimum row per ``group_id``."""
+    resting = np.concatenate([floors[:, :1], floors], axis=1)
+    penalty, pull = comfort(air[None], floors, ceilings)
+    no_ceiling = np.full_like(floors, np.inf)
+    below = {
+        (FLOOR, group): comfort(
+            np.where(np.arange(len(groups))[:, None] == k, air, resting)[None], floors, no_ceiling)[0]
+        for k, group in enumerate(groups)
+    }
+    return _plan_score(total, shared, penalty, pull, below, {group: (air[k, 1:], floors[k]) for k, group in enumerate(groups)})
 
 
 class RunWhy(NamedTuple):
