@@ -505,7 +505,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "dhw_legionella": {
         # The attempt and its peak are one record: the peak is read only
-        # beside a readable attempt (``DhwLegionella.async_load``).
+        # beside a readable attempt (``LegionellaGuard.async_load``).
         "last_cycle": _AT0._replace(whole=_CONFIRMED), "last_attempt_peak": _R,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
         "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,

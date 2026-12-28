@@ -29,7 +29,7 @@
   pull request but the record one whose approver-App verdict is newest, is
   `verdict/<pr>`'s posted tip and is `merge` at its head or carries to it
   (`app_approve.sh --carry`), oldest first, one `QUEUE`/`LEFT` line each;
-  budget and policy heads are queued for the batch's own serial route.
+  raising budget heads and policy heads are queued for the batch's own serial route (a `structure_budgets.json` change without a raise that the merge selection grades joins the batch).
   A record pull request (`record_pr`: every changed path a delivery row,
   carry, plan, triage batch, the handover or a roster) is logged
   `HELD-FOR-STAMP` and queued for nobody, by `queue`, `add` and `sweep`
@@ -66,13 +66,13 @@
   `batch` merges the queue without re-merging main: the entries' merges are
   proved together on `batch/<tag>-<n>` (B), a lone entry merges unproved (D),
   and workflow, claim, grader, budget or conflicting entries go serial. When:
-  the default for a queue. Refusal: a red main admits nothing; a red proof
-  drops its entry to serial,
-  and main's tree differing from the proof's before or after a merge stops it.
+  the default for a queue. Refusal: without `--overlap`, a red main admits nothing
+  (under `--overlap` it is logged and admission proceeds); a red proof drops its
+  entry to serial, and main's tree moving before a merge re-proves up to `--main-moved-tries`.
   `batch --skip-bad` makes a per-entry refusal (admission, recarry, carry, CI,
-  merge) fatal for its entry alone — logged `SKIP #<pr>`, reported in
-  `skipped.json` and a `SKIP REPORT` line, rc 1 — while a red main and a Stop
-  after the merge API call stay global. `batch --overlap` (owner's P7) does
+  merge, or post-merge Stop, logged `SKIP post-merge` while continuing) fatal
+  for its entry alone — logged `SKIP #<pr>`, reported in `skipped.json` and a
+  `SKIP REPORT` line, rc 1 — while a red main stays global. `batch --overlap` (owner's P7) does
   not wait on main's CI (log-only) and re-carries every serial entry up front
   so their pull_request runs fire together; each lands in queue order when
   its own required contexts conclude — the ruleset still gates every head.
@@ -108,9 +108,9 @@
   an `add` that starts a train orders its first batch, the entry and what a
   stopped train left spooled, by the same `Train.drain_order`: entries added
   with `--priority` (HOTFIX), a roster hotfix (`roster_lib.is_hotfix`, flag
-  or not) or `--front` first, then outside entries
-  (`roster_lib.is_outside`, owner ruling tvofi 2026-11-07, triage P420), then
-  critical-path entries, then arrival order; an entry maps to its group by
+  or not) or `--front` first, then outside (`roster_lib.is_outside`, owner
+  ruling tvofi 2026-11-07, triage P420) and critical-path entries as one
+  unordered tier, then arrival order; an entry maps to its group by
   branch, else by its pull request (`roster_lib.group_for_pr`), so a fork head
   ranks as its group does.
   Inside each of those tiers, never across them, the blast rank orders the
@@ -150,10 +150,10 @@
   `add` and that drain apply one admission rule (`already_held`, over the
   live train's `queue.seen.json`): a pull request still to run, spooled,
   merged or run by this train is `ALREADY` on both sides; one it skipped is
-  admitted again at a new verdict head, and at the same one when the skip was
-  the environment's (`[HOLDER]`, or `[BRANCH-POLICY]`: every merge attempt
-  refused by GitHub's base-branch policy). `skipped.json`'s rows name the
-  verdict; an entry skipped and then merged by the same train is cured
+  admitted again at a new verdict head, or at the same head (plus a moved
+  skipped head for `READMIT_ON_GREEN`) when skipped under `READMIT_SAME_VERDICT`
+  (`HOLDER`, `BRANCH_POLICY`, `PREFLIGHT_PARK`, `CI_TIMEOUT`, `MAIN_MOVED`, `HEAD_MOVED`).
+  `skipped.json`'s rows name the verdict; an entry skipped and then merged by the same train is cured
   (`CURED #<pr>`), out of `skipped.json`, `SKIP REPORT` and the exit code. `dev/audit/harnesses/r10_train_overlap_grade_p2_mutants.py` holds
   one mutant per arm of that rule. The spool is edited only through the
   instrument: `add --front <pr>` puts an entry first in the next batch (a
@@ -189,8 +189,9 @@
   at-once deferral red is not read final while its code run runs; a red
   beside a green `gate` suite gets one settle poll for gate-sweep's re-run,
   and an unreadable listing leaves the red standing, logged
-  (R10-HOTFIX-TRAIN-DEFER-WAIT). `polls` still bounds the wait (TIMEOUT); `wait-ci
-  <sha>` (no `only`) takes the same settle once every run concluded. `--overlap` logs main RED,
+  (R10-HOTFIX-TRAIN-DEFER-WAIT). `polls` still bounds non-deferred waits, while
+  a deferral whose deciding run is in progress waits on that run's deadline
+  (`_sibling_in_deadline`); `wait-ci <sha>` (no `only`) takes the same settle once every run concluded. `--overlap` logs main RED,
   or still running, by that rule. Before a merge attempt a check-run still
   queued or in progress over a completed workflow run is stale: its run is
   re-run once, logged `STALE <context> ... run <id>` (a third recurrence goes
@@ -216,8 +217,8 @@
   running or a failed read (a log included) stays RED; `classify` itself, the train and the merge state are
   unchanged, and without `--pr` the answer is as before. With `--pr` (not `--main`),
   an `instrument-self-tests` step red (`RED_CONCLUSIONS`: a cancelled or
-  timed_out step too) at the head that the three-dot diff from its merge base
-  (`git merge-base origin/main <sha>`) reaches by `tools/ci/selftest_scope.py`'s
+  timed_out step too) at the head that the three-dot diff from CI's merge commit
+  (`ci_merge`, with `git merge-base origin/main <sha>` as fallback) reaches by `tools/ci/selftest_scope.py`'s
   `select` (`selftest_unreached`, CI-4), less the push-only drift step, reads RED
   with one `INTRODUCED <step>` line each, and a head job concluding timed_out
   adds `JOB_TIMED_OUT` unless every step it cancelled is out of scope: a finding
@@ -230,7 +231,8 @@
   FULL selection) counts every head red, a step skipped by scoping is never red,
   and an unreadable listing or job, a job-level cancelled or startup_failure, or
   a red job with no red step is rc 2. A head job not red (no run, success,
-  skipped) costs no extra read; else one job-step read and three git reads, and
+  skipped) costs no extra read; else one job-step read, a run-title API read,
+  a fetch/rev-parse of the CI merge commit, and three git reads, and
   for a reached red one listing, one check-run read per push walked and one job-step read of main.
   `introduced <sha> [--base <sha>]` prints those lines alone: rc 1 any, 0 none, 3 running, 2 unreadable. A required context red at main's tip whose workflow run is at
   attempt 1 and failed on infrastructure alone (every failed job but `gate`

@@ -1,10 +1,10 @@
 """The typed contract of the coordinator's published payload.
 
 Every key ``HeatPumpOptimizerCoordinator._build_data_dict`` can publish, with
-the value type its producer gives it. ``total=False`` throughout: a key is
-conditional (the two-tank block, ``manual_plan``, the wood-fuel extras) or an
-empty dict while its subsystem is off, so presence is never part of the type.
-A read of a key no producer sets is therefore a type error, not a fallback.
+the value type its producer gives it. ``Payload`` and its view slices are
+``total=False`` (keys may be conditional or omitted while off), while
+fixed-shape sub-records (e.g. ``WhyNow``, ``LearnerProgress``, ``Room``) are
+total TypedDicts. Reading an unset producer key is a type error, not a fallback.
 
 ``Payload`` inherits one slice per assembler view, and each view returns its
 slice, so mypy checks a producer's literal against the keys it may publish and
@@ -619,7 +619,7 @@ class Ecl110Context(TypedDict):
 
 
 class Ecl110Payload(TypedDict, total=False):
-    """The legacy command body ``_ecl110_legacy_payload`` publishes."""
+    """The legacy command body ``heat_curve.ecl110_legacy_payload`` returns."""
 
     source: str
     reason: str
@@ -933,7 +933,7 @@ class ThermalView(PlanSettingsView, total=False):
 
 
 class DisinfectionView(TypedDict, total=False):
-    """``DisinfectView.view``: nothing at all when no switch is involved."""
+    """``DisinfectionSwitch.view``: nothing at all when no switch is involved."""
 
     dhw_disinfection_switch: DisinfectionSwitch
 
