@@ -1,0 +1,30 @@
+  ok   a verdict in hand is not replaced from the store
+  ok   a failed what-if keeps the verdict in hand beside the error at the ask's instant
+  ok   a stored failure is no verdict: the next failure replaces it
+  ok   a verdict of this month is fresh at age 0 and one second short of seven days, due at seven, and due when stamped ahead of now
+  ok   a failed verdict retries at one day and stands one second short of it
+  ok   a breach of exactly 0.05 C is feasible, above it is not
+  ok   a house alone above the candidate fuse is asked a cap of 0, never below
+  ok   the shortfall is the lesser of the breach and the extra cold, 0 when warmer, the breach unmeasured
+  ok   a blocked channel asks nothing and says at debug level which mode blocked it
+
+-- R12-MOVE-M2-SOLVE-PIPELINE: the solve record's pure rules
+  ok   fuse caps: none with the guard off or no fuse, else what the house leaves, never negative
+  ok   tariff fields: every tariff attribute under its own field, threshold and today's peak passed through
+  ok   band fields: none while both ends are configured, both keys once either is learned
+  ok   a fuse standing on a ladder rating is asked about the rating below it, never about itself; the smallest asks nothing
+  ok   no production line assigns a name the write buffer or the fuse watch owns; five planted stores are each found
+  ok   the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver
+
+-- R9-P3: one floor per thermal parameter, read off the package source
+  ok   R9-P3: every floor on a thermal parameter lives in one function with one constant, and nothing divides by that parameter raw
+  ok   R9-P3: and the rule keys a range spelt two ways alike, a product in either operand order alike, a floor through a local, a second constant and a raw divisor, and passes a local's floor
+  ok   R9-P3: every floor spelling (np.maximum, np.clip, n-ary max, IfExp, local/module const) is keyed while non-positive, upper-only clip, dynamic targets, and calls that floor nothing pass
+  ok   R9-P3: the power-fraction helper is the named exception -- it branches on a sub-floor band and floors nothing
+
+-- R12 survivor checks: cycle seam (__init__, const)
+  ok   handover at exact update-interval age is still accepted; one second older is dropped
+  ok   buffer cooling bounds and default fall back on NaN tank volume
+  ok   topology_layout_valid returns False for unmodelled and unknown layouts
+
+ALL 98 FEATURE CHECKS (CYCLE SEAM) PASSED

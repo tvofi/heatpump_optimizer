@@ -1,0 +1,30 @@
+  ok   the string shape in the hourly member does not raise out of async_refresh
+  ok   the string shape in the minutely_15 member does not raise out of async_refresh
+  ok   _parse_block returns no data for the int block shape rather than raising
+  ok   the int shape in the hourly member does not raise out of async_refresh
+  ok   the int shape in the minutely_15 member does not raise out of async_refresh
+  ok   _parse_block returns no data for the scalar-time block shape rather than raising
+  ok   the scalar-time shape in the hourly member does not raise out of async_refresh
+  ok   the scalar-time shape in the minutely_15 member does not raise out of async_refresh
+  ok   _parse_block returns no data for the scalar-values block shape rather than raising
+  ok   the scalar-values shape in the hourly member does not raise out of async_refresh
+  ok   the scalar-values shape in the minutely_15 member does not raise out of async_refresh
+  ok   _parse_block returns no data for the string-values block shape rather than raising
+  ok   the string-values shape in the hourly member does not raise out of async_refresh
+  ok   the string-values shape in the minutely_15 member does not raise out of async_refresh
+  ok   the fence hands back the empty series, not None, for a raising fetch
+  ok   a parse that raises is fenced into a counted failure, not an exception
+  ok   a boolean sample is no irradiance (D1-s3-84); null: numeric text and numbers are kept, a null and NaN are not, and the plausible maximum is the last value kept
+  ok   an attempt stamped ahead of the clock refreshes at once; null: age 0 waits, until the minimum interval
+
+== survivor boundary pins ==
+  ok   _parse_block rejects GHI above 1400 W/m2 (e.g. 1500 W/m2)
+  ok   latest_before accepts exact t==when, keeps first on duplicate timestamp, and accepts exact max_age
+  ok   mean_over accepts exactly half coverage (50% of requested window)
+  ok   _fetch_forecast keeps minutely_15 when fine.end equals coarse.end - 6h
+  ok   snowfall_for returns the parsed snowfall window mean
+  ok   matches treats an exact 1e-6 degree delta on latitude or longitude as distinct
+  ok   async_refresh stores forecast-only and observed-only responses
+  ok   async_refresh logs INFO recovery only after failures, and WARNING only on the first failure
+
+ALL OPEN-METEO CHECKS PASSED

@@ -1,0 +1,15 @@
+All 7 isolated null controls passed.
+Isolated check killed 118/128 (note: repairs.py checked separately, open_meteo 12/12 full)
+NOT killed by isolated PR-added section alone (10):
+  ('killed_by', 'custom_components/heatpump_optimizer/accuracy.py:<module> CONST 0f08d8c3', 'tests/features_model.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF f7c55656', 'tests/features_plan.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run GUARD_OFF 0d9190a8', 'tests/features_dhw.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 50c45265', 'tests/features_model.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/freq_control.py:<module> CONST 5157d913', 'tests/features_plan.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 5122248d', 'tests/features_plan.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d', 'tests/features_plan.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/grid_fee.py:min_component CMP_BOUND f5134440', 'tests/features_plan.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/inputs.py:InputReader.read_power_kw RETURN_DEL 69557675#2', 'tests/features_inputs.py', 1)
+  ('killed_by', 'custom_components/heatpump_optimizer/inputs.py:InputReader.read_state GUARD_OFF 9ebc2cb3', 'tests/features_inputs.py', 1)
+r9f-moved _cycle_run_up CLAMP_DROP: rc=1 (KILLED)
+r9f-moved space_pump_should_run CMP_BOUND: rc=1 (KILLED)

@@ -1,0 +1,23 @@
+survivors base=218 head=10 removed=208 added=0
+ledger killed_by=10817 survivor_triage=449
+collisions survivors&killed_by=0
+collisions survivors&survivor_triage=0
+collisions killed_by&survivor_triage=0
+PR added killed_by=136 survivor_triage=68 total=204
+inventory total=12212 PR_anchors=204 matched_sites=230 multi_site_anchors=22 unmatched=0
+remaining open survivors:
+  custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND ac2aab74 (run=52033890447, owner=None)
+  custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 45ad55d7 (run=52033890447, owner=None)
+  custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 9ffc3787 (run=52197858775, owner=None)
+  custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow._apply_connect CMP_BOUND ece1b506 (run=51873101764, owner=None)
+  custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CLAMP_DROP 1152705b (run=51873101764, owner=None)
+  custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP c3677ae5 (run=52033890447, owner=None)
+  custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CMP_BOUND c3677ae5 (run=52033890447, owner=None)
+  custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CMP_BOUND de90014a (run=52197858775, owner=None)
+  custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth GUARD_OFF a6c27bbb (run=52033890447, owner=None)
+  custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth GUARD_OFF de90014a (run=52033890447, owner=None)
+removed from survivors without new PR ledger file:
+  custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP cb09571d (in_killed=False, in_triaged=False)
+  custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run CMP_BOUND af86f618 (in_killed=False, in_triaged=False)
+  custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 2a84495f (in_killed=False, in_triaged=False)
+  custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND b17b660c (in_killed=False, in_triaged=False)
