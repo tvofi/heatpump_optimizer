@@ -921,8 +921,10 @@ def _numeric_mod_hits(node) -> list[str]:
     if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
         head = node.module.split(".")[0]
         return [head] if head in NUMERIC_MODULES else []
-    if isinstance(node, ast.Call) and node.args:
-        arg0 = node.args[0]
+    if isinstance(node, ast.Call):
+        arg0 = node.args[0] if node.args else next(
+            (kw.value for kw in node.keywords if kw.arg == "name"), None
+        )
         if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
             head = arg0.value.split(".")[0]
             if head in NUMERIC_MODULES:
@@ -959,12 +961,12 @@ def contract_defects(text: str) -> tuple[str, ...]:
     pin_bad = False
     has_num = False
     for stmt in tree.body:
-        _scan_pin_stmt(stmt, pinned, const_seqs)
         if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and _first_num_in_node(stmt):
             has_num = True
             if not set(THREAD_PINS) <= pinned:
                 pin_bad = True
             break
+        _scan_pin_stmt(stmt, pinned, const_seqs)
     if not has_num:
         for node in ast.walk(tree):
             if _numeric_mod_hits(node):
@@ -1242,14 +1244,27 @@ def main() -> int:
             contract_defects(plant_src) == ("pin", "thread_factor"), repr(contract_defects(plant_src)))
     try_late = "try:\n    import numpy as np\nexcept ImportError:\n    pass\n" + good_ind
     imp_late = "import importlib\nnp = importlib.import_module('numpy')\n" + good_ind
+    imp_kw_late = "import importlib\nnp = importlib.import_module(name='numpy')\n" + good_ind
+    dunder_kw_late = "np = __import__(name='numpy')\n" + good_ind
+    loop_imp_before = f"import os\nfor _k in {THREAD_PINS!r}:\n    import numpy\n    os.environ.setdefault(_k, '1')\n"
+    loop_partial_pin = f"import os\nfor _k in {THREAD_PINS!r}:\n    os.environ.setdefault(_k, '1')\n    import numpy\n"
     imp_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module('numpy')")
+    imp_kw_good = good_loop.replace("import numpy as np", "import importlib\nnp = importlib.import_module(name='numpy')")
     R.check("harness contract refuses a harness missing one pin or importing numpy before pins",
             contract_defects(miss_one) == ("pin",)
             and contract_defects(late_pin) == ("pin",)
             and contract_defects(try_late) == ("pin",)
             and contract_defects(imp_late) == ("pin",)
-            and contract_defects(imp_good) == (),
-            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r} / {contract_defects(try_late)!r} / {contract_defects(imp_late)!r} / {contract_defects(imp_good)!r}")
+            and contract_defects(imp_kw_late) == ("pin",)
+            and contract_defects(dunder_kw_late) == ("pin",)
+            and contract_defects(loop_imp_before) == ("pin",)
+            and contract_defects(loop_partial_pin) == ("pin",)
+            and contract_defects(imp_good) == ()
+            and contract_defects(imp_kw_good) == (),
+            f"{contract_defects(miss_one)!r} / {contract_defects(late_pin)!r} / {contract_defects(try_late)!r} / "
+            f"{contract_defects(imp_late)!r} / {contract_defects(imp_kw_late)!r} / {contract_defects(dunder_kw_late)!r} / "
+            f"{contract_defects(loop_imp_before)!r} / {contract_defects(loop_partial_pin)!r} / "
+            f"{contract_defects(imp_good)!r} / {contract_defects(imp_kw_good)!r}")
     R.check("harness contract refuses comment-only thread_factor/RESULT",
             contract_defects(comment_tf) == ("thread_factor",), repr(contract_defects(comment_tf)))
     R.check("harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)",
