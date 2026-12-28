@@ -612,7 +612,7 @@ half the energy the meter recorded (`METER_FLOOR` in `ledger.py`, over at least
 the table and on the receipt. So does a month booked partly or wholly against an earlier baseline (`REFERENCE_BASIS` in `ledger.py`), badged *old basis*. When an update changes baseline booking, every month up to that update stops stating a saving. That is a low-side check, not a validation of
 the figure: a baseline above it can still be wrong.
 
-When optional **Scenario savings** is configured, a **Show scenario** chip toggles a sixth column (**Scenario savings**), persisted per card in browser storage. A counterfactual disclaimer below the table names the scenario source, citing `ha-nuclear-whatif` when selected. A month with 50% to 99% scenario coverage carries a *partial* badge. Under 50% coverage it shows a dash, and a month booked under another scenario is marked *other scenario* with no figure. Entity or currency-conversion problems render a
+When optional **Scenario savings** is configured, a **Show scenario** chip toggles a sixth column (**Scenario savings**), persisted per card in browser storage. A counterfactual disclaimer below the table names the scenario source, citing `ha-nuclear-whatif` when selected. A month with at least 50% and below 100% scenario coverage carries a *partial* badge. Under 50% coverage it shows a dash, and a month booked under another scenario is marked *other scenario* with no figure. Entity or currency-conversion problems render a
 status banner above the table.
 
 <picture>
