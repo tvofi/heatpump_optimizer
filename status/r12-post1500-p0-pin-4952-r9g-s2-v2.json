@@ -1,7 +1,8 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-s2-v2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T20:32:08Z",
-  "note": "claimed"
+  "updated_at": "2026-12-28T21:55:54Z",
+  "note": "subagent hit resource_exhausted (individual quota reached); requeued"
 }

@@ -1,14 +1,11 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T21:00:32Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T21:55:54Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": [
-    "r12-post1500-p0-pin-4952-r9g-shard4",
-    "r12-post1500-p0-pin-4952-r9g-s2-v2"
-  ],
-  "load_avg": 6.18,
-  "mem_free_mb": 11714,
-  "note": "active=2"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 6.01,
+  "mem_free_mb": 14036,
+  "note": "recovered 2 quota-errored pin shards; polling"
 }
