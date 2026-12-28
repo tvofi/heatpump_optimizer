@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-4962-r2",
+  "kind": "review",
+  "pr": "4962",
+  "ref": "refs/heads/handoff/r12-pr4962-stack-r2",
+  "head": "c29e1417880ed6305fac9a94c4f2285560ad3562",
+  "nonce": "9cd53d657e4939773dd620de25a7e66d",
+  "created_at": "2026-12-28T15:59:25Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review of #4962 stack r2 (c29e1417880ed6305fac9a94c4f2285560ad3562, parent 4e8e9bd15dc1 + 67de17c30c6f) against prior block probe/rev-4962-4805c9de: verify features_actuation.py:9253 floor_rails (716/716), r12_circulation_tank_stop.py:174 rails=, 2 stale killed_by pins updated, away.py:448 OptimizationConfig, features_model.py:2855/4682 R.section restored, off_restore.py:822-832 timeout_at(held.let_go_by) + unconditional _unwatch(held), tests/typing_ruler.py --mypy 0 errors, structure.py, guard_pins.py. Push verdict.md + ev/ to refs/heads/probe/rev-4962-r2-9cd53d65.\n\nUse bus-nonce: 9cd53d657e4939773dd620de25a7e66d in verdict.md if review."
+}
