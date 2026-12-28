@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-rev-batch-u-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T15:16:47Z"
+  "updated_at": "2026-12-28T15:35:55Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-u-r2-864fbae9"
+  ],
+  "note": "verdict blocked (harness) 7c9ae7afaf3b at 555bd477b1: governance.yml install-replay lacks requirements-ci.txt and tests.yml dropped replay step"
 }
