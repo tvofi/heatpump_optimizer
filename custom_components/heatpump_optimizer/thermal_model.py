@@ -2285,9 +2285,14 @@ def dhw_charge_kw(
     return float(dhw_heat_kw(model.params, cop, temp if reads is None else reads, dhw_power_kw, level_kw))
 
 
+def _top_charge_share(p: ThermalParameters) -> float:
+    """The floored share of a hot-water charge that lands in the top of the tank."""
+    return max(1.0 - p.dhw_charge_below, 1e-6)
+
+
 def charge_below_kw(p: ThermalParameters, top_kw: Any) -> Any:
     """The heat a hot-water charge of ``top_kw`` into the tank also puts into the buffer."""
-    return top_kw * p.dhw_charge_below / max(1.0 - p.dhw_charge_below, 1e-6)
+    return top_kw * p.dhw_charge_below / _top_charge_share(p)
 
 
 
@@ -2506,7 +2511,7 @@ def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat
     """The inverse for a top-up of a step already at ``power_kw``: the increment
     buys only the room left under the taper."""
     cap = dhw_cap_per_cop_kw(params, temp, cop)
-    heat_per_cop = heat_per_cop / max(1.0 - params.dhw_charge_below, 1e-6)
+    heat_per_cop = heat_per_cop / _top_charge_share(params)
     if cap is not None:
         heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop, beside_kw), 0.0))
     return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop, beside_kw)
