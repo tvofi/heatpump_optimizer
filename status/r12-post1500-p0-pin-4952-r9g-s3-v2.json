@@ -1,7 +1,8 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-s3-v2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T21:56:15Z",
-  "note": "claimed"
+  "updated_at": "2026-12-28T22:07:17Z",
+  "note": "Stage A (136 mutants, 21 fast drivers) timed out (rc=-1, ~10m) before writing killed_by/*.json"
 }
