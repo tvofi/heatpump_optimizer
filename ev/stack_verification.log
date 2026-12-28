@@ -1,0 +1,15 @@
+HEAD=8c39f610904522a595ce79ae6d81b3cee2c0407b
+origin/main=5420958c86d800d4ef5b41aba8d931f875e7c0d2
+p3-complete=ea8d5d2ec52ea4684415ecd2e630b8f419c97099
+carry-learned-survivors=80036b54b16ad72223fd1d3c9f33137bfe7a77ff
+stack-base-r9f=f4c07fb250762703b5b09394260e68f88b897045
+MAIN_ANCESTOR=YES
+CARRY_ANCESTOR=YES
+P3_ANCESTOR=YES
+R9F_ANCESTOR=YES
+PROTECTED_CLEAN (VERSION, RELEASE_NOTES.md, manifest.json, tests/features_frozen_budgets.json)
+CC_DIFF_EXACT_MATCH_TO_R9F (39 files in origin/main..HEAD identical to b1664ef07e..f4c07fb250; 0 files in f4c07fb250..ea8d5d2ec5)
+ADDED_UNPINNED_VS_MAIN: 496 lines (529 sites with multiplicity), 0 outside #4952
+features_inputs.py at 0d75f319a4: ALL 402 FEATURE CHECKS (inputs) PASSED (zero diff on features_inputs.py in 0d75f319a4..8c39f61090)
+features_freeze refusals at 0d75f319a4: 0 (zero diff on features.py or features_*.py in 0d75f319a4..8c39f61090)
+mutant_run_spec_list: 54 SURVIVED lines (NULL + 53 r11_honest_starts_runs_mutants.json entries)

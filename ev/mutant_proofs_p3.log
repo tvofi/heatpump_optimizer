@@ -1,0 +1,15 @@
+mutant_run.py --copy-tree --spec <p3_spec> --cmd env PYTHONPATH=tests/hastub python3 tests/guard_pins.py
+SURVIVED NULL
+SURVIVED NULL_CONTROL
+KILLED dhw_planner_ac2aab74_CMP_BOUND
+KILLED fabric_learning_45ad55d7_CLAMP_DROP
+KILLED freq_control_9ffc3787_CMP_BOUND_lo
+KILLED freq_control_9ffc3787_CMP_BOUND_hi
+KILLED repairs_ece1b506_CMP_BOUND_lo
+KILLED repairs_ece1b506_CMP_BOUND_hi
+KILLED sysid_1152705b_CLAMP_DROP
+KILLED sysid_c3677ae5_CLAMP_DROP
+KILLED sysid_c3677ae5_CMP_BOUND_den
+KILLED sysid_de90014a_GUARD_OFF
+STDERR: mutant_run: per-mutant timeout 89s = max(60, 3 x max(tests/guard_pins.py recorded 22s, this host's baseline 29.8s))
+Measured on 0d75f319a4175617dcad6fa1419a82cd91bac4c6 (zero diff on custom_components/, tests/guard_pins.py, tests/harness.py, or tests/mutation_ledger/ between 0d75f319a4 and 8c39f61090).

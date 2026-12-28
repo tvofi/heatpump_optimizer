@@ -1,0 +1,15 @@
+  ok   no rename-detecting --name-only diff under RENAME_SITES
+  ok   no stale RENAME_ALLOW entry
+  ok   the census reads .mjs: it refuses the porcelain JS diff, not its twin or the comment
+  ok   the census joins a backslash continuation: it refuses the split porcelain diff at its first line
+  ok   the census refuses a planted --cached name-only diff that builds a list, not its --no-renames twin
+  ok   the census refuses a planted rename-detecting diff, and only it
+  ok   and reports every allow entry nothing matches as stale
+
+=== a recording's INERT split is this tree's (r10-rca-inert-closure-recording) ===
+  ok   the fixture's moved file is out of INERT and its kept one is INERT
+  ok   check reads a stale recording's INERT read of an excepted file as UNDER-SCOPED
+  ok   check passes once the closure lists it and inert_reads keeps only the INERT file (null control)
+  ok   merge of the same recording writes the excepted file into the closure and only the INERT one under inert_reads
+
+ALL 137 closure shrink pins PASSED
