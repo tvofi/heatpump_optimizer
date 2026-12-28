@@ -14,7 +14,7 @@ for the compressor.
 
 **What the space objective actually minimizes:**
 
-    grid_cost(P_space + P_dhw)        piecewise in PV surplus, × price_weight
+    grid_cost(P_space + P_dhw) + fuel_cost(source)  × price_weight
     + comfort terms                   pull-to-target, floor/ceiling penalties
     + (starts + capacity tariff)      × price_weight
     + terminal cost                   value of heat stored at the horizon end
@@ -362,8 +362,8 @@ def _shipped_and_received(
     The two differ where a run's first steps or a pause's draw the learned
     approach (``runs.received``, true objective only). They differ too where a
     priced stop then keeps the compressor off for part of a step
-    (``duty_legs.delivered_space``). With neither, the received draw is the
-    shipped array itself, the same object. Space is
+    (``duty_legs.delivered_space``). With neither (and no minimum-mode-level clamp), the received draw is the
+    shipped array itself. Space is
     scored as it stands, and what stands is a committed plan
     (:func:`_commit_runs`); hot water is its planner's, so a clamped install's
     ships as its projection, which a descent leaves out.
@@ -530,7 +530,7 @@ def _avoid_priced_switches(
 
 #: How many of :func:`_commit_runs`' candidates get their levels re-solved,
 #: best first: a constant from the contributor's spike on one install. Every
-#: candidate is scored as it stands in one batch; a re-solve moves levels
+#: candidates are scored as they stand (one by one on a priced-stop install); a re-solve moves levels
 #: inside a candidate's runs and costs an L-BFGS-B run.
 _RESOLVED_CANDIDATES = 2
 
@@ -1095,7 +1095,7 @@ def _thermostat_held_state(
     thermostat running all along has sagged to where it can: the zones sit
     at the highest temperature the step can hold, an equilibrium, so the
     booked steps draw no stored heat (R10-SAV-VALUATION-RESIDUE).
-    Every other field stays as measured.
+    Other fields stay as measured (two-tank sets ``wood_tank_temperature`` to ``_NO_WOOD_TANK_C``).
     """
     if not len(weather.outdoor_temps):
         return state
@@ -1420,8 +1420,9 @@ _LOW_ENERGY_START_FRACTION = 0.35
 # The 0.20 fraction is the ladder's measured winner, not a fitted value: the
 # 0.10 anchor does not beat it on the cell the harness drives.
 #
-# TWO-ZONE ONLY, and the reach is the point. The anchor is appended in
-# `_optimize_space_only` only under `two_zone_enabled`, because the
+# Space-only path is TWO-ZONE ONLY (the DHW path also appends
+# ``ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION`` on single-zone). In
+# `_optimize_space_only`, the anchor runs only under `two_zone_enabled`, because the
 # single-zone plan is the state the solve certificate's recorded claims are
 # calibrated on and this seed moves it to a different local optimum on some
 # runners and not others: measured, the certificate's own grid reads
@@ -1528,8 +1529,8 @@ def _lbfgsb_run(
     """One L-BFGS-B run from ``x0``, on the fused batch wherever it can serve.
 
     The one place a solve's runs are spelled -- the multi-start's starts and
-    polishes, and the two runs that move a start (the relaxed duty-cycle
-    candidate and the two-zone continuation) -- so every one takes its value
+    polishes, and the run that moves a start (the two-zone continuation) --
+    so every one takes its value
     and gradient from the same batch, with the same stop and the same
     finite-difference step. ``memo`` (``_memoized_value_and_gradient``) is one
     ``_multi_start_minimize`` call's, or one re-solve's shared with its polish;
@@ -1670,8 +1671,8 @@ def _bounds_supported_by_batch(bounds: list[tuple[float, float]]) -> bool:
     converges to the same point the scalar path reached (executed on the
     fuse-guard shape: fev_per_jev 96.0 -> 1.00).
 
-    ``lo > hi`` and non-finite bounds are still refused: L-BFGS-B could not
-    solve those on any path. This function stays the single, documented gate,
+    ``lo > hi`` and non-finite (NaN or infinite) bounds are still refused
+    by this gate. This function stays the single, documented gate,
     so any bound class that ever proves impossible to serve has exactly one
     place to be carved out and explained.
     """
@@ -1835,8 +1836,7 @@ def _multi_start_minimize(
 
     Rather than pay for a full solve from every candidate at full cost, the
     candidates are first scored on the objective directly, which is cheap, and
-    every candidate is then refined (the fixed refinement cut was removed --
-    see the note beside the seed constants above). Scoring only ranks the
+    every candidate is then refined. Scoring only ranks the
     candidates; the cross-candidate minimum below is what ships.
 
     The one-entry memo (#288) holds the last scalar value computed at an
@@ -2227,7 +2227,7 @@ def _space_only_starts(
     low-energy bang-bang seeds (R1-D0-01 and R7-D0-01 -- see the two
     fractions' comments for why the same-energy candidates all refine into
     one basin on arbitrage prices, and why 0.35x alone does not bracket the
-    optimum's energy); the deep low-energy anchor is two-zone only, see its
+    optimum's energy); the deep low-energy anchor is two-zone only on space-only (and single-zone on DHW), see its
     own comment for why the reach is deliberately this narrow. See
     ``_multi_start_minimize`` for why one guess is not enough.
 
@@ -2450,7 +2450,7 @@ def classify_space_steps(
 
     The classification is a post-hoc reading of the solved plan rather than
     something the solver emits, because the objective is a single scalar and
-    there is no point in the LP at which one term "wins". Ranked, so the most
+    there is no single point in the L-BFGS-B solve where one term "wins". Ranked, so the most
     specific explanation is the one reported. Of ``idle`` only ``other`` and
     ``caps`` are read: the rest are this function's own arguments.
     """
@@ -2575,8 +2575,8 @@ def classify_dhw_steps(
 #: against how precisely an unsafe plan can be salvaged.
 _SAFETY_REPAIR_ROUNDS = 3
 
-#: Reasons a pinned-on step keeps rather than being relabelled manual: they are
-#: hard requirements it would have run for regardless of the pin.
+#: Reasons a pinned-on step keeps rather than being relabelled manual:
+#: ``REASON_IDLE`` plus hard requirements it would have run for regardless.
 _MANUAL_KEEP_REASONS = frozenset(
     {REASON_IDLE, REASON_COMFORT_FLOOR, REASON_LEGIONELLA}
 )
@@ -2735,7 +2735,7 @@ class OptimizationResult:
     wood_temp_trajectory: list[float] = field(default_factory=list)
     # The achieved objective value of this plan, for candidate comparison --
     # two solves under different valve schedules are two controls priced by
-    # the same physics, so the smaller wins. NaN when a solve failed. At most
+    # the same physics, so the smaller wins. NaN when the solve failed without fallback. At most
     # each descent arm's alone on a solve ``_first_solve_branches`` admits (the
     # hold candidate keeps it); elsewhere, each stage call's lower descent.
     objective_value: float = float("nan")
@@ -3119,8 +3119,8 @@ def _solver_status(
 class _Horizon:
     """Everything about one solve that both optimization paths need.
 
-    These eighteen values were previously threaded through two near-identical
-    eighteen-parameter signatures. Collecting them removes that duplication,
+    These forty fields were previously threaded through two near-identical
+    signatures. Collecting them removes that duplication,
     but the real benefit is that adding a new per-solve input is now a single
     edit instead of four (two signatures, two call sites) — which is exactly
     the kind of divergence that let the two objectives drift apart before.
@@ -3705,7 +3705,7 @@ class HeatPumpOptimizer:
         self._pv_surplus: np.ndarray | None = None
         # The requirement the last DHW build returned, for the safety-release
         # loop: the tank temperature the plan must keep the DHW trajectory
-        # above. Assigned at each build, so the last build of a solve wins.
+        # above. Assigned at each build; co-optimize restores the adopted plan's.
         self._dhw_requirement: np.ndarray | None = None
         #: ``heat_energy.combi_dhw_fraction`` on the combi flux exchange's settled space flux.
         self._combi_dhw_fraction: float | None = None
@@ -3880,7 +3880,7 @@ class HeatPumpOptimizer:
 
         ``objective_batch``'s two twins vectorized the simulation (#97) and
         then re-computed these terms in a Python loop over the B rows; here
-        each term is one reduction over the whole batch, in the scalar
+        most terms reduce over the whole batch (fuel cost loops over rows), in the scalar
         objective's own addition order, so every row equals ``objective``
         on the same schedule bit for bit -- pinned on the production
         closures by tests/features.py (#948 section).
@@ -4297,7 +4297,7 @@ class HeatPumpOptimizer:
         into dearer ones. Now that the space profile is known, that contention
         can be priced and the tank re-planned around it.
 
-        The second plan is adopted **only if it ranks better** (``_hot_water_better``), so this pass
+        On non-combi stores the second plan is adopted **only if it ranks better** (``_hot_water_better``; combi stores return ``_combi_flux_exchange`` directly), so this pass
         can never make the plan worse, which makes a single extra iteration safe rather than something
         to run to convergence. The wood-tank coil (#400) re-plans here against the solved space heating's
         wood trajectory; no compressor pin required. A combi store re-plans against the solved space
@@ -4572,8 +4572,7 @@ class HeatPumpOptimizer:
         solar_peak_mask = solar_radiation > 200.0
         solar_peak_indices = np.where(solar_peak_mask)[0].tolist()
 
-        # Solar energy in the FUTURE (next 6-24 hours)
-        # Weight more heavily the solar coming in the next 6-12 hours
+        # Solar energy in the next 6-12 hours (unweighted slice)
         n_6h = min(int(6 / dt_hours), n)
         n_12h = min(int(12 / dt_hours), n)
         future_solar_6_12h = float(np.sum(solar_gains_kw[n_6h:n_12h]) * dt_hours)
@@ -4595,7 +4594,7 @@ class HeatPumpOptimizer:
             solar_fraction = 0.0
 
         # Solar reduction factor: 1.0 = no reduction, 0.5 = reduce heating by 50%
-        # Only reduce slab pre-heating, not immediate comfort heating
+        # Reduces the displace command across the first 8 h
         solar_reduction = 1.0 - 0.4 * solar_fraction  # max 40% reduction
 
         # --- Wind and rain: upcoming, weighted by a 12 h decay, raise heat loss ---

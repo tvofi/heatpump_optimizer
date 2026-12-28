@@ -162,10 +162,10 @@ _REFIT = "Cusum.load drops a fit with any unreadable cell, and the detector re-s
 _LEADS = tuple(str(h) for h in LEAD_BUCKETS)
 #: R9-UX-6: a receipt's total and basis are re-derived from its lines on load.
 _RESTATED = "ledger.restate_total re-derives them from the receipt's own lines on load"
-#: The DHW profile: normalize_profile's clip is [0.2, 3.5], but a fresh
-#: install stores the configured draw pattern verbatim (cells of 0.1) until
-#: the first fold, so the writer's floor is zero. dhw_learning imports this
-#: module, so the ceiling is a literal, held equal to its own by Arm 6.
+#: The DHW profile: normalize_profile's clip is [0.2, 3.5]. Fresh installs
+#: seed via normalize_profile (dhw_learning.py); floor stays zero for stored
+#: pre-projection records. dhw_learning imports this module, so the ceiling
+#: is a literal, held equal to its own by Arm 6.
 _DHW_INTENSITY = Domain("real", 0.0, 3.5, whole=_PROFILE)
 
 _WRITTEN = "an unreadable value or time drops the slot's (value, at) pair"

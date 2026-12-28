@@ -230,7 +230,7 @@ class _Held:
 
     store: Any
     loaded: bool = False
-    #: Consumer key -> None for a neutral consumer, else its baseline entry
+    #: Consumer key -> None (neutral or unreadable ``write_unread``), else
     #: ``{"entity_id": str, "value": float}``.
     armed: dict[str, Any] = field(default_factory=dict)
     #: Consumer key -> that consumer's own persisted mapping (C3), saved as ``state``.
@@ -547,8 +547,8 @@ async def async_restore(
     release as a :class:`LetGo`. In registration order, one attempt per key, a key
     whose restore is in flight left to that restore, each after the writes in
     flight on it have landed (:func:`writing`); saved only when the
-    armed set changed. A consumer no longer configured is disarmed
-    unwritten: its entity is no longer the optimizer's to write.
+    armed set changed. An unconfigured neutral consumer is disarmed unwritten;
+    a baseline entry writes via ``_WRITERS`` if registered, else disarms.
     """
     held = await _armed_record(hass, entry)
     if held.closing and reason not in _CLOSING_REASONS:

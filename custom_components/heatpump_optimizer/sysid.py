@@ -92,7 +92,7 @@ TWO_ZONE_SIZING_HEADROOM_C = 0.05
 #: the comfort promise and does not move.
 SIZING_NOISE_HEADROOM_C = 0.15
 
-#: The two experiments an arm can run (R10-CEILING-PROBE, #2808). The fit
+#: Experiments an arm can run (fit, ceiling probe, and power-response sweep; #2808). The fit
 #: steps a sized heat into the house and identifies it; the ceiling probe
 #: commands the configured maximum, so a flow set-point install writes its
 #: ceiling and the meter reads the pump's real top into
@@ -128,7 +128,7 @@ TOO_FEW_HOURS_REASONS = {
 }
 #: How an armed kind is named in the published result.
 KIND_LABELS = {KIND_FIT: "fit", KIND_PROBE: "ceiling probe", KIND_SWEEP: "power-response sweep"}
-#: One cycle, the length of a sweep level, hours.
+#: Default 30-minute optimization interval, hours (used as a sweep level).
 CYCLE_HOURS = DEFAULT_OPTIMIZATION_INTERVAL / 60.0
 
 
@@ -501,7 +501,7 @@ class SysIdConfig:
     #: scatter. A clean night reports the drift it can see; a 0.10 °C-noise
     #: night at the 30-minute cadence has seven rows and no business
     #: inventing one, and shrinks back to the undrifted fit. 0.02 °C/h is
-    #: 0.08 °C over the whole window, a tenth of the comfort allowance --
+    #: 0.10 °C over the 5 h window (1 h settle + 2 h step + 2 h relax) --
     #: measured against the alternatives (0.05, 0.1, 0.2) it holds the
     #: completion rate the release already had while more than halving the
     #: adopted UA error at every noise level.
@@ -527,7 +527,7 @@ class SysIdSample:
     a metered draw: the meter's reading of that interval closes it a cycle
     later, and reaches ``draw_range.fold`` (R10-CEILING-PROBE item 10).
     ``measured`` marks a ``power_kw`` overwritten by the pump's measured heat
-    of that interval (``SystemIdentification.step``'s ``measured_heat_kw``).
+    of that interval (booked by ``SystemIdentification.book_measured``).
     """
 
     when: datetime
@@ -550,7 +550,7 @@ class SysIdResult:
     #: two-zone fit's scale divides into and :func:`adoption_decision` divides
     #: by. NOT the model's effective UA: ``lower_floor_heat_loss_learned``
     #: carries the learned lower-floor split too, so a two-zone house whose
-    #: split has left 1 reads BELOW the effective UA its own dynamics use. The
+    #: split has left 1 reads ABOVE (<1) or BELOW (>1) its effective UA. The
     #: effective figure has its own published surface,
     #: ``house_heat_loss_effective``.
     heat_loss_kw_per_c: float | None = None
@@ -586,15 +586,16 @@ class SysIdResult:
     #: stated width — the term the profile interval above cannot see, because
     #: it holds ``prior_g`` fixed and counts the ridge as data (round-7 D7-01,
     #: #1459: a prior-dominated fit reads as tight). The gate bounds
-    #: :func:`slab_ua_adoption_halfwidth` of the two. ``None`` on every
+    #: :func:`slab_ua_adoption_halfwidth` (four terms: profile, prior, told,
+    #: noise). ``None`` on every
     #: one-state result, whose ridge is data-scaled. Not serialized, like
     #: ``ua_profile_halfwidth``.
     ua_prior_halfwidth: float | None = None
-    #: 95 % half-width of log UA contributed by the slab pair the fit is
-    #: told (R9-P5): how far one ``SLAB_PAIR_PRIOR_LOG_SD`` of either member
+    #: 95 % half-width of log UA from told quantities (slab pair,
+    #: unmeasured COP, outdoor offset; R9-P5): how far one prior SD of each
     #: moves the answer. ``None`` on every one-state result. Not serialized.
     ua_told_halfwidth: float | None = None
-    #: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. Not serialized.
+    #: :func:`_reading_noise_attenuation` plus drift bias (D2-s3-10); ``None`` one-state. Not serialized.
     ua_noise_halfwidth: float | None = None
     reason: str = ""
 
@@ -711,7 +712,7 @@ def slab_mode_one_state_identifiability(
     """Whether the ONE-STATE regression can read this plant (#991/#942).
 
     Its one consumer is :meth:`SystemIdentification.identify_slab`'s
-    cadence-gap fallback, which reroutes to the one-state regression.
+    cadence-gap check, which refuses on both branches without rerouting.
 
     The plant the optimizer simulates is two-state: heat lands in the slab
     and the room sees only ``k_s·(T_s − T_r)``. ``identify()`` fits ONE
@@ -834,8 +835,8 @@ def _simulate_slab_path(
 #: ``ThermalModel._substeps_and_loss``' ``int(np.ceil(...))``) or, staying
 #: finite at ~1e19 kW/K, drives the rollout's substep count to ~2.6e17 and
 #: hangs the event loop. ``exp`` over this band is finite and keeps the worst
-#: substep count bounded (the loose bound is ~4-5 decades outside the seed on
-#: each side, so a legitimate fit never touches it).
+#: substep count bounded (each band spans 6 decades total: 1e-4..1e2 and
+#: 1e-3..1e3, so a legitimate fit stays inside it).
 SLAB_LOG_UA_LO = float(np.log(1e-4))
 SLAB_LOG_UA_HI = float(np.log(1e2))
 SLAB_LOG_ROOM_CAP_LO = float(np.log(1e-3))
@@ -893,8 +894,8 @@ def _lm_solve(
                 continue
             candidate = x + delta
             # D7-03 (#1396/#1397): the two log parameters get the same loose
-            # projection as the linear one, but only in the three-parameter
-            # full solve whose layout is [log UA, log C_r, G]. The profiled
+            # projection as the linear one, for any solve with ``x.size >= 3``
+            # (the three-parameter and four-parameter solves). The profiled
             # two-parameter sub-problem is [log C_r, G], where index 0 is not
             # log UA and must not be clipped to the UA band.
             if x.size >= 3:
@@ -950,8 +951,8 @@ def _slab_refusal(
 
     Same bands, same reason strings as :meth:`SystemIdentification.identify`
     — the adoption surface must not move because the model class did.
-    Returns the refusal, or ``None`` when the triple is acceptable (with
-    the gains CLIPPED into their band, exactly as identify() clips).
+    Returns the refusal, or ``None`` when acceptable (the caller clips
+    gains into [0.0, 2.0] after this returns).
     """
     if ua <= 1e-6 or room_cap <= 1e-6:
         return SysIdResult(completed=False, reason="fit gave implausible signs")
@@ -1016,7 +1017,8 @@ def _path_error(
 ) -> _PathError:
     """A candidate ``[log UA, log C_r, G]``'s rollout error on the recorded series.
 
-    The one plant the fit and both interval terms read (#1524).
+    The one plant the fit and the interval terms (profile, prior, told,
+    drift) read (#1524).
     """
 
     def error(x: np.ndarray) -> np.ndarray:
@@ -1083,8 +1085,7 @@ def _slab_ua_profile_halfwidth(
     still inside the 95 % threshold, the interval extends beyond the bar and
     this returns ``inf`` (refused by name). Otherwise the interval is inside
     the bar and this returns the linearized (Wald) half-width z_0.975·se --
-    the form the ruling accepts as the blend weight, and exact for the
-    narrow intervals the gate admits.
+    the form the adoption gate reads to compute blend weight ``1 - hw/bar``.
     """
 
     _residual = _ridged(error, prior_g, width_kw)
@@ -1236,10 +1237,10 @@ def slab_ua_adoption_halfwidth(
 ) -> float | None:
     """The single interval the #1410 adoption gate bounds (D7-01).
 
-    Two sources, combined in quadrature because each is a standard error of
-    the same parameter: the fit's own profile-likelihood width
-    (:func:`_slab_ua_profile_halfwidth`) and the intercept prior's
-    (:func:`_slab_ua_prior_halfwidth`). The gate refuses above
+    Four sources: profile, prior and told combined in quadrature
+    (:func:`_slab_ua_profile_halfwidth`, :func:`_slab_ua_prior_halfwidth`,
+    :func:`_slab_ua_told_halfwidth`), plus reading-noise/drift bias added.
+    The gate refuses above
     ``UA_ADOPTION_HALFWIDTH_BAR`` and blends by ``1 − hw / bar``, so a fit
     whose UA is partly the prior's is discounted in proportion -- which is
     what the prior-dominated fits the round-7 audit measured never were.
@@ -2081,7 +2082,7 @@ class SystemIdentification:
         self, now: datetime, outdoor_temp: float, max_power_kw: float, cop: float, house: HousePlant,
         price_horizon: Any = None,
     ) -> None:
-        """Enter PHASE_STEP with a comfort-bounded injection; abort if none fits.
+        """Enter PHASE_STEP with a comfort-bounded injection when a plant and baseline exist.
 
         The fit sizes its power; a probe and a sweep are :func:`_begin_bounded`'s.
         """
@@ -2295,8 +2296,8 @@ class SystemIdentification:
     # -- fitting ------------------------------------------------------------
 
     # HARNESS-ONLY (#1395, #1330). The coordinator always arms with a declared
-    # plant, so ``_finish`` routes every experiment production can finish to
-    # ``identify_slab`` and the production sequence enters ``identify`` zero
+    # plant, so ``_finish`` routes finished fit experiments to
+    # ``identify_slab`` (probes and sweeps finish before any fit) and enters ``identify`` zero
     # times. A harness driving the state machine with no declared plant reaches
     # it, which is why it is retained; ``tests/features.py`` pins both halves.
     # The pin is BEHAVIOURAL: ``_finish`` names ``identify``, so
@@ -2383,8 +2384,8 @@ class SystemIdentification:
         # night (the feature silently dead) or the survivors carry a
         # selection-biased UA (v4.0.5 review, measured ~+34%). A ridge pulls
         # the intercept toward the CONFIGURED gains — a genuine prior, not
-        # zero — with weight equal to a quarter of the samples, so a night
-        # with real information still moves it and a noisy one cannot run.
+        # zero — entered below as one pseudo-observation weighted by
+        # ``s_noise / prior_sd``, so a clean night still moves it.
         prior_icpt = self.config.gains_prior_kw / max(
             self.config.thermal_mass_prior, 0.1
         )
@@ -2411,7 +2412,7 @@ class SystemIdentification:
         # 0.10 °C, and biased fits cleared the 0.3 adoption gate). The noise
         # variance is estimated from the room series itself and the KNOWN bias
         # terms are subtracted from the normal equations: the delta column's
-        # own noise deflates X'X by n*sigma^2, and the rate/regressor noise
+        # own noise inflates X'X by n*sigma^2 (so we subtract it), and the rate/regressor noise
         # covariance shifts X'y by sigma^2 * sum(1/dt). Clean data estimates
         # sigma^2 ~ 0 and the correction vanishes; a window whose noise exceeds
         # a third of the delta column's spread is refused outright -- there is
@@ -2680,9 +2681,8 @@ class SystemIdentification:
             # model class this experiment exists to replace: where the #991
             # predicate passes (heavy_old at k_s x100), a one-state fit of the
             # two-state plant was adopted at +7.29 % UA bias (#1330). The
-            # predicate check stays FIRST, its naming right for the slow-slab
-            # plants it refuses (#942); the path it admits is refused BY NAME,
-            # with a reason about the slab mode that caused it.
+            # predicate check stays FIRST (#942); the path it admits is also
+            # refused with a message naming the cadence gap and two-state rollout.
             self._slab_fit_used = False
             one_state_ok, one_state_why = slab_mode_one_state_identifiability(
                 float(cr0), float(slab_mass), float(slab_transfer), self.config

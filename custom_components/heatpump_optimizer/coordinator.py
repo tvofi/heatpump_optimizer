@@ -1379,7 +1379,7 @@ def _watch_lift(coord: Any, dhw_curve: bool) -> tuple[float, bool | str] | None:
     Three answers. ``(1.0, dhw_curve)``, the raw sample into the baseline it
     always went to, with the option off, for a hot-water sample (its curve
     prices its own hot water) and when no supply slot is configured.
-    ``(factor, "lift")`` for a normalised space sample, which goes to its OWN
+    ``(factor, cop_law.lift_curve(cop_map))`` (``"lift"`` or ``"maplift"`` under a COP map) for a normalised space sample, which goes to its OWN
     baseline: a raw and a normalised COP differ by the lift itself, so a
     baseline holding both reads a healthy pump as 31-38 % better or worse
     whenever the option or the slot is toggled, or a store from before the
@@ -1749,7 +1749,7 @@ def _pad_horizon(n_steps: int, *series_list: list[float]) -> None:
 class ForecastArrays(NamedTuple):
     """The horizon, as the optimizer sees it.
 
-    A NamedTuple rather than a dataclass so the seven series stay indexable
+    A NamedTuple rather than a dataclass so the thirteen series stay indexable
     for the callers that slice them, while everything else can use the names
     instead of remembering that position five is the price provenance mask.
     """
@@ -3783,7 +3783,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             learned_weight=configured_weight,
         )
 
-        # --- What-if simulator (item 21) -----------------------------------
     def _init_ecl110(self) -> None:
         """MQTT heat-curve control state."""
         ctx = getattr(self, "_ctx", self)
@@ -6324,8 +6323,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         produced. Computing them elsewhere is how they would drift apart.
 
         ``now`` is accepted from the caller so the solve anchor and this
-        grid come from one clock reading; left ``None`` for consumers with
-        no anchor of their own (the plain forecast property).
+        grid come from one clock reading; left ``None`` it defaults to
+        ``dt_util.now()``.
         """
         ctx = getattr(self, "_ctx", self)
         n_steps = ctx._opt_config.n_steps
@@ -7484,7 +7483,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         Registration is conditional on the slot being filled, so an install
         without a defrost sensor carries no listener at all — the same
-        discipline as the peak guard above.
+        discipline as ``_async_setup_peak_guard`` below.
 
         The listener is not an optimisation. Home Assistant fires no
         state-change event when a value is rewritten unchanged, so the
@@ -7918,7 +7917,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         # An away setback sits deliberately below the normal floor this
         # tracker reads (the lowered floor lives only inside the solve's
-        # snapshot/unwind envelope), so every vacation, and its recovery,
+        # private ``SolveRecord`` copy), so every vacation, and its recovery,
         # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
         # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
         if (self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT, since=self._last_house_sample_time)
@@ -8080,7 +8079,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         Only dark intervals feed it — under real sun the same surplus is
         the aperture learner's business (#36). Each hour starts at the
-        configured constant and is tethered by the clip below and the
+        configured constant and is tethered by ``fabric_learning.fold_internal_gains``'s clip and the
         convergence gate, not by a pull back toward it (D2-s3-11).
 
         #2223: folded only once the heat-loss level has converged -- the
@@ -9642,7 +9641,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> dict[str, Any]:
         """Price a hypothetical comfort choice against the current forecast.
 
-        Backs the card's what-if simulator. Three things matter here:
+        Backs the card's what-if simulator. Two things matter here:
 
         * it runs off a **copy** of the configuration, so an exploratory drag
           can never disturb actual operation;

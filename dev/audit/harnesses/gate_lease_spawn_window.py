@@ -12,9 +12,9 @@ function is compiled from that tree's own entities.py, so a tree from
   RUN <i> <ok> <detail>      the check's own detail line, per run
   RESULT fails=<k>/<N>       runs whose check read false
 
-`--groups` measures run_group itself instead, with the SIGTERM sent from outside
-once the grandchild's pid is written (the base check's timing): per run the
-grandchild's ps state 5 s after the wrapper exits, and
+`--groups` measures run_group itself instead. It sends SIGTERM from outside
+once the grandchild's pid is written (the base check's timing) and checks the
+grandchild's ps state 5 s after the wrapper exits:
   RESULT leaked=<k>/<N>      grandchildren still alive then: the group was never signalled
 
 Measured on a 4-CPU container, --load 32: at 924c213a2d the check read

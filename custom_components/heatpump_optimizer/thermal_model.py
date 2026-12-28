@@ -240,9 +240,9 @@ class ThermalParameters:
 
     def __post_init__(self) -> None:
         # Every construction path — ``from_config``, snapshots, tests — runs
-        # through here, so the divisor floor holds from birth. Attribute
-        # writes after construction (the set_thermal_parameters service) call
-        # ``clamp`` again at their own chokepoint.
+        # through here, so the divisor floor holds from birth. Post-init
+        # writes call ``clamp`` again at their own chokepoint (the
+        # ``set_thermal_parameters`` service builds a replacement snapshot).
         self.clamp()
 
     def clamp(self) -> None:
@@ -346,7 +346,7 @@ class ThermalParameters:
 
     # --- Two-tank topology (issue #40) --------------------------------------
     #
-    # Whether a wood-tank probe is configured (CONF_WOOD_TANK_TOP_ENTITY).
+    # Whether a wood-tank probe is configured (top or bottom entity).
     # Deliberately stricter than the diagram's "wood present": the two-tank
     # model activates only when it can be initialized from a real
     # measurement, never from a flue switch alone.
@@ -583,8 +583,8 @@ class ThermalParameters:
     min_electrical_power: float = DEFAULT_HEAT_PUMP_MIN_POWER  # kW
     cop_partload_derate: float = DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE
     # Learned multiplicative correction to the modelled COP curve. 1.0 leaves
-    # the nameplate-derived curve untouched; the coordinator moves it only when
-    # a measured power entity makes real efficiency observable.
+    # the nameplate-derived curve untouched; the coordinator moves it when
+    # measured power or heat-counter evidence makes efficiency observable.
     cop_scale: float = DEFAULT_COP_SCALE
     # #4002: the user's performance map (cop_law.CopMap). ``None`` prices the
     # nameplate curve and the flow lift; a map replaces both, not the scale.
@@ -708,8 +708,8 @@ class ThermalParameters:
         and the volume^(2/3) surface area behind it were 29 % of a valved
         solve's entire runtime, recomputing a constant. The key is the inputs
         rather than a dirty flag, so the learner writing a new cooling rate --
-        or anything else mutating the parameters in place, which the coordinator
-        does -- invalidates it for free.
+        or anything else mutating the parameters in place -- invalidates it
+        for free (the coordinator publishes replacement snapshots).
         """
         # Bounds depend on the tank: UA follows surface area, which grows as
         # volume^(2/3), while the rate is UA/C and so falls as volume^(-1/3).
@@ -756,7 +756,7 @@ class ThermalParameters:
         return value
 
     # -- One floor per thermal parameter (round 9, class P3) -----------------
-    # Every positive floor on a parameter lives here, once, with one constant:
+    # Shared positive floors live here (optimizer.py still floors ``heat_loss_coefficient`` at 0.001):
     # an inline copy at each point of use is how one sibling lost its clip
     # (D12-s2-03) and how slab_heat_transfer came to be floored at 1e-6 in the
     # optimizer and 1e-9 in sysid. tests/features_cycle.py's R9-P3 census refuses a
@@ -820,8 +820,8 @@ class ThermalParameters:
     #: Memos for the three DHW helpers the tank step reads every step, keyed
     #: on each one's own inputs like `_buffer_ua_cache`: a DHW solve asked for
     #: them ~15-45 k times per solve to recompute constants (R9 D9-s1-71), and
-    #: a key rather than a per-solve flag keeps the learner's and the
-    #: coordinator's in-place writes visible on the next read.
+    #: a key rather than a per-solve flag keeps in-place learner writes
+    #: visible (the coordinator publishes replacement snapshots).
     _dhw_ua_cache: tuple[tuple[Any, Any], float] | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -1612,8 +1612,8 @@ def _configured(cap: InstallCapability, cfg: Any, key: str) -> bool:
 
 #: The feedback sensor classes (#1956): ``(class, name of the const holding
 #: its config key, probe)``. Adding a class is one entry here. A key name
-#: ``const`` does not define yet is a class not offered yet, which is how the
-#: water mass-flow meter waits for its config key. Power and frequency read
+#: ``const`` does not define yet is a class not offered yet
+#: (``CONF_FLOW_METER_ENTITY`` is now defined). Power and frequency read
 #: the one install probe; the others read their key.
 _FEEDBACK_CLASSES: tuple[tuple[str, str, Any], ...] = (
     ("power", "CONF_POWER_ENTITY", lambda cap, cfg, key: cap.measured_power),
@@ -1800,8 +1800,8 @@ def modulation_floor_flow_c(
 ) -> float | None:
     """The flow set-point for the modulation floor, °C, or ``None``.
 
-    The measured inlet (the buffer tank behind a mixing valve, else the
-    return) plus ``lift_k``: :data:`FLOW_MIN_LIFT_K`, or the configured
+    The measured inlet (heat-pump return first, then buffer behind a
+    mixing valve) plus ``lift_k``: :data:`FLOW_MIN_LIFT_K`, or the configured
     lift (:func:`configured_flow_min_lift_k`). The set-point is a power
     command (tvofi, 2026-10-19): the system water behind it rises slowly,
     so a set-point anchored anywhere but the water it heats commands a
@@ -1986,8 +1986,8 @@ def immersion_over(measured_kw: float | None, params: ThermalParameters, command
 def is_sunlit_interval(solar_radiation: float | None) -> bool:
     """Whether an interval's measured sun is past the dark gauge (#2223).
 
-    One question, four readers -- the two heat-loss folds, the
-    internal-gains fold and the drift refit's pair admission -- answered
+    One question, five readers (two heat-loss folds, gains fold, drift
+    refit, and ``learner_progress_view``) -- answered
     once here, on the measured irradiance. ``None`` (no sensor, or a
     sample written before the field existed) reads as no sun, which is how
     the tree reads an unknown irradiance everywhere else.
@@ -2611,8 +2611,8 @@ DHW_HOURLY_DRAW_PATTERN = [x * 24.0 / _DHW_SUM for x in DHW_HOURLY_DRAW_PATTERN]
 def saturation_vapor_pressure(temp_c: float) -> float:
     """Magnus saturation vapour pressure over water, hPa (T5 #54).
 
-    Magnus-Tetens with the WMO coefficients; good to a few hundredths of
-    a hPa across the -40..+50 °C span a dwelling can see.
+    Magnus-Tetens with the WMO coefficients; agrees with steam tables
+    within ~0.2 hPa up to 40 °C (73.67 vs 73.85 hPa at 40 °C).
     """
     return 6.112 * math.exp(17.62 * temp_c / (243.12 + temp_c))
 
@@ -2678,8 +2678,8 @@ def dhw_coil_draw_reduction(
     The default is ``DEFAULT_DHW_INLET_TEMP``, the configured mean's own.
 
     Returns ``(reduced_draw_kw, coil_heat_kw)`` with
-    ``reduced + coil == draw`` exactly. Pure and module-level so the
-    savings baseline prices the same coil the simulation runs. Both halves
+    ``reduced + coil == draw`` exactly. Pure and module-level (the hot-water savings baseline itself is
+    coil-free in ``dhw_planner._baseline_dhw_economics``). Both halves
     are NOMINAL: a tank below the mixed-use temperature is debited the
     reduced draw on ``dhw_draw_scale``, so the wood tank gives up the coil
     heat on that same scale (``ThermalModel.apply_dhw_coil``).
@@ -3609,8 +3609,8 @@ class ThermalModel:
         # boundary floors the masses, but a floored mass against a large
         # coupling can still land in that regime, so the step is subdivided
         # to the smallest n that brings every store's ratio under the
-        # margin. n == 1 — the untouched original arithmetic, bit for bit —
-        # for every sane configuration; the fixtures prove it.
+        # margin. n == 1 gives the untouched arithmetic; small buffers
+        # behind a throttling valve subdivide (e.g. 35 L at dt=0.25 h).
         # The step's loss coefficients depend on its wind and rain alone, so
         # they are computed once here for both the stability count and every
         # sub-step (the per-step call count is stress.py's production-call
@@ -3725,8 +3725,8 @@ class ThermalModel:
         production-call channel prices a second one).
 
         Each store's row of the step matrix is ``1 - h*a_ii`` on the diagonal
-        and ``h*c_ij/C_i`` towards every neighbour, where ``a_ii`` is its
-        total conductance -- loss plus every coupling -- over its mass. With
+        and ``h*c_ij/C_i`` towards every neighbour, where ``a_ii`` is total
+        conductance over mass (buffer row: emitter conductance only, no loss). With
         ``h*a_ii`` at or under ``EULER_MONOTONE_MAX_RATIO`` every entry is
         non-negative and every row sums to at most 1: the Gershgorin bound
         on the coupled matrix, so the spectral radius stays at or under 1
@@ -4198,7 +4198,7 @@ class ThermalModel:
                        buffer_temps, wood_temps or None, source kW or None); a combi
                        store is one node, so its dhw_temps are its buffer_temps.
         """
-        # astuple: the arrays by reference, in the record's field order.
+        # astuple: deep-copies non-container values (arrays are copied), in field order.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
          humidity, external_heat_kw, _, _, room_kw, _, dhw_alone) = astuple(weather)
         n_steps = len(space_power_schedule)
