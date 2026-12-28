@@ -1,0 +1,14 @@
+{
+  "id": "r12-post1500-rev-batch-i2-r6",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-batch-i2-r6",
+  "pr": null,
+  "head": "3c285eac260128bc8b6c4408a8900382a870a7db",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-post1500-rev-batch-i2-r6.md",
+  "return_refs": [
+    "refs/heads/probe/rev-batch-i2-r6-*"
+  ],
+  "created_at": "2026-12-28T15:04:15Z"
+}

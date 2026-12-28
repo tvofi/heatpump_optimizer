@@ -1,0 +1,7 @@
+{
+  "job_id": "fix-pr4961-r2",
+  "state": "cancelled",
+  "reason": "stale pre-15:00Z reset",
+  "note": "stale pre-15:00Z reset",
+  "updated_at": "2026-12-28T15:04:15Z"
+}
