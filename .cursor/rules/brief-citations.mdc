@@ -13,18 +13,18 @@ alwaysApply: true
 
 **What resolves**
 
-1. **Paths** (`dir/file.ext` or a unique basename) — in the tree, or in the same brief as a tag SHA (7–40 hex, at least one `a-f`) or `audit-round2-evidence` that actually carries them. A tag-only path without its tag is an error. Negation ("does not exist") is skipped.
-2. **`path:line`** (`foo.py:123` or `foo.py:123-145`) — the range exists, and a quoted phrase, a keyword (`return`/`raise`/`assert`/…), or a nearby snake_case identifier is found there or in the enclosing `def`/`class`. No extractable anchor is only a warning. So is a pin whose anchor moved to its one other place in the file, which `brief_lint.mjs --repin` rewrites; an anchor at several places, or gone, is an error. Bare `:123` works only next to a `module.symbol`.
-3. **Symbols** — `snake_case` (≥2 segments), `SCREAMING_SNAKE`, or `module.symbol`, found in the tracked tree (not `.claude/`) or at a cited tag. Probe-output names (`min_ink_gap`) fail unless tagged.
-4. **Metrics and counts** — a metric names a key of `tests/structure_budgets.json`; a literal (`coordinator_loc 10394 <= 10394`) is always an error, and a stated count the tree answers must equal what it answers. Re-measure at your merge base; derive a count, never carry one (#581).
+1. **Paths** (`dir/file.ext` or basename, first match) — in the tree, or in the same brief as a tag SHA (7–40 hex, ≥1 `a-f`) or `audit-round2-evidence` carrying them. Tag-only paths without a tag error. Negation ("does not exist") is skipped.
+2. **`path:line`** (`foo.py:123` or `foo.py:123-145`) — start line exists (end unchecked), with a quoted phrase, keyword (`return`/`raise`/`assert`/…), or nearby snake_case identifier there or in its `def`/`class`. Missing anchors warn; single-move pins rewrite via `brief_lint.mjs --repin`; multi-place or gone anchors error. Bare `:123` needs `module.symbol`.
+3. **Symbols** — `snake_case` (≥2 segments), `SCREAMING_SNAKE`, or `module.symbol`, in tracked tree (not `.claude/`) or at a cited tag. Untracked probe names fail unless tagged.
+4. **Metrics and counts** — names a `tests/structure_budgets.json` key; a literal (`max_class_loc 6637 <= 6637`) is always an error; stated tree counts must match. Re-measure at merge base; derive counts, never carry (#581).
 
-**VERSION** — `VERSION x.y.z` or `VERSION a -> b` must match the live `VERSION` file (arrow checks `b`). Do not pin a version a later stamp will invalidate.
+**VERSION** — `VERSION x.y.z` or `VERSION a -> b` must match live `VERSION` (checks `a` and `b`). Do not pin a version a stamp will invalidate.
 
-**When the symbol you must name does not exist yet.** A backticked identifier is a symbol citation, so a brief that names what a *planned* item will add fails the linter for doing its job. A tag citation does not rescue those: there is no tag at which they exist.
+**When a symbol does not exist yet.** `snake_case`, `SCREAMING_SNAKE`, or `module.symbol` tokens—backticked or bare (camelCase ignored)—are symbol citations, so naming a *planned* addition fails lint. Tags cannot rescue it: none hold it.
 
-Three remedies, in order of preference, and **weakening the linter is not among them**:
+Three remedies, in order, and **weakening lint is not among them**:
 
-1. **Do not backtick it.** Name it in prose — *the configuration-URL field*, *the repair notice's learn-more link*. The citation rule exists to check claims about the tree, and a symbol that is not in the tree yet is not such a claim.
+1. **Use hyphenated prose** — *configuration-URL field*, *learn-more link*. Citations check tree claims, not planned additions.
 2. **Cite the artifact that does exist** — the issue, the upstream document, the file the symbol will land in.
 3. **Where it genuinely exists at a tag, cite the tag**, which is what tag citations are for.
 

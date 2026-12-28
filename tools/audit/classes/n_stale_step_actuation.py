@@ -1,11 +1,12 @@
 """N-stale-step-actuation sweep enumerator (round 11, SW2).
 
-Seam: a function that reads the action cut once per solve. That is the
-attribute ``_current_action``, ``self._action()`` (legionella's view of
-it) or ``get_current_action(...)``, read directly or through getters that
-read it and reach no write. The seam function also reaches an actuator write
-(a Home Assistant service call, an MQTT publish, or a package write
-primitive) through the package's call graph.  Such a write carries the
+Seam: a function that reads the cut action: ``_current_action``,
+``self._action()`` (legionella's view of it), or ``get_current_action(...)``,
+read directly or through getters that read it and reach no write. The seam
+function also reaches an actuator write (a Home Assistant service call, an
+MQTT publish, or a package write primitive) through the package's call graph.
+(The arbiter's step tick also re-cuts via ``coordinator._cut_action`` when
+``step_gate`` holds.) Such a write carries the
 value of the step the last solve cut, not of the step covering the write
 instant, unless the path re-derives the step (``_step_index(plan, now)``).
 Functions that also call a :data:`STEP_CALLS` lookup are printed with step_keyed=1.
