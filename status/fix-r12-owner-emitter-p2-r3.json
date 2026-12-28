@@ -1,8 +1,7 @@
 {
   "job_id": "fix-r12-owner-emitter-p2-r3",
-  "state": "failed",
-  "requeue": true,
-  "worker": "cloud-8",
-  "updated_at": "2026-12-28T14:57:42Z",
-  "note": "BLOCKED: sandbox daily time allowance exhausted before commit/push; merge + fixes verified through features_surface/coverage/guard_pins"
+  "state": "claimed",
+  "worker": "cloud-7",
+  "updated_at": "2026-12-28T14:58:08Z",
+  "note": "claimed"
 }

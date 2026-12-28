@@ -1,8 +1,7 @@
 {
   "job_id": "fix-r12-move-m4-options-schema-r3",
-  "state": "failed",
-  "requeue": true,
+  "state": "claimed",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T14:57:54Z",
-  "note": "sandbox shutdown before worktree/push"
+  "updated_at": "2026-12-28T14:58:08Z",
+  "note": "claimed"
 }
