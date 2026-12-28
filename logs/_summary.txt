@@ -1,0 +1,12 @@
+replan_selftest: rc=0
+group_costs_selftest: rc=0
+ci_ratchet_selftest: rc=0
+plan_page_selftest: rc=0
+selftest_wiring_check: rc=0
+machinery_ratchet_check: rc=0
+policy_lint: rc=0
+brief_lint: rc=124
+ref_privacy_check: rc=0
+tmp_paths_check: rc=0
+structure: rc=0
+merge_tree: rc=0
