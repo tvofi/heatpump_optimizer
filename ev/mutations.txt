@@ -1,0 +1,9 @@
+In-memory mutation proofs (detached worktree kept unmodified):
+ro_unmutated_bad: []
+ro_M9_1_killed: ['M9-1: sensors configured in options only']
+ro_M9_2_killed: ['M9-2: 24 h window crossing midnight slices dated promises']
+ro_M9_1_none_override metered head vs mutated (drop `if v is not None`): 24.0 vs 0.0
+ro_step0_with_is_not_none (simulated fix `step_m is not None`): REFUSED: promise 2026-01-15 has non-positive step_minutes 0
+hh_try_late head vs mutated (restore import-only check): ('pin',) vs ()
+hh_imp_late head vs mutated (restore import-only check): ('pin',) vs ()
+rp_unread_state_stripped: True (raw git rev-parse output had trailing newline: True)

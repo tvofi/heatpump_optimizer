@@ -1,0 +1,32 @@
+=== tools/audit/regret_oracle.py (lines 411-425) ===
+step_minutes=0 -> RETURNED (23.5, 'energy store since 2026-01-15', 24.0, 48.0, 'promises 2026-01-15,2026-01-16')  [expected Refuse]
+step_minutes=0.0 -> RETURNED (23.5, 'energy store since 2026-01-15', 24.0, 48.0, 'promises 2026-01-15,2026-01-16')  [expected Refuse]
+step_minutes=-60 (control) -> REFUSED: promise 2026-01-15 has non-positive step_minutes -60
+len(costs)==1 with start+step_minutes=60 -> RETURNED (23.5, 'energy store since 2026-01-15', 24.0, 0.0, 'promises 2026-01-15,2026-01-16')  [expected Refuse; accuracy.py:664 requires len(cost) >= 2]
+naive p_start vs tz-aware window -> RAISED TypeError: can't compare offset-naive and offset-aware datetimes  [expected Refuse; accuracy.py:663 requires start.tzinfo is not None]
+step_minutes=True -> RETURNED (23.5, 'energy store since 2026-01-14', 24.0, 10.0, 'promises 2026-01-15')  [bool treated as 1.0 min]
+step_minutes=nan -> RAISED ValueError: cannot convert float NaN to integer  [expected Refuse; accuracy.py:663 requires isfinite(step)]
+step_minutes=inf -> RAISED ValueError: cannot convert float NaN to integer  [expected Refuse; accuracy.py:663 requires isfinite(step)]
+step_minutes='abc' -> RAISED ValueError: could not convert string to float: 'abc'  [expected Refuse]
+
+=== tests/harness_headers.py (lines 924-933, 961-967) ===
+import_module_pos (control): ('pin',)
+import_module_kw (importlib.import_module(name='numpy') before pins): ()  [expected ('pin',)]
+dunder_import_kw (__import__(name='numpy') before pins): ()  [expected ('pin',)]
+loop_import_before_pin (for k in (...): import numpy; os.environ.setdefault(k, '1')): ()  [expected ('pin',)]
+try_import_after_partial_pin (1 pin set, then loop os.environ.setdefault(k, '1'); import numpy): ()  [expected ('pin',)]
+pinned_then_import_control (all 5 pins set, then import_module(name='numpy')): ()
+contract_scan(None, LEGACY_CONTRACT_EXEMPT, Path('.')): []
+
+=== tools/policy/brief_lint.mjs PLAYBOOK_STATELESS_RULES ===
+round_12 => []
+bare_r12 => []
+round-12 => [playbook round]
+round12 => [playbook round]
+audit-r12 => [playbook round]
+R12-TEST => [playbook round]
+
+=== #2227 dev/governance full round-py citations ===
+dev/governance/decisions/0018-objective-function.md: dev/audit/rounds/round11/evaluation/escapes.py
+dev/governance/decisions/0018-objective-function.md: dev/audit/rounds/round12/finder-cut/cut.py
+dev/governance/dimensions/D13.md: dev/audit/rounds/round4/D11/dora_keys.py

@@ -1,0 +1,17 @@
+reviewed_head=baa13de515e4454a47240fea417de131ed2d02d8
+merge_base=555db4e38bb400f5d30012912511ef78b0aa6c05
+origin_main=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+merge_tree_exit=0
+merge_tree=21f10d14674424aa9f664f61e790012432d1290f
+origin_main_roles_diff=0 lines
+e33257563e_vs_baa13de515_diff_files=0
+forbidden_paths_diff_files=0
+review_carry_from_e01f282811=FRESH-REVIEW (exit 1; e33257563eb4fab5a20ccd15e9b8c80faeeb7898 is not the automatic merge of its parents)
+e33257563e_conflict_resolutions:
+- dev/governance/decisions/0018-objective-function.md: retains bugclasses.json clause plus fold_ledger.py yield and session_yield.py clause
+- dev/governance/dimensions/D7.md: removes last_buffer_trajectory reference matching 555db4e38b
+- dev/governance/roles/designer.md: retains fixer.md step 17
+- dev/governance/roles/orchestrator.md: retains deferred, refused or logged with numbers
+origin_main_overlap_since_555db4e38b: tests/entities.py, tools/audit/archscore/ABOUT.md (both auto-merged cleanly)
+prior_verdict_ref=refs/heads/probe/rev-4955-05188dad commit=71c861ea41cc81a644c1e791b0d03503ee53b9f5 head=e01f282811dec197be5ee1788e5ccb76dd4eeec1
+live_head_recheck: refs/heads/fix/r12-batch-tools-4=baa13de515e4454a47240fea417de131ed2d02d8 refs/pull/4955/head=baa13de515e4454a47240fea417de131ed2d02d8 refs/heads/main=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
