@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-text-verify-card",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T17:15:14Z"
+  "updated_at": "2026-12-28T18:04:10Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-v-card"
+  ],
+  "note": "R12-TEXT-verify-card pushed d4e38a0b2db4 to refs/heads/handoff/r12-batch-v-card (10 files, 127 locale entries + D5 comment fixes; card.mjs 2462/2462 pass, comment_ratchet/policy_lint/tmp_paths/ref_privacy OK)"
 }
