@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-carry-audit-nzone-and-card",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T18:25:36Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-carry-nzone-card",
+    "refs/heads/probe/carry-nzone-card-594bba68"
+  ],
+  "updated_at": "2026-12-28T19:00:40Z",
+  "note": "PASS: pushed 528b11f3c8e1 + probe d65ea305673d (18 carries audited; 5 shipped, 7 already shipped, 6 deferred/text)"
 }

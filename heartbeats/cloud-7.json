@@ -1,15 +1,15 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T18:58:18Z",
+  "updated_at": "2026-12-28T19:00:40Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
     "r12-post1500-ci-batch-r-r3",
     "r12-post1500-w3-fix-batch-q-ag-r5-closures",
-    "r12-post1500-w3-carry-audit-nzone-and-card"
+    "r12-post1500-w3-pin-batch-e-shard2"
   ],
-  "load_avg": 4.38,
-  "mem_free_mb": 13371,
-  "note": "3/3 post-15:00Z jobs active"
+  "load_avg": 2.67,
+  "mem_free_mb": 13162,
+  "note": "done carry-audit-nzone-and-card; active=3 claimed=r12-post1500-w3-pin-batch-e-shard2"
 }
