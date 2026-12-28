@@ -510,7 +510,7 @@ def test_catalog_gates_and_shape_guard():
         },
     )
 
-    # Every never-suggestible key (R2, shape, nameplate, money, protective, heat_curve, cooling, away) is refused on full-feature config.
+    # Every never-suggestible key (R2, shape, nameplate, money, protective, heat_curve, away) is refused on full-feature config.
     all_never = [
         (k, 1.0, "never") if i % 11 == 0 else (k, True, "never")
         for i, k in enumerate(NEVER_SUGGESTIBLE_KEYS)
@@ -519,7 +519,7 @@ def test_catalog_gates_and_shape_guard():
         batch = all_never[start : start + 12]
         res_never = _parse(all_on, _answer_json(*batch))
         assert not res_never.accepted, f"Unexpectedly accepted never-suggestible: {res_never.accepted}"
-    # Plus heat_curve / cooling / units / mode / away / holiday / money checks.
+    # Plus heat_curve / enum / money / away / entity checks.
     extra_never = _parse(
         all_on,
         _answer_json(
