@@ -18,143 +18,112 @@ tools/audit/seat/             the stateless seat instruments; each carries --sel
 
 ## Running a round: the playbook
 
-From round 11 a round runs from this section and the files it names; a rule
-is the named file's, never this table's. `node tools/policy/brief_lint.mjs`
-resolves every backticked path here against the tree under test, and its
+A round runs from this section and the files it names; a rule is the named
+file's, never this table's. `node tools/policy/brief_lint.mjs` resolves every
+backticked path here against the tree under test and refuses a concrete round
+number, version, date or issue number inside the playbook sections; its
 playbook fixtures under `tools/policy/fixtures/` are the control that a renamed
-or removed one goes red. Decision 0016 ties a round to its major version.
+or removed instrument goes red. Decision 0016 ties round N to major version
+`N.0.0`.
 
 | phase | entry | exit | instrument | contract | artefact |
 |---|---|---|---|---|---|
-| 1 mandate and rulings | the prior round's final state comment on #3394 | the owner's mandate comment, scope and expiry, and rulings on #3394 | `tools/policy/budget_raise_gate.py` reads a mandate's state | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
+| 1 mandate and rulings | the prior round's final state comment on the present tracking issue | the owner's mandate comment, scope and expiry, and rulings on it (`dev/programme/RULINGS.md`) | `tools/policy/budget_raise_gate.py` (`RECORD_ISSUE`, mandate state) | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
 | 2 dimensions and finders | a baseline SHA pinned after `evaluator.md`'s evaluation | every scope reported | `.claude/workflows/audit-find.js`, `tools/audit/seat/finder_overlap.py`, `tools/audit/check_scopes.py` over `dev/audit/config/scopes.json` | `dev/governance/roles/COMMON.md`, `dev/governance/dimensions/` | reports under `dev/audit/rounds/` |
 | 3 verify and judge | the finders' reports | every finding judged, classes swept | `.claude/workflows/audit-verify.js`, `tools/audit/seat/finder_overlap.py` | `verifier.md`, `judge.md`, `dev/governance/rules/defect-root-cause.md` | the round's judge record, `dev/audit/config/bugclasses.json` |
 | 4 P3 plan and owner approval | the judged register | `Plan review: approve`, then the owner's approval | `.claude/workflows/audit-plan.js`, `tools/audit/archscore/`, `tools/audit/seat/plan_audit.py` | `architect-planner.md`, `plan-review.md`, decisions 0015 and 0018 | the plan branch, ADRs, the projection record |
-| 5 roster and waves | the approved plan | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
+| 5 roster and waves | the approved plan (including the round's closeout group) | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
 | 6 dispatch under the lane caps | after-edges merged; the roster stage compared with the merged pull requests naming the group, so only arms not on main are briefed | a seat running | `tools/audit/seat/pr_cap.py dispatch-gate`, `tools/audit/seat/cloud_dispatch.py` | `standing-dispatch.md`, `orchestrator.md` sections 5 and 5b | the trigger payload |
 | 7 fixer and review, cloud seats and relay | a dispatched brief | a verdict at a frozen head | `tools/audit/seat/cloud-setup.sh`, `tools/pr/prepr.sh`, `tools/audit/seat/body_push.sh`, `tools/audit/seat/handoff_push.sh`, `tools/audit/seat/cloud_relay.sh` | `fixer.md`, `fix-review.md`, `designer.md`, `design-review.md`, `root-cause.md` | the handoff refs, the pull request, its verdict |
 | 8 carries | a finding that changes a later stage | the carry in that stage's brief | `tools/audit/carry_audit.py`, `tools/audit/fold_ledger.py`, `tools/audit/seat/carry_fold.py` | `dev/governance/rules/finding-propagation.md` | the roster carry or `dev/programme/carries/` |
-| 9 the hourly merge pitch | verdicted pull requests | merged, one train batch | `tools/audit/seat/train.sh`, `tools/audit/seat/merge_train.py`, `tools/audit/seat/merge_pr.sh` | `standing-merge.md`, `orchestrator.md` section 11 | merges on main |
-| 10 post-merge beat and state docs | a merge | row, handover and state docs current | `tools/audit/seat/postmerge.py`, `tools/audit/seat/beatd.py`, `tools/audit/seat/state_docs.py` | `dev/governance/rules/delivery-status-tracking.md` | `dev/programme/delivery/`, `dev/programme/HANDOVER.md`, a #201 comment |
+| 9 merging and batching | verdicted pull requests | merged on main under the active merge method (`dev/programme/RULINGS.md`) | `tools/audit/seat/batch_build.py`, `tools/audit/seat/train.sh`, `tools/audit/seat/merge_train.py`, `tools/audit/seat/merge_pr.sh` | `standing-merge.md`, `orchestrator.md` section 11 | merges on main |
+| 10 post-merge beat and state docs | a merge | row, handover and state docs current | `tools/audit/seat/postmerge.py`, `tools/audit/seat/beatd.py`, `tools/audit/seat/state_docs.py` | `dev/governance/rules/delivery-status-tracking.md` | `dev/programme/delivery/`, `dev/programme/HANDOVER.md`, tracking-issue line |
 | 11 stamps | merges since the last tag | the tag pushed | `tools/release/stamp.py`, `.claude/workflows/web-stamp.js` | `orchestrator.md` section 13 | the tag and release notes |
 | 12 projections and extension | a wave edge | the plan re-projected; a new group appended | `tools/plan/replan.py`, `tools/audit/seat/plan_page.py`, `tools/audit/seat/flow_metrics.py` | `orchestrator.md` section 2b | the projection, a roster group |
-| 12b instrument prototype and proposal triage | about 24 h before closeout | the plan's groups in the next round's roster | `tools/audit/seat/roster_edit.py` | `proposal-triage.md` | the batch's `## Plan` |
-| 13 closure | every phase drained | the criteria below hold | `tools/audit/seat/state_docs.py`, `tools/audit/seat/handover_prompt.py`, `tools/audit/seat/resume_doc.py` | `orchestrator.md` section 9 | the final state comment on #201; the round's objective record |
+| 12b proposal triage and instrument build | before closeout | accepted instrument groups planned, built and reviewed in round N before closure | `tools/audit/seat/roster_edit.py` | `proposal-triage.md`, `architect-planner.md`, `plan-review.md` | `dev/programme/triage/`, built PRs |
+| 13 closure | every phase drained | the closure criteria below hold | `tools/audit/seat/closeout.py`, `tools/audit/seat/loop_ledger.py`, `tools/audit/seat/state_docs.py`, `tools/audit/seat/handover_prompt.py`, `tools/audit/seat/resume_doc.py` | `orchestrator.md` section 9, decisions 0016 and 0018 | final tracking-issue comment, `dev/audit/yardstick/`, `dev/archive/` |
 
-**Paired finders (round 13+, tvofi 2026-12-26)**: each product-dimension area of `dev/audit/config/scopes.json` runs two isolated finders (`twin` in `.claude/workflows/audit-find.js` / `finder_overlap.py seat --all`) who never see each other's output, on different models or reversed brief/step order when one model runs both. The judge runs `finder_overlap.py join`, `estimate` (per-area/dimension overlap estimates, unseen bugs), and `ledger` (seat/token deltas). `D5`, `D6`, `D11`, `D13` (`finder_pairs: false`) stay single-finder unless `estimate` sets `ask_two`; `owner_only` never pairs.
+**Paired finders** (`dev/programme/RULINGS.md`): each product-dimension area of `dev/audit/config/scopes.json` runs two isolated finders (`twin` in `.claude/workflows/audit-find.js` / `finder_overlap.py seat --all`) who never see each other's output, on different models or reversed brief/step order when one model runs both. The judge runs `finder_overlap.py join`, `estimate` (per-area/dimension overlap estimates, unseen bugs), and `ledger` (seat/token deltas). `D5`, `D6`, `D11`, `D13` (`finder_pairs: false`) stay single-finder unless `estimate` sets `ask_two`; `owner_only` never pairs.
 
-**Phase 12b**: one Fable seat (else opus) consolidates instrument proposals and
-the prototype overlays in the state directory's per-round prototype folder and plans each ACCEPT as the batch's `## Plan`, shaped as
-`architect-planner.md`'s; on another seat's `Plan review: approve <sha>`
-(`plan-review.md`) the orchestrator creates its groups.
+**Phase 12b**: before round N closes, proposals and the prototype overlays in
+`$HPO_STATE_DIR/r<N>/` are consolidated and triaged under
+`proposal-triage.md`. Each ACCEPT is planned (`architect-planner.md`), reviewed
+(`plan-review.md`), added to round N's roster (`roster_edit.py`), built and
+reviewed before round N closes.
 
-Lessons (triage batch 141, P545): stack only under the stack study's conditions at the parent's merge verdict, never handoff; log cloud fires by `list_runs` session id (~2 min later), never the 404 trigger id; trigger-conditioned owner orders enter the pending list immediately and survive rotation; `roster_edit.py append-carry` takes no `--reason`, and refused queued ops are read back because they never retry.
+**Closure**: a round closes only when all groups of round N's roster are
+closed (exemptions per `tools/audit/seat/roster_lib.py` and the closeout group
+cut at the plan), with no open pull requests, un-dispositioned handoffs,
+carries, findings or leads, and every open issue dispositioned except the
+present tracking issue (`RECORD_ISSUE` in `tools/policy/budget_raise_gate.py`).
+Before closure, move round N's own documentation (its state folder, finished
+rosters, closed carries and spent design plans) to `dev/archive/` once every
+still-owed item has an owner in round N+1; `tools/audit/seat/closeout.py`
+checks closeout readiness and archives refs. Run `tools/audit/seat/closeout.py
+--apply` (leaving at most four branches on `origin`), verify
+`tools/audit/seat/loop_ledger.py --require-recorded` and round N's objective
+record under `dev/audit/yardstick/`, then stamp the round's major version with
+`tools/release/stamp.py --round-close <N>` (decision 0016).
 
-Closure, the owner's sentence (tvofi, 2026-11-07): "The programme is not
-considered closed until both v.10.0.0 and the catalog PR has landed, there are
-no open prs, handoffs, carries, findings or leads, and only issue 201 is open".
-Its soak step (tvofi, 2026-11-11): round 10's final product merge gets a patch
-release tvofi installs during closeout; v10.0.0 stamps only once tvofi confirms
-opening the card's tabs on it.
+**Standing rules and pointers** (each rule lives in its named file, never
+copied here):
 
-**Round final shape** (owner cards 1, 2 and 6, 2026-10-24):
-
-- The standing set: the beat jobs `beatd.py` runs from `tools/audit/seat/beat_jobs.py`, each writing digest
-  `jobs/<row>`: the tick seat's `tick-digest` and `owed-check`, the roster
-  seat's `roster-drain`; the merge seat runs `train.sh` under
-  `tools/audit/seat/daemonize.py`; the dispatch and relay seat has no row and
-  stays. Owner, verbatim: "make sure the retirement of the standing seats dont
-  cause you to run things inline": a seat stays until its job is live and
-  verified, and its work never moves into the orchestrator's turns.
-- Rotate context between stages, never mid-task or mid-merge (`fixer.md`, `fix-review.md`, `standing.md`): ~150k tokens for mechanical/relay, ~300k for designers/pre-studies/root-cause/plan, ~500k for orchestrator via `state_docs.py` and resume.
-- Mechanical blocks (`carry-*`, body/figure staleness, red-check, row-format, head-moved, conflict) go to a script if present, else fresh sonnet/haiku on a short brief; judgement blocks (`harness`, `mutation-*`, `class-open`, `defect`, `claim-refuted`) resume the fixer.
-
-**Production share** (tvofi, 2026-11-01). The machinery
-(`tools/audit/`, `tools/pr/`, `tools/plan/`, `tools/policy/`,
-`.github/workflows/`, `dev/governance/`, seat scripts) is frozen: a change
-merges only if it unblocks a named pull request touching `custom_components/`
-or fixes a red, meaning the required `gate` job's on main (`tools/ci/gate.py`)
-or a self-test red its own pull request introduces, never one inherited from
-main; the rest waits for an instrument window the owner opens. Each round-11
-machinery group names its ground; the merge seat checks it at admission. Of
-`DEFAULT_CAPS` (`tools/plan/replan.py`), `PRODUCTION_SLOTS` belong to production
-(`pr_cap.py dispatch-gate --machinery`): machinery PRs never use them, and
-production PRs never wait on machinery slots. Proposals accept only when
-blocking a production merge (else LOG), unless proving >20% gain on CI/completion
-time, right-first-time rate, or tokens over a measured baseline and null
-control (`dev/governance/rules/ratchet-budgets.md`).
-
-**Round 11's opening plan carries:**
-
-- The organization transfer is ruled out (tvofi, 2026-11-14; `dev/programme/HANDOVER.md`).
-- Intake's baseline: R10-PROTECTION-CENSUS's result,
-  `dev/audit/rounds/round10/protection-census/CENSUS.md`. On it, B1 (triage batch 245,
-  P740) opens the round unless ordered into round 10: on an all-product diff
-  `briefs`, `policy-docs` and `wave-script` turn advisory, and `blueprints/`
-  joins the product predicate.
-- Retire the merge and dispatch seats into beat jobs (tvofi 2026-11-12;
-  R10-STANDING-CONTRACTS-P2 carries 9, 12-14), size L, design first: the train
-  (`train.sh`, `merge_train.py`) reports each pitch to the digest and retires
-  `standing-merge.md`; `standing-dispatch.md`'s dispatch half calls `bus.sh
-  dispatch`, never a second writer of the registry or reviewer-fire close. A
-  seat stops only after its job ran one real cycle beside it (one pitch merged,
-  the seat agreeing), never into the orchestrator's turns.
-- Benchmark cards G1-G10, accepted (G11 rejected), baseline instruments
-  `flow_metrics.py` and `review_strength.py`: G1 a machinery budget of about
-  40% of dispatched groups; G2 evidence tiers keyed on closures; G3 a
-  two-candidate pilot on L/XL product groups; G4 blind reviewer calibration;
-  G5 contract regression evals; G6 ratchets on `tools/`; G7 every process
-  change pre-registered with metric, baseline instrument, review date and
-  revert criterion, at most about five unvalidated at once; G8 a
-  rule-enforcement registry; G9 token and cost telemetry; G10 one tool
-  surface. Do not regress: execution-grounded review, diff-scoped mutation,
-  measured closures, the train, the frozen-head writer/reviewer split, state
-  outside the context, one-sided caps, RCA triggers, null controls, claimed
-  drift, small groups.
-- The proposals tvofi accepted (V63-V103, exclusions in the proposal record);
-  each DEFER of triage PRs #2827-#2831 is owner-accepted and pre-registered
-  per G7 before it is built; T2, F5, Q2, Q3 and Q7 take a design seat.
-- The architecture score target in `architect-planner.md` is a floor, not a
-  cap; a production group takes sound score-improving changes in code it
-  already touches. A seat aims at the improvement in the code and the score
-  only reports it (`tools/audit/archscore/score.py`); no seat is credited for
-  dS alone, and gaming is `fix-review.md` step 14 and `fixer.md` step 17's.
-- The away/mold-guard visibility item (tvofi, 2026-11-01): while away is on and
-  the mold floor holds the setpoint, the away status and the advisor's savings
-  view say so; failing test on away on with the mold floor at or above the
-  away target, null control below it.
-- D14 P2 sweep: the 11 F5 clone instances (#2238) belong to class P2 in
-  `bugclasses.json`, re-measured by owning seam; before reading
-  `probes_failed`, bind `defrost_interval` and `self._pump_signals` in the
-  sixth probe under `dev/audit/rounds/round10/D14/sweep-P2/` (or re-extract),
-  with `--fixture` reading 0 per family as null.
-- D15 reads the next bundle's `unhealthy_input` (only the newest snapshot
-  carried it) and runs `dev/audit/harnesses/r10_scores_envelope.py --bundle PATH`.
-- Recorded decisions: #1763's P2/I5 split is not built (owner, 2026-10-20);
-  #1721's token-view detector stays unproven until an RCA refusal settles it;
-  a decision record is named by number, never by path, so none joins
-  `policy_lint`'s corpus.
+- **Standing seats, context rotation and mechanical blocks**: `standing.md`,
+  `orchestrator.md` section 5 and `tools/audit/seat/beatd.py` /
+  `tools/audit/seat/beat_jobs.py` govern beat jobs and standing seats (a seat
+  stays until its job is live and verified; its work never moves inline).
+  Context rotates between stages — never mid-task or mid-merge — by `fixer.md`,
+  `fix-review.md` and `standing.md`; mechanical blocks route by `fixer.md` and
+  model routing by `dev/programme/RULINGS.md`.
+- **Instrument freeze and production share**: `orchestrator.md` section 5,
+  `proposal-triage.md` and `dev/governance/rules/ratchet-budgets.md` govern the
+  freeze, the over-20% improvement exemption and machinery vs production slots
+  (`DEFAULT_CAPS` and `PRODUCTION_SLOTS` in `tools/plan/replan.py`, checked by
+  `tools/audit/seat/pr_cap.py dispatch-gate --machinery`).
+- **Architecture score and non-regression baseline**: the round target in
+  `architect-planner.md` is a floor, not a cap; a seat aims at sounder code and
+  is never credited for dS alone (`tools/audit/archscore/score.py`, `fixer.md`
+  step 17, `fix-review.md` step 14). Baseline flow and review instruments are
+  `tools/audit/seat/flow_metrics.py` and `tools/audit/seat/review_strength.py`.
+- **Pointers only** (read the home directly):
+  - generality matrix and no-worse rule: `dev/governance/dimensions/D12.md`,
+    `fixer.md` step 17, `dev/programme/RULINGS.md`
+  - no deferral between rounds: `dev/programme/RULINGS.md`, decision 0016
+  - cloud tests as stand-in: `dev/programme/RULINGS.md`
+  - model routing: `dev/programme/RULINGS.md`, `orchestrator.md` section 5
+  - checks before a batch head is named: `tools/audit/seat/batch_build.py`
+    (`check`, `WHOLE`, `JOIN_CHECKS`)
 
 ## Round start
 
 Before phase 1, the pickup; each later step is its owner's rule.
 
 1. Pickup: every line the commands below print has a disposition set by
-   `roster_edit.py`: a stage the round schedules (`not-started`, `design`,
-   `in-progress`, `carries-open` with a named next step), `done` or `refused`;
-   `deferred` is not one here. `M` is main's newest roster round
-   (`roster_lib.round_ref`; the live roster rides `handoff/audit-r12-roster`).
+   `tools/audit/seat/roster_edit.py`: a stage the round schedules
+   (`not-started`, `design`, `in-progress`, `carries-open` with a named next
+   step), `done` or `refused`; `deferred` is not one here.
+   `tools/audit/seat/roster_lib.py` resolves the newest roster ref and file on
+   `origin/main` dynamically (no hardcoded round number).
 
-       R=origin/handoff/audit-r<M>-roster
-       python3 tools/audit/carry_audit.py --roster-ref $R roster
-       git show $R:dev/programme/rosters/wave-r<N>-groups.json | python3 -c "import sys,json;sys.path[:0]=['tools/audit/seat'];from roster_lib import FINISHED_STAGES as F;[print(g['group'],s) for g in json.load(sys.stdin)['groups'] if (s:=g['resume']['stage']) not in F+('refused',)]"
+       R=$(python3 -c "import sys;sys.path[:0]=['tools/audit/seat'];import roster_lib;print(roster_lib.reader_ref('.',None))")
+       python3 tools/audit/carry_audit.py --roster-ref "$R" roster
+       python3 -c "import sys;sys.path[:0]=['tools/audit/seat'];import roster_lib as rl;F=rl.FINISHED_STAGES+('refused',);[print(g['group'],s) for g in rl.show_roster('.',sys.argv[1])['groups'] if (s:=g['resume']['stage']) not in F]" "$R"
 
-2. Evaluation before the baseline: decision 0018, R11-PRE-OBJECTIVE-FUNCTION, `check_scopes.py`.
+2. Evaluation and architecture baseline before finders: run `evaluator.md`
+   against round N-1's `OBJECTIVE.json` and record round N's `EVALUATION.json`
+   under `dev/audit/yardstick/` (`dev/audit/config/objective.json`,
+   `tools/audit/check_scopes.py --round <N>`, decision 0018). Re-measure the
+   architecture score at the baseline SHA with the calibrated tool
+   (`python3 tools/audit/archscore/calibrate.py`,
+   `python3 tools/audit/archscore/vector.py custom_components/heatpump_optimizer`)
+   and take the round's programme target from `architect-planner.md`.
 3. Denominator and unreached remainder: `dev/governance/roles/COMMON.md`,
-   `finding.schema.json`'s `coverage`, `audit-find.js`'s `denominatorGaps`.
-4. Proposals: the prior round's proposals file and prototypes, in
-   `$HPO_STATE_DIR/r<N-1>/` (`orchestrator.md`, the instrument freeze), ruled by
-   its round-end batch in `dev/programme/triage/`; ACCEPTs are built before finders.
+   `dev/audit/config/finding.schema.json`'s `coverage`,
+   `.claude/workflows/audit-find.js`'s `denominatorGaps`.
+4. Proposals: verify no accepted instrument proposal or open prototype in
+   `$HPO_STATE_DIR/r<N-1>/` or `dev/programme/triage/` remains unbuilt from
+   phase 12b before finders start (`orchestrator.md` section 5,
+   `proposal-triage.md`).
 5. Scope: an owner-filed or outside-filed item folds into the ongoing round
    unless its filer explicitly defers it; silence is not one. Record who, when
    and their words in the group's note (`roster_edit.py set-resume --field note`).

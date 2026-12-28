@@ -1090,6 +1090,46 @@ const PLAYBOOK_PATH_RE = new RegExp(`^(?:[A-Za-z0-9_.][A-Za-z0-9_.-]*/)*(?:[A-Za
 
 const PLAYBOOK_CAP_FIGURE_RE = /\b\d+\s+(?:open\s+)?(?:PRs?|pull requests)?\s*in round \d+|\b(?:open-PR|PR|pull-request) cap\s*(?:is|of|at|:|=)\s*\d+|\b\d+-PR cap/gi
 
+const PLAYBOOK_SECTION_START_RE = /^## Running a round: the playbook\b/m
+const PLAYBOOK_NEXT_SECTION_RE = /^## (?!Round start\b)/m
+
+// Stateless playbook rules (R12-OWNER-ROUND-PLAYBOOK): inside the playbook
+// sections ("Running a round: the playbook" and "Round start"), no concrete
+// round number, version, date or issue/PR number may appear. Sections below
+// ("The harness contract" and historical notes) stay out of scope.
+const PLAYBOOK_STATELESS_RULES = [
+  {
+    kind: 'playbook round',
+    re: /\b(?:round[-_ ]?\d+|(?:audit|wave)-r\d+|r\d+)\b|\bR\d+-[A-Z0-9]+/gi,
+    why: 'stateless playbook: use round N / N-1 or resolve dynamically via roster_lib, not a concrete round number',
+  },
+  {
+    kind: 'playbook version',
+    re: /\bv\.?\d+\.\d+(?:\.\d+)?\b/gi,
+    why: 'stateless playbook: cite decision 0016 or N.0.0, not a concrete version',
+  },
+  {
+    kind: 'playbook date',
+    re: /\b\d{4}-\d{2}(?:-\d{2})?\b/g,
+    why: 'stateless playbook: cite provenance by decision record, not a date',
+  },
+  {
+    kind: 'playbook issue',
+    re: /#\d+\b|\b(?:issue|issues|PR|PRs|pull request|pull requests)\s+#?\d+\b/gi,
+    why: 'stateless playbook: refer to the present tracking issue dynamically, not an issue or PR number',
+  },
+]
+
+export function playbookSection(text) {
+  const start = text.search(PLAYBOOK_SECTION_START_RE)
+  if (start === -1) return ''
+  const afterStart = text.indexOf('\n', start)
+  if (afterStart === -1) return text.slice(start)
+  const rest = text.slice(afterStart + 1)
+  const end = rest.search(PLAYBOOK_NEXT_SECTION_RE)
+  return end === -1 ? text.slice(start) : text.slice(start, afterStart + 1 + end)
+}
+
 export function playbookCitations(text) {
   return playbookCitedAt(text).map((c) => c.token).filter((t, i, a) => a.indexOf(t) === i)
 }
@@ -1163,6 +1203,12 @@ export function lintPlaybook(label, text, findings) {
   // The open-PR cap is the owner's and lives in tools/plan/replan.py; a figure
   // for it written here goes stale at the next raise.
   for (const m of text.matchAll(PLAYBOOK_CAP_FIGURE_RE)) add('error', 'playbook cap', `${m[0].trim()}: the open-PR cap is read from tools/plan/replan.py, not stated`)
+  const section = playbookSection(text)
+  if (section) {
+    for (const { kind, re, why } of PLAYBOOK_STATELESS_RULES) {
+      for (const m of section.matchAll(re)) add('error', kind, `${m[0].trim()}: ${why}`)
+    }
+  }
   return findings
 }
 
@@ -1182,12 +1228,44 @@ function assertPlaybookFixtures() {
   }
   if (errs.length !== REQUIRED_PLAYBOOK.length) problems.push(`playbook-renamed.md: ${errs.length} error(s), not ${REQUIRED_PLAYBOOK.length}`)
   for (const f of lintPlaybookFile(path.join(FIXTURES, 'playbook-null.md'))) problems.push(`playbook-null.md: ${f.severity} ${f.message}`)
+  const stateful = [
+    '## Running a round: the playbook',
+    'From round 11, v10.0.0 landed on 2026-11-15 with #201 and R11-PRE-X.',
+    '## Round start',
+    'Pickup rides audit-r10-roster.',
+    '## The harness contract',
+    'Ignored outside: round 2, v6.3.18, 2026-09-01, #290.',
+  ].join('\n')
+  const stateErrs = lintPlaybook('(stateless-red)', stateful, []).filter((f) => f.severity === 'error')
+  for (const kind of ['playbook round', 'playbook version', 'playbook date', 'playbook issue']) {
+    if (!stateErrs.some((e) => e.kind === kind)) problems.push(`stateless-red: no error for ${kind}`)
+  }
+  if (stateErrs.some((e) => /round 2|v6\.3\.18|2026-09-01|#290/.test(e.message))) {
+    problems.push('stateless-red: matched outside the playbook sections')
+  }
+  for (const tok of ['round_12', 'r12']) {
+    const tokErrs = lintPlaybook('(stateless-tok)', `## Running a round: the playbook\nSee ${tok}.\n`, [])
+    if (!tokErrs.some((e) => e.severity === 'error' && e.kind === 'playbook round')) {
+      problems.push(`stateless-tok: no playbook round error for ${tok}`)
+    }
+  }
+  const stateless = [
+    '## Running a round: the playbook',
+    'Round N closes at major version `N.0.0` (decision 0016), leaving at most four branches on `origin`.',
+    '## Round start',
+    'Pickup reads `tools/audit/seat/roster_lib.py` for round N-1.',
+    '## The harness contract',
+    'Historical section: round 2, v6.3.18, 2026-09-01, #290.',
+  ].join('\n')
+  for (const f of lintPlaybook('(stateless-null)', stateless, [])) {
+    problems.push(`stateless-null: ${f.severity} ${f.message}`)
+  }
   if (problems.length) {
     console.log('\nPLAYBOOK VACUOUS:')
     for (const m of problems) console.log(`  ${m}`)
     return 1
   }
-  console.log(`\nPLAYBOOK ok: the renamed fixture is refused for its ${REQUIRED_PLAYBOOK.length} moved instruments and the null fixture lints clean`)
+  console.log(`\nPLAYBOOK ok: the renamed fixture is refused for its ${REQUIRED_PLAYBOOK.length} moved instruments, statelessness refuses round/version/date/issue, and null fixtures lint clean`)
   return 0
 }
 
