@@ -70730,12 +70730,10 @@ def _p5_feeders(tree, learners):
     own = next(n for n in learners.body if getattr(n, "name", "") == "ThermalLearning")
     fdefs = (_p5_ast.FunctionDef, _p5_ast.AsyncFunctionDef)
     modfns = {n.name: n for n in tree.body if isinstance(n, fdefs)}
-
     def stored(f, name):
         return {x.attr for x in _p5_ast.walk(f)
                 if isinstance(x, _p5_ast.Attribute)
                 and isinstance(x.value, _p5_ast.Name) and x.value.id == name}
-
     learned = {n.name: n for n in own.body if isinstance(n, fdefs)}
     fns = dict(modfns)
     fns.update({n.name: n for n in cls.body if isinstance(n, fdefs)})
