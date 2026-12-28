@@ -9249,8 +9249,8 @@ _ts_two = _ts_replace(_ts_p, two_zone_enabled=True)
 
 
 def _ts_zones(*read, params=_ts_two, listed=()):
-    seen = _ts_ps.read_zones(_ts_state, _ts_health(**dict.fromkeys(read, 1.0)), listed, params.two_zone_enabled)
-    return _ts_ps.zone_temps(seen, params.two_zone_enabled, listed)
+    seen = _ts_ps.read_zones(_ts_state, _ts_health(**dict.fromkeys(read, 1.0)), listed, params.two_floors)
+    return [air for air, _floor in _ts_ps.floor_rails(params, seen, (0.0,), listed)]
 
 
 _ts_rooms = [_TS_Room("sensor.a", 24.0), _TS_Room("sensor.b", 24.5, problem="stale")]

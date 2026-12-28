@@ -34,7 +34,7 @@ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
-    from .thermal_model import ThermalModel, WeatherSeries
+    from .thermal_model import DhwStore, ThermalModel, WeatherSeries
 
 
 #: How far under a floor a tank may read and still hold it, K: the planners'

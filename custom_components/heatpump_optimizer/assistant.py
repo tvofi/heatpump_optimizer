@@ -400,7 +400,7 @@ _KIND_VALIDATORS: Final[dict[str, Callable[[_CatalogItem, Any], tuple[bool, str,
 
 
 def _check_shape_guard(
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, ...]],
     stored: Mapping[str, Any],
     items: Sequence[AcceptedSuggestion],
 ) -> tuple[tuple[AcceptedSuggestion, ...], tuple[RefusedSuggestion, ...]]:
@@ -507,7 +507,7 @@ def parse_tuning_answer(
     raw_text: str,
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, ...]],
 ) -> _ParsedSuggestions:
     """Parse and deterministically validate one tuning assistant response."""
     raw_items, envelope_err = _parse_json_envelope(raw_text)
@@ -659,7 +659,7 @@ def _apply_brief_row(
 def build_tuning_brief(
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, ...]],
     optional_entity_keys: Iterable[str],
     sections: Mapping[str, Any],
     *,

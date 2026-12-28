@@ -1716,7 +1716,7 @@ def _r12_max_outlet_combo(kind):
     elif kind == "immersion_booster":
         extra.update({"heat_pump_dhw_booster_entity": "binary_sensor.boost", "immersion_feedback_enabled": True})
     elif kind == "combi_store":
-        extra.update({"dhw_combi_tank_enabled": True, "buffer_tank_volume": 300.0})
+        extra.update({"combi_store": "layered", "buffer_tank_volume": 300.0})
     rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
     rig.params = _dh_replace(rig.params, pump_max_outlet_c=57.0)
     guard.counted_from = _R12_T0 - timedelta(days=8)
@@ -1871,6 +1871,34 @@ def _r12_combi_stand():
 
 _r12_table("R12: a combi store's hot water stands in from the buffer's record", _r12_combi_stand,
            ((), (True, (50.0, "kept"))))
+
+
+def _r12_no_lower_leak(two_zone, dhw_ok):
+    """Option 1B read_lower=False (tank_in_tank): with result=None, buffer=31.0 never leaks into kept or dhw."""
+    memory = _r12_mem.TankMemory(FakeHass(), f"r12_noleak_{two_zone}_{dhw_ok}")
+    made = ThermalParameters(
+        dhw_enabled=True, one_store=True, combi_read_lower_probe=False,
+        buffer_tank_volume=300.0, mixing_valve_mode="manual", two_zone_enabled=two_zone,
+    )
+    config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
+    dhw_r = SimpleNamespace(key="dhw", entity_id="sensor.dhw", ok=dhw_ok, value=50.0 if dhw_ok else None)
+    buf_r = SimpleNamespace(key="buffer", entity_id="sensor.buffer", ok=True, value=31.0)
+    fb = _asyncio.run(memory.async_fallback(config, made, dhw_r, buf_r))
+    got = _r12_mem.tank_levels(made.one_store, dhw_r, buf_r, None, _R12_T0, fb, read_lower=made.combi_read_lower_probe)
+    # Also verify a previously persisted buffer record cannot leak through stand_in when read_lower=False.
+    memory.records["buffer"] = _r12_mem._Kept(31.0, _R12_T0, "sensor.buffer")
+    got_disk = _r12_mem.tank_levels(made.one_store, dhw_r, buf_r, None, _R12_T0, memory.stand_in(made, config, _R12_T0), read_lower=False)
+    return "buffer" in memory.read, got.dhw_source, got.buffer_source, got.dhw != 31.0, got.buffer != 31.0, got_disk.dhw != 31.0, got_disk.buffer != 31.0
+
+
+_r12_table(
+    "R12: tank_in_tank (read_lower=False) with no plan never records or leaks the lower probe into dhw or buffer",
+    _r12_no_lower_leak,
+    ((False, True), (False, "read", "assumed", True, True, True, True)),
+    ((False, False), (False, "assumed", "assumed", True, True, True, True)),
+    ((True, True), (False, "read", "assumed", True, True, True, True)),
+    ((True, False), (False, "assumed", "assumed", True, True, True, True)),
+)
 
 
 def _r12_published(source):

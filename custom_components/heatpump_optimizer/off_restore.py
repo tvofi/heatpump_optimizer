@@ -819,16 +819,15 @@ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
         await _run_before_stop(hass, entry, config, held, min(held.let_go_by, now + STOP_WAIT_S / 2))
     if reason == "remove":  # no listener since the unload, or in this process at all
         await _disarm_unwatched(hass, entry, config)
-    if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
-        return
-    try:
-        async with asyncio.timeout(STOP_WAIT_S):
-            for _try in range(2):
-                if _holds(held.armed.keys() | held.writing.keys()):
-                    await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)
-    except TimeoutError:
-        _LOGGER.warning("Gave up switching %s back on after %g s; it may still be off",
-                        _PLAIN_NAMES["pump_arbiter_supply"], STOP_WAIT_S)
+    if any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):
+        try:
+            async with asyncio.timeout_at(held.let_go_by):
+                for _try in range(2):
+                    if _holds(held.armed.keys() | held.writing.keys()):
+                        await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)
+        except TimeoutError:
+            _LOGGER.warning("Gave up switching %s back on after %g s; it may still be off",
+                            _PLAIN_NAMES["pump_arbiter_supply"], STOP_WAIT_S)
     _unwatch(held)
 
 

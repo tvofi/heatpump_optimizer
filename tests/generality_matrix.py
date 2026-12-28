@@ -530,7 +530,7 @@ def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
     due = 14 * 24.0 - 1.0
     return [
         (f"{name}, limit {limit:g} C, {'a cycle due' if since == due else 'no cycle due'}", {
-            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_DHW_COMBI_TANK_ENABLED: True, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
+            const.CONF_WOOD_TANK_TOP_ENTITY: None, **plant, const.CONF_DHW_ENABLED: True, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED, const.CONF_DHW_COMBI_LEGIONELLA_FORCE: True,
             const.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_MANUAL, const.CONF_BUFFER_TANK_VOLUME: 500.0, const.CONF_DHW_SETPOINT: limit, const.CONF_FLOW_CURVE_COP_ENABLED: False,
         }, since)
         for name, plant in COMBI_PLANTS.items() for limit in (50.0, 55.0) for since in (20.0, due)]
@@ -543,7 +543,7 @@ def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cyc
     if float(both.max()) > params.max_electrical_power + 1e-3:
         return False, f"both_over_max={float(both.max()):.4f}>{params.max_electrical_power:.4f}"
     store, top = params.dhw_store, float(np.max(np.asarray(res.dhw_temp_trajectory, dtype=float)[1:]))
-    most = store.rating_max_temp if cycle_due or not store.limited else store.charge_max_temp
+    most = store.rating_max_temp if cycle_due else store.charge_max_temp
     most = max(start_c, min(most, params.pump_max_outlet_c or most))
     if top > most + 0.05:
         return False, f"store_over_limit={top:.2f}>{most:.2f}"
@@ -707,12 +707,12 @@ def execute_row(
     if ok_opt:
         ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
         opt_detail = cost_detail or opt_detail
-    if ok_opt and params.dhw_store.combi:
+    if ok_opt and params.one_store:
         ok_opt, store_detail = check_combi_plan(res, params, start_c=50.0, cycle_due=since_h > 300.0)
         opt_detail = f"{opt_detail} {store_detail}"
     if not ok_opt:
         return False, f"opt_fail:{opt_detail}", False
-    if plant is not None and not params.dhw_store.combi:
+    if plant is not None and not params.one_store:
         return False, "plant_without_a_combi_store", False
 
     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
@@ -820,8 +820,9 @@ def run_matrix(
             ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since)
         except Exception as exc:
             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
-        results.check(f"combi store, {name}", ok and not refused, detail)
-        combi_failed += not ok or refused
+        want_refused = float(plant.get(const.CONF_BUFFER_MAX_TEMP, 70.0)) < float(plant[const.CONF_DHW_SETPOINT])
+        results.check(f"combi store, {name}", ok and refused == want_refused, detail)
+        combi_failed += not (ok and refused == want_refused)
 
     passed_rows = [row for row, ok in zip(rows, row_ok) if ok]
     cov_lv, cov_pr, _, _ = verify_coverage(axes, passed_rows)

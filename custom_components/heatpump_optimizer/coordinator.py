@@ -4454,9 +4454,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Fold this interval's observation into the external-heat detector."""
         ctx = getattr(self, "_ctx", self)
         self._external_heat.config = self._external_heat_config()
-        # The wood-furnace sensors go through the stale-aware reader: a
-        # stalled hot probe would look like an indefinite free fire, which is
-        # the expensive failure direction, so staleness maps to absence.
+        # The wood-furnace sensors go through the stale-aware reader: a stalled hot probe would look
+        # like an indefinite free fire, which is the expensive failure direction, so staleness maps to absence.
+        reader = reader if reader is not None else _live_reader(self)
         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
@@ -5389,8 +5389,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._legionella.check_mode_block(limits.dhw_blocked)
 
     def _solve_landed(self, result: OptimizationResult, solve_now: datetime) -> None:
-        issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
         """A committed plan's bookkeeping: the repair, the filed promises (T5 #16)."""
+        issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
         issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id)  # a restored one too
         log_held(self, "solve_failure", False)  # a later failure spell warns again
         self._file_lead_predictions(result, solve_now)

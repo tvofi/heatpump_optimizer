@@ -445,7 +445,7 @@ def _solve_fields(opt_config: OptimizationConfig, state: AwayState | None, widen
 
 
 def _planned_fields(
-    opt_config: _SetbackConfig, state: AwayState | None, widen_by: tuple[float, ...],
+    opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...],
 ) -> dict[str, Any]:
     """:func:`solve_bands`'s config fields over the whole plan: a return it reaches ends the setback inside it."""
     fields: dict[str, Any] = _solve_fields(opt_config, state, widen_by)

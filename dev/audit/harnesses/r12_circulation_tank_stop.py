@@ -58,7 +58,7 @@ class Plant:
     def __init__(s, c, p, four_way, real_emitters, seed, tank, coil=True):
         r = np.random.default_rng(seed); j = lambda x: float(x) * (1 + r.uniform(-0.15, 0.15))
         s.p, s.four, s.two = p, four_way, bool(p.two_zone_enabled); n = s.n = 2 if s.two else 1
-        s.wood_on = bool(c.get("wood_furnace_enabled") or p.wood_tank_configured); s.combi = bool(p.combi_tank_active)
+        s.wood_on = bool(c.get("wood_furnace_enabled") or p.wood_tank_configured); s.combi = bool(p.one_store)
         s.has_dhw, s.direct = bool(p.dhw_enabled), bool(p.slab_fed_direct)
         if s.two: s.ua_out, s.c_air = [j(p.upper_floor_heat_loss), j(p.lower_floor_heat_loss)], [j(p.upper_floor_thermal_mass), j(p.lower_floor_thermal_mass)]
         else: s.ua_out, s.c_air = [j(p.heat_loss_coefficient)], [j(p.room_thermal_mass)]
@@ -171,7 +171,7 @@ def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_
         lo, out = float(first[1][1][i]), float(wx[0][i]); hi, goal = away.delivered_band(cfg, None, now, frozenset()); hour_goal = float(first[1][0][i])
         hp += int(q_el + q_d > .05 and not was); was = q_el + q_d > .05
         for m in range(15):
-            a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, zone_temps=list(s.T), floor_temp=lo, outdoor_temp=out)[0]
+            a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, rails=[(t, lo) for t in s.T], outdoor_temp=out)[0]
             want = a and not (i >= i0 and stopper.holds(s, out, lo, hi, hour_goal, goal, now + timedelta(minutes=m)))
             starts += int(want and not on); on = want; stand = 0 if on else stand + 1; longest = max(longest, stand)
             s.step(on, q_el, q_d, out, float(wx[3][i]), i / 4 % 24 + m / 60, float(vt[k]) if vt is not None else set_t, 1 / 60); still += (not on) / 60
@@ -190,7 +190,7 @@ def cases(rows, fire=False):
     for kind, name, w in rows:
         if not isinstance(w, dict): continue
         p = TM.ThermalParameters.from_config(w["config"])
-        store = p.buffer_is_store and "buffer_tank_volume" in w["config"] and not p.combi_tank_active and not p.nzone_active
+        store = p.buffer_is_store and "buffer_tank_volume" in w["config"] and not p.one_store and not p.nzone_active
         if store and not (fire and (p.wood_tank_configured or w["config"].get("wood_furnace_enabled"))): yield f"{kind} {name}", w
 
 

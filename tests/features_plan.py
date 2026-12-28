@@ -13188,9 +13188,14 @@ def _wk_rounds(budget, spent):
     """The cap-repair rounds solved with ``spent`` of ``budget`` gone, each costing what an arm does."""
     meter, solved = _wk.begin(budget), []
     meter.as_arm(lambda: meter.charge(spent))
-    done = SimpleNamespace(full_steps=None, unpriced_space=None, power_schedule=[], dhw_power_schedule=[])
-    _wk_dc.repair_caps(done, 3, lambda result: True, lambda _r: (), lambda _s: solved.append(meter.charge(spent)) or done,
-                       lambda left, _right: left, lambda: 1)
+    opt = _PfOpt(_DspTM(_DspTP(max_electrical_power=3.0)), _DspCfg())
+    done = SimpleNamespace(full_steps=None, unpriced_space=None, power_schedule=np.zeros(4), dhw_power_schedule=np.zeros(4), objective_value=1.0, status="optimal")
+    with _sa_mk.patch.object(_dsp_om, "_refused_heat", lambda *a, **k: (np.zeros(4), np.zeros(4), np.zeros(4))), \
+            _sa_mk.patch.object(_dsp_om, "_better_arrived", lambda left, right, *a: right), \
+            _sa_mk.patch.object(_dsp_om, "_SAFETY_REPAIR_ROUNDS", 3), \
+            _sa_mk.patch.object(opt, "_tighten_buffer_caps", lambda *a, **k: True):
+        opt._repair_throttled_buffer_caps(None, None, done, np.full(4, 3.0), 0.25, np.ones(4), np.arange(4) * 0.25, None,
+                                           lambda _s: solved.append(meter.charge(spent)) or SimpleNamespace(**vars(done)))
     _wk.begin(None)
     return len(solved), meter.dropped
 

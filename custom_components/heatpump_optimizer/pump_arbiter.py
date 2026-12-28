@@ -1854,7 +1854,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
-    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "one_store", False),
+    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), bool(getattr(inp.params, "one_store", False) and getattr(inp.params, "combi_read_lower_probe", True)),
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step)
     if _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now):
         rec.run_open = rec.run_open or None
