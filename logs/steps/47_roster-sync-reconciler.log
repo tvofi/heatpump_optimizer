@@ -1,0 +1,5 @@
+# step: roster-sync-reconciler
+# exit: 0
+# duration_s: 5.04
+
+roster_sync self-test: 100 checks, 0 failed

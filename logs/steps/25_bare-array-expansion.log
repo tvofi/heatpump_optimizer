@@ -1,0 +1,6 @@
+# step: bare-array-expansion
+# exit: 0
+# duration_s: 7.96
+
+bare_array self-test: ok
+shell_hazard self-test: ok

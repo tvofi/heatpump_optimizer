@@ -1,0 +1,20 @@
+# step: hooks-setup
+# exit: 0
+# duration_s: 237.35
+
+hooks_setup: backed up to settings.json.bak-1798480542260756249
+hooks_setup: added liveness SessionStart
+hooks_setup: added liveness PostCompact
+hooks_setup: added liveness UserPromptSubmit
+hooks_setup: added seat-interpreter SessionStart
+hooks_setup: added git-identity SessionStart
+hooks_setup: nothing to change
+hooks_setup: backed up to settings.json.bak-1798480542263316044
+hooks_setup: corrected liveness SessionStart
+hooks_setup: added liveness SessionStart
+hooks_setup: added liveness PostCompact
+hooks_setup: added liveness UserPromptSubmit
+hooks_setup: added seat-interpreter SessionStart
+hooks_setup: added git-identity SessionStart
+hooks_setup: nothing to change
+hooks_setup self-test: 74 checks, 0 failed

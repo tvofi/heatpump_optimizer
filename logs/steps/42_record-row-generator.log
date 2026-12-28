@@ -1,0 +1,6 @@
+# step: record-row-generator
+# exit: 0
+# duration_s: 1.32
+
+gh_read self-test: 181 checks, 0 failed
+record_row self-test: all checks passed

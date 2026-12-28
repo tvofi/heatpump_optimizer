@@ -1,0 +1,5 @@
+# step: orchestrator-tick
+# exit: 0
+# duration_s: 6.39
+
+orchestrator_tick self-test: 441 checks, 0 failed

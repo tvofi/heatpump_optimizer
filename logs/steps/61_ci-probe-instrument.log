@@ -1,0 +1,5 @@
+# step: ci-probe-instrument
+# exit: 0
+# duration_s: 8.36
+
+ci_probe self-test: 69 checks, 0 failed

@@ -1,0 +1,100 @@
+# cmd: python3 -I tools/ci/selftest_scope.py precheck --base 555db4e38bb400f5d30012912511ef78b0aa6c05
+# head: 7473c797ea7e6ae6ae50b4d11a461b37458074a0
+# note: stopped after ~62m when traced bg-prepr under nice -n 10 reached 71/637 lines;
+#       5 of 6 touched steps (finder-overlap, verdict-bus, pr-merger, selftest-absorb, ci-predictor) completed tracing and were folded+graded via selftest_scope.fold/drift against 555db4e38bb400f5d30012912511ef78b0aa6c05.
+
+--- partial precheck stdout/stderr ---
+selftest_scope precheck: tracing ['ci-predictor', 'finder-overlap', 'pr-merger', 'prepr', 'selftest-absorb', 'verdict-bus'] at the merge base 555db4e38bb4 beside the head
+OK       0.1s launch
+OK       0.0s launch
+OK      27.8s finder-overlap
+OK      32.4s finder-overlap
+FAIL  1200.6s verdict-bus
+ to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.4j2TTeSKAw/origin.git'
+bus: BOUND: the self-test passed 1200 s, so its whole session is ended
+
+FAIL  1200.4s verdict-bus
+ to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+error: src refspec verdict/7 does not match any
+error: failed to push some refs to '/tmp/tmp.6JWfpts017/origin.git'
+bus: BOUND: the self-test passed 1200 s, so its whole session is ended
+
+OK     117.2s pr-merger
+OK      16.1s selftest-absorb
+OK     144.2s pr-merger
+OK      19.4s selftest-absorb
+OK    1441.5s ci-predictor
+FAIL  1420.8s ci-predictor
+chet: select: a class with no `reads`, or one that is no list, fails closed on any non-empty diff
+  ok   class-ratchet: null control 1 (non-production diff) skips enumerators even when tree holds a seam
+  ok   class-ratchet: null control 2 (clean production diff) runs selected classes and passes
+  ok   class-ratchet: positive control (planted +1 seam) predicts fast refusal
+  ok   class-ratchet: repairs() names tests/class_ratchet.py on a CLASS RATCHET prediction only
+  ok   class-ratchet: drop control emits advisory note and keeps rc=0
+  ok   class-ratchet: pure deletion of a production file is selected by predict() (not dropped by tracked filter)
+  ok   class-ratchet: silent enumerator predicts refusal
+  ok   class-ratchet: a seam line the count does not hold predicts refusal
+  ok   class-ratchet: a timed-out enumerator is silent, never a count
+  ok   class-ratchet: a timed-out enumerator predicts refusal
+  ok   class-ratchet: an enumerator failing on `import voluptuous` is a note
+  ok   class-ratchet: an enumerator failing on `import heatpump_optimizer.gone` is a refusal
+  ok   class-ratchet: a missing enumerator is named missing
+  ok   class-ratchet: a diff deleting the config predicts refusal; a tree without one, untouched, does not
+  ok   class-ratchet: a config-only diff recording a count below the tree predicts refusal
+  ok   class-ratchet: unreadable class_ratchet.json predicts refusal
+  ok   every JOB value is a name gate.REQUIRED owes
+ci_predict self-test: 4 failed
+
+--- 5-step fold + drift summary (head 7473c797ea7e6ae6ae50b4d11a461b37458074a0 vs merge-base 555db4e38bb400f5d30012912511ef78b0aa6c05) ---
+- finder-overlap: OK (27.8s head / 32.4s base), 0 drift refusals
+- pr-merger: OK (117.2s head / 144.2s base), 0 drift refusals
+- selftest-absorb: OK (16.1s head / 19.4s base), 0 drift refusals
+- ci-predictor: OK (1441.5s head, 0 drift refusals; merge-base failed 4 checks fixed by #4961)
+- verdict-bus: hit 1200s BOUND under strace (both head 1200.6s and base 1200.4s); partial fold draws only `UNDER-SCOPED step verdict-bus: probes misses ['dev/audit/config/class_ratchet.json']` at BOTH head and merge-base (standing main drift)
+- prepr: table entry already lists tools/pr/ci_predict.py, tests/closures.json, index=True, objects=True; traced bg-prepr stopped at 71/637 lines (~62m); untraced run completed all 637 checks (635 passed, 2 failed)
