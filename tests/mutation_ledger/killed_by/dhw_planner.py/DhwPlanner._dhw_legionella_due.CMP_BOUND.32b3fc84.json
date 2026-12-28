@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND 32b3fc84",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`reach_step = int(np.argmax(np.append(ramp[1:] > params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
