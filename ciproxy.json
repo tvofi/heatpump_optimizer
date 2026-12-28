@@ -1,0 +1,55 @@
+{
+  "job_id": "r12-post1500-w2-ci-4962-r3",
+  "role": "ciproxy",
+  "pr": 4962,
+  "ref": "refs/heads/handoff/r12-pr4962-stack-r3",
+  "head": "44589c031705e74dd667802deb429b4dd62bf9e6",
+  "base": "34912ffebbe6f72f180a0c756a88a5ed23b74fe6",
+  "status": "FAIL",
+  "ok": false,
+  "checked_at": "2026-12-28T17:21:45Z",
+  "python": "3.14.7",
+  "checks": [
+    {
+      "name": "structure",
+      "command": "python3 tests/structure.py",
+      "exit_code": 0,
+      "elapsed_s": 134,
+      "status": "PASS",
+      "summary": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "name": "guard_pins",
+      "command": "PYTHONPATH=tests/hastub python3 tests/guard_pins.py",
+      "exit_code": 0,
+      "elapsed_s": 59,
+      "status": "PASS",
+      "summary": "ALL 670 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "name": "features_actuation",
+      "command": "PYTHONPATH=tests/hastub python3 tests/features_actuation.py",
+      "exit_code": 0,
+      "elapsed_s": 743,
+      "status": "PASS",
+      "summary": "ALL 716 FEATURE CHECKS (ACTUATION SEAM) PASSED"
+    },
+    {
+      "name": "features_model",
+      "command": "PYTHONPATH=tests/hastub python3 tests/features_model.py",
+      "exit_code": 0,
+      "elapsed_s": 1075,
+      "status": "PASS",
+      "summary": "ALL 868 FEATURE CHECKS (MODEL SEAM) PASSED"
+    },
+    {
+      "name": "mutation_table",
+      "command": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base 34912ffebbe6f72f180a0c756a88a5ed23b74fe6 --max 0",
+      "exit_code": 1,
+      "elapsed_s": 7,
+      "status": "FAIL",
+      "summary": "MUTATION TABLE REFUSED -- the ledger disagrees with the deterministic inventory: 3 mismatched killed_by entries (away.py:_planned_fields RETURN_DEL a238aded -> sha1 20fb3c2c; off_restore.py:async_let_go GUARD_OFF 543eae2e -> sha1 bb9cd4e3; off_restore.py:async_let_go GUARD_OFF b8dc895a -> indented 16 to 20 spaces at line 826, anchor 3900b48a)"
+    }
+  ],
+  "summary": "4/5 passed, 1/5 failed: structure PASS (rc=0), guard_pins PASS (rc=0, 670 checks), features_actuation PASS (rc=0, 716 checks), features_model PASS (rc=0, 868 checks), mutation_table FAIL (rc=1, 3 mismatched ledger anchors)"
+}
