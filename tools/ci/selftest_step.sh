@@ -9,7 +9,8 @@
 # runs it (`bash --noprofile --norc -eo pipefail {0}`) and --as executes CMD
 # as it is: this file changes nothing about a run that records nothing.
 #
-# With SELFTEST_TRACE set (every push to main, and `selftest_scope.py record`),
+# With SELFTEST_TRACE set (every push to main that is not light, prelude
+# light=false, and `selftest_scope.py record`),
 # the step runs under `strace -f` into
 # $RUNNER_TEMP/selftest-trace/step-$GITHUB_ACTION.trace -- GITHUB_ACTION is the
 # step's `id:` -- and --as NAME into bg-NAME.trace. selftest_scope.py folds

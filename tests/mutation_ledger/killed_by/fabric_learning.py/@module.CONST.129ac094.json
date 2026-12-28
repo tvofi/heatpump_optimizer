@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 129ac094",
+  "killed_by": "tests/features_surface.py",
+  "old": "JOINT_GAINS_DECAY = 0.9995",
+  "reason": "Recorded by `mutation_table.py --drain`: CONST (`JOINT_GAINS_DECAY = 1.999`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

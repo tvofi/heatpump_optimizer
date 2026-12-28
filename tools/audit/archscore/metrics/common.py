@@ -28,7 +28,7 @@ Roles flow into callees through arguments (a parameter's role set is the union
 over every analysed call site that hands the function the same callable) and through local
 aliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in
 that function). That is the whole abstraction; its blind spots are listed in
-new_metrics.md.
+ABOUT.md ("Known limits", "What it does not see").
 
 A type label is what it labels: ``unlabelled`` reads ``cast(T, e)``, ``assert_type(e, T)`` and a call of a ``NewType`` as
 ``e``, under the names an import, a plain or annotated ``name = label`` or another module's gives them. A class may stand in a class (its key's name is dotted, ``Outer.Inner``), and a
@@ -142,6 +142,37 @@ _WALK: dict[int, tuple[ast.AST, list]] = {}
 def is_scalar(ann: ast.AST | None) -> bool:
     """``ann`` admits only ``SCALARS``. It is a claim, not a proof: what it is handed may still be a hub."""
     return ann is not None and set(ast.unparse(ann).strip("'\"").split(" | ")) <= SCALARS
+
+
+#: (path in the tree, text) -> the parsed module; id of a module, class or function in one -> what is remembered of it.
+#: A process that measures the red-team cases reads some sixty modules per case, of which a case changes one or two.
+_PARSED: dict[tuple[str, str], ast.Module] = {}
+_REMEMBERED: dict[int, dict] = {}
+MAX_PARSED = 200
+
+
+def parsed(path: Path, root: Path) -> ast.Module:
+    """The module at ``path``, one tree for every reader of that text at that path: no metric changes a tree it did not
+    copy. The path is in the key because two modules of one text are two modules to a reader keyed by node."""
+    key = Path(path).relative_to(root).as_posix(), Path(path).read_text()
+    if key not in _PARSED:
+        if len(_PARSED) >= MAX_PARSED:
+            _PARSED.clear()
+            _REMEMBERED.clear()
+        tree = _PARSED[key] = ast.parse(key[1], filename=key[0])
+        _REMEMBERED.update((id(n), {}) for n in walk(tree) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)))
+    return _PARSED[key]
+
+
+def remembered(node: ast.AST, key, make):
+    """``make()``, kept while ``node`` is a module, class or function of a parsed tree, and made anew of any other node.
+    ``key`` names what is made and holds all it depends on beside the node."""
+    kept = _REMEMBERED.get(id(node))
+    if kept is None:
+        return make()
+    if key not in kept:
+        kept[key] = make()
+    return kept[key]
 
 
 def walk(node: ast.AST) -> list:
@@ -437,7 +468,7 @@ class Pkg:
             rel = path.relative_to(self.root).as_posix()
             name = path.relative_to(self.dir).as_posix()[:-3].replace("/", ".")
             src = path.read_text()
-            self.mods[name] = Mod(name, path, rel, ast.parse(src, filename=rel), src.splitlines())
+            self.mods[name] = Mod(name, path, rel, parsed(path, self.root), src.splitlines())
         self.type_checking_imports: set[int] = set()
         for m in self.mods.values():
             self.type_checking_imports |= _in_type_checking(m.tree)
@@ -1691,16 +1722,28 @@ class Engine:
         return False
 
     def _stores(self, mod: str, call: ast.Call) -> bool:
-        """Whether ``call`` only keeps what it is given: it builds a package class none of whose own code runs there. That
-        is one with no base outside the package, no ``__new__`` or ``__post_init__``, no metaclass, and no decorator but
-        ``dataclass`` (``_ctor_role`` reads its fields)."""
+        """Whether ``call`` only keeps what it is given: it builds a dataclass of the package, and no code but the dataclass's
+        runs there (``_ctor_role`` reads its fields). So no base outside the package, no metaclass, no other decorator, no
+        special method that has a part in building, no property setter, and no default that may be a descriptor."""
         r = self.pkg.resolve_expr_static(mod, call.func)
         if not r or r[0] != "class" or self.pkg.attrs_of(r[1]) is None:
             return False
-        nodes = [(k[0], self.pkg.classes[k].node) for k in self.pkg.mro(r[1])]
-        return not any(self.pkg.member(r[1], m) for m in ("__init__", "__new__", "__post_init__")) and all(
-            not c.keywords and all(dotted(d.func if isinstance(d, ast.Call) else d, self._imports(m)) == "dataclasses.dataclass"
-                                   for d in c.decorator_list) for m, c in nodes)
+
+        def named(m: str, e: ast.AST) -> str | None:
+            return dotted(e.func if isinstance(e, ast.Call) else e, self._imports(m))
+        if any(self.pkg.member(r[1], m) for m in ("__init__", "__new__", "__post_init__", "__setattr__")):
+            return False
+        for k in self.pkg.mro(r[1]):
+            c = self.pkg.classes[k].node
+            if c.keywords or any(named(k[0], d) != "dataclasses.dataclass" for d in c.decorator_list):
+                return False
+            for n in c.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if any(isinstance(d, ast.Attribute) and d.attr == "setter" for d in n.decorator_list):
+                        return False
+                elif (v := getattr(n, "value", None)) and not isinstance(v, ast.Constant) and named(k[0], v) != "dataclasses.field":
+                    return False
+        return True
 
     def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, dict[str, frozenset], tuple]]:
         """``(callable, what each of its parameters may hold, _PARTIAL or ())`` for each package callable a call outside the
@@ -1713,7 +1756,7 @@ class Engine:
         got = self._given(call, env, mod, cls)
         in_order = (dotted(call.func, self._imports(mod)) or "").split(".")[-1] == "partial"  # Python says which, and where each goes
         given = [*call.args, *call.keywords]
-        called = set(self._called(self.ev(call.args[0], env, mod, cls) if in_order and call.args else got))
+        called = set(self._called(got))
         if not called:
             return []
         rest: dict[tuple, dict[str, frozenset]] = {}
@@ -1770,8 +1813,11 @@ class Engine:
         return kind == "classmethod" or (role[0] == "fn" and kind != "staticmethod" and role[2] is not None)
 
     def _filled(self, role: tuple, off: int, roles: frozenset) -> dict[str, frozenset]:
-        """``roles`` in every parameter of the callable ``role`` past the first ``off``."""
-        node = self._node(role)
+        """``roles`` in every parameter of the callable ``role`` past the first ``off``, but not ``role`` itself: outside code
+        hands a callable to itself only where it stands among what follows it, which ``_handed`` reads apart."""
+        def itself(r: tuple) -> bool:
+            return r == role or (r[0] in ("elem", "part") and itself(r[1]))
+        roles, node = frozenset(r for r in roles if not itself(r)), self._node(role)
         names, vararg, kwarg = self._signature(node, off + self._takes_self(role))
         hubs = frozenset(filter(self._of_hub, roles))
         given = {p: self._fits(node, p, roles) | hubs for p in names} | {p: boxed(roles) for p in (vararg, kwarg) if p}

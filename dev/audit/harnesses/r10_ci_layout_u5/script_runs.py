@@ -4,14 +4,15 @@
     python3 dev/audit/harnesses/r10_ci_layout_u5/script_runs.py [--plant-drop-pair]
 
 The every-script-measured-once count tests/ci_budgets.json records
-script_runs_per_push at, from the two instruments' own enumerations, as
-tests/entities.py's `_cir_once_count` takes it: the closures lane's full plan
-(tests/closure.py test_scripts less SLOW_GATED) plus the coverage `fast`
-stage's scripts (tools/coverage/coverage_tree.sh's DERIVED and `fast)` lines,
+script_runs_per_push at comes from the two instruments' own enumerations, as
+tests/entities.py's `_cir_once_count` takes it. That sums the closures lane's
+full plan (tests/closure.py test_scripts less SLOW_GATED) and coverage `fast`
+stage scripts (tools/coverage/coverage_tree.sh's DERIVED and `fast)` lines,
 run by bash). Moving the architecture-score pair out of `fast` must leave it
 at the budget: the pair's closures rows are still recorded, and the coverage
-stage never ran it. --plant-drop-pair takes the pair out of the closures plan
-(what a payment that stopped measuring it would do), which must read 2 lower.
+stage never ran it. Option `--plant-drop-pair` takes the pair out of the
+closures plan (what a payment that stopped measuring it would do), which must
+read 2 lower.
 Prints `script_runs_per_push=<n> budget=<b>`; exit 0 when the reading is
 what the arm wants (the budget, or budget-2 under the plant).
 """

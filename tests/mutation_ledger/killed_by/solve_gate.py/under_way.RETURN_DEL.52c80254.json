@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:under_way RETURN_DEL 52c80254",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return gate.turn.name if gate.slow and gate.turn is not None and gate.turn.paced and gate.turn.key == gate.asked else None",
+  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): RETURN_DEL (`pass`) took it from rc=0 to rc=1."
+}

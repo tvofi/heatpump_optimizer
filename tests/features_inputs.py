@@ -5533,7 +5533,7 @@ import heatpump_optimizer as _zg_integration  # noqa: E402
 from harness import FakeEntry as _ZgEntry  # noqa: E402
 from harness import ha_setup_entry as _zg_setup_entry, ha_unload_entry as _zg_unload_entry  # noqa: E402
 from heatpump_optimizer import rooms as _zg_rooms  # noqa: E402
-from heatpump_optimizer import store as _zg_store  # noqa: E402
+from heatpump_optimizer import store_schema as _zg_store  # noqa: E402
 from heatpump_optimizer import zone_groups as _zg  # noqa: E402
 
 R.section("R12-NZONE-SCHEMA: the stored zone groups, their refusals and the house that stores none")

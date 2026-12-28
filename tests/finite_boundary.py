@@ -16,45 +16,45 @@ set is every ``QuarantiningStore(...)`` construction in the package, found by
 AST walk (the command below is the enumeration, not a list). Two assertions
 make a new seam unable to escape silently:
 
-* no raw ``Store(...)`` is constructed anywhere in the package — every store
-  funnels through the boundary, so a store added on the raw class is refused;
-* the number of loaders the reach arm drives equals the number of boundaries —
+* No raw ``Store(...)`` is constructed anywhere in the package — every store
+  funnels through the boundary, so a store added on the raw class is refused.
+* The number of loaders the reach arm drives equals the number of boundaries —
   a store added with no loader in this sweep leaves the counts unequal and the
   sweep refuses.
 
 **Arm 2 — the reach sweep.** For every store, the healthy payload's numeric
 leaves are substituted one at a time with each of the nine non-finite spellings
 (``nan``/``+-inf``, the strings ``"NaN"``/``"Infinity"``/``"-Infinity"`` that
-``float()`` turns into them, and the overflow/underflow floats), driven through
-the **real** loader, and nothing non-finite may be reachable from
+``float()`` turns into them, and the overflow/underflow floats). These are driven
+through the **real** loader, and nothing non-finite may be reachable from
 ``_thermal_params`` (what the solver reads) or the published payload.
 
 Null controls: the healthy payload through the same loaders reaches nothing
 non-finite (the count is a property of the corrupt input, not of the load
-path), and a finite leaf below ``store.ABSURD`` is *not* scrubbed — the
-boundary refuses only what is non-finite or of a magnitude no writer produces.
+path). A finite leaf below ``store.ABSURD`` is *not* scrubbed, so the boundary
+refuses only what is non-finite or of a magnitude no writer produces.
 
 **Arm 4 -- the class sweep (round 9, class P1).** Every leaf kind, every
-container, every int-like dict key, every store populated through its real
-saver at an aware clock with a configured zone (Home Assistant's state; the
-hastub's default is neither), and after the real loaders and consumers an
-oracle over everything the coordinator owns: no raise, and nothing new that is
-non-finite, naive, of absurd magnitude, or text/container where the healthy
-load held a number. The substitution and seeding rules are the round-9 P1
-RCA's, measured over the eleven judged instances its narrower predecessors
-were green on.
+container, and every int-like dict key is covered. Every store is populated
+through its real saver at an aware clock with a configured zone (Home
+Assistant's state; the hastub's default is neither). After the real loaders and
+consumers run, an oracle checks everything the coordinator owns: no raise, and
+nothing new that is non-finite, naive, of absurd magnitude, or text/container
+where the healthy load held a number. The substitution and seeding rules are the
+round-9 P1 RCA's, measured over the eleven judged instances its narrower
+predecessors were green on.
 
-**Arm 5 -- the store version seam (#1740).** Over Arm 1's construction set:
-every store names its own version constant (no literal, none shared); every
-store, seeded at its own version (the control), one below it (a bump: the
-migration hook) and one above it (a downgrade), and read through its real
-loader, surfaces each mismatch as a WARNING and a ``store_version`` repair
-issue; and a store read at a version above 1 overrides the default migration
-hook, so a bump without a migration fails here.
+**Arm 5 -- the store version seam (#1740).** Over Arm 1's construction set,
+every store names its own version constant (no literal, none shared). Each
+store is seeded at its own version (the control), one below it (a bump: the
+migration hook), and one above it (a downgrade). Read through its real loader,
+it surfaces each mismatch as a WARNING and a ``store_version`` repair issue. A
+store read at a version above 1 overrides the default migration hook, so a
+bump without a migration fails here.
 
-**I1 pins (round 9, F9.1).** Five guards outside the boundary above, each
-correct already and each invisible to every closure script if deleted: a
-direct call of the production symbol, not a store sweep, because I1 is
+**I1 pins (round 9, F9.1).** Five guards live outside the boundary above, each
+correct already and each invisible to every closure script if deleted. They make
+a direct call of the production symbol, not a store sweep, because I1 is
 mutation-invisibility rather than a boundary defect.
 
 Run (from the repository root):
@@ -96,6 +96,7 @@ from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
+from heatpump_optimizer import store_schema as _store_schema  # noqa: E402
 from heatpump_optimizer import price_tiles as _price_tiles_mod  # noqa: E402
 from heatpump_optimizer import price_model as _price_model  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore, _sanitize  # noqa: E402
@@ -141,9 +142,9 @@ def _boundary_sites(pkg: Path | None = None, root: Path | None = None) -> tuple[
     store-load boundary. ``store.py`` alone may name Home Assistant's ``Store``,
     and only to import it unaliased and to base a top-level quarantine class on
     it. Any other mention is raw, whatever the code does with it, so no alias
-    has to be followed: a name, an attribute, an import, or a string with
-    ``Store`` as one of its dotted parts, and outside ``store.py`` any import
-    or string of its module. A comment or a docstring's prose is neither.
+    has to be followed. That includes a name, an attribute, an import, or a
+    string with ``Store`` as one of its dotted parts, and outside ``store.py``
+    any import or string of its module. A comment or a docstring's prose is neither.
     Residue: reflection that writes neither the class's name nor its module's
     (``__mro__``, a name joined at run time, source text handed to ``exec``).
     """
@@ -771,7 +772,7 @@ async def _save_fault_log(coord):
 
 
 def _disk_store_name(key: str) -> str:
-    return _store.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
+    return _store_schema.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
 
 
 def _disk_store_key(store: str) -> str:
@@ -866,10 +867,10 @@ def _kinds_arm() -> None:
 
     Each row is the smallest input on which one conjunct decides the answer
     alone, so replacing an ``and`` by an ``or`` (or dropping a return or a
-    guard) flips a row: a value the parse accepts but the shape refuses, and
-    a value of the right shape the parse refuses.
+    guard) flips a row. Rows test a value the parse accepts but the shape
+    refuses, and a value of the right shape the parse refuses.
     """
-    dom = _store.Domain
+    dom = _store_schema.Domain
     rows = [
         ("int refuses a float inside its range", dom("int", 0, 10), 1.5, False),
         ("int refuses an integer outside its range", dom("int", 0, 10), 11, False),
@@ -898,7 +899,7 @@ def _kinds_arm() -> None:
     ]
     bad = [
         label for label, domain, value, want in rows + keys
-        if _store.in_domain(domain, value, (label, domain, value, want) in keys) is not want
+        if _store_schema.in_domain(domain, value, (label, domain, value, want) in keys) is not want
     ]
     R.check("each kind's shape and parse conjuncts decide alone", not bad, f"{bad}")
 
@@ -922,7 +923,7 @@ def _kinds_arm() -> None:
     corpus += ["", "x", "2026-02-30", None, 2, True, b"2026-01-01", ["2026-01-01"]]
     day_rule = _price_model.is_iso_day
     wrong = [v for v in corpus if day_rule(v) != (isinstance(v, str) and v in writer)]
-    shared = [v for v in corpus if _store.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
+    shared = [v for v in corpus if _store_schema.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
     print(f"RESULT day_rule_corpus={len(corpus)} count")
     R.check(
         "the day rule admits exactly the writer's days, and the store's day domain is that rule",
@@ -936,7 +937,7 @@ def _kinds_arm() -> None:
     row = AccuracySample(when=_dt.datetime(2026, 1, 1, tzinfo=_dt.timezone.utc), predicted_power_kw=1.0,
                          actual_power_kw=1.0, predicted_temp=21.0, actual_temp=21.0, predicted_cost=None,
                          actual_cost=None, outdoor_temp=0.0).as_dict()
-    sample_paths = {k for k in _store.DOMAINS["debug"] if k.startswith("rows/#/accuracy_sample/")}
+    sample_paths = {k for k in _store_schema.DOMAINS["debug"] if k.startswith("rows/#/accuracy_sample/")}
     R.check(
         "the debug row declares exactly the accuracy sample's own fields under accuracy_sample",
         sample_paths == {f"rows/#/accuracy_sample/{k}" for k in row},
@@ -959,11 +960,11 @@ def _kinds_arm() -> None:
         f"{verdicts}",
     )
 
-    name = next(iter(_store.DOMAINS))
-    got = _store.store_name(f"{const.DOMAIN}_{ENTRY_ID}_{name}")
+    name = next(iter(_store_schema.DOMAINS))
+    got = _store_schema.store_name(f"{const.DOMAIN}_{ENTRY_ID}_{name}")
     R.check(
         "a store key names its DOMAINS entry, and a foreign key names none",
-        got == name and _store.store_name("no_such_entry_key") is None,
+        got == name and _store_schema.store_name("no_such_entry_key") is None,
         f"{got!r}",
     )
 
@@ -1085,12 +1086,13 @@ def _no_rewrap_check() -> None:
 def _scrub_mro_check() -> None:
     """The scrub covers the property Home Assistant resolves (D7-s2-51).
 
-    Three placements of the same NaN-returning ``native_value``: on a mixin
-    whose runtime base is ``object`` (the sensor platform's ``_SensorMixinBase``)
-    that a package entity inherits; on an entity subclass defined outside the
-    package (this module -- the case a package-only rule exempted, #2238's
-    catch-up note); and on the entity class itself, the null control the
-    old ``__dict__`` rule already scrubbed. Home Assistant's own default is
+    Three placements test the same NaN-returning ``native_value``. First is on
+    a mixin whose runtime base is ``object`` (the sensor platform's
+    ``_SensorMixinBase``) that a package entity inherits. Second is on an
+    entity subclass defined outside the package (this module -- the case a
+    package-only rule exempted, #2238's catch-up note). Third is on the entity
+    class itself, the null control the old ``__dict__`` rule already scrubbed.
+    Home Assistant's own default is
     the fourth arm: inherited, it is left unwrapped."""
     from homeassistant.components.sensor import SensorEntity
     from heatpump_optimizer import sensor
@@ -1136,13 +1138,13 @@ def _native_alias_check() -> None:
 
     Home Assistant 2026.11 moved the climate temperature API to the native
     names and made the old ones deprecated wrappers, which log for every
-    class still defining them; the floor hacs.json declares has no native
-    names and reads only the old ones. One stub entity, defining only the
-    native members, is built against a base class of each shape: without
-    the native names the three old names must be the scrubbed native
-    members (a NaN reads None through the old name); with them the class
-    must carry none of the old names, so the core's deprecation scan finds
-    nothing to report."""
+    class still defining them. Meanwhile, the floor hacs.json declares has no
+    native names and reads only the old ones. One stub entity, defining only
+    the native members, is built against a base class of each shape. Without
+    the native names, the three old names must be the scrubbed native members
+    (a NaN reads None through the old name). With them, the class must carry
+    none of the old names, so the core's deprecation scan finds nothing to
+    report."""
     from homeassistant.helpers.entity import Entity
     from heatpump_optimizer import climate
     from heatpump_optimizer.entity import HeatPumpOptimizerEntity
@@ -1258,18 +1260,20 @@ def _seeded(healthy: dict, entities: list) -> dict:
 def _number_state_arm() -> None:
     """Every entity whose state is a number publishes None, or the number it
     published before, when every number in the payload is a bool or a numeric
-    string (D7-s2-60, #2242): never the bool, never the text, never the text
-    or the bool read as a number (``True`` as 1, ``'21.5'`` as 21.5), never a
-    raise. "The number it published before" is a state that does not read
-    the substituted leaf; a seeded value that happens to equal the probe's
-    reading (1) is the one coincidence this oracle cannot see, so no seed is 1.
+    string (D7-s2-60, #2242). It publishes never the bool, never the text,
+    never either read as a number (``True`` as 1, ``'21.5'`` as 21.5), and
+    never a raise. "The number it published before" is a state that does not
+    read the substituted leaf; a seeded value that happens to equal the
+    probe's reading (1) is the one coincidence this oracle cannot see, so no
+    seed is 1.
 
     The same input drives every sibling: the payload the publish sweep builds,
     seeded where no solve has run, each int and float leaf replaced, on every
     entity of every platform. Its preconditions are asserted, not assumed: a
     sensor whose state class or unit says it publishes a number and whose
     seeded state is still not one is refused, unless _NUMBER_STATE_COMPUTED
-    names why it has no leaf; an entry there that the census reaches is stale."""
+    names why it has no leaf. An entry there that the census reaches is
+    stale."""
     coord, healthy, _opt = _publish_setup()
     import importlib
     import heatpump_optimizer as integration
@@ -1403,19 +1407,20 @@ def _owner_pins() -> None:
 # ---------------------------------------------------------------------------
 #
 # Arm 2 holds one sub-property closed: nothing NON-FINITE reaches live state.
-# The class is wider -- "a non-finite OR MALFORMED value crosses a persisted-
-# store boundary with no guard" -- and at 1936d5ca Arm 2 was green over eleven
-# instances of it, because (measured by the round-9 P1 RCA seat): it
-# substituted numeric leaves only; its seeding left the snapshot ring, the
+# The class is wider: "a non-finite OR MALFORMED value crosses a
+# persisted-store boundary with no guard". At 1936d5ca Arm 2 was green over
+# eleven instances of it, as measured by the round-9 P1 RCA seat. It
+# substituted numeric leaves only, and its seeding left the snapshot ring, the
 # frequency map, the capacity envelope, boost, away and the manual plan with
-# no leaf to substitute; and it read only ``_thermal_params`` and the publish
-# dict, so a wrong type, a naive instant or an absurd magnitude installed on
-# any other learner was invisible. This arm measures the class property:
+# no leaf to substitute. Moreover, it read only ``_thermal_params`` and the
+# publish dict, so a wrong type, a naive instant or an absurd magnitude
+# installed on any other learner was invisible. This arm measures the class
+# property:
 #
 #   * seeding: every store written by its real saver after its sections are
 #     populated, at an AWARE clock with a CONFIGURED zone -- Home
 #     Assistant's state (its ``dt_util.now()`` is always aware and its
-#     ``DEFAULT_TIME_ZONE`` is never None); the hastub's default is neither,
+#     ``DEFAULT_TIME_ZONE`` is never None). The hastub's default is neither,
 #     and under it a loader that resolved a naive stamp into a zone would
 #     break the stub's own naive round trips (F3.1's recorded control), so
 #     the arm sets both, and only for its own duration;
@@ -1424,18 +1429,17 @@ def _owner_pins() -> None:
 #     aware instant get the same instant naive; every int-like dict key gets
 #     an absurd one;
 #   * oracle, after the real loaders and the real consumers (publish, the
-#     snapshot restore path): no raise; and over EVERY object the
-#     coordinator owns (its attributes, and the per-coordinator registries
-#     the package keeps at module level) nothing new that is non-finite,
-#     naive, of absurd magnitude, or text/container where the healthy load
-#     held a number.
+#     snapshot restore path): no raise. Over EVERY object the coordinator owns
+#     (its attributes, and the per-coordinator registries the package keeps at
+#     module level), nothing new is non-finite, naive, of absurd magnitude, or
+#     text/container where the healthy load held a number.
 #
 # Its limits, stated so nobody reads more into a zero: a finite value inside
 # the representable range but outside a field's physical domain (duty 1.5,
-# a decile of 12) is not refused -- the magnitude oracle refuses only what
-# no writer can produce (>= 1e15); and a loader that discards more than the
-# corrupt leaf (a whole grid for one bad cell) is data loss, not a crash or
-# a poison, and is not measured here. Both stay per-seam in their instance
+# a decile of 12) is not refused. The magnitude oracle refuses only what
+# no writer can produce (>= 1e15). Likewise, a loader that discards more than
+# the corrupt leaf (a whole grid for one bad cell) is data loss, not a crash
+# or a poison, and is not measured here. Both stay per-seam in their instance
 # PRs; a declared-domain barrier is card C1 (F9.3).
 
 _A4_NOW = _dt.datetime(2026, 1, 15, 12, 0, 0, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))
@@ -1866,7 +1870,7 @@ def _with_instants(payload, when, zone):
 
     ``when`` is aware; each naive leaf is written as its wall time in
     ``zone``, the zone the store's loader reads a naive instant in
-    (``QuarantiningStore``'s ``naive_zone``), so the leaf names the same
+    (``QuarantiningStore``'s ``naive_zone``). The leaf thus names the same
     instant whatever zone the host or Home Assistant is configured in.
     """
     naive = when.astimezone(zone).replace(tzinfo=None).isoformat()
@@ -1895,7 +1899,7 @@ def _declared_ahead(key, data) -> dict:
     (``Domain.ahead_h``), read off the declaration, aliases resolved."""
     return {
         path: _dt.timedelta(hours=domain.ahead_h)
-        for path, is_key, domain, _v in _store.stored_fields(_store.store_name(key) or "", data)
+        for path, is_key, domain, _v in _store_schema.stored_fields(_store_schema.store_name(key) or "", data)
         if not is_key and domain is not None and domain.ahead_h
     }
 
@@ -1906,7 +1910,7 @@ def _instant_arm(by_name) -> None:
     Every store, through its real loader: each instant leaf -- and a probe leaf,
     so a store with none is still driven -- written 400 days ahead of the clock
     that reads it back. What ``QuarantiningStore.async_load`` hands the loader
-    is recorded, and none of its instants may lie beyond now plus that store's
+    is recorded. None of its instants may lie beyond now plus that store's
     declared lead, or past it by the field's own declared ``ahead_h`` -- in
     every store holding the field, an embedding one included (D1-s2-01). A
     lead of ``None`` is an opt-out, printed. Null controls: an honest payload
@@ -1982,7 +1986,7 @@ def _instant_arm(by_name) -> None:
         # their longest lead, so a lead dropped to zero cannot go unseen.
         _storage._DISK.clear()
         writer = _build_coord()
-        from heatpump_optimizer import accuracy as _acc, boost as _boost
+        from heatpump_optimizer import boost as _boost, const as _acc
         _boost.held_for(writer).set("dhw", True, _dt_util.now())
         asyncio.run(_boost.persist(writer))
         _far = max(_acc.LEAD_BUCKETS)
@@ -2075,7 +2079,7 @@ def _store_rules_arm(by_name) -> None:
     print(f"RESULT store_non_mapping_raises={len(raised)} count")
 
     # A stored key spelled like a trie declaration ("" holds a leaf's Domain,
-    # "~" a map key's) is data: one corrupt leaf so keyed must not raise out
+    # "~" a map key's) is data. One corrupt leaf so keyed must not raise out
     # of the load and drop the whole store, here or in a store embedding it
     # (#2375's review). store_fuzz never generates the shape.
     iso = "2026-01-01T12:00:00+00:00"
@@ -2100,12 +2104,12 @@ def _store_rules_arm(by_name) -> None:
             _storage._DISK[key] = json.dumps(payload)
             coord = _build_coord()
             try:
-                asyncio.run(LOADERS[_store.store_name(key)](coord))
+                asyncio.run(LOADERS[_store_schema.store_name(key)](coord))
             except Exception as exc:  # noqa: BLE001 - the escape is the finding
-                lost.append(f"{label} in {_store.store_name(key)}: {type(exc).__name__}")
+                lost.append(f"{label} in {_store_schema.store_name(key)}: {type(exc).__name__}")
                 continue
             if not kept(coord):
-                lost.append(f"{label} in {_store.store_name(key)}: the store was dropped")
+                lost.append(f"{label} in {_store_schema.store_name(key)}: the store was dropped")
     _storage._DISK.clear()
     R.check(
         'a stored "" or "~" key is data, not a step into the declaration: '
@@ -2162,10 +2166,10 @@ def _store_rules_arm(by_name) -> None:
         "poisoned key": ({"1e300": 1}, True),
     }
     wrong = [label for label, (doc, want) in probes.items() if _store.quarantines(doc) is not want]
-    foreign = _store.off_domain("no_such_store_key", {"x": 1, "y": [2]})
+    foreign = _store_schema.off_domain("no_such_store_key", {"x": 1, "y": [2]})
     R.check(
         "quarantines() is the next load's scrub, keys included; a foreign key declares nothing",
-        not wrong and foreign == ["x", "x", "y", "y/0"] and _store.off_domain(acc_key, {}) == [],
+        not wrong and foreign == ["x", "x", "y", "y/0"] and _store_schema.off_domain(acc_key, {}) == [],
         f"wrong={wrong} foreign={foreign}",
     )
 
@@ -2175,19 +2179,19 @@ def _store_rules_arm(by_name) -> None:
 # ---------------------------------------------------------------------------
 
 # Arm 4 refuses poison and magnitude; it cannot refuse a finite value outside
-# the domain only the field's writer knows (a duty of 1.5, a decile of 12),
-# nor a loader that drops a whole valid grid for one bad cell. This arm reads
-# each stored field's domain from ``store.DOMAINS`` and measures, through the
-# real loaders and the real savers (what a store holds after a load is what
-# its saver writes from the live model):
+# the domain only the field's writer knows (a duty of 1.5, a decile of 12). It
+# also misses a loader that drops a whole valid grid for one bad cell. This arm
+# reads each stored field's domain from ``store.DOMAINS`` and measures, through
+# the real loaders and the real savers (what a store holds after a load is what
+# its saver writes from the live model).
 #
 #   * coverage: every leaf and map key the rich seed's savers write has a
 #     declared domain (no allow-list: an undeclared field is refused), and
 #     the seed itself lies in its declarations;
 #   * out/in: every bounded field (and bounded key) substituted just outside
-#     its domain comes back inside it, and substituted with a fresh value
-#     inside it comes back as that value (the probe reaches live state, so a
-#     green out-probe is not a field the loader never read);
+#     its domain comes back inside it. Substituted with a fresh value inside
+#     its domain, it comes back as that value (the probe reaches live state, so
+#     a green out-probe is not a field the loader never read);
 #   * blast radius: one bad cell in a grid costs that cell, not its
 #     neighbours, unless the declaration names the grid ``whole`` and why;
 #   * null control: the healthy seed round-trips unchanged.
@@ -2369,8 +2373,8 @@ def _a6_off(store: str, payload, restored: bool = False) -> list[str]:
                 for o in _a6_off(name, held) if not (name == "snapshots" and "/learners/" in o)]
     return [
         "/".join(map(str, p)) + ("~" if k else "")
-        for p, k, d, v in _store.stored_fields(store, payload)
-        if d is None or not _store.in_domain(d, v, k)
+        for p, k, d, v in _store_schema.stored_fields(store, payload)
+        if d is None or not _store_schema.in_domain(d, v, k)
     ]
 
 
@@ -2541,7 +2545,7 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
     cost = 0
     before = dict(_leaf_paths(seed))
     lists = _a6_order_free_lists(path, domain)
-    for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store.in_domain(domain, v)]:
+    for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store_schema.in_domain(domain, v)]:
         mutant = json.loads(json.dumps(seed))
         _set_path(mutant, path, sub)
         after, esc = _a6_roundtrip(store, mutant, savers)
@@ -2557,7 +2561,7 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
 
 def _a6_store(store, seed, savers, out):
     """Drive one store's declared fields; append refusals to ``out``."""
-    for path, is_key, domain, value in _store.stored_fields(store, seed):
+    for path, is_key, domain, value in _store_schema.stored_fields(store, seed):
         if domain is None or not _a6_sampled(seed, path):
             continue
         # A ``whole`` declaration is a licence for a bad cell to cost its
@@ -2617,9 +2621,9 @@ def _duty_night_bounds_check() -> None:
     rows = []
     for slot in sorted(arbiter_record.NIGHT_KEYS):
         for key in (f"written/{slot}/0", f"night_before/{slot}"):
-            domain = _store.DOMAINS["pump_duty"][key]
+            domain = _store_schema.DOMAINS["pump_duty"][key]
             for value in (int(domain.lo) - 1, int(domain.lo), int(domain.hi), int(domain.hi) + 1):
-                rows.append((key, value, arbiter_record.writable(slot, value), _store.in_domain(domain, value)))
+                rows.append((key, value, arbiter_record.writable(slot, value), _store_schema.in_domain(domain, value)))
     split = [r for r in rows if r[2] != r[3]]
     R.check(
         "the duty record's loader admits a night register exactly where store.py declares it, "
@@ -2642,7 +2646,7 @@ def _duty_written_pair_check() -> None:
     """Each value field the three line-reverts touch is declared to drop its
     pair, and the loader does drop it, against literals rather than the table."""
     from heatpump_optimizer import arbiter_record
-    table = _store.DOMAINS["pump_duty"]
+    table = _store_schema.DOMAINS["pump_duty"]
     keys = ("written/silent/0", *(f"written/{slot}/0" for slot in _DUTY_EDGES))
     bare = [k for k in keys if table[k].whole != _DUTY_PAIR]
     split = []
@@ -2650,7 +2654,7 @@ def _duty_written_pair_check() -> None:
         domain = table[f"written/{slot}/0"]
         for value in (lo - 1, lo, hi, hi + 1):
             inside = lo <= value <= hi
-            if arbiter_record.writable(slot, value) is not inside or _store.in_domain(domain, value) is not inside:
+            if arbiter_record.writable(slot, value) is not inside or _store_schema.in_domain(domain, value) is not inside:
                 split.append((slot, value))
     at = "2026-01-10T06:00:00+00:00"
     doc = {"written": {
@@ -2684,7 +2688,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     from heatpump_optimizer import tariff
 
     def marked(*keys):
-        table = {store: dict(t) for store, t in _store.DOMAINS.items()}
+        table = {store: dict(t) for store, t in _store_schema.DOMAINS.items()}
         for store, key, *why in keys:
             table[store][key] = table[store][key]._replace(order_free=why[0] if why else "planted")
         return _a6_order_free_refusals(table)
@@ -2717,7 +2721,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     # one repairing it. The peaks: a loader dropping peak i with label j
     # (i != j), and the same marker with no partner named.
     draws, cell = seeds["dhw_draws"], ("reservoirs", "evening", 0)
-    ring = _store.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
+    ring = _store_schema.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
     real = LOADERS["dhw_draws"]
 
     def planted(change):
@@ -2738,13 +2742,13 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     stored = tariff._stored_peaks
 
     def mispaired(values, days):
-        bad = [i for i, v in enumerate(values) if not _store.in_domain(_store.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
+        bad = [i for i, v in enumerate(values) if not _store_schema.in_domain(_store_schema.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
         if bad and isinstance(days, list) and len(days) > 1:
             i, j = bad[0], (bad[0] + 1) % len(days)
             values, days = [v for k, v in enumerate(values) if k != i], [d for k, d in enumerate(days) if k != j]
         return stored(values, days)
 
-    acc, peak = seeds["accuracy"], _store.DOMAINS["accuracy"]["peaks/peaks/#"]
+    acc, peak = seeds["accuracy"], _store_schema.DOMAINS["accuracy"]["peaks/peaks/#"]
     costs["peaks"] = _a6_whole_cost("accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free=peaks[2]), savers)
     costs["peaks unzipped"] = _a6_whole_cost(
         "accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free="planted"), savers)
@@ -2756,10 +2760,10 @@ def _a6_order_free_arm(seeds, savers) -> dict:
         tariff._stored_peaks = stored
     # Every flat cell-only list, the marker planted on it alone: the domain
     # the admission decides, printed for the reviewer to sort by meaning.
-    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store.DOMAINS.items())
+    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store_schema.DOMAINS.items())
             for key, d in sorted(table.items()) if not isinstance(d, str) and not d.whole
             and key.endswith("/#") and key.count("#") == 1}
-    return {"refused": _a6_order_free_refusals(_store.DOMAINS), "admission": admission, "flat": flat,
+    return {"refused": _a6_order_free_refusals(_store_schema.DOMAINS), "admission": admission, "flat": flat,
             "admitted": admitted, "costs": costs, "ring": len(draws["reservoirs"]["evening"])}
 
 
@@ -2917,7 +2921,7 @@ def _domain_arm() -> None:
         legacy_ring = json.loads(json.dumps(seeds["snapshots"]))
         for snap in legacy_ring["snapshots"]:
             snap["learners"]["thermal_learning"] = legacy_tl
-        legacy_fields = sum(1 for p, *_ in _store.stored_fields("thermal_learning", legacy_tl)
+        legacy_fields = sum(1 for p, *_ in _store_schema.stored_fields("thermal_learning", legacy_tl)
                             if p and p[0] in ("cop_baseline", "cop_health_cusum"))
         legacy_off = _a6_off("thermal_learning", legacy_tl) + _a6_off("snapshots", legacy_ring)
         legacy_back = _a6_roundtrip("thermal_learning", legacy_tl, savers)
@@ -2940,29 +2944,29 @@ def _domain_arm() -> None:
         # The cost probe's own control, through the same sweep: a ``whole``
         # planted on a cell-only leaf (the overdraw count) is refused, and the
         # configuration that keys the draw record is not.
-        fields = _store.stored_fields
+        fields = _store_schema.stored_fields
         planted = ("accuracy", "draw", "overdraws")
-        _store.stored_fields = lambda name, payload: [
+        _store_schema.stored_fields = lambda name, payload: [
             (p, k, d._replace(whole="planted") if p == planted and d else d, v)
             for p, k, d, v in fields(name, payload)]
         control_out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
         try:
             _a6_store("accuracy", seeds["accuracy"], savers, control_out)
         finally:
-            _store.stored_fields = fields
+            _store_schema.stored_fields = fields
         whole_control = [control_out["whole"].get(f"accuracy:accuracy/draw/{leaf}")
                          for leaf in ("overdraws", "config/#")]
         # The cell half's control: the configuration that keys the draw record,
         # planted cell-only, is refused.
         keyed = ("accuracy", "draw", "config", 0)
-        _store.stored_fields = lambda name, payload: [
+        _store_schema.stored_fields = lambda name, payload: [
             (p, k, d._replace(whole="") if p[:3] == keyed[:3] and d else d, v)
             for p, k, d, v in fields(name, payload)]
         cell_out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
         try:
             _a6_store("accuracy", seeds["accuracy"], savers, cell_out)
         finally:
-            _store.stored_fields = fields
+            _store_schema.stored_fields = fields
         cell_control = [r for r in _a6_cell_refusals(cell_out["cell"])
                         if r.startswith("accuracy:accuracy/draw/config/# ")]
         order_free = _a6_order_free_arm(seeds, savers)
@@ -2970,7 +2974,7 @@ def _domain_arm() -> None:
     finally:
         _dt_util.freeze(None)
         _dt_util.DEFAULT_TIME_ZONE = zone_before
-    fields = sum(len(_store.stored_fields(s, v)) for s, v in seeds.items())
+    fields = sum(len(_store_schema.stored_fields(s, v)) for s, v in seeds.items())
     for line in sorted(out["refused"]):
         print(f"  DOMAIN {line}")
     for line in sorted(out["unreached"]):
@@ -3081,8 +3085,8 @@ def _domain_arm() -> None:
     R.check(
         "the DHW profile's declared ceiling is dhw_learning's own (a literal, since that "
         "module imports the store)",
-        _store.DOMAINS["dhw_profile"]["hourly_profile/#"].hi == dhw_learning.DHW_PROFILE_MAX_INTENSITY,
-        f"declared={_store.DOMAINS['dhw_profile']['hourly_profile/#'].hi}",
+        _store_schema.DOMAINS["dhw_profile"]["hourly_profile/#"].hi == dhw_learning.DHW_PROFILE_MAX_INTENSITY,
+        f"declared={_store_schema.DOMAINS['dhw_profile']['hourly_profile/#'].hi}",
     )
     _overflow_sites()
     _finite_float_census()
@@ -3133,10 +3137,11 @@ _FINITE_FLOAT_PROBES = (
 def _finite_float_coercers(sources: dict[str, str]) -> set[str]:
     """Every module-level function that coerces one value to a float itself.
 
-    The seam rule (D7-s2-58): at most two positional parameters, a return of
-    ``float`` or ``float | None``, and a builtin ``float()`` call either
-    inside a ``try`` that catches ``ValueError`` or ``TypeError`` or under
-    an ``isinstance`` test -- the two shapes the nine pre-owner coercers took.
+    The seam rule (D7-s2-58): at most two positional parameters, and a return
+    of ``float`` or ``float | None``. The builtin ``float()`` call sits
+    either inside a ``try`` catching ``ValueError`` or ``TypeError`` or under
+    an ``isinstance`` test, matching the two shapes the nine pre-owner
+    coercers took.
     """
     found = set()
     for name, text in sources.items():
@@ -3326,8 +3331,8 @@ def _load_admission_arm(by_name) -> None:
             doc = doc[0] if seg == "#" else doc["k" if seg == "*" else seg]
         return doc
 
-    fields = [(name, path, domain) for name, table in _store.DOMAINS.items() for path, domain in table.items()
-              if isinstance(domain, _store.Domain) and "~" not in path and not any(s.isdigit() for s in path.split("/"))]
+    fields = [(name, path, domain) for name, table in _store_schema.DOMAINS.items() for path, domain in table.items()
+              if isinstance(domain, _store_schema.Domain) and "~" not in path and not any(s.isdigit() for s in path.split("/"))]
     flags = [(n, p) for n, p, d in fields if d.kind == "flag"]
     truthy = [(n, p, bad) for n, p in flags for bad in ("false", "true", "", 1, 0, [], {"a": 1})
               if bad not in ({"a": 1}, []) and _leaf(asyncio.run(_loaded(n, _nest(p, bad))), p) is not None]
@@ -3795,7 +3800,7 @@ def _kept_document_arm(by_name) -> None:
         "stores": {"accuracy": {"accuracy": {"lead_pending": [[due, 12, 21.0]]}}}}}]}
     _storage._DISK[key] = json.dumps(ring)
     asyncio.run(LOADERS["snapshots"](_build_coord()))
-    declared = {p.rpartition("/")[2] for p in _store.DOMAINS["snapshots"] if "/before_reset/stores/" in p}
+    declared = {p.rpartition("/")[2] for p in _store_schema.DOMAINS["snapshots"] if "/before_reset/stores/" in p}
     R.check("a healthy undo point is not rewritten, and every store a reset keeps in one is declared (#4481)",
             _storage._DISK[key] == json.dumps(ring) and declared == {name for name, _ in cm._FACTORY_VOID},
             f"{_storage._DISK[key][:200]} {sorted(declared)}")
@@ -3811,7 +3816,8 @@ def _boundary_notes_arm(by_name) -> None:
       400 days ahead. The loader must be handed none ahead. The census control:
       a leaf holding a number of an epoch's size (seconds or minutes, alone or
       comma-joined) must be declared one, so a new stamp cannot go unbounded.
-      The room ring's ``times`` are its loader's (``features_inputs.py``).
+      The room ring's ``times`` and the draw map's ``start_min`` column are
+      their loaders' (``features_inputs.py``, ``features_surface.py``).
     * Saved back (#4481). After that load no stamp on disk is ahead, ISO or
       epoch, except in a store declaring ``ahead_told``, kept as written. A
       naive stamp is read in its store's ``naive_zone``, as its loader reads
@@ -3822,6 +3828,7 @@ def _boundary_notes_arm(by_name) -> None:
     t0 = _dt.datetime(2026, 6, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
     far = t0 + _dt.timedelta(days=400)
     ranges = ((1.0, 1.5e9, 4e9), (60.0, 2.5e7, 6.6e7))
+    owned = {("room_history", ("times",)), ("accuracy", ("accuracy", "draw", "map_rows", "start_min"))}
     seen: list = []
     handed: list = []
 
@@ -3844,7 +3851,7 @@ def _boundary_notes_arm(by_name) -> None:
         doc[path[-1]] = value
 
     def _epochs(name, doc):
-        return [(p, d, v) for p, is_key, d, v in _store.stored_fields(name, doc)
+        return [(p, d, v) for p, is_key, d, v in _store_schema.stored_fields(name, doc)
                 if not is_key and d is not None and d.epoch_s and v not in (None, "")]
 
     def _late(name, doc):
@@ -3869,7 +3876,7 @@ def _boundary_notes_arm(by_name) -> None:
         return next(d for k, _l, _z, d in handed if k == key), json.loads(_storage._DISK[key])
 
     undeclared, late, unsaved, told = [], [], [], []
-    undriven = {(name, pattern) for name, table in _store.DOMAINS.items() for pattern, d in table.items()
+    undriven = {(name, pattern) for name, table in _store_schema.DOMAINS.items() for pattern, d in table.items()
                 if not isinstance(d, str) and d.epoch_s}
     declared = len(undriven)
     unlogged: list[str] = []
@@ -3890,16 +3897,16 @@ def _boundary_notes_arm(by_name) -> None:
                     "ceiling": [[3.25, past, "probe"]], "sweep": {"start_s": past, "last_s": past},
                     "map_rows": {"start_min": f"{int(past // 60) - 30},{int(past // 60)}"},
                     "approach": {"entered_s": past, "ended_s": past, "seen_s": past}}
-            for path, is_key, dom, value in _store.stored_fields(name, doc):
+            for path, is_key, dom, value in _store_schema.stored_fields(name, doc):
                 if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
                     continue
-                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) != ("room_history", ("times",)):
+                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) not in owned:
                     undeclared.append(f"{name}:{'/'.join(map(str, path))}")
             for path, dom, value in _epochs(name, doc):
                 undriven = {(n, p) for n, p in undriven if n != name or len(p.split("/")) != len(path) or not all(
                     seg in ("*", "#", str(at)) for seg, at in zip(p.split("/"), path))}
                 stamp = int(far.timestamp() // dom.epoch_s)
-                _put(doc, path, ",".join([str(stamp)] * len(value.split(","))) if isinstance(value, str) else stamp)
+                _put(doc, path, stamp)
             if _epochs(name, doc):
                 got, disk = _run(name, key, doc)
                 late += [f"{name}:{p}" for p in _late(name, got)]
@@ -3911,7 +3918,7 @@ def _boundary_notes_arm(by_name) -> None:
             if name not in LEAD_OPT_OUTS:
                 if name == "pump_duty":  # a closed row, which the healthy seed has none of
                     iso["log"] = [{"start": far.isoformat(), "verdict": "ok"}]
-                keeps = any(d is not None and d.ahead_told for _p, _k, d, _v in _store.stored_fields(name, iso))
+                keeps = any(d is not None and d.ahead_told for _p, _k, d, _v in _store_schema.stored_fields(name, iso))
                 told += [name] * keeps
                 for home in (configured, ZoneInfo("Asia/Kolkata")):
                     _dt_util.DEFAULT_TIME_ZONE = home
@@ -3951,21 +3958,19 @@ def _boundary_notes_arm(by_name) -> None:
             not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
     # The leaf rules, value by value: (declaration, stored, read as).
     now = t0.timestamp()
-    seconds, minutes = _store.Domain("real", epoch_s=1.0), _store.Domain("text", epoch_s=60.0)
-    unset, minute = seconds._replace(ahead_unset=True), int(now // 60)
+    seconds = _store_schema.Domain("real", epoch_s=1.0)
+    unset = seconds._replace(ahead_unset=True)
     rules = [
         (seconds, now + 5.0, now), (seconds, int(now) + 5, int(now)), (seconds, now - 5.0, now - 5.0), (seconds, True, True),
         (seconds, None, None), (unset, now + 5.0, None), (unset, now, now), (unset, now - 5.0, now - 5.0),
-        (minutes, f"{minute - 30},{minute + 30},,x", f"{minute - 30},{minute},,x"),
-        (minutes, "9" * 15, str(minute)), (minutes, "9" * 16, "9" * 16), (minutes, "9" * 5000, "9" * 5000),
-        (_store.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
-        (_store.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
+        (_store_schema.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
+        (_store_schema.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
     ]
     wrong = [(d.kind, str(v)[:30], str(got)[:30]) for d, v, want in rules
              for got in [_store._bound_leaf(v, d, t0, _dt.timezone.utc)] if (got, type(got)) != (want, type(want))]
-    R.check("a stamp ahead reads as the clock in its own unit and type, or unset where an age is taken from it; "
+    R.check("a stamp ahead reads as the clock in its own type, or unset where an age is taken from it; "
             "one at the clock, inside it, or no stamp passes untouched (#4482)", not wrong, f"wrong={wrong}")
-    unset_fields = {p for table in _store.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
+    unset_fields = {p for table in _store_schema.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
     R.check("the ceiling samples and the approach clock, whose ages are read, are the fields read as unset when ahead (#4482)",
             {p.split("draw/")[-1] for p in unset_fields}
             == {"ceiling/#/1", "approach/entered_s", "approach/ended_s", "approach/seen_s"}, str(sorted(unset_fields)))
@@ -3977,7 +3982,7 @@ def _boundary_notes_arm(by_name) -> None:
     key, healthy = by_name["price_model"]
     named: list = []
     log_off, _store._log_off_domain = _store._log_off_domain, lambda st, data: named.extend(
-        _store.off_domain(st._key, data))
+        _store_schema.off_domain(st._key, data))
     try:
         for doc in (healthy, {**healthy, "undeclared": 1}):
             _storage._DISK[key] = json.dumps(doc)
@@ -4138,7 +4143,8 @@ def _version_arm(by_name) -> None:
     is invisible. Each store is seeded with its healthy payload stamped at its
     own version (the control: nothing surfaced), one below (what a bump leaves
     on disk: the migration hook) and one above (a downgrade: Home Assistant's
-    UnsupportedStorageVersionError), and read through its real loader.
+    UnsupportedStorageVersionError). Each seeded store is then read through
+    its real loader.
     """
     names = _version_names()
     literal = [site for site, name in names if name is None]
@@ -4340,10 +4346,10 @@ def _version_arm(by_name) -> None:
         f"saves after the hook saw a newer major={floor_saves}; after a "
         f"minor-only mismatch={minor_saves} (want 1)",
     )
-    # The ledger's own hook migrates a v1 document alone: any other major --
-    # a newer one the declared floor hands it on a downgrade -- or a v1
-    # document that is not a mapping falls through to the default's refusal,
-    # never into migrate_ledger_v1 and never to a silent None.
+    # The ledger's own hook migrates a v1 document alone. Any other major (a
+    # newer one the declared floor hands it on a downgrade) or a v1 document
+    # that is not a mapping falls through to the default's refusal. It never
+    # enters migrate_ledger_v1 and never yields a silent None.
     ledger_verdicts = []
     for major, data in ((3, {}), (1, []), (1, {})):
         probe = _store.LedgerStore(FakeHass(), 2, f"{const.DOMAIN}_{ENTRY_ID}_ledger_hook_probe")
