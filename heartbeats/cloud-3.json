@@ -2,12 +2,11 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-post1500-w3-ci-4964-9ccce04a",
-    "r12-post1500-w3-rev-batch-v-docs-r2"
+    "r12-post1500-w3-ci-4964-9ccce04a"
   ],
-  "updated_at": "2026-12-28T19:57:54Z",
-  "load_avg": 5.73,
-  "mem_free_mb": 13555
+  "updated_at": "2026-12-28T20:00:43Z",
+  "load_avg": 3.23,
+  "mem_free_mb": 13751
 }

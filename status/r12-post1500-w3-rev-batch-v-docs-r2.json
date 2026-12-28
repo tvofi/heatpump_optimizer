@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-batch-v-docs-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T19:45:26Z"
+  "updated_at": "2026-12-28T20:00:43Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-v-docs-r2-eb57359a"
+  ],
+  "note": "Fix review: blocked f56d21dc9285bdf6217f16d701554e55a1bcba36 test-regression (probe/rev-batch-v-docs-r2-eb57359a@8558ef7a5eb2d78558668e9b368f11c0691b649b). Prose-split commit breaks pinned doc checks in tests/entities.py:1258 and tests/features_model.py:6620."
 }
