@@ -490,7 +490,13 @@ def _track_states(
     return async_track_state_change_event(hass, entity_ids, callback(lambda event: action(event)))
 
 
-async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> Any:
+def _warn_unless_stopping(hass: Any, message: str, err: Exception) -> None:
+    """Log ``message`` at WARNING unless Home Assistant is stopping (#4931)."""
+    if not solve_gate.worker_stopping(hass):
+        _LOGGER.warning(message, err)
+
+
+async def _best_effort_cycle_step(step: Callable[[], Any], message: str, *, hass: Any = None) -> Any:
     """Run one best-effort cycle step, logging -- never raising -- its fault;
     the step's result, ``None`` where it raised.
 
@@ -510,6 +516,8 @@ async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> Any:
         out = step()
         return await out if inspect.isawaitable(out) else out
     except Exception as err:  # noqa: BLE001
+        if solve_gate.worker_stopping(hass):
+            return None
         cause = f"{type(err).__name__}: {err}"
         if (message, cause) not in _FENCED_CAUSES:
             _FENCED_CAUSES.setdefault((message, cause))
@@ -522,11 +530,11 @@ async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> Any:
             _LOGGER.debug(message, err)
 
 
-async def _run_what_if(gate: solve_gate.SolveGate, extras: solve_gate.Steps, interval_min: float) -> float:
-    """Run the one background what-if among ``extras``, unless a refresh waits; the seconds it took off the wait for the next cycle."""
+async def _run_what_if(gate: solve_gate.SolveGate, extras: solve_gate.Steps, interval_min: float, hass: Any = None) -> float:
+    """Run the one background what-if among ``extras``, unless a refresh waits; seconds taken off the wait."""
     async with solve_gate.what_if_time(gate, interval_min) as spent:
         for run, skipped in () if gate.trailing else extras:
-            await _best_effort_cycle_step(run, skipped)
+            await _best_effort_cycle_step(run, skipped, hass=hass)
     return spent()
 
 
@@ -1511,16 +1519,8 @@ async def _await_process(hass: HomeAssistant, fn: Callable[..., Any], *args: Any
 
 
 async def _await_off_loop(hass: HomeAssistant, fn: Callable[..., Any], *args: Any) -> Any:
-    """Model work anywhere but the event loop (P10, #1658).
-
-    The process worker first; a worker that cannot carry the job degrades to
-    the executor, the #511 trade -- a GIL-holding thread, never the loop.
-    A job that outran the reply deadline is not rerun there: the same job
-    would hold an executor thread and a core with no deadline at all. It
-    raises to the caller, which skips its job this cycle (the replay and the
-    sensor advisor) or fails the cycle through ``_note_solve_failure`` (away
-    recovery, sysid); the warning is held per job until one completes.
-    """
+    """Model work off the event loop (P10, #1658): process worker first, executor
+    fallback unless stopping or timed out (timeout raises with held warning)."""
     name = fn.__qualname__
     key = f"off_loop_timeout:{name}"
     try:
@@ -4029,7 +4029,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
-                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.group_identifiability_report, history, _ctx_of(self)._thermal_params.zone_groups)), "Room history skipped: %s")
+                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.group_identifiability_report, history, _ctx_of(self)._thermal_params.zone_groups)), "Room history skipped: %s", hass=self.hass)
             # Close the loop: pair the previous interval's prediction with what
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
@@ -4052,7 +4052,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
-            _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self)))
+            _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -7828,14 +7828,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return report
 
     async def _maybe_refresh_price_tile(self, record: solve_record.SolveRecord) -> None:
-        """#39 (gated): refresh at most ONE tile after a scheduled solve.
-
-        Rotating: one extra solve for a degree tile, three for the cap tile,
-        whose steady figure (#2257) ``price_tiles.take`` holds to its own
-        clock. ``async_simulate``'s background path (``limited=False``, #1753),
-        and only when the solve's one background what-if is free (D9-s1-02).
-        On a slow machine a few times a day, one solve per interval (``price_tiles.due``).
-        """
+        """#39 (gated): refresh at most one tile after a scheduled solve (``price_tiles.due``)."""
         if not getattr(self, "_ctx", self)._config.price_tiles_enabled:
             # Gate off means gone: stale what-if money left published
             # would outlive the user's decision to stop paying for it.
@@ -8306,7 +8299,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
-                _LOGGER.warning("What-if simulation failed: %s", err)
+                _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
                 return {"error": str(err), "rate_limited": False}
 
             async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
@@ -8329,10 +8322,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 **whatif.cap_breach(overrides, simulated),
                 "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
                 "min_room_temperature": _sim_coldest(simulated),
-                # The comfort consequence, alongside the money. A cheaper plan that
-                # is colder or leaves the tank short is not the same trade, and a
-                # simulator that reported only the saving would be inviting the
-                # user to make exactly that mistake.
+                # Comfort consequence alongside the money.
                 "baseline_min_room_temperature": _sim_coldest(result),
                 "min_dhw_temperature": _sim_dhw_low(simulated),
                 "baseline_min_dhw_temperature": _sim_dhw_low(result),

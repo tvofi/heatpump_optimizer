@@ -50815,7 +50815,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
-        ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
+        ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "_warn_unless_stopping"): 1,
         ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
