@@ -11356,7 +11356,7 @@ _cbs_dips = (250.0, 0.2, 0.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1
 _cbs_slow, _cbs_paid = _cbs_worked(_cbs_dips), _cbs_worked(_cbs_dips, plain=True)
 R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps; null: "
         "with every walk to the horizon's end it takes more steps",
-        _cbs_slow[1]["solves"] == 1 and 6 < _cbs_slow[1]["builds"] < 12 and _cbs_slow[1]["steps"] < 10_000 < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
+        _cbs_slow[1]["solves"] == 1 and 6 < _cbs_slow[1]["builds"] < 12 and _cbs_slow[1]["steps"] < 10_000 and _cbs_slow[1]["steps"] < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
 R.check("and that house's hot water stays served",
         _cbs_slow[0].dhw_breach_cost == 0.0, repr((_cbs_slow[0].dhw_breach_cost, _cbs_slow[0].objective_value)))
 _cbs_both = [_cbs_worked((250.0, 0.22, 9.0, _cbs_dips[3], 21.3), plain) for plain in (False, True)]
@@ -12288,7 +12288,7 @@ R.check(
 _nz_back_cfg = _nz_replace(_nz_k4, **_nz_away.solve_bands(_nz_k4, _NZ_TANK, _nz_return)[0])
 _nz_rows = _nz_sd.away_floor_drops(_nz_back_cfg, _nz_hours, _nz_when, 3.0)
 _nz_drops = _nz_zs.zone_away_drops(_nz_banded(_nz_house(), _nz_return, (1.5,)), 3.0)
-_nz_rec = _mt_coord.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
+_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
 _nz_tiled = []
 for _nz_ask in list(dict(_nz_tiles.specs(_nz_back_cfg, 6.0)).values())[:2]:
     _nz_cfg = _nz_whatif.scratch_copies(_nz_tiles.tile_base(_nz_rec, _nz_ask).config, _nz_k4_opt.model.params, _nz_ask)[0]

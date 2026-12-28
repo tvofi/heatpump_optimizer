@@ -268,29 +268,33 @@ class Zone:
     neighbours: tuple[tuple[int, float], ...]
 
 
+_ZONE_TABLE_MEMO: list[Any] = [None, ()]
+
+
 def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
+    key = (p.zone_groups, tuple(p.zone_heat_losses) if p.nzone_active else (), p.two_zone_enabled, p.room_thermal_mass,
+           p.slab_thermal_mass, p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
+           p.lower_floor_thermal_mass, p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned,
+           p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct)
+    if key == _ZONE_TABLE_MEMO[0]:
+        cached: tuple[Zone, ...] = _ZONE_TABLE_MEMO[1]
+        return cached
     groups = p.zone_groups or legacy_zone_groups(p)
     arrays = zone_arrays(groups)
-    neighbours = [
-        tuple((j, g) for j, g in enumerate(row) if g != 0.0) for row in arrays.conductance.tolist()]
+    neighbours = [tuple((j, g) for j, g in enumerate(row) if g != 0.0) for row in arrays.conductance.tolist()]
     if p.nzone_active:
-        return tuple(
-            Zone(
-                f"air:{g.group_id}", f"air:{g.group_id}", f"slab:{g.group_id}" if slab else None,
-                g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k, g.slab_transfer_kw_per_k if slab else 1.0,
-                ua, area, solar, area, g.exposure_factor, near)
-            for g, slab, ua, area, solar, near in zip(
-                groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(),
-                arrays.solar_share.tolist(), neighbours))
-    names = ("upper", "lower") if p.two_zone_enabled else ("room",)
-    losses = ((p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned) if p.two_zone_enabled
-              else (p.heat_loss_coefficient,))
-    return tuple(
-        Zone(
-            name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
-            p.slab_heat_transfer_floored if slab else 1.0,
-            ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
-        for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+        table = tuple(Zone(f"air:{g.group_id}", f"air:{g.group_id}", f"slab:{g.group_id}" if slab else None,
+                           g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k, g.slab_transfer_kw_per_k if slab else 1.0,
+                           ua, area, solar, area, g.exposure_factor, near)
+                      for g, slab, ua, area, solar, near in zip(
+                          groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(), arrays.solar_share.tolist(), neighbours))
+    else:
+        names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient,))
+        table = tuple(Zone(name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
+                           p.slab_heat_transfer_floored if slab else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
+                      for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+    _ZONE_TABLE_MEMO[:] = [key, table]
+    return table
 
 
 def per_zone(target: Target, zones: Sequence[Zone]) -> tuple[float, ...]:
@@ -552,6 +556,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
 
     return replace(
         h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
-        temp_max_bounds=bound(h.temp_max_bounds), comfort_floors=bound_if(h.comfort_floors),
-        mold_floors=bound_if(h.mold_floors), away_floor_drops=bound_if(h.away_floor_drops),
+        temp_max_bounds=bound(h.temp_max_bounds), away_floor_drops=bound_if(h.away_floor_drops),
         room_lifts=bound_if(h.room_lifts))

@@ -624,3 +624,23 @@ def cut_combi_dhw(
         space = limits.beside(cand if caps is None else np.fmin(cand, np.maximum(0.0, caps[:space.size])), dhw)
         space, dhw, heat = walk_inputs(opt, space, dhw, p_max)
     return space, dhw, heat
+
+
+def combi_shortfall_steps(
+    solve_space: Any, space_of: Any, arm: str, plan: tuple[np.ndarray, np.ndarray, str],
+    ladder: tuple[float | None, float, int], short: Callable[[np.ndarray], bool],
+) -> tuple[np.ndarray, str, Any]:
+    """Step a combi store's shortfall price from ``heat`` to ``full``, re-centering ``exo`` if still short."""
+    space, dhw, status = plan
+    heat, full, rounds = ladder
+    if heat is None:
+        return space, status, space_of
+    low = heat or full * 1e-3
+    for price in full * (low / full) ** np.linspace(1.0, 0.0, rounds):
+        space_of = partial(solve_space, arm=arm, short_price=float(price))
+        space, status, _ = space_of(dhw, space)
+    for _ in range(2):
+        if not short(space):
+            break
+        space, status, _ = space_of(dhw, space)
+    return space, status, space_of
