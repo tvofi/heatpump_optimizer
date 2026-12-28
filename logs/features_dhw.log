@@ -1,0 +1,376 @@
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+Could not turn_on the disinfection switch switch.pump_disinfection: device refuses
+Not turning on the disinfection switch switch.pump_disinfection: the heat pump's mode makes no hot water
+Not turning on the disinfection switch switch.pump_disinfection: the heat pump's mode makes no hot water
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle commanded but cannot be verified: no tank temperature sensor is configured, so nothing confirms the tank reached 60 °C
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 56.5 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 55.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 51.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.9 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 55.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 55.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached 59.0 °C but the completion could not be confirmed; it will be retried within a day
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle ran with no usable tank reading; it cannot be confirmed and will be retried within a day
+DHW anti-legionella cycle commanded but cannot be verified: no tank temperature sensor is configured, so nothing confirms the tank reached 60 °C
+DHW anti-legionella cycle reached only 59.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 59.2 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 59.4 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached 59.5 °C but the completion could not be confirmed; it will be retried within a day
+DHW anti-legionella cycle reached only 59.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 59.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached 59.5 °C but the completion could not be confirmed; it will be retried within a day
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 59.4 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target with heat_pump_max_outlet_temp set to 57 °C; the next try waits a whole interval
+heatpump_optimizer_r12_mem_64_tank_memory: stored instant 2026-03-02T12:15:00+00:00 is ahead of the clock; bounded to 2026-03-02T12:00:00+00:00
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 44.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 51.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 56.5 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 53.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 52.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 51.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 51.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.8 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 51.0 °C against a 60 °C target; the completion was not confirmed
+DHW anti-legionella cycle reached only 50.0 °C against a 60 °C target; the completion was not confirmed
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:40:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+  ok   R11: a switch the device reverts is written ON at most ON_ATTEMPTS_PER_BOOST times a boost
+  ok   R11: the published view carries the reverted flag
+  ok   R11: past ON_ATTEMPTS_PER_BOOST turn_on reports False and writes nothing
+  ok   R11: end_boost clears the memo, the attempt count and the reverted flag
+  ok   …and the next boost, after end_boost, may write again
+  ok   R11: the revert warning is logged once over ten revert cycles
+  ok   R11 null control: a device that keeps the switch on is written once and is not unhonoured
+  ok   R11 null control: observe mode writes nothing
+  ok   R11: a device that raises on every ON is written ON_ATTEMPTS_PER_BOOST times, not every cycle
+  ok   R11: an owned Heating mode is not the planner's block but does make no hot water
+  ok   R11 null controls: an owned DHW-capable mode, and an unobserved mode, make no block
+  ok   R11: through the coordinator, an owned Heating mode (makes no hot water) blocks the commanded boost's ON
+  ok   R11 null control: through the coordinator, an owned Heating + DHW mode lets the commanded boost turn ON
+  ok   R11: _legionella_block is the powered run holding the step; empty for an unpowered or absent step
+  ok   R11: _legionella_block of a run that starts at step 0 is exactly that run
+  ok   R11: a step drawing exactly the threshold (above the default channel floor) is not powered, so it ends the legionella run
+  ok   R11: classify_dhw_steps labels the whole powered run, and only it, as the legionella cycle
+  ok   R11: a refused switch raises the refusal notice and no 'cannot reach temperature' notice, and the attempt is still recorded
+  ok   R11 null control: the same shortfall with the switch honoured still raises 'cannot reach temperature'
+  ok   R11 null control: a refusal that held the switch ON still raises 'cannot reach temperature', not the refusal notice
+  ok   R12: the guard reads where the plan in force starts from the coordinator
+  ok   R11: with a probe and a held switch, a started boost stays open while the plan has moved on, and tracks the peak
+  ok   R11: the observer's credit closes the held boost with no attempt and no 'cannot reach temperature' notice
+  ok   R11 null control: with no probe the boost closes at the first follow the plan moved on, and records an attempt
+  ok   R11: a held boost is closed by DHW_LEGIONELLA_BOOST_MAX_HOURS and records an attempt with the peak
+  ok   R11 null control: probe and control but the switch did not hold closes at the bound, with an attempt and no 'cannot reach temperature' notice
+  ok   R11 null control: probe in observe mode holds past the idle plan and closes on a manual plan without hot water, with an attempt
+  ok   R11: a boost closed by the idle plan starts the next one clean, so its ON is written again
+  ok   R11: the refusal repair is recorded when raised and cleared once an ON holds
+  ok   R11: a credit at the boost-start instant counts; one before it does not
+  ok   #4724: with spare capacity at every step and a flat price the plan's program carries no contention block (two rows per step)
+  ok   #4724 null control: cheap steps with the pump already full keep the block (three rows per step)
+  ok   #4724: when raising every weak slot at once fits, the repair simulates the plan and the joint raise and checks no slot alone
+  ok   #4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot
+  ok   #4437: a set-back solve's hot-water fields are the floors and no draws, learned target or margin
+  ok   #4437 null control: at home and recovering the fields are the two configured floors alone
+  ok   #4437 (separate tank, one zone): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (separate tank, one zone): the same house at home plans hot water
+  ok   #4437 (separate tank, one zone): away, a tank under the away minimum is still charged to it
+  ok   #4437 (separate tank, one zone): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437 (separate tank, two zones): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (separate tank, two zones): the same house at home plans hot water
+  ok   #4437 (separate tank, two zones): away, a tank under the away minimum is still charged to it
+  ok   #4437 (separate tank, two zones): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437 (combi store): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (combi store): the same house at home plans hot water
+  ok   #4437 (combi store): away, a tank under the away minimum is still charged to it
+  ok   #4437 (combi store): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437 (wood tank with coil): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (wood tank with coil): the same house at home plans hot water
+  ok   #4437 (wood tank with coil): away, a tank under the away minimum is still charged to it
+  ok   #4437 (wood tank with coil): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437: the coordinator's solve copy takes the away values over its learned target and margin
+  ok   #4437 null control: at home the same coordinator plans its learned target and margin
+  ok   a refused raise is walked back out of the reference track before the next slot is judged
+  ok   an unbanded solve copy is built, with no away values to lay over it
+
+-- Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice
+  ok   no spec and an empty one are no windows; an empty segment is skipped, touching windows join, a window to midnight is one
+  ok   each malformed spec is refused for its own reason, a triple in a list too; null: a pair is read
+  ok   a spec that is absent or empty names no weekdays; null: one with a day does
+  ok   a day name broken by a space is no day; null: a whole one is, and a range may hold spaces
+  ok   a window reaching past the day's end stops at 24:00
+  ok   a weekday past a short override list keeps the schedule; null: one with an override takes it
+  ok   a short override list still renders seven days
+  ok   an hour a rounding below midnight reads as 24:00 and is in the window ending there
+  ok   an interval over midnight counts the window after it, one of 30 h a day at most, and one of a nanohour none
+  ok   a window whose end is its start is measured round the clock
+  ok   and a draw at noon is booked to it; null: not to one that ended
+  ok   a stored window with no draw keeps its zero; null: a negative and an unreadable one are dropped
+  ok   a wood tank without a span has no charge; null: half of 60 K is 0.5
+  ok   a furnace efficiency of 10 and of 95 % prices wood; null: one past either does not
+  ok   wood at no price has none, and a priced one not ready counts no cheaper hour
+  ok   wood slots that are no list are refused as such; null: an empty list and one good slot are not
+  ok   a what-if takes a furnace at 10 and at 95 %; null: past either it does not
+  ok   a two-step plan ends its last wood step an hour on; null: one step has no length to add
+  ok   the night runs from 18:00 to before 06:00; it lights at the first of two equal best hours, and never for no gain
+  ok   a tank at 40 % needs no fire; null: one below does
+  ok   a full tank skips when tomorrow's pump is cheaper than wood; null: at 80 %, or when only today's is, it does not
+  ok   tomorrow's pump 0.05 cheaper skips nothing; null: 0.06 cheaper does
+  ok   a price past the last step time is not read
+
+-- D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top
+  ok   D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's floor and an unset minimum are not at it (null controls)
+  ok   D2-k3-14 seams (b), (c): a store its own samples contradict learns no top and books the configured 6.0 kW, reason contradicted; null controls keep the median, lapsed reads lapsed, and eleven samples read awaiting_probe
+  ok   D2-k3-14 domain: of twelve samples, two to six at the top refuse the store and seven or more learn the top; none or one learns the low draw, which a pump that small leaves too (the stated residue)
+  ok   D2-k3-14 residue: the low top is dropped by the second ordinary ceiling-written interval that overdraws it, not by one at it or by the first
+  ok   D2-k3-14 through the coordinator's cycle: a store-only record refuses an experiment draw at the live configured minimum, and stores a 5.0 kW one (null control)
+
+-- R12: the disinfection cycle is held to its end
+  ok   R12: closed loop, slow top, 1 K/h loss and space heating together: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: closed loop, a slow top alone: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: closed loop, 1 K/h loss alone: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: closed loop, space heating wanting the pump alone: the cycle is confirmed within 1.5 h and the pump stays on hot water
+  ok   R12: a cycle just credited is not opened again by the plan made before the credit
+  ok   R12: a plan whose grid starts at the credit or later still opens the cycle
+  ok   R12: closing cause, held to the bound
+  ok   R12: closing cause, bound
+  ok   R12: closing cause, stalled duty
+  ok   R12: closing cause, stopped
+  ok   R12: closing cause, moved
+  ok   R12: closing cause, hand
+  ok   R12: closing cause, hand gone
+  ok   R12: closing cause, programme_off
+  ok   R12: a restart mid-hold resumes the boost at once from the stored opening peak, its hold starting over
+  ok   R12: a restart past the bound drops the boost
+  ok   R12: each interrupt of a cycle, and the ones that are none
+  ok   R12: a sensor of whole or half degrees has that step once three readings differ, and until then may have it; one with decimals has none
+  ok   R12: free disinfection aims a cycle one step above the target on a whole-degree sensor, and on no finer one
+  ok   R12: a fresh install counts from now and confirms nothing
+  ok   R12: a record without confirmation is where the countdown runs from, not a completion; a confirmed one is
+  ok   R12: the overdue notice says never confirmed, is not cleared by a restart, and returns after a further interval
+  ok   R12: a held cycle is the duty on a stale plan, shares with a space boost, and a refused one releases no block
+  ok   R12: the minute reading follows a cycle that stopped being held and asks one refresh
+  ok   R12: one whole reading is not a whole-degree sensor
+  ok   R12: a due cycle is placed from the step the tank can be there by to its deadline; where no step can, at the first step
+  ok   R12: a plan shows a cycle where its tank ends a step within the credit's margin; a store that heats the house, for the whole hold
+  ok   R12: at its bound a boost whose tank climbed less than 1.0 K within the hour stopped, else ran out of time
+  ok   R12: an opened boost is stored, ends exactly at its bound and says so, a cut-off does not latch and a passed hand interrupt lets the next command open
+  ok   R12: the reading between solves: none without a probe, a silent one does nothing, and an idle guard asks no duty
+  ok   R12: the next cycle is due one interval after the anchor, and none before the countdown starts
+  ok   R12: the stored overdue count is whole intervals of at least a day
+  ok   R12: a stored attempt and its peak come back, and a boost resumes from its start to its bound
+  ok   R12: a restart keeps the credit, the switch it owns, and an attempt with its peak and latch
+  ok   R12: a boost reopened inside a day of an attempt is that attempt and keeps the higher peak
+  ok   R12: a boost is short when it misses the credit margin in force (1.0 K instant, 0.5 K free), a silent probe claims nothing and no probe is unverified
+  ok   R12: heat_pump_max_outlet_temp below the credit threshold allows one attempt per interval and names reached and setting
+  ok   R12: a cut-off cycle under heat_pump_max_outlet_temp still records no attempt
+  ok   R12: heat_pump_max_outlet_temp paired with programme switch, secondary sources, combi store, and off_step
+  ok   R12: the charge-limit notice: only with hot water on and the cycle above the set-point, and once
+  ok   R12: with no held cycle and no plan the supply is nobody's
+  ok   R12: the kept reading is saved at most every quarter hour, in the version 1 store
+  ok   R12: a restore keeps each whole record and skips what is not one
+  ok   R12: a tank reads its probe, else a plan starting within one step; a combi store has one level
+  ok   R12: a tank with nothing to read stands in: kept and cooled, else assumed, and unknown where not modelled
+  ok   R12: a combi store's hot water stands in from the buffer's record
+  ok   R12: a kept or assumed level is not published as measured; a read one is
+  ok   R12: only a block set after the cycle began is a person ending it
+  ok   R12: a restart keeps the running cycle beside the owned and the lost switches, named ones only
+  ok   R12: a start and a peak are written to a followed cycle only
+  ok   R12: a plan that commands no cycle opens no boost
+  ok   R12: an unverifiable boost drops its held minutes and says so
+  ok   R12: the overdue count stands until the countdown has a start
+  ok   R12: an interrupt names the close before the programme does, and an unexpired one is the plan moving on
+  ok   R12: a silent reading inside a retry records nothing
+  ok   R12: a buffer level is adopted, and a reading is shown over an unpublishable level
+  ok   R12: on every store a cycle ends once stalled and credits nothing
+  ok   R12: a pause shorter than the stall, a 8 K draw in it, does not end a climbing cycle; an hour without one does
+  ok   R12: a stalled cycle the plan still commands does not open again
+  ok   R12: a probe that falls silent ends the hold as a stall does, and no cause is claimed
+  ok   R12: each close of a held cycle: what it says, whether it credits and whether it stamps an attempt
+  ok   R12: a timed-out notice names the bound, not the hours the cycle ran
+  ok   R12: a write failure is said once and returned as it stands
+  ok   R12: after a stall the next try is a whole interval on, a restart or not; after any other cycle that fell short, a day
+  ok   R12: a gap of five minutes between readings is held, one second more starts the hold over
+  ok   R12: readings every minute credit after twenty
+  ok   R12: with no cycle open the minute reading alone credits another heat source after twenty minutes
+  ok   R12: the hold band's edges: half a kelvin under is hot, one and a half under keeps the minutes
+  ok   R12: a stop starts the hold over, and twenty more minutes confirm it
+  ok   R12: no held minutes are written mid-hold, an old record's are ignored as its cycle resumes, and nothing is saved before a countdown
+  ok   R12: a programme seen on and then off by itself is not written on again in that cycle, and once in the next
+  ok   R12: a write the device never let read on keeps its one retry
+  ok   R12: a programme seen on before HA stopped, and off after, ended by itself
+  ok   R12: an unload's own OFF is not the programme ending: it is turned on again
+  ok   R12: the programme seen on or off is stored with the cycle and read back
+  ok   R12: a draw of 6 to 10 K during the charge is no stall: the cycle is credited and says nothing
+  ok   R12: HA stopped three hours during the charge is no stall: the cycle is credited and says nothing
+  ok   R12: a store that tops out at 52 °C is given up in one try within 6 h, a draw in it or not
+  ok   R12: a store that rises again and again by more than a degree is held to its bound and says so
+  ok   R12: stalled is no reading 1.0 K above the lowest since the last climb for an hour
+  ok   R12: a reading wavering between two of its steps is no climb: whole degrees stall after two hours, half ones after one and a half
+  ok   R12: a stall is judged by the sensor's own step: a slow climb read each minute in whole, half or tenth degrees is credited, a slower one is given up
+  ok   R12: a cycle that was not read for an hour is over
+  ok   R12: stopped needs a reading within the hour, else no cause; short of a stall it is the bound; not over is the plan moving on
+  ok   R12: a cycle the plan does not show is neither held nor stored, and closes as an attempt when the plan moves on
+  ok   R12: an unshown cycle a later plan shows is held from then on, and stored
+  ok   R12: a stall ends a shown cycle only
+  ok   R12: what a plan says of its cycle: nothing without a grid, shown where the tank reaches the temperature
+  ok   R12: an unload forgets the programme was on only for a followed cycle whose switch is ours
+  writes per day, a 65 °C tank: 24
+  ok   R12: a 65 °C tank writes the record at most 24 times a day
+  writes per day, a tank toggling 60 and 58 °C every ten minutes: 0
+  ok   R12: a tank toggling 60 and 58 °C every ten minutes writes the record at most 0 times a day
+  ok   R12: _note_peak uses confirmed sensor_step.step_c, not coarsest_c, so <3 readings stall at 60 min (120 min once confirmed)
+  ok   R12: disabling legionella_cycle_active persists cleared cycle_started (no resurrection on restart) and skips repeat saves
+  ok   R12: disabling a shown cycle with an owned disinfection switch saves once via _drive_switch
+
+-- R12-SEAM-actuation-lifecycle: a lost disinfection switch's repair goes once it reads a state again
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, None configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none
+  ok   a switch lost twice is one record and one repair
+  ok   a guard whose record was never read saves nothing while it owns no switch
+  ok   every field of the document that keeps a lost switch is declared
+  ok   recover owns again only a switch that reads on, and that once; one still unread stays lost
+
+ALL 199 FEATURE CHECKS (DHW SEAM) PASSED
