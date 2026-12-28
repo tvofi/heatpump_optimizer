@@ -4283,24 +4283,18 @@ class ThermalModel:
             draw_kw += excess
         return draw_kw
 
-    def update_slab_from_return_temp(
-        self, state: ThermalState, return_temp: float | None
-    ) -> ThermalState:
+    def update_slab_from_return_temp(self, state: ThermalState, return_temp: float | None) -> ThermalState:
         """Update slab temperature estimate from actual floor return sensor.
 
         The return temperature of the floor heating circuit is a good proxy
         for the average slab temperature (typically return_temp ≈ T_slab - 2°C
         to T_slab + 0°C depending on flow rate and delta-T).
-
         We use a simple weighted merge: 70% sensor, 30% model to smooth noise.
         """
         if return_temp is None:
             return state
-
         estimated_slab = return_temp + 1.0
-
         merged_slab = 0.7 * estimated_slab + 0.3 * state.slab_temperature
-
         state.slab_temperature = merged_slab
         state.floor_return_temperature = return_temp
         return state
