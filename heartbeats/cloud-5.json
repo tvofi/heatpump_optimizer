@@ -1,15 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-28T16:04:10Z",
+  "updated_at": "2026-12-28T16:06:52Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-post1500-ci-4951-stack",
-    "r12-post1500-ci-4967-r6",
-    "r12-post1500-ci-4970-r8"
+    "r12-post1500-ci-4951-stack"
   ],
-  "load_avg": "16.18",
-  "mem_free_mb": 11503,
-  "note": "polling; 3 active"
+  "load_avg": "18.25",
+  "mem_free_mb": 11299,
+  "note": "completed r12-post1500-ci-4967-r6; 2 free slots"
 }
