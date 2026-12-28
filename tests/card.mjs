@@ -19696,7 +19696,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     fn("edgeLabel")("buffer_tank>zone_g1", fn("withZoneGroups")(three.setup_topology, three.zones)).endsWith("→ Upper floor"));
   const bare = html(card(three, "setup", { rows: false }));
   check("zone groups: before their rows are published the boxes stand under the ids, with no reading claimed",
-    ["g0", "g1", "g2"].every((id) => boxTitles(bare).includes(id) && !/ °C/.test(inBox(bare, id))) && piped(bare).includes("buffer_tank>zone_g2"));
+    ["g0", "g1", "g2"].every((id) => boxTitles(bare).includes(id) && !/ °C/.test(inBox(bare, id)))
+    && piped(bare).includes("buffer_tank>zone_g1") && !piped(bare).includes("buffer_tank>zone_g2"));
   const evil = `<img src=x onerror="1">`;
   const named = ["setup", "health", "plan"].map((page) => html(card(three, page, { zones: three.zones.map((r) => ({ ...r, label: evil })) })));
   check("zone groups: a name someone typed is text on every page", named.every((t) => !t.includes("<img")) && named[0].includes("&lt;img") && named[1].includes("&lt;img"));
