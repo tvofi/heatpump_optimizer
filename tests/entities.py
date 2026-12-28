@@ -53278,6 +53278,7 @@ _R11_CL_REGISTRY = {
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day_quarters'): ('non_parameter', 'exogenous 15-min price model; no thermal/DHW covariate'),
     ('price_tiles.py', 'fold'): ('non_parameter', 'exogenous 15-min price quartile display helper'),
+    ('pump_arbiter.py', '_learn_offset'): ('non_parameter', 'pump arbiter feedback sensor offset (in-memory, never persisted); reads no meter and learns no model parameter'),
     ('pump_arbiter.py', '_observe'): ('non_parameter', 'pump arbiter actuator observation'),
     ('pump_arbiter.py', '_observed'): ('non_parameter', 'pump arbiter mode telemetry'),
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
