@@ -45,10 +45,10 @@ denial, less these structural rows, each counted and never dropped:
   usage     exit 2 whose first output line begins `usage:` (argparse's form),
             so exit 2 is a refusal unless it is that form.
 A call whose exit cannot be read (a background run, an error with no exit
-line) is the scope row `unread`. Exit 0 with a marker line (first token,
-after an optional prefix up to its first colon, `REFUSE[DS]?`) is no refusal,
-the instrument let the run pass: it is the scope row `marked at exit 0`, so a
-report-only instrument shows rather than reads 0. No instrument is
+line) is the scope row `unread`. A marker line is one whose first token,
+after an optional prefix up to its first colon, is `REFUSE[DS]?`. Exit 0 with one
+is no refusal, since the instrument let the run pass. It is the scope row
+`marked at exit 0`, so a report-only instrument shows rather than reads 0. No instrument is
 classified by its text, and none is edited by this reader.
 
 OUTCOME, from the next attributed run of the same instrument in the same
@@ -61,7 +61,7 @@ transcript file (a subagent's refusal is read within its own file):
 
 WORKFLOWS. `workflow <script> <UTC> <status>` per Workflow tool call: the
 script is the call's `name`, its `scriptPath`'s file name, or its inline
-script's `meta` name; the status is the `<status>` of a `<task-notification>`
+script's `meta` name. The status is the `<status>` of a `<task-notification>`
 whose `<tool-use-id>` is the call's (measured: it lands as a `queued_command`
 attachment), `error` for a refused call, or `unnotified`.
 
@@ -69,7 +69,7 @@ THE CLASSES. `--projects` dirs are the host's (local), `--cloud-projects` a
 cloud seat's own, `--agy-brain` an Antigravity conversation brain root;
 `--cloud-telemetry` / `--cloud-repo` load count-only `yield.json` records
 published by `token_ledger.py publish-cloud` (R12-EVAL-CLOUD-TRANSCRIPTS: no
-refusal line text, commands, or workflow names); a class given no dir (or an
+refusal line text, commands, or workflow names). A class given no dir (or an
 absent `--agy-brain` / `cloud-telemetry` ref) prints NO-READ beside its counts,
 never 0.
 """
@@ -98,7 +98,7 @@ INSTRUMENT_DIRS = ("tools/", ".claude/hooks/")
 RULES_DIR = ".claude/rules/"
 # Each instrument's own declared wait code, enumerated by
 # `git grep -n -E "WAIT|return 75|exit 75" -- tools .claude/hooks` at a59a1b0d9a and
-# read against each instrument's page: merge_pr.sh's WAIT-EXHAUSTED (exit 3), merge_train
+# read against each instrument's page. These are merge_pr.sh's WAIT-EXHAUSTED (exit 3), merge_train
 # classify's WAIT (rc 3), record_row --automerge-check's "required check not yet" (exit 3),
 # toolchain promote's PROMOTE-HELD (exit 3). 75 is every instrument's (DEFERRED_ALL).
 DEFERRED_ALL = frozenset({75})

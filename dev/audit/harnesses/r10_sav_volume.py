@@ -19,17 +19,19 @@ the row ``savings_months`` publishes, then splits it from
           metered kWh (``meter_calibration``; 1 where the tree has none)
   timing  the row's saving less the volume term
 
-The install: 96 one-hour intervals; the plan heats 2.0 kW on the even hours
-(the cheap ones of the varying profile) and idles on the odd; the thermostat draws 1.0 kW flat (the plan's
-modelled volume); the meter reads ``FACTOR`` times the plan's model. No bundle
+The install: 96 one-hour intervals. The plan heats 2.0 kW on the even hours
+(the cheap ones of the varying profile) and idles on the odd. The thermostat draws 1.0 kW flat (the plan's
+modelled volume), and the meter reads ``FACTOR`` times the plan's model. No bundle
 data: every figure is the synthetic install's.
 
 Arms:
 
   flat  one price: the saving must read about 0 (the thermostat's modelled
-        volume is the plan's), SOUND below 0.01 per kWh metered; the modelled
+        volume is the plan's), SOUND below 0.01 per kWh metered. The modelled
         basis reads the model's under-read as a loss.
+
   vary  the cheap/dear profile: the timing term must survive, SOUND above 0.
+
   gap   the same varying month with the meter equal to the model: the row
         must be what the modelled basis books (prints both).
 

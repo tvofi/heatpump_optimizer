@@ -7,13 +7,13 @@ short-charge one stays byte-identical to its own pull request (#4205).
 
 ``learned [FIXTURE]`` takes each charge's approach from ``dhw_short_charge.py series`` (a pass at its
 approach; a charge that never passes is censored at its minutes, kept at or above ``--served``, else
-tallied short) and prints the kept samples and the estimate. ``--tick`` instead drives every charge
-through ``duty_switch.note_mode_write`` and a ``note_pass`` each minute, the arbiter's own path.
+tallied short) and prints the kept samples and the estimate. Option ``--tick`` instead drives every
+charge through ``duty_switch.note_mode_write`` and a ``note_pass`` each minute, the arbiter's own path.
 
-Perturbations, each the null control of a design figure: ``--drop-above M`` removes the passes above
-M minutes; ``--drop M`` the pass nearest M; ``--add-censored M`` one leg censored at M;
-``--append-censored M --count N`` appends N legs censored at M (``served`` for the minimum served each
-time) and prints the estimate after each; ``--no-latch`` clears the raised flag at each append.
+Perturbations, each the null control of a design figure: ``--drop-above M`` removes passes above
+M minutes. Option ``--drop M`` drops the pass nearest M, and ``--add-censored M`` adds one censored leg.
+Option ``--append-censored M --count N`` appends N legs censored at M (``served`` for minimum served)
+and prints the estimate after each; ``--no-latch`` clears the raised flag at each append.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/dhw_approach_learned.py learned
 """

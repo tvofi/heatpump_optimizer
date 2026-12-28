@@ -511,8 +511,8 @@ const NAV_EXACT = navUnion(NAV_SURFACE.filter((m) => m.exact), "");
 const namesSurface = (l) => NAV_TOKEN.test(l) || (NAV_EXACT !== null && NAV_EXACT.test(l));
 
 // --- The link census's static arm, first (R10-DEEPLINK) --------------------
-// The card's code, with comments blanked line for line (card_shapes.mjs's
-// stripping at 9d8a979823), may not name a member of NAV_SURFACE outside navigateTo's body
+// The card's code, with block and line comments blanked line for line (line
+// breaks preserved), may not name a member of NAV_SURFACE outside navigateTo's body
 // (the dialog's own `this.dialog.open()` excepted, which names no link). It
 // runs here, before any card renders, so a plant that crashes a later scenario
 // is still refused by name. It is the arm that covers code no press reaches.
@@ -2160,8 +2160,8 @@ const HOUR = 3600000;
 // The captured plan is dated to the day it was recorded, so the clock has to
 // be moved to the plan rather than the plan to the clock. Re-dating the plan
 // against the real clock made these checks depend on what time of day the
-// suite happened to run: the edit floor is "now", so the set of slots still in
-// the future changed from one run to the next. Freeze time six hours into the
+// suite happened to run. The edit floor is "now", so the set of slots still
+// in the future changed from one run to the next. Freeze time six hours into the
 // captured day instead, which always leaves both a locked past and an
 // editable future.
 const RealDate = Date;
@@ -2185,7 +2185,7 @@ check("slots carry resize handles", /class="slot-handle"/.test(laneDump));
 
 // R11-D12-apply-schedule-dhw: an install whose published topology says it has
 // no hot water gets no hot-water lane, window editor or minimum slider, and
-// neither the save nor the simulation sends the hot-water keys -- a stored
+// neither the save nor the simulation sends the hot-water keys. A stored
 // `dhw_windows` is a presence key, so saving it configured a tank the install
 // never had. Rows: hot water absent; present as a tank; present as a combi
 // store; topology unpublished (unknown claims nothing, so as before).
@@ -2620,11 +2620,11 @@ const editable = () => {
 // stub's `document.createElement` returns `new Node(t)` (card_rig.mjs), so
 // `menu` is a `Node` instance and never sees `HTMLElement`'s. Patching the
 // wrong class left `menu.offsetWidth`/`offsetHeight` `undefined` the whole
-// time, which openMenu's own `|| 180`/`|| 40` silently absorbed -- so this
+// time, which openMenu's own `|| 180`/`|| 40` silently absorbed. Thus this
 // check was validating the CODE'S fallback constants against itself
 // (180/40 in, 180/40 out) rather than a real clamp against a chosen menu
-// size, and could not have told a real clamp apart from one stuck
-// unclamped at the fallback's own numbers.
+// size. It could not have told a real clamp apart from one stuck unclamped at
+// the fallback's own numbers.
 {
   drag.manual.reset();
   drag._render();
@@ -2644,9 +2644,9 @@ const editable = () => {
   check("right-clicking near the chart's right edge opens a menu", !!menu);
   // This fixture's own editable-range geometry never taps past x=651 on a
   // 900-wide stub chart (its "hi" bound falls well short of the plot's own
-  // right edge), so the raw tap position here never actually crossed the
-  // clamp boundary either -- the check below could not have told a real
-  // clamp apart from one that never engaged. Call `openMenu` directly with
+  // right edge). The raw tap position here never actually crossed the clamp
+  // boundary either, so the check below could not have told a real clamp
+  // apart from one that never engaged. Call `openMenu` directly with
   // an out-of-chart position instead, which forces the clamp regardless of
   // this fixture's geometry.
   drag.lanes.closeMenu();
@@ -2666,7 +2666,7 @@ const editable = () => {
     const left = parseFloat(farMenu.style.left);
     const top = parseFloat(farMenu.style.top);
     // The stub's chartwrap rect is 900x400 (dom_stub.mjs); a 220x60 menu
-    // clamps to exactly (680, 340), never (5000, 5000) -- so this cannot
+    // clamps to exactly (680, 340), never (5000, 5000). This check cannot
     // pass on an unclamped position the way the same bound could if the
     // raw tap had merely stayed inside it by coincidence.
     check("the menu is clamped to its chart's right/bottom edge, not the raw tap point (D4-s1-02)",
@@ -2979,7 +2979,7 @@ check("the hand-scheduled reason has a label",
 }
 
 // An override now lasts a fixed window from the moment it is applied, so the
-// chart must not let a slot be dragged past that: a slot shown as pinned that
+// chart must not let a slot be dragged past that. A slot shown as pinned that
 // quietly does nothing would be worse than not offering the gesture at all.
 //
 // This used to recompute midnight by hand and assert the ceiling was below it,
@@ -2994,15 +2994,16 @@ check("the hand-scheduled reason has a label",
     `${new Date(hi).toISOString()} vs ${new Date(applyEnd).toISOString()}`);
 
   // The ceiling has to come from the integration, not from a literal in the
-  // card, or the chart and the service's expiry default could drift apart and
-  // the chart would show slots as pinned past the point the backend frees them.
+  // card. Otherwise the chart and the service's expiry default could drift
+  // apart and the chart would show slots as pinned past the point the backend
+  // frees them.
   check("the window is read from the plan, not hardcoded in the card",
     /manual_plan_window_hours/.test(cardSrc),
     "the card should read the published window");
 
   // Deliberately not the active override's expiry. One applied 15 hours ago has
   // 5 left, but the user editing now is composing a new plan that will last the
-  // full window from this moment -- deriving the ceiling from the old expiry
+  // full window from this moment. Deriving the ceiling from the old expiry
   // would shrink the editable window through the day.
   {
     // An override applied 15 hours ago, with 5 left to run.
@@ -3202,22 +3203,22 @@ check("the hand-scheduled reason has a label",
 //
 // The floor (min-width/min-height 24 px on the zoom pair, the chips, the
 // dialog tabs, ...) was emitted only inside `@media (pointer: coarse)` and
-// its `_coarsePointer()` JS duplicate, so under a mouse -- the pointer a
+// its `_coarsePointer()` JS duplicate. Under a mouse -- the pointer a
 // dashboard tile usually has -- the zoom pair laid out at 20.22x20.22 px
-// with 22.22 px between centres: under SC 2.5.8's 24 px minimum AND inside
-// the spacing exception's 24 px circle, so the exception rescued nothing.
-// The audit's grid counted 364 fine-pointer targets failing the criterion
-// against 2 on the coarse arm -- the floor worked exactly where it was
-// applied. The card already floors its SVG-drawn targets at TARGET_MIN_PX
+// with 22.22 px between centres. That fell under SC 2.5.8's 24 px minimum
+// AND inside the spacing exception's 24 px circle, so the exception rescued
+// nothing. The audit's grid counted 364 fine-pointer targets failing the
+// criterion against 2 on the coarse arm -- the floor worked exactly where it
+// was applied. The card already floors its SVG-drawn targets at TARGET_MIN_PX
 // for every pointer (`_targetMinPx()` adds the touch extra only under a
 // coarse pointer); the HTML floor must not be coarse-gated either.
 //
 // STRUCTURAL PIN, not a rendered-size test: this stub has no layout
-// engine, so what it can pin is the emission -- the floor must reach the
+// engine, so what it can pin is the emission. The floor must reach the
 // stylesheet through a path a fine pointer applies, i.e. outside any
-// `@media (pointer: coarse)` wrapper, in BOTH stub arms (the coarse arm
+// `@media (pointer: coarse)` wrapper, in BOTH stub arms. The coarse arm
 // guards against a later "fine-only" rewrite the way the fine arm guards
-// against this defect). Real rendered geometry is card_browser.mjs's to
+// against this defect. Real rendered geometry is card_browser.mjs's to
 // measure.
 // ---------------------------------------------------------------------------
 {
@@ -3287,9 +3288,9 @@ check("the hand-scheduled reason has a label",
     !floored(fineCss, ".viewctl button", COARSE_FLOOR) && !floored(fineCss, ".chip", COARSE_FLOOR),
     "the 44 px coarse floor leaked into the every-pointer arm");
   // R6-D4-01 (#1388): the headline score pill is a control (role="button",
-  // tabindex="0", a click handler) but the R5-D4-02 padding rule alone
-  // reaches 25 px under a fine pointer and never the 44 px coarse floor, so
-  // under touch it is the one control on the surface below the floor. It
+  // tabindex="0", a click handler). The R5-D4-02 padding rule alone reaches
+  // 25 px under a fine pointer and never the 44 px coarse floor, so under
+  // touch it is the one control on the surface below the floor. It
   // must sit in the same selector list, floored at the pointer in force, in
   // BOTH arms.
   check("under touch, the score pill joins the coarse floor (#1388)",
@@ -3381,15 +3382,15 @@ check("the hand-scheduled reason has a label",
 // ---------------------------------------------------------------------------
 // Nothing painted over the lanes may eat pointer events (field report,
 // Safari: hover, drags and right-click add all dead wherever a filled
-// series body covered the lane strip — the series are painted after the
-// lanes, and SVG fills capture events by default). The stub fires events
+// series body covered the lane strip). The series are painted after the
+// lanes, and SVG fills capture events by default. The stub fires events
 // with pre-built targets and does no real hit-testing, so this is pinned
 // at the markup level: every chart-body overlay must declare itself inert.
 // ---------------------------------------------------------------------------
 {
   const dump = collect(drag.shadowRoot).join("\n");
   // Every path whose class STARTS with `series`, not only the ones whose
-  // class is exactly that: a filled body drawn with a second class on it is
+  // class is exactly that. A filled body drawn with a second class on it is
   // the same hazard and would have slipped past an equality match (#558 C2's
   // band envelope is one).
   const seriesTags = dump.match(/<path class="series[^"]*"[^>]*>/g) || [];
@@ -3408,12 +3409,12 @@ check("the hand-scheduled reason has a label",
 // ---------------------------------------------------------------------------
 // R4-D4-01 (#935): the lane strip's own labels -- the words that name which
 // lane is which, on the surface the what-if editor asks a user to drag --
-// were the one chart text the 8 px floor never reached: they drew at 0.8 em
-// of the axis font (6.4 px exactly where that floor binds, on a phone) and
-// took their contrast from whatever slot happened to be painted beneath
+// were the one chart text the 8 px floor never reached. They drew at 0.8 em
+// of the axis font (6.4 px exactly where that floor binds, on a phone). They
+// also took their contrast from whatever slot happened to be painted beneath
 // them (1.01:1 over the wood lane's blocks, where AA asks 4.5:1). Two pins
 // at a phone-narrow chart: every label's own rendered size clears the same
-// floor the axis text gets, and every label is backed by an opaque plate of
+// floor the axis text gets. Also, every label is backed by an opaque plate of
 // the card's own background, painted after that lane's slots and inert to
 // pointers, so the pixels behind the glyphs are the card's, never a slot's.
 // ---------------------------------------------------------------------------
@@ -3423,7 +3424,7 @@ check("the hand-scheduled reason has a label",
   const CHAR_W = fn("CHAR_WIDTH_EM");
   // A phone tile's chart: 359 px host less ha-card's 26 px chrome. The stub
   // hands every element the same constant rect, so the narrow width has to
-  // go on the prototype -- an override on one svg instance is measured by
+  // go on the prototype. An override on one svg instance is measured by
   // the first render but not by `_refitCharts`' corrective pass, which then
   // re-renders back at the stub's 900. With the prototype patched, every
   // measurement in the card agrees and the corrective pass finds no drift.
@@ -3807,12 +3808,12 @@ check("the hand-scheduled reason has a label",
     /Saved 148\.00 SEK \(19 %\) against a plain thermostat/.test(rcpPage));
   // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04; amended 2026-12-02): the
   // reference has no wood, so on a house with wood configured the saving
-  // subtracts an estimated firewood cost, labelled estimated; a month whose
+  // subtracts an estimated firewood cost, labelled estimated. A month whose
   // cost is not counted states no saving, is badged, and says why. Each label
   // is the month row's own: the sensor's attribute, which follows the price in
   // force now, is set to the other label and must not move a note. The null
   // control is the page above: no wood, no note and no badge.
-  // removed: wood taken out of the config after the month was booked, so the
+  // The "removed" case: wood taken out of the config after the month was booked, so the
   // sensor carries no label and the plan no wood view; only the row does.
   const rcpWood = (lang, rowCost, removed = false) => {
     const st = JSON.parse(JSON.stringify(rcpStates));
@@ -4077,9 +4078,9 @@ check("the hand-scheduled reason has a label",
   check("an unavailable sensor says so instead of a stale number",
     /unavailable/.test(setupPage));
   // R10-UX-SETUP: a label that does not fit its line WRAPS, and an unset
-  // input is not a row at all -- the two things the owner's screenshot asked
-  // for by name ("Stove or flu…", "not configured" rows in the weight of a
-  // reading). Measured on the rendered rows: each carries its published label
+  // input is not a row at all. Those are the two things the owner's screenshot
+  // asked for by name ("Stove or flu…", "not configured" rows in the weight of
+  // a reading). Measured on the rendered rows: each carries its published label
   // whole, none carries an ellipsis, at least one is on two lines, and no row
   // is a value-less "not configured" line.
   {
@@ -4110,7 +4111,7 @@ check("the hand-scheduled reason has a label",
   }
   // Issue #40: the drawn hydronics must match the model. The model computes
   // one t_mix and feeds both circuits from it in parallel, so with a valve
-  // BOTH floor boxes hang off the mixing valve; the old drawing ran the
+  // BOTH floor boxes hang off the mixing valve. The old drawing ran the
   // slab straight from the tank, which is a different (unmodelled) system.
   const edges = (html) =>
     (html.match(/data-edge="([^"]+)"/g) || []).map((m) => m.slice(11, -1));
@@ -4135,7 +4136,7 @@ check("the hand-scheduled reason has a label",
   // per-place silhouettes are gone -- they drew a second outline over the
   // geometry carrier's edge (the owner's "wobbly double borders") and their
   // ink crossed the rows painted around it. "Outside air is drawn open,
-  // tanks are drawn closed" went with them: a card is a surface for readings
+  // tanks are drawn closed" went with them. A card is a surface for readings
   // and makes no claim about what the place contains, so there is nothing
   // left for the open-tray silhouette to be honest about.
   {
@@ -4553,10 +4554,9 @@ check("the hand-scheduled reason has a label",
   // getBoundingClientRect on a hidden chart returns zeroes and
   // _timeAtClientX would compute garbage drag times rather than fail.
   // ARCH2-s5 C1 (the text-width owner): the chart's label-width rule lives in
-  // `textWidth`, and nowhere spells it inline. The census is the finder's own
-  // rule (card_shapes.mjs's `char_width_inline` at 9d8a979823), run here so the tree holds
-  // it: a label's LENGTH times the average character width, outside the one
-  // function that owns that estimate.
+  // `textWidth`, and nowhere spells it inline. The census runs the inline
+  // pattern here directly: a label's LENGTH times the average character width,
+  // outside the one function that owns that estimate.
   {
     const at = cardSrc.indexOf("function textWidth");
     // The owner's own body is the one legitimate spelling; a comment that
@@ -4615,11 +4615,11 @@ check("the hand-scheduled reason has a label",
       .filter((l) => /L\("errors\.no_plan_data"\)/.test(l));
     check("the no-plan empty state is built in exactly one place",
       plans.length === 1, `${plans.length} place(s) build it`);
-    // The finder's own pattern (card_shapes.mjs's `finite_inline` at 9d8a979823): the SAME
-    // identifier on both sides of the `&&`, whatever that identifier is. A
-    // census written as the owner's own parameter (`typeof n === ...`) would
-    // miss the two sites that spelled the rule for `nowTemp` and a refit's
-    // `scale` -- which is exactly what this check exists to catch. The
+    // The census matches `typeof <id> === "number" && Number.isFinite(<id>)`
+    // with the SAME identifier on both sides of the `&&`, whatever that
+    // identifier is. A census written as the owner's own parameter (`typeof n === ...`)
+    // would miss the two sites that spelled the rule for `nowTemp` and a
+    // refit's `scale` -- which is exactly what this check exists to catch. The
     // exclusion is anchored to the owner's assignment, not its name prefix: a
     // prefix match would also skip a second owner `finiteNum2`, leaving this
     // check green while the finder's census counts 2.
@@ -5122,6 +5122,25 @@ const restartStates = (patch = {}) => {
   const ntHtml = mkInbox(noTiles).html();
   check("without price tiles the degree row is offered as enable-to-see, not drawn",
     !/data-act="try_degree"/.test(ntHtml) && /Price of a degree/.test(ntHtml));
+  // A slow machine sends a status per tile (solve_gate.py, THE SLOW MACHINE).
+  const slowTiles = (down, up) => {
+    const st = inboxStates();
+    st[`${PFX}_optimization_score`].attributes.price_tiles = { target_minus_1: down, target_plus_1: up };
+    return mkInbox(st).html().split('class="fact-inbox-row').filter((r) => /degree|Price of a degree/i.test(r)).join("|");
+  };
+  const paced = (delta, at) => ({ overrides: { target_temp: 21 }, monthly_cost_delta: delta, horizon_days: 3, status: "paced", computed_at: at });
+  const older = new Date(Date.now() - 3 * 3600e3), newer = new Date(Date.now() - 1 * 3600e3);
+  const hourOf = (d) => d.toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" });
+  const timed = slowTiles(paced(-40, newer.toISOString()), paced(45, older.toISOString()));
+  check("on a slow machine the price of a degree says when its older half was calculated",
+    /≈ 40 SEK\/month/.test(timed) && timed.includes("Calculated ") && timed.includes(hourOf(older)) && !timed.includes(hourOf(newer)), timed);
+  const waiting = slowTiles({ status: "calculating" }, paced(45, older.toISOString()));
+  check("before its first figure it says it is being calculated, without the offer to turn it on",
+    /Being calculated/.test(waiting) && !/data-act/.test(waiting) && !/SEK\/month/.test(waiting), waiting);
+  const never = slowTiles({ status: "too_slow" }, { status: "calculating" });
+  check("a tile this machine cannot finish says why", /longer than the time between two plans/.test(never) && !/data-act/.test(never), never);
+  check("null control: tiles without a status say no time",
+    !/Calculated /.test(degreeOf(-60, 62).h) && !/Being calculated/.test(ntHtml));
 
   // Survivors of round 1: the boundaries of each row.
   const gz = inboxStates();
@@ -17883,7 +17902,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
   }
-  // R12 r2 pins. Zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells.
+  // R12 r2 pins. Zero <text>-vs-pipe stroke (+2 px) collisions across all cells.
   // Jacket + wood_coil draws no internal coil inside dhw_tank (M15).
   // 3-way mixing_valve and slab_shunt match processPlace port triangles and labels.
   // Non-diverter installs with meter_leg === "a" read flow_meter_entity as measured (M01/M24).
@@ -17918,7 +17937,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         }
       }
     }
-    check("process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells",
+    check(`process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all ${pvCells.length} cells`,
       tpBad.length === 0, tpBad.slice(0, 4).join(" | "));
     const m15 = JSON.parse(execFileSync("python3", ["-c",
       "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from plant_cells import TWO_TANK;"
@@ -19763,6 +19782,241 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     edits === "true,false,false,false true,false,false,false true,true,true,true", edits);
   const named = ["sensor.a_score", "switch.a_score", "sensor.a_scores"].map((id) => String(owner("isSensorNamed")(id, "_score"))).join(" ");
   check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
+}
+
+// R12-OWNER-CARD-MODULES, part 1: a service call and what is said of its outcome have one owner each.
+// `ruleSites`: the card's code lines (a comment may name a rule) that write a rule out. `want` counts the
+// owner and the sites that ask something else, which `why` names.
+const cardCode = cardSrc.split("\n").filter((l) => !/^\s*(?:\/\/|\*|\/\*)/.test(l)).join("\n");
+const ruleSites = (rules) => {
+  for (const [what, [rule, want, why = ""]] of Object.entries(rules)) {
+    const sites = (cardCode.match(rule) || []).length;
+    const where = want === 0 ? "nowhere" : want === 1 ? "once" : `in its owner and for ${why}`;
+    check(`the card writes the rule for ${what} ${where}`, sites === want, `${sites} places, not ${want}`);
+  }
+};
+const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+{
+  ruleSites({
+    "calling a service of this integration": [/callService\(\s*"heatpump_optimizer"|callService\.bind/g, 1],
+    "a layout save": [/"apply_topology"/g, 1],
+    "where the reader has put the boxes": [/typeof topo\.positions/g, 1],
+    "the tone of the What-if line": [/out\.className = \W?wi-result/g, 2, "the simulation's result, which is markup"],
+    "an advice that was refused": [/"advisor\.apply_failed", err/g, 1],
+    "how long a second press is waited for": [/\b8000\b/g, 1],
+    "a value kept in this browser": [/localStorage\.(?:get|set)Item/g, 2, "the other direction"],
+    "the setup page's status line": [/\.textContent = this\.(?:host\.setup\.)?note\b/g, 3, "a page not drawn yet and the picker's own line"],
+    "a dialog page from its top": [/(?:dialog|this)\.scroll = 0;/g, 4, "opening, closing and the inbox's own redraw"],
+  });
+  const quiet = { stopPropagation() {}, preventDefault() {} };
+  const clicked = async (c, sel, pick = () => true) => {
+    const el = c.shadowRoot.querySelectorAll(sel).find(pick);
+    if (!el) return null;
+    await Promise.all((el._listeners.click || []).map((f) => f({ ...quiet, target: el, currentTarget: el, detail: 1 })));
+    return el;
+  };
+  const lineOf = (c, sel) => (c.shadowRoot.querySelector(sel) || {}).textContent || "";
+
+  // The inbox: an advice that was taken says so on the status line.
+  const inbox = build(restartStates());
+  inbox._hass = mkHass(inbox._hass.states, () => ({}));
+  inbox._onCardClick({});
+  inbox.dialog.page = "advisor";
+  inbox._render();
+  await clicked(inbox, '[data-act="adopt_refit"]');
+  check("an advice that was taken says so on the status line", lineOf(inbox, ".setup-result") === fn("L")("advisor.restarted"), lineOf(inbox, ".setup-result"));
+
+  // The picker's question stands on the page's status line as well as in the picker.
+  const armed = mkSetup({ slots: setupTopo().slots.map((s) => (s.place === "buffer_tank" ? { ...s, entity: "sensor.tank" } : s)) });
+  const slot = armed.plan.attrRaw("setup_topology").slots.find((s) => s.entity === "sensor.tank");
+  armed._hass.callService = async () => {};
+  armed.setup.openPicker(slot.key, false);
+  armed._render();
+  const list = armed.shadowRoot.querySelector(".sp-select");
+  list.value = "";
+  (list._listeners.change || []).forEach((f) => f({ ...quiet, currentTarget: list, target: list }));
+  // The lapse is run by hand: every timer set while `run` runs, with its delay.
+  const timersOf = async (run) => {
+    const had = ctx.setTimeout, set = [];
+    ctx.setTimeout = (f, ms) => { set.push([f, ms]); return set.length; };
+    try { await run(); } finally { ctx.setTimeout = had; }
+    return set;
+  };
+  const clearing = await timersOf(() => clicked(armed, ".sp-save"));
+  check("the picker's question before it empties a slot is on the status line and in the picker",
+    armed.setup.pendingClear === true && !!armed.setup.note && lineOf(armed, ".setup-result") === armed.setup.note && lineOf(armed, ".sp-note") === armed.setup.note,
+    `${armed.setup.note} | ${lineOf(armed, ".setup-result")} | ${lineOf(armed, ".sp-note")}`);
+  const saver = build(slotStates, { what_if: true });
+  saver.dialog.open();
+  saver._hass = mkHass(saver._hass.states, () => ({}));
+  saver.shadowRoot.querySelector(".wi-day-end").value = "20:00";
+  called = null;
+  const saving = await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  const asks = [armed.setup.pendingClear, saver.whatIf.pendingSave].join();
+  for (const [f, ms] of [...clearing, ...saving]) if (ms === 8000) f();
+  check("both second presses are waited for eight seconds, and asked for anew after that",
+    asks === "true,true" && [clearing, saving].every((set) => set.filter(([, ms]) => ms === 8000).length === 1)
+    && !armed.setup.pendingClear && !saver.whatIf.pendingSave, `${asks} then ${armed.setup.pendingClear},${saver.whatIf.pendingSave}; ${[...clearing, ...saving].map((t) => t[1])}`);
+  await timersOf(() => saver.whatIf.onSaveSchedule(quiet));
+  check("... so a press after the lapse saves nothing", called === null && saver.whatIf.pendingSave === true, JSON.stringify(called));
+
+  // A browser that refuses its storage: the card draws, and a choice holds until the next load.
+  const storage = ctx.localStorage, no = () => { throw new Error("storage is off"); };
+  const refusing = (which, run) => {
+    ctx.localStorage = { getItem: (k) => storage.getItem(k), setItem: (k, v) => storage.setItem(k, v), ...which };
+    try { return run(); } catch (err) { return `threw ${err.message}`; } finally { ctx.localStorage = storage; }
+  };
+  const drawn = refusing({ getItem: no }, () => { const c = build(slotStates); return `${cardOwner("storedText")("x")} ${!!c.shadowRoot.querySelector(".chartwrap svg")}`; });
+  check("a browser that refuses to read its storage does not stop the card", drawn === "null true", String(drawn));
+  const kept = refusing({ setItem: no }, () => { const c = build(slotStates); c.legend.hidden = { price: true }; c.legend.save(); cardOwner("storeText")("x", "1"); return JSON.stringify(c.legend.hidden); });
+  check("a browser that refuses to store does not stop it either", kept === '{"price":true}', String(kept));
+
+  // Another tab opens at its top.
+  const tabs = build(slotStates);
+  tabs._onCardClick({});
+  tabs.dialog.scroll = 140;
+  await clicked(tabs, ".dlg-tab", (e) => e.dataset.page === "setup");
+  check("another tab opens at its top", tabs.dialog.page === "setup" && tabs.dialog.scroll === 0, `${tabs.dialog.page} at ${tabs.dialog.scroll}`);
+
+  // The hand-made plan's two calls share one sender: a refusal is said in red, under the call's own words.
+  const said = [];
+  for (const [act, key] of [["apply", "errors.could_not_apply"], ["clear", "errors.could_not_clear"]]) {
+    const c = build(slotStates, { what_if: true });
+    c._onCardClick({});
+    c._hass.callService = async () => { throw new Error("no such plan"); };
+    let line = [];
+    c.manual.slotResult = (...a) => { line = a; };
+    c.manual[act]();
+    await new Promise((done) => setTimeout(done, 0));
+    said.push(line[1] === "dearer" && line[0] === fn("failedCall")(c._hass, key, new Error("no such plan")) ? "" : `${act}: ${line}`);
+  }
+  check("a hand-made plan that was refused says why, applied or cleared", said.every((t) => t === ""), said.join(" "));
+
+  // A press on the chart beside the lanes is no press on a lane.
+  const lanes = build(slotStates, { what_if: true });
+  lanes._onCardClick({});
+  const svg = lanes.shadowRoot.querySelector(".chartwrap svg"), geom = fn("geomOfChart")(lanes, svg);
+  const beside = { ...quiet, clientX: geom.plotL + geom.plotW / 2, clientY: 0, target: { dataset: {} } };
+  const onLane = { ...beside, target: { dataset: { channel: "space" } } };
+  const menuAfter = (ev) => { lanes.lanes.closeMenu(); (svg._listeners.contextmenu || []).forEach((f) => f(ev)); return !!lanes.shadowRoot.querySelector(".slot-menu"); };
+  const menus = [menuAfter(beside), menuAfter(onLane)].join();
+  lanes.lanes.closeMenu();
+  (svg._listeners.pointerdown || []).forEach((f) => f(beside));
+  check("a press beside the lanes opens no menu and starts no drag, and one on a lane opens it", menus === "false,true" && !lanes.lanes.drag, `${menus} ${JSON.stringify(lanes.lanes.drag)}`);
+
+  // Every button of the panel stops its press and reads the open fields before it acts.
+  const pressed = [];
+  for (const name of ["onAddWindow", "onAddQuietWindow", "onApplySlots", "onSaveSchedule"]) {
+    const c = build(slotStates, { what_if: true });
+    c.dialog.open();
+    c._hass = mkHass(c._hass.states);
+    c.shadowRoot.querySelector(".wi-win-start").value = "05:15";
+    let stopped = 0;
+    await c.whatIf[name]({ stopPropagation() { stopped++; }, preventDefault() {} });
+    const start = c.whatIf.draft().dhwWindows[0].start;
+    if (!stopped || start !== "05:15") pressed.push(`${name}: stopped ${stopped}, start ${start}`);
+  }
+  check("each of the panel's buttons keeps its press and reads what the open fields say", pressed.length === 0, pressed.join("; "));
+}
+
+// R12-OWNER-CARD-MODULES, part 2: what the card reads and draws, one owner for each rule.
+{
+  ruleSites({
+    "the states Home Assistant has sent": [/(?<![\w.])[\w.]*hass\.states\b/g, 8,
+      "PlanSource's two answers before the first states, the away strip's three found entities and the process view, which hands them on"],
+    "a state's attributes": [/\.attributes\b/g, 6, "four readers of a state they have already found"],
+    "the attributes of a statistic": [/attrsOf\((?:this|host\.plan|plan)\.statEntity\(/g, 1],
+    "a sensor silent since Home Assistant started": [/restored === true/g, 1],
+    "the optimizer switch's mode": [/"_optimizer_active"/g, 1],
+    "the ids of the away entities": [/"(?:switch|datetime|binary_sensor)\.heat_pump_optimizer_away\w*"/g, 3, "one line for each of the three"],
+    "an id derived from a plan sensor's": [/planId\.slice\(0, -planSuffix\.length\)/g, 1],
+    "a forecast row's time": [/Date\.parse\(p\.t\);\s*return Number\.isNaN/g, 1],
+    "where the lanes' strip lies": [/plotB - laneInset - /g, 2, "renderChart, which decides it"],
+    "a part of a kind": [/plant\.parts\.(?:find|some)\(\((\w)\) => \1\.kind === [\w"]+\)/g, 1],
+    "the plant's zones": [/\.filter\(\((\w)\) => \1\.kind === "zone"\)/g, 1],
+    "a flow that moves": [/PROCESS_GRID\.minFlowVis/g, 1],
+    "the pump's place on the coupled tanks": [/PLUMBING_CHOICES\.pump_inlet\[0\]/g, 1],
+    "a flow meter's unit": [/PROCESS_FLOW_UNITS\[/g, 1],
+    "a value held between two fixed ends": [/Math\.(?:min|max)\((?:-?[\d.]+|\w+_MAX), *Math\.(?:min|max)\(-?[\d.]+,/g, 0],
+    "a time of day in words": [/hour: "2-digit"/g, 1],
+    "a series that is on the chart": [/s\.visible && s\.hasData/g, 1],
+    "the power of a running step": [/[<>=,(]\s*0\.05\b/g, 1],
+    "the length of a planning step": [/\b15 \* 60(?:000| \* 1000)\b|\b900000\b/g, 1],
+    "a temperature in the process view": [/fmtTemp\(Math\.round\(/g, 1],
+    "two spans that share a moment": [/end <= \w[\w.]* \|\| \w+(?:\.\w+)*\.start >=|end > \w+ && \w+(?:\.\w+)*\.start < /g, 1],
+    "what an event landed on": [/\(ev\.target \|\| \{\}\)\.dataset/g, 1],
+    "the time under the pointer": [/timeAtClientX\([^;]*geomOfChart\(/g, 1],
+    "the least size of a target": [/_targetMinPx\(\) \* unitsPerPx/g, 3, "a port's radius and the chart, which has a scale of its own"],
+    "the share of a boost still ahead": [/\(win\.end - now\) \/ \(win\.end - win\.start\)/g, 1],
+    "a grade out of a hundred": [/\)\}\/100`/g, 1],
+    "a list of days": [/\^\[a-z\]\{2\}\(\?:\[-,\]/g, 1],
+    "the fields of a window's row": [/L\("whatif\.window_start_aria"/g, 1],
+    "the button that drops a window": [/L\("whatif\.remove_window_aria"/g, 1],
+    "an entity id": [/typeof [\w.]+ [!=]== "string" (?:&&|\|\|) !?[\w.]+\.includes\("\."\)/g, 1],
+  });
+  const html = (c) => collect(c.shadowRoot).join("\n");
+
+  // Away: each of the three entities answers for itself, under its own id and under a renamed one.
+  const away = (ids) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    st[ids[0]] = { state: "on", attributes: { unique_id: "entry_away" } };
+    st[ids[1]] = { state: "2026-01-20T17:30:00Z", attributes: { unique_id: "entry_away_return" } };
+    st[ids[2]] = { state: "off", attributes: { unique_id: "entry_away_mode" } };
+    const c = build(st);
+    c._onCardClick({});
+    return (/data-away-return value="([^"]*)"/.exec(html(c)) || [])[1];
+  };
+  const back = [["switch.heat_pump_optimizer_away", "datetime.heat_pump_optimizer_away_return", "binary_sensor.heat_pump_optimizer_away_mode"],
+    ["switch.gone", "datetime.home_again", "binary_sensor.nobody_in"]].map(away).join();
+  check("the away strip shows the return time of its own entity, renamed or not", back === "2026-01-20T17:30,2026-01-20T17:30", back);
+
+  // A statistic is derived from a plan sensor Home Assistant has sent, never from a configured name alone.
+  const advisor = "sensor.other_house_dhw_setpoint_advisor", own = "sensor.other_house_plan_space_heating";
+  const derived = [{}, { [own]: mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)[DEFAULT_SPACE] }].map((sent) =>
+    (build({ [advisor]: { state: "50", attributes: {} }, ...sent }, { space_entity: own }).plan.statEntity("_dhw_setpoint_advisor") || {}).state).join();
+  check("a statistic is not derived from a plan sensor that is not published, and is from one that is", derived === ",50", derived);
+
+  // The process view's meters: 0.6 m³ an hour is 10 litres a minute.
+  const plant = JSON.parse(execFileSync("python3", ["tests/plant_cells.py"], { cwd: path.join(testsDir, ".."), encoding: "utf8", maxBuffer: 1 << 30 }))[0].setup_topology.plant, net = fn("processNetwork")(plant);
+  const flowsOf = (key, state, unit) => {
+    const topo = { slots: [{ key, entity: "sensor.meter" }] };
+    return JSON.stringify(fn("processFlows")(plant, net, fn("processReader")(topo, { "sensor.meter": { state, attributes: { unit_of_measurement: unit } } }), {}));
+  };
+  const metered = ["flow_meter_entity", "house_flow_meter_entity"].map((key) =>
+    [flowsOf(key, "0.6", "m³/h") === flowsOf(key, "10", "L/min"), flowsOf(key, "0.6", "L/min") === flowsOf(key, "10", "L/min")].join()).join(" ");
+  check("a flow meter in m³/h and one in L/min give the same flow, and the unit is read", metered === "true,false true,false", metered);
+  const warm = (state) => {
+    const text = fn("processTempText")(Number(state)), slots = [{ key: "outdoor_temp_entity", entity: "sensor.out" }];
+    const read = fn("processReader")({ slots }, { "sensor.out": { state, attributes: { unit_of_measurement: "°C" } } });
+    const tiles = fn("processTilesHtml")(plant, { ...fn("processFlows")(plant, net, read, {}), segments: net.segments }, read, {});
+    return `${text} ${(/tile-n">([^<]*)</.exec(tiles) || [])[1]}`;
+  };
+  const degrees = ["21.04", "21.06"].map(warm).join(" | ");
+  check("a reading is written to one decimal, in its vessel and in its tile", degrees === "21 °C 21 | 21.1 °C 21.1", degrees);
+
+  // A step runs above 0.05 kW: in the chart's runs, in the editor's own slots and in its cost estimate.
+  const rows = [0, 0.05, 0.05, 2, 2, 0.05].map((kw, i) => ({ t: plan.space_plan.forecast[i].t, price: 1, space_power: kw, dhw_power: 0 }));
+  const dim = structuredClone(slotStates);
+  dim[DEFAULT_SPACE].attributes.forecast = rows;
+  dim[DEFAULT_DHW].attributes.forecast = [];
+  const faint = build(dim, { what_if: true });
+  const spans = (runs) => runs.map((r) => (r.end - r.start) / 900000).join();
+  const running = [spans(Card.slots.runsFrom(rows, "space_power")), spans(faint.manual.draft().space), String(Card.slots.typicalPower(rows, "space_power")), String(faint.manual.costDelta().planned)].join(" ");
+  check("a step at 0.05 kW is not running: in the runs, the editor's slots, the typical power and the cost", running === "2 2 2 1", running);
+
+  const days = ["mo", "tu-fr", "sa, su", "mo,", "monday", ""].map((w) => String(cardOwner("dayList")(w))).join("|");
+  check("dayList: two-letter days, singly, in a list or as a span, and null for any other word", days === "mo|tu-fr|sa,su|null|null|null", days);
+
+  const panel = build(slotStates, { what_if: true });
+  panel._onCardClick({});
+  panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  const named = ["wi-remove", "wi-quiet-remove"].map((cls) =>
+    [...html(panel).matchAll(new RegExp(`class="${cls}" data-index="(\\d+)"\\s+title="[^"]*" aria-label="([^"]*)"`, "g"))].map((m) => `${m[1]}:${/\d+/.exec(m[2])}`).join()).join(" ");
+  check("the button beside a window names that window, to the reader and to the card", named === "0:1,1:2 0:1,1:2", named);
+
+  const house = fn("processZones")({ parts: ["zone", "buffer", "zone"].map((kind, id) => ({ kind, id })) }).map((p) => p.id).join();
+  check("a plant's zones keep the order they are piped in", house === "0,2", house);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

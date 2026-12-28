@@ -6,18 +6,19 @@
 
 Run from the repository root. The default mode reads the bg_start/bg_wait
 library out of the launcher step of `.github/workflows/governance.yml`,
-exactly as the step writes it, and drives it over four planted commands: a
-pass with a tally (the control), a non-zero exit, a launcher killed before it
-writes a status, and a pass printing no tally; and the same through a
-chain of bg_run under one bg_pid, the launcher's form for pr_args.sh's three
-callers: a failing first link, a passing second, a chain killed in its first
-link read from its second; and, waited on while still running with no
-tally grep as the prepr step is, a slow non-zero exit and a slow pass. Each
-refusal arm must refuse and each control must pass, first on the library as committed (M0) and then
-on three mutants of bg_wait: M1 returns 0 in place of the recorded
-status, M2 returns 0 for a launcher gone with no status, X8 returns 0 after
-its first poll finds the command still running, M3 drops bg_wait's read
-marker, M4 makes bg_unread pass with names unread. Three arms more drive
+exactly as the step writes it. It drives that library over four planted
+commands: a pass with a tally (the control), a non-zero exit, a launcher
+killed before it writes a status, and a pass printing no tally. It also
+drives a chain of bg_run under one bg_pid, the launcher's form for pr_args.sh's
+three callers: a failing first link, a passing second, and a chain killed in
+its first link read from its second. Finally, it drives two commands waited on
+while still running with no tally grep as the prepr step is: a slow non-zero
+exit and a slow pass. Each refusal arm must refuse and each control must pass,
+first on the library as committed (M0) and then on mutants of bg_wait.
+Mutant M1 returns 0 in place of the recorded status, M2 returns 0 for a
+launcher gone with no status, and X8 returns 0 after its first poll finds the
+command still running. Mutant M3 drops bg_wait's read marker, and M4 makes
+bg_unread pass with names unread. Three arms more drive
 bg_unread over the job's five names: four read and one never read is refused
 and named, all five read passes. W2 deletes the job's last step, which must
 run bg_unread under !cancelled(): the shape check refuses it. Prints one line per
@@ -25,8 +26,8 @@ arm and mutant, and `RESULT survivors=<n>`; exit 1 when a mutant survived or
 M0 failed.
 
 `replay` runs the job's steps from WF in order, each `run:` in its own
-`bash --noprofile --norc -eo pipefail` with one RUNNER_TEMP, the runner's
-skip rule for a step without `!cancelled()` after a failure, and prints each
+`bash --noprofile --norc -eo pipefail` with one RUNNER_TEMP, using the runner's
+skip rule for a step without `!cancelled()` after a failure. It prints each
 step's seconds and the total. `bg` runs only the launcher and the steps that
 call bg_wait or bg_unread; `all` runs every step. WF may be any copy of the workflow, e.g.
 the merge base's from `git show`.

@@ -4,7 +4,7 @@
 Written by the R10-TICK roster-tooling fixer. Round 10's roster
 (`dev/programme/rosters/wave-r10-groups.json`) lands in a tree that still
 carries round 9's. A tool holding the round-9 path as a constant cannot edit
-or read round 10's: `roster_edit.py wire-issue` refuses every round-10 group,
+or read round 10's. Command `roster_edit.py wire-issue` refuses every round-10 group,
 and `orchestrator_tick.py --only PLAN` lists round-9 groups even at the
 round-10 ref, because `git show <r10 ref>:<r9 path>` succeeds there.
 
@@ -16,12 +16,15 @@ tools of `--tree` (a worktree at the commit under test) against it:
                  ref, without --push: its rc (0 ready, 2 refused, 3 the lint
                  gate refused a committed edit), and which roster file the
                  local commit touched;
+
   null_r9_main   the null control: the same op on a round-9 group at `main`,
                  where only round 9's roster exists -- it must succeed at the
                  base AND at the head (the fix changes nothing with one roster);
+
   tick_plan      orchestrator_tick.py --only PLAN at origin/<roster ref>: how
                  many PLAN lines name a round-9 group and how many a round-10
                  group;
+
   daemonize      daemonize.py --log L -- true: its rc (the documented form).
 
 `--roster-path P` is passed to roster_edit and the tick: the perturbation arm

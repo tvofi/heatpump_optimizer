@@ -161,9 +161,9 @@ self_test() (
   mapfile -t vars < <(PATH="$base" variables "$P")
   out=$(PATH="$P/venv-ci/bin:$base:$P/venv-ci/bin" variables "$P" | head -n 1)
   [ "$out" = "${vars[0]}" ]; expect "the printed PATH holds venv-ci/bin once, first, from a PATH holding it twice" $?
-  out=$(run "${vars[@]}" bash -c python3)  # never-empty: vars is the seven-line output of variables, asserted above
+  out=$(run "${vars[@]}" bash -c python3)  # never-empty: vars is the eight-line output of variables
   [ "$out" = venv ]; expect "a non-login bash under the printed variables gets venv-ci's python3" $?
-  run "${vars[@]}" bash -c "$fns; check \"\$1\"" _ "$P" >/dev/null  # never-empty: vars is the seven-line output of variables, asserted above
+  run "${vars[@]}" bash -c "$fns; check \"\$1\"" _ "$P" >/dev/null  # never-empty: vars is the eight-line output of variables
   expect "check is OK under the printed variables" $?
   out=$(run bash -c "$fns; check \"\$1\"" _ "$P"); rc=$?
   [ "$rc" = 1 ] && case $out in *"REFUSE"*"PATH=$P/venv-ci/bin:$base HPO_TYPING_PYTHON=$P/venv-ha/bin/python OPENBLAS_CORETYPE=$CORETYPE"*) true ;; *) false ;; esac
@@ -177,7 +177,7 @@ self_test() (
   [ $? = 1 ]; expect "check refuses without OPENBLAS_CORETYPE" $?
   run bash -c ". \"\$2\"; $fns; check \"\$1\"" _ "$P" "$W/profile.sh" >/dev/null
   expect "check is OK in a shell that sourced the profile" $?
-  out=$(run "${vars[@]}" HPO_PREFIX="$P" bash "$SELF" --check); rc=$?  # never-empty: vars is the seven-line output of variables, asserted above
+  out=$(run "${vars[@]}" HPO_PREFIX="$P" bash "$SELF" --check); rc=$?  # never-empty: vars is the eight-line output of variables
   [ "$rc" = 0 ] && case $out in *" OK "*) true ;; *) false ;; esac
   expect "cloud-setup.sh --check exits 0 under the printed variables" $?
   out=$(run HPO_PREFIX="$P" bash "$SELF" --check); rc=$?
@@ -187,7 +187,7 @@ self_test() (
   [ "$out" = "$P/venv-ci/bin:$base" ]; expect "the profile sourced twice puts venv-ci/bin on PATH once" $?
   out=$(run BASH_ENV="$W/profile.sh" bash -c 'PATH="$1:$PATH" bash -c python3' _ "$W/stub")
   [ "$out" = stub ]; expect "under BASH_ENV a nested bash keeps a stub its caller put ahead of the venv (#2452)" $?
-  [ "$(printf '%s\n' "${vars[@]}" | grep -cxF "RUNNER_TEMP=$P/runner-temp")" = 1 ]  # never-empty: vars is the seven-line output of variables, asserted above
+  [ "$(printf '%s\n' "${vars[@]}" | grep -cxF "RUNNER_TEMP=$P/runner-temp")" = 1 ]  # never-empty: vars is the eight-line output of variables
   expect "variables prints RUNNER_TEMP" $?
   out=$(run bash -c '. "$1"; echo "$RUNNER_TEMP"' _ "$W/profile.sh")
   [ "$out" = "$P/runner-temp" ]; expect "the profile exports RUNNER_TEMP" $?
@@ -205,7 +205,7 @@ self_test() (
   done
   [ -z "$kept" ] || echo "     overwritten:$kept"
   [ -z "$kept" ]; expect "under BASH_ENV a nested bash keeps every variable its caller set" $?
-  n=$(printf '%s\n' "${vars[@]}" | grep -c '^GIT_\(AUTHOR\|COMMITTER\)_\(NAME\|EMAIL\)=')  # never-empty: vars is the seven-line output of variables, asserted above
+  n=$(printf '%s\n' "${vars[@]}" | grep -c '^GIT_\(AUTHOR\|COMMITTER\)_\(NAME\|EMAIL\)=')  # never-empty: vars is the eight-line output of variables
   [ "$n" = 4 ]; expect "variables prints the four GIT_AUTHOR/COMMITTER exports" $?
   out=$(run bash -c '. "$1"; echo "$GIT_AUTHOR_NAME $GIT_AUTHOR_EMAIL $GIT_COMMITTER_NAME $GIT_COMMITTER_EMAIL"' _ "$W/profile.sh")
   [ "$out" = "$SEAT_NAME $SEAT_EMAIL $SEAT_NAME $SEAT_EMAIL" ]; expect "the profile exports the seat identity" $?
@@ -215,7 +215,7 @@ self_test() (
   out=$(git -C "$W/r" log -1 --format='%an <%ae> %cn <%ce>')
   [ "$out" = "Claude <noreply@anthropic.com> Claude <noreply@anthropic.com>" ]
   expect "control: without the exports the config identity authors the commit" $?
-  run "${vars[@]}" git -C "$W/r" commit -q --allow-empty -m y  # never-empty: vars is the seven-line output of variables, asserted above
+  run "${vars[@]}" git -C "$W/r" commit -q --allow-empty -m y  # never-empty: vars is the eight-line output of variables
   out=$(git -C "$W/r" log -1 --format='%an <%ae> %cn <%ce>')
   [ "$out" = "$SEAT_NAME <$SEAT_EMAIL> $SEAT_NAME <$SEAT_EMAIL>" ]
   expect "a commit made under the exports is authored and committed as the seat even with a conflicting user.name in config" $?
@@ -258,7 +258,7 @@ PY
   out=$(env -i PATH="$W/blas:/usr/bin:/bin" bash "$SELF" --kernels </dev/null 2>&1); rc=$?
   [ "$rc" = 2 ] && case $out in usage:*) true ;; *) false ;; esac
   expect "--kernels with no command is a usage error" $?
-  out=$(run "${vars[@]}" HPO_PREFIX="$P" bash "$SELF" --check)  # never-empty: vars is the seven-line output of variables, asserted above
+  out=$(run "${vars[@]}" HPO_PREFIX="$P" bash "$SELF" --check)  # never-empty: vars is the eight-line output of variables
   case $out in *"pinned to $CORETYPE"*"cloud-setup.sh --kernels <command>"*) true ;; *) false ;; esac
   expect "the check's OK line names the pinned class and the per-class run" $?
 

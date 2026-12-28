@@ -5,24 +5,30 @@
 #   bash dev/audit/harnesses/r10_fly_orphans_landed.sh <checkout> [<main sha>]
 #
 # Builds a throwaway bare remote borrowing this repository's objects, sets its
-# main to <main sha> (default origin/main), pushes one handoff/<t> and
-# handoff-body/<t> pair per case, and runs <checkout>/tools/audit/seat/bus.sh
+# main to <main sha> (default origin/main), and pushes one handoff/<t> and
+# handoff-body/<t> pair per case. It then runs <checkout>/tools/audit/seat/bus.sh
 # orphans --min-age-h 0 against it, so each end of a fix is measured by its
 # own production classifier. One line per case:
+#
 #   RESULT <case>=<ORPHAN|SUPERSEDED|discharged> expect=<landed|stranded>
-# then `MISREAD <n>`: the landed cases read ORPHAN plus the stranded read
+#
+# Then `MISREAD <n>`: the landed cases read ORPHAN plus the stranded read
 # otherwise. Then the relay's level over the same refs, <checkout>'s own
 # `ledger.py level`, given each pr<N> topic as `pr<N> merged=<merge commit
 # time>` (what the relay reads from `gh pr list --state merged`; a checkout
-# that predates that line ignores it): `LEVEL <case>=<owed|closed>`, and
-# `LEVEL-MISREAD <n>` alike. The cases:
+# that predates that line ignores it). That prints `LEVEL <case>=<owed|closed>`,
+# and `LEVEL-MISREAD <n>` alike. The cases:
+#
 #   earlycutoff  ecaf178cb, the handoff #2397 landed by another commit, read
 #                stranded 121.8 h (the brief's evidence)                landed
+#
 #   pr<N>        #2513 #2465 #2485 #2519 #2525, the five merged handoffs the
-#                level owed until archived, SIMULATED: their refs are gone, so
-#                each tip is the PR head's tree rewritten as one commit on the
+#                level owed until archived, SIMULATED: their refs are gone. Each
+#                tip is the PR head's tree rewritten as one commit on the
 #                merge base of the merge's parents (an App push's shape) landed
+#
 #   null         one commit adding a file main lacks, off main     stranded
+#
 # Needs a full clone (git fetch --unshallow) holding those commits.
 set -u
 CO=$(cd "${1:?usage: r10_fly_orphans_landed.sh <checkout> [<main sha>]}" && pwd)

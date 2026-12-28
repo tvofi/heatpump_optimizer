@@ -10,14 +10,14 @@ production figure against the tree's own part-load inverse
 (``thermal_model.power_for_heat_per_cop_kw``) applied to the same inputs:
 
 1. ``lp``: every hot-water LP the solve runs (``dhw_planner.linprog``,
-   wrapped). The LP's own valuation of the energy it bought,
-   ``c[:energy] . x[:energy]``, against what that energy costs at the draw
+   wrapped). The LP's own valuation of the energy it bought is
+   ``c[:energy] . x[:energy]``. This compares it against what that energy costs at the draw
    the planner publishes for it, ``sum(price * dt * P(h))`` with
    ``h = E / (cop * dt)`` and ``P`` the inverse. The largest gap over the
    solve's LPs, currency per day.
 2. ``terminal``: ``_terminal_cost`` on the published end state, against
-   ``refill_price * P(T_lin / refill_price, hours=H)``: ``T_lin`` the same
-   call with the derate zeroed (the linear figure), ``H`` the refill hours
+   ``refill_price * P(T_lin / refill_price, hours=H)``. Value ``T_lin`` is the same
+   call with the derate zeroed (the linear figure), and ``H`` is the refill hours
    (a quarter of the 24 h horizon, the hours the 25th-percentile refill
    price is drawn from), sign-symmetric.
 3. ``deferred``: every ``_deferred_energy_cost`` call of the solve (wrapped),
