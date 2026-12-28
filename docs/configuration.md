@@ -899,14 +899,19 @@ writes, at every 15-minute plan step:
   inlet-plus-lift value above rises with the inlet, so the planned level is
   never reached: on the install that reported it, a planned 0.53 kW drew
   1.1–1.6 kW. With **Follow the planned power on the measured draw** on (the
-  default), a space-only step below full power writes the inlet-plus-lift
-  value for the first 5 minutes of a run (the controller's start
-  programme), then nudges the heating value 0.2 K per minute down while the
-  draw, averaged over 3 minutes, is above the planned level and up while it
-  is below, and holds it while the two are within 10 % of the planned level
-  (of the pump's minimum power, where the plan asks less).
-  It goes no lower than 0.3 K below the inlet, no higher than the ceiling,
-  and never to the gate. Hot water, both duties, a boost, a defrost, the
+  default), a space-only step below full power holds the heating value at the
+  controlled temperature (return on a *Return temperature* unit, supply on a
+  *Flow temperature* unit; unread supply turns the loop off) plus an in-memory
+  sensor offset plus 1 K per kW the measured draw is under the planned level
+  (floored at 10 % above the pump's minimum power, and summed with hot water
+  on a split two-leg step), rounded up on the entity's step.
+  It goes no lower than 0.3 K below the controlled temperature (plus offset),
+  no higher than the ceiling or controller limit, and never to the gate.
+  A stopped pump asks for the inlet-plus-lift start value for the first 5
+  minutes of a run (the controller's start programme), then falls back to the
+  open-loop value. A gap longer than 3 minutes starts the run over while
+  keeping the offset, which moves by at most 0.3 K per 5 minutes (within
+  ±1.5 K) when the draw does not follow the target or the pump stops. Hot water, both duties, a boost, a defrost, the
   system-identification experiment and full power write the value above
   unchanged and start the loop over. Where the controller cuts a written
   value to its own limits, that cut is taken as the run's limit and no
@@ -1528,7 +1533,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The
 |---|---|---|---|
 | Hot water tank size | 200 L | 50–1500 | A larger tank stores more cheap electricity and can skip more expensive hours. |
 | Hot water used per day | 150 L/day | 50–1500 | Roughly your household's daily draw. Used to size what to store before each period. |
-| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0 | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. |
+| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0 | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. Changing it restarts the learning from the new value. |
 | Cold water inlet temperature | 10.0 °C | 2–25 | Yearly average temperature of the water refilling the tank. Change it only if you have measured yours. |
 | Seasonal inlet swing | 0.0 °C | 0–8 | How far the incoming water swings around that average over the year. 0 treats it as constant. |
 | Cold water inlet sensor | none | a temperature sensor | When set, its live reading replaces the model above. |

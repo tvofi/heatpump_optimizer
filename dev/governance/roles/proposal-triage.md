@@ -3,7 +3,7 @@
 A process, tooling or instrument proposal passes this gate before building
 (decision 0015); a required countermeasure (root cause, red-check carry,
 finding fix) keeps its route. **Once per round**: one opus seat, medium effort,
-triages them at round end; ACCEPTs are built at next round's start. Instrument
+triages them; ACCEPTs are built before the round closes. Instrument
 ones go to phase 12b (`dev/audit/README.md`). Check rulings against code.
 
 **By instrument**: one ruling per instrument named; its third change in a round
