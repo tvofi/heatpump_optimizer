@@ -26,11 +26,11 @@ or removed one goes red. Decision 0016 ties a round to its major version.
 
 | phase | entry | exit | instrument | contract | artefact |
 |---|---|---|---|---|---|
-| 1 mandate and rulings | the prior round's final state comment on #201 | the owner's mandate comment, scope and expiry, and rulings on #201 | `tools/policy/budget_raise_gate.py` reads a mandate's state | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
+| 1 mandate and rulings | the prior round's final state comment on #3394 | the owner's mandate comment, scope and expiry, and rulings on #3394 | `tools/policy/budget_raise_gate.py` reads a mandate's state | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
 | 2 dimensions and finders | a baseline SHA pinned after `evaluator.md`'s evaluation | every scope reported | `.claude/workflows/audit-find.js`, `tools/audit/seat/finder_overlap.py`, `tools/audit/check_scopes.py` over `dev/audit/config/scopes.json` | `dev/governance/roles/COMMON.md`, `dev/governance/dimensions/` | reports under `dev/audit/rounds/` |
 | 3 verify and judge | the finders' reports | every finding judged, classes swept | `.claude/workflows/audit-verify.js`, `tools/audit/seat/finder_overlap.py` | `verifier.md`, `judge.md`, `dev/governance/rules/defect-root-cause.md` | the round's judge record, `dev/audit/config/bugclasses.json` |
 | 4 P3 plan and owner approval | the judged register | `Plan review: approve`, then the owner's approval | `.claude/workflows/audit-plan.js`, `tools/audit/archscore/`, `tools/audit/seat/plan_audit.py` | `architect-planner.md`, `plan-review.md`, decisions 0015 and 0018 | the plan branch, ADRs, the projection record |
-| 5 roster and waves | the approved plan | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `standing-roster.md`, `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
+| 5 roster and waves | the approved plan | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
 | 6 dispatch under the lane caps | after-edges merged; the roster stage compared with the merged pull requests naming the group, so only arms not on main are briefed | a seat running | `tools/audit/seat/pr_cap.py dispatch-gate`, `tools/audit/seat/cloud_dispatch.py` | `standing-dispatch.md`, `orchestrator.md` sections 5 and 5b | the trigger payload |
 | 7 fixer and review, cloud seats and relay | a dispatched brief | a verdict at a frozen head | `tools/audit/seat/cloud-setup.sh`, `tools/pr/prepr.sh`, `tools/audit/seat/body_push.sh`, `tools/audit/seat/handoff_push.sh`, `tools/audit/seat/cloud_relay.sh` | `fixer.md`, `fix-review.md`, `designer.md`, `design-review.md`, `root-cause.md` | the handoff refs, the pull request, its verdict |
 | 8 carries | a finding that changes a later stage | the carry in that stage's brief | `tools/audit/carry_audit.py`, `tools/audit/fold_ledger.py`, `tools/audit/seat/carry_fold.py` | `dev/governance/rules/finding-propagation.md` | the roster carry or `dev/programme/carries/` |
@@ -57,7 +57,7 @@ Its soak step (tvofi, 2026-11-11): round 10's final product merge gets a patch
 release tvofi installs during closeout; v10.0.0 stamps only once tvofi confirms
 opening the card's tabs on it.
 
-**Round 10's final shape** (owner cards 1, 2 and 6, 2026-10-24):
+**Round final shape** (owner cards 1, 2 and 6, 2026-10-24):
 
 - The standing set: the beat jobs `beatd.py` runs from `tools/audit/seat/beat_jobs.py`, each writing digest
   `jobs/<row>`: the tick seat's `tick-digest` and `owed-check`, the roster
@@ -69,7 +69,7 @@ opening the card's tabs on it.
 - Rotate context between stages, never mid-task or mid-merge (`fixer.md`, `fix-review.md`, `standing.md`): ~150k tokens for mechanical/relay, ~300k for designers/pre-studies/root-cause/plan, ~500k for orchestrator via `state_docs.py` and resume.
 - Mechanical blocks (`carry-*`, body/figure staleness, red-check, row-format, head-moved, conflict) go to a script if present, else fresh sonnet/haiku on a short brief; judgement blocks (`harness`, `mutation-*`, `class-open`, `defect`, `claim-refuted`) resume the fixer.
 
-**Production share** (tvofi, 2026-11-01). From the v10.0.0 stamp the machinery
+**Production share** (tvofi, 2026-11-01). The machinery
 (`tools/audit/`, `tools/pr/`, `tools/plan/`, `tools/policy/`,
 `.github/workflows/`, `dev/governance/`, seat scripts) is frozen: a change
 merges only if it unblocks a named pull request touching `custom_components/`
@@ -143,7 +143,7 @@ Before phase 1, the pickup; each later step is its owner's rule.
    `roster_edit.py`: a stage the round schedules (`not-started`, `design`,
    `in-progress`, `carries-open` with a named next step), `done` or `refused`;
    `deferred` is not one here. `M` is main's newest roster round
-   (`roster_lib.round_ref`; round 11's roster rides `audit-r10-roster`).
+   (`roster_lib.round_ref`; the live roster rides `handoff/audit-r12-roster`).
 
        R=origin/handoff/audit-r<M>-roster
        python3 tools/audit/carry_audit.py --roster-ref $R roster
