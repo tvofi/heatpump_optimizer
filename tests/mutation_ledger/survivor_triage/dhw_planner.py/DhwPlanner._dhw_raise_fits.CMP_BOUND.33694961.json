@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_raise_fits CMP_BOUND 33694961",
+  "old": "        while pos < size:",
+  "reason": "Equivalent (CMP_BOUND, `<` -> `<=`): `candidate` has length `size + 1`. At `pos == size`, `extend_dhw_temps` reads `temps[size]` cleanly, runs `range(size, size)` (zero steps), slices empty `candidate[size+1:end+1]` and `limit`, evaluates `np.all(empty) == True`, advances `pos > size`, and returns `True`.",
+  "verdict": "equivalent"
+}

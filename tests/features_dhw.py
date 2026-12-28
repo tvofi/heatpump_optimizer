@@ -281,7 +281,9 @@ R.check(
 R.check(
     "R11: _legionella_block of a run that starts at step 0 is exactly that run",
     _dh_block([True, True, True], 0) == range(0, 3) and _dh_block([True, True, True], 1) == range(0, 3)
-    and _dh_block([True, False, True], 0) == range(0, 1),
+    and _dh_block([True, False, True], 0) == range(0, 1)
+    and len(_dh_block([True, True], 2)) == 0
+    and len(_dh_block([True, True], -1)) == 0,
 )
 _dh_thr = _dh_classify(
     np.array([2.0, 1.0, 2.0, 2.0, 2.0, 2.0]), np.zeros(6, dtype=bool), np.zeros(6), 0, 6, threshold=1.0,
@@ -1771,5 +1773,174 @@ _al_sw._readings = {"switch.a": (False, None), "switch.b": (True, None), "switch
 _al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
 R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
+
+
+R.section("R12-SURVIVORS-B1: dhw_planner boundary and guard checks")
+
+
+
+_s1d_ref = _sc_planner()
+_s1d_mcls = type(_s1d_ref.model)
+_s1d_pcls = type(_s1d_ref.model.params)
+_s1d_ccls = type(_s1d_ref.config)
+
+
+def _s1d_planner(**pk):
+    return _sc_dp.DhwPlanner(_s1d_mcls(_s1d_pcls(dhw_enabled=True, **pk)), _s1d_ccls(horizon_hours=24, time_step_minutes=15), None, None)
+
+
+def _s1d_h(n, dt=0.25, init_t=45.0, hrs=0.0, ext=False, prices=None):
+    return SimpleNamespace(
+        initial_state=SimpleNamespace(
+            room_temperature=20.0, slab_temperature=20.0, dhw_temperature=init_t,
+            dhw_hours_since_legionella=hrs, external_heat_active=ext, peak_guard_active=False, dhw_start_hysteresis_k=None, dhw_setpoint_grid=None, dhw_charge_under_way=True,
+        ),
+        prices=np.ones(n) if prices is None else prices, n_steps=n, dt=dt, step_hours=np.arange(n) * dt,
+        start_time=datetime(2026, 1, 10, 0, 0, tzinfo=UTC),
+        outdoor_temps=np.full(n, 5.0), wind_speeds=np.zeros(n), precipitation=np.zeros(n),
+        solar_radiation=np.zeros(n), external_heat_kw=None, valve_targets=None, humidity=None,
+        dhw_pins=None, step_weekdays=None, holiday_flags=None,
+    )
+
+
+def _s1d_try(fn, *args, **kw):
+    try:
+        return fn(*args, **kw)
+    except Exception as err:  # noqa: BLE001 -- exception type is the reading
+        return type(err).__name__
+
+
+class _S1dUnitCop(_s1d_mcls):
+    def marginal_cop(self, *args, **kwargs):
+        return 1.0
+
+    def compute_cop_dhw(self, *args, **kwargs):
+        return 1.0
+
+
+# _apply_dhw_min_run: CLAMP_DROP 540189d3, CLAMP_DROP 44e7fc37, CMP_BOUND 219aebba (both bounds)
+_s1d_p0 = _s1d_planner(dhw_tank_volume=200.0, min_electrical_power=1.0)
+_s1d_clip = _s1d_p0._apply_dhw_min_run(np.array([5.0]), 40.0, np.array([10.0]), np.zeros(1), 0.25, 3.0, 1.0, np.array([60.0]))
+_s1d_cap = _s1d_p0._apply_dhw_min_run(np.array([0.5]), 40.0, np.array([10.0]), np.zeros(1), 0.25, 0.8, 3.0, np.array([43.0]))
+_s1d_edge = _s1d_p0._apply_dhw_min_run(np.array([1e-6]), 40.0, np.array([10.0]), np.zeros(1), 0.25, 3.0, 1.0, np.array([60.0]))
+_s1d_pd = _s1d_planner(dhw_tank_volume=200.0, min_electrical_power=1.0, cop_partload_derate=0.3, pump_max_outlet_c=65.0)
+_s1d_eqm = _s1d_pd._apply_dhw_min_run(np.array([1.0, 0.5, 0.5]), 45.0, np.full(3, 10.0), np.zeros(3), 0.25, 0.8, 1.0, np.full(3, 49.1))
+R.check(
+    "_apply_dhw_min_run clips non-weak plans, caps run_power at p_dhw_max, and keeps both weak-range bounds strict",
+    np.array_equal(_s1d_clip, np.array([3.0])) and np.array_equal(_s1d_cap, np.array([0.8]))
+    and np.array_equal(_s1d_edge, np.array([1e-6])) and np.array_equal(_s1d_eqm, np.array([0.8, 0.0, 0.0])),
+    f"clip={_s1d_clip} cap={_s1d_cap} edge={_s1d_edge} eqm={_s1d_eqm}",
+)
+
+# _dhw_legionella_due: CMP_BOUND dfc0f176, CMP_BOUND e14c5dd0, CLAMP_DROP 29c2028d (max(first + 1, ...))
+_s1d_pl = _s1d_planner(dhw_legionella_enabled=True, dhw_legionella_interval_days=7.0, dhw_legionella_temp=60.0)
+_s1d_due0 = _s1d_pl._dhw_legionella_due(
+    _s1d_h(0, hrs=200.0), params=_s1d_pl.model.params, hours_mod=np.zeros(0),
+    draw_rates=np.zeros(0), ready_temps=np.zeros(0), p_dhw_run=3.0, dhw_prices=np.zeros(0))
+_s1d_pli = _s1d_planner(dhw_legionella_enabled=True, dhw_legionella_interval_days=0.0, dhw_legionella_temp=60.0)
+_s1d_duei = _s1d_pli._dhw_legionella_due(
+    _s1d_h(4, hrs=0.0), params=_s1d_pli.model.params, hours_mod=np.arange(4) * 0.25,
+    draw_rates=np.zeros(4), ready_temps=np.full(4, 40.0), p_dhw_run=3.0, dhw_prices=np.ones(4))
+_s1d_pld = _s1d_planner(dhw_legionella_enabled=True, dhw_legionella_interval_days=1.0, dhw_legionella_temp=60.0, dhw_tank_volume=50.0)
+_s1d_dued = _s1d_pld._dhw_legionella_due(
+    _s1d_h(6, dt=1.0, init_t=62.0, hrs=21.0), params=_s1d_pld.model.params, hours_mod=np.arange(6.0),
+    draw_rates=np.zeros(6), ready_temps=np.full(6, 40.0), p_dhw_run=3.0, dhw_prices=np.array([5.0, 5.0, 1.0, 5.0, 5.0, 5.0]))
+R.check(
+    "_dhw_legionella_due skips zero horizons and non-positive intervals, and shops up to deadline_step",
+    _s1d_due0 == (False, None, None) and _s1d_duei == (False, None, None) and _s1d_dued == (True, 2.0, 2),
+    f"n0={_s1d_due0} i0={_s1d_duei} shop={_s1d_dued}",
+)
+
+# _dhw_legionella_ceilings: CLAMP_DROP cb09571d, CMP_BOUND 8496f2c5 (c_dhw > 0 and n_steps > 0)
+_s1d_pleak = _s1d_planner(dhw_tank_volume=10.0, dhw_cooling_rate=100.0, dhw_setpoint=55.0, dhw_legionella_temp=65.0)
+_s1d_cleak = _s1d_try(
+    _s1d_pleak._dhw_legionella_ceilings, _s1d_h(4, dt=10.0),
+    draw_rates=np.zeros(4), floor_temps=np.full(4, 40.0), p_dhw_run=3.0,
+    legionella_due=True, legionella_hour=20.0, legionella_step=2)
+_s1d_pzc = _s1d_planner(dhw_tank_volume=0.0, dhw_setpoint=55.0, dhw_legionella_temp=65.0)
+_s1d_czc = _s1d_try(
+    _s1d_pzc._dhw_legionella_ceilings, _s1d_h(3),
+    draw_rates=np.zeros(3), floor_temps=np.full(3, 40.0), p_dhw_run=3.0,
+    legionella_due=True, legionella_hour=0.25, legionella_step=1)
+_s1d_pzn = _s1d_planner(dhw_tank_volume=200.0, dhw_setpoint=55.0, dhw_legionella_temp=65.0)
+_s1d_czn = _s1d_try(
+    _s1d_pzn._dhw_legionella_ceilings, _s1d_h(0),
+    draw_rates=np.zeros(0), floor_temps=np.zeros(0), p_dhw_run=3.0,
+    legionella_due=True, legionella_hour=0.0, legionella_step=0)
+R.check(
+    "_dhw_legionella_ceilings floors zero decay in run-up walk and skips zero-capacity or empty horizons",
+    not isinstance(_s1d_cleak, str) and not isinstance(_s1d_czc, str) and np.all(_s1d_czc.max_temp == 55.0)
+    and not isinstance(_s1d_czn, str) and _s1d_czn.max_temp.size == 0,
+    f"leak={type(_s1d_cleak).__name__} zc={type(_s1d_czc).__name__} zn={type(_s1d_czn).__name__}",
+)
+
+# _build_dhw_requirements: CLAMP_DROP 051a1593 (2 h horizon bounds) and GUARD_OFF 71cd0ad3 (legionella kept)
+_s1d_pr = np.full(16, 5.0)
+_s1d_pr[1] = 0.1
+_s1d_pr[8] = 0.1
+_s1d_pe = _s1d_planner(
+    dhw_tank_volume=500.0, dhw_min_temp=40.0, dhw_idle_min_temp=39.5, dhw_setpoint=55.0,
+    dhw_daily_consumption=0.0, dhw_cooling_rate=0.5, dhw_windows=[(0.25, 0.5), (2.0, 2.25)],
+    dhw_legionella_enabled=False,
+)
+_s1d_r0 = _s1d_pe._build_dhw_requirements(_s1d_h(16, init_t=39.9, ext=False, prices=_s1d_pr), p_max=3.0)[0].schedule
+_s1d_r1 = _s1d_pe._build_dhw_requirements(_s1d_h(16, init_t=39.9, ext=True, prices=_s1d_pr), p_max=3.0)[0].schedule
+_s1d_prl = np.full(16, 5.0)
+_s1d_prl[2] = 0.1
+_s1d_pel = _s1d_planner(
+    dhw_tank_volume=1000.0, dhw_min_temp=40.0, dhw_idle_min_temp=40.0, dhw_setpoint=55.0,
+    dhw_daily_consumption=0.0, dhw_cooling_rate=0.0,
+    dhw_legionella_enabled=True, dhw_legionella_interval_days=1.0, dhw_legionella_temp=60.0,
+)
+_s1d_pr8 = np.full(16, 5.0)
+_s1d_pr8[1] = 0.2
+_s1d_pr8[8] = 0.1
+_s1d_p8 = _s1d_planner(
+    dhw_tank_volume=1500.0, dhw_min_temp=40.0, dhw_idle_min_temp=39.5, dhw_setpoint=55.0,
+    dhw_daily_consumption=0.0, dhw_cooling_rate=0.0, dhw_windows=[(0.25, 0.5), (2.25, 2.5)],
+    dhw_legionella_enabled=False, dhw_window_ready_energy={"02:15-02:30": (0.5, 10)},
+)
+_s1d_r8 = _s1d_p8._build_dhw_requirements(_s1d_h(16, init_t=39.9, ext=True, prices=_s1d_pr8), p_max=3.0)[0].schedule
+_s1d_rl = _s1d_pel._build_dhw_requirements(_s1d_h(16, init_t=59.6, hrs=23.0, ext=True, prices=_s1d_prl), p_max=3.0)[0]
+R.check(
+    "external heat suppresses covered DHW slots inside the 2 h horizon only, and never the legionella step",
+    _s1d_r0[1] > 0.0 and _s1d_r1[1] == 0.0 and _s1d_r8[8] > 0.0
+    and _s1d_rl.legionella_step == 2 and _s1d_rl.schedule[2] > 0.0,
+    f"r0[1]={_s1d_r0[1]:.3f} r1[1]={_s1d_r1[1]:.3f} r8[8]={_s1d_r8[8]:.3f} leg=({_s1d_rl.legionella_step}, {_s1d_rl.schedule[2]:.3f})",
+)
+
+# _repair_dhw_floor: CMP_BOUND 0de93a6e, CMP_BOUND aacbbc1b, CLAMP_DROP 388b55d0, CMP_BOUND e477a434
+_s1d_pu = _s1d_pcls(
+    dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, dhw_cooling_rate=0.0,
+    dhw_inlet_temp=0.0, dhw_inlet_seasonal_amplitude=0.0, dhw_inlet_current=0.0, tank_room_temp=0.0,
+)
+_s1d_cu = _s1d_pu.dhw_store.capacity_kwh_per_c
+_s1d_plu = _sc_dp.DhwPlanner(_S1dUnitCop(_s1d_pu), _s1d_ccls(horizon_hours=24, time_step_minutes=15), None, None)
+_s1d_pmax_e = ((1.0 - 1.5e-9) * _s1d_cu / _s1d_cu) + 1e-9
+_s1d_c2 = _sc_ctx(prices=np.array([1.0, 5.0]), outdoor=np.array([10.0, 10.0]), n=2, dt=_s1d_cu, c_dhw=_s1d_cu, p_dhw_max=3.0, min_run_power=1.0, params=_s1d_pu)
+_s1d_c2 = _dh_replace(_s1d_c2, store=_dh_replace(_s1d_c2.store, ua_kw_per_c=0.0, inlet_c=0.0, ambient_c=0.0))
+_s1d_got_0de = _s1d_plu._repair_dhw_floor(_dh_replace(_s1d_c2, min_run_power=0.001), plan=np.array([0.0, 0.0]), initial_temp=0.0, draw_rates=np.zeros(2), requirement=np.array([0.0, 1.0]), max_temp=np.array([0.01, 5.0]))
+_s1d_got_aac = _s1d_plu._repair_dhw_floor(_s1d_c2, plan=np.array([0.0, 0.0]), initial_temp=0.0, draw_rates=np.zeros(2), requirement=np.array([0.0, 1.0 - 1e-9]), max_temp=np.array([5.0, 1.0 - 1e-9]))
+_s1d_got_slv = _s1d_plu._repair_dhw_floor(_dh_replace(_s1d_c2, p_dhw_max=_s1d_pmax_e), plan=np.array([0.0, 0.0]), initial_temp=0.0, draw_rates=np.zeros(2), requirement=np.array([0.0, 1.0 - 1.5e-9]), max_temp=np.array([5.0, 1.0 - 1.5e-9]))
+R.check(
+    "_repair_dhw_floor enforces exact room_c, min_run_power - 1e-9, and runnable headroom boundaries",
+    _s1d_got_0de[0] == 0.0 and _s1d_got_aac[0] == 1.0 - 1e-9 and _s1d_got_slv[0] == _s1d_pmax_e,
+    f"0de={_s1d_got_0de[0]!r} aac={_s1d_got_aac[0]!r} slv={_s1d_got_slv[0]!r}",
+)
+
+import asyncio as _r12d_aio  # noqa: E402
+from heatpump_optimizer import const as _r12d_c  # noqa: E402
+_r12d_sw = _dh_dis.DisinfectionSwitch({_r12d_c.CONF_DHW_DISINFECTION_SWITCH_ENTITY: "switch.new"}, lambda *a, **k: None, lambda e: None)
+_r12d_sw.owned = ["switch.old"]
+_r12d_sw._readings = {"switch.old": (None, "unavailable")}
+_r12d_t0 = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_r12d_aio.run(_r12d_sw.release(_r12d_t0))
+_r12d_waiting = (_r12d_sw.owned == ["switch.old"] and _r12d_sw.lost == [])
+_r12d_aio.run(_r12d_sw.release(_r12d_t0 + timedelta(minutes=_r12d_c.DHW_DISINFECTION_LOST_MINUTES)))
+R.check(
+    "a non-configured owned switch that stays unavailable ages out and is recorded as lost",
+    _r12d_waiting and _r12d_sw.owned == [] and _r12d_sw.lost == ["switch.old"],
+    f"waiting={_r12d_waiting} owned={_r12d_sw.owned} lost={_r12d_sw.lost}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

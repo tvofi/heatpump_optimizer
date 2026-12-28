@@ -1981,4 +1981,43 @@ R.check(
     f"branch={_r9p3_pf_branch}, floors={_r9p3_pf_floors}",
 )
 
+
+R.section("R12 survivor checks: cycle seam (__init__, const)")
+import heatpump_optimizer as _r12c_init  # noqa: E402
+from datetime import timezone as _r12c_tz  # noqa: E402
+from homeassistant.util import dt as _r12c_dt  # noqa: E402
+from heatpump_optimizer import const as _r12c_const  # noqa: E402
+
+_r12c_t0 = datetime(2026, 6, 10, 12, 0, tzinfo=_r12c_tz.utc)
+_r12c_orig_now = _r12c_dt.now
+try:
+    _r12c_dt.now = lambda: _r12c_t0
+    _r12c_hass = FakeHass()
+    _r12c_payload = {"plan": "exact-boundary"}
+    _r12c_init._plan_handovers(_r12c_hass)["e1"] = _r12c_payload
+    _r12c_init._handover_stamps(_r12c_hass)["e1"] = _r12c_t0 - timedelta(minutes=15)
+    _r12c_exact = _r12c_init._take_fresh_handover(_r12c_hass, "e1", 15.0)
+    _r12c_init._plan_handovers(_r12c_hass)["e2"] = _r12c_payload
+    _r12c_init._handover_stamps(_r12c_hass)["e2"] = _r12c_t0 - timedelta(minutes=15, seconds=1)
+    _r12c_stale = _r12c_init._take_fresh_handover(_r12c_hass, "e2", 15.0)
+finally:
+    _r12c_dt.now = _r12c_orig_now
+R.check(
+    "handover at exact update-interval age is still accepted; one second older is dropped",
+    _r12c_exact is _r12c_payload and _r12c_stale is None,
+    f"exact={_r12c_exact!r} stale={_r12c_stale!r}",
+)
+R.check(
+    "buffer cooling bounds and default fall back on NaN tank volume",
+    _r12c_const.buffer_cooling_rate_bounds(float("nan"))
+    == (_r12c_const.BUFFER_COOLING_RATE_MIN, _r12c_const.BUFFER_COOLING_RATE_MAX)
+    and _r12c_const.default_buffer_cooling_rate(float("nan"))
+    == _r12c_const.DEFAULT_BUFFER_COOLING_RATE,
+)
+R.check(
+    "topology_layout_valid returns False for unmodelled and unknown layouts",
+    _r12c_const.topology_layout_valid("slab_shunt", throttling=True, two_zone=True, wood_probe=True) is False
+    and _r12c_const.topology_layout_valid("no_such_layout", throttling=False, two_zone=False, wood_probe=False) is False,
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

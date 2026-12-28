@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:estimate_recovery_hours CLAMP_DROP ec18fd28",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    steps = max(1, int(round(MAX_RECOVERY_HOURS / max(step_hours, 1e-3))))",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): both clamp drops (`steps = (1)` and `/ (step_hours)`) exited rc=1."
+}

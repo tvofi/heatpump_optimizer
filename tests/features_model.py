@@ -6916,6 +6916,30 @@ R.check(
     and _r12d_clean == 0.0,
     f"admit={_r12d_dec.admit} noise_hw={_r12d_res.ua_noise_halfwidth:.4f} clean={_r12d_clean:.4f}",
 )
+_r12d_dts6 = np.ones(6)
+_r12d_t6 = np.cumsum(_r12d_dts6)
+_r12d_tiny_hw = _r12_sid_mod._slab_drift_bias_halfwidth(
+    _r12p5_x0,
+    lambda x: (x[0] - _r12p5_x0[0]) * 1e-9 - 1e-10 * _r12d_t6 + 1e-12 * np.array([1.0, -1.0, 1.0, -1.0, 1.0, -1.0]),
+    _r12d_dts6,
+    _r12p5_g,
+    1.0,
+)
+_r12d_dts4 = np.ones(4)
+_r12d_t4 = np.cumsum(_r12d_dts4)
+_r12d_short_hw = _r12_sid_mod._slab_drift_bias_halfwidth(
+    _r12p5_x0,
+    lambda x: (x[0] - _r12p5_x0[0]) * 0.2 - 0.05 * _r12d_t4 + np.array([0.001, -0.001, 0.001, -0.001]),
+    _r12d_dts4,
+    _r12p5_g,
+    1.0,
+)
+R.check(
+    "_slab_drift_bias_halfwidth ignores sub-floor numerical noise and guards 4-sample dof",
+    _r12d_tiny_hw == 0.0 and _r12d_short_hw > 0.0,
+    f"tiny={_r12d_tiny_hw!r} short={_r12d_short_hw!r}",
+)
+
 # R12 (#4666 r2): -0.005 C/h drift under 0.002 C white sensor noise (sysid_bias.py
 # s_true=0.8 cap=1.4 seed=1) drops naive F below 49.0 (F=21.83) with +11.1% bias.
 _r12n_decl = _R12TP()
@@ -12553,6 +12577,139 @@ R.check("restoring a snapshot of the same setting brings its rate back",
 _le_owner = _le_dl.StandbyCooling(lambda: _le_ns(dhw_cooling_rate=0.5), lambda **_kw: None, None)
 R.check("a record with no sample count and no setting is not called superseded",
         not _le_owner.superseded({"cooling_rate": 2.5}))
+
+R.section("thermal_model: boundary guards for holiday windows, psychrometrics, coil, coast and learner step")
+import math as _tm2_math  # noqa: E402
+from heatpump_optimizer import thermal_model as _tm2_mod  # noqa: E402
+
+R.check(
+    "thermal model: missing holiday DHW window spec yields None rather than an empty schedule",
+    _tm2_mod._holiday_dhw_windows({}) is None,
+    repr(_tm2_mod._holiday_dhw_windows({})),
+)
+_tm2_dp0 = _tm2_mod.dew_point_for_pressure(0.0)
+R.check(
+    "thermal model: dew point at zero vapour pressure is finite (clamped floor)",
+    _tm2_math.isfinite(_tm2_dp0),
+    repr(_tm2_dp0),
+)
+_tm2_es = _tm2_mod.saturation_vapor_pressure(20.0)
+_tm2_rh_edge = 1e-9 / _tm2_es * 100.0
+_tm2_ms_zero = _tm2_mod.mold_safe_room_floor(20.0, 0.0, 0.0, 0.7)
+_tm2_ms_edge = _tm2_mod.mold_safe_room_floor(20.0, _tm2_rh_edge, 0.0, 0.7)
+_tm2_ms_srh = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.0)
+_tm2_ms_srh_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.05)
+_tm2_ms_frsi = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.0)
+_tm2_ms_frsi_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.3)
+R.check(
+    "thermal model: mold-safe floor handles bone-dry air (including e==1e-9) and clamps surface RH and fRsi",
+    _tm2_ms_zero == -100.0 and _tm2_ms_edge == -100.0
+    and _tm2_ms_srh == _tm2_ms_srh_ref and _tm2_ms_frsi == _tm2_ms_frsi_ref,
+    f"zero={_tm2_ms_zero} edge={_tm2_ms_edge} srh={_tm2_ms_srh}/{_tm2_ms_srh_ref} frsi={_tm2_ms_frsi}/{_tm2_ms_frsi_ref}",
+)
+_tm2_coil_neg = _tm2_mod.dhw_coil_draw_reduction(-1.0, 60.0, 55.0, 10.0)
+_tm2_coil_zero_span = _tm2_mod.dhw_coil_draw_reduction(1.0, 60.0, 10.0, 10.0)
+R.check(
+    "thermal model: DHW coil passes negative draw untouched and tolerates zero setpoint-inlet span",
+    _tm2_coil_neg == (-1.0, 0.0) and _tm2_coil_zero_span == (0.0, 1.0),
+    f"neg={_tm2_coil_neg} zero_span={_tm2_coil_zero_span}",
+)
+_tm2_zero_tank = _tm2_mod.ThermalModel(_tm2_mod.ThermalParameters(dhw_tank_volume=0.0, dhw_cooling_rate=0.5))
+R.check(
+    "thermal model: DHW coast is 0 h when target is at or above tank temperature even with zero UA",
+    _tm2_zero_tank.dhw_coast_hours(55.0, 55.0) == 0.0 and _tm2_zero_tank.dhw_coast_hours(50.0, 55.0) == 0.0,
+    f"{_tm2_zero_tank.dhw_coast_hours(55.0, 55.0)} {_tm2_zero_tank.dhw_coast_hours(50.0, 55.0)}",
+)
+_tm2_step_cap = _tm2_mod.learner_newton_step(1.0, 0.2, 1e-6, 0.1, 20.0, 0.5, trust_region=0.5, alpha=0.1)
+R.check(
+    "thermal model: learner_newton_step refuses capacity at the 1e-6 floor",
+    _tm2_step_cap is None,
+    repr(_tm2_step_cap),
+)
+
+R.section("R12-SURV-b3-accuracy: exact boundaries and non-finite guards in accuracy.py")
+_ab3_t0 = datetime(2026, 2, 1, 12, 0, tzinfo=UTC)
+
+# cost_accuracy: abs(total_act) == 1e-6 is NOT suppressed; below 1e-6 is None.
+_ab3_cost_eq = _la_acc.AccuracyTracker()
+_ab3_cost_eq.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_cost=2e-6, actual_cost=1e-6))
+_ab3_cost_small = _la_acc.AccuracyTracker()
+_ab3_cost_small.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_cost=2e-6, actual_cost=5e-7))
+R.check(
+    "cost_accuracy evaluates abs(total_act) == 1e-6 and returns None below 1e-6",
+    _ab3_cost_eq.cost_accuracy() == 100.0 and _ab3_cost_small.cost_accuracy() is None,
+    f"eq={_ab3_cost_eq.cost_accuracy()!r} small={_ab3_cost_small.cost_accuracy()!r}",
+)
+
+# power_ratio: predicted_power_kw == 0.05 is excluded.
+_ab3_pr_eq = _la_acc.AccuracyTracker()
+_ab3_pr_eq.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=0.05, actual_power_kw=0.5))
+_ab3_pr_ok = _la_acc.AccuracyTracker()
+_ab3_pr_ok.record(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=0.1, actual_power_kw=0.2))
+R.check(
+    "power_ratio excludes predicted_power_kw == 0.05 and scores above it",
+    _ab3_pr_eq.power_ratio() is None and _ab3_pr_ok.power_ratio() == 2.0,
+    f"eq={_ab3_pr_eq.power_ratio()!r} ok={_ab3_pr_ok.power_ratio()!r}",
+)
+
+# delivered_ratio: both predicted_power_kw == 0.05 and actual_power_kw == 0.05 return None.
+R.check(
+    "delivered_ratio returns None at predicted_power_kw == 0.05 or actual_power_kw == 0.05",
+    _la_acc.delivered_ratio(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=0.05, actual_power_kw=1.0)) is None
+    and _la_acc.delivered_ratio(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=1.0, actual_power_kw=0.05)) is None
+    and _la_acc.delivered_ratio(_la_acc.AccuracySample(when=_ab3_t0, predicted_power_kw=1.0, actual_power_kw=2.0)) == 0.5,
+)
+
+# note_lead_prediction ignores non-finite predicted_temp without queueing it.
+_ab3_nan_note = _la_acc.AccuracyTracker()
+_ab3_nan_note.note_lead_prediction(_ab3_t0, 1.0, float("nan"))
+R.check(
+    "note_lead_prediction drops non-finite predicted_temp before appending to lead_pending",
+    _ab3_nan_note.lead_pending == [],
+    f"{_ab3_nan_note.lead_pending!r}",
+)
+
+# score_lead_predictions: exact age_h == window is scored; non-finite predicted skipped; non-finite actual returns early.
+_ab3_edge = _la_acc.AccuracyTracker()
+_ab3_edge.note_lead_prediction(_ab3_t0, 1.0, 20.0)
+_ab3_edge.score_lead_predictions(_ab3_t0 + timedelta(hours=0.5), 21.0)
+_ab3_bad_pred = _la_acc.AccuracyTracker()
+_ab3_bad_pred.lead_pending.append((_ab3_t0, 1.0, float("nan")))
+_ab3_bad_pred.score_lead_predictions(_ab3_t0, 21.0)
+_ab3_bad_act = _la_acc.AccuracyTracker()
+_ab3_bad_act.note_lead_prediction(_ab3_t0, 1.0, 20.0)
+_ab3_bad_act.score_lead_predictions(_ab3_t0, float("nan"))
+R.check(
+    "score_lead_predictions scores age_h == window, skips non-finite predicted, and leaves pending intact on non-finite actual",
+    _ab3_edge.lead_counts.get(1.0) == 1 and _ab3_edge.sigma(1.0) == 1.0
+    and not _ab3_bad_pred.has_lead_history() and _ab3_bad_pred.lead_pending == []
+    and len(_ab3_bad_act.lead_pending) == 1 and not _ab3_bad_act.has_lead_history(),
+    f"edge={_ab3_edge.lead_counts!r} bad_pred={_ab3_bad_pred.lead_sigma!r} bad_act={_ab3_bad_act.lead_pending!r}",
+)
+
+# sigma: exact 1e-12 tie-band edges (closer by exactly 1e-12 with shorter lead keeps earlier longer bucket;
+# exact 1e-12 difference with longer lead replaces with longer bucket).
+_ab3_sig_lo = _la_acc.AccuracyTracker()
+_ab3_sig_lo.lead_sigma = {2.0: 1.0, 2.0 - 1e-12: 2.0}
+_ab3_sig_lo.lead_counts = {2.0: 1, 2.0 - 1e-12: 1}
+_ab3_sig_hi = _la_acc.AccuracyTracker()
+_ab3_sig_hi.lead_sigma = {1e-12: 1.0, 2e-12: 2.0}
+_ab3_sig_hi.lead_counts = {1e-12: 1, 2e-12: 1}
+R.check(
+    "sigma keeps the longer bucket at distance == best - 1e-12 and switches to the longer bucket at abs(delta) == 1e-12",
+    _ab3_sig_lo.sigma(0.0) == 1.0 and _ab3_sig_hi.sigma(0.0) == 2.0,
+    f"lo={_ab3_sig_lo.sigma(0.0)!r} hi={_ab3_sig_hi.sigma(0.0)!r}",
+)
+
+# summary: omits lead buckets whose count is 0.
+_ab3_sum = _la_acc.AccuracyTracker()
+_ab3_sum.lead_sigma = {1.0: 0.5, 3.0: 0.8}
+_ab3_sum.lead_counts = {1.0: 0, 3.0: 2}
+R.check(
+    "summary omits lead_sigma buckets with count 0",
+    _ab3_sum.summary()["lead_sigma"] == {"3h": 0.8},
+    f"{_ab3_sum.summary()['lead_sigma']!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

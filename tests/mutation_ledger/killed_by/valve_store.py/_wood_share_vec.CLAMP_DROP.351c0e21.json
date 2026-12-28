@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP 351c0e21",
+  "killed_by": "tests/features_surface.py",
+  "old": "    span = np.maximum(flow_set - floor_temp, 1e-6)",
+  "reason": "CLAMP_DROP (dropped np.maximum(..., 1e-6)) killed by the flow_set == floor_temp check in tests/features_surface.py (verified in isolated copy: produced non-finite value, rc=1)."
+}

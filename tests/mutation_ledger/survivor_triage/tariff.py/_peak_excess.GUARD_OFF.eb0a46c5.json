@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_peak_excess GUARD_OFF eb0a46c5",
+  "old": "    if house.size == 0:",
+  "reason": "Equivalent (GUARD_OFF, `if house.size == 0:` -> `if False:`): `metering_windows` returns the size-0 array unchanged (lines 599-600), `_billed_excess` applies elementwise scaling and threshold excess producing a size-0 array, `np.any(excess > 0)` is False, and line 1017 returns None identically.",
+  "verdict": "equivalent"
+}

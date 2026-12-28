@@ -8661,6 +8661,156 @@ R.check("held write: the step tick drops one whose command is gone, held until t
         (_sh_rec.supply_held, _sh_rec.held_at) == (False, _SA_T0 + timedelta(minutes=9)), f"{_sh_rec.held_at}")
 
 
+R.section("R12-SURVIVORS-B1: away boundary, migration, recovery and holiday checks")
+
+from datetime import date as _s1a_date  # noqa: E402
+from heatpump_optimizer import away as _s1a_away  # noqa: E402
+from heatpump_optimizer.const import CONF_AWAY_PRESENCE_ENTITY as _S1A_PRESENCE  # noqa: E402
+
+_S1A_NOW = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
+
+
+async def _s1a_rec1(_target):
+    return 1.0
+
+
+# RECOVERY_MARGIN_HOURS = 1.0 (7356eb30), CMP_BOUND a4138d66, BOOLOP/GUARD_OFF 11cbb614
+_s1a_at = _asyncio.run(_s1a_away.resolve(
+    _s1a_away.AwayConfig(), now=_S1A_NOW, presence_raw=None, presence_attributes=None,
+    return_raw=None, comfort_temp=21.0, estimate_recovery=_s1a_rec1,
+    override_active=True, override_return_time=_S1A_NOW + timedelta(hours=2.0)))
+_s1a_past = _asyncio.run(_s1a_away.resolve(
+    _s1a_away.AwayConfig(), now=_S1A_NOW, presence_raw=None, presence_attributes=None,
+    return_raw=None, comfort_temp=21.0, estimate_recovery=_s1a_rec1,
+    override_active=True, override_return_time=_S1A_NOW + timedelta(hours=2.5)))
+_s1a_tz2 = _s1a_away.datetime(2026, 1, 10, 16, 0, tzinfo=UTC)
+_s1a_tz2 = _s1a_tz2.replace(tzinfo=_s1a_away.datetime.fromisoformat("2026-01-10T16:00:00+02:00").tzinfo)
+_s1a_aware = _asyncio.run(_s1a_away.resolve(
+    _s1a_away.AwayConfig(), now=_S1A_NOW, presence_raw=None, presence_attributes=None,
+    return_raw=None, comfort_temp=21.0, estimate_recovery=_s1a_rec1,
+    override_active=True, override_return_time=_s1a_tz2))
+_s1a_naive = _asyncio.run(_s1a_away.resolve(
+    _s1a_away.AwayConfig(), now=_S1A_NOW, presence_raw=None, presence_attributes=None,
+    return_raw=None, comfort_temp=21.0, estimate_recovery=_s1a_rec1,
+    override_active=True, override_return_time=datetime(2026, 1, 10, 16, 0)))
+R.check(
+    "away recovery starts at exact recovery+margin, not 0.5 h earlier, and preserves aware vs naive return zones",
+    _s1a_at.recovery_active is True and _s1a_past.recovery_active is False
+    and _s1a_aware.return_time.utcoffset() == timedelta(hours=2) and _s1a_aware.hours_until_return == 2.0
+    and _s1a_naive.return_time.tzinfo == UTC and _s1a_naive.hours_until_return == 4.0,
+    f"at={_s1a_at.recovery_active} past={_s1a_past.recovery_active} aw={_s1a_aware.hours_until_return} nv={_s1a_naive.return_time}",
+)
+
+# MAX_RECOVERY_HOURS = 24.0 (b7423065), CLAMP_DROP ec18fd28 (both), CMP_BOUND 0f2ad31a, CMP_BOUND/GUARD_OFF 2a14280f
+from dataclasses import dataclass as _s1a_dc  # noqa: E402
+
+@_s1a_dc
+class _S1aRoom:
+    room_temperature: float
+
+
+class _S1aStubModel:
+    params = SimpleNamespace(max_electrical_power=1.0)
+
+    def __init__(self, deltas):
+        self._deltas = deltas
+        self.calls = 0
+
+    def simulate_step(self, st, *_a, **_kw):
+        if self.calls >= len(self._deltas):
+            raise RuntimeError("unexpected simulate_step")
+        d = self._deltas[self.calls]
+        self.calls += 1
+        return _S1aRoom(st.room_temperature + d)
+
+
+_s1a_cap_h = _s1a_away.estimate_recovery_hours(
+    SimpleNamespace(params=SimpleNamespace(max_electrical_power=0.0), simulate_step=lambda st, *_a, **_kw: st),
+    _S1aRoom(10.0), 22.0, -5.0, step_hours=1.0)
+_s1a_two = _s1a_away.estimate_recovery_hours(_S1aStubModel([1.0, 1.0]), _S1aRoom(18.0), 20.0, 0.0, step_hours=0.5)
+_s1a_zstep = _s1a_away.estimate_recovery_hours(
+    SimpleNamespace(params=SimpleNamespace(max_electrical_power=1.0), simulate_step=lambda st, *_a, **_kw: st),
+    _S1aRoom(18.0), 20.0, 0.0, step_hours=0.0)
+_s1a_m05 = _S1aStubModel([])
+_s1a_tiny = _s1a_away.estimate_recovery_hours(_s1a_m05, _S1aRoom(0.0), 0.05, 0.0, step_hours=0.5)
+_s1a_eq1 = _s1a_away.estimate_recovery_hours(_S1aStubModel([2.0]), _S1aRoom(18.0), 20.0, 0.0, step_hours=0.5)
+R.check(
+    "estimate_recovery_hours caps at 24 h, guards step_hours=0, returns 0 at exact 0.05 K gap, and stops at exact target",
+    _s1a_cap_h == 24.0 and _s1a_two == 1.0 and _s1a_zstep == 24.0
+    and _s1a_tiny == 0.0 and _s1a_m05.calls == 0 and _s1a_eq1 == 0.5,
+    f"cap={_s1a_cap_h} two={_s1a_two} z={_s1a_zstep} tiny={_s1a_tiny} calls={_s1a_m05.calls} eq1={_s1a_eq1}",
+)
+
+# expire_override (1144eb54), holiday_dates (bb12be10, d21d8d20), _holiday_span (db3d0dd6 both)
+_s1a_exp = _s1a_away.expire_override(True, _S1A_NOW, _S1A_NOW)
+_s1a_hol_calls = []
+_s1a_fhass = SimpleNamespace(states=SimpleNamespace(
+    get=lambda eid: (_s1a_hol_calls.append(eid), SimpleNamespace(state="on", attributes={"start": "2026-01-10T00:00:00+00:00", "end": "2026-01-11T00:00:00+00:00"}))[1]))
+_s1a_hnone = _s1a_away.holiday_dates(_s1a_fhass, None, _S1A_NOW)
+_s1a_hnos = _s1a_away.holiday_dates(SimpleNamespace(states=None), "calendar.h", _S1A_NOW)
+_s1a_sp_noon = _s1a_away._holiday_span({"start": "2026-01-10T10:00:00+00:00", "end": "2026-01-12T12:00:00+00:00"}, _S1A_NOW)
+_s1a_sp_tie = _s1a_away._holiday_span({"start": "2026-01-10T23:00:00-01:00", "end": "2026-01-11T00:00:00+00:00"}, _S1A_NOW)
+R.check(
+    "expire_override ends at exact return, holiday_dates skips empty/missing states, _holiday_span respects noon and tz-tied midnight",
+    _s1a_exp == (False, None) and _s1a_hnone == frozenset() and _s1a_hol_calls == []
+    and _s1a_hnos == frozenset()
+    and _s1a_sp_noon == (_s1a_date(2026, 1, 10), _s1a_date(2026, 1, 12))
+    and _s1a_sp_tie == (_s1a_date(2026, 1, 10), _s1a_date(2026, 1, 11)),
+    f"exp={_s1a_exp} hnone={_s1a_hnone} calls={_s1a_hol_calls} noon={_s1a_sp_noon} tie={_s1a_sp_tie}",
+)
+
+# _migrate_helpers (0d336c3f both), interpret_presence (0411bb29, acb761e5), resolve (a98a7246, 874a6461)
+def _s1a_mig(opts, presence_ent):
+    calls = []
+    entry = SimpleNamespace(options=dict(opts))
+    hass = SimpleNamespace(config_entries=SimpleNamespace(async_update_entry=lambda e, options: calls.append(options)))
+    cfg = {_S1A_PRESENCE: presence_ent} if presence_ent else {}
+    _asyncio.run(_s1a_away._migrate_helpers(SimpleNamespace(entry=entry, hass=hass), cfg, lambda _e: ("off", {}), _s1a_away.empty_override()))
+    return calls
+
+
+_s1a_m_noop = _s1a_mig({}, "input_boolean.away")
+_s1a_m_drop = _s1a_mig({_S1A_PRESENCE: "input_boolean.away", "x": 1}, "input_boolean.away")
+_s1a_fb_t = _S1A_NOW + timedelta(hours=5)
+_s1a_res_fb = _asyncio.run(_s1a_away.resolve(
+    _s1a_away.AwayConfig(presence_entity="person.a"), now=_S1A_NOW, presence_raw="not_home",
+    presence_attributes=None, return_raw=None, comfort_temp=21.0,
+    estimate_recovery=_s1a_rec1, override_return_time=_s1a_fb_t))
+_s1a_res_ov = _asyncio.run(_s1a_away.resolve(
+    _s1a_away.AwayConfig(presence_entity="person.a"), now=_S1A_NOW, presence_raw="not_home",
+    presence_attributes=None, return_raw=None, comfort_temp=21.0,
+    estimate_recovery=_s1a_rec1, override_active=True))
+R.check(
+    "away migration updates only when dropping a present helper; presence handles sensor home and calendar busy; resolve keeps fallback and override",
+    _s1a_m_noop == [] and _s1a_m_drop == [{"x": 1}]
+    and _s1a_away.interpret_presence("home", "sensor.p") is False
+    and _s1a_away.interpret_presence("busy", "calendar.h") is False
+    and _s1a_res_fb.return_time == _s1a_fb_t and _s1a_res_ov.source == "service",
+    f"noop={_s1a_m_noop} drop={_s1a_m_drop} fb={_s1a_res_fb.return_time} ov={_s1a_res_ov.source}",
+)
+
+R.section("R12 survivor checks: actuation seam (pump_schedule)")
+from heatpump_optimizer import pump_schedule as _r12a_ps  # noqa: E402
+from heatpump_optimizer.const import SPACE_PUMP_FLOOR_MARGIN_C as _R12A_MARGIN  # noqa: E402
+
+R.check(
+    "plan_commands_heat clamps step_index to [0, n - 1] and reads the requested step",
+    _r12a_ps.plan_commands_heat([False, True, False], 1) == (True, False)
+    and _r12a_ps.plan_commands_heat([False, True], 5) == (True, True)
+    and _r12a_ps.plan_commands_heat([False, True], -1) == (False, True),
+)
+R.check(
+    "space_pump_should_run stays off at exactly 0.0 C outside and at exactly floor + margin inside",
+    _r12a_ps.space_pump_should_run(
+        plan_heat_now=False, plan_heat_next=False, curve_driven=False,
+        rails=[(19.0 + _R12A_MARGIN, 19.0)], outdoor_temp=0.0,
+    )[0] is False,
+)
+R.check(
+    "vvc_should_run pre-heats when the next window opens at exactly the lead boundary",
+    _r12a_ps.vvc_should_run(datetime(2026, 6, 10, 16, 30), [(17.0, 18.0)], 30)[0] is True,
+)
+
 R.section("Each learner's look-back is its own sample's start")
 from heatpump_optimizer import boost as _lb_boost  # noqa: E402
 from heatpump_optimizer import coordinator as _lb_cm  # noqa: E402

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if count < FREQ_MIN_SAMPLES:",
+  "reason": "GUARD_OFF (`if False:`) fails existing check in tests/features_plan.py (FAIL:1:a frequency bucket's first five folds are a plain mean and the sixth is its first weighted one (#4728))."
+}

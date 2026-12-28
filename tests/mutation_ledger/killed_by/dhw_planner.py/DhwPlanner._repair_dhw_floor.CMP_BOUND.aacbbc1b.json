@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND aacbbc1b",
+  "killed_by": "tests/features_dhw.py",
+  "old": "                if new_level < min_run_power - 1e-9:",
+  "reason": "Killed by R12-SURVIVORS-B1 2-step check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if new_level <= min_run_power - 1e-9:` exited rc=1."
+}

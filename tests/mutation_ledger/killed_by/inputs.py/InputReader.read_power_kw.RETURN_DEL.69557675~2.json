@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader.read_power_kw RETURN_DEL 69557675#2",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            return reading",
+  "reason": "Already killed by existing check (#4501) in tests/features_inputs.py: `_ig_pw_mw` converts 1e306 MW to inf kW, and deleting `return reading` overwrites `reading.value = None` with `inf`. Verified against origin/main df1b732a1b."
+}

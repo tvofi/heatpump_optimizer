@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 061a975f",
+  "old": "        if count > k:",
+  "reason": "Equivalent (CMP_BOUND, `count > k` -> `>= k`): line 829 breaks whenever `abs(count - k) < 1e-6`, so reaching line 831 implies `abs(count - k) >= 1e-6` and hence `count != k` strictly (and if `count` were NaN, both `>` and `>=` are False).",
+  "verdict": "equivalent"
+}

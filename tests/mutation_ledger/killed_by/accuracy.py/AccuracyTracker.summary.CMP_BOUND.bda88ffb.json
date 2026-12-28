@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.summary CMP_BOUND bda88ffb",
+  "killed_by": "tests/features_model.py",
+  "old": "                if self.lead_counts.get(lead, 0) > 0",
+  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`if self.lead_counts.get(lead, 0) >= 0`) fails the new R12-SURV-b3-accuracy check `summary omits lead_sigma buckets with count 0`."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF ddea020a",
+  "old": "        if not self.times:",
+  "reason": "Equivalent (GUARD_OFF, `if not self.times:` -> `if False:`): when `self.times` is empty, `zip((), self.values)` executes zero iterations, so `total_weight` remains `0.0` and line 151 returns None (or line 138 returns None first when `end <= start`).",
+  "verdict": "equivalent"
+}

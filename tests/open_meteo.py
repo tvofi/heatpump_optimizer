@@ -929,6 +929,142 @@ check(
 )
 
 
+
+print("\n== survivor boundary pins ==")
+import logging as _omb3_logging
+
+_omb3_t0 = datetime(2026, 8, 21, 10, 0, tzinfo=UTC)
+_omb3_ghi_block = {
+    "time": [(_omb3_t0 + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(3)],
+    "shortwave_radiation": [100.0, 1500.0, 200.0],
+}
+_omb3_ghi = om._parse_block(_omb3_ghi_block, "shortwave_radiation")
+check(
+    "_parse_block rejects GHI above 1400 W/m2 (e.g. 1500 W/m2)",
+    _omb3_ghi.values == (100.0, 200.0),
+    f"got {_omb3_ghi.values!r}",
+)
+
+_omb3_s = om.IrradianceSeries(
+    times=(_omb3_t0, _omb3_t0),
+    values=(100.0, 900.0),
+    resolution=timedelta(hours=1),
+)
+check(
+    "latest_before accepts exact t==when, keeps first on duplicate timestamp, and accepts exact max_age",
+    _omb3_s.latest_before(_omb3_t0, timedelta(0)) == 100.0
+    and _omb3_s.latest_before(_omb3_t0 + timedelta(minutes=10), timedelta(minutes=10)) == 100.0,
+    f"eq={_omb3_s.latest_before(_omb3_t0, timedelta(0))!r} age={_omb3_s.latest_before(_omb3_t0 + timedelta(minutes=10), timedelta(minutes=10))!r}",
+)
+
+_omb3_half = om.IrradianceSeries(
+    times=(_omb3_t0 + timedelta(hours=1),),
+    values=(250.0,),
+    resolution=timedelta(hours=1),
+)
+check(
+    "mean_over accepts exactly half coverage (50% of requested window)",
+    _omb3_half.mean_over(_omb3_t0, _omb3_t0 + timedelta(hours=2)) == 250.0,
+    f"got {_omb3_half.mean_over(_omb3_t0, _omb3_t0 + timedelta(hours=2))!r}",
+)
+
+_omb3_coarse_times = [(_omb3_t0 + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(13)]
+_omb3_fine_times = [(_omb3_t0 + timedelta(minutes=15 * i)).strftime("%Y-%m-%dT%H:%M") for i in range(25)]
+_omb3_fc_edge = om.OpenMeteoSolar(hass=None, latitude=0.0, longitude=10.0)
+_omb3_edge_series = run(
+    _omb3_fc_edge._fetch_forecast(
+        _FakeSession([
+            _FakeResponse(
+                200,
+                {
+                    "hourly": {
+                        "time": _omb3_coarse_times,
+                        "shortwave_radiation": [10.0] * 13,
+                        "relative_humidity_2m": [50.0] * 13,
+                        "snowfall": [float(i) for i in range(13)],
+                    },
+                    "minutely_15": {
+                        "time": _omb3_fine_times,
+                        "shortwave_radiation": [20.0] * 25,
+                    },
+                },
+            )
+        ])
+    )
+)
+check(
+    "_fetch_forecast keeps minutely_15 when fine.end equals coarse.end - 6h",
+    _omb3_edge_series.resolution == timedelta(minutes=15),
+    f"got {_omb3_edge_series.resolution!r}",
+)
+check(
+    "snowfall_for returns the parsed snowfall window mean",
+    _omb3_fc_edge.snowfall_for(_omb3_t0, timedelta(hours=1)) == 1.0,
+    f"got {_omb3_fc_edge.snowfall_for(_omb3_t0, timedelta(hours=1))!r}",
+)
+
+check(
+    "matches treats an exact 1e-6 degree delta on latitude or longitude as distinct",
+    om.OpenMeteoSolar(hass=None, latitude=0.0, longitude=10.0).matches(1e-6, 10.0) is False
+    and om.OpenMeteoSolar(hass=None, latitude=10.0, longitude=0.0).matches(10.0, 1e-6) is False,
+)
+
+
+class _Omb3LogCap(_omb3_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.records = []
+
+    def emit(self, record):
+        self.records.append((record.levelno, record.getMessage()))
+
+
+_omb3_cap = _Omb3LogCap()
+_omb3_prev_level = om._LOGGER.level
+_omb3_prev_prop = om._LOGGER.propagate
+om._LOGGER.addHandler(_omb3_cap)
+om._LOGGER.setLevel(_omb3_logging.DEBUG)
+om._LOGGER.propagate = False
+try:
+    _omb3_fc_only = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
+    _patch_session(_FakeSession([_FakeResponse(200, good_body), _FakeResponse(500, None)]))
+    run(_omb3_fc_only.async_refresh(now_refresh, force=True))
+    _omb3_no_rec_msgs = [m for lvl, m in _omb3_cap.records if lvl == _omb3_logging.INFO and "recovered" in m]
+
+    _omb3_cap.records.clear()
+    _omb3_obs_only = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
+    _omb3_obs_only._failures = 1
+    _patch_session(_FakeSession([_FakeResponse(500, None), _FakeResponse(200, good_body)]))
+    run(_omb3_obs_only.async_refresh(now_refresh, force=True))
+    _omb3_rec_msgs = [m for lvl, m in _omb3_cap.records if lvl == _omb3_logging.INFO and "recovered after 1 failure(s)" in m]
+
+    _omb3_cap.records.clear()
+    _omb3_fail_log = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
+    _patch_session(_FakeSession([_FakeResponse(500, None), _FakeResponse(500, None)]))
+    run(_omb3_fail_log.async_refresh(now_refresh, force=True))
+    _omb3_w1 = [m for lvl, m in _omb3_cap.records if lvl == _omb3_logging.WARNING]
+    _omb3_cap.records.clear()
+    _patch_session(_FakeSession([_FakeResponse(500, None), _FakeResponse(500, None)]))
+    run(_omb3_fail_log.async_refresh(now_refresh + timedelta(minutes=25), force=True))
+    _omb3_w2 = [m for lvl, m in _omb3_cap.records if lvl == _omb3_logging.WARNING]
+finally:
+    om._LOGGER.removeHandler(_omb3_cap)
+    om._LOGGER.setLevel(_omb3_prev_level)
+    om._LOGGER.propagate = _omb3_prev_prop
+
+check(
+    "async_refresh stores forecast-only and observed-only responses",
+    bool(_omb3_fc_only.forecast) and not _omb3_fc_only._observed
+    and bool(_omb3_obs_only._observed) and not _omb3_obs_only.forecast,
+    f"fc_only=({bool(_omb3_fc_only.forecast)},{bool(_omb3_fc_only._observed)}) obs_only=({bool(_omb3_obs_only._observed)},{bool(_omb3_obs_only.forecast)})",
+)
+check(
+    "async_refresh logs INFO recovery only after failures, and WARNING only on the first failure",
+    not _omb3_no_rec_msgs and len(_omb3_rec_msgs) == 1
+    and len(_omb3_w1) == 1 and not _omb3_w2,
+    f"no_rec={_omb3_no_rec_msgs!r} rec={_omb3_rec_msgs!r} w1={_omb3_w1!r} w2={_omb3_w2!r}",
+)
+
 if os.environ.get("HEATPUMP_LIVE"):
     print("\n== live API ==")
     import json

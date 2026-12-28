@@ -13437,4 +13437,118 @@ for _sm_name, _sm_extra, _sm_moving in (
             _sm_wrong == [[], []] and all(end.get(k) for *_, end, _full in _sm_cycles
                                           for k in ("insight", "battery", "energy_totals_counting_since", "currency")), str(_sm_wrong))
 
+
+R.section("freq_control: boundary guards for FrequencyMap and FrequencyWatchdog")
+from heatpump_optimizer import freq_control as _fc2_mod  # noqa: E402
+
+_fc2_map = _fc2_mod.FrequencyMap()
+_fc2_map.observe(5.0, 0.5, 20.0, 60.0)
+_fc2_map.observe(40.0, 0.05, 20.0, 60.0)
+_fc2_map.observe(40.0, 1.0, 40.0, 40.0)
+R.check(
+    "freq map: rejects hz below hz_min, kw at 0.05 floor, and zero span without crashing",
+    _fc2_map.buckets == {},
+    repr(_fc2_map.buckets),
+)
+_fc2_map.observe(60.0, 1.0, 20.0, 60.0)
+_fc2_map.observe(20.0, 20.0 * _fc2_mod.FREQ_MAX_KW_PER_HZ, 20.0, 60.0)
+R.check(
+    "freq map: clips hz==hz_max into the top decile and accepts ratio==FREQ_MAX_KW_PER_HZ",
+    sorted(_fc2_map.buckets) == [0, _fc2_mod.FREQ_DECILES - 1],
+    repr(_fc2_map.buckets),
+)
+_fc2_sparse = _fc2_mod.FrequencyMap()
+_fc2_sparse.observe(40.0, 2.0, 20.0, 60.0)
+_fc2_seeded = _fc2_mod.FrequencyMap()
+for _ in range(_fc2_mod.FREQ_MIN_SAMPLES):
+    _fc2_seeded.observe(42.0, 2.1, 20.0, 60.0)
+_fc2_mid_hz, _fc2_pred_kw = _fc2_seeded._evidenced(20.0, 60.0)[0]
+R.check(
+    "freq map: requires FREQ_MIN_SAMPLES, rejects zero span in _evidenced/summary, and matches exact target",
+    _fc2_sparse.recommend(2.0, 20.0, 60.0) is None
+    and _fc2_seeded.recommend(2.0, 40.0, 40.0) is None
+    and _fc2_seeded.summary(40.0, 40.0)["5"]["mid_hz"] == 0.0
+    and _fc2_seeded.evidence_exhausted(_fc2_pred_kw, 20.0, 60.0) is False,
+    f"sparse={_fc2_sparse.recommend(2.0, 20.0, 60.0)} pred={_fc2_pred_kw}",
+)
+_fc2_loaded = _fc2_mod.FrequencyMap.from_dict({"0": [_fc2_mod.FREQ_MAX_KW_PER_HZ, 5]})
+R.check(
+    "freq map: from_dict accepts a ratio exactly at FREQ_MAX_KW_PER_HZ",
+    0 in _fc2_loaded.buckets,
+    repr(_fc2_loaded.buckets),
+)
+_fc2_wd_none = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_edge = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_edge.note_command(40.0)
+_fc2_wd_edge.note_report(40.0, active=True)  # consume grace
+_fc2_none_ret = _fc2_wd_edge.note_report(None, active=True)
+_fc2_edge_trips = [_fc2_wd_edge.note_report(40.0 + _fc2_mod.FREQ_DIVERGENCE_HZ, active=True) for _ in range(3)]
+_fc2_wd_over = _fc2_mod.FrequencyWatchdog()
+_fc2_wd_over.note_command(40.0)
+_fc2_wd_over.note_report(40.0, active=True)  # consume grace
+_fc2_over_trips = [_fc2_wd_over.note_report(46.0, active=True) for _ in range(3)]
+R.check(
+    "freq watchdog: ignores missing command/report, holds at FREQ_DIVERGENCE_HZ, and trips past 5 Hz",
+    _fc2_wd_none.note_report(40.0, active=True) is False
+    and _fc2_none_ret is False
+    and _fc2_edge_trips == [False, False, False] and not _fc2_wd_edge.tripped and _fc2_wd_edge.strikes == 0
+    and _fc2_over_trips == [False, False, True] and _fc2_wd_over.tripped,
+    f"edge={_fc2_edge_trips}/{_fc2_wd_edge.strikes} over={_fc2_over_trips}",
+)
+
+R.section("R12 survivor checks: plan seam (grid_fee, plan_slots, pv)")
+from heatpump_optimizer import grid_fee as _r12p_gf  # noqa: E402
+from heatpump_optimizer import plan_slots as _r12p_ps  # noqa: E402
+from heatpump_optimizer import pv as _r12p_pv  # noqa: E402
+
+try:
+    _r12p_gf.parse_rules("0.5")
+    _r12p_missing_eq = False
+except _r12p_gf.GridFeeError as _r12p_err:
+    _r12p_missing_eq = "no '= rate'" in str(_r12p_err)
+_r12p_abs_tie = _r12p_gf.max_abs_component(
+    _r12p_gf.GridFeeSchedule(mode=_r12p_gf.MODE_RULES, fixed=0.25, rules=_r12p_gf.parse_rules("= -0.25"))
+)
+R.check(
+    "grid_fee rejects a rule without = rate and keeps source fixed on a max_abs tie",
+    _r12p_missing_eq and _r12p_abs_tie == (0.25, "fixed"),
+    f"missing_eq={_r12p_missing_eq} abs_tie={_r12p_abs_tie!r}",
+)
+_r12p_t0 = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_r12p_s_shared = _r12p_ps.plan_slots([_r12p_t0], [1.0], [5.0], 1e-9, other_powers=[1.0])
+_r12p_s_energy = _r12p_ps.plan_slots([_r12p_t0], [1.0], [5.0], 1e-9)
+R.check(
+    "plan_slots omits shared_kwh and zeros avg_price at exact 1e-9 boundary",
+    len(_r12p_s_shared) == 1 and "shared_kwh" not in _r12p_s_shared[0]
+    and len(_r12p_s_energy) == 1 and _r12p_s_energy[0]["avg_price"] == 0.0,
+    f"shared={_r12p_s_shared!r} energy={_r12p_s_energy!r}",
+)
+_r12p_blend0 = _r12p_pv.blended_block_prices(np.array([1.5]), np.array([0.0]), 0.3, 0.0)
+_r12p_nonfin = _r12p_pv.forecast_production_kw(np.array([np.inf, np.nan]), _r12p_pv.PVConfig(enabled=True, peak_kw=0.0))
+_r12p_disabled = _r12p_pv.forecast_production_kw(np.full(4, 1000.0), _r12p_pv.PVConfig(enabled=False, peak_kw=8.0))
+_r12p_sum_edge = _r12p_pv.summarize(np.array([1e-6]), np.array([1e-6]), 1.0)
+R.check(
+    "pv clamps zero block_kw, zeroes disabled/zero-peak arrays on non-finite irradiance, and treats 1e-6 surplus as zero hours",
+    bool(np.isfinite(_r12p_blend0[0])) and float(_r12p_blend0[0]) == 1.5
+    and _r12p_nonfin.tolist() == [0.0, 0.0]
+    and float(_r12p_disabled.sum()) == 0.0
+    and _r12p_sum_edge["surplus_hours"] == 0.0,
+    f"blend0={_r12p_blend0!r} nonfin={_r12p_nonfin!r} dis={_r12p_disabled!r} sum={_r12p_sum_edge!r}",
+)
+
+R.section("R12-SURV-b3-tariff: zero-threshold and zero-window guards in tariff.py")
+_tb3_neg_zero = _rmt_tf._smooth_topk_sum(np.array([-5.0, 0.0]), 1, 0.1)
+_tb3_batch_k0 = _rmt_tf._smooth_topk_sum_batch(np.array([[1.0, 2.0]]), 0, 0.1)
+_tb3_mask_tariff = _rmt_tf.CapacityTariff(peak_hours=((17, 19),), offpeak_factor=0.5, window_minutes=60)
+_tb3_wf0 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 0)
+_tb3_wf2 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 2)
+R.check(
+    "tariff smooth top-k guards [-5, 0] and k=0, and window_factors returns None for n_windows == 0",
+    _tb3_neg_zero == 0.0
+    and np.array_equal(_tb3_batch_k0, np.array([0.0]))
+    and _tb3_wf0 is None
+    and _tb3_wf2 is not None and _tb3_wf2.size == 2,
+    f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
