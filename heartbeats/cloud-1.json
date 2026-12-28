@@ -1,14 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-28T23:03:46Z",
-  "state": "polling",
+  "updated_at": "2026-12-28T23:04:12Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-post1500-p0-skylakex-4952-r9g",
-    "r12-post1500-w3-pin-batch-e-s1of4-v2"
+    "r12-post1500-w3-pin-batch-e-s1of4-v2",
+    "r12-post1500-p0-pin-4952-r9g-m05of12"
   ],
-  "load_avg": "6.52",
-  "mem_free_mb": 12746,
-  "note": "2 active subagent(s); last r12-post1500-w2-ci-4961-selftest -> done"
+  "load_avg": "6.24",
+  "mem_free_mb": 12556,
+  "note": "3 active subagent(s); claimed r12-post1500-p0-pin-4952-r9g-m05of12"
 }
