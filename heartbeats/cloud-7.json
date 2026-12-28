@@ -1,15 +1,11 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T14:58:08Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T15:01:42Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "fix-r12-seam-solver-tank-credit-r5",
-    "fix-r12-move-m4-options-schema-r3",
-    "fix-r12-owner-emitter-p2-r3"
-  ],
-  "load_avg": 3.02,
-  "mem_free_mb": 14738,
-  "note": "claimed 3 jobs"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 1.46,
+  "mem_free_mb": 15261,
+  "note": "post-15:00Z reset; aborted pre-15:00Z jobs; polling >=2026-12-28T15:00Z"
 }
