@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-4964-r5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:59:25Z"
+  "updated_at": "2026-12-28T19:12:02Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4964-a559df7d"
+  ],
+  "note": "Fix review: merge 9ccce04a6ab22299bb327945402bd2c98099e2f0 (probe/rev-4964-a559df7d@456efdb8df16b4ec23b02406354ccb3326fb2ab7). Prior metric-gamed blocker resolved; dS +3.7054, structure 25/25 (-106 class_excess_loc / -13 module_excess_loc / -1 duplication_copies), mutation_table --max 0 PASSED, both changed pins killed, guard_pins 662/662, merge-tree/ref_privacy/tmp_paths PASS."
 }
