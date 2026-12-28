@@ -383,7 +383,7 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    dhw_mixed_litres,
+    dhw_mixed_litres, dhw_probe_isolated,
     is_sunlit_interval,
     ROOMS_PARTIAL_FREEZE,
     learner_room_unread,
@@ -1448,8 +1448,7 @@ def _accuracy_freeze_allows_sample(reason: str | None, unplanned: bool = False) 
 def _planned_split(pending: dict[str, Any]) -> tuple[float, float]:
     """An interval's planned (space, dhw) kW, the duty split; an absent channel planned 0.
 
-    The diagnosis record apportions the meter by it; the energy settlement's
-    hot-water line recounts it by use on a combi store (``heat_energy.recount_dhw``).
+    The diagnosis record apportions the meter by it.
     """
     return (
         float(pending.get("space_power") or 0.0),
@@ -4034,7 +4033,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        if not params.dhw_enabled or not self._prices:
+        if not params.dhw_enabled or params.one_store or not self._prices:
             return {}
         return setpoint_sweep(self._thermal_model, params, float(ctx._current_state.outdoor_temperature),
                               _sweep_price(kwh_price, self._prices), self._dhw_learner.draw_stats.quantile)
@@ -4473,8 +4472,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value,
             wood_top=reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value,
             wood_bottom=reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value,
-            hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
-                                     if ctx._thermal_params.two_tank_modelled else None, now)[1],
+            hp_tank_temp=tank_levels(ctx._thermal_params.one_store, dhw, buffer, self._optimization_result
+                                     if ctx._thermal_params.two_tank_modelled else None, now, read_lower=ctx._thermal_params.combi_read_lower_probe)[1],
             space_demand_kw=self._space_demand_kw(), plant=ctx._thermal_params,
             pump_heat_kw=pump_heat_now_kw(self._thermal_model, _interval_measured_heat_kw(self),
                                           ctx._current_state.outdoor_temperature, self._measured_power),
@@ -5585,9 +5584,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         buffer_reading = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
         if dhw.ok:
             self._dhw_temperature = dhw.value
-        combi = _ctx_of(self)._thermal_params.combi_tank_active
-        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
-        _ctx_of(self).tanks.adopt(state, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
+        params = _ctx_of(self)._thermal_params
+        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, params, dhw, buffer_reading)
+        _ctx_of(self).tanks.adopt(state, tank_levels(params.one_store, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept, read_lower=params.combi_read_lower_probe))
         read_start_hysteresis(state, self.hass, self.effective_config)
 
         # Wood tank temperature (issue #40): re-read from the physical tank
@@ -5652,6 +5651,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         setpoint_check.evaluate(
             self, gated=lambda pump: pump_arbiter.dhw_gated(self, pump)
         )
+        issues.sync_combi_store_issue(self.hass, getattr(self, "entry", None), _ctx_of(self)._thermal_params.one_store, _ctx_of(self)._config.combi_store)
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
@@ -5676,8 +5676,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_save_thermal_learning()
 
         tank = dhw.value if dhw.ok else None
-        # A combi store's probe (#3225) also moves with the space side's draw.
-        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
+        if tank is not None and dhw_probe_isolated(_ctx_of(self)._thermal_params) and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
@@ -8599,7 +8598,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),
             "dhw_power": float(self._current_action.get("dhw_power", 0.0)),
-            "combi_dhw_fraction": self._current_action.get("combi_dhw_fraction"),
             # T6: why the plan wanted this interval's draw, captured at
             # prediction time — the plan that commanded the draw, not
             # whatever plan exists when the interval settles.
@@ -8745,8 +8743,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         One meter, two circuits: the duty split is the time the mode entity
         shows in each duty where observed, else what the plan asked each
-        circuit to draw (``heat_energy.attribution``). On a combi store the
-        hot-water line recounts it by use (``heat_energy.recount_dhw``). The
+        circuit to draw (``heat_energy.attribution``). The
         sensor attributes state it rather than present it as measured.
 
         The resistive carve-out stays METER-DRIVEN, deliberately: #1067's
@@ -8768,7 +8765,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The interval ``pending`` governed, read at this cycle's close: an
             # unplanned charge books as hot water (the whole-unit rule).
             dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
-            dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
+            dhw_energy = energy * dhw_share
             self._energy_totals["space_energy_kwh"] += energy - dhw_energy
             self._energy_totals["dhw_energy_kwh"] += dhw_energy
             self._energy_totals["total_energy_kwh"] += energy

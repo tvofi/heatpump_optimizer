@@ -9,7 +9,7 @@ and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
 Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`), and what no plan
-of a horizon may break (:class:`PlanLimits`).
+of a horizon may break.
 
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
@@ -34,7 +34,7 @@ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
-    from .thermal_model import DhwStore, ThermalModel, ThermalParameters, WeatherSeries
+    from .thermal_model import ThermalModel, WeatherSeries
 
 
 #: How far under a floor a tank may read and still hold it, K: the planners'
@@ -160,52 +160,6 @@ def padded(values: Any, n: int) -> np.ndarray:
     return out
 
 
-@dataclass(frozen=True)
-class PlanLimits:
-    """What no plan of a horizon may break, per step, read off it once (``of``). The planner places a disinfection cycle by it, the
-    walks heat a store by it, and the published plan of a combi store is held to it. What a store must reach is no limit of the
-    horizon: each build asks it (``asked``)."""
-
-    #: No hot water, whatever the user holds: the pump's mode makes none, an Off window, or a cap under the least the pump draws.
-    hot_shut: np.ndarray
-    #: A manual plan holds hot water off; heating on. A disinfection cycle alone goes over the first, with no other stretch in time.
-    hot_held: np.ndarray
-    heat_on: np.ndarray
-    #: The most the pump draws, kW.
-    top_kw: np.ndarray
-    #: A combi store's net flux from heating with the pump at its most: how fast a disinfection cycle comes up.
-    #: One for the whole solve, so no plan places the cycle where the store cannot be hot yet.
-    cycle_exo_kw: np.ndarray | None = None
-
-    @classmethod
-    def of(cls, h: Any, p: ThermalParameters, clamped: bool) -> PlanLimits:
-        """The limits of the horizon ``h`` for the plant ``p``, whose pump runs at its least draw or not at all where ``clamped``."""
-        n, p_max = h.n_steps, p.max_electrical_power
-        hot, heat = padded(h.dhw_pins, n), padded(h.space_pins, n)
-        off = run_levels(p_max, p.min_electrical_power, clamped, h.power_caps_extra, h.off_steps)[2]
-        return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot < 0.5, heat >= 0.5,
-                   np.fmin(np.full(n, p_max), padded(h.power_caps_extra, n)))
-
-    def beside(self, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
-        """The space plan ``dhw`` leaves the pump the power for: on a combi store the heat is the same store's either way."""
-        kept: np.ndarray = np.minimum(space, np.maximum(0.0, self.top_kw[:space.size] - dhw[:space.size]))
-        return kept
-
-    def asked(self, requirement: np.ndarray | None, store: DhwStore) -> np.ndarray | None:
-        """What a disinfection cycle asks of a combi store, degC per step, where ``requirement`` takes one over the user's limit, else
-        ``None``. A step hot water may not run at asks for nothing."""
-        if not store.limited or requirement is None or float(np.max(requirement)) <= store.charge_max_temp:
-            return None
-        need: np.ndarray = np.where(self.hot_shut, 0.0, requirement[:self.hot_shut.size])
-        return need
-
-
-def hold_steps(store: DhwStore, dt: float) -> int:
-    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
-    which the heating draws down within the hour."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
-
-
 def forced_off_with(
     forced_off: np.ndarray | None, off_steps: Any, n_steps: int
 ) -> np.ndarray:
@@ -284,18 +238,6 @@ def place_legionella_step(
     scored = np.array(prices[first:limit], dtype=float, copy=True)
     scored[window] = np.inf
     return first + int(np.argmin(scored))
-
-
-def off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray | None:
-    """The Off steps, and those a cycle cannot start at because one of its ``hold`` steps after it is Off. ``hot``: the
-    tank already stands at the cycle's temperature, so the first step may still finish a hold begun before it."""
-    if off is None or not hold:
-        return off
-    taken = off.astype(bool)
-    for k in range(1, min(hold, off.size - 1) + 1):
-        taken[:-k] |= off[k:].astype(bool)
-    taken[0] = bool(off[0]) if hot else taken[0]
-    return taken
 
 
 def run_levels(
@@ -396,8 +338,8 @@ class _StoreProgram:
 
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
-        beside, reads = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k], self.ctx.charge_reads(self.draws, k, temp)
-        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), reads, level, level + beside)
+        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
+        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, level, level + beside)
         return heat * self.ctx.dt / self.ctx.c_dhw
 
     def _to_ceiling(self, k: int, temp: Any) -> tuple[Any, Any]:
@@ -408,9 +350,9 @@ class _StoreProgram:
         share = room / self._rise(k, temp, self.levels[-1])
         fills = (share > 0.0) & (share < 1.0)
         cop = np.interp(temp, self.knots, self.cop[:, k])
-        beside, reads = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k], self.ctx.charge_reads(self.draws, k, temp)
-        full = dhw_heat_per_cop_kw(self.params, reads, self.levels[-1], cop, beside)
-        return dhw_power_kw(self.params, reads, np.where(fills, share, 0.0) * full, cop, beside), fills
+        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
+        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop, beside)
+        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop, beside), fills
 
     def _actions(self, k: int) -> tuple[list[runs.Action], list[runs.Action]]:
         """What step ``k`` may do in a run and in a pause. In a run: each
@@ -504,7 +446,7 @@ def walk_to_shortfall(
     while start < plan.size:
         end = min(start + WALK_STEPS, plan.size)
         planner._dhw_extend_temps(
-            temps, start, plan[:end], ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)
+            temps, start, plan[:end], ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity)
         for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] > SHORTFALL_K):
             if start + int(i) not in unreachable:
                 return start + int(i)
@@ -572,8 +514,8 @@ def commit_charges(
 
 
 def tank_shared(model: ThermalModel) -> bool:
-    """Whether the house's own heat moves the hot-water tank: one store for both, or a coil in the wood tank."""
-    return bool(model.params.dhw_store.combi or model.params.dhw_coil_active)
+    """Whether the house's own heat moves the hot-water tank: a coil in the wood tank."""
+    return bool(model.params.dhw_coil_active)
 
 
 def planned_tank(
@@ -594,69 +536,10 @@ def planned_tank(
     return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)
 
 
-def combi_initial_state(params: ThermalParameters, state: Any) -> Any:
-    """Unify a combi store's two initial temperature fields onto the buffer node."""
-    if params.combi_tank_active and state.dhw_temperature != state.buffer_tank_temperature:
-        return replace(state, dhw_temperature=state.buffer_tank_temperature)
-    return state
-
-
-def cut_combi_dhw(
-    opt: Any, h: Any, limits: PlanLimits, draw_rates: Any, plans: tuple[np.ndarray, np.ndarray, np.ndarray],
-    p_max: float, after: np.ndarray, trail: Any, ops: tuple[Callable[..., Any], Callable[..., float], Callable[..., Any]],
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Cut combi DHW steps above charge_max_temp and hand freed pump power to space unless space is pinned off, blocked, or capped."""
-    p, store = opt.model.params, opt.model.params.dhw_store
-    space, dhw, heat = plans
-    joint_walk, power_for, walk_inputs = ops
-    caps = None if h.power_caps is None else padded(h.power_caps, dhw.size)
-    space_off = (padded(h.space_pins, dhw.size) < 0.5) | bool(h.space_blocked) | (False if caps is None else caps <= 0.0)
-    for _ in range(dhw.size):
-        walk = joint_walk(opt, h, draw_rates, heat, dhw, trail)
-        high = walk[4][1:] - store.charge_max_temp
-        steps = np.flatnonzero((high > 0.02) & (dhw > 1e-6) & after)
-        if not steps.size:
-            break
-        k = int(steps[0])
-        kept = float(dhw[k]) + power_for(opt, h, k, -float(high[k]), float(walk[4][k]), float(dhw[k]), float(heat[k]))
-        new_d = kept if kept >= p.min_electrical_power else 0.0
-        freed = 0.0 if space_off[k] else float(dhw[k]) - new_d
-        dhw = np.where(np.arange(dhw.size) == k, new_d, dhw)
-        cand = np.where(np.arange(space.size) == k, space + freed, space)
-        space = limits.beside(cand if caps is None else np.fmin(cand, np.maximum(0.0, caps[:space.size])), dhw)
-        space, dhw, heat = walk_inputs(opt, space, dhw, p_max)
-    return space, dhw, heat
-
-
-def combi_shortfall_steps(
-    solve_space: Any, space_of: Any, arm: str, plan: tuple[np.ndarray, np.ndarray, str],
-    ladder: tuple[float | None, float, int], checks: tuple[Callable[[np.ndarray, np.ndarray], bool], Callable[..., Any]],
-) -> tuple[np.ndarray, np.ndarray, str, Any]:
-    """Step a combi store's shortfall price from ``heat`` to ``full``, re-centering ``exo`` if still short or trimmed short."""
-    space, dhw, status = plan
-    heat, full, rounds = ladder
-    short, trim = checks
-    if heat is None:
-        return space, dhw, status, space_of
-    low = heat or full * 1e-3
-    for price in full * (low / full) ** np.linspace(1.0, 0.0, rounds):
-        space_of = partial(solve_space, arm=arm, short_price=float(price))
-        space, status, _ = space_of(dhw, space)
-        if np.any(dhw > 1e-6):
-            sp_t, dw_t, ht_t = trim(space, dhw)
-            if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
-                space, dhw = sp_t, dw_t
-    for _ in range(2):
-        if not short(space, dhw):
-            break
-        space, status, _ = space_of(dhw, space)
-    return space, dhw, status, space_of
-
-
 def hold_steps(store: DhwStore, dt: float) -> int:
     """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
     which the heating draws down within the hour."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0
+    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if getattr(store, "combi", False) else 0
 
 
 def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:

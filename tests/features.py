@@ -2262,17 +2262,17 @@ def _r11wp(wood=True, **kw):
     _, _, obs, coord = _r10bo_run(wood=wood, **kw)
     st, p = coord._external_heat.state, getattr(coord, "_ctx", coord)._thermal_params
     return ([o.hp_tank_temp for o in obs], (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6), round(
-        st.displacement, 6), 0.0 if st.free_heat_kw == 0.0 else None), p.two_tank_modelled, p.combi_tank_active)
+        st.displacement, 6), 0.0 if st.free_heat_kw == 0.0 else None), p.two_tank_modelled, p.one_store)
 
 
 # The D12 matrix: every cell of two-tank x combi x buffer probe x hot-water probe x plan seed, 72 in all. A probe is unmapped,
 # reads (38.0 buffer, 47.0 hot water) or is "unavailable"; plan seeds 41.0, 43.0, the rig's valve and 500 L buffer. A quadrant's
 # literal is the expected hp_tank_temp per cell in that axis order: B the buffer reading, D the hot-water one, S the seed, - None.
 # The separate hot-water tank (non-combi, hot-water probe, no buffer probe) is the "------" quadrant's third and fourth cells.
-_r11wp_tt, _r11wp_cb = {"two_zone_mode": "on", "topology_layout": "two_tank_4way"}, {"dhw_combi_tank_enabled": True, "dhw_enabled": True}
+_r11wp_tt, _r11wp_cb = {"two_zone_mode": "on", "topology_layout": "two_tank_4way"}, {"combi_store": "layered", "dhw_enabled": True}
 _r11wp_lv, _r11wp_ax = {"B": [38.0] * 2, "D": [47.0] * 2, "S": [41.0, 43.0], "-": [None] * 2}, (None, 38.0, "unavailable")
-_r11wp_grid = {(False, False): "------BBBBBB------", (False, True): "--DD--BBBBBB--DD--",
-               (True, False): "S-S-S-BBBBBBS-S-S-", (True, True): "S-DDS-BBBBBBS-DDS-"}
+_r11wp_grid = {(False, False): "------BBBBBB------", (False, True): "--------BBBB------",
+               (True, False): "S-S-S-BBBBBBS-S-S-", (True, True): "S-S-S-S-BBBBS-S-S-"}
 _r11wp_cells = [(tt, cb, b, d, pl, code) for (tt, cb), codes in _r11wp_grid.items() for (b, d, pl), code in zip([
     (b, d, pl) for b in _r11wp_ax for d in (None, 47.0, "unavailable") for pl in (True, False)], codes, strict=True)]
 _r11wp_bad = [(cell, got) for cell in _r11wp_cells if (got := _r11wp(probe=cell[2], dhw_probe=cell[3], extra={**(
@@ -10404,22 +10404,27 @@ def reachable(name: str) -> str | None:
 
 # Decided by several keys together (the written flow by mode, entity and kind); volume by the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
 # does not infer a tank, so the single-key probe cannot see it.
-toggle_gated = {"wood_tank_volume", "valve_flow_written"}
+toggle_gated = {"wood_tank_volume", "valve_flow_written", "one_store", "dhw_effectiveness", "dhw_charge_below", "combi_read_lower_probe"}
 probe = {name: reachable(name) for name in declared - runtime_only - validated_enums}
-# R10-COMBI-TANK (PR B, #3225) wires the combi store PR A landed as test-only
-# fields: each is reached by its own option key, never by another's. PR A's
-# `unwired_combi` exemption is gone, so the reachability check below covers
-# them like every other field.
+# R12-OWNER-COMBI-LAYERED: combi fields are gated on CONF_COMBI_STORE (with dhw_enabled and a buffer store).
+_cb_on = ThermalParameters.from_config({
+    hp_const.CONF_COMBI_STORE: hp_const.COMBI_STORE_LAYERED,
+    hp_const.CONF_DHW_ENABLED: True,
+    hp_const.CONF_MIXING_VALVE_MODE: "smart_write",
+    hp_const.CONF_BUFFER_TANK_VOLUME: 500.0,
+    hp_const.CONF_COMBI_DHW_EFFECTIVENESS: 0.75,
+    hp_const.CONF_COMBI_CHARGE_BELOW: 0.4,
+})
 combi_keys = {
-    "dhw_combi_tank_enabled": "CONF_DHW_COMBI_TANK_ENABLED",
-    "combi_dhw_effectiveness": "CONF_COMBI_DHW_EFFECTIVENESS",
     "combi_potable_volume_l": "CONF_COMBI_POTABLE_VOLUME_L",
     "dhw_combi_legionella_force": "CONF_DHW_COMBI_LEGIONELLA_FORCE",
 }
 R.check(
     "the combi store's fields are each reached by their own option key",
-    all(probe.get(n) == k for n, k in combi_keys.items()),
-    f"{ {n: probe.get(n, 'absent') for n in combi_keys} }",
+    all(probe.get(n) == k for n, k in combi_keys.items())
+    and _cb_on.one_store and _cb_on.combi_read_lower_probe
+    and _cb_on.dhw_effectiveness == 0.75 and _cb_on.dhw_charge_below == 0.4,
+    f"{ {n: probe.get(n, 'absent') for n in combi_keys} } cb_on={(_cb_on.one_store, _cb_on.combi_read_lower_probe, _cb_on.dhw_effectiveness, _cb_on.dhw_charge_below)}",
 )
 
 unreachable = sorted(
@@ -12124,48 +12129,39 @@ _ct_p = _ct_params()
 _ct_off = _ct_params(combi=False)
 _ct_s = _ct_store(_ct_p)
 R.check(
-    "combi: the DHW store is the buffer store, potable water included: one capacity, one loss",
-    _ct_s is not None and _ct_s.combi
-    and abs(_ct_s.capacity_kwh_per_c - _CT_CP * 544.0) < 1e-12
-    and _ct_s.capacity_kwh_per_c == _ct_p.buffer_tank_thermal_mass
-    and _ct_s.ua_kw_per_c == _ct_p.buffer_tank_heat_loss_coefficient
-    and abs(_ct_s.ua_kw_per_c / _CT_UA_KW - 1.0) < 1e-12
-    and _ct_p.buffer_store_volume == 544.0
-    and _ct_s.rating_max_temp == min(_ct_p.dhw_hard_max_temp, _ct_p.buffer_max_temp)
-    and _ct_s.charge_max_temp == min(max(_ct_p.dhw_max_temp, _ct_s.store_temp_for_tap(_ct_p.dhw_min_temp)), _ct_p.buffer_max_temp),
+    "combi: two ordinary tanks with one_store=True, each carrying its own capacity and limits",
+    _ct_s is not None and _ct_p.one_store
+    and _ct_s.capacity_kwh_per_c == _ct_p.dhw_tank_thermal_mass
+    and _ct_s.rating_max_temp == _ct_p.dhw_hard_max_temp
+    and _ct_s.charge_max_temp == _ct_p.dhw_max_temp,
     f"store {_ct_s}",
 )
 _ct_so = _ct_store(_ct_off)
 R.check(
     "combi off: the store is the separate tank's own values, bitwise, and the "
     "transforms return their argument itself",
-    _ct_so is not None and not _ct_so.combi
+    _ct_so is not None and not _ct_off.one_store
     and _ct_so.capacity_kwh_per_c == _ct_off.dhw_tank_thermal_mass
     and _ct_so.ua_kw_per_c == _ct_off.dhw_tank_heat_loss_coefficient
     and _ct_so.rating_max_temp == _ct_off.dhw_hard_max_temp
     and _ct_so.charge_max_temp == _ct_off.dhw_max_temp
     and _ct_so.inlet_c == _ct_off.dhw_inlet_reference
-    and _ct_off.buffer_store_volume is _ct_off.buffer_tank_volume
     and all(_ct_so.store_temp_for_tap(t) is t and _ct_so.tap_temp_for_store(t) is t
             for t in (40.0, 45.123456789, 61.7)),
     f"store {_ct_so}",
 )
 R.check(
-    "combi needs the store: no valve, a small tank, no hot water or the wood coil "
-    "each leave the separate tank in force",
-    all(_ct_store(q) is not None and not _ct_store(q).combi for q in (
-        _ct_params(mixing_valve_mode=_mv.MODE_NONE),
-        _ct_params(buffer_tank_volume=50.0),
-        _ct_params(dhw_enabled=False),
-    )),
-    "a combi predicate reached without its preconditions",
+    "combi needs the store (F4a): no valve, a small tank or no hot water leave one_store False",
+    all(not ThermalParameters.from_config({"combi_store": "layered", "dhw_enabled": True, "mixing_valve_mode": _mv.MODE_SMART_WRITE, "buffer_tank_volume": 504.0, **ov}).one_store
+        for ov in ({"mixing_valve_mode": _mv.MODE_NONE}, {"buffer_tank_volume": 50.0, "dhw_tank_volume": 30.0}, {"dhw_enabled": False})),
+    "one_store enabled without preconditions",
 )
 R.check(
     "the effectiveness is floored and capped, never a divisor of zero or a gain",
     _ct_params(eps=0.0) is not None
-    and _ct_store(_ct_params(eps=0.0)).effectiveness == _ct_tm.COMBI_DHW_EFFECTIVENESS_FLOOR
+    and _ct_store(_ct_params(eps=0.0)).effectiveness == hp_const.COMBI_DHW_EFFECTIVENESS_FLOOR
     and _ct_store(_ct_params(eps=float("nan"))).effectiveness
-    == _ct_tm.COMBI_DHW_EFFECTIVENESS_FLOOR
+    == hp_const.COMBI_DHW_EFFECTIVENESS_FLOOR
     and _ct_store(_ct_params(eps=1.5)).effectiveness == 1.0,
     "eps 0 / nan / 1.5",
 )
@@ -12186,9 +12182,9 @@ _ct_bat_off = _ct_battery(_ct_off) if _ct_off is not None else None
 _ct_names = [c.name for c in _ct_bat.components] if _ct_bat else []
 _ct_buf = [c for c in (_ct_bat.components if _ct_bat else []) if c.name == "buffer_tank"]
 R.check(
-    "combi battery: no dhw_tank beside the buffer_tank, whose capacity is the store's",
-    _ct_bat is not None and "dhw_tank" not in _ct_names and len(_ct_buf) == 1
-    and _ct_buf[0].capacity_kwh_per_c == _ct_s.capacity_kwh_per_c,
+    "combi battery: both buffer_tank and dhw_tank are reported as ordinary tanks",
+    _ct_bat is not None and "dhw_tank" in _ct_names and len(_ct_buf) == 1
+    and _ct_buf[0].capacity_kwh_per_c == _ct_p.buffer_tank_thermal_mass,
     f"components {_ct_names}",
 )
 R.check(
@@ -12212,11 +12208,9 @@ _ct_terms_st = (
     (_ct_stored(_ct_two), _ct_stored(_ct_p), _ct_stored(_ct_off), _ct_stored(_ct_two_off))
     if _ct_two is not None else None)
 R.check(
-    "combi settlement: two-zone and single-zone valved combi count the store once, "
-    "as the buffer (DHW term 0.0); off, the separate tank's",
+    "combi settlement: two disjoint tanks each contribute their own thermal mass",
     _ct_terms_st is not None
-    and _ct_terms_st[0] == 0.0
-    and _ct_terms_st[1] == 0.0
+    and _ct_terms_st[0] > 0.0 and _ct_terms_st[1] == _ct_terms_st[0]
     and _ct_terms_st[2] > 0.0 and _ct_terms_st[3] == _ct_terms_st[2],
     f"the DHW term (two-zone combi, combi, off, two-zone off): {_ct_terms_st}",
 )
@@ -12262,7 +12256,7 @@ R.check(
 # it the debit is read at the tap, so eps must (the liveness leg).
 # A 65 C setpoint puts the rating above the 60 C store that gives 40 C at the
 # tap at eps 0.6, so the walk cools freely inside the mixed band.
-_ct_hot_heat = [1.6] * 6
+_ct_hot_heat = [1.85] * 6
 _ct_hot_draw = [2.0] * 6
 _ct_e6, _ct_e10 = _ct_params(eps=0.6, dhw_setpoint=65.0), _ct_params(eps=1.0, dhw_setpoint=65.0)
 _ct_hot6 = _ct_walk(_ct_store(_ct_e6), 64.5, _ct_hot_heat, _ct_hot_draw)[0] if _ct_e6 else None
@@ -12300,9 +12294,8 @@ def _ct_published(p):
 _ct_pub = _ct_published(_ct_p) if _ct_p is not None else None
 _ct_pub_off = _ct_published(_ct_off) if _ct_off is not None else None
 R.check(
-    "combi: the published hot-water trajectory is the buffer trajectory, step for step; "
-    "null control: off, the two tanks part",
-    _ct_pub is not None and np.array_equal(_ct_pub[0], _ct_pub[1])
+    "combi: layered two-tank trajectories evolve separately for DHW and buffer",
+    _ct_pub is not None and not np.array_equal(_ct_pub[0], _ct_pub[1])
     and not np.array_equal(_ct_pub_off[0], _ct_pub_off[1]),
     "dhw_temps vs buffer_temps",
 )
@@ -12331,7 +12324,7 @@ R.check(
     "off, the separate tank's displacement rule",
     _ct_p is not None
     and abs(_ct_tm.dhw_mixed_litres(_ct_p, 60.0, 40.0)
-            - _ct_s.capacity_kwh_per_c * (60.0 - (10.0 + 30.0 / 0.85)) / (_CT_CP * 30.0)) < 1e-9
+            - _ct_p.dhw_tank_volume * (_ct_s.tap_temp_for_store(60.0) - 10.0) / 30.0) < 1e-9
     and _ct_tm.dhw_mixed_litres(_ct_off, 60.0, 40.0) == 200.0 * 50.0 / 30.0,
     "litres at 60 C",
 )
@@ -12368,93 +12361,6 @@ R.check(
     f"eps 0.6 {_ct_leg6}, eps 1.0 {_ct_leg10}",
 )
 
-# lp_flux: the planner buys hot water against the space side's draw on the
-# shared store, and a separate tank ignores the series (it is dead off).
-_CT_FLUX = dict(dhw_schedule_enabled=True, dhw_windows=_ct_windows("19:00-21:00"),
-                dhw_min_temp=40.0, dhw_idle_min_temp=20.0)
-_ct_exo = np.zeros(96)
-_ct_exo[60:76] = -2.0  # a 2 kW valve draw over the four hours before the window
-
-
-def _ct_flux_plan(combi, exo):
-    p = _ct_params(combi=combi, **_CT_FLUX)
-    if p is None:
-        return None, None, None
-    opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15))
-    h = _dhw_horizon(prices=np.full(96, 1.0), outdoor=np.full(96, 0.0), n=96, dt=0.25,
-                     state=ThermalState(room_temperature=21.0, slab_temperature=22.0,
-                                        outdoor_temperature=0.0, dhw_temperature=50.0,
-                                        buffer_tank_temperature=50.0,
-                                        dhw_hours_since_legionella=1.0))
-    plan, _ = _dhw_planner(opt)._build_dhw_requirements(h, p_max=4.0, tank_exo_kw=exo)
-    temps = opt.model.simulate_dhw_only(
-        initial_temp=50.0, dhw_power_schedule=plan.schedule, outdoor_temps=np.full(96, 0.0),
-        draw_rates=plan.draw_rates, dt_hours=0.25,
-        exo_kw=exo if _ct_store(p).combi else None)
-    gap = float(np.max(np.maximum(plan.floor_temps, plan.ready_temps) - temps[1:]))
-    return float(np.sum(plan.schedule)) * 0.25, gap, plan.schedule
-
-
-_ct_f0 = _ct_flux_plan(True, np.zeros(96))
-_ct_f2 = _ct_flux_plan(True, _ct_exo)
-_ct_o0 = _ct_flux_plan(False, None)
-_ct_o2 = _ct_flux_plan(False, _ct_exo)
-R.check(
-    "lp_flux: a 2 kW valve draw before the window raises the hot water the plan buys, "
-    "and the store still meets every floor and the window's ready temperature",
-    _ct_f0[0] is not None and _ct_f2[0] > _ct_f0[0] + 1.0 and _ct_f2[1] <= 0.05,
-    f"kWh {_ct_f0[0]} -> {_ct_f2[0]}, worst shortfall {_ct_f2[1]}",
-)
-R.check(
-    "lp_flux null control: a separate tank's plan is unchanged by the same series",
-    _ct_o0[2] is not None and np.array_equal(_ct_o0[2], _ct_o2[2]),
-    f"kWh {_ct_o0[0]} vs {_ct_o2[0]}",
-)
-
-_CT_PRICES[:20] = 0.8
-_CT_PRICES[64:80] = 4.0
-
-
-def _ct_solve(rounds=None):
-    p = _ct_params()
-    if p is None:
-        return None, None
-    opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
-                                               target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    saved = _optmod._COMBI_EXCHANGE_ROUNDS
-    if rounds is not None:
-        _optmod._COMBI_EXCHANGE_ROUNDS = rounds
-    try:
-        r = opt.optimize(inputs=solve_inputs(
-            initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
-                                       buffer_tank_temperature=50.0, dhw_temperature=50.0,
-                                       outdoor_temperature=0.0),
-            prices=_CT_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
-            precipitation=np.zeros(96), solar_radiation=np.zeros(96),
-            start_time=datetime(2026, 1, 15)))
-    finally:
-        _optmod._COMBI_EXCHANGE_ROUNDS = saved
-    req = np.asarray(opt._dhw_requirement)
-    traj = np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]
-    return float(np.max(req - traj)), r
-
-
-_ct_gap_x, _ct_res = _ct_solve()
-_ct_gap_0, _ct_gap_y = (_ct_solve(rounds=n)[0] for n in (0, _optmod._COMBI_EXCHANGE_ROUNDS))
-R.check(
-    "combi flux exchange: the joint plan's store meets the hot-water requirement the "
-    "space side drains, and its published DHW and buffer trajectories are one",
-    _ct_gap_x is not None and _ct_gap_x <= 0.05
-    and list(_ct_res.dhw_temp_trajectory) == list(_ct_res.buffer_temp_trajectory),
-    f"worst shortfall {_ct_gap_x}",
-)
-R.check(
-    "combi flux exchange null control: with no exchange round the space side drains "
-    "the store below the requirement; with them it does not, the arms that cover a miss off in both",
-    _ct_gap_0 is not None and _ct_gap_0 > 1.0 and _ct_gap_y <= 0.05,
-    f"worst shortfall without the exchange {_ct_gap_0}, with it {_ct_gap_y}",
-)
-
 # Censuses (P2, _P2_CENSUSES in tests/entities.py). Each asserts its own reach.
 _CT_PKG = _ct_Path(_ct_tm.__file__).parent
 _ct_sources = {f.name: f.read_text() for f in sorted(_CT_PKG.glob("*.py"))}
@@ -12469,30 +12375,6 @@ R.check(
     len(_ct_sources) > 20 and "dhw_tank_heat_loss_coefficient" in _ct_sources["thermal_model.py"]
     and not _ct_view,
     f"readers {_ct_view} over {len(_ct_sources)} modules",
-)
-_ct_plan_tree = _ct_ast.parse(_ct_sources["dhw_planner.py"])
-_CT_WALKS = {"simulate_dhw_only", "extend_dhw_temps", "simulate_dhw_step", "_dhw_plan_temps", "_dhw_extend_temps"}
-_ct_walk_calls = [n for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.Call)
-                  and isinstance(n.func, _ct_ast.Attribute) and n.func.attr in _CT_WALKS]
-_ct_blind = [n.lineno for n in _ct_walk_calls
-             if not any(k.arg == "exo_kw" for k in n.keywords)
-             and not (n.func.attr == "_dhw_plan_temps"
-                      and (len(n.args) == 7 or any(isinstance(a, _ct_ast.Starred) for a in n.args)))]
-_ct_fns = {n.name: _ct_ast.get_source_segment(_ct_sources["dhw_planner.py"], n)
-           for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.FunctionDef)}
-_ct_affine = [f for f in ("_plan_dhw_min_cost", "_cycle_run_up", "_clamp_dhw_to_capacity")
-              if "_exo_at(" not in _ct_fns.get(f, "")
-              # the linear program's recursion is the context's (R11-OUTSIDE-HONEST-DHW-RUNS)
-              and not ("ctx.coast(" in _ct_fns.get(f, "") and "_exo_at(self.tank_exo_kw" in _ct_fns.get("coast", ""))]
-_ct_space = [f for f in ("def simulate_trajectory(", "def simulate_trajectory_batch(")
-             if f not in _ct_sources["thermal_model.py"]
-             or "buffer_exo = weather.buffer_exo_kw" not in _ct_sources["thermal_model.py"].split(f)[1][:4000]]
-R.check(
-    "combi_flux_live census: every DHW walk the planner runs, and each of its three affine "
-    "recursions, carries the space side's flux, and both space walks read the DHW side's",
-    len(_ct_walk_calls) >= 10 and not _ct_blind and not _ct_affine and not _ct_space,
-    f"{len(_ct_walk_calls)} walks, blind at {_ct_blind}, affine without flux {_ct_affine}, "
-    f"space walks without it {_ct_space}",
 )
 _ct_tap_reads, _ct_tap_raw, _ct_leg_routed = 0, [], []
 for _ct_name, _ct_src in (("dhw_planner.py", _ct_sources["dhw_planner.py"]),
@@ -12528,61 +12410,12 @@ R.check(
 R.section("R10-COMBI-TANK: the combi store's guards and clamps, at the inputs that move them")
 import heatpump_optimizer.dhw_planner as _cg_dp  # noqa: E402
 
-_cg_unmet = [_ct_params(mixing_valve_mode=_mv.MODE_NONE), _ct_params(buffer_tank_volume=50.0),
-             _ct_params(dhw_enabled=False)]
-_cg_h8 = _dhw_horizon(prices=np.full(8, 1.0), outdoor=np.zeros(8), n=8, dt=0.25)
-
-
-def _cg_exo(p):
-    return _optmod._combi_dhw_exo(ThermalModel(p), _cg_h8, np.zeros(8), np.zeros(8))
-
-
-R.check(
-    "combi_store_of and the hot-water flux are None off combi and wherever its preconditions "
-    "fail with the option on; null control: on, the store and an 8-step series",
-    _ct_p is not None and all(q.dhw_combi_tank_enabled for q in _cg_unmet)
-    and all(_ct_tm.combi_store_of(q) is None and _cg_exo(q) is None for q in _cg_unmet + [_ct_off])
-    and _ct_tm.combi_store_of(_ct_p) == _ct_s and np.shape(_cg_exo(_ct_p)) == (8,),
-    "combi_store_of / _combi_dhw_exo off, unmet and on",
-)
-
-# The per-step buffer readers -- `buffer_tank_thermal_mass` through `buffer_capacity`,
-# and the buffer UA's memo key -- read `buffer_store_volume` a few thousand times a
-# solve. Off the option it answers from the option's own field and evaluates no combi
-# predicate: with the predicate alone, stress.py's production-call channel read 1.053x
-# to 1.065x the calls on four valve scenarios (#3358's tests / fast (3.14), at
-# 64d4e7dbc), over its 1.05x allowance. A counting stand-in reads every evaluation.
-_cg_cls = type(_ct_off)
-_cg_pred = _cg_cls.__dict__["combi_tank_active"]
-_cg_hits = []
-_cg_cls.combi_tank_active = property(lambda q: _cg_hits.append(q) or _cg_pred.fget(q))
-try:
-    _cg_off_read = (_ct_off.buffer_store_volume, _ct_off.buffer_tank_thermal_mass,
-                    _ct_off.buffer_tank_heat_loss_coefficient)
-    _cg_off_hits = len(_cg_hits)
-    _cg_on_read = _ct_p.buffer_store_volume
-    _cg_on_hits = len(_cg_hits) - _cg_off_hits
-finally:
-    _cg_cls.combi_tank_active = _cg_pred
-R.check(
-    "off the combi option the buffer's store volume, capacity and UA evaluate no combi "
-    "predicate; null control: with the option on the volume evaluates it and adds the coil",
-    _cg_off_hits == 0 and _cg_off_read[0] == _ct_off.buffer_tank_volume
-    and _cg_on_hits >= 1 and _cg_on_read == _ct_p.buffer_tank_volume + _ct_p.combi_potable_volume_l,
-    f"off: {_cg_off_hits} predicate evaluation(s), {_cg_off_read}; on: {_cg_on_hits}, {_cg_on_read}",
-)
-
-# The store's limits are the tighter of the hot-water and buffer ones: a
-# buffer rated below the hot-water setpoint caps both.
 _cg_low = _ct_params(buffer_max_temp=50.0)
 _cg_low_off = _ct_params(combi=False, buffer_max_temp=50.0)
 R.check(
-    "combi: a 50 C buffer rating caps the store's charge limit and rating alike; "
-    "null control: off, the separate tank keeps its own",
-    _cg_low is not None and _ct_store(_cg_low).charge_max_temp == 50.0
-    and _ct_store(_cg_low).rating_max_temp == 50.0
-    and _ct_store(_cg_low_off).charge_max_temp == _cg_low_off.dhw_max_temp > 50.0
-    and _ct_store(_cg_low_off).rating_max_temp == _cg_low_off.dhw_hard_max_temp > 50.0,
+    "combi: dhw_tank_setpoint caps charge_max_temp at buffer_max_temp (50 C) while a separate tank keeps its own",
+    _cg_low is not None and _ct_store(_cg_low).charge_max_temp == _cg_low.dhw_max_temp == 50.0
+    and _ct_store(_cg_low_off).charge_max_temp == _cg_low_off.dhw_max_temp > 50.0,
     f"combi {_ct_store(_cg_low)}; off {_ct_store(_cg_low_off)}",
 )
 
@@ -12610,19 +12443,11 @@ R.check(
     and isinstance(_cg_dt0, tuple) and _cg_dt0[0] == min(_ct_s.inlet_c, 20.0) and _cg_dt0[1] == 0.0,
     f"empty {_cg_empty}; charging {_cg_warm}; above the rating {_cg_hot}; zero step {_cg_dt0}",
 )
-_cg_net = (_ct_tm.combi_space_net_kw(_ct_s, [50.0, 50.0], [0.0], 0.0)
-           if _ct_s is not None else None)
-R.check(
-    "combi_space_net_kw: a zero-length step books the standing loss and no gain, a finite series",
-    _cg_net is not None and bool(np.all(np.isfinite(_cg_net)))
-    and abs(float(_cg_net[0]) - _ct_s.ua_kw_per_c * (50.0 - _ct_tm.DEFAULT_TANK_ROOM_TEMP)) < 1e-12,
-    f"net {_cg_net}",
-)
 
-# A tap minimum whose store floor sits above any charge limit: eps 0.55 puts a
-# 45 C tap at a 73.6 C store, above the 70 C no charge passes, and the hold
-# horizon still coasts the kelvin above the floor.
-_cg_steep = _ct_params(eps=0.55, dhw_min_temp=45.0)
+# A tap minimum whose store floor sits above the charge limit: eps 0.6 puts a
+# 45 C tap at a 68.3 C store, above the 55 C limit, and the hold horizon still
+# coasts the kelvin above the floor.
+_cg_steep = _ct_params(eps=0.6, dhw_min_temp=45.0, buffer_max_temp=55.0)
 if _cg_steep is not None:
     _cg_floor = _ct_store(_cg_steep).store_temp_for_tap(45.0)
     _cg_hold = ThermalModel(_cg_steep).dhw_hold_hours()
@@ -12683,71 +12508,6 @@ R.check(
     f"null run-up max {float(np.max(_cg_room.runup_temps[:40]))}",
 )
 
-# The flux exchange's rounds: a plan that stops moving stops the rounds, and a
-# plan still moving at the cap is published after four DHW plan builds (the
-# cap prices the exchange on a Pi-class host).
-_cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
-_cg_real_x = _optmod._combi_flux_exchange
-
-
-# The converging arm runs under a raised cap, so its rounds end because the
-# plan stopped moving, never because the cap ran out: on this fixture the
-# first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
-_cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
-_optmod._COMBI_EXCHANGE_ROUNDS = 16
-_cg_raised = []
-try:
-    _cg_still = _cg_rounds(lambda: _cg_raised.append(float(_ct_solve()[1].objective_value)), False)[0] if _ct_p is not None else []
-finally:
-    _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
-_cg_moving = _cg_rounds(_ct_solve, True)[0] if _ct_p is not None else []
-R.check(
-    "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at "
-    "the cap; the raised cap stays within 0.1% of the 4-round objective (16 rounds/price levels lower it per _COMBI_EXCHANGE_ROUNDS); "
-    "one still moving is published after exactly four plan builds",
-    _cg_round_cap == 4 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16 and max(len(p) - 1 for p in _cg_still) > 4
-    and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
-    and float(_ct_res.objective_value) <= _cg_raised[0] + 1e-3 * abs(_cg_raised[0])
-    and bool(_cg_moving) and all(len(p) - 1 == 4 for p in _cg_moving),
-    f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}, ranked {_ct_res.objective_value!r} against {_cg_raised}",
-)
-
-
-# Two-zone: the hot-water side's flux enters the store behind a throttling
-# valve, in the scalar walk and its batch twin, and moves nothing without one.
-def _cg_two_zone(p, exo):
-    m = ThermalModel(p)
-    n = 16
-    w = _ct_replace(_WS(np.zeros(n)), buffer_exo_kw=exo)
-    st = ThermalState(room_temperature=21.0, slab_temperature=23.0, upper_floor_temperature=21.0,
-                      lower_floor_temperature=21.0, buffer_tank_temperature=50.0,
-                      dhw_temperature=50.0, outdoor_temperature=0.0)
-    scalar = m.simulate_trajectory(initial_state=st, power_schedule=np.full(n, 1.5), weather=w)
-    batch = m.simulate_trajectory_batch(st, np.full((1, n), 1.5), w)
-    return [np.asarray(a) for a in scalar], {k: np.asarray(v) for k, v in batch.items()}
-
-
-_cg_tz = _ct_params(two_zone_enabled=True)
-_cg_tz_open = _ct_params(combi=False, two_zone_enabled=True, mixing_valve_mode=_mv.MODE_NONE)
-if _cg_tz is not None:
-    _cg_exo16 = np.full(16, 2.0)
-    _cg_on0, _cg_on0b = _cg_two_zone(_cg_tz, None)
-    _cg_on2, _cg_on2b = _cg_two_zone(_cg_tz, _cg_exo16)
-    _cg_op0, _cg_op0b = _cg_two_zone(_cg_tz_open, None)
-    _cg_op2, _cg_op2b = _cg_two_zone(_cg_tz_open, _cg_exo16)
-    _cg_gain = (float(_cg_on2[4][-1] - _cg_on0[4][-1]), float(_cg_on2b["buffer"][0, -1]
-                                                              - _cg_on0b["buffer"][0, -1]))
-    _cg_same = (all(np.array_equal(a, b) for a, b in zip(_cg_op0, _cg_op2))
-                and all(np.array_equal(_cg_op0b[k], _cg_op2b[k]) for k in _cg_op0b))
-else:
-    _cg_gain, _cg_same = (0.0, 0.0), False
-R.check(
-    "two-zone combi: a 2 kW hot-water flux warms the store in the scalar walk and the batch "
-    "twin alike; behind no valve the same series moves no output of either",
-    _cg_gain[0] > 1.0 and _cg_gain[1] > 1.0 and _cg_same,
-    f"store gain scalar {_cg_gain[0]:.4f} C, batch {_cg_gain[1]:.4f} C; unvalved unchanged {_cg_same}",
-)
-
 # --- R10-COMBI-TANK (PR B, #3225): the combi store reachable by an install --
 # PR A landed the store's physics behind fields only a test could set. This
 # block pins what PR B adds: the loader, the seed, the learner gate, the
@@ -12766,68 +12526,33 @@ _CB_CFG = {
     _cb_const.CONF_MIXING_VALVE_MODE: _mv.MODE_SMART_WRITE,
     _cb_const.CONF_BUFFER_TANK_VOLUME: 504.0,
     _cb_const.CONF_DHW_ENABLED: True,
-    _cb_const.CONF_DHW_COMBI_TANK_ENABLED: True,
+    _cb_const.CONF_COMBI_STORE: _cb_const.COMBI_STORE_LAYERED,
     _cb_const.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
     _cb_const.CONF_COMBI_POTABLE_VOLUME_L: 40.0,
 }
 _cb_on = ThermalParameters.from_config(_CB_CFG)
-_cb_off_cfg = {k: v for k, v in _CB_CFG.items() if k != _cb_const.CONF_DHW_COMBI_TANK_ENABLED}
+_cb_off_cfg = {k: v for k, v in _CB_CFG.items() if k != _cb_const.CONF_COMBI_STORE}
 R.check(
-    "combi loader: the option reaches the store, 504 l plus the 40 l coil, eps from the entry; "
-    "null control: without the switch the same mapping loads the separate tank, field for field",
-    _cb_on.combi_tank_active and _cb_on.buffer_store_volume == 544.0
-    and _cb_on.dhw_store.combi and _cb_on.combi_dhw_effectiveness == 0.85
-    and not ThermalParameters.from_config(_cb_off_cfg).combi_tank_active
+    "combi loader: combi_store=layered reaches one_store and eps; without it loads the separate tank",
+    _cb_on.one_store and _cb_on.dhw_effectiveness == 0.85
+    and not ThermalParameters.from_config(_cb_off_cfg).one_store
     and ThermalParameters.from_config(_cb_off_cfg)
-    == ThermalParameters.from_config({**_cb_off_cfg, _cb_const.CONF_DHW_COMBI_TANK_ENABLED: False}),
-    f"active={_cb_on.combi_tank_active} volume={_cb_on.buffer_store_volume}",
+    == ThermalParameters.from_config({**_cb_off_cfg, _cb_const.CONF_COMBI_STORE: None}),
+    f"one_store={_cb_on.one_store} eps={_cb_on.dhw_effectiveness}",
 )
 R.check(
-    "combi implies a throttling valve, so the buffer cooling learner (which returns under one) "
-    "never reads a combi store: every valve mode over 504 l",
-    all(
-        _mv.is_throttling(m)
-        for m in _mv.MODES
-        if ThermalParameters.from_config({**_CB_CFG, _cb_const.CONF_MIXING_VALVE_MODE: m}).combi_tank_active
-    )
-    and any(
-        ThermalParameters.from_config({**_CB_CFG, _cb_const.CONF_MIXING_VALVE_MODE: m}).combi_tank_active
-        for m in _mv.MODES
-    ),
+    "combi implies a throttling valve, so the buffer cooling learner never reads a combi store",
+    all(_mv.is_throttling(m) for m in _mv.MODES
+        if ThermalParameters.from_config({**_CB_CFG, _cb_const.CONF_MIXING_VALVE_MODE: m}).one_store)
+    and any(ThermalParameters.from_config({**_CB_CFG, _cb_const.CONF_MIXING_VALVE_MODE: m}).one_store for m in _mv.MODES),
     "",
 )
-
-# The seed: one node, one level, the measured tank first (carry 6).
-_CB_EXTRA = {"mixing_valve_mode": "manual", "dhw_enabled": True, "dhw_combi_tank_enabled": True}
+_CB_EXTRA = {"mixing_valve_mode": "manual", "dhw_enabled": True, "combi_store": "layered"}
 _cb_b, _cb_d, _, _ = _r10bo_run(probe=36.5, dhw_probe=48.0, extra=_CB_EXTRA)
 R.check(
-    "combi seed: the buffer probe sets both levels, over the hot water probe",
-    _cb_b == [36.5, 36.5] and _cb_d == [36.5, 36.5],
+    "combi layered seed: two probes seed separately (lower buffer 36.5, upper dhw 48.0)",
+    _cb_b == [36.5, 36.5] and _cb_d == [48.0, 48.0],
     f"buffer={_cb_b} dhw={_cb_d}",
-)
-_cb_b, _cb_d, _, _ = _r10bo_run(dhw_probe=48.0, extra=_CB_EXTRA)
-_cb_nb, _cb_nd, _, _ = _r10bo_run(dhw_probe=48.0)
-R.check(
-    "combi seed: with only the hot water probe, its measured level seeds the buffer too; "
-    "null control: off combi the buffer follows the plan (41, 43) and the hot water its probe",
-    _cb_b == [48.0, 48.0] and _cb_d == [48.0, 48.0]
-    and _cb_nb == [41.0, 43.0] and _cb_nd == [48.0, 48.0],
-    f"combi={_cb_b},{_cb_d} off={_cb_nb},{_cb_nd}",
-)
-_cb_b, _cb_d, _, _ = _r10bo_run(extra=_CB_EXTRA)
-R.check(
-    "combi seed: with no probe both levels follow the plan's buffer trajectory",
-    _cb_b == [41.0, 43.0] and _cb_d == [41.0, 43.0],
-    f"buffer={_cb_b} dhw={_cb_d}",
-)
-_cb_samples, _cb_null = [], []
-_r10bo_run(dhw_probe=48.0, extra=_CB_EXTRA, spy_dhw_learner=_cb_samples)
-_r10bo_run(dhw_probe=48.0, extra={"dhw_enabled": True}, spy_dhw_learner=_cb_null)
-R.check(
-    "combi: the separate tank's DHW learner takes no sample of the shared store; "
-    "null control: off combi it samples the probe every cycle",
-    _cb_samples == [] and _cb_null == [48.0, 48.0],
-    f"combi={_cb_samples} off={_cb_null}",
 )
 
 # §L: the legionella cycle defaults off at or under 3 l of stored potable
@@ -12837,7 +12562,7 @@ def _cb_leg(volume, *, force=False, combi=True, enabled=True):
         **_CB_CFG,
         _cb_const.CONF_COMBI_POTABLE_VOLUME_L: volume,
         _cb_const.CONF_DHW_COMBI_LEGIONELLA_FORCE: force,
-        _cb_const.CONF_DHW_COMBI_TANK_ENABLED: combi,
+        _cb_const.CONF_COMBI_STORE: _cb_const.COMBI_STORE_LAYERED if combi else None,
         _cb_const.CONF_DHW_LEGIONELLA_ENABLED: enabled,
     })
 
@@ -12861,9 +12586,9 @@ R.check(
 R.check(
     "legionella_potable: the rating follows the gate: no cycle, no 60 C top over a 50 C setpoint; "
     "a cycle, the legionella target",
-    _cb_leg(0.0).dhw_hard_max_temp == min(70.0, _cb_leg(0.0).dhw_setpoint)
+    _cb_leg(0.0).dhw_hard_max_temp == min(70.0, _cb_leg(0.0).dhw_tank_setpoint)
     and _cb_leg(40.0).dhw_hard_max_temp
-    == min(70.0, max(_cb_leg(40.0).dhw_setpoint, _cb_leg(40.0).dhw_legionella_temp)),
+    == min(70.0, max(_cb_leg(40.0).dhw_tank_setpoint, _cb_leg(40.0).dhw_legionella_temp)),
     f"{_cb_leg(0.0).dhw_hard_max_temp} {_cb_leg(40.0).dhw_hard_max_temp}",
 )
 
@@ -12871,11 +12596,9 @@ R.check(
 _cb_setup = _cb_topo.describe_setup(_CB_CFG)
 _cb_setup_off = _cb_topo.describe_setup(_cb_off_cfg)
 R.check(
-    "combi setup: the hot water source is the buffer, and its edge leaves the buffer; "
-    "null control: off, the separate tank fed by the pump",
+    "combi setup: dhw_source is combi while both tanks keep the standard pump edges",
     _cb_setup["dhw_source"] == "combi"
-    and ["buffer_tank", "dhw_tank"] in [list(e) for e in _cb_setup["edges"]]
-    and ["heat_pump", "dhw_tank"] not in [list(e) for e in _cb_setup["edges"]]
+    and ["heat_pump", "dhw_tank"] in [list(e) for e in _cb_setup["edges"]]
     and _cb_setup_off["dhw_source"] == "tank"
     and ["heat_pump", "dhw_tank"] in [list(e) for e in _cb_setup_off["edges"]],
     f"{_cb_setup['dhw_source']} {_cb_setup['edges']}",
@@ -12893,7 +12616,7 @@ R.check(
     "null controls: without the buffer probe, and off combi with it, it prices the coast",
     _cb_dhw_gap(_cb_probed) == 0.0
     and _cb_dhw_gap(_CB_CFG) > 0.0
-    and _cb_dhw_gap({k: v for k, v in _cb_probed.items() if k != _cb_const.CONF_DHW_COMBI_TANK_ENABLED}) > 0.0,
+    and _cb_dhw_gap({k: v for k, v in _cb_probed.items() if k != _cb_const.CONF_COMBI_STORE}) > 0.0,
     f"{_cb_dhw_gap(_cb_probed)} {_cb_dhw_gap(_CB_CFG)}",
 )
 
@@ -15112,7 +14835,7 @@ _FR_LISTED = {
     "mixing_valve_mode", "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
     "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "ecl110_mqtt_qos",
     "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
-    "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
+    "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "combi_store", "combi_charge_below",
     "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
@@ -42268,7 +41991,7 @@ R.check(
 _lg_combi_none = _lg_coord(
     dhw_setpoint=55.0, dhw_legionella_temperature=65.0, dhw_enabled=True,
     mixing_valve_mode="manual", buffer_tank_volume=504.0,
-    dhw_combi_tank_enabled=True, combi_potable_volume_l=0.0,
+    one_store=True, combi_potable_volume_l=0.0,
 )
 _lg_combi_none._legionella.check_ceiling()
 R.check(
@@ -65993,7 +65716,7 @@ def _pa_boost_level(duties, kw, how=None, power_meter=False, entity_max=60, opti
     attrs = {"min": 25} if entity_max is None else {"min": 25, "max": entity_max}
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs))
     coord._optimization_result.power_schedule = [kw if c == "s" else 0.0 for c in duties]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
@@ -66120,7 +65843,7 @@ def _fcap_coord(kw=1.0, how=None, attrs=None, option=None, sensor=None, low_sens
     coord = _PaCoord(_PA_TUYA, duties="ss")
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs or {"min": 25, "max": 70}))
     coord._optimization_result.power_schedule = [kw, kw]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
@@ -66184,7 +65907,7 @@ def _fl_ceiling_coord(option):
     coord = _PaCoord(_PA_TUYA, duties="ss")
     coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25, "max": 60}))
     coord._optimization_result.power_schedule = [2.0, 2.0]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": "flow", "flow_heat_c": 70}
     if option is not None:
@@ -83973,7 +83696,7 @@ class _EcCoord(_PaCoord):
         self._optimization_result = _ec_plan(duties, planned)
         self._current_action = {"heat_pump_on": True}
         self._thermal_params = _PaNS(
-            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
+            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
@@ -84488,7 +84211,7 @@ R.check(
 # 275 two-zone cold lower floor: the cut is blocked when a second zone is below target.
 _ec_zone = _EcCoord()
 _ec_zone._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
 _ec_zone._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=18.0, outdoor_temperature=2.0)
 _ec_zone.arm()
@@ -84502,7 +84225,7 @@ R.check(
 # 275 CMP_BOUND: _other_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
@@ -84775,7 +84498,7 @@ def _df_dhw_command(entity, state, instance, setpoint_c):
         hass=hass, config=EntryConfig.from_mapping({"dhw_setpoint_entity": entity}),
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=_DfNS(outdoor_temperature=2.0), thermal=None,
-        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c, dhw_everyday_max_c=setpoint_c, min_electrical_power=None, max_electrical_power=None), action={}, measured_power_kw=None,
+        params=_DfNS(dhw_setpoint=setpoint_c, dhw_tank_setpoint=setpoint_c, dhw_max_temp=setpoint_c, min_electrical_power=None, max_electrical_power=None), action={}, measured_power_kw=None,
         disinfecting=False,
     )
     return _df_pa.desired(None, inp, "dhw", _DF_T0).dhw_setpoint
@@ -92287,7 +92010,7 @@ class _DsArb:
             timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
             dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
         self.params = SimpleNamespace(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+            dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
             max_electrical_power=5.0)
         # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
         self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
@@ -92577,7 +92300,7 @@ R.check(
     f"{_ds_off_plan}",
 )
 # A later write of another slot, while the pump is off, costs the stop its off time.
-_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_everyday_max_c=50.0)))
+_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_tank_setpoint=50.0)))
 R.check(
     "through the arbiter, a set-point written between the stop and the restart censors the off time; "
     "null control, the same install with no such write keeps it",
@@ -93324,7 +93047,7 @@ class _CpArb:
             timestamps=[_CP_T0], power_schedule=list(power_schedule),
             dhw_power_schedule=[0.0], optimal_setpoints=[21.0],
         )
-        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
+        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
         self._thermal_model = _CpNS(params=self._thermal_params, curve_flow_temp=lambda _o: 34.2)
         self.entry = _pa_entry(entry_id=f"cp{id(self)}")
 
@@ -98509,7 +98232,7 @@ def _dsp_combi_pass(combi):
     """What the candidate pass asks of its planner on a store-buffer install."""
     params = _DspTP(
         buffer_tank_volume=504.0, mixing_valve_mode=_dsp_mv.MODE_SMART_WRITE,
-        dhw_enabled=True, dhw_tank_volume=200.0, dhw_combi_tank_enabled=combi,
+        dhw_enabled=True, dhw_tank_volume=200.0, one_store=combi,
     )
     params.min_electrical_power, params.max_electrical_power = 1.5, 5.5
     cfg = _DspCfg(cycling_cost=0.3)
@@ -98527,18 +98250,14 @@ def _dsp_combi_pass(combi):
         _DspNS(_dhw_coil_wood_forecast=lambda *a: asked.append(None), _build_dhw_requirements=build),
         _dsp_g_raises, lambda *a: 0.0, 5.5, _dsp_g_incumbent,
     )
-    return opt.model.params.dhw_store.combi, out, asked, opt
+    return opt.model.params.one_store, out, asked, opt
 
 
 _dsp_combi_on, _dsp_combi_off = _dsp_combi_pass(True), _dsp_combi_pass(False)
 R.check(
-    "on a combi store the candidate pass asks its planner nothing and returns "
-    "the incumbent, its requirement and its availability in place, on an "
-    "incumbent holding a priced switch",
+    "on a two-tank combi store the candidate pass reaches the banned build like a separate tank",
     _dsp_combi_on[0] is True and _dsp_combi_on[1] is _dsp_g_incumbent
-    and _dsp_combi_on[2] == []
-    and _dsp_combi_on[3]._dhw_requirement is _dsp_leg_req
-    and _dsp_combi_on[3]._space_avail is _dsp_g_avail,
+    and len(_dsp_combi_on[2]) == 2 and _dsp_combi_on[2][1] is not None,
     f"combi {_dsp_combi_on[0]}, {len(_dsp_combi_on[2])} planner call(s)",
 )
 R.check(

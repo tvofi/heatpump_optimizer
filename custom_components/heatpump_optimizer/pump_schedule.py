@@ -163,7 +163,7 @@ def tank_between(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
     have targets of their own, which one house band does not answer for. A wood
     tank the plan does not model holds heat that the plan spends as if it were not there."""
     return bool(params.buffer_is_store and CONF_BUFFER_TANK_VOLUME in config
-                and not params.combi_tank_active and not params.nzone_active
+                and not params.one_store and not params.nzone_active
                 and (params.two_tank_modelled or not params.wood_tank_configured))
 
 

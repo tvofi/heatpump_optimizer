@@ -1590,7 +1590,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
-        **duty_switch.approach_inputs(_reader(inp.hass, inp.config), inp.params),
+        **duty_switch.approach_inputs(_reader(inp.hass, inp.config)),
     )
 
 
@@ -1854,7 +1854,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
-    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "one_store", False),
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step)
     if _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now):
         rec.run_open = rec.run_open or None

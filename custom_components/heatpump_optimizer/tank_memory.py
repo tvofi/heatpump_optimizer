@@ -19,12 +19,12 @@ from homeassistant.util import dt as dt_util
 from . import mixing_valve
 from .const import typed_number
 from .drift import stored_instant, utc_elapsed_seconds
+from .inputs import InputReading
 from .plan_step import PLAN_STEP_MINUTES, covering_index
 from .store import EntryRecord, QuarantiningStore, save_held
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
-    from .inputs import InputReading
     from .optimizer import OptimizationResult
     from .thermal_model import ThermalParameters, ThermalState
 
@@ -105,17 +105,20 @@ def tank_levels(
     result: OptimizationResult | None,
     now: datetime,
     fallback: Fallback | None = None,
+    *,
+    read_lower: bool = True,
 ) -> TankLevels:
     """This cycle's (hot water, buffer) levels and their sources.
 
-    A combi store is one node, so both carry its one level: the buffer probe,
-    else the hot water probe (the same water), else the plan's buffer
-    trajectory, else the hot water rule of ``fallback``. Otherwise each tank
-    seeds alone. Without ``fallback`` an unknown tank stays ``None``.
+    Each tank seeds from its own probe, else the previous plan's trajectory,
+    else ``fallback``. A combi store reads the lower probe only when
+    ``read_lower`` is set (layered and unasked under Option 1B) and two
+    distinct probes are configured. Otherwise the single probe (or the top
+    probe when ``read_lower=False``) seeds hot water, and the buffer follows
+    the previous plan. Without ``fallback`` an unknown tank stays ``None``.
     """
-    if combi:
-        level, source = _tank_seed(buffer if buffer.ok else dhw, result, "buffer_temp_trajectory", now, fallback, "dhw")
-        return TankLevels(level, level, source, source)
+    if combi and (not read_lower or dhw.entity_id is None or buffer.entity_id is None or dhw.entity_id == buffer.entity_id):
+        dhw, buffer = (dhw if dhw.entity_id is not None else buffer), InputReading(buffer.key, None)
     level, source = _tank_seed(dhw, result, "dhw_temp_trajectory", now, fallback, "dhw")
     buffer_level, buffer_source = _tank_seed(buffer, result, "buffer_temp_trajectory", now, fallback, "buffer")
     return TankLevels(level, buffer_level, source, buffer_source)
@@ -188,7 +191,7 @@ class TankMemory(EntryRecord):
                     return None, None
                 rate = store.ua_kw_per_c / store.capacity_kwh_per_c
                 room, assumed = store.ambient_c, store.store_temp_for_tap(params.dhw_min_temp)
-                if params.combi_tank_active:
+                if params.one_store:
                     names = _TANKS
             else:
                 if (not mixing_valve.buffer_modelled(params.two_zone_enabled, params.mixing_valve_mode)

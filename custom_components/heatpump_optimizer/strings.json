@@ -1137,7 +1137,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "The tank is never charged above this, however cheap electricity is.",
-              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model."
+              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer."
             }
           },
           "plant_room": {
@@ -1154,14 +1154,14 @@
           "combi": {
             "name": "Combi tank (hot water from the buffer)",
             "data": {
-              "dhw_combi_tank_enabled": "Hot water is made from the buffer tank",
+              "combi_store": "Combi store (shared tank for heating and hot water)",
               "dhw_combi_tank_type": "How the tank makes hot water",
               "combi_dhw_effectiveness": "Exchanger effectiveness",
               "combi_potable_volume_l": "Drinking water held inside the tank",
               "dhw_combi_legionella_force": "Run the legionella cycle anyway"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Turn on when one tank of heating water serves both the heating and hot water, with no separate hot water tank: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. Needs a throttling mixing valve, a buffer of at least 100 L, hot water on and no wood coil. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K (a 20 °C room assumed). Point the buffer temperature sensor at the tank's middle well: one probe is read as the whole tank's mean. This option is for a mixed combi tank, whose top is not clearly warmer than its bottom. Set up a separated combi tank, whose top is clearly warmer than its bottom (usually by more than 10 degrees), or one with a buffer section under a hot water section, as two tanks instead, and leave this off: the upper part as the hot water tank and the lower part as the buffer tank, each with its own volume and temperature sensor.",
+              "combi_store": "Choose how your combi store behaves when one tank serves both heating and hot water. Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees? Two separate tanks leaves this as separate tanks. Layered plans hot water on top and heating water below (share 0); No clear difference warms the lower zone too (share 0.7); Tank-in-tank models a smaller potable tank inside the larger vessel (share 0).",
               "dhw_combi_tank_type": "Choosing a type fills in the two numbers below; edit them afterwards, or choose Custom to enter your own. Example: a multifunction store with a 40 L coil is Internal coil with 40 L.",
               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
@@ -1760,7 +1760,7 @@
             "data_description": {
               "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
-              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
+              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. On a combi store: together they are the whole tank. Half each if you do not know. Do not enter the whole tank as the buffer.",
               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
             }
           },
@@ -2250,7 +2250,8 @@
       "assistant_one_source": "Fill either the reply field or the AI Task entity, not both.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
       "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
-      "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit."
+      "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit.",
+      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2459,6 +2460,21 @@
       "options": {
         "connect": "Connect ha-nuclear-whatif",
         "decline": "Decline (do not show again)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "Two separate tanks (not a combi store)",
+        "layered": "Yes, hot water on top and heating water below",
+        "uniform": "No clear difference",
+        "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Yes, hot water on top and heating water below",
+        "uniform": "No clear difference",
+        "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
       }
     }
   },
@@ -2818,6 +2834,27 @@
           "scenario_invalid_number": "Enter a currency conversion factor between 0.001 and 1000.",
           "price_entity_empty": "That price sensor is missing or unavailable right now. Choose a price sensor that has a value, or check its integration.",
           "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices."
+        }
+      }
+    },
+    "combi_store_layered": {
+      "title": "Tell us how your combi store behaves",
+      "fix_flow": {
+        "flow_title": "Combi store stratification",
+        "step": {
+          "confirm": {
+            "title": "Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees?",
+            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, the optimizer plans your store as layered (share 0). Answer once how your tank behaves; saving reloads the integration and clears this notice.",
+            "data": {
+              "combi_store": "How does your combi store behave?"
+            },
+            "data_description": {
+              "combi_store": "Choose 'Yes, hot water on top and heating water below' for a layered store (share 0), 'No clear difference' for a mixed store (share 0.7), or 'Tank in tank' (share 0)."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Choose one of the three tank types."
         }
       }
     }

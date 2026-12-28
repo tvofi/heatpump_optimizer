@@ -28,7 +28,7 @@ from .zone_groups import (
 )
 
 if TYPE_CHECKING:
-    from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 #: Bisection steps for a held temperature or heat: 2**-40 of the span
 #: searched, far below any sensor's resolution.
@@ -53,16 +53,6 @@ def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
     """The two-zone room temperature: the floors weighted by area, for the
     scalar step, its batch twin and the valve equilibrium."""
     return upper * area_ratio + lower * (1.0 - area_ratio)
-
-
-def combi_net_floored_kw(store: DhwStore, temp: Any, net_kw: Any, dt_hours: float) -> Any:
-    """A combi store's net hot-water flux ``net_kw`` at ``temp``, the draw in
-    it held to what the store has over ``dt_hours`` above ``store_step``'s
-    cold-water floor (#4649): its own float where that floor is not reached.
-    Elementwise for the batch twin."""
-    held = np.maximum(temp - min(store.inlet_c, store.ambient_c), 0.0) * store.capacity_kwh_per_c
-    loss = store.ua_kw_per_c * (temp - store.ambient_c)
-    return np.maximum(net_kw, np.minimum(loss - held / max(dt_hours, 1e-6), 0.0))
 
 
 def dhw_coil_debit(
@@ -195,26 +185,38 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
 
 
 def tank_charge_rate(
-    p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float, flow_c: float,
-    crossed_kw: Any = None, limits: StepLimits | None = None,
+    p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float,
+    crossed_kw: Any = None,
 ) -> tuple[Any, Any]:
     """The valved tank's rate under its two ceilings, K/h, and the heat they
     refuse, kW: the one clamp of every throttled step, scalar or batch.
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
-    stops at ``pump_heat_stop_c``, ``flow_c`` the water the valve mixes this step, or at the store temperature ``limits`` ask of
-    it where that is higher. What warms the tank without it (a wood fire, a combi store's hot-water side) does not. Of the pump's heat,
+    stops at its maximum outlet; what warms the tank without it (a wood fire) does
+    not. Of the pump's heat,
     ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
     tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess
     never deleted."""
     per_hour = dt_hours if dt_hours > 1e-6 else 1e-6
     dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour
-    stop = p.pump_heat_stop_c(flow_c if limits is None or limits.need_c <= flow_c else limits.need_c) if p.dhw_combi_tank_enabled else p.pump_max_outlet_c
-    if stop is not None:
+    if p.pump_max_outlet_c is not None:
         kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
-        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (stop - T_buf) / per_hour))
+        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))
     return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
+
+
+def buffer_charged(p: ThermalParameters, buffer_c: Any, below_kw: Any, dt_hours: float) -> tuple[Any, Any]:
+    """The buffer tank after ``below_kw`` of a hot-water charge went into it, and what its ceilings refused, kW.
+
+    The store's own heat: no wood tank, no valve and no emitter is on its way, so every walk calls this once
+    beside its space step, floats or a batch, whatever the layout. Clamps through :func:`tank_charge_rate` so
+    both ``buffer_max_temp`` and ``pump_max_outlet_c`` apply identically and a tank read above a ceiling is
+    never dragged down."""
+    c_buf = buffer_capacity(p)
+    kw = np.maximum(0.0, below_kw)
+    rate, refused = tank_charge_rate(p, kw / c_buf, kw, buffer_c, c_buf, dt_hours)
+    return buffer_c + rate * dt_hours, refused
 
 
 def valve_ua(p: ThermalParameters) -> float:
@@ -229,18 +231,12 @@ def valve_ua(p: ThermalParameters) -> float:
 
 
 class StepLimits(NamedTuple):
-    """What bounds one step's delivery: ``direct_limits``' three, and the temperature a disinfection cycle asks of a combi store
-    at the step (``WeatherSeries.store_need_c``), -inf without one. Read by name, so a further bound breaks no reader."""
+    """What bounds one step's delivery: ``direct_limits``' three, read by name."""
 
     ua: float
     ceiling_c: float
     sure: float
-    need_c: float
-
-
-def limits_at(limits: StepLimits | None, need_c: Any, i: int) -> StepLimits | None:
-    """A trajectory's ``limits`` at step ``i``, where a combi store's cycle may ask for a temperature of its own."""
-    return None if limits is None else limits._replace(need_c=float(need_c[i]))
+    need_c: float = -math.inf
 
 
 def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> StepLimits:
@@ -397,7 +393,7 @@ def single_valve_rates(
         )
     dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
     dT_buf, refused = tank_charge_rate(
-        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
+        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours)
     # Off, the slab gets the store's draw exactly as before the source existed.
     q_emitted = q_slab + source_kw if lifted else q_slab
     return q_emitted, dT_buf, refused, source_kw
