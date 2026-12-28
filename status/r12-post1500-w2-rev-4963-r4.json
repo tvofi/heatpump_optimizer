@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4963-r4",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T15:56:15Z"
+  "state": "done",
+  "updated_at": "2026-12-28T16:20:31Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4963-69da87c5@53583a1fc962f7bf89f7250f5b12f730bf0e68f5"
+  ],
+  "note": "Fix review: merge 84d5833db0cb7cd01cb2701d825f99753f93cc40 (bus-nonce 69da87c5f4916fe7ba6f3c607269a79f); 379 dev/audit/harnesses/*.py entries verified, closure.py selftest 137/137, structure.py/policy_lint.mjs/ci_predict 0 UNDER-SCOPED, targeted pinert proof passed"
 }
