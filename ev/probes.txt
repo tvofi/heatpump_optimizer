@@ -1,0 +1,11 @@
+_same(1, True): False
+_same(True, 1): False
+_same(1.0, True): False
+_same(0, False): False
+_same(True, True): True
+_same(1, 1.0): True
+_same([1], [True]): True
+Cross-instance read after c1 early-exit: {'foo'}
+Same-instance 1st lookup after c1 early-exit: set()
+Same-instance 2nd lookup after c1 early-exit: {'foo'}
+Full dict(c2) copy reads nothing: set()
