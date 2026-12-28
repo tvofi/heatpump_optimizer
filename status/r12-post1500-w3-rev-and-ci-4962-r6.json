@@ -1,7 +1,6 @@
 {
-  "job_id": "r12-post1500-w3-rev-and-ci-4962-r6",
   "state": "claimed",
-  "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:43:32Z",
-  "note": "claimed"
+  "worker_conv": "cloud-5",
+  "updated_at": "2026-12-28T22:43:49Z",
+  "note": "claimed by cloud-5"
 }
