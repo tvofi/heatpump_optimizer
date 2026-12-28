@@ -2225,16 +2225,11 @@ R.check(
 _r10bo_elv, _, _, _r10bo_ecoord = _r10bo_run(trajectory=())
 _r10bo_need = getattr(_r10bo_ecoord, "_ctx", _r10bo_ecoord)._thermal_params.buffer_room_temp
 _r10bo_nlv, _, _, _r10bo_ncoord = _r10bo_run(trajectory=(), extra={"mixing_valve_mode": "none"})
-_r10bo_default = type(getattr(_r10bo_ncoord, "_ctx", _r10bo_ncoord)._current_state)(
-).buffer_tank_temperature
+_r10bo_default = type(getattr(_r10bo_ncoord, "_ctx", _r10bo_ncoord)._current_state)().buffer_tank_temperature
 R.check(
-    "R10-BUFFER-OPENLOOP: an empty buffer trajectory assumes a level that needs "
-    "heat on a modelled buffer (unpublished) and leaves an unmodelled one as it is",
-    _r10bo_elv == [_r10bo_need] * 2
-    and _r10bo_ecoord._thermal_view()["buffer_tank_temperature"] is None
-    and _r10bo_nlv == [_r10bo_default, _r10bo_default] == [40.0, 40.0],
-    "modelled=%r assumed=%r unmodelled=%r default=%r"
-    % (_r10bo_elv, _r10bo_need, _r10bo_nlv, _r10bo_default),
+    "R10-BUFFER-OPENLOOP: an empty buffer trajectory assumes a level that needs heat on a modelled buffer (unpublished) and leaves an unmodelled one as it is",
+    _r10bo_elv == [_r10bo_need] * 2 and _r10bo_ecoord._thermal_view()["buffer_tank_temperature"] is None and _r10bo_nlv == [_r10bo_default, _r10bo_default] == [40.0, 40.0],
+    "modelled=%r assumed=%r unmodelled=%r default=%r" % (_r10bo_elv, _r10bo_need, _r10bo_nlv, _r10bo_default),
 )
 # The DHW seed re-expressed through ``_seed_store`` (behaviour unchanged; the
 # R9 D12-s1-01 checks above are its end-to-end control): the seed reaches the
@@ -42194,20 +42189,9 @@ R.check(
 _lg_hold_gap = _lg_coord(dhw_free_disinfection_enabled=True)
 _lg_cycle_obs(_lg_hold_gap, [55.0, 58.0, 59.6])
 R.check(
-    "…raises 'cannot reach temperature' below the 0.5 K hold margin (59.2 °C), "
-    "and none once inside it when only the hold fell short (59.6 °C)",
-    any(
-        i[1] == "dhw_legionella_unreachable"
-        for i in getattr(_lg_gap.hass, "issues", [])
-    )
-    and _lg_hold_gap._legionella.last_cycle == _LG_LAST
-    and _lg_hold_gap._legionella.attempt_peak == 59.6
-    and not any(
-        i[1] == "dhw_legionella_unreachable"
-        for i in getattr(_lg_hold_gap.hass, "issues", [])
-    ),
-    f"59.2 issues={[i[1] for i in getattr(_lg_gap.hass, 'issues', [])]} "
-    f"59.6 issues={[i[1] for i in getattr(_lg_hold_gap.hass, 'issues', [])]}",
+    "…raises 'cannot reach temperature' below the 0.5 K hold margin (59.2 °C), and none once inside it when only the hold fell short (59.6 °C)",
+    any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_gap.hass, "issues", [])) and _lg_hold_gap._legionella.last_cycle == _LG_LAST and _lg_hold_gap._legionella.attempt_peak == 59.6 and not any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_hold_gap.hass, "issues", [])),
+    f"59.2 issues={[i[1] for i in getattr(_lg_gap.hass, 'issues', [])]} 59.6 issues={[i[1] for i in getattr(_lg_hold_gap.hass, 'issues', [])]}",
 )
 # With the flag off the observer credits at 59.0, so nothing is recorded here.
 _lg_gap_off = _lg_coord()
