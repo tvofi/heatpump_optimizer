@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:30:38Z",
+  "updated_at": "2026-12-28T22:35:23Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -10,10 +10,10 @@
     "r12-post1500-w3-fix-and-rev-batch-t-r5"
   ],
   "load_avg": [
-    21.08,
-    19.32,
-    16.31
+    23.47,
+    21.55,
+    18.04
   ],
-  "mem_free_mb": 7201,
+  "mem_free_mb": 2832,
   "note": "busy; 3/3 active"
 }
