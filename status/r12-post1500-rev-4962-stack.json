@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-rev-4962-stack",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T15:18:43Z"
+  "state": "done",
+  "updated_at": "2026-12-28T15:42:28Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4962-4805c9de@d675860067e8616c5c010467e25f84430f96419e"
+  ],
+  "note": "Fix review: blocked 4e8e9bd15dc1584ed5ffb767d0b5b0a227a26106; features_actuation.py:9253 calls removed zone_temps; r12_circulation_tank_stop.py:174 passes removed kwargs; 2 stale mutation ledger pins; merge-corrupted R.section headers in features_model.py; off_restore.async_let_go timeout & remove watch leak"
 }
