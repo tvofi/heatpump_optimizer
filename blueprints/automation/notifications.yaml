@@ -40,7 +40,8 @@ blueprint:
     notify_input_stale:
       name: Input gone stale
       description: >-
-        When a required sensor has not updated for longer than its limit.
+        When a tracked input (required or optional) has not updated for longer
+        than its limit.
       default: true
       selector:
         boolean: {}

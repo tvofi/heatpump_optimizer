@@ -3,11 +3,10 @@
 Backlog item 29. Kept free of Home Assistant imports so it can be unit-tested
 directly, the same way `manual_plan` and `external_heat` are.
 
-**Why this module exists.** The thermal model hard-wires the heat drawn from the
-buffer tank to equal the heat the pump puts in -- `q_rad + q_floor` is
-`rad_fraction * P` plus `(1 - rad_fraction) * P`, which is `P` exactly -- so the
-tank can only ever cool. That is a fair model of a system with *no valve*, where
-whatever the pump makes goes straight to the emitters.
+**Why this module exists.** Without a valve, the thermal model hard-wires the
+heat drawn from the buffer tank to equal pump output (`rad_fraction * P` plus
+`(1 - rad_fraction) * P`), so the tank can only cool. With a throttling valve,
+the model draws by temperature instead.
 
 A mixing valve is precisely the component that breaks it. The valve throttles
 delivery to what the house is asking for, and the surplus has nowhere to go but

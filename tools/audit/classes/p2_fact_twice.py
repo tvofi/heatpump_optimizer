@@ -34,9 +34,9 @@ guard the rule saw.
 
     python3 p2_fact_twice.py --broken         # an unparsable module: exit non-zero, named
     python3 p2_fact_twice.py [--root DIR]     # seams of the tree (default: this repo)
-    python3 p2_fact_twice.py --control        # positive control: every judged site re-found
+    python3 p2_fact_twice.py --control        # positive control: re-finds judged sites; stops if a plant anchor is stale
     python3 p2_fact_twice.py --fixture        # null control: a clean synthetic package -> 0
-    python3 p2_fact_twice.py --perturb [--only F10_record_trust,...]   # one re-introduction per family, +1 each
+    python3 p2_fact_twice.py --perturb [--only F10_record_trust,...]   # one re-introduction per family (not every family yields +1)
     python3 p2_fact_twice.py --json           # seams as JSON
 """
 from __future__ import annotations
@@ -186,7 +186,7 @@ def f04(T):
                 out.append(site("F04_zone_fact", file, n, sym, not ui,
                                 ("a form answer from the stored override, not a topology verdict: `" if ui
                                  else "raw two_zone_mode decides two-zone: `") + _txt(src, n)[:60] + "`"))
-            # (c) options rows of a mode-dependent field
+            # (c) options rows of a mode-dependent field (checks HOUSE_ONLY; ZONE_ONLY is declared above but unused here)
             if isinstance(n, ast.Call) and _callname(n) == "_F" and len(n.args) >= 2 and isinstance(n.args[1], ast.Name):
                 key = n.args[1].id
                 if key in HOUSE_ONLY:
@@ -612,9 +612,9 @@ def counts(seams):
 
 
 # -- positive control -------------------------------------------------------------------
-# Every judged site, as (finding, family, file, symbol-substring). PLANTED rows are the
-# findings whose defect the register tree does not hold (a planted-defect copy, JUDGE.md:14):
-# their control re-plants the claim's one-line defect on a temp copy first.
+# Every judged site, as (finding, family, file, symbol-substring). PLANTED rows
+# re-plant the claim's one-line defect on a temp copy first. control() asserts
+# each anchor matches once and raises AssertionError if a plant anchor is stale.
 JUDGED = [
     ("D1-s3-04", "F01_unbounded_reap", "coordinator.py", "_run_in_process"),
     ("D1-s2-52", "F02_reader_settings", "coordinator.py", "_indoor_humidity_value"),
@@ -822,7 +822,7 @@ def _append(tmp, file, text):
 
 def _apply_perturb(tmp, fam, spec):
     if fam == "F02_reader_settings":
-        # the external-heat reader loses the entry settings (5204's shape -> 9178's)
+        # the external-heat reader loses the entry settings (anchor below may lag coordinator.py)
         f = tmp / PKG_REL / "coordinator.py"
         s = f.read_text()
         old = "InputReader(\n            self.hass,\n            ctx._config,\n            enabled=ctx._config.staleness_watchdog_enabled,\n            scale=ctx._config.staleness_max_age_scale,\n        )"

@@ -12,9 +12,9 @@ backlog is explicit that this needs no new options. The derived facts
 ``ThermalParameters.from_config`` itself, so a picture can never disagree
 with what the model actually believes.
 
-**A slot that is empty is shown empty.** A diagram that silently omits an
-unconfigured sensor looks complete, and "looks complete" is worse than no
-diagram — the whole point is to reveal what is missing.
+**A slot included by ``slot_driven`` that is empty is shown empty.** Empty
+``ASSIGNED_ONLY`` rows are omitted until configured; other unconfigured sensors
+are shown so the diagram reveals what is missing.
 
 Kept free of Home Assistant imports so it can be unit-tested directly, like
 `manual_plan`, `mixing_valve` and `external_heat`.
@@ -838,9 +838,8 @@ _LOOP_RETURNS = {EMITTER_RADIATORS: "Radiator loop return", EMITTER_FAN_CONVECTO
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
     """Every slot's title on this install, by what its probe measures.
 
-    The one table each published row naming a slot reads: the setup
-    diagram's slots and the sensor advisor's candidates. The floor-loop
-    return probe is drawn in the lower-zone box and sits on that zone's
+    Setup-diagram slot titles (``rank_sensor_gaps`` reads ``_SLOTS``
+    directly). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
     emitter loop, so an answer without floor heating names it as such. A buffer the model
     does not run as a store is the system's water, and its probe is titled
     by that role, as the card titles the box (R11 D12 G6).
@@ -1508,7 +1507,8 @@ _ADVISOR_UNPRICED: dict[str, str] = {
 }
 
 #: One replay's shape. 48 steps at the learner's own 0.25 h interval is a
-#: 12 h window -- two of the learner's maximum sample intervals, long enough
+#: 12 h window -- eight times ``HOUSE_LOSS_MAX_SAMPLE_HOURS`` (1.5 h) and
+#: twice ``DHW_COOLING_MAX_SAMPLE_HOURS`` (6 h), long enough
 #: that every band below has visibly separated the trajectories. The power
 #: is the install's own measured mean where history exists, and half the
 #: configured maximum otherwise: the duty a plan actually holds over an
