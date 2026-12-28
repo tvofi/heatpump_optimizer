@@ -8863,6 +8863,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_pr4962_pins().items():
+        R.check(f"R12-MUTATION pr4962 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9173,6 +9175,86 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
         "breach cost sums positive gaps only and empty is zero": (
             dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
+    }
+
+
+def _r12_pr4962_pins() -> dict[str, bool]:
+    """Pin away._planned_fields, rooms.highest_target_c, pump_schedule.tank_stop, and off_restore.async_let_go."""
+    from heatpump_optimizer import away, off_restore, pump_arbiter, pump_schedule as ps, rooms as rooms_mod
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    _ = pump_arbiter  # registers pump_arbiter_supply stop=True consumer
+
+    t0 = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+    t_ret = t0 + timedelta(hours=10)
+    opt_cfg = OptimizationConfig(horizon_hours=24.0)
+    planned = away._planned_fields(opt_cfg, away.AwayState(active=True, return_time=t_ret, hours_until_return=10.0), (0.0,))
+    away_ok = (isinstance(planned, dict)
+               and planned.get("away_until") == t_ret - timedelta(hours=away.RECOVERY_MARGIN_HOURS)
+               and isinstance(planned.get("away_band"), dict))
+
+    r_hi = rooms_mod.RoomReading("climate.a", 21.0, target_c=25.0, hvac_mode="heat")
+    r_lo = rooms_mod.RoomReading("climate.b", 21.0, target_c=19.0, hvac_mode="heat")
+    rooms_ok = rooms_mod.highest_target_c([r_hi], 22.0) == 22.0 and rooms_mod.highest_target_c([r_lo], 22.0) == 19.0
+
+    house = ps.TankHouse(allowed=True, rails=((22.0, 20.0),), outdoor_c=5.0, fired_c=35.0, ceiling_c=45.0, target_c=21.0, top_c=22.0)
+    was = ps.TankStop(False, t0, exercising=True)
+    t_end = t0 + timedelta(seconds=ps.EXERCISE_S)
+    stop_ok = (ps.tank_stop(house, was, t0 + timedelta(seconds=ps.EXERCISE_S - 1)) is was
+               and ps.tank_stop(house, was, t_end) == ps.TankStop(True, t_end))
+
+    async def _run_let_go() -> tuple[bool, bool, bool]:
+        async def _prep(eid: str, off_by_user: bool = False):
+            hass = FakeHass({"switch.hp": FakeState("on")})
+            entry = FakeEntry(data={"heat_pump_switch_entity": "switch.hp"}, entry_id=eid)
+            cfg = EntryConfig.from_mapping(entry.data)
+            await off_restore.async_arm(hass, entry, cfg, "pump_arbiter_supply")
+            st = FakeState("off")
+            if off_by_user:
+                st.context = SimpleNamespace(user_id="alice")
+                st.last_changed = st.last_updated = t0
+            hass.states.set("switch.hp", st)
+            calls = []
+            real = hass.services.async_call
+
+            async def rec(domain, service, data=None, **kw):
+                calls.append((domain, service, dict(data or {})))
+                if service == "turn_on":
+                    hass.states.set("switch.hp", FakeState("on"))
+                return await real(domain, service, data, **kw)
+
+            hass.services.async_call = rec
+            return hass, entry, cfg, calls
+
+        # 1. stop restores armed stop=True switch (kills 822 GUARD_OFF, 826 GUARD_OFF)
+        hass1, entry1, cfg1, calls1 = await _prep("gp_4962_stop")
+        await off_restore.async_let_go(hass1, entry1, cfg1, "stop")
+        restored_ok = any(s == "turn_on" for _d, s, _p in calls1) and "pump_arbiter_supply" not in off_restore.diagnostics(entry1)["armed"]
+
+        # 2. exact deadline boundary now == let_go_by returns early without restoring (kills 816 CMP_BOUND, 816 GUARD_OFF)
+        hass2, entry2, cfg2, calls2 = await _prep("gp_4962_deadline")
+        held2 = await off_restore._armed_record(hass2, entry2)
+        loop = asyncio.get_running_loop()
+        held2.let_go_by = 1234.5
+        with mock.patch.object(loop, "time", return_value=1234.5):
+            await off_restore.async_let_go(hass2, entry2, cfg2, "stop")
+        deadline_ok = calls2 == [] and "pump_arbiter_supply" in off_restore.diagnostics(entry2)["armed"]
+
+        # 3. remove disarms user-turned-off unwatched switch so it is not turned back on (kills 820 GUARD_OFF)
+        hass3, entry3, cfg3, calls3 = await _prep("gp_4962_remove", off_by_user=True)
+        await off_restore.async_let_go(hass3, entry3, cfg3, "remove")
+        remove_ok = calls3 == [] and "pump_arbiter_supply" not in off_restore.diagnostics(entry3)["armed"]
+
+        return restored_ok, deadline_ok, remove_ok
+
+    restored_ok, deadline_ok, remove_ok = asyncio.run(_run_let_go())
+    return {
+        "away._planned_fields returns away_until and away_band when return falls inside horizon": away_ok,
+        "rooms.highest_target_c clamps thermostat target to top_c": rooms_ok,
+        "pump_schedule.tank_stop ends exercising at exact EXERCISE_S boundary": stop_ok,
+        "off_restore.async_let_go restores armed stop switch on stop": restored_ok,
+        "off_restore.async_let_go returns early at exact let_go_by deadline": deadline_ok,
+        "off_restore.async_let_go disarms user-switched-off hold on remove": remove_ok,
     }
 
 

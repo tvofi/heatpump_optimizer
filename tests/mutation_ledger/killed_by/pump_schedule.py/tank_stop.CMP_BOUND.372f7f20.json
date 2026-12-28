@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:tank_stop CMP_BOUND 372f7f20",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return was if wanted and age_s < EXERCISE_S else TankStop(wanted, now)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return was if wanted and age_s <= EXERCISE_S else TankStop(wanted, now)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
