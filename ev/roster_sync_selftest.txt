@@ -1,0 +1,1 @@
+roster_sync self-test: 106 checks, 0 failed

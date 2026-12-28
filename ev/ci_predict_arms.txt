@@ -1,0 +1,43 @@
+=== ci_predict --only orphans ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only layout ===
+PREDICT tests / fast (3.14) LAYOUT new-reference: dev/governance/roles/orchestrator.md cites retired path docs/decisions/: GitHub parses both the PR body and the merge commit (`docs/decisions/0010-merge-commits-on-main.md`; default body is the
+CI PREDICT: a LAYOUT refusal is repaired in the diff as `python3 -I tests/layout.py --guard` names it: a re-added moved path goes where it lives, a citation is re-pointed to its new path, and a new file goes where tests/layout.json says
+CI PREDICT: 1 predicted red(s) on tests / fast (3.14) against b1664ef07e3f -- repair before the handoff; the lines above name each arm's repair
+rc=1
+=== ci_predict --only privacy ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only wiring ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only agreement ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only left-inert ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only inert-siblings ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only no-recording ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only under-scoped ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only selftest-scope ===
+=== ci_predict --only left-inert ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only inert-siblings ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only no-recording ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only under-scoped ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against b1664ef07e3f (a data-file read is not seen)
+rc=0
+=== ci_predict --only selftest-scope ===

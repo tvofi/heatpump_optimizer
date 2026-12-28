@@ -1,0 +1,2 @@
+    new-reference: dev/governance/roles/orchestrator.md cites retired path docs/decisions/: GitHub parses both the PR body and the merge commit (`docs/decisions/0010-merge-commits-on-main.md`; default body is the
+layout: GUARD: 1 refusal(s) against b1664ef07e3f

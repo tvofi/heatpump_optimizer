@@ -1,0 +1,20 @@
+  ok   jobs: without the box script's table that is said
+  ok   jobs: one real start of Home Assistant, the last job
+  ok   jobs: the box script's required steps are held against the plan
+  ok   jobs: a file without that table is an error
+  ok   track: mixing Track A and Track B refuses by default
+  ok   track: mixing Track A with tests/ (coverage lane) refuses by default
+  ok   track: --allow-mixed admits both tracks
+  ok   track: --track A keeps only Track A and leaves Track B
+  ok   track: --track B keeps only Track B and leaves Track A
+  ok   track: null control, pure Track A passes
+  ok   track S: budget raise, code-owned policy, and claimed_drift emit SERIAL and are excluded
+  ok   track S: null controls (budget lower, non-claim golden) are NOT excluded as SERIAL
+  ok   size cap: --max-prod-files=1 splits second production member into LEFT
+  ok   size cap: --max-prod-loc=15 splits second production member into LEFT
+  ok   size cap: null control within default caps keeps both members
+  ok   track B plan writes json with track=B
+  ok   track B build succeeds cleanly
+  ok   check: refuses missing constituent Fixes (#702 from handoff-body, #703 from roster) AND failing mutation gate
+  ok   check: null control with all constituent closing refs and clean --max 0 mutation gate passes
+batch_build self-test: 156 checks, 0 failed
