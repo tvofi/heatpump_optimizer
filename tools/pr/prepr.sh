@@ -851,7 +851,7 @@ PY
   fi
   out=$(PYTHONPATH=tests/hastub python3 tests/closure.py check --in-dir "$1" --partial 2>&1) && {
     echo "scoped recordings are covered"; return 0; }
-  echo "$(printf '%s\n' "$out" | grep -m1 'UNDER-SCOPED\|NOT A FILE') -- run \`./tests/derive_closures.sh --single <script>\` for each UNDER-SCOPED script and commit tests/closures.json, the commit closures-autofix would push"
+  echo "$(grep -m1 'UNDER-SCOPED\|NOT A FILE' <<< "$out") -- $(python3 tools/pr/ci_predict.py --closure-remedy <<< "$out")"
   return 1
 }
 
@@ -3407,17 +3407,23 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   st "$(row_red rowedit rowadd "$CLM/req-unread")" 1 "and still owes it when the diff edits a row the base had (null control)"
   st "$(row_red rowedit rowadd "$CLM/req-gate")" 0 "under a read required set, delivery-status is owed nothing even on an edited base row (tvofi 2026-11-07)"
 
-  mkdir "$CLM/ok" "$CLM/under" "$CLM/dead"
+  mkdir "$CLM/ok" "$CLM/under" "$CLM/dead" "$CLM/over" "$CLM/fast" "$CLM/mixed"
   python3 - "$CLM" <<'PY'
 import json, pathlib, subprocess, sys
 d = pathlib.Path(sys.argv[1])
+cl = json.loads(pathlib.Path("tests/closures.json").read_text())["closures"]
+tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
+def make_rec(s, over=None):
+    files = cl[s]
+    extra = next(f for f in tracked if f not in files and f.endswith(".md"))
+    rec = {"script": s, "rc": 0, "seconds": 0.1, "files": files, "spawned": [], "how": "audithook+sys.modules", "argv": [s]}
+    return dict(rec, **({"files": files + [extra]} if over is None else over))
 s = "tests/wood_advisor.py"
-files = json.loads(pathlib.Path("tests/closures.json").read_text())["closures"][s]
-extra = next(f for f in subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
-             if f not in files and f.endswith(".md"))
-rec = {"script": s, "rc": 0, "seconds": 0.1, "files": files, "spawned": [], "how": "audithook+sys.modules", "argv": [s]}
-for sub, over in (("ok", {}), ("under", {"files": files + [extra]}), ("dead", {"rc": 3, "files": files + [extra]})):
-    (d / sub / "wood_advisor.py.json").write_text(json.dumps(dict(rec, **over)))
+for sub, over in (("ok", {}), ("under", None), ("dead", {"rc": 3, "files": make_rec(s)["files"]})):
+    (d / sub / "wood_advisor.py.json").write_text(json.dumps(make_rec(s, over)))
+for sub, sc in (("over", "tests/entities.py"), ("fast", "tests/golden.py")):
+    (d / sub / (pathlib.Path(sc).name + ".json")).write_text(json.dumps(make_rec(sc)))
+    (d / "mixed" / (pathlib.Path(sc).name + ".json")).write_text(json.dumps(make_rec(sc)))
 PY
   printf '#!/bin/bash\n[ -n "${CALLLOG:-}" ] && printf '"'"'%%s\\n'"'"' "$1" >> "$CALLLOG"\nmkdir -p "$5"\nif [ "$1" = "--scripts-from" ]; then\n  while read -r s; do\n    [ -n "$s" ] || continue\n    cp "$FIXTURE_REC/$(basename "$s").json" "$5/"\n    [ -n "${PYLOG:-}" ] && printf '"'"'%%s\\n'"'"' "${PYTHON-}" >> "$PYLOG"\n  done < "$2"\nelse\n  cp "$FIXTURE_REC/$(basename "$2").json" "$5/"\n  [ -n "${PYLOG:-}" ] && printf '"'"'%%s\\n'"'"' "${PYTHON-}" >> "$PYLOG"\nfi\nexit 0\n' > "$CLM/rec.sh"; chmod +x "$CLM/rec.sh"
   # The recording arms below drive the recorder, so they name the off-Linux
@@ -3427,6 +3433,25 @@ PY
   got=$(closures_at cl ok); st "$got" '0:scoped recordings are covered' "6b passes a scoped script its committed closure covers (null control)"
   got=$(closures_at cl under); st "$got" '1:UNDER-SCOPED' "6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED"
   got=$(closures_at cl dead); st "$got" '1:failed while being recorded' "6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED"
+  # P849: closures_verdict delegates to ci_predict.py --closure-remedy so a
+  # script above gate_lock.LEASE_SECONDS names closures-autofix instead of --single.
+  cp "$CLM/r/tools/pr/ci_predict.py" "$CLM/ci_predict.bak"
+  cp tools/pr/ci_predict.py "$CLM/r/tools/pr/ci_predict.py"
+  got=$(cd "$CLM/r" && closures_verdict "$CLM/over" 2>&1); r=$?
+  st "$r" 1 "6b verdict refuses an oversized UNDER-SCOPED recording (tests/entities.py)"
+  case "$got" in *closures-autofix*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *--single*|*derive_closures.sh*) r=1 ;; esac
+  st "$r" 0 "6b verdict directs tests/entities.py (> LEASE_SECONDS) to closures-autofix only, never --single ($got)"
+  got=$(cd "$CLM/r" && closures_verdict "$CLM/fast" 2>&1); r=$?
+  st "$r" 1 "6b verdict refuses a fast UNDER-SCOPED recording (tests/golden.py)"
+  case "$got" in *'derive_closures.sh --single tests/golden.py'*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *'wait for CI'*) r=1 ;; esac
+  st "$r" 0 "6b verdict keeps --single for tests/golden.py (<= LEASE_SECONDS, null control) ($got)"
+  got=$(cd "$CLM/r" && closures_verdict "$CLM/mixed" 2>&1); r=$?
+  case "$got" in *'derive_closures.sh --single tests/golden.py'*'closures-autofix'*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *'--single tests/entities.py'*) r=1 ;; esac
+  st "$r" 0 "6b verdict splits mixed fast+oversized scripts ($got)"
+  mv "$CLM/ci_predict.bak" "$CLM/r/tools/pr/ci_predict.py"
   # `sk`, not `rec`: the inert_reads rule (#2109's fix) makes a NEW file
   # under docs/ reach tests/doc_claims.py's recorded read (docs/site/ is one
   # level below its parent), so `rec` -- a delivery row under docs/, kept for
@@ -3604,7 +3629,7 @@ EOF
     && $G checkout -q -b pfunc origin/main && echo "X = 1" > custom_components/heatpump_optimizer/zz_planted.py \
     && printf '\n\ndef _zz_planted():\n    from . import zz_planted\n    return zz_planted.X\n' >> custom_components/heatpump_optimizer/away.py \
     && $G add -A && $G commit -qm pfunc \
-    && $G checkout -q -b pinert origin/main && echo "# planted" > dev/audit/harnesses/zz_planted.py \
+    && $G checkout -q -b pinert origin/main && echo "# planted" > dev/audit/harnesses/zz_planted.mjs \
     && $G add -A && $G commit -qm pinert \
     && $G checkout -q -b pexsib origin/main && echo "# planted" >> tools/audit/seat/ci_critpath.py \
     && PYTHONPATH=tests/hastub python3 -c "import sys,json;sys.path[:0]=['tests'];import closure as c;p=json.loads(c.CLOSURES.read_text());p['inert_reads']['tests/zz_reader.py']=['tools/audit/seat/'+n+'.py' for n in ('record_row','roster_lib','tmp_paths')];c.write_closures(c.CLOSURES,p)" \
@@ -3643,11 +3668,11 @@ EOF
   st $? 0 "6d predicts UNDER-SCOPED for a new import from a file a closure lists"
   got=$(predict_at pfunc); grep -q 'PREDICT tests / closures .*UNDER-SCOPED' <<<"$got"
   st $? 1 "6d predicts no UNDER-SCOPED for an import inside a function, which runs only when called (null control)"
-  got=$(predict_at pinert); grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.py' <<<"$got"
+  got=$(predict_at pinert); grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.mjs' <<<"$got"
   st $? 0 "6d predicts INERT READS for a new harness beside the ones a glob-reading script lists"
   got=$(cd "$PDX/r" && git checkout -q pinert \
     && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main --apply-inert 2>&1; echo "rc=$?")
-  grep -q '^APPLIED inert_reads tests/harness_headers.py: dev/audit/harnesses/zz_planted.py$' <<<"$got" \
+  grep -q '^APPLIED inert_reads tests/harness_headers.py: dev/audit/harnesses/zz_planted.mjs$' <<<"$got" \
     && grep -q '^rc=0$' <<<"$got"
   st $? 0 "--apply-inert writes the predicted entry, and the prediction then clears"
   (cd "$PDX/r" && PYTHONPATH=tests/hastub python3 -c "import sys,json;sys.path[:0]=['tests'];import closure;p=closure.CLOSURES;sys.exit(len(closure.layout_errors(json.loads(p.read_text()),p.read_text())))")
@@ -3698,7 +3723,7 @@ EOF
   printf 'body\n' > "$PDX/BODY.md"
   bpush() { (cd "$PDX/r" && git checkout -q -f "$1" && bash "$OLDPWD/tools/audit/seat/body_push.sh" "zz-$1" "$PDX/BODY.md" 2>&1; echo "rc=$?"; git --git-dir="$PDX/bodies.git" for-each-ref --format='ref %(refname)' "refs/heads/handoff-body/zz-$1"); }
   got=$(bpush pinert)
-  grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.py' <<<"$got" && grep -q '^rc=1$' <<<"$got" && ! grep -q '^ref ' <<<"$got"
+  grep -q 'PREDICT tests / closures .*INERT READS tests/harness_headers.py: dev/audit/harnesses/zz_planted.mjs' <<<"$got" && grep -q '^rc=1$' <<<"$got" && ! grep -q '^ref ' <<<"$got"
   st $? 0 "body_push refuses the probe head (a new harness, no inert_reads line) and pushes no body (M2)"
   (cd "$PDX/r" && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main --apply-inert >/dev/null 2>&1 && git commit -qam 'closures: the probe harness (inert read)')
   got=$(cd "$PDX/r" && bash "$OLDPWD/tools/audit/seat/body_push.sh" zz-pinert "$PDX/BODY.md" 2>&1; echo "rc=$?")
