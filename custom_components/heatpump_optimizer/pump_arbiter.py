@@ -174,6 +174,8 @@ from .const import (
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
+    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
     CONF_POWER_ENTITY,
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY,
@@ -283,15 +285,12 @@ FEEDBACK_WINDOW = timedelta(minutes=3)
 #: controller's start programme (about 3 minutes at a fixed speed, measured
 #: on the reporting install) is not a response to the target.
 FEEDBACK_START_HOLD = timedelta(minutes=5)
-#: How far the target moves per minute outside the deadband, K. Time-based,
-#: not per pass: passes come from the cycle, the tick and the listener.
-FEEDBACK_RATE_K_PER_MIN = 0.2
-#: The deadband on the draw error: this share of the planned level, or of
-#: the band's floor where the plan asks less, so a sub-minimum level gets no
-#: narrower band than the modulation floor's. Inside it the target is held,
-#: not re-anchored to the rising inlet.
+#: The target over the controlled temperature for each kW the draw is under the level, K.
+FEEDBACK_K_PER_KW = 1.0
+#: How far over its floor the loop aims a pump booked at or under it: at the floor it stops once the target is
+#: under its water.
 FEEDBACK_DEADBAND_SHARE = 0.1
-#: How far below the inlet the loop may wind the target down, K. A controller
+#: How far below the controlled temperature the loop may wind the target down, K. A controller
 #: stops a running compressor when its inlet reaches target plus its heating
 #: hysteresis, a setting whose minimum is 0.5 K on the reporting firmware
 #: (3.92.3; #3372 comment 6756915104, which also says not to assume 2 K, and
@@ -300,10 +299,8 @@ FEEDBACK_DEADBAND_SHARE = 0.1
 #: any permitted hysteresis, because a loop write is sent even when it moves
 #: less than :data:`SETPOINT_TOLERANCE` (:func:`_note_sent`).
 FEEDBACK_DOWN_K = 0.3
-#: After a stop the loop caused, how much closer to the inlet than the gap
-#: that stopped the compressor the target is held for the rest of this
-#: arbiter state's life, K: two 0.1 K entity steps.
-FEEDBACK_STOP_MARGIN_K = 0.2
+#: The most a sensor and the pump's own reading are taken to differ, K.
+FEEDBACK_OFFSET_K = 1.5
 #: Past the gate by any amount the entity's step rounding does not absorb,
 #: so the loop's lowest write is the gate plus one entity step (I2).
 FEEDBACK_GATE_CLEAR_K = 0.01
@@ -524,7 +521,7 @@ def _space_limit_c(inp: ArbiterInputs) -> float | None:
 
 def _space_target(
     inp: ArbiterInputs, result: Any, now: datetime, duty: str | None, *, boosted: bool,
-    sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None,
+    sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None, rec: Any = None,
 ) -> float | None:
     """The plan's own space set-point for ``duty``; see :func:`_flow_target`.
 
@@ -534,7 +531,7 @@ def _space_target(
     entity = _entities(inp.config)["space_setpoint"]
     if _flow_unit(inp.config):
         log_held(inp.hass, f"space_target_flow_declared:{entity}", False)
-        return _flow_target(inp, duty, now, boosted=boosted, sweep_floor_c=sweep_floor_c, settle=settle)
+        return _flow_target(inp, duty, now, boosted=boosted, sweep_floor_c=sweep_floor_c, settle=settle, rec=rec)
     room = _planned_room(result, now)
     low = setpoint_range_c(inp.hass, entity)[0]
     # An "indoor" entity that cannot hold the room target is a flow set-point
@@ -554,12 +551,13 @@ def _space_target(
     return _bounded(inp, "space_setpoint", room if lifted is None else lifted)
 
 
-def _step_kw(result: Any, now: datetime) -> float | None:
-    """The plan's space power for the step covering ``now``, or ``None``."""
-    return finite_float(_planned_room(result, now, "power_schedule"))
+def _step_kw(result: Any, now: datetime, rec: Any = None, cfg: Any = None) -> float | None:
+    """The level the heating leg runs at for the step covering ``now``, kW, or ``None`` (#4654)."""
+    i = plan_step_index(result, now)
+    return None if i is None else duty_switch.heating_level_kw(result, i, rec, cfg)
 
 
-def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
+def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool, rec: Any = None) -> float | None:
     """The space level a heating step's flow set-point maps (:func:`_flow_target`), kW.
 
     The experiment's commanded power (:func:`_experiment_kw`); under a boost
@@ -571,7 +569,7 @@ def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
         return kw
     if boosted:
         return finite_float(_band_kw(inp)[1])
-    return _step_kw(inp.plan, now)
+    return _step_kw(inp.plan, now, rec, EntryConfig.from_mapping(inp.config))
 
 
 def _experiment_kw(inp: ArbiterInputs) -> float | None:
@@ -771,7 +769,7 @@ def _boost_ceiling_c(inp: ArbiterInputs) -> float | None:
 
 def _flow_target(
     inp: ArbiterInputs, duty: str | None, now: datetime, *, boosted: bool = False,
-    sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None,
+    sweep_floor_c: float | None = None, settle: flow_anchor.Served | None = None, rec: Any = None,
 ) -> float | None:
     """A flow set-point per duty: heat, gate, or the fallback's hold.
 
@@ -791,7 +789,7 @@ def _flow_target(
     if duty == "space" and inp.mode == MODE_COMFORT:
         duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)
     if duty in ("space", "both"):
-        m = _map_inputs(inp, now, boosted, sweep_floor_c, settle)
+        m = _map_inputs(inp, now, boosted, sweep_floor_c, settle, rec)
         return _bounded(
             inp,
             "space_setpoint",
@@ -829,7 +827,7 @@ class MapInputs(NamedTuple):
 
 def _map_inputs(
     inp: ArbiterInputs, now: datetime, boosted: bool, sweep_floor_c: float | None = None,
-    settle: flow_anchor.Served | None = None,
+    settle: flow_anchor.Served | None = None, rec: Any = None,
 ) -> MapInputs:
     """The level, band, heat ceiling and floor a heating step maps, read once
     for the write (:func:`_flow_target`) and the pass record (:func:`_pass_record`).
@@ -844,7 +842,7 @@ def _map_inputs(
     anchor = live if settle is None else settle.anchor_c(
         live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
     floor_c = min(_floor_on_c(inp, c) for c in (live, anchor)) if sweep_floor_c is None else sweep_floor_c
-    return MapInputs(_level_kw(inp, now, boost_c is not None), p_min, p_max, heat_c, floor_c, boost_c is not None)
+    return MapInputs(_level_kw(inp, now, boost_c is not None, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
 
 
 def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
@@ -853,7 +851,7 @@ def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
     return _as_target(inp.config, FLOW_HOLD_C) if floor_c is None else floor_c
 
 
-def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any) -> bool:
+def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: Any, rec: Any = None) -> bool:
     """Whether this pass's water target (the caller's water unit) is the loop's.
 
     An Auto or Economy space-only step below the band top, on an install with a power meter and the option on,
@@ -863,7 +861,7 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
     cfg = EntryConfig.from_mapping(inp.config)
     if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
         return False
-    planned, top = _step_kw(inp.plan, now), _band_kw(inp)[1]
+    planned, top = _step_kw(inp.plan, now, rec, cfg), _band_kw(inp)[1]
     return bool(
         not defrost_interval(inp.defrosting) and _experiment_kw(inp) is None
         and not boosts.active(boost.CHANNEL_SPACE, now)
@@ -871,100 +869,83 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
     )
 
 
-def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool) -> float | None:
-    """The space water target under the power-feedback loop, else ``base``.
+def _controlled_c(inp: ArbiterInputs) -> float | None:
+    """The temperature the pump's own loop holds at the target, degC: the return, or on a flow target the supply."""
+    key = CONF_HEAT_PUMP_RETURN_TEMP_ENTITY if _return_unit(inp.config) else CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY
+    return _flow_inlet_c(inp, (key,))
 
-    ``base`` is today's open-loop target (:func:`_flow_target`). While the
-    compressor runs on a qualifying pass (``on``, :func:`_feedback_on`), the
-    target moves by :data:`FEEDBACK_RATE_K_PER_MIN` against the error
-    between the windowed measured draw and the planned level, is held inside
-    the deadband instead of re-anchored to the rising inlet, and stays
-    within :func:`_feedback_bounds`. A run's first
-    :data:`FEEDBACK_START_HOLD` writes ``base``, so its first write is
-    today's. A stop on a qualifying pass keeps the run (:func:`_kept`); any
-    other pass, a longer stop or a missing inlet resets it.
-    """
-    inlet = _flow_inlet_c(inp) if on else None
-    if base is None or inlet is None:
-        held.feedback = None
+
+def _feedback_stopped(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, base: float, was_running: bool, switch: Any) -> float:
+    if not was_running and utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
+        rec.ask_k = None
+    _learn_offset(held, rec, now, 0.0)
+    if was_running:
+        rec.start = now
+    rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
+    if utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return base
-    power = finite_float(inp.measured_power_kw)
-    rec = held.feedback
-    if rec is not None and utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds():
-        rec = None  # passes that skipped the loop: a cooling or switched-off pump
-    stopped = power is not None and power < ran_kw(inp)
-    if power is None or (stopped and not _kept(rec, now)):
-        if rec is not None and rec.running:
-            _note_stop(held, rec, inlet, base)
-        held.feedback = FeedbackRun(now, base, now)
-        return base
-    rec = held.feedback = rec or FeedbackRun(now, base, now)
-    minutes = _sampled(held, rec, now, None if stopped else power, inlet, base)
-    if utc_elapsed_seconds(now, rec.start) < FEEDBACK_START_HOLD.total_seconds():
-        rec.w_c, rec.sent_c = base, None
-        return base
-    lo, hi = _feedback_bounds(held, rec, inp, inlet)
-    rec.w_c = min(max(_nudged(rec, inp, now, minutes), lo), hi)
-    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=lo, hi=hi)
+    lift, low_lim = _bounded(inp, "space_setpoint", _map_inputs(inp, now, False, rec=switch).floor_c), _setpoint_limits_c(inp)[0]
+    return base if lift is None else min(base, lift if low_lim is None else max(lift, low_lim))
+
+
+def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: datetime, base: float, level: float, aim: float, draw: float, was_running: bool) -> float | None:
+    _learn_offset(held, rec, now, draw)
+    level += held.offset_k
+    if not was_running:
+        rec.start = now
+    lo, hi = _feedback_bounds(rec, inp, level)
+    rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
+    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=rec.w_c, hi=hi)
+    wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
+    rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
     _note_sent(held, rec, out, base)
     return out
 
 
-def _sampled(held: ArbiterState, rec: FeedbackRun, now: datetime, power: float | None, inlet: float, base: float) -> float:
-    """Fold one pass into ``rec``'s window, a stopped one (``power`` None) as zero
-    draw, noting the stop once; the minutes since the last pass."""
-    if power is None and rec.running:
-        _note_stop(held, rec, inlet, base)
-        rec.stopped = now
-    elif power is not None:
-        rec.stopped = None
-    rec.samples.append((now, power or 0.0))
-    while utc_elapsed_seconds(now, rec.samples[0][0]) > FEEDBACK_WINDOW.total_seconds():
-        rec.samples.popleft()
-    minutes = max(0.0, utc_elapsed_seconds(now, rec.seen)) / 60.0
-    rec.running, rec.seen = power is not None, now
-    return minutes
+def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
+    """The space water target under the power-feedback loop, else ``base``, today's open-loop target.
+
+    The pump speeds up while the target is over the temperature it controls and slows down while it is under it. So
+    the target is that temperature plus :data:`FEEDBACK_K_PER_KW` for each kW the draw is under the level. A pump
+    that does not run is asked for the lift that starts it, and for ``base`` after :data:`FEEDBACK_START_HOLD`."""
+    level, power = _controlled_c(inp) if on else None, finite_float(inp.measured_power_kw)
+    low, top = (finite_float(kw) or 0.0 for kw in _band_kw(inp))
+    aim = max(_step_kw(inp.plan, now, switch, EntryConfig.from_mapping(inp.config)) or 0.0, (1 + FEEDBACK_DEADBAND_SHARE) * low)
+    if base is None or level is None or power is None or aim >= top:
+        held.feedback = None
+        return base
+    rec = held.feedback
+    if rec is not None and utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds():
+        rec = None  # passes that skipped the loop: a cooling or frost-held pump
+    rec = held.feedback = rec or FeedbackRun(now, base, now)
+    draw = power if power >= ran_kw(inp) else 0.0
+    if not draw:
+        return _feedback_stopped(held, rec, inp, now, base, rec.running, switch)
+    return _feedback_running(held, rec, inp, now, base, level, aim, draw, rec.running)
 
 
-def _kept(rec: FeedbackRun | None, now: datetime) -> bool:
-    """A stop keeps ``rec`` and its target for one window (D16-s2-04)."""
-    return rec is not None and (rec.running or rec.stopped is not None and (
-        utc_elapsed_seconds(now, rec.stopped) <= FEEDBACK_WINDOW.total_seconds()))
+def _learn_offset(held: ArbiterState, rec: FeedbackRun, now: datetime, draw: float) -> None:
+    """Move the offset between the reading and the pump's own by what a pump did not follow.
+
+    A draw that went the way the last target asked says the reading is right. One that did not, or a pump that
+    stopped, moves the offset the way it was asked, at most :data:`FEEDBACK_DOWN_K` in each start hold."""
+    minutes = min(max(0.0, utc_elapsed_seconds(now, rec.seen)), FEEDBACK_WINDOW.total_seconds())
+    ask = rec.ask_k if draw or rec.ask_k is None else FEEDBACK_DOWN_K
+    if ask is not None and (not draw or ask * (draw - rec.draw_kw) <= 0):
+        step = min(max(ask, -FEEDBACK_DOWN_K), FEEDBACK_DOWN_K) * minutes / FEEDBACK_START_HOLD.total_seconds()
+        held.offset_k = min(max(held.offset_k + step, -FEEDBACK_OFFSET_K), FEEDBACK_OFFSET_K)
+    rec.seen, rec.draw_kw, rec.running = now, draw, bool(draw)
 
 
-def _nudged(rec: FeedbackRun, inp: ArbiterInputs, now: datetime, minutes: float) -> float:
-    """``rec.w_c`` moved against the draw error, or held inside the deadband.
-
-    The plan's ``power_schedule`` is electrical kW, the unit of the band it
-    is mapped on (:func:`_band_kw`) and of the meter.
-    """
-    planned = float(_step_kw(inp.plan, now) or 0.0)
-    floor = finite_float(_band_kw(inp)[0]) or 0.0
-    error = sum(kw for _at, kw in rec.samples) / len(rec.samples) - planned
-    if abs(error) <= FEEDBACK_DEADBAND_SHARE * max(planned, floor):
-        return rec.w_c
-    return rec.w_c - math.copysign(FEEDBACK_RATE_K_PER_MIN * minutes, error)
-
-
-def _feedback_bounds(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, inlet: float) -> tuple[float, float]:
-    """``(lo, hi)`` the loop's target stays within, °C.
-
-    Never more than :data:`FEEDBACK_DOWN_K` below the inlet, nor past a stop
-    bound, a controller cut or the controller's own limits where their
-    sensors are read (:func:`_setpoint_limits_c`), nor at the gate (I2);
-    never above the ceiling.
-
-    The gate is the value a step that does not heat writes, so a heating
-    write at or below it tells the controller the step is off. A cut under the lowest heating write
-    (:func:`_heating_floor_c`) is left out; the upper limit is :func:`_space_limit_c`'s, under the same rule.
-    """
+def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float) -> tuple[float, float]:
+    """``(lo, hi)`` the loop's target stays within, degC: no more than :data:`FEEDBACK_DOWN_K` under the controlled
+    temperature, nor past a controller cut, its own limits or the gate (I2), and never over main's heating ceiling
+    or the controller's upper limit."""
     clear, lowest = _heating_floor_c(inp)
-    lows = [inlet - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]]
-    if held.stop_gap_k is not None:
-        lows.append(inlet - held.stop_gap_k + FEEDBACK_STOP_MARGIN_K)
+    lo = max(v for v in (level - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]) if v is not None)
     highs = [_heat_ceiling_c(inp.config)]
     highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
-    return (max(v for v in lows if v is not None), min(highs))
+    return lo, min(highs)
 
 
 def _heating_floor_c(inp: ArbiterInputs) -> tuple[float, float]:
@@ -1010,19 +991,6 @@ def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: fl
         rec.prev_c = held.dropped["space_setpoint"] = recorded[0]
     rec.sent_c = out if out != base else None
     held.written.pop("space_setpoint", None)
-
-
-def _note_stop(held: ArbiterState, rec: FeedbackRun, inlet: float, base: float) -> None:
-    """A run stopped under a loop target below today's: the loop caused it.
-
-    The inlet-to-target gap it stopped at bounds the target from then on,
-    :data:`FEEDBACK_STOP_MARGIN_K` closer to the inlet, so a controller whose
-    stop hysteresis is smaller than assumed restarts at most once.
-    """
-    if rec.sent_c is None or rec.sent_c >= base:
-        return
-    gap = inlet - rec.sent_c
-    held.stop_gap_k = gap if held.stop_gap_k is None else min(held.stop_gap_k, gap)
 
 
 def _cut_of(rec: FeedbackRun | None, value: Any, observed: Any) -> bool:
@@ -1150,12 +1118,13 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
     mode = _row_mode(coord, inp, duty, now)
     # A water set-point's state only: an indoor one maps no level, and a
     # caller may hand no coordinator for it.
+    rec = None if coord is None else duty_switch.record_for(coord)
     space = _hold_floor_c(inp) if frost else _space_target(
         inp, result, now, duty, boosted=_boost_live(coord, inp, now),
         sweep_floor_c=state_for(coord).sweep_floor_c if _flow_unit(inp.config) else None,
-        settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
+        settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp), rec=rec)
     if _flow_unit(inp.config) and not frost:
-        space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord)))
+        space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord), rec), rec)
     if duty == "idle":
         return _idle_row(coord, inp, now, PumpCommand(mode, dhw, space, silent))
     if duty == "space" and mode != pump_mode.MODE_HEAT:
@@ -1276,20 +1245,20 @@ def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served
     return None if held is None or _return_unit(inp.config) or _experiment_kw(inp) is not None else held.served
 
 
-def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> None:
+def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime, rec: Any = None) -> None:
     """Record this Control pass on ``held`` (a frost hold's as ``idle``) and its swap log; hand it to ``inp.draw``."""
-    held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now)
+    held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now, rec)
     draw_range.note_pass(inp.draw, held.last_pass)
     held.swaps.take(_settle(held, inp), held.last_pass, FEEDBACK_START_HOLD)
 
 
-def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime) -> draw_range.PassRecord | None:
+def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime, rec: Any = None) -> draw_range.PassRecord | None:
     """This Control pass as ``draw_range`` keeps it, or ``None`` where no
     flow set-point is held (:func:`_flow_command`). ``boosted``: :func:`_boosted`."""
     command = _flow_command(inp, held)
     if command is None:
         return None
-    m = _map_inputs(inp, now, boosted, held.sweep_floor_c, _settle(held, inp))
+    m = _map_inputs(inp, now, boosted, held.sweep_floor_c, _settle(held, inp), rec)
     return draw_range.PassRecord(
         now, command.written_c, command.gate_c, command.ceiling_c, m.floor_c,
         m.level_kw, finite_float(m.low_kw), finite_float(m.high_kw), m.heat_c,
@@ -1809,7 +1778,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     _note_served(held, inp, served, now)
     await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
     boosted = _boosted(coord, inp, now)
-    _note_pass(held, inp, served, boosted, now)
+    _note_pass(held, inp, served, boosted, now, rec)
     await _write_night_schedule(coord, inp, now)
 
 
@@ -1893,9 +1862,19 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
 
 def served_kw(coord: Any, split: tuple[float, float]) -> float:
     """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`)."""
-    inp = coord.arbiter_inputs()
-    served = duty_mode(inp.config) != DUTY_CONTROL or _effective(
-        duty_switch.record_for(coord), boost.held_for(coord), inp, dt_util.now()) is inp
+    return _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
+
+
+def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
+    """The draw commanded for ``split``: combined ``space + dhw`` on a split two-leg step under Control (#4654)."""
+    control = duty_mode(inp.config) == DUTY_CONTROL
+    served = not control or _effective(rec, held, inp, now) is inp
+    if control and served and planned_draw_runs(split[0] + split[1]) and step_duty(inp.plan, now) == "both":
+        i = _covering_step(inp, now)
+        kw = None if i is None else duty_switch.heating_level_kw(inp.plan, i, rec, EntryConfig.from_mapping(inp.config))
+        s = None if i is None else finite_float(inp.plan.power_schedule[i])
+        if kw is not None and s is not None and kw > s:
+            return kw
     return split[0] + (split[1] if served else 0.0)
 
 
