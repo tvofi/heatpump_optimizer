@@ -593,7 +593,7 @@ def _two_zone_state(
     )
 
 
-def _two_zone_x0(floors: Any, held: Sequence[Any], state: ThermalState) -> tuple[list[Any], np.ndarray]:
+def _two_zone_x0(floors: Any, held: Sequence[Any], state: ThermalState) -> tuple[tuple[Any, ...], np.ndarray]:
     """Each circuit's current node and the equilibrium vector ``[upper, lower, *slabs]``."""
     at_nodes = circuit_nodes(floors, state)
     return at_nodes, np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(at_nodes[s.zone] for s in held)])
@@ -1442,7 +1442,7 @@ def _nzone_steady(
 
 def _settled_groups(
     model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
-    circuits: list[tuple[float, float, float]] | None, level: float,
+    circuits: list[DrawingCircuit] | None, level: float,
 ) -> tuple[ThermalState, float]:
     """``settled_floors``' steady state of the zone groups at ``level``, and the
     heat their emitters get: a tank there behind ``circuits``, or that many kW shared out.

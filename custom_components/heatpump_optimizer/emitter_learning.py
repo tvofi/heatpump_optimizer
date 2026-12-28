@@ -436,7 +436,7 @@ def _reset_changed_zones(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], change
 
 def _open_parts(specs: tuple[ZoneSpec, ...], s: Sample) -> list[float]:
     return [
-        0.0 if not s.water_moves[k] else (CLOSED_THERMOSTAT_PART if s.thermostat_open[k] is not None and s.thermostat_open[k] <= CLOSED_THERMOSTAT_PART else 1.0)
+        0.0 if not s.water_moves[k] else (CLOSED_THERMOSTAT_PART if (to := s.thermostat_open[k]) is not None and to <= CLOSED_THERMOSTAT_PART else 1.0)
         for k in range(len(specs))
     ]
 
@@ -444,7 +444,7 @@ def _open_parts(specs: tuple[ZoneSpec, ...], s: Sample) -> list[float]:
 def _carry_slabs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, open_parts: list[float]) -> list[float]:
     """Advance each slab using the measured draw times its modelled share, never the learned value."""
     assert s.outlet_c is not None and s.tank_c is not None
-    rooms = [s.rooms_c[k] if s.rooms_c[k] is not None else PUBLISH_ROOM_C for k in range(len(specs))]
+    rooms = [r if (r := s.rooms_c[k]) is not None else PUBLISH_ROOM_C for k in range(len(specs))]
     nodes = [lr._slabs_c.get(k, rooms[k] + 1.5) for k in range(len(specs))]
     draws = [
         _zone_unit_draw(sp, s.tank_c if sp.direct_to_tank else s.outlet_c, rooms[k], nodes[k] if sp.has_slab else None, open_parts[k])
@@ -468,7 +468,7 @@ def _step_units(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open
     unit = np.zeros(len(specs), dtype=float)
     rad_xw = rad_kw = 0.0
     for k, sp in enumerate(specs):
-        room = s.rooms_c[k] if s.rooms_c[k] is not None else PUBLISH_ROOM_C
+        room = r if (r := s.rooms_c[k]) is not None else PUBLISH_ROOM_C
         q1, _, rk, xw = _zone_unit_draw(sp, s.tank_c if sp.direct_to_tank else s.outlet_c, room, nodes[k] if sp.has_slab else None, open_parts[k])
         unit[k] = q1
         rad_kw += rk
@@ -513,7 +513,7 @@ def _update_window_excess(specs: tuple[ZoneSpec, ...], s: Sample, w: _StoreWindo
         return
     for k, sp in enumerate(specs):
         if any(b > 0.0 for _, _, b in sp.first_values):
-            room = s.rooms_c[k] if s.rooms_c[k] is not None else PUBLISH_ROOM_C
+            room = r if (r := s.rooms_c[k]) is not None else PUBLISH_ROOM_C
             w.excess_max = max(w.excess_max, max(0.0, (s.tank_c if sp.direct_to_tank else s.outlet_c) - room))
 
 
@@ -577,7 +577,7 @@ def _accumulate_day(specs: tuple[ZoneSpec, ...], s: Sample, w: _DayWindow, dt_h:
             w.start_rooms[k] = None
             continue
         w.loss_kwh[k] += sp.configured_loss_kw_per_k * s.house_loss_scale * (tk - s.outdoor_c) * dt_h
-        w.ex_kwh[k] += sum(c * (tk - s.rooms_c[j]) for j, c in enumerate(s.exchange_kw_per_k[k]) if c and s.rooms_c[j] is not None) * dt_h
+        w.ex_kwh[k] += sum(c * (tk - rj) for c, rj in zip(s.exchange_kw_per_k[k], s.rooms_c) if c and rj is not None) * dt_h
         w.gains_kwh[k] += sp.internal_gain_kw * dt_h
 
 
@@ -590,7 +590,7 @@ def _commit_day(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, w: _
         t_start, t_end = w.start_rooms[k], s.rooms_c[k]
         if t_start is None or t_end is None or not s.separable[k] or w.unit_kwh[k] <= 0.0:
             continue
-        slab_delta = sp.slab_mass_kwh_per_k * (nodes[k] - w.start_slabs[k]) if sp.has_slab and w.start_slabs[k] is not None else 0.0
+        slab_delta = sp.slab_mass_kwh_per_k * (nodes[k] - ss) if sp.has_slab and (ss := w.start_slabs[k]) is not None else 0.0
         used = w.loss_kwh[k] + w.ex_kwh[k] - w.gains_kwh[k] + sp.air_mass_kwh_per_k * (t_end - t_start) + slab_delta
         if used <= 0.0:
             continue

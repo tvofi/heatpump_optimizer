@@ -490,7 +490,7 @@ def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float, 
 
 
 def _raw_uas_and_bends(
-    p: ThermalParameters, entries: tuple[tuple[int, Emitter, float, Slab | None], ...], ids: tuple[str, ...],
+    p: ThermalParameters, entries: Sequence[tuple[int, Emitter, float, Slab | None]], ids: tuple[str, ...],
 ) -> tuple[list[float], list[float], bool]:
     power, design_dt, e = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored, p.emitter_evidence
     if evidence_stay(p) is not None:

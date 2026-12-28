@@ -425,7 +425,7 @@ def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
     source: SourceStep | None = None, limits: StepLimits | None = None, metered: bool = False,
-    unvalved: tuple[tuple[float, float, float] | None, bool] = (None, False), house: House | None = None,
+    unvalved: tuple[StepLimits | None, bool] = (None, False), house: House | None = None,
     space_flow: float = 1.0,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
