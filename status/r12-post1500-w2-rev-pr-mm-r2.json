@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-pr-mm-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T17:22:23Z"
+  "updated_at": "2026-12-28T17:29:20Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-pr-mm-r2-9aec0826"
+  ],
+  "note": "verdict blocked (workflow-yaml) 3af4ce039cec at 3090572ebb (bus-nonce 9aec0826fc0d37750d2f77629b9be6e3): all r1 blockers resolved, 1 new blocker: unquoted colon-space at .github/workflows/tests.yml:1018 breaks yaml.safe_load"
 }
