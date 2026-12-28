@@ -1,7 +1,7 @@
 # D10 acceptance criteria: platinum, rule by rule
 
-The owner's brief is quoted in `D10.md`. The tier is the owner's and
-`manifest.json` already declares it; the register is `quality_scale.yaml` in
+The owner's brief is quoted in `D10.md` (asking for `platinum`).
+`manifest.json` declares `gold`; the register is `quality_scale.yaml` in
 the integration.
 
 Drafted by a fixer seat under mandate 6893738184 (scope all);

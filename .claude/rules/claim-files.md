@@ -20,9 +20,9 @@ one fixture's `may-drift` line or the `claims-for:` stamp, or both changed claim
 `merge=union` would reinstate a deleted line the inherited-claims guard misses. Uninstalled, it falls back to the text
 merge; git reads `.gitattributes` from the branch merged **into**.
 
-**GitHub is such an uninstalled clone (#570).** Every open pull request turns
-`DIRTY` the moment `main` touches a claim file, and a `DIRTY` one does not go
-red, it **cannot run**. The merge-main bot (`ci-autofix.md`) merges `main` in
+**GitHub is an uninstalled clone (#570).** Open PRs that also edited a claim
+file turn `DIRTY` when `main` touches one (unchanged copies merge clean), and
+`DIRTY` **cannot run**. The merge-main bot (`ci-autofix.md`) merges `main` in
 where the drivers can; else merge locally. Confirm a conflict first:
 
 ```
