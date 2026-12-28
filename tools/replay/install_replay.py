@@ -271,15 +271,19 @@ class Probe:
             return real_getattribute(obj, name)
 
         real_iter = entry_config.__iter__
-        copying: list = []  # the keys a running ``dict(config)`` has yet to fetch
+        copying: dict[int, list] = {}  # id(obj) -> keys a running ``dict(config)`` has yet to fetch
 
         def iterate(obj):
-            copying[:] = list(real_iter(obj))
-            return iter(list(copying))
+            keys = list(real_iter(obj))
+            copying[id(obj)] = keys
+            return iter(list(keys))
 
         def getitem(obj, key):
-            if copying and copying[0] == key:
-                copying.pop(0)  # a whole-mapping copy reads nothing in particular
+            pending = copying.get(id(obj))
+            if pending and pending[0] == key:
+                pending.pop(0)  # a whole-mapping copy reads nothing in particular
+                if not pending:
+                    copying.pop(id(obj), None)
             else:
                 probe.read.add(key)
             return real_getitem(obj, key)
@@ -296,6 +300,8 @@ class Probe:
 
 
 def _same(stored: object, solved: object) -> bool:
+    if isinstance(stored, bool) != isinstance(solved, bool):
+        return False
     if isinstance(stored, (list, tuple)):
         return isinstance(solved, (list, tuple)) and list(stored) == list(solved)
     if isinstance(stored, (int, float)) and not isinstance(stored, bool):
@@ -365,6 +371,8 @@ def proved_row(tree: Path, doc: dict, work: Path, keys: Iterable[str],
         return {"not_run": "settings not read: entry is missing or malformed"}
     if not cfg:
         return {"not_run": "settings not read: entry holds no stored settings"}
+    if doc["entry"].get("options") is None:
+        doc = {**doc, "entry": {**doc["entry"], "options": {}}}
     out = run_row(tree, doc, work, stores)
     if "not_run" in out:
         return out
@@ -543,6 +551,9 @@ def self_test() -> int:
         other_value = settings_proof_from({"read": ["pv_peak_kw"], "held": {"pv_peak_kw": 5.0}},
                                           {"pv_peak_kw": 6.0}, ["pv_peak_kw"])
         R.check("a solved value other than the stored one is refused", len(other_value) == 1, str(other_value))
+        R.check("bool and int/float are not treated as equal by _same",
+                not _same(1, True) and not _same(True, 1) and not _same(1.0, True)
+                and _same(True, True) and _same(1, 1.0))
 
         def short_bundle(desc: dict, *, wrap: bool = False, extra: dict | None = None) -> dict:
             doc = synthesize(desc, "plain")
@@ -567,6 +578,12 @@ def self_test() -> int:
         R.check("a read bundle runs and moves nothing against itself",
                 rc_good == 0 and "install-1" in text_good and text_good.strip().endswith("| same"),
                 f"rc={rc_good} {text_good!r}")
+        null_opts = short_bundle(base)
+        null_opts["replay"]["entry"]["options"] = None
+        rc_null, text_null = run_bundle(null_opts, "null-options")
+        R.check("a bundle with options null runs cleanly",
+                rc_null == 0 and "NOT RUN" not in text_null and text_null.strip().endswith("| same"),
+                f"rc={rc_null} {text_null!r}")
         rc_wrap, text_wrap = run_bundle(short_bundle(base, wrap=True), "wrapped")
         R.check("a wrongly stored (wrapped) bundle is refused by name and exits non-zero",
                 rc_wrap != 0 and "install-1" in text_wrap and "options was never read" in text_wrap,
