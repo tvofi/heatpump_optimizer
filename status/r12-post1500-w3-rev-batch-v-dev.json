@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-batch-v-dev",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T17:36:54Z"
+  "updated_at": "2026-12-28T18:10:16Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-v-dev-1770adb1"
+  ],
+  "note": "Fix review: merge d6ea9fadadcdf37b094ebe553cf8f590c3857d58 (probe/rev-batch-v-dev-1770adb1@f967b0cdf922354e9a7f11d1aec63066743843cd). fragments_sync, policy_lint --budgets, brief_lint, comment_ratchet (1909->1908), install_replay selftest (20/20), ref_privacy, tmp_paths, merge-tree all PASS."
 }
