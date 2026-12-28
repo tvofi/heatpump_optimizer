@@ -1,0 +1,32 @@
+Head: e760bbdd5d85b1bff5ece4b29484d59689ee1926
+Merge base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+
+1. PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base 4b559714ef6ed1d2aa1876036241ed89a947bfb3 --max 0
+   rc=0
+   247 unpinned site(s) of 11965 candidate sites, 247 at the ratchet base 4b559714ef6ed1d2aa1876036241ed89a947bfb3; the ledger agrees with the deterministic inventory
+   MUTATION TABLE -- scope changed: 15 production file(s) whose code this diff adds or modifies
+     no mutant is both generatable and drivable
+   MUTATION TABLE PASSED (empty pool)
+
+2. PYTHONPATH=tests/hastub python3 tests/features_dhw.py
+   rc=0
+   ALL 199 FEATURE CHECKS (DHW SEAM) PASSED
+
+3. PYTHONPATH=tests/hastub python3 tests/guard_pins.py
+   rc=0
+   ALL 663 GUARD PIN CHECKS PASSED
+
+4. Targeted mutant_run.py --copy-tree --cmd 'python3 tests/features_dhw.py' (4 newly-tested sites + re-recorded shows_a_cycle):
+   rc=0
+   SURVIVED NULL
+   KILLED legionella.stored_form.programme_off.GUARD_OFF
+   KILLED legionella._judged.outlet_limit.BOOLOP
+   KILLED legionella._drive_switch.RETURN_DEL
+   KILLED tank_memory.open_loop_plan_value.RETURN_DEL
+   KILLED dhw_charges.shows_a_cycle.CMP_BOUND
+
+5. Equivalent survivor_triage mutant_run.py --copy-tree --cmd 'python3 tests/features_dhw.py':
+   rc=0
+   SURVIVED NULL
+   SURVIVED tank_memory.TYPE_CHECKING.GUARD_OFF
+   SURVIVED tank_memory.open_loop_plan_value.CMP_BOUND

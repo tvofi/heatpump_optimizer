@@ -1,0 +1,21 @@
+PR #4970 delta fix-review evidence
+Head: e760bbdd5d85b1bff5ece4b29484d59689ee1926 (origin/handoff/r12-pr4970-r9)
+Prior verdict head: bd8a6dacd56bd23eda6d5175ec379358b5cea966 (origin/probe/rev-4970-2a7dcd6c)
+Merge base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+
+Delta bd8a6dacd56bd23eda6d5175ec379358b5cea966..e760bbdd5d85b1bff5ece4b29484d59689ee1926:
+  1 commit: e760bbdd5d85b1bff5ece4b29484d59689ee1926
+  198 files changed total, 0 production files (custom_components/ untouched):
+    M tests/features_dhw.py (+61/-4 lines; 4 behavioral checks added)
+    M tests/mutation_ledger/killed_by/dhw_charges.py/shows_a_cycle.CMP_BOUND.8a69276e.json (re-recorded to tests/features_dhw.py rc=1 failed=6)
+    A 194 files under tests/mutation_ledger/killed_by/ (188 tests/features_dhw.py, 4 tests/guard_pins.py, 1 tests/features_inputs.py, 1 tests/features_actuation.py)
+    A 2 files under tests/mutation_ledger/survivor_triage/tank_memory.py/
+      - @module.GUARD_OFF.e1433e05.json (if TYPE_CHECKING: -> if False:, equivalent with from __future__ import annotations)
+      - open_loop_plan_value.CMP_BOUND.78b040fc.json (if now_s < starts[0]: -> <=, equivalent; carried from deleted coordinator.py/_open_loop_plan_value.CMP_BOUND.78b040fc.json at 4b559714ef6e)
+
+All 195 touched killed_by entries verified:
+  by_killer: tests/features_dhw.py=189, tests/guard_pins.py=4, tests/features_inputs.py=1, tests/features_actuation.py=1
+  non-rc=1/2 count: 0 (0 SIGKILLs, 0 tests/structure.py pins in delta)
+
+Head recheck (git ls-remote origin refs/heads/handoff/r12-pr4970-r9):
+  e760bbdd5d85b1bff5ece4b29484d59689ee1926	refs/heads/handoff/r12-pr4970-r9

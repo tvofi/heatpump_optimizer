@@ -1,0 +1,26 @@
+Head: e760bbdd5d85b1bff5ece4b29484d59689ee1926
+Merge base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+
+1. git merge-tree --write-tree origin/main HEAD
+   rc=0 (aeb43f7a0abada206cff033818c3d7407c0b7e6e)
+   LEDGER-MERGE: resolved tests/structure_budgets.json (module_excess_loc: 19661 + both deltas = 19580)
+   LEDGER-MERGE: resolved tests/closures.json (set merges)
+
+2. PYTHONPATH=tests/hastub python3 tests/structure.py
+   rc=0
+   STRUCTURE RATCHET PASSED
+
+3. PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only
+   rc=0
+   claims hygiene: origin/main ok
+
+4. git diff 4b559714ef6ed1d2aa1876036241ed89a947bfb3...HEAD -- VERSION custom_components/heatpump_optimizer/manifest.json RELEASE_NOTES.md
+   rc=0 (empty diff)
+
+5. python3 tools/audit/seat/tmp_paths.py --check
+   rc=0
+   tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 4b559714ef6e
+
+6. python3 tools/audit/seat/ref_privacy.py --check --ref HEAD
+   rc=0
+   ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 4259 line(s) added since 4b559714ef6e judged, 0 refused
