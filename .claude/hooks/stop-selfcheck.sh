@@ -25,7 +25,7 @@ set -uo pipefail
 # Deliberately a PREFIX list rather than the linter's own globs: this decides
 # whether to RUN the linter, so it may be wider than what the linter reads, and
 # a prefix that is too narrow is the failure that matters.
-POLICY_PREFIXES='^(CLAUDE\.md|AGENTS\.md|\.claude/|\.cursor/|tools/audit/|dev/audit/README\.md|tests/README\.md|docs/HANDOVER\.md|\.github/|dev/governance/|dev/programme/)'
+POLICY_PREFIXES='^(CLAUDE\.md|AGENTS\.md|\.claude/|\.cursor/|tools/audit/|dev/audit/README\.md|tests/README\.md|\.github/|dev/governance/|dev/programme/)'
 
 touches_policy() { # $1 the newline-separated changed-file list
   # Drained, never `grep -q`: under pipefail an early exit can SIGPIPE the
@@ -59,8 +59,6 @@ if [ "${1:-}" = "--self-test" ]; then
   touches_policy 'tests/README.md'                             ; st $? 0 "a tests/README.md turn runs it"
   touches_policy 'dev/governance/roles/fixer.md'               ; st $? 0 "a contract turn runs it"
   touches_policy '.github/workflows/governance.yml'            ; st $? 0 "a workflow turn runs it"
-  touches_policy 'docs/HANDOVER.md'                            ; st $? 0 "the handover runs it"
-  touches_policy 'docs/plan-2026-09-open-issues.md'            ; st $? 1 "another docs/ file does not -- the prefix list names only the handover there"
   touches_policy 'dev/governance/rules/gate-scoping.md'        ; st $? 0 "the rules source runs it"
   touches_policy 'dev/programme/HANDOVER.md'                   ; st $? 0 "the moved handover runs it"
   touches_policy 'dev/programme/register/audit-2026-09.md'     ; st $? 0 "the register runs it"
