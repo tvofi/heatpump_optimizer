@@ -44,7 +44,7 @@ def raised_floor(
     # above the ceiling makes the solve infeasible and the comfort penalty
     # unbounded.
     held: np.ndarray = np.minimum(low, high - BAND_GAP_C)
-    return held
+    return held, comfort, mold
 
 
 def mark_room_floor(

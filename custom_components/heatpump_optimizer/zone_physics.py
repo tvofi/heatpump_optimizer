@@ -426,6 +426,7 @@ def step_legacy_two_zone(
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
     source: SourceStep | None = None, limits: StepLimits | None = None, metered: bool = False,
     unvalved: tuple[tuple[float, float, float] | None, bool] = (None, False), house: House | None = None,
+    space_flow: float = 1.0,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
@@ -466,12 +467,12 @@ def step_legacy_two_zone(
         flow_set = shifted_flow_set(flow_set, p, (T_upper, T_lower))
         *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor, setup=(house, heated),
+            emitter_factor=model._emitter_factor * space_flow, setup=(house, heated),
         )
         if source is not None:
             lift = lift_delivery(
                 p, state, heats, thermal_power, q_buf_loss,
-                flow_set, dt_hours, source, emitter_factor=model._emitter_factor, house=house)
+                flow_set, dt_hours, source, emitter_factor=model._emitter_factor * space_flow, house=house)
             heats, lifted = list(lift[:len(circuits)]), lift[len(circuits):]
         model._step_emitter_kwh += circuit_total([*heats, *lifted]) * dt_hours
     else:

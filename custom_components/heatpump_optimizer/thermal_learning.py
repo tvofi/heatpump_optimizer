@@ -23,6 +23,7 @@ from . import (
     cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
     valve_store, zone_learning,
 )
+from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
@@ -481,7 +482,7 @@ class ThermalLearning:
             "updated_at": dt_util.now().isoformat(),
         }
 
-    async def async_learn(self, prior: ThermalState, *, slab_unsensed: bool) -> dict[str, Any]:
+    async def async_learn(self, prior: ThermalState, *, slab_unsensed: bool, reader: Any = None) -> dict[str, Any]:
         """The elapsed interval's learners; the state's fields the replays seed, by name.
 
         The interval is closed once, before either fabric learner (``FabricInterval``,
@@ -494,6 +495,8 @@ class ThermalLearning:
         await self._ports.interval_closed(interval, opening, prior_at)
         clean = {"lower": await self._async_learn_splits(interval)}
         clean["house"] = await self._async_learn_house(interval)
+        if reader is not None:
+            await self._async_learn_emitters(reader, prior_at)
 
         # Observed COP (a power entity only), saved on the house learner's
         # every-10-samples cadence: both share the thermal learning store.
@@ -504,8 +507,8 @@ class ThermalLearning:
         if self.cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self.async_save()
         await self._ports.interval_learned()
-        slab = await self._propagated_slab(prior, prior_at, interval) if slab_unsensed else None
-        return zone_learning.carry(self._ports.params(), self._last_house_sample, {} if slab is None else {"slab_temperature": slab})
+        slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
+        return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float) -> float:
         """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
@@ -1384,20 +1387,18 @@ class ThermalLearning:
             return None
         return FabricInterval(opening, opened_at, now, dt_h, kw)
 
-    async def _propagated_slab(self, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> float | None:
-        """The unsensed slab, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
-
-        The plan's trajectory advances it by the heat COMMANDED; a pump drawing
-        less left the difference in the slab, for the house learner to book as
-        loss (#2499). No usable reading, or past the learners' sample window:
-        the plan's prediction. Zone groups' slabs are carried already.
-        """
-        if (carried := zone_learning.house_slab_c(self._ports.params(), self._last_house_sample)) is not None:
-            return carried
+    async def _propagated_slab(self, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None, unsensed: bool = True) -> dict[str, float]:
+        """The house's slabs nothing read, by the state's fields, advanced from ``prior`` by the heat delivered."""
+        params = self._ports.params()
+        fields = [field for field in slab_fields(params) if unsensed or field not in read_fields(params)]
+        if not fields:
+            return {}
+        if (carried := zone_learning.house_slab_c(params, self._last_house_sample)) is not None:
+            return {"slab_temperature": carried}
         since = self._space_interval(prior_at and slab_prior(prior, interval), prior_at)
-        if since is not None and (state := await self._replay_interval(since, "Slab estimate", self.measured_heat_kw())) is not None:
-            return float(state.slab_temperature)
-        return self._ports.planned_slab()
+        replayed = await self._replay_interval(since, "Slab estimate", self.measured_heat_kw()) if since is not None else None
+        planned = self._ports.planned_value or (lambda key: self._ports.planned_slab() if key == "slab_temp_trajectory" else None)
+        return slab_estimates(fields, replayed, planned)
 
     def space_evidence(
         self, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,

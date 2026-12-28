@@ -274,9 +274,9 @@ _ZONE_TABLE_MEMO: list[Any] = [None, ()]
 
 def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
     key = (p.zone_groups, tuple(p.zone_heat_losses) if p.nzone_active else (), p.two_zone_enabled, p.room_thermal_mass,
-           p.slab_thermal_mass, p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
+           floor_slabs(p), p.heat_loss_coefficient, p.slab_heat_transfer, p.upper_floor_thermal_mass,
            p.lower_floor_thermal_mass, p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned,
-           p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct)
+           p.radiator_power_fraction, p.solar_upper_fraction, p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_fed_direct, p.upper_slab_fit, p.upper_floor_emitter, p.lower_floor_emitter)
     if key == _ZONE_TABLE_MEMO[0]:
         cached: tuple[Zone, ...] = _ZONE_TABLE_MEMO[1]
         return cached
@@ -291,9 +291,9 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
                           groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(), arrays.solar_share.tolist(), neighbours))
     else:
         names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient,))
-        table = tuple(Zone(name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
-                           p.slab_heat_transfer_floored if slab else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
-                      for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+        table = tuple(Zone(name, "room", slab.cap if slab is not None else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
+                           slab.transfer if slab is not None else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
+                      for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), losses, neighbours))
     _ZONE_TABLE_MEMO[:] = [key, table]
     return table
 

@@ -1343,7 +1343,7 @@ def direct_two_zone_excess(
 ) -> list[Any]:
     """What an unvalved plant's circuits each cannot pass into their part of ``heated``
     of their share of the pump's heat, kW (``direct_excess_kw`` at ``direct_limits``)."""
-    ua, ceiling_c, _ = limits
+    ua, ceiling_c = limits.ua, limits.ceiling_c
     return [
         direct_excess_kw(c.share * pump_heat_kw, node_c, c.share * ua, ceiling_c, mass, dt_hours)
         for c, node_c, mass in zip(house.circuits, heated, house.masses)]
@@ -1368,7 +1368,7 @@ def step_two_zone_excess(
     if metered or not pump_heat_kw:
         return None
     limits = limits or direct_limits(p, dt_hours, house=house)
-    if not pump_heat_kw > limits[2] * (limits[1] - max(heated)):
+    if not pump_heat_kw > limits.sure * (limits.ceiling_c - max(heated)):
         return None
     return direct_two_zone_excess(limits, pump_heat_kw, heated, dt_hours, house)
 
@@ -1377,7 +1377,7 @@ def batch_excess(
     house: House, limits: StepLimits, peak_kw: float, pump_heat_kw: np.ndarray, heated: Sequence[np.ndarray], dt_hours: float,
 ) -> list[Any] | None:
     """:func:`step_two_zone_excess` for a batch whose largest pump heat this step is ``peak_kw``."""
-    if not peak_kw > limits[2] * (limits[1] - max([node.max() for node in heated])):
+    if not peak_kw > limits.sure * (limits.ceiling_c - max([node.max() for node in heated])):
         return None
     return direct_two_zone_excess(limits, pump_heat_kw, heated, dt_hours, house)
 

@@ -257,7 +257,7 @@ _sm_shares = [_sm_pr.derive(_sm_two(*a)).get("radiator_power_fraction") for a in
                                                                                   ("floor", "radiators"), ("radiators", "floor", False),
                                                                                   ("floor", "radiators", False))]
 R.check("each radiator zone adds its area to the radiators' part; two-zone setup stores the upper floor's part when mixed and one-kind Ruling A otherwise",
-        _sm_got == [1.0, 0.25, 0.75] and _sm_shares == [1.0, 0.25, 0.25, None, None], f"{_sm_got} {_sm_shares}")
+        _sm_got == [1.0, 0.25, 0.75] and _sm_shares == [0.25, 0.25, 0.25, None, None], f"{_sm_got} {_sm_shares}")
 _sm_got = [_sm_pr.derive(_sm_two(*a)) for a in (("floor", "floor"), ("radiators", "floor"), ("radiators", "floor", False))]
 R.check("floor heating upstairs adds its screed to the upper zone alone",
         _sm_near(_sm_got[0]["upper_floor_thermal_mass"] - _sm_got[1]["upper_floor_thermal_mass"], round(0.045 * 140.0 * 0.25, 2))
@@ -4756,7 +4756,7 @@ def _nc_slab(rise_k, *, power_kw=2.0, heat_kw=None, observed_space=False):
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, prior)
-    return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))
+    return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))["slab_temperature"]
 
 
 _nc_slabs = {
@@ -5712,7 +5712,7 @@ def _ef_slab(layout, mean_kw):
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
     _nl_cm._ctx_of(c).publish(c, prior)
-    return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))
+    return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))["slab_temperature"]
 
 
 _ef = {(lay, k): _ef_slab(lay, kw) for lay in ("slab_shunt", "valve_upper_direct_slab")

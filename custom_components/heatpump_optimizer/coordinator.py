@@ -216,7 +216,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters, valve_store
+from . import draw_range, emitters
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -279,11 +279,11 @@ from .grid_fee import (
     max_abs_component as grid_fee_max_abs_component,
 )
 from .dhw_draws import labels_for
-from .dhw_learning import DhwProfileLearner, setpoint_sweep
+from .dhw_learning import DhwProfileLearner, quantile_window_targets, setpoint_sweep
 from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
-from .emitters import read_fields, slab_estimates, slab_fields, slab_reading_flags, slab_seed_plan, slabs
+from .emitters import slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
@@ -2693,10 +2693,6 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
     )
 
 
-def _advance_rooms(coord: Any, two_floors: bool) -> None:
-    pump_arbiter.state_for(coord).interval_from = coord._learned.interval_from
-    rooms.advance(coord, two_floors)
-
 
 def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
     """What the learners ask of ``coord``, each looked up when they ask: a fold publishes what the next one reads."""
@@ -2715,6 +2711,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         weather=lambda: coord._current_weather(), target_c=lambda: coord.target_temperature,
         external_heat=lambda: coord._external_heat.state,
         planned_slab=lambda: _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", dt_util.now()),
+        planned_value=lambda key: _open_loop_plan_value(coord._optimization_result, key, dt_util.now()),
         rooms_whole_since=lambda two_zone: rooms.whole_since(coord, two_zone),
         advance_rooms=lambda two_zone, previous_time: _advance_interval(coord, two_zone, previous_time),
         room_sources=lambda: room_source.states_for(coord), room_report=lambda: room_record.report_of(coord),
@@ -3523,46 +3520,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # than let the feature silently do nothing, it is explicitly
         # scoped to configured frames (the option text says so too).
         if params.dhw_enabled and params.dhw_windows_active and ctx._config.dhw_quantile_targets_enabled:
-            table: dict[str, tuple[float, int]] = {}
-            for label in labels_for(params.dhw_demand_windows):
-                count = self._dhw_learner.draw_stats.count(label)
-                p90 = self._dhw_learner.draw_stats.quantile(label, 0.9)
-                if count > 0 and p90 is not None:
-                    table[label] = (p90, count)
-            fields["dhw_window_ready_energy"] = table or None
-
-        # #47: what a typical remaining day is expected to bottom out at.
-        if (
-            params.dhw_elastic_legionella_enabled
-            and params.legionella_cycle_active
-            and self._legionella.last_cycle is not None
-            and self._prices
-        ):
-            deadline = self._legionella.last_cycle + timedelta(
-                days=float(params.dhw_legionella_interval_days)
-            )
-            day_types: list[int] = []
-            day = (now + timedelta(days=1)).date()
-            while day <= deadline.date():
-                day_types.append(1 if day.weekday() >= 5 else 0)
-                day = day + timedelta(days=1)
-            level = float(
-                np.mean([p.get("total", 0.0) for p in self._prices])
-            )
-            # A near-zero or negative mean (negative spot spells are real
-            # in a Nordic spring) makes the scaled ceiling ~0 or negative,
-            # which the elastic gate can never see the price dip under —
-            # silently deferring the anti-legionella boost to its hard
-            # deadline through exactly the cheap spells it should use.
-            # None is the configured "no elasticity, run on schedule"
-            # answer, which is the fail-safe one for hygiene. Same guard
-            # style as ``_record_quiet_comfort_period``.
+            fields["dhw_window_ready_energy"] = quantile_window_targets(
+                self._dhw_learner.draw_stats, labels_for(params.dhw_demand_windows))
+        if params.dhw_elastic_legionella_enabled and params.legionella_cycle_active and self._legionella.last_cycle is not None and self._prices:
+            deadline = (self._legionella.last_cycle + timedelta(days=float(params.dhw_legionella_interval_days))).date()
+            days = (now + timedelta(days=1)).date()
+            day_types = sorted({1 if (days + timedelta(days=i)).weekday() >= 5 else 0 for i in range((deadline - days).days + 1)})
+            level = float(np.mean([p.get("total", 0.0) for p in self._prices]))
             if level > 1e-6:
-                fields["dhw_legionella_price_ceiling"] = (
-                    self._price_model.expected_daily_min(
-                        sorted(set(day_types)), level
-                    )
-                )
+                fields["dhw_legionella_price_ceiling"] = self._price_model.expected_daily_min(day_types, level)
         return fields
     def _dhw_mixed_water(self) -> DhwMixed:
         """#28: what the tank actually holds, in shower terms.
@@ -4650,7 +4616,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params, not slab_sensed)
             _ctx_of(self).publish(self, **first_seed)
         # The fabric model refined by how the interval went: last, on the full state.
-        seeds = await self._learned.async_learn(prior, slab_unsensed=not slab_sensed)
+        seeds = await self._learned.async_learn(prior, slab_unsensed=not slab_sensed, reader=reader)
 
         state = replace(_ctx_of(self)._current_state, **seeds)
         # Update ECL110 effective displace state (PID/PI lag approximation), by the time since the last cycle

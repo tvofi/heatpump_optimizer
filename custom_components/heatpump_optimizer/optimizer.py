@@ -919,34 +919,21 @@ def _float_list(values: Any, keep: bool = True) -> list[float]:
 
 
 def _settlement_tracks(
-    p: ThermalParameters,
-    n_steps: int,
-    trajectories: Tracks | DhwTracks,
-    buffer_temps: np.ndarray | None,
-    zone_walk: tuple[np.ndarray, np.ndarray] | None,
-    as_list: Callable[[Any], list[Any]],
+    p: ThermalParameters, n_steps: int, trajectories: Tracks | DhwTracks,
+    buffer_temps: np.ndarray | None, zone_walk: tuple[np.ndarray, np.ndarray] | None, as_list: Callable[[Any], list[Any]],
 ) -> tuple[dict[str, list[Any]], list[Any]]:
     """Per-boundary state tracks and settled air vector for :func:`_settlement_schedule`."""
-    tracks: dict[str, list[Any]] = {
-        "room_temperature": as_list(trajectories.room),
-        "slab_temperature": as_list(trajectories.slab),
-    }
+    tracks: dict[str, list[Any]] = {"room_temperature": as_list(trajectories.room), "slab_temperature": as_list(trajectories.slab)}
     if trajectories.upper_slab is not None:
         tracks["upper_slab_temperature"] = as_list(trajectories.upper_slab)
     if p.two_zone_enabled:
-        tracks |= {
-            "upper_floor_temperature": as_list(trajectories.upper),
-            "lower_floor_temperature": as_list(trajectories.lower),
-        }
+        tracks |= {"upper_floor_temperature": as_list(trajectories.upper), "lower_floor_temperature": as_list(trajectories.lower)}
     if buffer_temps is not None and len(buffer_temps) > n_steps:
         tracks["buffer_tank_temperature"] = as_list(buffer_temps)
     air: list[Any] = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
     if zone_walk is not None:
         air, slab = (as_list(track.T) for track in zone_walk)
-        tracks |= {
-            "zone_temperatures": [tuple(row) for row in air],
-            "zone_slab_temperatures": [tuple(row) for row in slab],
-        }
+        tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
     return tracks, air
 
 
@@ -1001,26 +988,9 @@ def _settlement_schedule(
     def _l(x: Any) -> list[Any]:
         return list(np.asarray(x, dtype=float).tolist())
 
-    room_temps, slab_temps, upper_temps, lower_temps = trajectories.room, trajectories.slab, trajectories.upper, trajectories.lower
-    tracks: dict[str, list[Any]] = {"room_temperature": _l(room_temps), "slab_temperature": _l(slab_temps)}
-    if p.two_zone_enabled:
-        tracks |= {"upper_floor_temperature": _l(upper_temps), "lower_floor_temperature": _l(lower_temps)}
-    if trajectories.upper_slab is not None:
-        tracks["upper_slab_temperature"] = _l(trajectories.upper_slab)
-    if buffer_temps is not None and len(buffer_temps) > h.n_steps:
-        tracks["buffer_tank_temperature"] = _l(buffer_temps)
-    air = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
-    if zone_walk is not None:
-        air, slab = (_l(track.T) for track in zone_walk)
-        tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
-    outs = _l(h.outdoor_temps)
-    winds = _l(h.wind_speeds)
-    precs = _l(h.precipitation)
-    suns = _l(h.solar_radiation)
-    baseline = _baseline_power_list(baseline_power)
-    schedule: list[CurrentAction] = []
-    compute_cop = model.compute_cop
-    dt = h.dt
+    tracks, air = _settlement_tracks(p, h.n_steps, trajectories, buffer_temps, zone_walk, _l)
+    outs, winds, precs, suns = _l(h.outdoor_temps), _l(h.wind_speeds), _l(h.precipitation), _l(h.solar_radiation)
+    baseline, schedule, compute_cop, dt = _baseline_power_list(baseline_power), [], model.compute_cop, h.dt
     n_base = len(baseline)
 
     def stored_at(j: int) -> float:
@@ -6071,7 +6041,7 @@ class HeatPumpOptimizer:
             if room_heat_kw is not None and len(room_heat_kw) else None
         )
         caps = zone_caps(p, self.target, out_mean, room_means)
-        slab_cap = max(caps.values()) if p.nzone_active else caps["slab"]
+        slab_cap = max((caps[z.slab] for z in zone_table(p) if z.slab is not None), default=max(caps.values()))
         # The buffer tank needs its own ceiling, and it is much higher than the
         # slab's.
         #

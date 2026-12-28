@@ -908,3 +908,14 @@ def setpoint_sweep(
         "heaviest_window_kwh": round(heaviest, 2),
         "candidates": candidates,
     }
+
+
+def quantile_window_targets(draw_stats: Any, labels: Any) -> dict[str, tuple[float, int]] | None:
+    """Per-window learned p90 draw targets and sample counts for configured DHW windows."""
+    table: dict[str, tuple[float, int]] = {}
+    for label in labels:
+        count = draw_stats.count(label)
+        p90 = draw_stats.quantile(label, 0.9)
+        if count > 0 and p90 is not None:
+            table[label] = (p90, count)
+    return table or None

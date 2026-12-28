@@ -303,7 +303,7 @@ def slab_estimates(fields: Sequence[str], replayed: ThermalState | None, planned
     for field in fields:
         val = slab_temp(replayed, field) if replayed is not None else planned(field.replace("temperature", "temp_trajectory"))
         if val is not None:
-            out[field] = float(val)
+            out[field] = float(val) if replayed is not None else val
     return out
 
 
@@ -335,15 +335,6 @@ def read_fields(p: ThermalParameters) -> tuple[str, ...]:
 def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
     """The state's slab fields the model advances this cycle: all where the floor return read nothing (``unsensed``), else the slab it cannot read."""
     return [field for field in slab_fields(p) if unsensed or field not in read_fields(p)]
-
-
-def slab_seed_plan(
-    p: ThermalParameters, unsensed: bool, carried_c: float | None,
-) -> list[str] | dict[str, float]:
-    """The fields to replay, or the finished slab map when nothing needs replay."""
-    if not (fields := modelled_slabs(p, unsensed)):
-        return {}
-    return {"slab_temperature": carried_c} if carried_c is not None else fields
 
 
 def stepped_nodes(floors: Floors, air: tuple[Any, Any], nodes: tuple[Any, Any], rates: tuple[Any, Any], dt_hours: float) -> list[Any]:
