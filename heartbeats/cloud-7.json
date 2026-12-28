@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T22:46:04Z",
+  "updated_at": "2026-12-28T22:49:59Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 2,
@@ -8,10 +8,10 @@
     "r12-post1500-w3-rev-and-ci-4962-r6"
   ],
   "load_avg": [
-    19.28,
-    21.83,
-    20.27
+    16.17,
+    18.83,
+    19.4
   ],
-  "mem_free_mb": 3020,
-  "note": "requeued m02of12 (CPU contention timeout); 1/3 active"
+  "mem_free_mb": 4788,
+  "note": "polling; 1/3 active"
 }
