@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-pin-4970-r9",
+  "kind": "fix",
+  "pr": "4970",
+  "ref": "refs/heads/handoff/r12-pr4970-r8",
+  "head": "bd8a6dacd56bd23eda6d5175ec379358b5cea966",
+  "nonce": "7f1e19d5730f621b28df9c15a4c864eb",
+  "created_at": "2026-12-28T15:54:09Z",
+  "priority": 1,
+  "prompt": "Pin the 198 remaining added unpinned mutation sites on #4970 r8 (refs/heads/handoff/r12-pr4970-r8 @ bd8a6dacd56bd23eda6d5175ec379358b5cea966, merge-base 4b559714ef6ed1d2aa1876036241ed89a947bfb3) AND re-record tests/mutation_ledger/killed_by/dhw_charges.py/shows_a_cycle.CMP_BOUND.8a69276e.json using tests/features_dhw.py (rc=1 instead of rc=-9) per probe/rev-4970-2a7dcd6c. Run PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base 4b559714ef6ed1d2aa1876036241ed89a947bfb3 --pin-killed (and if any real survivors remain, kill them with targeted tests in tests/features_dhw.py or report verbatim). Verify tests/mutation_table.py --scope changed --base 4b559714ef6ed1d2aa1876036241ed89a947bfb3 --max 0, tests/structure.py, tests/closure.py no-copies, tests/guard_pins.py. Commit as tvofi <70032254+tvofi@users.noreply.github.com> and push to refs/heads/handoff/r12-pr4970-r9.\n\nUse bus-nonce: 7f1e19d5730f621b28df9c15a4c864eb in verdict.md if review."
+}

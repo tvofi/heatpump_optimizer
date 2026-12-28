@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-batch-q-ag-r4",
+  "kind": "review",
+  "pr": "batch-q-ag-r4",
+  "ref": "refs/heads/handoff/r12-batch-q-ag-r4",
+  "head": "dd6b2a7e02f77d6880abee4ad49caf75780fc0e9",
+  "nonce": "cd05c4e3dae6c1dd00b93ff844ab1aa5",
+  "created_at": "2026-12-28T15:54:09Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review of Batch Q-AG r4 (dd6b2a7e02f77d6880abee4ad49caf75780fc0e9, parent c777fb3c5338) against prior block probe/rev-batch-q-ag-r3-e2b4f5ac: verify all 72 setup_check_* keys + quick_setup.description {proposed} restored across strings.json and 6 translations/*.json, dead repair keys removed, README.md cleaned, tests/mutation_survivors.json 2 main survivors restored + 2 killed_by collisions removed (collisions=0), tests/setup_check.py 302/302, tests/config_flow_steps.py 1339/1339, tests/features_inputs.py 370/370, tests/doc_claims.py 492/492, structure.py, guard_pins.py. Push verdict.md + ev/ to refs/heads/probe/rev-batch-q-ag-r4-cd05c4e3.\n\nUse bus-nonce: cd05c4e3dae6c1dd00b93ff844ab1aa5 in verdict.md if review."
+}

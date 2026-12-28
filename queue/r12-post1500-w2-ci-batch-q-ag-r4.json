@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-batch-q-ag-r4",
+  "kind": "ciproxy",
+  "pr": "batch-q-ag-r4",
+  "ref": "refs/heads/handoff/r12-batch-q-ag-r4",
+  "head": "dd6b2a7e02f77d6880abee4ad49caf75780fc0e9",
+  "nonce": "a80892b308df35726c1d5b44a4ebb9cc",
+  "created_at": "2026-12-28T15:54:09Z",
+  "priority": 1,
+  "prompt": "Stand-in CI for Batch Q-AG r4 (dd6b2a7e02f77d6880abee4ad49caf75780fc0e9): run tests/setup_check.py, tests/config_flow_steps.py, tests/features_inputs.py, tests/doc_claims.py, tests/structure.py, tests/closure.py no-copies, tests/guard_pins.py, tests/entities.py. Push CI-RECEIPT.md + logs/ to refs/heads/probe/ci-batch-q-ag-r4-dd6b2a7e.\n\nUse bus-nonce: a80892b308df35726c1d5b44a4ebb9cc in verdict.md if review."
+}
