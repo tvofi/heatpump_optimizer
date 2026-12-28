@@ -1,0 +1,15 @@
+target: custom_components/heatpump_optimizer/pump_arbiter.py:1875
+old: s = finite_float(inp.plan.power_schedule[i]) if i is not None and i < len(inp.plan.power_schedule or ()) else None
+new: s = None if i is None else finite_float(inp.plan.power_schedule[i])
+proof: i = _covering_step(inp, now) returns None when plan_step_index returns None or i >= len(inp.plan.power_schedule or ()), and plan_step_index returns None when bisect_right - 1 < 0; duty_switch.heating_level_kw and _plan_legs do not mutate power_schedule.
+cases (old_s == new_s):
+  EQUIV outside_before: i=None old=None new=None
+  EQUIV outside_after: i=None old=None new=None
+  EQUIV empty_power: i=None old=None new=None
+  EQUIV none_power: i=None old=None new=None
+  EQUIV short_power_len1_dhw2: i=None old=None new=None
+  EQUIV valid_idx0: i=0 old=2.0 new=2.0
+  EQUIV valid_idx1: i=1 old=2.0 new=2.0
+  EQUIV valid_none_entry: i=0 old=None new=None
+  EQUIV valid_nan_entry: i=0 old=None new=None
+EQUIV_1875_OK

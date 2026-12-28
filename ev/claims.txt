@@ -1,0 +1,2 @@
+env_drift.py --claims-only origin/main: rc=0, claims hygiene: origin/main ok
+note: env_drift.py --all origin/main timed out (rc=-1) while running concurrently with features_actuation.py and structure.py; CI tests / fast (1..4/4) all succeeded at head.
