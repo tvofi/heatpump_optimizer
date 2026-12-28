@@ -13222,9 +13222,9 @@
    "findings": [],
    "brief": "At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead time, tokens per landed group, runner time and late reds; decide on one with numbers; design its policy and instruments for round 13, reviewed, ready before round 13's first merge. Owner item. It comes directly before the close of the round; whatever group closes the round gets it as an after edge.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce",
     "next_step": "after round 12's last merge: one opus study, one adversarial opus verifier, then design and design review",
     "note": "overlap admitted (R12-TEXT-comments-tooling, R12-GOV-inherited-red): Plan deviation: added on the owner order 2026-12-25; it follows every group that merges."
    },
