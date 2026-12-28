@@ -26,11 +26,11 @@ or removed one goes red. Decision 0016 ties a round to its major version.
 
 | phase | entry | exit | instrument | contract | artefact |
 |---|---|---|---|---|---|
-| 1 mandate and rulings | the prior round's final state comment on #201 | the owner's mandate comment, scope and expiry, and rulings on #201 | `tools/policy/budget_raise_gate.py` reads a mandate's state | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
-| 2 dimensions and finders | a baseline SHA pinned after `evaluator.md`'s evaluation | every scope reported | `.claude/workflows/audit-find.js`, `tools/audit/check_scopes.py` over `dev/audit/config/scopes.json` | `dev/governance/roles/COMMON.md`, `dev/governance/dimensions/` | reports under `dev/audit/rounds/` |
-| 3 verify and judge | the finders' reports | every finding judged, classes swept | `.claude/workflows/audit-verify.js` | `verifier.md`, `judge.md`, `dev/governance/rules/defect-root-cause.md` | the round's judge record, `dev/audit/config/bugclasses.json` |
+| 1 mandate and rulings | the prior round's final state comment on #3394 | the owner's mandate comment, scope and expiry, and rulings on #3394 | `tools/policy/budget_raise_gate.py` reads a mandate's state | `dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md`, `CLAUDE.md` | the mandate comment id |
+| 2 dimensions and finders | a baseline SHA pinned after `evaluator.md`'s evaluation | every scope reported | `.claude/workflows/audit-find.js`, `tools/audit/seat/finder_overlap.py`, `tools/audit/check_scopes.py` over `dev/audit/config/scopes.json` | `dev/governance/roles/COMMON.md`, `dev/governance/dimensions/` | reports under `dev/audit/rounds/` |
+| 3 verify and judge | the finders' reports | every finding judged, classes swept | `.claude/workflows/audit-verify.js`, `tools/audit/seat/finder_overlap.py` | `verifier.md`, `judge.md`, `dev/governance/rules/defect-root-cause.md` | the round's judge record, `dev/audit/config/bugclasses.json` |
 | 4 P3 plan and owner approval | the judged register | `Plan review: approve`, then the owner's approval | `.claude/workflows/audit-plan.js`, `tools/audit/archscore/`, `tools/audit/seat/plan_audit.py` | `architect-planner.md`, `plan-review.md`, decisions 0015 and 0018 | the plan branch, ADRs, the projection record |
-| 5 roster and waves | the approved plan | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `standing-roster.md`, `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
+| 5 roster and waves | the approved plan | the roster lints clean | `tools/audit/seat/roster_edit.py`, `tools/policy/brief_lint.mjs` | `dev/governance/rules/brief-citations.md` | `dev/programme/rosters/`, `critical-path.json` |
 | 6 dispatch under the lane caps | after-edges merged; the roster stage compared with the merged pull requests naming the group, so only arms not on main are briefed | a seat running | `tools/audit/seat/pr_cap.py dispatch-gate`, `tools/audit/seat/cloud_dispatch.py` | `standing-dispatch.md`, `orchestrator.md` sections 5 and 5b | the trigger payload |
 | 7 fixer and review, cloud seats and relay | a dispatched brief | a verdict at a frozen head | `tools/audit/seat/cloud-setup.sh`, `tools/pr/prepr.sh`, `tools/audit/seat/body_push.sh`, `tools/audit/seat/handoff_push.sh`, `tools/audit/seat/cloud_relay.sh` | `fixer.md`, `fix-review.md`, `designer.md`, `design-review.md`, `root-cause.md` | the handoff refs, the pull request, its verdict |
 | 8 carries | a finding that changes a later stage | the carry in that stage's brief | `tools/audit/carry_audit.py`, `tools/audit/fold_ledger.py`, `tools/audit/seat/carry_fold.py` | `dev/governance/rules/finding-propagation.md` | the roster carry or `dev/programme/carries/` |
@@ -41,27 +41,23 @@ or removed one goes red. Decision 0016 ties a round to its major version.
 | 12b instrument prototype and proposal triage | about 24 h before closeout | the plan's groups in the next round's roster | `tools/audit/seat/roster_edit.py` | `proposal-triage.md` | the batch's `## Plan` |
 | 13 closure | every phase drained | the criteria below hold | `tools/audit/seat/state_docs.py`, `tools/audit/seat/handover_prompt.py`, `tools/audit/seat/resume_doc.py` | `orchestrator.md` section 9 | the final state comment on #201; the round's objective record |
 
+**Paired finders (round 13+, tvofi 2026-12-26)**: each product-dimension area of `dev/audit/config/scopes.json` runs two isolated finders (`twin` in `.claude/workflows/audit-find.js` / `finder_overlap.py seat --all`) who never see each other's output, on different models or reversed brief/step order when one model runs both. The judge runs `finder_overlap.py join`, `estimate` (per-area/dimension overlap estimates, unseen bugs), and `ledger` (seat/token deltas). `D5`, `D6`, `D11`, `D13` (`finder_pairs: false`) stay single-finder unless `estimate` sets `ask_two`; `owner_only` never pairs.
+
 **Phase 12b**: one Fable seat (else opus) consolidates instrument proposals and
 the prototype overlays in the state directory's per-round prototype folder and plans each ACCEPT as the batch's `## Plan`, shaped as
 `architect-planner.md`'s; on another seat's `Plan review: approve <sha>`
 (`plan-review.md`) the orchestrator creates its groups.
 
-Lessons (triage batch 141, P545): stack a later part only under the stack
-study's conditions, at the parent's merge verdict, never its handoff; log a cloud fire by the
-session id `list_runs` shows about 2 min later, never by the trigger id, which
-later answers 404; an owner order with a trigger condition joins the
-orchestrator's pending list the turn it is given, and rotation carries it;
-`roster_edit.py append-carry` takes no `--reason`, and each queued op's drain
-refusal is read back, since a refused line is never retried.
+Lessons (triage batch 141, P545): stack only under the stack study's conditions at the parent's merge verdict, never handoff; log cloud fires by `list_runs` session id (~2 min later), never the 404 trigger id; trigger-conditioned owner orders enter the pending list immediately and survive rotation; `roster_edit.py append-carry` takes no `--reason`, and refused queued ops are read back because they never retry.
 
 Closure, the owner's sentence (tvofi, 2026-11-07): "The programme is not
 considered closed until both v.10.0.0 and the catalog PR has landed, there are
 no open prs, handoffs, carries, findings or leads, and only issue 201 is open".
-Its soak step (tvofi, 2026-11-11): round 10's last product merge gets a patch
-release that tvofi runs on their install during closeout; v10.0.0 is stamped
-only after tvofi says they opened the card's tabs on it, never without.
+Its soak step (tvofi, 2026-11-11): round 10's final product merge gets a patch
+release tvofi installs during closeout; v10.0.0 stamps only once tvofi confirms
+opening the card's tabs on it.
 
-**Round 10's final shape** (owner cards 1, 2 and 6, 2026-10-24):
+**Round final shape** (owner cards 1, 2 and 6, 2026-10-24):
 
 - The standing set: the beat jobs `beatd.py` runs from `tools/audit/seat/beat_jobs.py`, each writing digest
   `jobs/<row>`: the tick seat's `tick-digest` and `owed-check`, the roster
@@ -70,33 +66,23 @@ only after tvofi says they opened the card's tabs on it, never without.
   stays. Owner, verbatim: "make sure the retirement of the standing seats dont
   cause you to run things inline": a seat stays until its job is live and
   verified, and its work never moves into the orchestrator's turns.
-- Context rotation between stages, never mid-task or mid-merge: fixers,
-  reviewers and standing seats by `fixer.md`, `fix-review.md` and
-  `standing.md`; about 150 k tokens for mechanical and relay seats; about 300 k
-  for designers, pre-studies, root-cause and plan seats; about 500 k for the
-  orchestrator, through `state_docs.py` and the resume.
-- A blocked verdict of a mechanical class (carry-*, body or figure staleness,
-  red-check answer, row-format, head-moved, conflict) goes to a script where
-  one exists, else to a fresh sonnet or haiku seat on a short brief; a
-  judgement class (harness, mutation-*, class-open, defect, claim-refuted)
-  resumes the fixer.
+- Rotate context between stages, never mid-task or mid-merge (`fixer.md`, `fix-review.md`, `standing.md`): ~150k tokens for mechanical/relay, ~300k for designers/pre-studies/root-cause/plan, ~500k for orchestrator via `state_docs.py` and resume.
+- Mechanical blocks (`carry-*`, body/figure staleness, red-check, row-format, head-moved, conflict) go to a script if present, else fresh sonnet/haiku on a short brief; judgement blocks (`harness`, `mutation-*`, `class-open`, `defect`, `claim-refuted`) resume the fixer.
 
-**Production share** (tvofi, 2026-11-01). From the v10.0.0 stamp the machinery
+**Production share** (tvofi, 2026-11-01). The machinery
 (`tools/audit/`, `tools/pr/`, `tools/plan/`, `tools/policy/`,
 `.github/workflows/`, `dev/governance/`, seat scripts) is frozen: a change
 merges only if it unblocks a named pull request touching `custom_components/`
 or fixes a red, meaning the required `gate` job's on main (`tools/ci/gate.py`)
 or a self-test red its own pull request introduces, never one inherited from
 main; the rest waits for an instrument window the owner opens. Each round-11
-machinery group names its ground; the merge seat checks it at admission. Of the owner's open-PR cap (`DEFAULT_CAPS` in
-`tools/plan/replan.py`), `PRODUCTION_SLOTS` are production's
-(`pr_cap.py dispatch-gate --machinery`); a machinery PR never takes one, nor a
-production one waits for a machinery slot. A proposal
-is accepted only when its friction blocks a production merge, else ruled LOG.
-Exempt from all three: a proposal proving over 20% on
-CI time, programme completion time, right-first-time rate or token usage,
-against a measured baseline and a null control
-(`dev/governance/rules/ratchet-budgets.md`).
+machinery group names its ground; the merge seat checks it at admission. Of
+`DEFAULT_CAPS` (`tools/plan/replan.py`), `PRODUCTION_SLOTS` belong to production
+(`pr_cap.py dispatch-gate --machinery`): machinery PRs never use them, and
+production PRs never wait on machinery slots. Proposals accept only when
+blocking a production merge (else LOG), unless proving >20% gain on CI/completion
+time, right-first-time rate, or tokens over a measured baseline and null
+control (`dev/governance/rules/ratchet-budgets.md`).
 
 **Round 11's opening plan carries:**
 
@@ -137,11 +123,11 @@ against a measured baseline and a null control
   the mold floor holds the setpoint, the away status and the advisor's savings
   view say so; failing test on away on with the mold floor at or above the
   away target, null control below it.
-- The D14 P2 sweep: the eleven F5 clone instances #2238 left are class P2's
-  in `bugclasses.json`, re-measured and routed by owning seam. Before reading
-  `probes_failed`, the sixth probe in `dev/audit/rounds/round10/D14/sweep-P2/`
-  needs `defrost_interval` and `self._pump_signals` bound, or the predicate
-  re-extracted; the enumerator's `--fixture` run reads 0 per family as its null.
+- D14 P2 sweep: the 11 F5 clone instances (#2238) belong to class P2 in
+  `bugclasses.json`, re-measured by owning seam; before reading
+  `probes_failed`, bind `defrost_interval` and `self._pump_signals` in the
+  sixth probe under `dev/audit/rounds/round10/D14/sweep-P2/` (or re-extract),
+  with `--fixture` reading 0 per family as null.
 - D15 reads the next bundle's `unhealthy_input` (only the newest snapshot
   carried it) and runs `dev/audit/harnesses/r10_scores_envelope.py --bundle PATH`.
 - Recorded decisions: #1763's P2/I5 split is not built (owner, 2026-10-20);
@@ -157,7 +143,7 @@ Before phase 1, the pickup; each later step is its owner's rule.
    `roster_edit.py`: a stage the round schedules (`not-started`, `design`,
    `in-progress`, `carries-open` with a named next step), `done` or `refused`;
    `deferred` is not one here. `M` is main's newest roster round
-   (`roster_lib.round_ref`; round 11's roster rides `audit-r10-roster`).
+   (`roster_lib.round_ref`; the live roster rides `handoff/audit-r12-roster`).
 
        R=origin/handoff/audit-r<M>-roster
        python3 tools/audit/carry_audit.py --roster-ref $R roster
@@ -201,14 +187,7 @@ without reading the finding, so it has to carry everything:
 - It prints one `RESULT <name>=<value> <unit>` line per number, plus
   `RESULT thread_factor=<process_cpu/thread_cpu>`, `RESULT load1=<1-min load>`
   and `RESULT swapins=<count>` at the end of the measurement, the
-  `thread_factor` beside every timing and memory RESULT — a block that
-  carries none is defective however quiet the box (#950, round 4 D9-INST).
-  A `thread_factor` over 1.05 is a BLAS signal, rejected and re-taken. A
-  harness running deliberate work on a second thread (the FakeHass trap below)
-  can never meet the bare ratio (`h2_cycle.py`: 1.27–1.30 over four re-takes,
-  structural), so it subtracts that thread's CPU, prints the residual
-  `(process_cpu - deliberate_thread_cpu)/thread_cpu` as `thread_factor` and
-  the subtracted CPU as its own RESULT.
+  Print `thread_factor` beside every timing/memory RESULT (omitting it is defective, #950 D9-INST); `> 1.05` flags BLAS and re-takes. Multi-thread harnesses (FakeHass, `h2_cycle.py` 1.27–1.30 structural) subtract deliberate second-thread CPU, printing `(process_cpu - deliberate_thread_cpu)/thread_cpu` as `thread_factor` plus the subtracted CPU RESULT.
   **`load1` is quoted, not gated**: the round-2 judge measured this box's
   ambient floor at 1.86 (best of ten retries: 1.55); a timing is protected by
   a *ratio* metric and a null control under the same load in the same
@@ -278,29 +257,11 @@ repaired, old path first. A seat re-running a retired one repairs it first.
 
 ## A defect in an instrument is a finding
 
-A defect your dimension's method meets in an instrument (`tests/hastub`, the
-gate's checks and budgets, the harness contract, the lint lanes, this toolkit)
-is a finding **of your dimension** under the same bar as any other. It goes
-panel, judge, then issue, and **filing waits for the judge**, who re-measures
-with the accused instrument; a verifier who cannot make the accused check fire
-has not refuted it, and says which they could not separate. `CLAUDE.md`'s
-order still governs: a one-line instrument repair is made in place, with no
-issue.
+Any defect your method meets in an instrument (`tests/hastub`, gate checks/budgets, harness contract, lint lanes, this toolkit) is a finding **of your dimension**: panel, judge, then issue. Filing waits for the judge to re-measure with the accused instrument; a verifier unable to trigger the check has not refuted it and states what could not be separated. `CLAUDE.md` still governs: one-line instrument fixes land in place without an issue.
 
 ## Rounds 1-3 are at a SHA
 
-`tools/audit/round1/` to `round3/`, the done rosters `wave-1b-groups.json`,
-`wave-2-groups.json` and `wave-3-groups.json`, `web-phase0.js` and
-`triage-quiet-judges.json` are at
-**`d5d8c4a72fa7be7aebecc9e58d55002be17cac08`** (v6.3.18; `git show
-d5d8c4a:tools/audit/round2/JUDGE.md`); their briefs record what a judge
-established and refuted, so read them before re-deriving. Every number anything
-still acts on is in `dev/programme/register/audit-2026-09.md`. Round 2's
-harnesses are at `757e164` (`round2/HARNESSES.md` at `d5d8c4a` says which still
-run), its numbers at `c398fc84`; the tag `audit-round2-evidence` moved once, so
-cite the SHA. A harness's root rule varies (`D6/claims.py` measures the working directory,
-`D7/sysid_plant.py` its own checkout): copy it into the tree under test and say
-which it used.
+`tools/audit/round1/`–`round3/`, rosters `wave-1b-groups.json`, `wave-2-groups.json`, `wave-3-groups.json`, `web-phase0.js`, and `triage-quiet-judges.json` live at **`d5d8c4a72fa7be7aebecc9e58d55002be17cac08`** (v6.3.18; `git show d5d8c4a:tools/audit/round2/JUDGE.md`); read their briefs before re-deriving. Everything actionable lives in `dev/programme/register/audit-2026-09.md`. Round 2's harnesses sit at `757e164` (`round2/HARNESSES.md` at `d5d8c4a` lists runnable ones), numbers at `c398fc84` (tag `audit-round2-evidence` moved once; cite the SHA). Copy working-dir harnesses (`D6/claims.py`) into the test tree and note checkout vs workdir (`D7/sysid_plant.py`).
 
 ## The four that stayed
 

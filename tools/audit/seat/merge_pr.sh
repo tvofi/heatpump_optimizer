@@ -175,6 +175,21 @@ unstale_head() { # <sha>
   python3 -I "$PWD/tools/audit/seat/merge_train.py" unstale --repo "$R" "$1"
 }
 
+# P851 (R12-PROP-RETIRE-CHAINS): fail closed unless `merge_train.py posted-verdict`
+# confirms the approver App's newest `Fix review:` comment is `merge <sha>` at
+# verdict/<pr>'s tip (and not stale). Never repost a local $E/VERDICT.md over a
+# missing, mismatched, stale or blocked bus verdict.
+confirm_posted_verdict() { # <pr> <sha>: prints ALREADY POSTED (rc 0) or VERDICT REFUSE (rc 1)
+  local pv_out pv_rc
+  pv_out=$(python3 -I "$PWD/tools/audit/seat/merge_train.py" posted-verdict "$1" --repo "$R" 2>&1); pv_rc=$?
+  if [ "$pv_rc" = 0 ] && [[ "$pv_out" =~ ^VERDICT\ ([0-9a-f]{40})\ ([1-9][0-9]*)$ ]] && [ "${BASH_REMATCH[1]}" = "$2" ]; then  # mut:posted
+    echo "ALREADY POSTED: comment ${BASH_REMATCH[2]}"
+    return 0
+  fi
+  echo "VERDICT REFUSE: #$1 at $2: ${pv_out:-posted-verdict rc=$pv_rc}"
+  return 1
+}
+
 self_test() {
   local T pass=0 fail=0 out
   T=$(mktemp -d) || return 1
@@ -395,13 +410,20 @@ G
   chmod +x "$T/bin2/gh"
   # The merge stage's stand-in (HPO_CLASSIFY, read in merge_train.py): records its argv, answers
   # WAIT (rc 3) for the first FAKE_CLS_WAITS polls, then by FAKE_CLS_END: 0 ready, 3 pending, 1 not ready.
-  printf '#!/bin/bash\necho "$*" > "$T_CLS.argv"; n=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\nr="stage: merge"\n[ "$n" -lt "${FAKE_CLS_WAITS:-0}" ] && { echo "WAIT x $r pending cause: checks reds: none"; exit 3; }\ncase "${FAKE_CLS_END:-0}" in 0) echo "GREEN x $r ready cause: none reds: ${FAKE_CLS_REDS:-none}"; exit 0 ;; 3) echo "WAIT x $r pending cause: checks reds: none"; exit 3 ;; 2) echo "REFUSE ci: the check runs could not be read"; exit 2 ;; 4) echo "APPROVAL-OWED x $r pending cause: approval reds: none"; exit 4 ;; esac\necho "RED x $r not-ready cause: red-introduced reds: ${FAKE_CLS_REDS:-gate=introduced}"; exit 1\n' > "$T/cls.sh"
+  printf '#!/bin/bash\n[ -n "${FAKE_COMMENTS_LATE:-}" ] && cp "$FAKE_COMMENTS_LATE" "$FAKE_COMMENTS"\necho "$*" > "$T_CLS.argv"; n=$(cat "$T_CLS" 2>/dev/null || echo 0); echo $((n+1)) > "$T_CLS"\nr="stage: merge"\n[ "$n" -lt "${FAKE_CLS_WAITS:-0}" ] && { echo "WAIT x $r pending cause: checks reds: none"; exit 3; }\ncase "${FAKE_CLS_END:-0}" in 0) echo "GREEN x $r ready cause: none reds: ${FAKE_CLS_REDS:-none}"; exit 0 ;; 3) echo "WAIT x $r pending cause: checks reds: none"; exit 3 ;; 2) echo "REFUSE ci: the check runs could not be read"; exit 2 ;; 4) echo "APPROVAL-OWED x $r pending cause: approval reds: none"; exit 4 ;; esac\necho "RED x $r not-ready cause: red-introduced reds: ${FAKE_CLS_REDS:-gate=introduced}"; exit 1\n' > "$T/cls.sh"
+  git -C "$mo" branch -f verdict/42 main
+  vtip=$(git -C "$mo" rev-parse verdict/42)
+  vcomment() { # <tip named in the comment> [verdict line] [id] [created_at]
+    python3 -I -c 'import json,sys; print(json.dumps({"id": int(sys.argv[3]), "user": {"login": "app[bot]", "id": 55, "type": "Bot"}, "created_at": sys.argv[4], "body": "%s\n\nbus: verdict/42 at %s," % (sys.argv[2], sys.argv[1])}))' \
+      "$1" "${2:-Fix review: merge $msha}" "${3:-777000111}" "${4:-2026-11-01T00:00:00Z}" > "$T/comments"
+  }
+  vcomment "$vtip"
   flow() { # <merge fails 0|1> [verdict sha]: the whole script, offline
     : > "$T/gh2.log"; rm -f "$T/state2/posted" "$T/state2/approved" "$T/state2/postmerge.argv"
     if [ -n "${2:-}" ]; then printf '# Fix review: merge %s\n' "$2" > "$T/ev/VERDICT.md"
     else printf '# verdict\n' > "$T/ev/VERDICT.md"; fi
     HPO_STATE_DIR=$T/state2 PATH="$T/bin2:$PATH" FAKE_LOG2=$T/gh2.log FAKE_SHA=$msha \
-      FAKE_LOG=$T/check.log FAKE_COMMENTS=$T/comments T_CLS=${T_CLS:-$T/cls.flow} HPO_CLASSIFY="bash $T/cls.sh" FAKE_MERGE_FAIL=$1 FAKE_PM_RC=${FAKE_PM_RC:-0} bash "$mm/tools/audit/seat/merge_pr.sh" 42 "$msha" "$T/ev" app \
+      FAKE_LOG=$T/check.log FAKE_COMMENTS=$T/comments FAKE_COMMENTS_LATE=${FAKE_COMMENTS_LATE:-} T_CLS=${T_CLS:-$T/cls.flow} HPO_CLASSIFY="bash $T/cls.sh" FAKE_MERGE_FAIL=$1 FAKE_PM_RC=${FAKE_PM_RC:-0} bash "$mm/tools/audit/seat/merge_pr.sh" 42 "$msha" "$T/ev" app \
       > "$T/flow.out" 2>&1
     echo $? > "$T/flow.rc"
   }
@@ -428,29 +450,95 @@ G
   [ "$(cat "$T/flow.rc")" != 0 ]
   if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a refused merge fails the script (the line's own exit)"
   else fail=$((fail + 1)); echo "  FAIL a refused merge fails the script"; fi
-  flow 0 "$msha"
-  [ "$(cat "$T/flow.rc")" = 0 ] && [ -f "$T/state2/posted" ] && ! grep -q CARRIED "$T/flow.out"
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a verdict for the head posts as today"
-  else fail=$((fail + 1)); echo "  FAIL null control: a verdict for the head posts as today"; fi
-  # MERGE-PR-NO-REPOST: the bus already posted the verdict for this head (verdict/42's tip,
-  # the newest `Fix review:` comment by the approver App): nothing is posted again.
-  git -C "$mo" branch verdict/42 main
-  vtip=$(git -C "$mo" rev-parse verdict/42)
-  vcomment() { # <tip named in the comment>
-    python3 -I -c 'import json,sys; print(json.dumps({"id": 777000111, "user": {"login": "app[bot]", "id": 55}, "created_at": "2026-11-01T00:00:00Z", "body": "Fix review: merge %s\n\nbus: verdict/42 at %s," % (sys.argv[1], sys.argv[2])}))' "$msha" "$1" > "$T/comments"
-  }
-  vcomment "$vtip"
+  # P851 (R12-PROP-RETIRE-CHAINS): merge_pr.sh fails closed unless posted-verdict confirms
+  # merge for the live head $S, and never reposts a local $E/VERDICT.md over the bus verdict.
   flow 0 "$msha"
   [ "$(cat "$T/flow.rc")" = 0 ] && [ ! -f "$T/state2/posted" ] && grep -qxF "ALREADY POSTED: comment 777000111" "$T/flow.out" \
     && grep -qxF "pr merge 42 --merge --match-head-commit $msha" "$T/gh2.log"
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a verdict the bus already posted for the head is not posted again, and the merge goes on"
-  else fail=$((fail + 1)); echo "  FAIL a verdict the bus already posted for the head is not posted again, and the merge goes on ($(tail -1 "$T/flow.out"))"; fi
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a confirmed merge verdict already posted for the head is not reposted and merges"
+  else fail=$((fail + 1)); echo "  FAIL null control: a confirmed merge verdict already posted for the head is not reposted and merges ($(tail -1 "$T/flow.out"))"; fi
+  vcomment "$vtip" "Fix review: blocked $msha tests: red"
+  flow 0 "$msha"
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a stale local merge verdict beside a newer blocked bus verdict refuses without reposting or merging"
+  else fail=$((fail + 1)); echo "  FAIL a stale local merge verdict beside a newer blocked bus verdict refuses without reposting or merging (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
+  # Older merge matching verdict/42's tip, superseded by a newer approver-App blocked comment.
+  python3 -I -c 'import json,sys; tip,h=sys.argv[1:3]; print(json.dumps({"id":777000111,"user":{"login":"app[bot]","id":55,"type":"Bot"},"created_at":"2026-11-01T00:00:00Z","body":"Fix review: merge %s\n\nbus: verdict/42 at %s,"%(h,tip)})); print(json.dumps({"id":777000222,"user":{"login":"app[bot]","id":55,"type":"Bot"},"created_at":"2026-11-01T00:05:00Z","body":"Fix review: blocked %s tests: red\n"%h}))' "$vtip" "$msha" > "$T/comments"
+  flow 0 "$msha"
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a newer blocked App comment superseding a merge verdict at verdict/42's tip refuses without reposting or merging"
+  else fail=$((fail + 1)); echo "  FAIL a newer blocked App comment superseding a merge verdict at verdict/42's tip refuses without reposting or merging (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
+  vcomment "$vtip" "Fix review: merge $(printf 'a%.0s' {1..40})"
+  flow 0 "$msha"
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a confirmed merge verdict for another head refuses without reposting or merging"
+  else fail=$((fail + 1)); echo "  FAIL a confirmed merge verdict for another head refuses without reposting or merging (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
   vcomment "$(printf 'f%.0s' {1..40})"
   flow 0 "$msha"
-  [ "$(cat "$T/flow.rc")" = 0 ] && [ -f "$T/state2/posted" ] && ! grep -q 'ALREADY POSTED' "$T/flow.out"
-  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a posted verdict that is not verdict/42's tip posts as today"
-  else fail=$((fail + 1)); echo "  FAIL null control: a posted verdict that is not verdict/42's tip posts as today"; fi
-  rm -f "$T/comments"; git -C "$mo" branch -q -D verdict/42
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a posted verdict that is not verdict/42's tip refuses without reposting or merging"
+  else fail=$((fail + 1)); echo "  FAIL a posted verdict that is not verdict/42's tip refuses without reposting or merging (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
+  : > "$T/comments"
+  flow 0 "$msha"
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   an unposted verdict/42 refuses without reposting or merging"
+  else fail=$((fail + 1)); echo "  FAIL an unposted verdict/42 refuses without reposting or merging (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
+  # Missing verdict/42 ref on origin (e.g. direct app_comment.sh block with no bus ref).
+  git -C "$mo" branch -q -D verdict/42
+  vcomment "$vtip" "Fix review: blocked $msha tests: red"
+  flow 0 "$msha"
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" \
+    && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a missing verdict/42 ref refuses without reposting or merging"
+  else fail=$((fail + 1)); echo "  FAIL a missing verdict/42 ref refuses without reposting or merging (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
+  git -C "$mo" branch -f verdict/42 main
+  # A block arriving after pre-approval verification (during the CI wait) refuses before gh pr merge.
+  vcomment "$vtip"
+  cp "$T/comments" "$T/comments.ok"
+  vcomment "$vtip" "Fix review: blocked $msha tests: late" 777000333 "2026-11-01T00:10:00Z"
+  mv "$T/comments" "$T/comments.late"
+  cp "$T/comments.ok" "$T/comments"
+  FAKE_COMMENTS_LATE="$T/comments.late" flow 0 "$msha"
+  [ "$(cat "$T/flow.rc")" != 0 ] && grep -q '^ALREADY POSTED: comment 777000111' "$T/flow.out" \
+    && grep -q '^VERDICT REFUSE: #42 ' "$T/flow.out" && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   a blocked verdict landing during the CI wait refuses before gh pr merge"
+  else fail=$((fail + 1)); echo "  FAIL a blocked verdict landing during the CI wait refuses before gh pr merge (rc=$(cat "$T/flow.rc"): $(tail -1 "$T/flow.out"))"; fi
+  cp "$T/comments.ok" "$T/comments"
+  # Domain checks on confirm_posted_verdict's response parser via a stub merge_train.py.
+  mkdir -p "$T/pvdom/tools/audit/seat"
+  cat > "$T/pvdom/tools/audit/seat/merge_train.py" <<'PV'
+import os, sys
+sys.stdout.write(os.environ.get("FAKE_PV_OUT", ""))
+sys.exit(int(os.environ.get("FAKE_PV_RC", "0")))
+PV
+  local pv_bad=0 pv_case pv_rc pv_out pv_got
+  for pv_case in \
+    "0|VERDICT $msha 777000111|0" \
+    "1|VERDICT $msha 777000111|1" \
+    "0|VERDICT $(printf 'a%.0s' {1..40}) 777000111|1" \
+    "0|VERDICT $msha 0|1" \
+    "0|VERDICT $msha abc|1" \
+    "0|VERDICT $msha 777 extra|1" \
+    "0|VERDICT  $msha 777|1" \
+    "0|VERDICT $(printf 'D%.0s' {1..40}) 777|1" \
+    "0||1" \
+    "2||1"
+  do
+    IFS='|' read -r pv_rc pv_out pv_want <<<"$pv_case"
+    pv_got=$(cd "$T/pvdom" && FAKE_PV_RC=$pv_rc FAKE_PV_OUT="$pv_out" confirm_posted_verdict 42 "$msha" 2>&1); rc=$?
+    if [ "$rc" != "$pv_want" ]; then pv_bad=$((pv_bad + 1)); echo "  FAIL pv domain ($pv_case): rc=$rc out=$pv_got"; fi
+  done
+  pv_got=$(cd "$T/pvdom" && FAKE_PV_RC=0 FAKE_PV_OUT=$'VERDICT '"$msha"$' 777\nextra' confirm_posted_verdict 42 "$msha" 2>&1); rc=$?
+  [ "$rc" = 1 ] || { pv_bad=$((pv_bad + 1)); echo "  FAIL pv domain (multiline): rc=$rc out=$pv_got"; }
+  pv_got=$(cd "$T/pvdom" && FAKE_PV_RC=0 FAKE_PV_OUT=$'warning\nVERDICT '"$msha"$' 777' confirm_posted_verdict 42 "$msha" 2>&1); rc=$?
+  [ "$rc" = 1 ] || { pv_bad=$((pv_bad + 1)); echo "  FAIL pv domain (prefixed warning): rc=$rc out=$pv_got"; }
+  if [ "$pv_bad" = 0 ]; then pass=$((pass + 1)); echo "  ok   confirm_posted_verdict domain corpus (12 cases: 1 pass, 11 fail closed)"
+  else fail=$((fail + 1)); echo "  FAIL confirm_posted_verdict domain corpus ($pv_bad bad)"; fi
   flow 0 "$(printf 'e%.0s' {1..40})"
   [ "$(cat "$T/flow.rc")" != 0 ] && grep -q "^CARRIED HEAD: #42's verdict reviewed e.*merge_train.py" "$T/flow.out" \
     && [ ! -f "$T/state2/posted" ] && ! grep -q '^pr merge' "$T/gh2.log"
@@ -525,20 +613,14 @@ while [ $# -gt 0 ]; do
   esac
 done
 # For a queue of verdicted PRs, merge_train.py does the same with recarry and the carry check.
-D=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/merge_pr; mkdir -p "$D/v"
+D=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/merge_pr; mkdir -p "$D"
 live=$(gh pr view $PR --json headRefOid --jq .headRefOid); [ "$live" = "$S" ] || { echo "HEAD MOVED: $live"; exit 1; }
 gates "$PR" "$MODE" "$MID" "$READY" "$S" || exit 1
 [ "$READY_OWED" = 1 ] && { gh pr ready $PR --repo $R >/dev/null || { echo "READY REFUSED for #$PR"; exit 1; }; }
 carried_head "$PR" "$S" "$E/VERDICT.md" || exit 1
-sed '1s/^# //' "$E/VERDICT.md" > $D/v/verdict-$PR.md; grep -q "$E" $D/v/verdict-$PR.md || printf '\nEvidence: %s/\n' "$(python3 -I tools/audit/seat/ref_privacy.py path "$E")" >> $D/v/verdict-$PR.md
-# MERGE-PR-NO-REPOST: a verdict the bus already posted for this head is not posted again -- a
-# second comment, left behind by a try that then fails, is no longer verdict/<pr>'s tip text
-# and the train's add check refuses the PR. The read is that check's own (`posted-verdict`).
-read -r pv_tag pv_head pv_id <<<"$(python3 -I tools/audit/seat/merge_train.py posted-verdict $PR --repo $R 2>/dev/null)"
-if [ "$pv_tag" = VERDICT ] && [ "$pv_head" = "$S" ]; then echo "ALREADY POSTED: comment $pv_id"  # mut:repost
-else
-if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh $R $PR $D/v/verdict-$PR.md 2>&1; else bash tools/pr/app_comment.sh $R $PR $D/v/verdict-$PR.md 2>&1; fi| tail -1; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
-fi
+# P851 (R12-PROP-RETIRE-CHAINS): never repost a local $E/VERDICT.md over a missing, mismatched,
+# stale or blocked bus verdict; fail closed unless posted-verdict confirms merge for $S.
+confirm_posted_verdict "$PR" "$S" || exit 1  # mut:posted_pre
 if [ "$MODE" = owner ]; then
   owner_body "$S" "$MID" "$MANDATE_WHY" > $D/approve-$PR.md
   gh pr review $PR --approve --body-file $D/approve-$PR.md || exit 1
@@ -567,6 +649,8 @@ sleep 10
 for j in 1 2 3 4 5 6; do st=$(gh pr view $PR --json mergeStateStatus --jq .mergeStateStatus); [ "$st" != UNKNOWN ] && break; sleep 20; done; echo "state $st"
 case "$st" in CLEAN|HAS_HOOKS|UNSTABLE) ;; *) echo "not clean"; exit 1 ;; esac  # mut:unstable
 gh pr view $PR --json title --jq .title | if test -f tools/audit/preflight.sh; then bash tools/audit/preflight.sh "$@" 2>&1; else bash tools/pr/preflight.sh "$@" 2>&1; fi| tail -1
+# Re-verify immediately before merging: a newer block verdict can land during the CI wait.
+confirm_posted_verdict "$PR" "$S" || exit 1  # mut:posted_merge
 gh pr merge $PR --merge --match-head-commit $S || exit 1  # mut:merge
 sleep 8; echo "merged $(gh pr view $PR --json mergeCommit --jq .mergeCommit.oid)"
 for n in "$@"; do echo "issue $n $(gh issue view $n --json state --jq .state)"; done

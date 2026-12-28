@@ -48,13 +48,9 @@ A finding is a falsifiable claim about the baseline (naming the failed `owner_cr
    not evidence.
 3. **A perturbation** (`dev/audit/README.md`, "The harness contract"). The judge
    runs it; a harness whose number does not move is voided.
-   Key the counted number on the value the production seam delivers, never solely on an
-   input attribute an honest fix cannot rewrite: #961's `dev/audit/rounds/round4/D12/units.py`
-   keyed its misread count on the entity's `unit_of_measurement`, and its `--convert`
-   wrapper moved the count by re-labelling its own records, so the perturbation passed while
-   the real fix — which converts the delivered value and must not touch the entity's own
-   attributes — left the count unmoved. State the count's key in the harness header, so a fix
-   review re-derives under that key rather than reading an unmoved count as an unfixed defect.
+   Key the count on the delivered value, never an input attribute an honest fix
+   cannot rewrite (e.g. #961 `dev/audit/rounds/round4/D12/units.py` keyed on `unit_of_measurement`).
+   State the key in the header so review re-derives under it.
 4. **A metric definition** in one line, so a verifier measuring the same
    thing can tell whether it measured the same thing.
 5. **A null control** whenever the claim is about cost, gain or time: the
@@ -110,5 +106,6 @@ out to be harness gaps go here with the gap named.
   harnesses, what you could not finish, `exposure`.
 - The JSON report returned from your task, validating against
   `dev/audit/config/finding.schema.json`.
-- Harnesses committed in place, each runnable by the single command in its
-  header.
+- Harnesses committed in place (runnable by header command). A test house uses
+  the program's own config path, coordinator settings and settled start; a
+  followed plant re-plans at 30 min (form's longest, 2 h, beside it).

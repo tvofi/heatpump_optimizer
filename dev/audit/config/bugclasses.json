@@ -5823,13 +5823,11 @@
       "subject": "N-untranslated-splice class: a localized message interpolates text the integration does not translate (an upstream exception string), so sv/de users read an English fragment inside their language (9 instances: R11 9)",
       "trigger": "class: per_round, cross_round",
       "date": "2026-11-18",
-      "status": "proposed",
-      "parts_missing": [
-        "barrier not built; owned by the class's fix PR"
-      ],
+      "status": "landed",
+      "parts_missing": [],
       "process_state": "(a) D10's exception-translations rule grades the key, not the placeholder; D4 first drove the error states this round",
-      "countermeasure": "proposed barrier: a static tests/ arm refusing str(exception) as a translation placeholder, plus one card error helper through hass.localize",
-      "landed": null,
+      "countermeasure": "built: Python splice arms in tests/features_surface.py (R11-SEAM-product-text, #3798) refuse untranslated exception text outside marked technical-detail slots, bare non-en templates, and unmarked {error} slots; card service rejections route through failedCall/serviceFailureText after loadBackendTranslation('exceptions'); static JS splice arms js-errmsg and js-errfield in tests/card.mjs (R12-PROP-UNTRANSLATED-SPLICE-BARRIER) refuse raw err.message/String(err) outside serviceFailureText and .error inside L(key, vars)",
+      "landed": "R12-PROP-UNTRANSLATED-SPLICE-BARRIER",
       "in_tree_home": "dev/audit/rca/R11-N-untranslated-splice.md",
       "doc": [
         "dev/audit/rca/R11-N-untranslated-splice.md"
@@ -7753,8 +7751,8 @@
     "total": 1,
     "max_per_round": 1,
     "detector": null,
-    "barrier": null,
-    "status": "open",
+    "barrier": "tests/features_inputs.py section 'N-missing-unit-scale barrier: table-driven normaliser checks' drives every declared entry in const.py's PRICE_MINOR_UNITS, PRICE_ENERGY_TO_KWH, PRICE_MAJOR_SYMBOLS (plus ISO codes SEK/EUR/NOK), POWER_UNIT_TO_KW, FLOW_UNIT_TO_KG_S, TEMPERATURE_UNIT_TO_C and ENERGY_UNIT_TO_KWH, plus coordinator.py's _WIND_UNIT_TO_MS and _PRECIPITATION_UNIT_TO_MM, through normalize_price_per_kwh, normalize_power_kw, normalize_flow_kg_s, normalize_temperature_c, normalize_energy_kwh, temperature_from_c, read_temperature_delta_k and _forecast_in_model_units (with non-triviality preconditions, case-folded minor units including 3-letter codes, and unknown-unit None refusal). Residue outside the barrier: _value_in_model_units leaves power raw by design (read_power_kw owns power slots), and major currencies are never converted into another currency.",
+    "status": "barriered",
     "nearest_existing": "P8",
     "mechanism_difference": "one surface and one resolution: the conversion is missing, not resolved differently elsewhere",
     "minted": "R11",
@@ -7767,7 +7765,7 @@
     "trigger": {
       "per_round": true,
       "cross_round": true,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": true
     }
   },
@@ -7890,9 +7888,9 @@
     },
     "total": 9,
     "max_per_round": 9,
-    "detector": null,
-    "barrier": null,
-    "status": "open",
+    "detector": "tests/features_surface.py:5332-5639 (_sp_raise_census, _sp_exception_reads, _sp_cause_slots, _sp_bare_templates, _sp_error_slots) for Python raises/templates and tests/card.mjs:19787-20431 (R12-PROP-UNTRANSLATED-SPLICE-BARRIER: js-errmsg, js-errfield) for card JavaScript",
+    "barrier": "Python half in tests/features_surface.py:5332-5639 (R11-SEAM-product-text, #3798: _sp_raise_census/_sp_unworded, _sp_exception_reads, _sp_cause_slots/_sp_cause_refusals, _sp_bare_templates, _sp_error_slots) plus card behavioural checks in tests/card.mjs (refused-simulation matrix across STRINGS languages, serviceFailureText + loadBackendTranslation, and owner check refusing err:/error: serviceFailureText( outside failedCall) and static JS splice arms js-errmsg and js-errfield in tests/card.mjs:19787-20431 (R12-PROP-UNTRANSLATED-SPLICE-BARRIER). Known bounds: _sp_cause_slots traces exception text through at most one local assignment in the same function (causes passed through a further helper call rely on live refusal checks); serviceFailureText keeps one exact return (err && err.message) || String(err); fallback for rejections with no translation key or an unresolved key; js-errmsg/js-errfield do not resolve dynamic computed property keys or aliases beyond one hop.",
+    "status": "barriered",
     "nearest_existing": "I4",
     "mechanism_difference": "not two definitions disagreeing: one surface splices a foreign-language runtime string into a translated template",
     "minted": "R11",
@@ -7905,7 +7903,7 @@
     "trigger": {
       "per_round": true,
       "cross_round": true,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": true
     }
   },

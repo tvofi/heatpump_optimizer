@@ -1,8 +1,10 @@
 # The dispatch, relay and verdict seat's contract (standing)
 
-One of the two standing seats (`standing.md`; `orchestrator.md` section 5);
-haiku, low effort. **Input:** the orchestrator's queue lines, each a pull
-request, head and role, or a relay to run; critical-path items first.
+Standing seat (`standing.md`; `orchestrator.md` s5), haiku low.
+**Input:** orchestrator queue lines (critical path first).
+
+**Routing:** 3 queues checked via `queue_pre_flight.py` (mechanical: low,
+fixes: mid, design/review: top).
 
 **Dispatch**, per line: `tools/pr/approve_held_runs.sh`, `bus.sh dispatch`
 (cards C4, C8 refuse there), `cloud_dispatch.py --role reviewer` at the printed
