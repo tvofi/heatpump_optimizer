@@ -1942,6 +1942,28 @@ def _mts_pin_bisection_reads():
             and read["probed"][0] < 0.7 * read["probed"][1] and read["all"][0] <= read["all"][1] + 1)
 
 
+def _mts_pin_smooth_topk_dedup():
+    """_smooth_topk_sum_batch and _descent_topk_sum_batch match scalar to the bit on duplicate rows and m == 1."""
+    rows = np.array([
+        [4.0, 3.9, 3.8, 1.0],
+        [4.0, 3.9, 3.8, 1.0],
+        [4.1, 3.9, 1.0, 1.0],
+        [4.1, 3.9, 1.0, 1.0],
+        [0.0, 0.0, 0.0, 0.0],
+        [2.5, 2.5, 2.5, 2.5],
+    ])
+    for k in (1, 2, 4):
+        if not np.array_equal(tariff_mod._smooth_topk_sum_batch(rows, k, 0.05),
+                              np.array([tariff_mod._smooth_topk_sum(r, k, 0.05) for r in rows])):
+            return False
+        if not np.array_equal(tariff_mod._descent_topk_sum_batch(rows, k),
+                              np.array([tariff_mod._descent_topk_sum(r, k) for r in rows])):
+            return False
+    one = np.array([[3.25], [0.0]])
+    return (tariff_mod._descent_topk_sum_batch(one, 1).tolist() == [3.25, 0.0]
+            and tariff_mod._descent_topk_sum(one[0], 1) == 3.25)
+
+
 def _mts_pin_envelope_flag():
     """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
     def env(enabled, power):
@@ -1970,6 +1992,9 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
         "a descent's peak slopes under the highest window": _money_safe(_mts_pin_descent_topk),
         "the batched bisection reads no more than it must": _money_safe(_mts_pin_bisection_reads),
+
+
+        "smooth top-k batch dedup and k==m parity": _money_safe(_mts_pin_smooth_topk_dedup),
         "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
     }
 
@@ -8825,6 +8850,8 @@ def main() -> int:
         R.check(f"R12-SEAM-kernel-time {name}", ok)
     for name, ok in _scenario_entity_pins().items():
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
+    for name, ok in _hot_water_gaps_pins().items():
+        R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9118,6 +9145,23 @@ def _instant_lookup_pins() -> dict[str, bool]:
         "past either end is none": stored("0001-01-01T00:00:00+05:00") is None
             and stored("9999-12-31T23:00:00-05:00") is None,
         "a naive stamp kept naive is no range question": stored("2026-01-15T00:00:00", None) == datetime(2026, 1, 15),
+    }
+
+
+def _hot_water_gaps_pins() -> dict[str, bool]:
+    """Pin hot_water_gaps dead-band boundary/clamp and hot_water_breach_cost clamp."""
+    from heatpump_optimizer import dhw_planner as dp
+    req = np.array([50.0, 0.05, 50.0, 45.0])
+    tk = np.array([99.0, 49.96, 0.0, 49.94, 50.0])
+    band = dp.hot_water_gaps(req, tk)
+    raw = dp.hot_water_gaps(req, tk, dead_band=0.0)
+    return {
+        "SHORTFALL_K dead band zeroes 0.04 and 0.05, keeps 0.06 and -5.0": (
+            band[0] == 0.0 and band[1] == 0.0 and abs(band[2] - 0.06) < 1e-9 and band[3] == -5.0),
+        "dead_band=0.0 keeps raw positive gaps": abs(raw[0] - 0.04) < 1e-9 and raw[1] == 0.05,
+        "breach cost sums positive gaps only and empty is zero": (
+            dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
+            and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
     }
 
 

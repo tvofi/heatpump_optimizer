@@ -207,9 +207,9 @@ def tank_charge_rate(
     tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess
     never deleted."""
-    per_hour = max(dt_hours, 1e-6)
+    per_hour = dt_hours if dt_hours > 1e-6 else 1e-6
     dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour
-    stop = p.pump_heat_stop_c(flow_c if limits is None else max(flow_c, limits.need_c))
+    stop = p.pump_heat_stop_c(flow_c if limits is None or limits.need_c <= flow_c else limits.need_c) if p.dhw_combi_tank_enabled else p.pump_max_outlet_c
     if stop is not None:
         kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
         dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (stop - T_buf) / per_hour))
@@ -279,7 +279,7 @@ def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
     lower_heat_loss_coefficient: float = 0.0,
-    room_heat_kw: tuple[float, float] | None = None,
+    room_heat_kw: tuple[float, float] | None = None, *, direct: bool | None = None,
 ) -> float:
     """The flow temperature the valve regulates to this step. A per-step
     ``valve_target`` (how a commanded valve holds its charge) beats the
@@ -300,7 +300,7 @@ def valve_flow_set(
         free_heat_kw = p.internal_gains
         if room_heat_kw is not None:
             free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
-    elif p.slab_fed_direct:
+    elif (p.slab_fed_direct if direct is None else direct):
         heat_loss_coefficient += lower_heat_loss_coefficient
         if room_heat_kw is not None:
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
@@ -339,7 +339,7 @@ def tank_bounded_draw(
         - q_buf_loss
         + c_buf
         * np.maximum(0.0, T_buf - floor_temp)
-        / max(dt_hours, 1e-6)
+        / (dt_hours if dt_hours > 1e-6 else 1e-6)
     )
     return np.minimum(drawn, np.maximum(available, 0.0))
 
