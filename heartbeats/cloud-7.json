@@ -1,15 +1,14 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:45:07Z",
+  "updated_at": "2026-12-28T19:47:19Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-post1500-w3-ci-install-replay-carries",
-    "r12-post1500-w3-restack-4962-on-4951-r4",
-    "r12-post1500-w3-hotfix-runner-calibrated-r3"
+    "r12-post1500-w3-restack-4962-on-4951-r4"
   ],
-  "load_avg": 5.59,
-  "mem_free_mb": 12845,
-  "note": "3/3 post-15:00Z jobs active"
+  "load_avg": 4.73,
+  "mem_free_mb": 14331,
+  "note": "done hotfix-runner-calibrated-r3; active=2"
 }

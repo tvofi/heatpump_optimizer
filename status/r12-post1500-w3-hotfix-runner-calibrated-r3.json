@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-hotfix-runner-calibrated-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:40:26Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-hotfix-runner-calibrated-limits-and-redos",
+    "refs/heads/handoff-body/r12-hotfix-runner-calibrated-limits-and-redos"
+  ],
+  "updated_at": "2026-12-28T19:47:19Z",
+  "note": "PASS: pushed 4c07356c2c8f + body 5e67bbde682d (bundles.json added to inert_reads, clean # Title line, ci_predict clean)"
 }
