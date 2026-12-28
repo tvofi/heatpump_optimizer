@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-fix-batch-v-card-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T19:46:54Z",
-  "updated_at": "2026-12-28T19:46:54Z"
+  "updated_at": "2026-12-28T19:57:06Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-v-card-r3"
+  ],
+  "note": "Restored 'set on the unit' wording in en reasons.pump_mode{,_dhw,_space} matching all 5 other locales (5844936e7d on refs/heads/handoff/r12-batch-v-card-r3; card.mjs 2462/2462, card_drift 26 claimed/24 identical, plan_view/comment_ratchet/tmp_paths/ref_privacy OK)"
 }
