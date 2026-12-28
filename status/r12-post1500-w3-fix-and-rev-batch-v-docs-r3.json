@@ -1,11 +1,9 @@
 {
-  "job_id": "r12-post1500-w3-fix-and-rev-batch-v-docs-r3",
   "state": "done",
-  "worker": "cloud-3",
-  "updated_at": "2026-12-28T20:21:55Z",
+  "worker_conv": "cloud-5",
   "pushed_refs": [
-    "refs/heads/handoff/r12-batch-v-docs-r3",
-    "refs/heads/probe/rev-batch-v-docs-r3-5379d81c"
+    "refs/heads/handoff/r12-batch-v-docs-r3"
   ],
-  "note": "Fix review: merge 065f30a21f1ee004de97222ba20d73f585148d5f (handoff/r12-batch-v-docs-r3@065f30a21f1e, probe/rev-batch-v-docs-r3-5379d81c@0294061137af). Fixed docs/architecture.md:10, docs/heat-curve.md:204,269, and docs/dashboard-card.md:615; all targeted checks, md_tables, policy_lint, brief_lint, rules_sync, ref_privacy, tmp_paths, n_orphan_doc, merge-tree PASS."
+  "updated_at": "2026-12-28T20:25:57Z",
+  "note": "done; 065f30a21f1ee004de97222ba20d73f585148d5f; verdict=refs/heads/probe/rev-batch-v-docs-r3-5379d81c"
 }
