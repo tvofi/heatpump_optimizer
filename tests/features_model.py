@@ -12931,7 +12931,6 @@ R.check(
     f"notes={_oe_notes} empty={_oe_notes_empty} none={_oe_note_none!r} map={_oe_note_map!r} sv={_oe_note_sv!r}",
 )
 
-sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 R.section("#4934: outdoor forecast anchoring to live thermometer")
 _oa_ot = np.array([15.0, 14.5, 14.0, 13.5, 13.0, 12.5, 12.0, 11.5])
 _oa_same = _pl_opt._anchor_outdoor(_oa_ot, 15.0, 0.25)

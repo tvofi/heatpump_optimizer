@@ -1215,7 +1215,7 @@ def _pad_horizon(n_steps: int, *series_list: list[float]) -> None:
 class ForecastArrays(NamedTuple):
     """The horizon, as the optimizer sees it.
 
-    A NamedTuple rather than a dataclass so the seven series stay indexable
+    A NamedTuple rather than a dataclass so the thirteen series stay indexable
     for the callers that slice them, while everything else can use the names
     instead of remembering that position five is the price provenance mask.
     """
@@ -3257,7 +3257,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             learned_weight=configured_weight,
         )
 
-        # --- What-if simulator (item 21) -----------------------------------
     def _init_ecl110(self) -> None:
         """MQTT heat-curve control state."""
         ctx = getattr(self, "_ctx", self)
@@ -5151,8 +5150,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         produced. Computing them elsewhere is how they would drift apart.
 
         ``now`` is accepted from the caller so the solve anchor and this
-        grid come from one clock reading; left ``None`` for consumers with
-        no anchor of their own (the plain forecast property).
+        grid come from one clock reading; left ``None`` it defaults to
+        ``dt_util.now()``.
         """
         ctx = getattr(self, "_ctx", self)
         n_steps = ctx._opt_config.n_steps
@@ -6311,7 +6310,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         Registration is conditional on the slot being filled, so an install
         without a defrost sensor carries no listener at all — the same
-        discipline as the peak guard above.
+        discipline as ``_async_setup_peak_guard`` below.
 
         The listener is not an optimisation. Home Assistant fires no
         state-change event when a value is rewritten unchanged, so the
@@ -8222,7 +8221,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> dict[str, Any]:
         """Price a hypothetical comfort choice against the current forecast.
 
-        Backs the card's what-if simulator. Three things matter here:
+        Backs the card's what-if simulator. Two things matter here:
 
         * it runs off a **copy** of the configuration, so an exploratory drag
           can never disturb actual operation;

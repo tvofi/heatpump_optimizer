@@ -684,7 +684,7 @@ class ThermalLearning:
             return False
         # An away setback sits deliberately below the normal floor this
         # tracker reads (the lowered floor lives only inside the solve's
-        # snapshot/unwind envelope), so every vacation, and its recovery,
+        # private ``SolveRecord`` copy), so every vacation, and its recovery,
         # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
         # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
         if (self._ports.frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT, since=self._last_house_sample_time)
@@ -1266,7 +1266,7 @@ class ThermalLearning:
 
         Only dark intervals feed it — under real sun the same surplus is
         the aperture learner's business (#36). Each hour starts at the
-        configured constant and is tethered by the clip below and the
+        configured constant and is tethered by ``fabric_learning.fold_internal_gains``'s clip and the
         convergence gate, not by a pull back toward it (D2-s3-11).
 
         #2223: folded only once the heat-loss level has converged -- the
@@ -1601,7 +1601,7 @@ class ThermalLearning:
         Three answers. ``(1.0, dhw_curve)``, the raw sample into the baseline it
         always went to, with the option off, for a hot-water sample (its curve
         prices its own hot water) and when no supply slot is configured.
-        ``(factor, "lift")`` for a normalised space sample, which goes to its OWN
+        ``(factor, cop_law.lift_curve(cop_map))`` (``"lift"`` or ``"maplift"`` under a COP map) for a normalised space sample, which goes to its OWN
         baseline: a raw and a normalised COP differ by the lift itself, so a
         baseline holding both reads a healthy pump as 31-38 % better or worse
         whenever the option or the slot is toggled, or a store from before the
