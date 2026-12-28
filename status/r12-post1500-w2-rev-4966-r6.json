@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4966-r6",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T16:46:49Z"
+  "state": "done",
+  "updated_at": "2026-12-28T17:11:31Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4966-9d1a3107@b2d0287f420086638316338195901f908cc59e8d"
+  ],
+  "note": "Fix review: merge 7051b43ecab93fcd6ffe15c7e007198eaad0f837 (bus-nonce 9d1a3107c9f26daa4036154027710325); mutation_table --scope changed --max 0 rc=0 (247/247), features_model 751/751, 8/8 thermal_learning.py pins killed, structure.py 25/25"
 }
