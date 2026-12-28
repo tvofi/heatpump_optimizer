@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-batch-u-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T15:58:18Z"
+  "updated_at": "2026-12-28T16:12:51Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-u-r3-f489a13f"
+  ],
+  "note": "verdict merge 2abde70f2c50 at 7e03e35318 (bus-nonce f489a13ffa0a55a354a852846b034233); all r2 blockers resolved, install_replay 20/20, selftest_wiring 185/185, structure/closure/comment_ratchet/ci_predict ok"
 }
