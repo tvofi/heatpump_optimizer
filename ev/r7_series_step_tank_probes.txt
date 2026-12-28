@@ -1,0 +1,28 @@
+=== 1. MONOTONICITY ACROSS tank_c = lift_c ===
+Test params: fl=40.484375, c_buf=0.58, q=6.1939, g=1.2000, alpha=2.0690
+  tc=40.480 out0=35.9743 (d=+0.0013) outp=50.4906 (d=+0.0100) exact_p=50.4906 err_p=-0.0000
+  tc=40.484 out0=35.9748 (d=+0.0005) outp=50.4946 (d=+0.0040) exact_p=50.4946 err_p=-0.0000
+  tc=40.485 out0=35.9749 (d=+0.0001) outp=50.4956 (d=+0.0010) exact_p=50.4956 err_p=-0.0000
+  tc=40.490 out0=35.9756 (d=+0.0006) outp=50.5006 (d=+0.0050) exact_p=50.5006 err_p=-0.0000
+  max_drop_tp=+0.000000
+Two-zone (tc=40.450..40.500): monotonic, d >= +0.0001
+2L..500L sweep (alpha=2.06..515.92): worst_drop_0=0.000000 worst_drop_p=0.000000
+stv_store_combi_hybrid (tc=35.0..38.0): monotonic, err_p=-0.0344..+0.0000
+
+=== 2. CONTINUITY ACROSS alpha = 1.0 ===
+hold=50.0 (alpha=0.990..1.010): r7=47.923719..47.811925 ex=47.927465..47.815670 err=-0.003746..-0.003745
+hold=None (alpha=0.990..1.010, lit=1042.24..1021.60L): r7=41.074759..41.145883 ex=41.076520..41.147680 err=-0.001761..-0.001797
+
+=== 3. thermal_power & q_buf_loss ACCURACY vs 1000-substep ===
+tp=0.0 ql=0.0: err=-0.0014..+0.0014 K
+tp=12.0 ql=0.0: err=-0.0410..-0.0000 K
+tp=12.0 ql=2.5: err=-0.0222..-0.0000 K
+tp=4.0 ql=1.5: err=-0.0020..+0.0008 K
+
+=== 4. source.capacity_kw CLIPPING (z_rad=20, z_floor=35, fl=45, tc=35, cap=1.0) ===
+r7: st=-0.902410 src=+1.000000 tout=36.555879
+ex: st=-0.901775 src=+1.000000 tout=36.554785
+err: st=-0.000635 kW tout=+0.001094 K (no sign flip)
+
+=== 5. SCALAR VS BATCH PARITY ===
+max_diff=0.000000000000e+00
