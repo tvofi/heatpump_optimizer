@@ -2,7 +2,7 @@
 
 These are plain scripts, not a pytest suite, so they can be run against a real
 Home Assistant environment without extra tooling. They need `numpy`, `scipy`,
-`voluptuous`, `aiohttp` and `pyyaml`; `tests/requirements-ci.txt` pins the
+`voluptuous`, `aiohttp`, `pyyaml` and `threadpoolctl`; `tests/requirements-ci.txt` pins the
 exact versions CI uses.
 
 ```bash
@@ -25,10 +25,12 @@ the arch pair (`arch_score.py`, `arch_score_head.py`) by name and
 
 ## The scoped gate
 
-A full run is about forty minutes. A change to the dashboard card genuinely
-needs `card.mjs`, `plan_view.py` and `frontend.py` — about five seconds of
-those forty minutes. On **pull requests only**, the gate runs just the scripts
-the change can reach:
+A full run is about forty minutes. A card change skips `stress.py` and
+`frontend.py` (`python3 tests/closure.py select --files custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`).
+In CI (`.github/workflows/tests.yml`, `tools/ci/prelude.py`), `GATE_SCOPE=auto`
+runs on pull requests, `merge_group`, `workflow_dispatch` (`gate_scope=auto`),
+and light `push`es (no production file); non-light `push`es on `main` and
+releases run `GATE_SCOPE=full`:
 
 ```bash
 GATE_SCOPE=full ./tests/run.sh                       # the default, everywhere
@@ -67,43 +69,34 @@ a recording rather than about taking one:
   **not** use Darwin `--single` to repair a CI `UNDER-SCOPED` — that job already
   recorded under `strace`, and Linux `closures` on `main` stays the
   completeness check.
-* Three closures are widened by rule, because a trace of *this* process cannot
-  see what they depend on. **`env_drift.py` and `golden.py`** compare
-  *behaviour* between two checkouts, in subprocesses, inside a worktree outside
-  this repo, so their closure is the entire integration plus every file in
-  `tests/golden/` — and on top of that, `env_drift.py` **always runs whenever
-  anything under `custom_components/` changed**, whatever the closure says,
-  because file-name reasoning cannot justify skipping a behavioural comparison.
-  **`card.mjs`** inherits `plan_view.py`'s whole closure, because
-  `plan_view.py` writes the payload the card is rendered against; selecting
-  `card.mjs` also selects `plan_view.py` to *run*, which is a different kind of
-  dependency — not "what can change this script's answer" but "what has to run
-  first for it to run at all". A scope that took the card without its producer
-  would leave it with no payload, or, on a developer's box, with a stale one
-  from an earlier run.
+* `tests/closure.py`'s `_widen` widens closures by rule where a trace of *this*
+  process misses a dependency: `DRIVEN_BY_OTHERS` folds `dst_checks.py` into
+  `features.py`; `PRODUCERS` gives `card.mjs`, `card_drift.mjs` and
+  `setup_qa_render.mjs` `plan_view.py`'s closure (and selects `plan_view.py` to
+  *run* first so the payload is never missing or stale); and **`env_drift.py`
+  and `golden.py`** compare *behaviour* across checkouts in subprocesses, so
+  their closure covers `custom_components/` (excluding `FRONTEND_ASSETS` under
+  `www/` and `NEVER_WIDENED`'s `quality_scale.yaml`), `tests/golden/` and
+  `tests/hastub/`. On top of that, `env_drift.py` **always runs whenever
+  anything under `custom_components/` outside `FRONTEND_ASSETS` changed**,
+  because file-name reasoning cannot skip a behavioural comparison.
 
 ### What it actually saves
 
-Measured against a real CI run of the fast job (2435 s: `stress.py` 1254 s,
-`features.py` 415 s, `edge.py` 307 s, `validate.py` 207 s, `backtest.py`
-199 s, everything else inside 53 s between them):
+Run `python3 tests/closure.py select --files <paths...>` for the live selection
+and script count (`tests/closures_recorded/` holds per-script recorded seconds):
 
-| change | scripts run | CI seconds | saved |
-|---|---|---|---|
-| a change to `RELEASE_NOTES.md` | 1 — `entities.py` | 5 | 100% |
-| a change to `tests/card.mjs` | 3 — `plan_view.py`, `card.mjs`, `card_drift.mjs` | 15 | 100% |
-| a change to the card's JavaScript | 5 — `plan_view.py`, `card.mjs`, `card_drift.mjs`, `features.py`, `entities.py` | 430 | 82% |
-| a config-flow change (`config_flow.py`, `strings.json`, both translations) | 4 — `features.py`, `entities.py`, `golden.py`, `env_drift.py` | 431 | 82% |
-| a change to `optimizer.py` | 14 — everything but `frontend.py` and `open_meteo.py` | 2424 | 0% |
+| change | `--files` argument | what the selection does |
+|---|---|---|
+| `RELEASE_NOTES.md` | `RELEASE_NOTES.md` | runs only `entities.py` |
+| `tests/card.mjs` | `tests/card.mjs` | selects `card.mjs`, `card_drift.mjs`, `plan_view.py` (`PRODUCERS`) and test checks |
+| card JS | `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` | pulls in `features.py` and `entities.py`, skips `frontend.py` and `stress.py` |
+| config flow | `custom_components/heatpump_optimizer/config_flow.py custom_components/heatpump_optimizer/strings.json custom_components/heatpump_optimizer/translations/en.json custom_components/heatpump_optimizer/translations/sv.json` | reaches `entities.py`, `golden.py`, `env_drift.py` and config/feature lanes |
+| `optimizer.py` | `custom_components/heatpump_optimizer/optimizer.py` | reaches nearly every selectable script (skips e.g. `frontend.py`, `open_meteo.py`) |
 
-Script counts move as lanes are added; `tests/closure.py select` prints the
-live selection for your own diff.
-
-The last row is the point: a change to the solver can reach almost every
-script, and a scoped gate that skipped work there would be lying. A card-only
-change costs 430 s and not five, because `features.py` and `entities.py` both
-open the card's JavaScript, while `frontend.py` is not run: it never opens the
-card's code.
+The last row is the point: a solver change reaches almost every script, while
+a card-only change pulls in `features.py` and `entities.py` (which read the
+card) and skips `frontend.py` (which does not).
 
 ### When it refuses to scope
 
@@ -163,14 +156,11 @@ lists *more* than a run touched only costs time and is reported rather than
 failed. So the closures cannot silently drift out of date behind a refactor;
 the run that would have caught the drift is the same run that reports it.
 
-On a pull request, `closures` runs only when `closure-scope` says the diff can
-move a closure; a diff it judges `skip` — every changed file INERT — leaves the
-job **skipped**, not passed. Read that the way you read the mode line: a
-skipped `closures` means the table was **not checked on this PR at all**, and
-only the next full push to `main` re-derives and checks it. "Every check
-success or skipped" is a correct merge rule, because some jobs legitimately
-never run, and it is also how a clean-looking verification can be zero
-re-derivation work.
+On a pull request, `closures` runs unconditionally (`if: ${{ !cancelled() }}`);
+on a `skip` diff (all changed files INERT and unrecorded), its `Fast arm` step
+re-derives `tests/closure.py affected` and reports `success` without
+re-deriving the table — so `skip` means the table was **not checked on this
+PR**, only on a non-skip run or full push to `main`.
 
 Three CI jobs repair mechanical failures on same-repo pull requests:
 `closures-autofix` for `UNDER-SCOPED`, `claims-autofix` for `INHERITED CLAIMS`,
@@ -211,10 +201,10 @@ not, fix the stub in the same pull request.** Every lane here runs with
 stub's* behaviour — and the stub is written from what the code under test
 needs, which is exactly the shape that agrees with a wrong implementation.
 
-This is not hypothetical: four divergences were found the expensive way, one
-per seat, and each is now a `DIVERGENT` entry in `tests/ha_contract.py`'s
-inventory carrying the issue that found it and the upstream behaviour it
-misses.
+This is not hypothetical: divergences were found the expensive way and recorded
+as `DIVERGENT` entries in `tests/ha_contract.py`'s `INVENTORY`, each carrying its
+disposition issue and the upstream behaviour it misses (list them with
+`PYTHONPATH=tests/hastub python3 -c 'import sys; sys.path.insert(0, "tests"); import ha_contract as h; print([(k, e.issue) for k, e in h.INVENTORY.items() if e.disposition == h.DIVERGENT])'`).
 
 `tests/ha_contract.py` is where that reading gets written down (#536). Its
 docstring states what the file is for, what its three products are and what it
@@ -273,11 +263,11 @@ records and why the rest of the suite cannot see what it sees; `resolve_mode`'s
 docstring beside it says which comparison an environment gets and why an unset
 `GOLDEN_MODE` means `drift` rather than `strict`; `assert_invariants`' says why
 a physical-possibility layer runs on record as well as on check. Three facts
-that live nowhere in that file: it pins 55 fixtures (49 plan scenarios, 5
-coordinator captures and the config-flow schema); `run.sh` *exports* both
-variables, so when the suite picks a mode the child sees the same one; and
-`run.sh`'s own default is still `strict`, which is the only place the committed
-fixtures are compared at all.
+outside that file: it pins the plan scenarios, coordinator captures, and
+`config_flow.json` (`PYTHONPATH=tests/hastub python3 -c 'import sys;sys.path.insert(0,"tests");import golden as g;print(len(g.SCENARIOS),len(g.coordinator_scenarios()),len(list(g.GOLDEN_DIR.glob("*.json"))))'`);
+`run.sh` *exports* both variables so child runs see the chosen mode; and
+`run.sh`'s default is `strict`, `golden.py`'s exact fixture check (`env_drift.py --fixtures`
+also checks branch captures against committed fixtures).
 
 Five golden fixtures are non-convex valve/wood solves whose floats do not
 reproduce across BLAS builds, so their exact comparison is meaningless off the
@@ -295,8 +285,8 @@ Two consequences of that refusal, for a run started by hand rather than by
 `GOLDEN_REF=HEAD^1 ./tests/run.sh` — because the default `origin/main` is there
 this same commit; and a cache hit changes only where one side of the comparison
 came from, never how a scenario is judged, so `DRIFT_NO_CACHE=1` must produce
-an identical verdict and does (checked cold against warm across all 55
-scenarios, the five sensitive ones included).
+an identical verdict and does (checked cold against warm across the full
+scenario matrix, the five sensitive ones included).
 
 **Are the committed fixtures still current?** Everything above compares
 computed against computed, so neither side of it is the committed file, and
@@ -375,9 +365,10 @@ about itself.
   the raw step schedule and that every heating step carries a reason code and
   price provenance; it writes the result to `HPO_PLANDATA`, which defaults to
   `/tmp/plandata-<sha256(tests dir)[:12]>.json` — a per-checkout path, so two
-  worktrees never collide. `card.mjs` alone falls back to an unhashed default
-  under `/tmp` with a warning if the variable is unset; every other Node
-  harness requires it.
+  worktrees never collide. All four Node harnesses (`card.mjs`,
+  `card_browser.mjs`, `card_drift.mjs`, `setup_qa_render.mjs`) default to that
+  hashed path when `HPO_PLANDATA` is unset; `card.mjs` alone also falls back to
+  an unhashed `/tmp` file with a warning.
 - **stress.py**'s budgets and the reasoning behind every constant in them live
   in the `#:` comments beside the constants: why the solve-time guard is
   denominated in CPU time rather than wall clock, why `STRESS_SOLVE_CEILING_MS`
@@ -424,11 +415,10 @@ about itself.
 Some files in `tests/` are not tests at all and are excluded from the "every
 script must be wired into `run.sh`" accounting. The exclusion list lives in
 `tests/run.sh`'s `UNWIRED TEST` loop, with a reason on each entry — read it
-there rather than from a copy. Two of those reasons constrain what you may do
-here rather than only explaining an exclusion: `card_browser.mjs` and
-`nightly_ha.py` are real tests that this gate must never run — Chromium and
-Docker are not available to it — and neither may gate a pull request; see "Note
-on browser checks" below for where the first one runs instead.
+there rather than from a copy. Two entries constrain `run.sh`:
+`card_browser.mjs` and `nightly_ha.py` must never run in `run.sh` (no Chromium
+or Docker there); `nightly_ha.py` never gates a PR, whereas `card_browser.mjs`
+gates PRs via `tests / browser` (`tools/ci/gate.py`'s `REQUIRED`; see below).
 `replay.py` runs in the nightly `slow` job instead (`.github/workflows/nightly.yml`).
 `derive_closures.sh` is not excluded because it was never in scope: the loop
 globs `tests/*.py tests/*.mjs`, so a `.sh` is not a candidate for wiring.
@@ -439,9 +429,11 @@ globs `tests/*.py tests/*.mjs`, so a `.sh` is not a candidate for wiring.
 every measurement, so it cannot catch a visual overflow, a font that failed to
 load, or anything else that depends on real layout. `tests/card_browser.mjs`
 covers that gap: it drives the card in an actual Chromium (via Playwright,
-resolved from `NODE_PATH`, under `PLAYWRIGHT_BROWSERS_PATH`) and is run by its
-own `tests / browser` job (`.github/workflows/tests.yml`) on every push and pull
-request — never scoped, and not one of the scripts `run.sh` lanes above. For
-changes to the chart's geometry, that job is what actually verifies them;
-running `card_browser.mjs` locally needs the same Playwright/Chromium setup
-CI uses.
+resolved from `NODE_PATH`, under `PLAYWRIGHT_BROWSERS_PATH`) in its own
+`tests / browser` job (`.github/workflows/tests.yml`) on push, pull request,
+`merge_group` and `workflow_dispatch`, not in `run.sh`. The job always starts,
+while `STAND_DOWN` skips its steps (reporting success) when `closure-scope` sets
+`browser_skip` to `skip` or `tools/ci/prelude.py`'s `stand_down` lists `browser`
+on a light run reaching neither production nor `LIGHT_LANES` / `NODE_DRIVERS`
+for `browser`. That job verifies chart geometry; local runs need the same
+Playwright/Chromium setup CI uses.
