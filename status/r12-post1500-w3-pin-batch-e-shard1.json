@@ -1,7 +1,9 @@
 {
   "job_id": "r12-post1500-w3-pin-batch-e-shard1",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": false,
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T19:42:35Z",
-  "note": "claimed"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T22:01:47Z",
+  "note": "baseline red on e841f89ce5: features_inputs.py KeyError slab at battery.py:303; MUTATION TABLE INCONCLUSIVE"
 }
