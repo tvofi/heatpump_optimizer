@@ -13623,8 +13623,9 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP. Correction (tvofi, 25 December, verbatim): \"Archives of past work history should not be classified as dead\". The record of past work is kept and never listed as dead (audit round reports, root-cause records, decision records, delivery rows, finished rosters and state folders, triage, register, dev/archive); for such a file the only questions are whether it poses as current (then marked or moved as archive, text unchanged) and whether a living document still sends readers to it as in force. Dead means only neither history nor in use.\n\nPart 1, may start before the survey: tvofi, verbatim: \"Yes, remove the Cursor copy of the rules\". Job fix-r12-stateless-docs-p1-cursor on sonnet, base the tools batch\u2019s next head; it lands after the tools batch together with R12-LEDGERED-SURVIVORS part 2. Delete .cursor/rules and whatever under .cursor serves only Cursor; rules_sync.mjs writes and checks only .claude/rules; CI steps, closure.py lists, layout, policy budgets (recorded down), policy_lint and every sentence naming .cursor/rules or a rule as .mdc follow; instruments that exist only for Cursor sessions are named for the survey, not deleted.",
    "resume": {
-    "stage": "not-started",
-    "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S"
+    "stage": "in-progress",
+    "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S",
+    "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08"
    },
    "carry": [
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last.",
@@ -13674,8 +13675,9 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December): does the general round playbook need an update before round 13. Model: opus because it judges which rules a whole round runs on. Scope: dev/audit/README.md, the sections \"Running a round: the playbook\" and \"Round start\" only; it is policy, so tvofi reads the text before it merges, and it obeys the policy budgets (cut spent text, do not raise).\n\nRequirement, verbatim (tvofi, 25 December): \"Please make sure the playbook is stateless and applicable on any future round\". For the text: no round number, date, version, issue or pull request number, target figure, one-time order of a person or group name as a condition; the round is N and N-1; every changing value is read from its one home (roster, objective.json, the architect\u2019s contract, RULINGS.md, the state directory) by a named command. What belongs to one round leaves the playbook: open items to their live owner or the next round\u2019s roster, spent ones deleted, history stays in git. Provenance of a rule is cited by decision record, not by a date in the text.\n\nContent: (1) phase 9 names the merge method R12-OWNER-MERGE-METHODS decides, with the batch builder instrument; (2) phase 13 and the closure criteria: the present tracking issue in place of the retired one, this round\u2019s version soak and catalog items out, closeout.py and a closeout group cut at the plan, origin at most 4 branches (written without numbers as above); (3) the sections Round 10\u2019s final shape, Production share and Round 11\u2019s opening plan carries: each line is spent, still open (to its live owner) or a standing rule; (4) round start re-measures the architecture score with the recalibrated tool and takes the target from its one home; (5) by pointer only, never a second copy: the measure of worse over the generality matrix, no deferral between rounds, cloud tests as stand-in, model routing, the checks before a batch head is named.\n\nControls: a check in brief_lint\u2019s playbook arm that refuses a round number, version, date or issue number inside the playbook section, shown red on today\u2019s text and green on the new one (planned tooling as part of this owner order); the arm green; the dry walk of the first four phases done twice by fresh haiku seats that follow the text alone, once as round 13 and once as an invented round 20, with the same steps as result and a list of where each gets stuck.",
    "resume": {
-    "stage": "not-started",
-    "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook"
+    "stage": "in-progress",
+    "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook",
+    "commit": "75e91b6f67500465dd91a42e51df902e45547f5c"
    },
    "carry": [
     "Owner ruling, 2026-12-25, verbatim: \"I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\".\n- Permanent closeout step: the closing round's own documentation (state folder, finished rosters, closed carries, spent design plans) moves to dev/archive before the round is called closed, after each still-owed item in it has an owner in the next round.\n- Look first at what tools/audit/seat/closeout.py already archives. The step is done and checked there (it refuses to close while the closing round's documents stand in a living folder); the playbook says it once and names the tool, without round numbers.\n- Round 12 is the first to run it, in R12-CLOSEOUT-CLEANUP.",
@@ -14858,9 +14860,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "62ee8b1f96e6ed05d808ff61b296e3ed597080fc",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -15094,9 +15096,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
-    "commit": null,
+    "commit": "07530ed6f9646a53a80a42efdbf52861c9f20ae0",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
@@ -15216,9 +15218,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "0a1ca9ee172c80fc3882e26753bdca4dda5d6927",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -15609,9 +15611,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): every round-12 proposal is triaged under dev/governance/roles/proposal-triage.md before the round ends, then the instrument groups for the ACCEPTs are cut (built by R12-OWNER-PROPOSAL-BUILD). Starts after the last product group is in review, early enough to stay off the critical chain. The bar is unchanged (over 20 percent to add).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "81a6fb7a10ad02f272dd26f6e4248f1d13116002",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
