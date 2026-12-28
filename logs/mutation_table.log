@@ -1,0 +1,5 @@
+  247 unpinned site(s) of 11830 candidate sites, 247 at the ratchet base 0e416f880c488d0d67600b2907b38a4f490a7830; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 5 production file(s) whose code this diff adds or modifies
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)

@@ -1,0 +1,65 @@
+########## closures check ##########
+  CASE: FULL -- tests/closures.json changes the gate itself, so every closure is suspect
+  changed files (74):
+      custom_components/heatpump_optimizer/comfort_band.py
+      custom_components/heatpump_optimizer/config_flow.py
+      custom_components/heatpump_optimizer/const.py
+      custom_components/heatpump_optimizer/entry_config.py
+      custom_components/heatpump_optimizer/optimizer.py
+      custom_components/heatpump_optimizer/strings.json
+      custom_components/heatpump_optimizer/translations/da.json
+      custom_components/heatpump_optimizer/translations/de.json
+      custom_components/heatpump_optimizer/translations/en.json
+      custom_components/heatpump_optimizer/translations/fi.json
+      custom_components/heatpump_optimizer/translations/nb.json
+      custom_components/heatpump_optimizer/translations/sv.json
+      dev/audit/config/class_ratchet.json
+      dev/audit/harnesses/r12_solve_frame_ab.py
+      dev/audit/rounds/round4/D6/claims.json
+      dev/audit/rounds/round4/D6/claims.md
+      dev/audit/rounds/round4/D6/claims.py
+      dev/programme/delivery/4964.md
+      docs/configuration.md
+      tests/closures.json
+      tests/config_flow_steps.py
+      tests/entities.py
+      tests/features.py
+      tests/features_frozen_budgets.json
+      tests/features_plan.py
+      tests/golden/claimed_drift.txt
+      tests/golden/config_flow.json
+      tests/guard_pins.py
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.BOOLOP.a90bc223.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.BOOLOP.caacf2f0.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.BOOLOP.eff872c6.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.00328e35.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.25c230e1.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.40b25938.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.a90bc223.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.caacf2f0.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.CMP_BOUND.eff872c6.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.00328e35.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.25c230e1.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.a90bc223.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.caacf2f0.json
+      tests/mutation_ledger/killed_by/comfort_band.py/_pair_violations.GUARD_OFF.eff872c6.json
+      tests/mutation_ledger/killed_by/entry_config.py/EntryConfig.from_mapping.BOOLOP.576e32d5.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_space_only.CLAMP_DROP.a53a3366.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_space_only.CLAMP_DROP.e50408a5.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_space_only.GUARD_OFF.cc6940da.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_space_only.RETURN_DEL.98d2c9a8.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CLAMP_DROP.2fef7594.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CLAMP_DROP.83140538.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CLAMP_DROP.8d062eb9.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CMP_BOUND.24899d07.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CMP_BOUND.2fef7594.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CMP_BOUND.ac159d7b.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.CMP_BOUND.f3bd0f4a.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.RETURN_DEL.13a3c01e.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.RETURN_DEL.c701ef27.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.arm_through.GUARD_OFF.81129741.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.solve_space.BOOLOP.c568936a.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._solve_space_only.CLAMP_DROP.5313ad5f.json
+      tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._solve_space_only.CLAMP_DROP.aaac6c45.json
+      ... and 14 more
+  Every closure is re-derived, exactly as on a push to main.
