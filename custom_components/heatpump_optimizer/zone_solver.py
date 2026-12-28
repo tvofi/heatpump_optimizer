@@ -5,7 +5,8 @@ temperature (``zone_groups.ZoneGroupSpec``). ``own_figures`` states what those
 figures decide in one solve, after the rules of a mode, and ``zone_configs``
 reads them back as one configuration per group. A figure the group does not
 store is not in its entry, so it follows the house, whatever writes the
-house's figure later.
+house's figure later. ``with_house_band`` gives a zone the editor saved the
+house's margins about its own target.
 
 THE TABLE. ``zone_table`` states the house as rows, one per zone, and the cost,
 the stored heat and the reference thermostat run over the rows. The rows of a
@@ -69,12 +70,35 @@ class ZoneComfort:
     night_c: float | None = None
     min_c: float | None = None
     max_c: float | None = None
+    heated: bool = True
+    from_house: bool = False
 
 
 def zone_comforts(groups: Iterable[ZoneGroupSpec]) -> tuple[ZoneComfort, ...]:
     return tuple(ZoneComfort(
         g.group_id, g.rooms, g.comfort_day_c, g.comfort_night_c, g.comfort_min_c, g.comfort_max_c,
+        g.emitter_share > 0.0, g.from_house,
     ) for g in groups)
+
+
+def with_house_band(config: OptimizationConfig, zone: ZoneComfort) -> ZoneComfort:
+    """``zone`` with the band its own day target has in the house ``config`` states, before any mode.
+
+    The house's own margins, moved to the target, which holds the night too
+    where the zone has no night figure. A zone that is not ``from_house``, or has no
+    day target, is returned as it is. One without an emitter may be as warm as the
+    house: its neighbours warm it whatever its target, so a lower ceiling has
+    the plan let the heated rooms go cold to cool it.
+    """
+    day = zone.day_c
+    if day is None or not zone.from_house:
+        return zone
+    night = day if zone.night_c is None else zone.night_c
+    below = max(0.0, config.comfort_temp_night - config.min_temp)
+    above = max(0.0, config.max_temp - config.comfort_temp_day)
+    return replace(
+        zone, night_c=night, min_c=min(day, night) - below,
+        max_c=max(day, night) + above if zone.heated else max(day, night, config.max_temp))
 
 
 def widened_floor(floor: float, widen_by: tuple[float, ...]) -> float:
@@ -152,7 +176,7 @@ def _entries(config: OptimizationConfig) -> tuple[Mapping[str, float], ...]:
     if shift := config.zone_shift_c:
         stood: dict[str, Any] = {name: value - shift for name, value in schedule_targets(config).items()}
         config = replace(config, **stood)
-    return tuple(own_figures(config, zone, None, ()) for zone in config.zones)
+    return tuple(own_figures(config, with_house_band(config, zone), None, ()) for zone in config.zones)
 
 
 def _band(
@@ -171,8 +195,8 @@ def _band(
         "max_temp": high}
 
 
-def _zone_fields(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[str, float]) -> dict[str, Any]:
-    """The fields of ``config`` as ``zone`` reads them: the entry's figure where the group's own
+def _zone_fields(config: OptimizationConfig, entry: Mapping[str, float]) -> dict[str, Any]:
+    """The fields of ``config`` as the group of ``entry`` reads them: the entry's figure where the group's own
     decides one, else ``config``'s inside the bounds the group stores. That clip
     comes before the shift, or it would undo a tile's degree."""
     shift, house = config.zone_shift_c, schedule_targets(config)
@@ -187,8 +211,8 @@ def _zone_fields(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[s
         return float(value if inside == asked else inside + shift)
 
     out: dict[str, Any] = {}
-    for own, names in ((zone.day_c, _DAY_TARGETS), (zone.night_c, _NIGHT_TARGETS)):
-        if own is None:
+    for names in (_DAY_TARGETS, _NIGHT_TARGETS):
+        if names[0] not in entry:
             out |= {name: kept(name) for name in names}
         else:
             out |= {name: entry[name] + shift if name in entry else None for name in names}
@@ -207,11 +231,11 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
     held to, a mode and an override included; ``()`` on a house without groups.
     Where the plan reaches a return, each also has its own set-back fields for
     the steps before it (``away_band``)."""
-    own = tuple(replace(config, **_zone_fields(config, zone, entry)) for zone, entry in zip(config.zones, _entries(config)))
+    own = tuple(replace(config, **_zone_fields(config, entry)) for entry in _entries(config))
     if (gone := _until_return(config)) is config:
         return own
-    return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, zone, entry)})
-                 for after, zone, entry in zip(own, config.zones, _entries(gone)))
+    return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, entry)})
+                 for after, entry in zip(own, _entries(gone)))
 
 
 def zone_mold_floors(config: OptimizationConfig, floors: np.ndarray | None) -> list[np.ndarray | None]:
@@ -251,7 +275,7 @@ class Zone:
     loss ``ua`` (after the learned split, before the learned scale) and each
     neighbour's exchange, by its row, are kW/K. The cost weights add up to 1
     and weigh the quadratic breach and the pull. ``exposure`` is the row's part
-    of the wind and rain the house stands in.
+    of the wind and rain the house stands in. ``heated``: the row has an emitter.
     """
 
     air: str
@@ -265,6 +289,7 @@ class Zone:
     solar_share: float
     gain_share: float
     exposure: float
+    heated: bool
     neighbours: tuple[tuple[int, float], ...]
 
 
@@ -285,13 +310,13 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
     if p.nzone_active:
         table = tuple(Zone(f"air:{g.group_id}", f"air:{g.group_id}", f"slab:{g.group_id}" if slab else None,
                            g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k, g.slab_transfer_kw_per_k if slab else 1.0,
-                           ua, area, solar, area, g.exposure_factor, near)
+                           ua, area, solar, area, g.exposure_factor, g.emitter_share > 0.0, near)
                       for g, slab, ua, area, solar, near in zip(
                           groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(), arrays.solar_share.tolist(), neighbours))
     else:
         names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient,))
         table = tuple(Zone(name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
-                           p.slab_heat_transfer_floored if slab else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
+                           p.slab_heat_transfer_floored if slab else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, True, near)
                       for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
     _ZONE_TABLE_MEMO[:] = [key, table]
     return table
@@ -341,7 +366,8 @@ def comfort_terms(
     bounds' corners (``batchmath.rounded_hinge``). A kelvin over the ceiling costs half the square of one
     under the floor, and no linear price. The quadratic breach
     and the pull are averaged by the rows' cost weights. The linear price is
-    not: a small cold room pays it whole. The additions run left to right in
+    not: a small cold room pays it whole. A row without an emitter is pulled up
+    to its target and never down: only colder neighbours could cool it. The additions run left to right in
     the rows' order, which the two floors' floats need.
     """
     target, low, high, band = comfort
@@ -349,11 +375,15 @@ def comfort_terms(
     plans, rows, n = air.shape
     under, over = rounded_hinge(low - air, width), rounded_hinge(air - high, width)
 
+    off_target = (air - target) / band
+    if not all(zone.heated for zone in zones):
+        off_target = np.where([[zone.heated] for zone in zones], off_target, np.minimum(off_target, 0.0))
+
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
 
     under_sq, over_sq, under_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, ((air - target) / band) ** 2))
+        sums(series) for series in (under ** 2, over ** 2, under, off_target ** 2))
     quadratic = linear = near = np.zeros(plans)
     for k, zone in enumerate(zones):
         quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0

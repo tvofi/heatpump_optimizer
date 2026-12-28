@@ -16,11 +16,12 @@ import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
+from itertools import combinations
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
-from .const import finite_float
+from .const import TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, finite_float, topology_layout_valid
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -38,6 +39,11 @@ _NOT_NEGATIVE = (
     "ua_share", "emitter_share", "solar_share", "exposure_factor", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k",
 )
 _COMFORT = ("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c")
+#: What a ``from_house`` group never stores: the house's, read anew (``in_plant``, ``in_house``, ``zone_solver.with_house_band``).
+_HOUSES_OWN = (
+    "thermal_mass_kwh_per_k", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k", "adjacency", "bypasses_valve",
+    "comfort_min_c", "comfort_max_c",
+)
 
 
 def is_valid_group_id(value: object) -> bool:
@@ -55,14 +61,29 @@ def is_zone_place(place: str) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class ZoneActuationSlot:
+    """What drives one group's heat: kept as stored, and acted on by nothing yet. ``min_flow_share`` is 0 to 1.
+
+    It lives in the entry's options alone, never in a ``.storage`` record.
+    """
+
+    climate_entities: tuple[str, ...] = ()
+    valve_entities: tuple[str, ...] = ()
+    control_mode: Literal["monitor", "valve", "climate"] = "monitor"
+    min_flow_share: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
 class ZoneGroupSpec:
     """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change.
 
     ``rooms`` are of ``CONF_ROOM_TEMPERATURE_ENTITIES``. Every share is a weight,
     and ``exposure_factor`` is of the wind and rain the house stands in. The slab
     fields are above 0 for a slab and 0 without one. A circuit that
-    ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
-    the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
+    ``bypasses_valve`` drinks raw tank water; the entry's plumbing layout says which
+    do whenever it is read (``in_plant``), whatever was stored. A comfort temperature of ``None`` is
+    the house's own. ``adjacency`` is ``(peer group id, kW/K)``. ``from_house``:
+    ``_HOUSES_OWN`` are the house's and never stored, as in every group the zone editor saves.
     """
 
     group_id: str
@@ -84,6 +105,8 @@ class ZoneGroupSpec:
     comfort_min_c: float | None = None
     comfort_max_c: float | None = None
     adjacency: tuple[tuple[str, float], ...] = ()
+    actuation_slot: ZoneActuationSlot | None = None
+    from_house: bool = False
 
 
 def _number(item: Mapping[str, Any], key: str) -> float:
@@ -110,6 +133,21 @@ def _one_of(value: Any, key: str, allowed: tuple[str, ...]) -> Any:
     if value not in allowed:
         raise ValueError(f"{key} is none of {', '.join(allowed)}")
     return value
+
+
+def _read_actuation_slot(value: Any) -> ZoneActuationSlot:
+    if not isinstance(value, Mapping):
+        raise ValueError("actuation_slot is not a mapping")
+    read: dict[str, Any] = {
+        key: _entity_list(value[key], key) for key in ("climate_entities", "valve_entities") if key in value
+    }
+    if "control_mode" in value:
+        read["control_mode"] = _one_of(value["control_mode"], "control_mode", ("monitor", "valve", "climate"))
+    if "min_flow_share" in value:
+        read["min_flow_share"] = _number(value, "min_flow_share")
+        if not 0.0 <= read["min_flow_share"] <= 1.0:
+            raise ValueError("min_flow_share is outside 0 to 1")
+    return ZoneActuationSlot(**read)
 
 
 def _adjacency(value: Any) -> tuple[tuple[str, float], ...]:
@@ -146,14 +184,17 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
         read["rooms"] = _entity_list(item["rooms"], "rooms")
     if "emitter_kind" in item:
         read["emitter_kind"] = _one_of(item["emitter_kind"], "emitter_kind", ("direct", "slab"))
-    if "bypasses_valve" in item:
-        if not isinstance(item["bypasses_valve"], bool):
-            raise ValueError("bypasses_valve is not a flag")
-        read["bypasses_valve"] = item["bypasses_valve"]
+    for key in ("bypasses_valve", "from_house"):
+        if key in item:
+            if not isinstance(item[key], bool):
+                raise ValueError(f"{key} is not a flag")
+            read[key] = item[key]
     if item.get("sensor_entity") is not None:
         read["sensor_entity"] = _entity(item["sensor_entity"], "sensor_entity")
     if "adjacency" in item:
         read["adjacency"] = _adjacency(item["adjacency"])
+    if item.get("actuation_slot") is not None:
+        read["actuation_slot"] = _read_actuation_slot(item["actuation_slot"])
     return ZoneGroupSpec(**read)
 
 
@@ -162,7 +203,7 @@ def _check_group(group: ZoneGroupSpec) -> None:
     for key, value in (
         ("slab_mass_kwh_per_k", group.slab_mass_kwh_per_k), ("slab_transfer_kw_per_k", group.slab_transfer_kw_per_k),
     ):
-        if (value > 0.0) is not slab:
+        if not group.from_house and (value > 0.0) is not slab:
             raise ValueError(f"{key} is above 0 for a slab emitter and 0 for a direct one")
     band = [c for c in (group.comfort_min_c, group.comfort_night_c, group.comfort_max_c) if c is not None]
     day = [c for c in (group.comfort_min_c, group.comfort_day_c, group.comfort_max_c) if c is not None]
@@ -179,13 +220,23 @@ def _stored(value: Any) -> Any:
 
 
 def serialize_zone_groups(groups: Sequence[ZoneGroupSpec]) -> list[dict[str, Any]]:
-    """``groups`` as ``CONF_ZONE_GROUPS`` stores them, which ``deserialize_zone_groups`` reads back equal."""
-    return [_stored(asdict(group)) for group in groups]
+    """``groups`` as ``CONF_ZONE_GROUPS`` stores them, which ``deserialize_zone_groups`` reads
+    back equal, but for what a ``from_house`` group leaves to the house."""
+    return [
+        {key: value for key, value in _stored(asdict(group)).items() if not (group.from_house and key in _HOUSES_OWN)}
+        for group in groups]
 
 
 def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
     """The keys of ``stored`` that ``back``, its own parse written out again, does not hold alike."""
-    return [str(key) for key, value in stored.items() if _stored(value) != back.get(key)]
+    lost = []
+    for key, value in stored.items():
+        kept = back.get(key)
+        if isinstance(value, Mapping) and isinstance(kept, Mapping):
+            lost += [f"{key}.{inner}" for inner in _lost_keys(value, kept)]
+        elif _stored(value) != kept:
+            lost.append(str(key))
+    return lost
 
 
 def build_inter_zone_matrix(groups: Sequence[ZoneGroupSpec]) -> np.ndarray:
@@ -221,6 +272,8 @@ def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
     """The rules between groups: one id, one place per room, shares of something."""
     if len({group.group_id for group in groups}) != len(groups):
         raise ValueError("two groups share a group_id")
+    if len({group.from_house for group in groups}) > 1:
+        raise ValueError("some groups split the house's own masses and some state theirs")
     rooms = [room for group in groups for room in group.rooms]
     if len(set(rooms)) != len(rooms):
         raise ValueError("a room is in two groups, or in one twice")
@@ -279,6 +332,46 @@ def validate_zone_groups_payload(
         if unknown:
             raise ValueError(f"not a configured room thermometer: {', '.join(unknown)}")
     return groups
+
+
+def in_plant(
+    groups: Sequence[ZoneGroupSpec], layout: str | None, *, throttling: bool, wood_tank: bool,
+) -> tuple[ZoneGroupSpec, ...]:
+    """``groups`` with ``bypasses_valve`` as the plant has it now: every slab where
+    the stored ``layout`` feeds it direct and the plant can run that, else none.
+
+    Never as the save had it: a layout, valve or wood tank changed since then
+    would leave the plan on the old plumbing.
+    """
+    direct = layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB and topology_layout_valid(
+        layout, two_zone=len(groups) > 1, throttling=throttling, wood_probe=wood_tank)
+    return tuple(replace(group, bypasses_valve=direct and group.emitter_kind == "slab") for group in groups)
+
+
+def in_house(groups: tuple[ZoneGroupSpec, ...], p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
+    """``from_house`` groups with the figures ``p`` has now: its air mass and slab by
+    floor area, and its one inter-zone conductance over the pairs of zones by the
+    product of their areas, so two zones get exactly the two-floor model's.
+
+    Read once ``p`` has floored its own figures. Groups that state theirs are
+    returned as they are.
+    """
+    if not all(group.from_house for group in groups):
+        return groups
+    air = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass
+    area = sum(group.area_share for group in groups)
+    slab_area = sum(group.area_share for group in groups if group.emitter_kind == "slab")
+    pairs = {(a.group_id, b.group_id): a.area_share * b.area_share for a, b in combinations(groups, 2)}
+    total = sum(pairs.values())
+
+    def slab(group: ZoneGroupSpec, whole: float) -> float:
+        return whole * (group.area_share / slab_area) if group.emitter_kind == "slab" else 0.0
+
+    return tuple(replace(
+        group, thermal_mass_kwh_per_k=air * group.area_share / area,
+        slab_mass_kwh_per_k=slab(group, p.slab_thermal_mass), slab_transfer_kw_per_k=slab(group, p.slab_heat_transfer),
+        adjacency=tuple((b, p.inter_zone_transfer * weight / total) for (a, b), weight in pairs.items() if a == group.group_id),
+    ) for group in groups)
 
 
 def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
@@ -407,7 +500,7 @@ def zone_anchor_pair(
 
     ``stored`` and ``live`` are ``(house total, the zones after the first)`` as
     saved and as configured now, a zone the store does not know at 0. A ratio
-    multiplies its zone's configured loss, so the ratios are re-anchored only
+    multiplies its zone's configured loss. So the ratios are re-anchored only
     when a known zone's loss moved past ``step`` against the first zone's (or
     the evidence is ``void``). Otherwise the total is re-expressed as one zone,
     the ratios kept. The law blends toward the configuration at partial

@@ -1032,7 +1032,7 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 29 pages — 25 settings pages, two read-only pages (an
+menu of 30 pages — 26 settings pages, two read-only pages (an
 overview of your system and every setting as text), one search page (**Find a
 setting**) and one action page (**Reset to factory defaults**) — in a three-level menu: seven
 entries on the first level, six groups of pages and **Find a setting**, and each

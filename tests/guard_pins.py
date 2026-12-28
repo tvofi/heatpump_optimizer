@@ -1234,7 +1234,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
             return vsmod.valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two, c_buf=vsmod.buffer_capacity(p))
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
@@ -6315,7 +6315,7 @@ def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
     coord._opt_config.min_temp = 19.0
     coord._opt_config.holiday_comfort_day = coord._opt_config.holiday_comfort_night = 15.0
     if setback == "away":
-        coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0)
+        coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0, setback_temperature=15.0)
     holidays = frozenset({_ACT_T0.date()}) if setback == "holiday" else frozenset()
     coord._mold_floor_series = lambda outdoor_c, target_cap=None: None if mold is None else np.array([mold])
     coord._current_state = replace(
@@ -6822,7 +6822,7 @@ def _msv_valve_delivery(q_buf_loss, ext):
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters()
     out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
-                                      0.25, True)
+                                      0.25, True, c_buf=vs.buffer_capacity(p))
     return out[0], out[1]
 
 

@@ -5792,7 +5792,7 @@ _EC_RESIDUAL = {
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
-    "assistant.py", "assistant_flow.py",
+    "assistant.py", "assistant_flow.py", "zone_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -10851,7 +10851,8 @@ for _step in _leaf_steps:
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
-    if _step == "quick_setup":
+    if _step in ("quick_setup", "zone_groups"):
+        # zone_groups: "done" on a list with no zone stores nothing either.
         # #1258 round 2 (#1273): the questions page's untouched submit writes
         # NOTHING. It suggests the entry's stored answers (never defaults,
         # which voluptuous would refill into a bare post), and a submission
@@ -12746,6 +12747,10 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
+# The zone editor's one-zone form is a sub-step of its page, not a page of its own.
+_zone_flow_walk = config_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="labels-zone"))
+_zone_flow_walk.hass = FakeHass()
+_collect_flow_form("options", asyncio.run(_zone_flow_walk.async_step_zone_group(None)))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
@@ -50769,7 +50774,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
-        ("entry_config.py", "warn_refused_zone_groups"): 1,
+        # A second site: once per setup, a stored zone under the id "both".
+        ("entry_config.py", "warn_refused_zone_groups"): 2,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -53068,7 +53074,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', '_space_evidence'), 'features.py', '_fold_measured_cop'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', 'learning_freeze.space_evidence'), 'features.py', '_fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_score_sample'): ('non_parameter', 'operation cost/savings ledger accumulator; learns no plant parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_solar_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._forecast_arrays'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -53116,7 +53122,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('learning_freeze.space_evidence(heat_energy.meter_of(coord), split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
@@ -53134,7 +53140,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_publish_uncycled'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
-    ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('learning_freeze.py', 'space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
     ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),

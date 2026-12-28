@@ -227,18 +227,18 @@
  {
   "id": "C26",
   "source": "README.md",
-  "claim": "a menu of 29 pages",
+  "claim": "a menu of 30 pages",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=29 measured=29",
+  "result": "documented=30 measured=30",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C27",
   "source": "docs/configuration.md",
-  "claim": "There are 29 pages",
+  "claim": "There are 30 pages",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=29 measured=29",
+  "result": "documented=30 measured=30",
   "verdict": "true",
   "truth": ""
  },
@@ -254,9 +254,9 @@
  {
   "id": "C29",
   "source": "docs/architecture.md:module map",
-  "claim": "config_flow.py -- Setup flow plus 29 option pages in a three-level menu",
+  "claim": "config_flow.py -- Setup flow plus 30 option pages in a three-level menu",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=29 measured=29",
+  "result": "documented=30 measured=30",
   "verdict": "true",
   "truth": ""
  },
@@ -1118,9 +1118,9 @@
  {
   "id": "C125",
   "source": "strings.json:selector",
-  "claim": "every SelectSelector option on every options page has a translated label (55 selects)",
+  "claim": "every SelectSelector option on every options page has a translated label (57 selects)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "55 selects, untranslated=[]",
+  "result": "57 selects, untranslated=[]",
   "verdict": "true",
   "truth": ""
  }
