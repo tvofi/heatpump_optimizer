@@ -1,8 +1,8 @@
-Runner-calibrated stress, replay, and coverage timeout limits plus an O(n) replacement for the `mutant_guard.py` `_GIT_RESTORES` regex (CodeQL `py/redos` alerts #89 and #90).
+Runner-calibrated stress, replay, and coverage timeout limits plus an O(n) replacement for the `mutant_guard.py` `_GIT_RESTORES` regex (CodeQL `py/redos` alerts #89 and #90), and r2 sync of `tests/coverage_ratchet.py`'s `cap_problem` docstring with `tests/structure.py` plus removal of the retired `tools/audit/w5-partition/` fallback branch in `.github/workflows/tests.yml`.
 
 ## Head
 
-11731e3db048007b8f37828df842173a33dd9cc6
+56fa73cbe2f046f835f993486b6e24ffcc311ac5
 
 Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 
@@ -12,6 +12,7 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `tests/replay.py`: grading PR #4982 job `161885683758` (`loop_ref_ms=81.76`, `loop_cpu_ratio=0.2685`) against the prior flat `0.2503` budget fails (`['loop_cpu_ratio 0.2685 over its budget 0.2503']`), whereas `COST_LOOP_CLASS_BUDGETS["install-away.json"]["lref83"]` (`0.3109`) returns `[]` and a 2x doubled `loop_cpu_ratio` fails on all 4 loop classes (`lref83`, `lref116`, `lref133`, `lref159`).
 - `tests/host_probe.py`: forcing `runner_speed_factor` to `1.0` returns `60` minutes for a `45.0s` probe instead of `122` minutes.
 - `dev/audit/harnesses/mutant_guard.py`: forcing `_has_git_restore` to `False` drops the `guard` defect on `subprocess.run("git -C /tmp checkout -- f.py", shell=True)` inside `finally:` (`defects=[]`).
+- `tests/coverage_ratchet.py`: before restoring lines 193-194 of `cap_problem`, AST comparison against `tests/structure.py` reported `tests/coverage_ratchet.py` drifted (`2796` vs `2805` chars); after restoring them, all three grader copies match `tests/structure.py` character for character (`drifted=[]`), and `coverage_ratchet.main()` refuses a NaN `package_percent_floor` (`rc=1`) while passing the committed table (`rc=0`).
 
 ## Null control
 
@@ -19,6 +20,8 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `tests/replay.py`: before keying by `loop_ref_ms`, `install-away.json` clean draws spanned `0.1377..0.2275` across `loop_ref_ms` `75.18..173.86` with flat budget `0.2503`, refusing PR #4982 job `161885683758` (`0.2685` at `loop_ref_ms` `81.76`).
 - `tests/host_probe.py`: missing or invalid `HPO_PROBE_S` returns factor `1.0` and fallback deadline `90` minutes; `tests/gate_lock.py` `wait_bound_for` stays unscaled (`2826.0` for `tests/stress.py`) when `HPO_PROBE_S` is unset.
 - `dev/audit/harnesses/mutant_guard.py`: before the change, `--self-test` and `--check` passed (`530 files, 0 defect(s)`) with `_GIT_RESTORES` using nested quantifiers `(?:-[Cc]\s+\S+\s+)*`.
+- `tests/coverage_ratchet.py`: `tests/mutation_table.py` and `tests/typing_ruler.py` already matched `tests/structure.py` (`2805` chars); `python3 tests/coverage_ratchet.py` passed the committed pragma cap (`10 <= 10`) before and after the docstring sync.
+- `.github/workflows/tests.yml`: before removing the dead `if test -f tools/audit/w5-partition/coverage_tree.sh` branch, `python3 -I tests/layout.py --guard` reported `1 refusal(s)` (`new-reference`); after removing it, it reports `0 refusal(s)` against `5316ce35843d` and `tools/coverage/coverage_tree.sh` is the only path in the tree.
 
 ## Figures
 
@@ -30,13 +33,19 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `gate_lock._wait_cases`: `9 checks, 0 failed` (`scaled=5652.0 unscaled=2826.0 recorded=2826.0`).
 - `python3 dev/audit/harnesses/mutant_guard.py --self-test`: `MUTANT GUARD SELF-TEST PASSED` (3 adversarial 5000-repetition `git\t-C\t` inputs in `3.34 ms` total).
 - `python3 dev/audit/harnesses/mutant_guard.py --check`: `530 files, 0 defect(s), 0 unreadable, 0 stale exemption(s), 7 exempt`.
+- `tests/entities.py` `cap_problem` barrier check (direct AST comparison over `tests/structure.py`, `tests/mutation_table.py`, `tests/coverage_ratchet.py`, `tests/typing_ruler.py`): `2805` chars, `drifted=[]`; `coverage_ratchet.budget_problems` & `main()` NaN refusal: `rc_bad=1, rc_ok=0`.
+- `python3 tests/coverage_ratchet.py` (no `--self-test` flag exists; default pragma check): `COVERAGE RATCHET PASSED` (`pragmas 10 <= 10`).
 - `PYTHONPATH=tests/hastub python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- `python3 -I tests/layout.py --guard`: `layout: GUARD: 0 refusal(s) against 5316ce35843d`.
+- `PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main`: `CI PREDICT: no closures, fast, governance or instrument red predicted against 5316ce35843d`.
 - `git merge-tree --write-tree HEAD <handoff/r12-owner-merge-methods-r3>`: `.github/workflows/tests.yml` auto-merges cleanly (conflict is only in `dev/governance/roles/standing-dispatch.md` on that branch).
 
 ## Red checks
 
 - `code-scanning alert 89 (py/redos)` and `code-scanning alert 90 (py/redos)` at `dev/audit/harnesses/mutant_guard.py:193`: cause was nested repetition in `_GIT_RESTORES` regex `(?:-[Cc]\s+\S+\s+)*`; countermeasure replaces it with linear-time O(n) token scanner `_has_git_restore(line: str) -> bool` and adds adversarial `git\t-C\t` repetition self-tests in `mutant_guard.py --self-test` (cheaper detector: `--self-test` already runs in CI).
-- `tests/stress_budgets.json` `budget_raise_gate.py file_raises`: flags `winter/tariff+cycle.blas_ratios.Haswell` (`None -> 229.15`) and `winter/tariff+pv+cycle.blas_ratios.Haswell` (`None -> 233.1`) as `FROZEN` new keys requiring owner approval; see `## Raise justification`.
+- `budget-raise-gate` (`budget_raise_gate.py file_raises` on `tests/stress_budgets.json`): flags `winter/tariff+cycle.blas_ratios.Haswell` (`None -> 229.15`) and `winter/tariff+pv+cycle.blas_ratios.Haswell` (`None -> 233.1`) as `FROZEN` new keys requiring owner approval; see `## Raise justification` (cheaper detector: `budget_raise_gate.py` already runs in `prepr.sh --body-check`).
+- `tests/entities.py` (`every grader's copy of the barrier is the original, character for character`): caused on `main` `5316ce35843d` by `e287af2b2d` rewriting two docstring lines in `tests/coverage_ratchet.py`'s `cap_problem`; repaired in r2 by restoring those two lines verbatim from `tests/structure.py` (cheaper detector: the AST comparison check in `tests/entities.py` already guards all three single-file graders).
+- `tests/layout.py --guard` (`new-reference` in `.github/workflows/tests.yml`): `11731e3db0` wrapped the dead `tools/audit/w5-partition/coverage_tree.sh` branch in `timeout`; repaired in r2 by calling `tools/coverage/coverage_tree.sh` directly (cheaper detector: `ci_predict.py` / `tests/layout.py --guard` runs in seconds before handoff).
 
 ## Raise justification
 
