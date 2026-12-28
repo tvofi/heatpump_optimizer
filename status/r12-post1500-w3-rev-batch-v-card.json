@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-batch-v-card",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:09:59Z"
+  "updated_at": "2026-12-28T18:22:06Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-v-card-4ee4cd91"
+  ],
+  "note": "Fix review: blocked d4e38a0b2db4fefe76a3989fa806b545d9709b31 unclaimed-drift (probe/rev-batch-v-card-4ee4cd91@46acb1b5414a058fd808ac503bbcabe665dafd84). 26 unclaimed DRIFT states in tests/card_drift.mjs, da typo at heatpump-optimizer-card.js:5710-5711, stale JSDoc body on _savingsPageHtml at :23452-23462."
 }
