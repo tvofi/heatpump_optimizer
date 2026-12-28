@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-27T17:27:35Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T14:58:21Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "fix-pr4964-ungame",
-    "fix-pr4966-rebase",
     "fix-r12-nzone-config-flow-r2"
   ],
-  "load_avg": "6.88",
-  "mem_free_mb": 13353,
-  "note": "polling queue; 3 active, 1 unclaimed"
+  "load_avg": "6.06",
+  "mem_free_mb": 14978,
+  "note": "2 active subagent(s); last fix-pr4966-rebase -> done"
 }
