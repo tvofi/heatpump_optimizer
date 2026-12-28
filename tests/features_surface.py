@@ -11352,6 +11352,20 @@ R.check("a layout with a way around the valve feeds the groups that take it ther
         == [("buffer_tank", "mixing_valve"), ("mixing_valve", "zone_g0"), ("mixing_valve", "zone_g1"), ("buffer_tank", "zone_g2")]
         and _nz_topo.layout_edges(_nz_const.TOPOLOGY_SLAB_SHUNT, two_zone=False, wood=False, zone_groups=_nz_round)[-1]
         == ("slab_shunt", "zone_g2"))
+_nz_unheated = (*_nz_groups(2), _nz_replace(_nz_groups(3)[2], emitter_share=0.0, bypasses_valve=True))
+_nz_all_layouts = (
+    _nz_const.TOPOLOGY_NO_VALVE,
+    _nz_const.TOPOLOGY_SINGLE_TANK_VALVE,
+    _nz_const.TOPOLOGY_TWO_TANK_4WAY,
+    _nz_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+    _nz_const.TOPOLOGY_SLAB_SHUNT,
+)
+R.check("an unheated zone group gets no pipe edge in any layout while heated groups keep theirs",
+        all(
+            "zone_g2" not in {dst for _src, dst in _nz_topo.layout_edges(lay, two_zone=False, wood=False, zone_groups=_nz_unheated)}
+            and {"zone_g0", "zone_g1"} <= {dst for _src, dst in _nz_topo.layout_edges(lay, two_zone=False, wood=False, zone_groups=_nz_unheated)}
+            for lay in _nz_all_layouts
+        ))
 _nz_at = _nz_dt(2026, 1, 15, 12, 0, tzinfo=_nz_utc)
 _nz_sp = _nz_plant(3, "none", None).params
 _nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, False, _nz_at,

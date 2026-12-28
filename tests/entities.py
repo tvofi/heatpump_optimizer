@@ -32157,6 +32157,29 @@ R.check(
     is None,
     "a raw dhw_power step does not say whether the plan runs the pump",
 )
+_dhw_rows_sensor = sensor.DHWScheduleSensor(
+    FakeCoordinator(
+        {
+            "horizon": {
+                "t": ["2026-01-15T00:00:00+00:00", "2026-01-15T00:15:00+00:00",
+                      "2026-01-15T00:30:00+00:00", "2026-01-15T00:45:00+00:00"],
+                "dhw_power": [1.236, None, 0.5, 2.0],
+                "dhw_temp": [49.16, 49.5, 50.04, None],
+            },
+            "dhw_plan": {"slots": [{"start": "2026-01-15T00:00:00+00:00"}]},
+        }
+    ),
+    ENTRY,
+)
+_dhw_rows_attr = _dhw_rows_sensor.extra_state_attributes["dhw_schedule"]
+R.check(
+    "DHWScheduleSensor publishes rounded dhw_schedule rows and drops missing power or tank-temp steps",
+    _dhw_rows_attr == [
+        {"time": "2026-01-15T00:00:00+00:00", "dhw_power": 1.24, "dhw_temp": 49.2},
+        {"time": "2026-01-15T00:30:00+00:00", "dhw_power": 0.5, "dhw_temp": 50.0},
+    ],
+    repr(_dhw_rows_attr),
+)
 
 R.section("#558 D3 enumerated sensor states")
 

@@ -937,12 +937,13 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
 def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """The zones' places: the ones this house has, every one a layout draws,
+    """The zones' places: the ones this house heats, every one a layout draws,
     those behind its valve, and those a layout with a way around the valve feeds
-    there. The groups by their own answer, else the upper and the lower floor."""
+    there. Groups without an emitter get no pipe; else the upper and lower floors."""
     if zone_groups:
-        places = [zone_place(group.group_id) for group in zone_groups]
-        around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
+        heated = [group for group in zone_groups if group.emitter_share > 0.0]
+        places = [zone_place(group.group_id) for group in heated]
+        around = [zone_place(group.group_id) for group in heated if group.bypasses_valve]
         return places, places, [place for place in places if place not in around], around
     floors = ["upper_zone", "lower_zone"]
     return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
