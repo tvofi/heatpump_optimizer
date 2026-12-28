@@ -1,0 +1,22 @@
+ec.number_repairs: AttributeError: module 'heatpump_optimizer.entry_config' has no attribute 'number_repairs'
+ec.choice_repairs: AttributeError: module 'heatpump_optimizer.entry_config' has no attribute 'choice_repairs'
+ec.repaired_numbers: AttributeError: module 'heatpump_optimizer.entry_config' has no attribute 'repaired_numbers'
+ec.stored_repairs: OK -> True
+ec.repaired: OK -> True
+c.OPTIMIZATION_MODE_STATES: AttributeError: module 'heatpump_optimizer.const' has no attribute 'OPTIMIZATION_MODE_STATES'
+lp._split_rows: AttributeError: module 'heatpump_optimizer.learner_progress' has no attribute '_split_rows'
+lp._group_rows: OK -> True
+zp.StepOperators.phi: AttributeError: 'StepOperators' object has no attribute 'phi'
+zp.StepOperators fields: OK -> ['s_inv', 'alpha', 'k_slab_eff', 'beta', 'c_air', 'u_eff', 'is_slab', 'dt_hours']
+o._with_group_continuation: OK -> True
+o._thermostat_demand_single: OK -> True
+o._breach_price_share in optimizer.py: OK -> False
+o._with_continuation return line: OK -> ['return cands', 'return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]']
+mv.smart_write_active: OK -> False
+DebugFinalizeButton own entity_registry_enabled_default: OK -> False
+off_restore references EVENT_HOMEASSISTANT_STOP: OK -> False
+c.same_setting(1.0, "1.0"): OK -> True
+a._same_value(1.0, "1.0"): OK -> False
+c.same_setting(10**400, 1): OK -> False
+a._same_value(10**400, 1): OverflowError: int too large to convert to float
+open_meteo.overlay_humidity_snow(NaN): h=[0.0] isnan=False

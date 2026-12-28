@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<wt>/qag-r2/tests/guard_pins.py", line 33, in <module>
+    import heatpump_optimizer.legionella as legionella_mod
+  File "<wt>/qag-r2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'

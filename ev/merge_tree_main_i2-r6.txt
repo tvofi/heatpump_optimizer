@@ -1,0 +1,22 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (758 entries)
+  re-run the gate that owns this file before pushing
+8a98f1fb66c6100f1a251d15e5b2c72d25ab0cae
+custom_components/heatpump_optimizer/dhw_planner.py
+custom_components/heatpump_optimizer/optimizer.py
+tests/features_plan.py
+tests/mutation_survivors.json
+
+Auto-merging custom_components/heatpump_optimizer/dhw_planner.py
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/dhw_planner.py
+Auto-merging custom_components/heatpump_optimizer/optimizer.py
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/optimizer.py
+Auto-merging tests/closures.json
+Auto-merging tests/doc_claims.py
+Auto-merging tests/entities.py
+Auto-merging tests/features_plan.py
+CONFLICT (content): Merge conflict in tests/features_plan.py
+Auto-merging tests/guard_pins.py
+Auto-merging tests/mutation_survivors.json
+CONFLICT (content): Merge conflict in tests/mutation_survivors.json
+MT_I2_RC=1

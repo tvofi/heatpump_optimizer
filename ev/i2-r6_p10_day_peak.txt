@@ -1,0 +1,1 @@
+cases 4000, on a day without a peak 2724, differences 0; planted 8 kW differs in 2154
