@@ -831,7 +831,7 @@ class DhwPlanner:
         hours = np.asarray(h.step_hours, dtype=float) % 24.0
         raw = np.asarray(self.model.dhw_draw_rates(hours), dtype=float)
         read = np.empty(n)
-        *_, wood, _ = self.model.simulate_trajectory_with_dhw(
+        wood = self.model.simulate_trajectory_with_dhw(
             h.initial_state,
             power,
             (
@@ -845,7 +845,7 @@ class DhwPlanner:
             dhw_draw_rates=raw,
             valve_targets=h.valve_targets,
             coil_wood_read=read,
-        )
+        )[6]
         return None if wood is None else read
 
     def _dhw_planner_draws(

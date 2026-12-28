@@ -21,8 +21,9 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 """
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace as dataclass_replace
+from functools import partial
 from typing import Any, Final
 
 import numpy as np
@@ -30,6 +31,7 @@ import numpy as np
 from . import hybrid_source, mixing_valve, room_source
 from .entry_config import EntryConfig
 from .process_plant import describe_plant
+from .emitters import read_zone_emitters, zone_entries
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -52,6 +54,8 @@ from .const import (
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_UPPER_EMITTER,
+    CONF_ZONE_EMITTERS,
+    EMITTER_FAN_CONVECTORS,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     LOWER_FLOOR_LOSS_RATIO_MAX,
@@ -76,6 +80,7 @@ _SV: dict[str, str] = {
     "Lower floor temperature": "Temperatur nedre plan",
     "Floor loop return": "Golvslingans retur",
     "Radiator loop return": "Radiatorkretsens retur",
+    "Fan convector loop return": "Fläktkonvektorkretsens retur",
     "Heat pump switch": "Värmepumpens brytare",
     "Power meter": "Effektmätare",
     "Energy meter": "Energimätare",
@@ -145,21 +150,6 @@ _SV: dict[str, str] = {
     "Valve on the radiators, slab fed direct":
         "Ventil på elementen, plattan matas direkt",
     "Separate slab shunt": "Separat plattshunt",
-    "Valve on the upper floor, lower floor fed direct":
-        "Ventil på övervåningen, nedervåningen matas direkt",
-    "Separate lower floor shunt": "Separat shunt för nedervåningen",
-    "Only the upper floor circuit sits behind the valve; the lower "
-    "floor circuit drinks raw tank water.":
-        "Bara övervåningens krets sitter bakom ventilen; nedervåningens "
-        "krets får outblandat tankvatten.",
-    "A second shunt on the lower floor circuit. Recorded as a known "
-    "layout; not selectable until physics exists for it.":
-        "En andra shunt på nedervåningens krets. Känd layout; går inte att "
-        "välja förrän fysiken för den finns.",
-    "a throttling valve, two zones, and no wood-tank probe (no "
-    "model exists for two tanks with a direct-fed lower floor)":
-        "en strypande ventil, två zoner och ingen vedtanksgivare (modell "
-        "saknas för två tankar med direktmatad nedervåning)",
     "Everything the pump makes reaches the emitters; the tank is a "
     "pass-through with a standing loss.":
         "Allt pumpen producerar når värmeavgivarna; tanken är en "
@@ -221,6 +211,7 @@ _DE: dict[str, str] = {
         "Temperatur Untergeschoss",
     "Floor loop return":
         "Fußbodenkreis-Rücklauf",
+    "Fan convector loop return": "Gebläsekonvektorkreis-Rücklauf",
     "Radiator loop return":
         "Heizkörperkreis-Rücklauf",
     "Heat pump switch":
@@ -322,16 +313,6 @@ _DE: dict[str, str] = {
         "Ventil am Heizkörperkreis, Estrich direkt versorgt",
     "Separate slab shunt":
         "Separate Estrich-Beimischung",
-    "Valve on the upper floor, lower floor fed direct":
-        "Ventil am Obergeschoss, Untergeschoss direkt versorgt",
-    "Separate lower floor shunt":
-        "Separate Beimischung im Untergeschoss",
-    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
-        "Nur der Kreis des Obergeschosses liegt hinter dem Ventil; der Kreis des Untergeschosses bezieht ungemischtes Speicherwasser.",
-    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
-        "Eine zweite Beimischung im Kreis des Untergeschosses. Als bekanntes Layout erfasst; nicht wählbar, bis es dafür ein Physikmodell gibt.",
-    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
-        "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Untergeschoss)",
     "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
         "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf mit Standverlust.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
@@ -376,6 +357,7 @@ _FI: dict[str, str] = {
     "Lower floor temperature": "Alakerran lämpötila",
     "Floor loop return": "Lattiapiirin paluu",
     "Radiator loop return": "Patteripiirin paluu",
+    "Fan convector loop return": "Puhallinkonvektoripiirin paluu",
     "Heat pump switch": "Lämpöpumpun kytkin",
     "Power meter": "Tehomittari",
     "Energy meter": "Energiamittari",
@@ -450,15 +432,6 @@ _FI: dict[str, str] = {
         "Anturiaukkojen kustannus (tyhjät paikat, arvioitu lisäkustannus / kk)",
     "System water": "Järjestelmän vesi",
     "System water temperature": "Järjestelmän veden lämpötila",
-    "Valve on the upper floor, lower floor fed direct":
-        "Venttiili yläkerrassa, alakerta syötetään suoraan",
-    "Separate lower floor shunt": "Erillinen alakerran shuntti",
-    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
-        "Vain yläkerran piiri on venttiilin takana; alakerran piiri saa sekoittamatonta varaajan vettä.",
-    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
-        "Toinen shuntti alakerran piirissä. Tallennettu tunnettuna kytkentänä; ei valittavissa, ennen kuin sille on fysiikkaa.",
-    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
-        "kuristava venttiili, kaksi vyöhykettä eikä puukattilan varaajan anturia (kahdelle varaajalle ja suoraan syötetylle alakerralle ei ole mallia)",
 }
 
 #: Norwegian Bokmål, keyed and falling back the same way (R11-OWNER-LANGUAGES).
@@ -481,6 +454,7 @@ _NB: dict[str, str] = {
     "Lower floor temperature": "Temperatur nedre etasje",
     "Floor loop return": "Retur gulvvarmekrets",
     "Radiator loop return": "Retur radiatorkrets",
+    "Fan convector loop return": "Retur viftekonvektorkrets",
     "Heat pump switch": "Varmepumpens bryter",
     "Power meter": "Effektmåler",
     "Energy meter": "Energimåler",
@@ -556,15 +530,6 @@ _NB: dict[str, str] = {
         "Kostnad for sensorhull (tomme plasser, anslått ekstrakostnad / måned)",
     "System water": "Systemvann",
     "System water temperature": "Temperatur systemvann",
-    "Valve on the upper floor, lower floor fed direct":
-        "Ventil i øvre etasje, nedre etasje mates direkte",
-    "Separate lower floor shunt": "Separat shunt for nedre etasje",
-    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
-        "Bare kretsen i øvre etasje sitter bak ventilen; kretsen i nedre etasje får ublandet tankvann.",
-    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
-        "En ekstra shunt på kretsen i nedre etasje. Registrert som et kjent oppsett; kan ikke velges før fysikken for det finnes.",
-    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
-        "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet nedre etasje)",
 }
 
 #: Danish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
@@ -587,6 +552,7 @@ _DA: dict[str, str] = {
     "Lower floor temperature": "Temperatur nedre etage",
     "Floor loop return": "Returløb gulvvarmekreds",
     "Radiator loop return": "Returløb radiatorkreds",
+    "Fan convector loop return": "Returløb ventilatorkonvektorkreds",
     "Heat pump switch": "Varmepumpens afbryder",
     "Power meter": "Effektmåler",
     "Energy meter": "Energimåler",
@@ -662,15 +628,6 @@ _DA: dict[str, str] = {
         "Omkostning ved sensorhuller (tomme pladser, anslået ekstraomkostning / måned)",
     "System water": "Systemvand",
     "System water temperature": "Systemvandets temperatur",
-    "Valve on the upper floor, lower floor fed direct":
-        "Ventil på øverste etage, nederste etage fødes direkte",
-    "Separate lower floor shunt": "Separat shunt til nederste etage",
-    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
-        "Kun kredsen på øverste etage sidder bag ventilen; kredsen på nederste etage får ublandet tankvand.",
-    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
-        "En ekstra shunt på kredsen på nederste etage. Registreret som et kendt layout; kan ikke vælges, før fysikken til det findes.",
-    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
-        "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret nederste etage)",
 }
 
 #: The translated tables by language prefix; English is the key and needs none.
@@ -867,54 +824,15 @@ LAYOUTS: dict[str, Layout] = {
     )
 }
 
-#: The two layouts whose catalog text names each floor by an emitter: the
-#: valve's floor by radiators, the direct-fed or shunted floor by its slab.
-#: Where the install's own emitter answer for that floor says otherwise
-#: (R11-SEAM-product-text), the text names the floor by its position, as the
-#: card's zone boxes do; an answer not given keeps the emitter names.
-_LAYOUT_TEXT_POSITIONAL: dict[str, tuple[str, str, str]] = {
-    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-        "Valve on the upper floor, lower floor fed direct",
-        "Only the upper floor circuit sits behind the valve; the lower "
-        "floor circuit drinks raw tank water.",
-        "a throttling valve, two zones, and no wood-tank probe (no "
-        "model exists for two tanks with a direct-fed lower floor)",
-    ),
-    TOPOLOGY_SLAB_SHUNT: (
-        "Separate lower floor shunt",
-        "A second shunt on the lower floor circuit. Recorded as a known "
-        "layout; not selectable until physics exists for it.",
-        "not selectable: no model variant exists yet",
-    ),
-}
 
-
-def _layouts_for(config: Mapping[str, Any]) -> list[Layout]:
-    """The catalog's layouts, each worded for this install.
-
-    The emitter names in a layout's text hold only while the answers agree
-    with them: the upper floor on radiators and the lower floor a slab. Any
-    answer that contradicts one gives those layouts their positional text.
-    """
-    answers = _zone_emitters(config, two_zone=True)
-    contradicted = answers["upper_zone"] not in (None, EMITTER_RADIATORS) or (
-        answers["lower_zone"] not in (None, EMITTER_FLOOR))
-    return [
-        _positional(layout) if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL else layout
-        for layout in LAYOUTS.values()
-    ]
-
-
-def layout_words(key: str, config: Mapping[str, Any], language: str) -> tuple[str, str]:
-    """Layout ``key``'s label and requirement as the setup page words them for this install."""
-    layout = next(one for one in _layouts_for(config) if one.key == key)
+def layout_words(key: str, language: str) -> tuple[str, str]:
+    """Layout ``key``'s label and requirement as the setup page words them."""
+    layout = LAYOUTS[key]
     return _tr(layout.label, language), _tr(layout.requirement, language)
 
 
-def _positional(layout: Layout) -> Layout:
-    """``layout`` with its text naming each floor by position."""
-    label, description, requirement = _LAYOUT_TEXT_POSITIONAL[layout.key]
-    return dataclass_replace(layout, label=label, description=description, requirement=requirement)
+#: The lower floor's loop return where it is no floor loop's.
+_LOOP_RETURNS = {EMITTER_RADIATORS: "Radiator loop return", EMITTER_FAN_CONVECTORS: "Fan convector loop return"}
 
 
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
@@ -922,13 +840,14 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
 
     Setup-diagram slot titles (``rank_sensor_gaps`` reads ``_SLOTS``
     directly). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
-    emitter loop, so a radiator answer names it as such. A buffer the model
+    emitter loop, so an answer without floor heating names it as such. A buffer the model
     does not run as a store is the system's water, and its probe is titled
     by that role, as the card titles the box (R11 D12 G6).
     """
     labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
-    if zone_emitters.get("lower_zone") == "radiators":
-        labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
+    loop = _LOOP_RETURNS.get(zone_emitters.get("lower_zone") or "")
+    if loop is not None:
+        labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = loop
     if not p.buffer_is_store:
         labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
     return labels
@@ -936,16 +855,26 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
 
 def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
+    kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> tuple[list[str], list[str], list[str], list[str]]:
     """The zones' places: the ones this house has, every one a layout draws,
     those behind its valve, and those a layout with a way around the valve feeds
-    there. The groups by their own answer, else the upper and the lower floor."""
+    there. The groups by their own answer, else the upper and the lower floor by their ``kinds``: only
+    floor heating goes around the valve, and where no floor has it the lower one stands for it, as the layout's name says."""
     if zone_groups:
         places = [zone_place(group.group_id) for group in zone_groups]
         around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
         return places, places, [place for place in places if place not in around], around
     floors = ["upper_zone", "lower_zone"]
-    return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
+    around = [place for place, held in zip(floors, kinds) if EMITTER_FLOOR in held] or floors[1:]
+    valved = [place for place, held in zip(floors, kinds) if place not in around or (EMITTER_FLOOR in held and len(held) > 1)]
+    return floors if two_zone else floors[:1], floors, valved, around
+
+
+def _floors_kinds(p: ThermalParameters) -> Sequence[Collection[str]]:
+    """What :func:`layout_edges` draws the two floors by; one zone draws as an unanswered house's."""
+    zones = [[one.kind for one in zone] for zone in zone_entries(p)]
+    return zones if len(zones) == 2 else ((EMITTER_RADIATORS,), (EMITTER_FLOOR,))
 
 
 def _feeding(source: str, places: Sequence[str]) -> list[tuple[str, str]]:
@@ -960,6 +889,7 @@ def layout_edges(
     dhw_coil: bool = False,
     dhw: bool = False,
     zone_groups: Sequence[ZoneGroupSpec] = (),
+    kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> list[tuple[str, str]]:
     """The drawn edge set of a layout under this configuration's flags.
 
@@ -971,9 +901,10 @@ def layout_edges(
 
     ``zone_groups`` are drawn in place of the floors where a house has them,
     each at its own ``zone_place``. A layout that feeds one floor around the
-    valve feeds the groups that bypass it that way.
+    valve feeds the groups that bypass it that way, and of two floors those with
+    floor heating: ``kinds`` is what the upper floor has, then the lower.
     """
-    drawn, every, valved, around = _zone_places(two_zone, zone_groups)
+    drawn, every, valved, around = _zone_places(two_zone, zone_groups, kinds)
     edges: list[tuple[str, str]] = [("heat_pump", "buffer_tank")]
     # The single-tank wood chain: the furnace tank's heat folded into the HP
     # tank. Drawn tank-to-tank since v4.0.0 — the wood-side blending valve
@@ -1033,6 +964,10 @@ def layout_edges(
 
 
 
+#: A zone's published emitter where it has more than one kind.
+SEVERAL_KINDS = "several"
+
+
 def _zone_emitters(
     config: Mapping[str, Any], *, two_zone: bool, zone_groups: Sequence[ZoneGroupSpec] = (),
 ) -> dict[str, str | None]:
@@ -1040,7 +975,8 @@ def _zone_emitters(
 
     The model puts the emitter loop on the lower answer whether or not there
     are two zones (``presets.derive``), so the single-zone house, drawn at
-    ``upper_zone``, is the lower answer. An answer not given, or not one of
+    ``upper_zone``, is the lower answer. A listed zone is its list's kind, or
+    :data:`SEVERAL_KINDS`. An answer not given, or not one of
     ``EMITTERS``, is None, and the card draws the box's positional type. A
     zone group states its own.
     """
@@ -1050,16 +986,19 @@ def _zone_emitters(
             for group in zone_groups
         }
 
-    def answer(key: str) -> str | None:
+    listed = dict(read_zone_emitters(config.get(CONF_ZONE_EMITTERS))[0])
+
+    def answer(zone: str, key: str) -> str | None:
+        kinds = [one.kind for one in listed.get(zone, ())]
         value = config.get(key)
-        return value if value in EMITTERS else None
+        return SEVERAL_KINDS if len(kinds) > 1 else kinds[0] if kinds else value if value in EMITTERS else None
 
     if two_zone:
         return {
-            "upper_zone": answer(CONF_UPPER_EMITTER),
-            "lower_zone": answer(CONF_LOWER_EMITTER),
+            "upper_zone": answer("upper", CONF_UPPER_EMITTER),
+            "lower_zone": answer("lower", CONF_LOWER_EMITTER),
         }
-    return {"upper_zone": answer(CONF_LOWER_EMITTER), "lower_zone": None}
+    return {"upper_zone": answer("house", CONF_LOWER_EMITTER), "lower_zone": None}
 
 
 def describe_setup(
@@ -1120,14 +1059,16 @@ def describe_setup(
     # no longer diverge (v3.16.0). The editor matches edited edge sets
     # against `catalog`, whose entries carry each layout's edges under THIS
     # configuration's flags, plus whether the configuration could store it.
-    active_edges = layout_edges(
-        p.topology_layout,
+    drawn_edges = partial(
+        layout_edges,
         two_zone=p.two_zone_enabled,
         wood=wood,
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
         zone_groups=p.zone_groups,
+        kinds=_floors_kinds(p),
     )
+    active_edges = drawn_edges(p.topology_layout)
     catalog = [
         {
             "key": layout.key,
@@ -1147,16 +1088,9 @@ def describe_setup(
                 throttling=valve,
                 wood_probe=p.wood_tank_configured,
             ),
-            "edges": [list(e) for e in layout_edges(
-                layout.key,
-                two_zone=p.two_zone_enabled,
-                wood=wood,
-                dhw_coil=p.dhw_coil_active,
-                dhw=p.dhw_enabled,
-                zone_groups=p.zone_groups,
-            )],
+            "edges": [list(e) for e in drawn_edges(layout.key)],
         }
-        for layout in _layouts_for(config)
+        for layout in LAYOUTS.values()
     ]
     positions = config.get(CONF_TOPOLOGY_POSITIONS) or {}
     setup: dict[str, Any] = {
@@ -1581,6 +1515,7 @@ _ADVISOR_DUTY_FRACTION: Final = 0.5
 _ADVISOR_SPREAD_FIELDS: tuple[str, ...] = (
     "room_temperature",
     "slab_temperature",
+    "upper_slab_temperature",
     "upper_floor_temperature",
     "lower_floor_temperature",
     "buffer_tank_temperature",
@@ -1626,19 +1561,26 @@ def _advisor_edge_params(
     return dataclass_replace(params, buffer_cooling_rate=value)
 
 
+def _advisor_temps(state: ThermalState) -> dict[str, float | None]:
+    """The temperatures named in :data:`_ADVISOR_SPREAD_FIELDS`, read directly."""
+    return {"room_temperature": state.room_temperature, "slab_temperature": state.slab_temperature,
+            "upper_slab_temperature": state.upper_slab_temperature, "upper_floor_temperature": state.upper_floor_temperature,
+            "lower_floor_temperature": state.lower_floor_temperature, "buffer_tank_temperature": state.buffer_tank_temperature,
+            "dhw_temperature": state.dhw_temperature}
+
+
 def _advisor_spread_c(
     params: ThermalParameters, field: str, low: float, high: float, power: float
 ) -> float:
     """The predicted-temperature spread between one band's two edges."""
     ends = [
-        _advisor_replay(_advisor_edge_params(params, field, value), power)
+        _advisor_temps(_advisor_replay(_advisor_edge_params(params, field, value), power))
         for value in (low, high)
     ]
     return max(
-        abs(
-            float(getattr(ends[0], name)) - float(getattr(ends[1], name))
-        )
+        abs(float(a) - float(b))
         for name in _ADVISOR_SPREAD_FIELDS
+        if (a := ends[0][name]) is not None and (b := ends[1][name]) is not None
     )
 
 

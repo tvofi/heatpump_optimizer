@@ -1116,7 +1116,8 @@
               "mixing_valve_target": "Room temperature the mixing circuit holds",
               "mixing_valve_target_entity": "Valve target sensor",
               "mixing_valve_write_entity": "Valve control entity",
-              "mixing_valve_write_target_kind": "What the control entity expects"
+              "mixing_valve_write_target_kind": "What the control entity expects",
+              "valve_outlet_temp_entity": "Temperature after the wood/heat-pump mixing valve (optional)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Off by default. For a system with no mixing valve, where the pump feeds the radiators or floor loops directly. When on, plans and costs account for the pump working harder to make hotter water: the supply temperature is taken from the model's own weather curve, plus the offset learned from the supply water temperature sensor if you have one. With that sensor, the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading, so while that sensor is unavailable the watch does not judge space heating at all. The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply. Not available with a mixing valve, whose tank temperature already sets the price.",
@@ -1124,7 +1125,8 @@
               "mixing_valve_target": "This is the indoor air temperature the mixing circuit holds, not a water temperature: never enter a flow temperature here. Leave at 0 to use the top of your comfort band, which is the recommended setting: the building charges first at no efficiency cost, and the tank takes only the surplus.",
               "mixing_valve_target_entity": "Optional. Reads the valve's target rather than using the fixed value above.",
               "mixing_valve_write_entity": "Required for \"Commanded by the optimizer\": the number or climate entity your valve's controller exposes. The optimizer writes its recommended target there after each planning cycle, and only when the answer changes.",
-              "mixing_valve_write_target_kind": "\"Indoor temperature\" is correct for a room/thermostat set-point, and is what has always been written — the safe default. \"Flow temperature\" is for a valve or heat-pump controller whose set-point is a water temperature: the optimizer derives it from the same flow curve it already uses for a dumb valve. Only choose \"Flow temperature\" once you have confirmed the entity expects a water temperature — pointed at a flow set-point, \"Indoor temperature\" would command roughly 21 °C to a device expecting 35-45 °C and badly underheat the house."
+              "mixing_valve_write_target_kind": "\"Indoor temperature\" is correct for a room/thermostat set-point, and is what has always been written — the safe default. \"Flow temperature\" is for a valve or heat-pump controller whose set-point is a water temperature: the optimizer derives it from the same flow curve it already uses for a dumb valve. Only choose \"Flow temperature\" once you have confirmed the entity expects a water temperature — pointed at a flow set-point, \"Indoor temperature\" would command roughly 21 °C to a device expecting 35-45 °C and badly underheat the house.",
+              "valve_outlet_temp_entity": "Temperature of the water leaving the mixing valve towards the emitters. Together with the tank sensor and the heat pump's heat or power it shows how much heat your radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. In a house with two floors, answer both emitter questions on the building preset page too; without them nothing changes."
             }
           },
           "buffer": {
@@ -1229,10 +1231,14 @@
           "circulation": {
             "name": "Circulation pump",
             "data": {
-              "space_circulation_pump_entity": "Heating circulation pump switch (optional)"
+              "space_circulation_pump_entity": "Heating circulation pump switch (optional)",
+              "upper_fan_entity": "Upper floor fan convectors: running",
+              "lower_fan_entity": "Lower floor fan convectors: running"
             },
             "data_description": {
-              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. When set, the pump is paused only in slots that are provably idle and warm — it always runs when heat is planned, when it is freezing outside, or when any room is near its comfort floor."
+              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. When set, the pump is paused only in slots that are provably idle and warm — it always runs when heat is planned, when it is freezing outside, or when any room is near its comfort floor.",
+              "upper_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running.",
+              "lower_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running."
             }
           },
           "room_source": {
@@ -1406,6 +1412,29 @@
               "heated_area_m2": "Everything is scaled by this, so it is the number worth getting closest to right.",
               "lower_floor_emitter": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
               "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone."
+            }
+          },
+          "emitters": {
+            "name": "Several kinds of emitter, and their size",
+            "data": {
+              "upper_emitter_kinds": "Upper floor: what gives off the heat",
+              "upper_radiators_size": "Upper floor radiators: total output at 75/65/20 °C",
+              "upper_floor_size": "Upper floor: heated floor area",
+              "upper_fan_convectors_size": "Upper floor fan convectors: total output at 75/65/20 °C",
+              "lower_emitter_kinds": "Lower floor: what gives off the heat",
+              "lower_radiators_size": "Lower floor radiators: total output at 75/65/20 °C",
+              "lower_floor_size": "Lower floor: heated floor area",
+              "lower_fan_convectors_size": "Lower floor fan convectors: total output at 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Optional. Pick every kind this floor has when it has more than one, or fan convectors. With none picked, the floor heating answer above applies. The floor's heat is split by size when every kind has one, otherwise equally.",
+              "upper_radiators_size": "Optional. Add up the rated output of the radiators on this floor at 75/65/20 °C, from the data sheets. Radiators give much more heat from hotter water, and the plan counts on it. Empty: worked out from the house's heat loss.",
+              "upper_floor_size": "Optional. The floor area with heating pipes or a heated slab in it. Empty: worked out from the house's heat loss.",
+              "upper_fan_convectors_size": "Optional. Add up the rated output of the fan convectors on this floor at 75/65/20 °C. A fan that stands still is read as running, unless you pick its entity on the Heating system and heat storage page once this page is saved.",
+              "lower_emitter_kinds": "Optional. Pick every kind this floor has when it has more than one, or fan convectors. With none picked, the floor heating answer above applies. A single-zone house uses these lower floor fields.",
+              "lower_radiators_size": "Optional. Add up the rated output of the radiators on this floor at 75/65/20 °C, from the data sheets. Radiators give much more heat from hotter water, and the plan counts on it. Empty: worked out from the house's heat loss.",
+              "lower_floor_size": "Optional. The floor area with heating pipes or a heated slab in it. Empty: worked out from the house's heat loss.",
+              "lower_fan_convectors_size": "Optional. Add up the rated output of the fan convectors on this floor at 75/65/20 °C. A fan that stands still is read as running, unless you pick its entity on the Heating system and heat storage page once this page is saved."
             }
           },
           "derivation": {
@@ -2249,7 +2278,9 @@
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
       "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
       "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit.",
-      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store."
+      "combi_store_max_below_dhw": "The buffer tank maximum temperature cannot be below the hot-water set-point on a combi store.",
+      "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
+      "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2292,7 +2323,8 @@
     "emitter": {
       "options": {
         "floor": "Floor heating",
-        "radiators": "Radiators"
+        "radiators": "Radiators",
+        "fan_convectors": "Fan convectors"
       }
     },
     "peak_window": {
@@ -2823,6 +2855,10 @@
           "combi_store_invalid": "Choose one of the three tank types."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "An emitter kind is not known",
+      "description": "The settings name a kind of emitter this version does not know: {kinds}. It is treated as radiators, without its size. Open the Building type and emitters page, pick the right kind and save, or update the integration."
     }
   },
   "device": {
@@ -3059,6 +3095,9 @@
       },
       "slab_temperature_estimated": {
         "name": "Slab Temperature (Estimated)"
+      },
+      "slab_temperature_upper_estimated": {
+        "name": "Slab Temperature, Upper Floor (Estimated)"
       },
       "solar_heat_gain": {
         "name": "Solar Heat Gain"

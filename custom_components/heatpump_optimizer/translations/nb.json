@@ -1116,7 +1116,8 @@
               "mixing_valve_target": "Romtemperatur shuntkretsen holder",
               "mixing_valve_target_entity": "Sensor for ventilens mål",
               "mixing_valve_write_entity": "Ventilens styringsentitet",
-              "mixing_valve_write_target_kind": "Hva styringsentiteten forventer"
+              "mixing_valve_write_target_kind": "Hva styringsentiteten forventer",
+              "valve_outlet_temp_entity": "Temperatur etter shuntventilen for ved/varmepumpe (valgfritt)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. For et system uten shuntventil, der pumpen mater radiatorene eller gulvslyngene direkte. Når den er på, tar planer og kostnader hensyn til at pumpen jobber hardere for å lage varmere vann: turtemperaturen hentes fra modellens egen værkurve, pluss avviket lært fra sensoren for turvanntemperatur hvis du har en. Med den sensoren vurderer effektivitetsovervåkingen også pumpen ved en felles vanntemperatur, slik at en varmere tur ikke meldes som en kompressor som svikter, og den hopper over alle intervaller der sensoren ikke har en fersk måling, så mens sensoren er utilgjengelig vurderer overvåkingen ikke romoppvarming i det hele tatt. Det lærte avviket kan senke turen høyst 15 K under modellens kurve og heve den høyst til en tur på 75 °C. Ikke tilgjengelig med en shuntventil, hvis tanktemperatur allerede bestemmer prisen.",
@@ -1124,7 +1125,8 @@
               "mixing_valve_target": "Dette er innelufttemperaturen shuntkretsen holder, ikke en vanntemperatur: skriv aldri inn en turtemperatur her. La stå på 0 for å bruke toppen av komfortbåndet ditt, som er den anbefalte innstillingen: bygningen lades først uten effektivitetstap, og tanken tar bare overskuddet.",
               "mixing_valve_target_entity": "Valgfritt. Leser ventilens mål i stedet for å bruke den faste verdien ovenfor.",
               "mixing_valve_write_entity": "Påkrevd for \"Styrt av optimalisereren\": number- eller climate-entiteten ventilens regulator eksponerer. Optimalisereren skriver sitt anbefalte mål dit etter hver planleggingssyklus, og bare når svaret endres.",
-              "mixing_valve_write_target_kind": "\"Innetemperatur\" er riktig for et rom-/termostatsettpunkt, og er det som alltid har vært skrevet — den trygge standarden. \"Turtemperatur\" er for en ventil eller varmepumperegulator der settpunktet er en vanntemperatur: optimalisereren utleder den fra samme turkurve den allerede bruker for en enkel ventil. Velg bare \"Turtemperatur\" når du har bekreftet at entiteten forventer en vanntemperatur — rettet mot et turvannssettpunkt ville \"Innetemperatur\" gitt omtrent 21 °C som kommando til en enhet som forventer 35-45 °C og gitt huset kraftig underoppvarming."
+              "mixing_valve_write_target_kind": "\"Innetemperatur\" er riktig for et rom-/termostatsettpunkt, og er det som alltid har vært skrevet — den trygge standarden. \"Turtemperatur\" er for en ventil eller varmepumperegulator der settpunktet er en vanntemperatur: optimalisereren utleder den fra samme turkurve den allerede bruker for en enkel ventil. Velg bare \"Turtemperatur\" når du har bekreftet at entiteten forventer en vanntemperatur — rettet mot et turvannssettpunkt ville \"Innetemperatur\" gitt omtrent 21 °C som kommando til en enhet som forventer 35-45 °C og gitt huset kraftig underoppvarming.",
+              "valve_outlet_temp_entity": "Temperaturen på vannet som forlater shuntventilen mot varmeavgiverne. Sammen med tanksensoren og varmepumpens varme eller effekt viser den hvor mye varme radiatorene eller gulvslyngene dine faktisk tar ut, slik at planen kan holde tanken varm nok når en etasje er kald. I et hus med to etasjer må du også svare på begge spørsmålene om oppvarming på siden Bygningstype og varmeavgivere; uten dem endres ingenting."
             }
           },
           "buffer": {
@@ -1229,10 +1231,14 @@
           "circulation": {
             "name": "Sirkulasjonspumpe",
             "data": {
-              "space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen (valgfritt)"
+              "space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen (valgfritt)",
+              "upper_fan_entity": "Viftekonvektorer i øvre etasje: i gang",
+              "lower_fan_entity": "Viftekonvektorer i nedre etasje: i gang"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Når den er satt, settes pumpen bare på pause i tidsrom som beviselig er ledige og varme — den går alltid når varme er planlagt, når det er frost ute, eller når et rom er nær sin komfortgrense."
+              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Når den er satt, settes pumpen bare på pause i tidsrom som beviselig er ledige og varme — den går alltid når varme er planlagt, når det er frost ute, eller når et rom er nær sin komfortgrense.",
+              "upper_fan_entity": "Valgfritt. En av/på-entitet som viser om viftene går. Mens den viser av, brukes ikke varmen fra disse avgiverne til læring. Planen regner likevel med viftene, siden mange først starter når varmt vann når dem. Uten entitet, eller når den ikke kan leses, regnes viftene som i gang.",
+              "lower_fan_entity": "Valgfritt. En av/på-entitet som viser om viftene går. Mens den viser av, brukes ikke varmen fra disse avgiverne til læring. Planen regner likevel med viftene, siden mange først starter når varmt vann når dem. Uten entitet, eller når den ikke kan leses, regnes viftene som i gang."
             }
           },
           "room_source": {
@@ -1406,6 +1412,29 @@
               "heated_area_m2": "Alt skaleres etter dette, så det er tallet det er verdt å komme nærmest mulig riktig på.",
               "lower_floor_emitter": "En oppvarmet plate er et stort lager som lades aktivt, så den gjør forvarming både mer verdifull og mer nødvendig.",
               "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene."
+            }
+          },
+          "emitters": {
+            "name": "Flere slags varmeavgivere og størrelsen deres",
+            "data": {
+              "upper_emitter_kinds": "Øvre etasje: hva som avgir varmen",
+              "upper_radiators_size": "Radiatorer i øvre etasje: samlet effekt ved 75/65/20 °C",
+              "upper_floor_size": "Øvre etasje: areal med gulvvarme",
+              "upper_fan_convectors_size": "Viftekonvektorer i øvre etasje: samlet effekt ved 75/65/20 °C",
+              "lower_emitter_kinds": "Nedre etasje: hva som avgir varmen",
+              "lower_radiators_size": "Radiatorer i nedre etasje: samlet effekt ved 75/65/20 °C",
+              "lower_floor_size": "Nedre etasje: areal med gulvvarme",
+              "lower_fan_convectors_size": "Viftekonvektorer i nedre etasje: samlet effekt ved 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valgfritt. Velg alle slagene etasjen har når den har mer enn ett, eller viftekonvektorer. Velges ingen, gjelder svaret om etasjens oppvarming over. Etasjens varme deles etter størrelse når alle slag har en, ellers likt.",
+              "upper_radiators_size": "Valgfritt. Legg sammen merkeeffekten til radiatorene i etasjen ved 75/65/20 °C, fra databladene. Radiatorer gir mye mer varme fra varmere vann, og planen regner med det. Tomt: beregnes fra husets varmetap.",
+              "upper_floor_size": "Valgfritt. Gulvarealet med varmerør eller oppvarmet plate. Tomt: beregnes fra husets varmetap.",
+              "upper_fan_convectors_size": "Valgfritt. Legg sammen merkeeffekten til viftekonvektorene i etasjen ved 75/65/20 °C. En vifte som står stille, leses som i gang, med mindre du velger entiteten dens på siden Varmesystem og varmelager når denne siden er lagret.",
+              "lower_emitter_kinds": "Valgfritt. Velg alle slagene etasjen har når den har mer enn ett, eller viftekonvektorer. Velges ingen, gjelder svaret om etasjens oppvarming over. Et hus med én sone bruker feltene for nedre etasje.",
+              "lower_radiators_size": "Valgfritt. Legg sammen merkeeffekten til radiatorene i etasjen ved 75/65/20 °C, fra databladene. Radiatorer gir mye mer varme fra varmere vann, og planen regner med det. Tomt: beregnes fra husets varmetap.",
+              "lower_floor_size": "Valgfritt. Gulvarealet med varmerør eller oppvarmet plate. Tomt: beregnes fra husets varmetap.",
+              "lower_fan_convectors_size": "Valgfritt. Legg sammen merkeeffekten til viftekonvektorene i etasjen ved 75/65/20 °C. En vifte som står stille, leses som i gang, med mindre du velger entiteten dens på siden Varmesystem og varmelager når denne siden er lagret."
             }
           },
           "derivation": {
@@ -2249,7 +2278,9 @@
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
       "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter.",
-      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere enn varmtvannssettpunktet på en kombitank."
+      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere enn varmtvannssettpunktet på en kombitank.",
+      "emitter_kinds_against_answer": "Gulvvarme må stå både i denne listen og i svaret for etasjen over, eller i ingen av dem: svaret avgjør hvor mye varme gulvet lagrer.",
+      "emitter_size_without_kind": "Denne størrelsen hører ikke til noen varmeavgiver. Velg slaget i listen for samme etasje, eller tøm størrelsen."
     },
     "abort": {
       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
@@ -2292,7 +2323,8 @@
     "emitter": {
       "options": {
         "floor": "Gulvvarme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Viftekonvektorer"
       }
     },
     "peak_window": {
@@ -2823,6 +2855,10 @@
           "combi_store_invalid": "Velg en av de tre tanktypene."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "Et slag varmeavgiver er ukjent",
+      "description": "Innstillingene oppgir et slag varmeavgiver som denne versjonen ikke kjenner: {kinds}. Det behandles som radiatorer, uten størrelsen. Åpne siden Bygningstype og varmeavgivere, velg riktig slag og lagre, eller oppdater integrasjonen."
     }
   },
   "device": {
@@ -3059,6 +3095,9 @@
       },
       "slab_temperature_estimated": {
         "name": "Platetemperatur (estimert)"
+      },
+      "slab_temperature_upper_estimated": {
+        "name": "Platetemperatur, øvre etasje (estimert)"
       },
       "solar_heat_gain": {
         "name": "Sol: varmetilskudd"

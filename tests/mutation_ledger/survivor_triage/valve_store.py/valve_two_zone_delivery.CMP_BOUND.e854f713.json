@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND e854f713",
+  "old": "    elif drawn > delivered:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): the arms differ only where the two are equal: the share is then 1.0 and leaves every draw as it is.",
+  "verdict": "equivalent"
+}

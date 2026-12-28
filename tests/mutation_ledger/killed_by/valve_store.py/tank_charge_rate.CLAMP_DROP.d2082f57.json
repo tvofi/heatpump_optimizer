@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:tank_charge_rate CLAMP_DROP d2082f57",
-  "killed_by": "tests/features_model.py",
-  "old": "        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`dT_cap = (dT_cap)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
-}

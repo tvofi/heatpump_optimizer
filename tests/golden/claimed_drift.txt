@@ -70,6 +70,7 @@
 # v11.3.2: Faster planning on slower machines. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+config_flow  # gains the emitters section of the quick setup, and its rows in the settings search
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -901,3 +902,8 @@
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+
+# R12-OWNER-EMITTER-P2: ADD-ONLY, base -> head: the quick setup and its seeded
+# copy each gain the section "emitters" (each floor's kinds, their sizes and
+# the fan's entity), and the two lists of settings to find gain its entries. No
+# field leaves or moves; every plan and solver fixture is untouched.

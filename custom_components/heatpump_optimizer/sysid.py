@@ -40,6 +40,7 @@ from .const import (
     DEFAULT_OPTIMIZATION_INTERVAL,
     DEFAULT_SLAB_HEAT_TRANSFER,
     DEFAULT_SLAB_THERMAL_MASS,
+    EMITTER_RADIATORS,
 )
 from .draw_range import DrawRange, sweep_rows_at
 from . import quiet_windows
@@ -56,7 +57,10 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .valve_store import floor_weighted_room, valve_ua
+from .emitters import (
+    BENT_MIN_K, BENT_REPEATS, House, bent, house_emitters, kept_slabs, opened_house, slabs, through_slabs, zone_conductances, zone_heat,
+)
+from .valve_store import floor_weighted_room
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -190,7 +194,8 @@ def _sizing_model(
     heats — the shipped presets carry (0.24, 0.24) to (23.0, 2.0) against
     the defaults (5.0, 0.8), which breached ``max_excursion_c`` on the
     light end (#943). The identified UA remains a room-only lumped figure;
-    the sizer does not pretend otherwise.
+    the sizer does not pretend otherwise. A pair of 0 is a house without a
+    slab (:func:`declared_slab`): its heat goes into the room's air.
     """
     if slab_thermal_mass is None:
         slab_thermal_mass = DEFAULT_SLAB_THERMAL_MASS
@@ -205,8 +210,15 @@ def _sizing_model(
             slab_thermal_mass=slab_thermal_mass,
             slab_heat_transfer=slab_heat_transfer,
             two_zone_enabled=False,
+            lower_floor_emitter=None if slab_thermal_mass else EMITTER_RADIATORS,
         )
     )
+
+
+def declared_slab(p: ThermalParameters) -> tuple[float, float]:
+    """The house's slabs as one: their mass, kWh/K, and what they pass on, kW/K; 0 and 0 without one."""
+    held = slabs(p)
+    return float(sum(slab.mass for slab in held)), float(sum(slab.transfer for slab in held))
 
 
 def _zone_heat_loss(plant: ThermalParameters) -> float:
@@ -219,10 +231,10 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
 
     The house held its temperature before the experiment, so the hidden
     stores start where the candidate's own heat balance puts them. One zone:
-    the slab sits the hold's offset above the room. Two zones (#1524): the
+    a slab sits the hold's offset above the room. Two zones (#1524): the
     sensor is the upper zone, the hold's heat Q splits by
-    ``radiator_power_fraction`` between it and the slab under the hidden
-    lower zone, and the two zones' balance is linear in (Q, T_lower). Behind a
+    ``radiator_power_fraction`` between it and the hidden lower zone, each
+    through its floor's slab where it has one, and the two zones' balance is linear in (Q, T_lower). Behind a
     throttling valve (R8-P5c) the tank is a hidden store too: wide open, each
     circuit draws its emitter UA times (tank - its zone), so the balance of the
     two zones, the slab and the tank is linear in (Q, T_lower, T_slab, T_tank).
@@ -231,45 +243,58 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
     p = model.params
     if p.nzone_active:
         return _held_groups(model, observed, outdoor)
-    k_slab = p.slab_heat_transfer_floored
     gains = p.internal_gains
+    house = house_emitters(p)
     if not p.two_zone_enabled:
         ua = p.heat_loss_coefficient * p.house_heat_loss_scale
         q_hold = ua * (observed - outdoor) - gains
+        warm: dict[str, Any] = {
+            slab.field: observed + (q_hold - zone_heat(house, [c.share * q_hold for c in house.circuits])[1][0]) / slab.transfer for slab in slabs(p)}
         return ThermalState(
-            room_temperature=observed,
-            slab_temperature=observed + q_hold / k_slab,
+            room_temperature=observed, **warm,
             outdoor_temperature=outdoor,
             upper_floor_temperature=observed,
         ), float(q_hold)
-    area, rad, k_i = p.upper_floor_area_ratio, p.radiator_power_fraction, p.inter_zone_transfer
+    above, below = floors = house.floors
+    k_slab = p.slab_heat_transfer_floored
+    area, k_i = p.upper_floor_area_ratio, p.inter_zone_transfer
     u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
     u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
     up_rhs = u_up * (observed - outdoor) + k_i * observed - gains * area
     lo_rhs = -u_lo * outdoor - k_i * observed - gains * (1.0 - area)
     if not is_throttling(p.mixing_valve_mode):
+        rad = zone_heat(house, [c.share for c in house.circuits])[0][0]
         (q_hold, lower), *_ = np.linalg.lstsq(
             np.array([[rad, k_i], [1.0 - rad, -(u_lo + k_i)]]),
             np.array([up_rhs, lo_rhs]), rcond=None,
         )
-        slab = lower + (1.0 - rad) * q_hold / k_slab
+        every, beside = zone_heat(house, [c.share * q_hold for c in house.circuits])
+        upper_kw, slab = every[0] - beside[0], lower + (every[1] - beside[1]) / k_slab
         tank = ThermalState.buffer_tank_temperature
     else:
-        e = p.max_electrical_power * p.cop_nominal_floored / p.emitter_design_delta_t_floored
-        a_r, a_f, k_b = rad * e, (1.0 - rad) * e, p.buffer_tank_heat_loss_coefficient
-        (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
-            np.array([
-                [0.0, k_i, 0.0, a_r],
-                [0.0, -(u_lo + k_i + k_slab), k_slab, 0.0],
-                [0.0, k_slab, -(a_f + k_slab), a_f],
-                [1.0, 0.0, a_f, -(a_r + a_f + k_b)],
-            ]),
-            np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
-            rcond=None,
-        )
+        ua, k_b = house.ua, p.buffer_tank_heat_loss_coefficient
+        uas = [c.share * ua for c in house.circuits]
+        for _ in range(BENT_REPEATS if house.bend else 1):  # a bent circuit's at the last answer
+            (_, a_f), (_, a_l) = zone_heat(house, uas)  # the lower floor's circuits: all, and those into its air beside a slab
+            a_r, a_f = through_slabs(house, uas)[0], a_f - a_l
+            (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
+                np.array([
+                    [0.0, k_i, 0.0, a_r],
+                    *([[0.0, -(u_lo + k_i + k_slab + a_l), k_slab, a_l], [0.0, k_slab, -(a_f + k_slab), a_f]] if below is not None else
+                      [[0.0, -(u_lo + k_i), -a_f, a_f], [0.0, 1.0, -1.0, 0.0]]),  # the lower circuits heat the air itself
+                    [1.0, a_l, a_f, -(a_r + a_l + a_f + k_b)],
+                ]),
+                np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
+                rcond=None,
+            )
+            uas = [bent(c.share * ua, max(tank - (lower if c.zone else observed), BENT_MIN_K), c.bend) for c in house.circuits]
+        upper_kw = (a_r - zone_heat(house, uas)[1][0]) * (tank - observed)
+    slab_c, upper_slab = kept_slabs(
+        floors, (observed if above is None else float(observed + upper_kw / above.transfer), float(slab)), float(slab))
     return ThermalState(
         room_temperature=floor_weighted_room(observed, lower, area),
-        slab_temperature=float(slab),
+        slab_temperature=slab_c,
+        upper_slab_temperature=upper_slab,
         outdoor_temperature=outdoor,
         upper_floor_temperature=observed,
         lower_floor_temperature=float(lower),
@@ -291,7 +316,7 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     valved = is_throttling(p.mixing_valve_mode)
     gives = zones.emitter_share
     if valved:
-        ua = gives * valve_ua(p)
+        ua = np.array(zone_conductances(p))
         gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
         balance = balance + np.diag(gives)
     rest, per_unit = np.linalg.solve(balance, np.stack([free, gives], axis=1)).T
@@ -339,7 +364,7 @@ def _valve_regulates(
 
 def _valve_drive(
     model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
-    measured: bool = False,
+    measured: bool = False, house: House | None = None,
 ) -> ThermalState:
     """One step of recorded thermal power ``q`` into the candidate plant.
 
@@ -353,11 +378,11 @@ def _valve_drive(
     if not is_throttling(model.params.mixing_valve_mode):
         return model.simulate_step(
             state, electrical_power=0.0, outdoor_temp=outdoor, dt_hours=dt,
-            external_heat_kw=q,
+            external_heat_kw=q, house=house,
         )
     return model.simulate_step(
         state, electrical_power=power_for_heat_kw(model.params, model.compute_cop(outdoor), q),
-        outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None,
+        outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None, house=house,
     )
 
 
@@ -396,7 +421,7 @@ def _predict_step_excursion_plant(
         model = _sizing_model(
             ua, capacity, gains, slab_thermal_mass, slab_heat_transfer
         )
-    state = _held_state(model, baseline, outdoor)
+    house, state = opened_house(model.params, _held_state(model, baseline, outdoor))
     held = state.zone_temperatures or (baseline,)
 
     def off() -> float:
@@ -406,7 +431,7 @@ def _predict_step_excursion_plant(
     for q, remaining in ((step_thermal_kw, step_hours), (0.0, relax_hours)):
         while remaining > 1e-12:
             dt = min(dt_hours, remaining)
-            state = _valve_drive(model, state, q, outdoor, dt)
+            state = _valve_drive(model, state, q, outdoor, dt, house=house)
             peak = max(peak, off())
             remaining -= dt
     return peak, off()
@@ -455,12 +480,13 @@ class HousePlant:
             mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
         else:
             mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
+        slab_mass, slab_transfer = declared_slab(p)
         return cls(
             ua=p.house_heat_loss_base * p.house_heat_loss_scale,
             capacity=mass,
             gains=p.internal_gains,
-            slab_mass=p.slab_thermal_mass,
-            slab_transfer=p.slab_heat_transfer,
+            slab_mass=slab_mass,
+            slab_transfer=slab_transfer,
             pump=p,
         )
 
@@ -692,15 +718,15 @@ def slab_mode_identifiability(params: ThermalParameters) -> tuple[bool, str]:
     instead (:func:`slab_mode_one_state_identifiability`).
 
     What remains at arm time is the two-state rollout's own precondition:
-    the configured ``(C_s, k_s)`` pair must be non-degenerate, or the fit
-    has no seed and falls back to the one-state program. Whether UA is
+    the configured ``(C_s, k_s)`` pair of each slab must be non-degenerate, or the fit
+    has no seed and falls back to the one-state program. A house without a slab
+    needs none: the same rollout then puts the heat into the room's air, one state. Whether UA is
     identifiable from the window is decided by the fit's own named guards
     at fit time, not predicted from config.
     """
     c_r = float(params.room_thermal_mass)
-    c_s = float(params.slab_thermal_mass)
-    k_s = float(params.slab_heat_transfer)
-    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):
+    # 1e-6 is the floor a slab's transfer is read with: at it, none was configured.
+    if not (c_r > 1e-9 and all(slab.mass > 1e-9 and slab.transfer > 1e-6 for slab in slabs(params))):
         return False, ArmCause("slab_unconfigured")
     return True, "ok"
 
@@ -727,6 +753,8 @@ def slab_mode_one_state_identifiability(
     """
     window = config.settle_hours + config.step_hours + config.relax_hours
     settle_band = min(config.settle_hours, config.step_hours, config.relax_hours)
+    if c_s == k_s == 0.0 < c_r and settle_band > 1e-9:
+        return True, "ok"  # no slab (:func:`declared_slab`): the house is the one state
     if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:
         return False, (
             "slab constants not configured; the one-state fit cannot be "
@@ -772,6 +800,7 @@ def _candidate_model(
             slab_thermal_mass=slab_mass,
             slab_heat_transfer=slab_transfer,
             two_zone_enabled=False,
+            lower_floor_emitter=None if slab_mass else EMITTER_RADIATORS,
             wind_sensitivity=0.0,
         )
     else:
@@ -815,13 +844,13 @@ def _simulate_slab_path(
     flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
     """
     model = _candidate_model(ua, room_cap, gains, *slab_pair, two_zone)
-    state = _held_state(model, first_room_c, float(outdoor_c[0]))
+    house, state = opened_house(model.params, _held_state(model, first_room_c, float(outdoor_c[0])))
     rooms = [state.upper_floor_temperature]
     flags = np.zeros(len(thermal_kw), dtype=bool) if measured is None else measured
     for q, out, dt, flag in zip(thermal_kw, outdoor_c, dt_hours, flags):
         n_sub = max(1, int(np.ceil(float(dt) / SYSID_ROLLOUT_STEP_HOURS - 1e-9)))
         for _ in range(n_sub):
-            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag))
+            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag), house)
         rooms.append(state.upper_floor_temperature)
     return np.asarray(rooms)
 
@@ -1044,7 +1073,7 @@ def _told_path_error(
             rooms, outdoors + outdoor_offset, powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
-                slab_heat_transfer=two_zone.slab_heat_transfer * t,
+                slab_heat_transfer=two_zone.slab_heat_transfer * t, upper_slab_fit=(m, t),
             ),
         )
 
@@ -1946,7 +1975,7 @@ class SystemIdentification:
             return why
         # The fit may take the two-state form, seeded from the plant's own figures.
         house = HousePlant.of_params(plant)
-        self._slab_pair = (float(plant.slab_thermal_mass), float(plant.slab_heat_transfer))
+        self._slab_pair = declared_slab(plant)
         self._slab_prior = (cast(float, house.ua), cast(float, house.capacity))
         # #1655 (P5): one night cannot tell free heat it was not told about from
         # heat loss, so the intercept's prior is the house's own learned free heat
@@ -2652,6 +2681,8 @@ class SystemIdentification:
         EIV correction, drift column, and settle cross-check; publishes UA's interval terms
         (profile, prior, told quantities, reading noise, sensor drift) for the +/-10 % adoption
         gate, total capacity ``C_r + C_s``, and re-derived ``slab_mode_tau_hours``.
+        A house of radiators alone has no slab: the pair is 0, the rollout is one state, and
+        the capacity is ``C_r``. One sensor cannot tell two slabs apart: they share the told pair's factors.
         """
         self._slab_fit_used = True
         if self._slab_pair is None or self._slab_prior is None:

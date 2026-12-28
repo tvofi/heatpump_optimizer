@@ -334,7 +334,7 @@ from .const import (
     CONF_COMPRESSOR_MODULATION, COMPRESSOR_MODULATIONS, COMPRESSOR_MODULATION_AUTO,
     CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF,
     CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
-    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
     CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
@@ -353,6 +353,7 @@ from . import (
     comfort_band,
     device_prefill,
     duty_legs,
+    emitters,
     freq_control,
     grid_fee,
     mixing_valve,
@@ -1183,6 +1184,13 @@ def _questionnaire_fields(
     }
 
 
+def _emitter_fields(current: dict[str, Any]) -> dict[Any, Any]:
+    """Each floor's kinds of emitter and their sizes, each optional: none picked, the one answer above stands."""
+    kinds = selector.SelectSelector(selector.SelectSelectorConfig(options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.DROPDOWN))
+    units, shown = emitters.emitter_form(current, two_zone_from_config(current))
+    return {_suggested_optional(shown, field): _number(0, 1000, 0.1, unit) if unit else kinds for field, unit in units.items()}
+
+
 def _derive_preset(answers: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
     """Turn questionnaire answers into thermal-parameter starting values.
 
@@ -1564,14 +1572,16 @@ def _water_space_setpoint(config: Mapping[str, Any]) -> bool:
     unit is not a water unit here, as it is not to ``EntryConfig``, which
     parses it to the indoor default.
     """
-    return (
-        config.get(CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT)
-        in SPACE_SETPOINT_WATER_UNITS
-    )
+    return config.get(CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT) in SPACE_SETPOINT_WATER_UNITS
+
+
+def _valve_without_wood(config: Mapping[str, Any]) -> bool:
+    return mixing_valve.is_throttling(config.get(CONF_MIXING_VALVE_MODE)) and not wood_furnace_on(config)  # wood: its own block asks
 
 
 _KIND_SELECT = _select(list(ROOM_SOURCE_KINDS), "room_source_kind")
 _ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")
+_VALVE_OUTLET_SELECT = _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY]))
 
 
 def _rs_when(slot: str, pred: Callable[[str | None], bool], tag: str) -> Callable[[dict[str, Any]], bool]:
@@ -1785,6 +1795,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
+    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _VALVE_OUTLET_SELECT, when=_valve_without_wood, group="valve"),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
@@ -1795,7 +1806,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
     _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_WOOD_FURNACE_ENABLED, _Computed(lambda cur, hass: wood_furnace_on(cur)), bool, group="wood"),
-    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _VALVE_OUTLET_SELECT, when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_TOP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_TOP_ENTITY])), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_BOTTOM_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_BOTTOM_ENTITY])), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_VOLUME, DEFAULT_WOOD_TANK_VOLUME, _number(50, 3000, 50, 'L', slider=True), when=wood_furnace_on, group="wood"),
@@ -1819,6 +1830,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     *_room_source_fields(),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_SPACE_PUMP_ENTITY])), group="circulation"),
+    _F("building", CONF_UPPER_FAN_ENTITY, _STORED, _flag_entity(), when=emitters.lists_upper_fan, group="circulation"),
+    _F("building", CONF_LOWER_FAN_ENTITY, _STORED, _flag_entity(), when=emitters.lists_lower_fan, group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
     _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
@@ -1879,6 +1892,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("heat_curve", CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, _number(*HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES, 15, 'min', slider=True), when=_heat_curve_persistent),
     # -- building_preset
     _F("building_preset", "", _DYNAMIC, _questionnaire_fields, group="questionnaire"),
+    _F("building_preset", "", _DYNAMIC, _emitter_fields, group="emitters"),
     _F("building_preset", CONF_BUILDING_PRESET_ENABLED, DEFAULT_BUILDING_PRESET_ENABLED, bool, group="derivation"),
     _F("building_preset", CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA, _number(POSITIVE_PARAM_FLOOR, 50, 0.5, 'm²'), group="climate", suggest=True),
     _F("building_preset", CONF_SOLAR_HEAT_GAIN_COEFF, DEFAULT_SOLAR_HEAT_GAIN_COEFF, _number(0.1, 1.0, 0.05, slider=True), group="climate", suggest=True),
@@ -2549,13 +2563,13 @@ def _omit_unstored_computed(
 #: always stores it; the set-point limit sensors are read only in a running
 #: feedback loop, which no idle refresh reaches; the emitter answers reach the
 #: setup diagram only when given; the hybrid source's two entities and its
-#: hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
-#: derives this whole set and fails when it moves.
+#: hot-water flag are read only with that mode on, a fan's entity only on a floor
+#: listed with fans. ``tests/config_flow_steps.py`` derives this set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
@@ -2710,7 +2724,9 @@ async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: di
 async def _preset_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
                        ) -> tuple[dict[str, str], dict[str, Any]]:
     """Sequence (c), the questionnaire's: switched on, it derives the physics."""
-    saved = dict(flat)
+    errors, saved = emitters.answered_emitters(dict(flat), stored, two_zone_from_config(stored))
+    if errors:
+        return errors, flat
     if saved.get(CONF_BUILDING_PRESET_ENABLED):
         saved.update(_derive_preset(saved, stored))
     return {}, saved
@@ -2735,6 +2751,7 @@ async def _setup_overview_form(
         for row in _OPTION_FIELDS
         if isinstance(row.widget, (selector.EntitySelector, _EntityByHass))
         and row.key not in drawn and data.get(row.key)
+        and not (row.key == CONF_VALVE_OUTLET_TEMP_ENTITY and row.group == "wood" and _valve_without_wood(data))
     }
     return flow.async_show_form(
         step_id="setup_overview",
@@ -3652,6 +3669,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             routing = {key: value for key, value in user_input.items() if key == CONF_AFTER_SAVE}
             if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None:
                 derived, answered = written
+                _, derived = emitters.answered_emitters(derived, self._current, two_zone_from_config({**self._current, **derived}))
                 return await self._save_or_menu({**derived, **routing}, answered=answered)
             if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                 return self._save({})
