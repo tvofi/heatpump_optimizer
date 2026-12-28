@@ -330,7 +330,7 @@ from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
-from .emitters import read_fields, slab_estimates, slab_fields, slab_reading_flags, slabs
+from .emitters import slab_estimates, slab_reading_flags, slab_seed_plan, slabs
 from .drift import not_ahead, utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
@@ -1179,24 +1179,17 @@ def _space_interval(coord: Any, opening: Any, opened_at: datetime | None, planne
     return FabricInterval(opening, opened_at, now, dt_h, kw)
 
 
-def _modelled_slabs(params: ThermalParameters, unsensed: bool) -> list[str]:
-    """The state's slab fields the model advances this cycle: all where the floor return read nothing (``unsensed``), else the slab it cannot read."""
-    return [field for field in slab_fields(params) if unsensed or field not in read_fields(params)]
-
-
 async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None, unsensed: bool = True) -> dict[str, float]:
-    """The house's slabs nothing read (:func:`_modelled_slabs`), by the state's fields, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
+    """The house's slabs nothing read (:func:`emitters.modelled_slabs`), by the state's fields, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
 
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
     loss (#2499). No usable reading, or past the learners' sample window:
     the plan's prediction. Zone groups' slabs are carried already.
     """
-    params = _ctx_of(coord)._thermal_params
-    if not (fields := _modelled_slabs(params, unsensed)):
-        return {}
-    if (carried := zone_learning.house_slab_c(params, coord._last_house_sample)) is not None:
-        return {"slab_temperature": carried}
+    fields = slab_seed_plan(_ctx_of(coord)._thermal_params, unsensed, zone_learning.house_slab_c(_ctx_of(coord)._thermal_params, coord._last_house_sample))
+    if isinstance(fields, dict):
+        return fields
     since = _space_interval(coord, prior_at and slab_prior(prior, interval), prior_at)
     replayed = (await _replay_interval(coord, since, "Slab estimate", _interval_measured_heat_kw(coord))
                 if since is not None else None)
@@ -5836,10 +5829,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
                                       _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
         # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
-        if self.slab_keep.noted is None and (modelled := _modelled_slabs(_ctx_of(self)._thermal_params, not slab_sensed)):
+        if self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
-                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params)
-            _ctx_of(self).publish(self, **{field: first_seed[field] for field in modelled})
+                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params, not slab_sensed)
+            _ctx_of(self).publish(self, **first_seed)
         # The fabric model refined by how the interval went: last, on the full state.
         seeds = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed, reader=reader)
 

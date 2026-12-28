@@ -19,7 +19,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 from .drift import utc_elapsed_seconds
-from .emitters import held_slabs, read_fields
+from .emitters import held_slabs, modelled_slabs, read_fields
 from .slab_seed import kept, recorded
 from .store import QuarantiningStore, save_held
 
@@ -45,12 +45,14 @@ class SlabKeep:
         self.noted: tuple[dict[str, float], datetime] | None = None
         self.saved_at: datetime | None = None
 
-    async def async_first_seed(self, now: datetime, state: Any, params: Any) -> dict[str, float]:
-        """The slabs, by the state's fields, for a setup's first unsensed cycle with no propagated seed.
+    async def async_first_seed(self, now: datetime, state: Any, params: Any, unsensed: bool = True) -> dict[str, float]:
+        """The modelled slabs (:func:`emitters.modelled_slabs`), by the state's fields, for a setup's first cycle with no propagated seed.
 
         Each one's saved estimate advanced to ``now`` (:func:`slab_seed.kept`); else, the
         last resort, the room + 1 K every setup took before the estimate was kept.
         """
+        if not (fields := modelled_slabs(params, unsensed)):
+            return {}
         store = self.store()
         try:
             raw = await store.async_load()
@@ -60,9 +62,9 @@ class SlabKeep:
         seeds: dict[str, float] = {}
         for key, slab in recorded(params):
             restored = kept(raw, key, slab, "at" in store.bounded, now, state, params)
-            fields = read_fields(params) if key == "slab_c" else (slab.field,)
-            seeds.update(dict.fromkeys(fields, state.room_temperature + 1.0 if restored is None else restored))
-        return seeds
+            seeded = read_fields(params) if key == "slab_c" else (slab.field,)
+            seeds.update(dict.fromkeys(seeded, state.room_temperature + 1.0 if restored is None else restored))
+        return {field: seeds[field] for field in fields}
 
     def store(self) -> QuarantiningStore[dict[str, Any]]:
         """The record's store (``<entry>_slab_state``, :data:`SLAB_STATE_STORE_VERSION`)."""
