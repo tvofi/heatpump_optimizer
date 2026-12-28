@@ -1,0 +1,24 @@
+
+=== install replay self-test ===
+  ok   the register's described labels are unique and opaque
+  ok   the register names no entity id
+  ok   a read house runs
+  ok   a wrongly stored (wrapped) house is refused
+  ok   a misspelt key is refused
+  ok   a solved value other than the stored one is refused
+  ok   bool and int/float are not treated as equal by _same
+  ok   a read bundle runs and moves nothing against itself
+  ok   a bundle with options null runs cleanly
+  ok   a wrongly stored (wrapped) bundle is refused by name and exits non-zero
+  ok   a misspelt bundle key is refused
+  ok   an unlisted unread key in a bundle is refused
+  ok   a bundle whose legitimately unread key is named in its row runs
+  ok   two identical houses are suspect
+  ok   two differing houses are not
+  ok   a day that moves nothing is named
+  ok   own solar moves a figure
+  ok   null: a tree against itself moves nothing
+  ok   a change to the package is seen across trees
+  ok   a moved figure is named
+
+ALL 20 install replay checks PASSED
