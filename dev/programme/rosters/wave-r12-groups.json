@@ -13433,7 +13433,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "baa13de515e4454a47240fea417de131ed2d02d8",
+    "commit": "c9c011d15a0c3ee61d3a979e6e66e17a0413572f",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "revision 4: catch-up finder pass | move-finding #3787 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4734 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4753 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4645 from R12-GOV-merge-classes (issues) | move-finding #3313 from R12-GOV-metrics (issues) | move-finding #3314 from R12-GOV-metrics (issues) | move-finding #3369 from R12-GOV-metrics (issues) | move-finding #3637 from R12-GOV-metrics (issues) | move-finding #3656 from R12-GOV-metrics (issues) | move-finding #3706 from R12-GOV-metrics (issues) | move-finding #3758 from R12-GOV-metrics (issues) | move-finding #3922 from R12-GOV-metrics (issues) | move-finding #3961 from R12-GOV-metrics (issues) | move-finding #4616 from R12-GOV-selftest-seat (issues) | move-finding #4621 from R12-GOV-selftest-seat (issues) | move-finding #4622 from R12-GOV-selftest-seat (issues) | move-finding #4623 from R12-GOV-selftest-seat (issues) | move-finding #4624 from R12-GOV-selftest-seat (issues) | move-finding #4625 from R12-GOV-selftest-seat (issues) | move-finding #4626 from R12-GOV-selftest-seat (issues) | move-finding #4627 from R12-GOV-selftest-seat (issues) | move-finding #4628 from R12-GOV-selftest-seat (issues) | move-finding #4629 from R12-GOV-selftest-seat (issues) | move-finding #4631 from R12-GOV-selftest-seat (issues) | move-finding #3761 from R12-GOV-scan-coverage (issues) | move-finding #4560 from R12-GOV-scan-coverage (issues) | move-finding #4632 from R12-GOV-scan-coverage (issues) | move-finding #4633 from R12-GOV-scan-coverage (issues) | move-finding #4635 from R12-GOV-scan-coverage (issues) | move-finding #4636 from R12-GOV-scan-coverage (issues) | move-finding #4639 from R12-GOV-scan-coverage (issues)",
@@ -23487,7 +23487,7 @@
    "resume": {
     "stage": "in-progress",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook",
-    "commit": "baa13de515e4454a47240fea417de131ed2d02d8",
+    "commit": "c9c011d15a0c3ee61d3a979e6e66e17a0413572f",
     "pr": 4955
    },
    "carry": [
