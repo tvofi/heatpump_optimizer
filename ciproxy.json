@@ -1,0 +1,86 @@
+{
+  "job": "r12-post1500-w2-ci-batch-r-r4",
+  "role": "ciproxy",
+  "pr": "batch-r-r4",
+  "ref": "refs/heads/handoff/r12-batch-r-r4",
+  "head": "c1787e589087af995bcca2d2b505d379509fe024",
+  "main": "b1664ef07e3fa44f15db86339a46a1a063e71bfd",
+  "origin_main": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
+  "merge_base": "4b559714ef6ed1d2aa1876036241ed89a947bfb3",
+  "nonce": "0df56d02b664e1bc43d59d067f0b5764",
+  "status": "PASS",
+  "passed": true,
+  "generated_at": "2026-12-28T17:35:39Z",
+  "checks": [
+    {
+      "name": "tests/structure.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/structure.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 38,
+      "summary": "STRUCTURE RATCHET PASSED (30 ok checks; 25 ratchet budgets vs 4b559714ef6e)"
+    },
+    {
+      "name": "tests/closure.py no-copies",
+      "command": "python3 tests/closure.py no-copies",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 11,
+      "summary": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "name": "tests/guard_pins.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/guard_pins.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 52,
+      "summary": "ALL 667 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "name": "tests/features_dhw.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/features_dhw.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 665,
+      "summary": "ALL 152 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "name": "tests/features_model.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/features_model.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 605,
+      "summary": "ALL 763 FEATURE CHECKS (MODEL SEAM) PASSED"
+    },
+    {
+      "name": "tests/physics_metamorphic.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/physics_metamorphic.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 13,
+      "summary": "ALL 38 PHYSICS METAMORPHIC ORACLES PASSED (runtime: 11.42s)"
+    },
+    {
+      "name": "tests/env_drift.py --all b1664ef07e3fa44f15db86339a46a1a063e71bfd",
+      "command": "PYTHONPATH=tests/hastub python3 tests/env_drift.py --all b1664ef07e3fa44f15db86339a46a1a063e71bfd",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 428,
+      "summary": "NO UNCLAIMED DRIFT: 57 scenario(s) checked against b1664ef07e3fa44f15db86339a46a1a063e71bfd; NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes"
+    },
+    {
+      "name": "tools/policy/brief_lint.mjs",
+      "command": "node tools/policy/brief_lint.mjs",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 196,
+      "summary": "45 roster/carry files 0 error(s), 0 warning(s); all 7 brief_lint acceptance checks ok"
+    }
+  ],
+  "totals": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "elapsed_s": 2008
+  }
+}
