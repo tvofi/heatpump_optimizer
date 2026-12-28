@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-batch-t-r2",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T16:15:56Z"
+  "state": "done",
+  "updated_at": "2026-12-28T16:30:29Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-t-r2-c352aa9d@46c98ffcab9235bc9afe5cf6c137c529d5a0640a"
+  ],
+  "note": "Fix review: blocked dfbbe66ac77e7a8c6d55ee5026db84d00723b6ff; solve_gate.py:308 NameError (replace not imported), tank_memory.py read_lower leak, generality_matrix.py DhwStore.combi AttributeError, mypy 16 errors, origin/main conflicts"
 }
