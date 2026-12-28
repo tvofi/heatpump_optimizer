@@ -1,0 +1,64 @@
+head: 11731e3db048007b8f37828df842173a33dd9cc6
+base: 5316ce35843dce194572cc44c6ccf5796ab4b40a
+merge_tree: 89df849822ee554ba2fd72100a076948731a2fd4 (rc 0)
+python: Python 3.14.7
+live_blas_arch: Haswell
+
+[gate_lock --accept, HPO_PROBE_S unset]
+ALL 47 gate lock acceptance checks PASSED (rc 0)
+
+[gate_lock --accept, HPO_PROBE_S=40.0]
+  FAIL the bound is the recorded duration, else LEASE_SECONDS  [recorded=2826.0]
+  ok   wait_bound_for scales with HPO_PROBE_S and stays 1x when unset
+1 of 47 gate lock acceptance checks FAILED (rc 1)
+
+[_gl_stub_tree repro, gate_lock.py + closure.py only, HPO_PROBE_S=40.0]
+rc: 1
+File "<tmp>/tests/gate_lock.py", line 612, in _speed_scale
+    import host_probe
+ModuleNotFoundError: No module named 'host_probe'
+
+[entities.py _gl_stub_tree call sites]
+20895: def _gl_stub_tree(td: Path) -> Path:
+20930, 20989, 21062, 46290, 51718, 51766 (none strip HPO_PROBE_S)
+
+[host_probe.py --self-test]
+HOST PROBE SELF-TEST PASSED (9/9 ok, rc 0)
+
+[mutant_guard.py]
+MUTANT GUARD SELF-TEST PASSED (adversarial git\t-C\t repetition: 3.24 ms)
+mutant_guard --check: 530 files, 0 defect(s), 0 unreadable, 0 stale exemption(s), 7 exempt
+
+[structure.py]
+STRUCTURE RATCHET PASSED (rc 0)
+
+[replay.py controls()]
+OK   control:cycle_cost:loop_classes: classes=['lref83', 'lref116', 'lref133', 'lref159'] clean_ok=[True, True, True, True] 2x_red={'lref83': True, 'lref116': True, 'lref133': True, 'lref159': True} fallback_ok=True
+lref83 [71.42, 107.2): n=45 loop_ref_ms=[75.18, 100.86] loop_cpu_ratio=[0.1800, 0.2685] spread=1.492x budget=0.3109
+lref116 [107.2, 125.11): n=7 loop_ref_ms=[113.54, 119.45] loop_cpu_ratio=[0.1791, 0.2110] spread=1.178x budget=0.2749
+lref133 [125.11, 142.38): n=44 loop_ref_ms=[130.76, 137.36] loop_cpu_ratio=[0.1377, 0.1870] spread=1.358x budget=0.2269
+lref159 [142.38, 182.56): n=65 loop_ref_ms=[147.41, 173.86] loop_cpu_ratio=[0.1397, 0.1829] spread=1.309x budget=0.2261
+all COST_DRAWS n=160 min=0.1377 max=0.2275 spread=1.652x flat_centre=0.2503
+
+[budget_raise_gate.file_raises('tests/stress_budgets.json', origin/main, HEAD)]
+['tests/stress_budgets.json: winter/tariff+cycle.blas_ratios.Haswell: None -> 229.15 (a pinned value the gate cannot sign as routine)', 'tests/stress_budgets.json: winter/tariff+pv+cycle.blas_ratios.Haswell: None -> 233.1 (a pinned value the gate cannot sign as routine)']
+
+[tmp_paths.py --check --ref HEAD]
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 5316ce35843d
+
+[ref_privacy.py --check --ref HEAD]
+ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 475 line(s) added since 5316ce35843d judged, 0 refused
+
+[agreement_py.py --restore]
+agreement_py restore: 29 closure file(s), 29 covered by the wave-script restore list, 0 missing
+
+[stress.py targeted checks]
+STRESS TARGETED CHECKS PASSED (live_blas_arch='Haswell')
+factors: 3.0 3.5 1.8 1.8
+live_solve_budget_ratio: 387.365
+dup case accepted: []
+empty dict accepted: []
+bool in scenario_verdict: (None, None)
+
+[stress.py full]
+exit -1 (10 min timeout, 0 bytes buffered)
