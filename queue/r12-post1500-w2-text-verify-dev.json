@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-text-verify-dev",
+  "kind": "fixer",
+  "pr": "batch-v-dev",
+  "ref": "refs/heads/handoff/r12-batch-u-r3",
+  "head": "2abde70f2c5017ade494749929a86b136db18d6d",
+  "nonce": "354713b69ce57f8ae6fa10657f74bb3b",
+  "created_at": "2026-12-28T16:50:51Z",
+  "priority": 2,
+  "prompt": "Execute Round 12 roster group R12-TEXT-verify-dev starting from refs/heads/handoff/r12-batch-u-r3 (2abde70f2c5017ade494749929a86b136db18d6d) merged with origin/main: read R12-TEXT-verify-dev brief in dev/programme/rosters/wave-r12-groups.json, run tools/audit/text_ledger.py over its developer/test doc scope, fix any stale claims or drift in developer/test docs (0 production code edits, 0 policy budget raises), verify brief_lint.mjs, policy_lint.mjs, doc_claims.py, and comment_ratchet.py pass, and push your branch to refs/heads/handoff/r12-batch-v-dev plus summary to refs/heads/probe/text-verify-dev-354713b6."
+}
