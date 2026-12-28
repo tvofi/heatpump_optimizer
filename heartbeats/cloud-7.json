@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:21:40Z",
+  "updated_at": "2026-12-28T19:26:20Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w3-hotfix-runner-calibrated-r2",
     "r12-post1500-w3-ci-4955-r6-fast"
   ],
-  "load_avg": 3.11,
-  "mem_free_mb": 12945,
-  "note": "active=3 claimed=['r12-post1500-w3-ci-4955-r6-fast']"
+  "load_avg": 5.33,
+  "mem_free_mb": 11848,
+  "note": "3/3 post-15:00Z jobs active"
 }
