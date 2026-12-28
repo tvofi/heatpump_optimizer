@@ -1859,9 +1859,10 @@ def _a6_payload_applied(coord, suffix: str, payload) -> bool:
         acc = getattr(coord, "_accuracy", None)
         return acc is payload or acc == payload
     if suffix == "thermal_learning":
+        learned = getattr(coord, "_learned", None)
         return payload in (
-            getattr(coord, "_buffer_cooling_rate", None),
-            getattr(coord, "_house_heat_loss_scale", None),
+            getattr(learned, "buffer_cooling_rate", None),
+            getattr(learned, "house_heat_loss_scale", None),
         )
     if suffix == "energy":
         totals = getattr(coord, "_energy_totals", None)

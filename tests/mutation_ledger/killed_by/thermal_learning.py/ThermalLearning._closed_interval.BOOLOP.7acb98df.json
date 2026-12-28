@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._closed_interval BOOLOP 7acb98df",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            end = interval and await self._replay_interval(interval, \"Lower zone carry\", self.measured_heat_kw())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`end = interval or await self._replay_interval(interval, \"Lower zone carry\", self.measured_heat_kw())`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

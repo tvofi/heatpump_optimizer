@@ -66,7 +66,7 @@ _PRESOLVE = '        getattr(self, "_ctx", self)._opt_config.peak_count = 3\n'
 #: the table shrinks only by a deliberate edit that says the function went
 #: under. Keyed ``module.qualname``, never a line number.
 PARAMS_OVER_10_LEFT = {
-    "coordinator._replay_step":
+    "thermal_learning.replay_step":
         "the process-pool interval worker; pinned positional replay arguments "
         "when no room source is configured keep its scalar/optional signature",
     "optimizer.HeatPumpOptimizer._build_result":

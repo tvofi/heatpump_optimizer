@@ -15970,7 +15970,7 @@ check("without an indoor reading the corner now label is absent",
     navSeen >= 3 * langs.length && navBad.length === 0, `${navSeen} string(s); ${navBad.join("; ")}`);
   // 2. The COP fold's refusal reasons quote the code's own thresholds.
   const gate = Number((read("const.py").match(/^COP_TRACKING_ERROR_GATE\b[^=\n]*=\s*([0-9.]+)/m) || [])[1]);
-  const modelled = (read("coordinator.py").match(/if modelled_cop <= ([0-9.]+):\s*\n\s*return COP_REFUSED_MODELLED/) || [])[1];
+  const modelled = (read("thermal_learning.py").match(/if modelled_cop <= ([0-9.]+):\s*\n\s*return COP_REFUSED_MODELLED/) || [])[1];
   const quotes = (text, v) => text.includes(v) || text.includes(String(v).replace(".", ","));
   const copBad = langs.filter((l) =>
     !tbl[l]["health.cop_reason_tracking_gate"].includes(`${Math.round(gate * 100)} %`)

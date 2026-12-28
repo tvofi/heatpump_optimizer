@@ -3,7 +3,7 @@
 
 The finder's harness (refs/heads/r12pre/find/D2-k2:harnesses/m2_capacity_envelope.py,
 sha1 180f99513214220bb92090bdddcd142e888a1cf6) with its coordinator stub ported: the
-fixed ``_fold_capacity_envelope`` reads the interval's flow (``buffer_tank_temperature``)
+fixed ``ThermalLearning._fold_capacity`` reads the interval's flow (``buffer_tank_temperature``)
 off the live state and its humidity off ``params.ambient_humidity``, where the coordinator
 publishes the current humidity. The sweep, the metric and the count rule are unchanged.
 
@@ -11,7 +11,7 @@ Metric: over climate day x humidity {None,50,75,90,98} x tank 35..55 (valve arm)
 0.15..0.60 x partload {0,0.15} x p_min {1,4} x defrost {off,on}, count the steps where the
 heat the plan's own step law (``compute_cop(out, hum, flow_temp=tank if throttled)`` times
 ``heat_per_cop_kw(cap)``) delivers at the production cap (``_capacity_caps``, the envelope
-learned through the production ``_fold_capacity_envelope`` from the unit's nameplate heat)
+learned through the production ``_fold_capacity`` from the unit's nameplate heat)
 falls below min(demand, demonstrated nameplate heat) - 0.01 kW with no capacity reason
 code; plus min_ratio = min(plan heat at cap / demonstrated heat).
 
@@ -49,6 +49,7 @@ from custom_components.heatpump_optimizer.optimizer import OptimizationConfig  #
 from custom_components.heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalModel, ThermalParameters, heat_per_cop_kw, levels_clamped)
 import profiles  # noqa: E402
+from heatpump_optimizer.thermal_learning import ThermalLearning  # noqa: E402
 
 TOL_KW = 0.01
 CLIMATES = ("shoulder", "summer_cool", "summer_warm", "winter_cold", "winter_mild")
@@ -87,6 +88,17 @@ def _params(plant, ua, d, pmin, defrost):
     return p, cfg
 
 
+def _learners(s):
+    """The production learners' capacity fold over the stub: its envelope, and the ports the fold reads."""
+    learned = ThermalLearning.__new__(ThermalLearning)
+    learned.capacity_envelope = s._capacity_envelope
+    learned._ports = SimpleNamespace(
+        config=lambda: s._ctx._config, params=lambda: s._ctx._thermal_params, state=lambda: s._ctx._current_state,
+        measured_power=lambda: s._measured_power, commanded_power=lambda: s._commanded_power(),
+        model=lambda: s._thermal_model)
+    return learned
+
+
 def _stub(params, cfg, tank=None):
     # Ported (#4653): the fold reads the interval's flow off the live state, a
     # ThermalState carrying buffer_tank_temperature (40 C its default), and its
@@ -101,6 +113,7 @@ def _stub(params, cfg, tank=None):
     s = SimpleNamespace(_ctx=ctx, _capacity_envelope={}, _measured_power=None,
                         _thermal_model=ThermalModel(params))
     s._commanded_power = lambda: params.max_electrical_power
+    s._learned = _learners(s)
     return s
 
 
@@ -147,7 +160,7 @@ def run_cell(climate, modulation, plant, learn):
                                 s._ctx._current_state.outdoor_temperature = float(out)
                                 heat = _truth_learn_heat(model, float(out), hum, tank) * _EVIDENCE_SCALE[0]
                                 s._measured_power = params.max_electrical_power
-                                Coord._fold_capacity_envelope(s, heat / params.max_electrical_power, heat)
+                                s._learned._fold_capacity(heat / params.max_electrical_power, heat)
                             hum_arr = None if hum is None else np.full(len(t_out), hum)
                             run_floor = params.min_electrical_power if clamp else None  # coordinator._solve_record
                             _TANK[0] = tank

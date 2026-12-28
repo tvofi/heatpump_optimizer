@@ -383,7 +383,7 @@
      "files": [
       "tools/release/**",
       "tests/features_s*",
-      "custom_components/heatpump_optimizer/w*.py",
+      "custom_components/heatpump_optimizer/{w,x,y,z}*.py",
       "tests/fi*",
       "tests/a*",
       "tests/env_drift.py",
@@ -440,7 +440,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v,x,y,z}*.py",
+      "custom_components/heatpump_optimizer/{j,k,m,n,o,p,q,s,t,u,v}*.py",
       "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
