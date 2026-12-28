@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-fix-batch-q-ag-r5-closures",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T18:20:46Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-q-ag-r5",
+    "refs/heads/probe/fix-batch-q-ag-r5-8f421a97"
+  ],
+  "updated_at": "2026-12-28T19:04:07Z",
+  "note": "PASS: pushed 90ddf045fa1bcb7a2dae536b50a69b596a5e177d (6 package-wide closures updated; closure invariants + check passed)"
 }
