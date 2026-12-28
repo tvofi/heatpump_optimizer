@@ -11911,6 +11911,91 @@ async def money_fields_take_the_currency():
                   and (scale > 1) is (currency == "HUF"), f"{config}")
 
 
+async def batch_b_survivor_checks() -> None:
+    """Named checks for batch B pins (0591842e, 559948e7, a19377ba) that catch
+    each mutant by exception name instead of letting later sections crash."""
+    R.section("batch B survivor pins: reauth_confirm, refused_fields, async_show_form")
+
+    async def _call_reauth(flow, token):
+        try:
+            return await flow.async_step_reauth_confirm({const.CONF_TIBBER_TOKEN: token})
+        except Exception as exc:  # noqa: BLE001 - pin must report exception name, not crash
+            return type(exc).__name__
+
+    def _call_refused(flow, schema, errors):
+        try:
+            return config_flow.settings_index.refused_fields(flow, "thermal_model", schema, errors)
+        except Exception as exc:  # noqa: BLE001 - pin must report exception name, not crash
+            return type(exc).__name__
+
+    def _call_show(flow, schema):
+        try:
+            return flow.async_show_form(step_id="reauth_confirm", data_schema=schema)
+        except Exception as exc:  # noqa: BLE001 - pin must report exception name, not crash
+            return type(exc).__name__
+
+    hass = FakeHass()
+    entry = FakeEntry(
+        data={const.CONF_TIBBER_TOKEN: "stale-token", const.CONF_WEATHER_ENTITY: "weather.home"},
+        entry_id="reauth-pin",
+    )
+    hass.config_entries.entries.append(entry)
+    flow = config_flow.HeatPumpOptimizerConfigFlow()
+    flow.hass = hass
+    flow.context = {"entry_id": "reauth-pin"}
+    flow._reauth_entry = entry
+    real_session = install_session(config_flow, FakeSession([(401, None), TIBBER_VIEWER_OK]))
+    try:
+        refused_res = await _call_reauth(flow, "bad-token")
+        valid_res = await _call_reauth(flow, "good-token")
+    finally:
+        config_flow.async_get_clientsession = real_session
+    R.check(
+        "reauth_confirm: a refused token shows the form with its error and a valid token ends in reauth_successful (0591842e)",
+        isinstance(refused_res, dict)
+        and shows(refused_res, "reauth_confirm")
+        and refused_res.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "invalid_tibber_token"
+        and valid_res == {"type": "abort", "reason": "reauth_successful"},
+        f"refused={refused_res!r} valid={valid_res!r}",
+    )
+
+    si = config_flow.settings_index
+    num_schema = vol.Schema({
+        vol.Required(const.CONF_HEAT_PUMP_MAX_POWER): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=1.0, max=20.0, unit_of_measurement="kW")
+        ),
+        vol.Required(const.CONF_HEAT_PUMP_MIN_POWER): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=0.5, max=10.0, unit_of_measurement="kW")
+        ),
+    })
+    labels = {
+        "component.heatpump_optimizer.config.step.thermal_model.data.heat_pump_max_power": "Max power",
+        "component.heatpump_optimizer.config.step.thermal_model.data.heat_pump_min_power": "Min power",
+    }
+    real_tr = si.async_get_cached_translations
+    si.async_get_cached_translations = lambda *_a, **_k: labels
+    try:
+        named = _call_refused(flow, num_schema, {const.CONF_HEAT_PUMP_MAX_POWER: "stored_value_out_of_range"})
+    finally:
+        si.async_get_cached_translations = real_tr
+    R.check(
+        "refused_fields names the refused field with its range and leaves out a field without an error (559948e7)",
+        named == {"refused_fields": "Max power (1 – 20 kW)"},
+        f"named={named!r}",
+    )
+
+    plain_schema = vol.Schema({vol.Optional("note", default="ok"): str})
+    shown = _call_show(flow, plain_schema)
+    R.check(
+        "async_show_form opens a page with fields and no errors argument with its fields unchanged (a19377ba)",
+        isinstance(shown, dict)
+        and shown.get("type") == "form"
+        and shown.get("data_schema") is plain_schema
+        and "errors" not in shown,
+        f"shown={shown!r}",
+    )
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -11921,6 +12006,7 @@ async def main() -> int:
     sink.emit = lambda record: None
     logging.getLogger().addHandler(sink)
 
+    await batch_b_survivor_checks()
     await page_texts_get_their_values()
     LEDGER.install_tracker()
     pin_number_selector_convention()

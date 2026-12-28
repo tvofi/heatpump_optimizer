@@ -8039,6 +8039,81 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("cut from merged restore: a restored row is not settled for the branch",
                            rc == 0 and f"ok   {key} 150 <= 150 [landed at" in out))
 
+            # The four swap scenarios from #4849 review (ev/swap_sim.py):
+            # A: S1 adds the row and shrinks to 140; S2 cut from S1 grows back to 150.
+            fresh("swap A")
+            git("checkout", "-qf", "--detach", r0)
+            table(**{key: 150})
+            size("pr_side.py", 40)
+            s1 = commit()
+            land()
+            git("checkout", "-qf", "--detach", s1)
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("swap A: PR-local row measured at merge base catches stacked regrowth 140->150",
+                           rc == 1 and f"FAIL {key} 150 > 140 (+10) [PR-local row" in out))
+
+            # D1: unreadable landing, repair arm; main grows 10 after cut, branch grows 10.
+            fresh("swap D1")
+            git("checkout", "-qf", "--detach", row)
+            main_is(row)
+            saved_tbl = g["BUDGET_FILE"].read_text()
+            g["BUDGET_FILE"].write_text("{")
+            commit()
+            g["BUDGET_FILE"].write_text(saved_tbl)
+            size("pr_side.py", 40)
+            m = commit()
+            main_is(m)
+            size("main_side.py", 110)
+            main_is(commit())
+            git("checkout", "-qf", "--detach", m)
+            table(recorded_at=m)
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("swap D1: repair arm measured at merge base catches own growth past later main growth",
+                           rc == 1 and f"FAIL {key} 150 > 140 (+10) [landing unreadable" in out))
+
+            # D2: unreadable landing, repair arm; S1 shrank to 130 and landed, S2 grows to 140.
+            fresh("swap D2")
+            git("checkout", "-qf", "--detach", row)
+            main_is(row)
+            saved_tbl = g["BUDGET_FILE"].read_text()
+            g["BUDGET_FILE"].write_text("{")
+            commit()
+            g["BUDGET_FILE"].write_text(saved_tbl)
+            size("pr_side.py", 40)
+            m = commit()
+            main_is(m)
+            size("pr_side.py", 30)
+            s1 = commit()
+            land()
+            git("checkout", "-qf", "--detach", s1)
+            table(**{key: 140}, recorded_at=m)
+            size("pr_side.py", 40)
+            commit()
+            rc, out = judge()
+            checks.append(("swap D2: repair arm measured at merge base catches stacked regrowth 130->140",
+                           rc == 1 and f"FAIL {key} 140 > 130 (+10) [landing unreadable" in out))
+
+            # E: S1 lifts landed row number 150->190 without growing; S2 settles at l1 and grows 40.
+            fresh("swap E")
+            git("checkout", "-qf", "--detach", r0)
+            table(**{key: 150})
+            commit()
+            l1 = land()
+            table(**{key: 190})
+            s1 = commit()
+            land()
+            git("checkout", "-qf", "--detach", s1)
+            table(recorded_at=l1)
+            size("pr_side.py", 90)
+            commit()
+            rc, out = judge()
+            checks.append(("swap E: raise check reads merge-base table, not main's lifted number",
+                           rc == 1 and f"FAIL {key} 190 > 150 (+40) [landed at" in out))
+
             # A gain main made, and one the pull request made, both land green.
             moved("gains", 60)
             size("pr_side.py", 30)
