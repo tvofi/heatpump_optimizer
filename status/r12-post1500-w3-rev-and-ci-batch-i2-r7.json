@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T22:09:37Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-i2-r7-931e0106"
+  ],
+  "updated_at": "2026-12-28T22:12:57Z",
+  "note": "blocked (merge conflict tests/features_inputs.py); ci=refs/heads/probe/ci-batch-i2-21c033c7"
 }
