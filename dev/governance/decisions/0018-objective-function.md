@@ -3,7 +3,7 @@
 Status: accepted 2026-11-15 (PR #3575, approved by `tvofi` at
 `7c1f9e3a7a`, merged at `4eea986a62`); proposed 2026-11-13 as roster group
 R11-PRE-OBJECTIVE-FUNCTION. Report-only for round 11, whose close sets the
-baseline; it gates process changes from round 12.
+baseline; it gates process changes.
 
 ## Context
 
@@ -347,7 +347,7 @@ gate. An object is **better** when its yield per cost rose with layer 1 held.
 |---|---|---|---|
 | dimension brief | its finder and verifier seats' tokens and wall clock | removed bugs it found; its `coverage`; less its `escapes` | found and escapes yes (judge record; escapes by hand); cost NO-READ until the token ledger keys a seat by dimension |
 | role contract | its tokens times the seats that load it | the seat's first-pass yield and real-catch incidence (`review_strength.py`) per role | per role in part; per clause never, until a block's class names the clause |
-| rule | its tokens times its loads, and the seconds of its refusals | its bug class's instances after the rule merged | no at round 10's close; now yes (`fold_ledger.py yield` dates instances from git history plus `_round_baselines`, and `session_yield.py` counts local loads) |
+| rule | its tokens times its loads, and the seconds of its refusals | its bug class's instances after the rule merged | no at round 10's close; now yes (`fold_ledger.py yield` dates instances from git history plus `_round_baselines`, `bugclasses.json` records instance dates on tracked entries, and `session_yield.py` counts local loads) |
 | instrument | its lines, its run seconds, the hotfix groups naming it | refusals a fix followed, or lead time removed | cost yes (roster, `wc`); yield NO-READ until a refusal is logged with its outcome |
 | gate (a workflow) | runner seconds per merge and reds no product fault caused | reds a product fault caused | cost NO-READ (no tracked command prints runner seconds per merge: R11-PRE-ROUND-METRICS); yield NO-READ until a red carries its cause |
 | standing seat (a role) | tokens per session | merges or dispatches operated, against the script that would do them | local seats by hand from transcripts; R11-PRE-TOKEN-LEDGER makes it a read |
