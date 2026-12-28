@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-pr-mm-r2",
+  "kind": "fix-review",
+  "pr": "pr-mm",
+  "ref": "refs/heads/handoff/r12-owner-merge-methods-r2",
+  "head": "3af4ce039cec4ba3e73fd24241c5c8b206b35889",
+  "nonce": "9aec0826fc0d37750d2f77629b9be6e3",
+  "created_at": "2026-12-28T17:09:00Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review (dev/governance/roles/fix-review.md) for PR-MM r2 (permanent R12-OWNER-MERGE-METHODS + plan_page.py batch/wave viz + merge_train.py ciproxy waiver + sweep.py SLOW_RUNNER retry) at 3af4ce039cec4ba3e73fd24241c5c8b206b35889 (refs/heads/handoff/r12-owner-merge-methods-r2) over delta b3f00d856d76..3af4ce039cec4ba3e73fd24241c5c8b206b35889 against prior verdict origin/probe/rev-pr-mm-9a4c951e. Verify layout.py --guard, all 5 fail-closed merge_train.py edges 2a-2e (1002/1002), sweep.py SLOW_RUNNER retry consumer (169/169 + 3 mutants), plan_page.py CODEOWNERS routing (174/174), and policy_lint.mjs (0 raises); publish orphan verdict.md (with Carry: on every Note:) to refs/heads/probe/rev-pr-mm-r2-9aec0826."
+}

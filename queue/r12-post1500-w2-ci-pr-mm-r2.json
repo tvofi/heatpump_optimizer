@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-pr-mm-r2",
+  "kind": "ciproxy",
+  "pr": "pr-mm",
+  "ref": "refs/heads/handoff/r12-owner-merge-methods-r2",
+  "head": "3af4ce039cec4ba3e73fd24241c5c8b206b35889",
+  "nonce": "33bcec5748e483839ecdf4831f0bacfa",
+  "created_at": "2026-12-28T17:09:00Z",
+  "priority": 1,
+  "prompt": "Stand-in CI receipt for PR-MM r2 at 3af4ce039cec4ba3e73fd24241c5c8b206b35889 (refs/heads/handoff/r12-owner-merge-methods-r2): run tests/layout.py --guard --base origin/main, tests/structure.py, tests/closure.py no-copies, tools/ci/sweep.py --self-test, tools/audit/seat/merge_train.py --self-test, tools/audit/seat/batch_build.py --self-test, tools/audit/seat/roster_sync.py --self-test, tools/audit/seat/postmerge.py --self-test, tools/audit/seat/plan_page.py --self-test, tools/audit/seat/selftest_wiring.py --check, node tools/policy/policy_lint.mjs --budgets, node tools/policy/rules_sync.mjs --check, and node tools/policy/brief_lint.mjs, and push an ORPHAN commit containing CI-RECEIPT.md (Status: PASS, Gate-Status: PASS, Selftest-Status: PASS) to refs/heads/probe/ci-pr-mm-3af4ce03."
+}

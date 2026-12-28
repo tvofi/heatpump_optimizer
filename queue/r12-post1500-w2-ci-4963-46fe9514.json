@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-4963-46fe9514",
+  "kind": "ciproxy",
+  "pr": "4963",
+  "ref": "refs/heads/fix/r12-batch-tools-6",
+  "head": "46fe951478a9be25b0ec75f7da5e8c6f8ce9552d",
+  "nonce": "60daf1c41bd1b61b66838e144d8d5ce8",
+  "created_at": "2026-12-28T17:09:00Z",
+  "priority": 1,
+  "prompt": "Stand-in scoped CI receipt for PR #4963 at live head 46fe951478a9be25b0ec75f7da5e8c6f8ce9552d (refs/heads/fix/r12-batch-tools-6): run tests/structure.py, tests/closure.py selftest, tests/closure.py no-copies, closeout.py --self-test, cloud_relay.sh --self-test, p11_write_record.py --controls, policy_lint.mjs --budgets, rules_sync.mjs --check, and brief_lint.mjs, and push an ORPHAN commit containing CI-RECEIPT.md (PR: #4963, Head: 46fe951478a9be25b0ec75f7da5e8c6f8ce9552d, Status: PASS, Gate-Status: PASS, Selftest-Status: PASS) to refs/heads/probe/ci-4963-46fe9514."
+}
