@@ -1,0 +1,19 @@
+Command: PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/features_cycle.py
+Exit code: 1
+Summary: 2 of 101 FEATURE CHECKS (CYCLE SEAM) FAILED
+
+tests/features_cycle.py:147-151: FAIL the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups
+Cause: tests/features_cycle.py:147 calls learners_of(coord)._propagated_slab(...) expecting float (17.5 / 19.5 / 26.0), but d3edda789e changed _propagated_slab to return dict[str, float] (e.g. {'slab_temperature': 17.5}).
+
+tests/features_cycle.py:247-254: FAIL an interval gives the state the slab nothing measures, and a house of groups its groups' temperatures
+Cause: tests/features_cycle.py:247 stubs _propagated_slab=_bb_later(25.0); thermal_learning.py:511 passes it to zone_learning.carry(..., slabs_c) which executes {**slabs_c}, raising TypeError: 'float' object is not a mapping.
+
+Repro check:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from heatpump_optimizer.zone_learning import carry; from heatpump_optimizer.thermal_model import ThermalParameters; carry(ThermalParameters(), None, 25.0)
+                                                                                                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hpo-wt-r12-post1500-w2-rev-batch-e-r2/custom_components/heatpump_optimizer/zone_learning.py", line 255, in carry
+    fields: dict[str, Any] = {**slabs_c}
+                             ^^^^^^^^^^^
+TypeError: 'float' object is not a mapping

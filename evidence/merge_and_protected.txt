@@ -1,0 +1,65 @@
+=== Handoff ref re-read ===
+91edbd6e72a926e785ec810fee42de9f18f45d11	refs/heads/handoff/r12-batch-e-r2
+=== origin/main ===
+0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+=== merge-base ===
+4b559714ef6ed1d2aa1876036241ed89a947bfb3
+=== git merge-tree --write-tree origin/main HEAD ===
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 19661 + both deltas = 18228
+  re-run the gate that owns this file before pushing
+b78a18a66b0a09fad576cd66848e4c03becceafc
+100644 104166b9331fb45e1631ce2daf6f7d1fcd3457b3 1	tests/features_frozen_budgets.json
+100644 de4193b2194f7672e8210ccd5b869db6fe19c96c 2	tests/features_frozen_budgets.json
+100644 8705059b14df87f45920586266e17fbe00ff7334 3	tests/features_frozen_budgets.json
+
+Auto-merging custom_components/heatpump_optimizer/pump_arbiter.py
+Auto-merging custom_components/heatpump_optimizer/strings.json
+Auto-merging custom_components/heatpump_optimizer/translations/da.json
+Auto-merging custom_components/heatpump_optimizer/translations/de.json
+Auto-merging custom_components/heatpump_optimizer/translations/en.json
+Auto-merging custom_components/heatpump_optimizer/translations/fi.json
+Auto-merging custom_components/heatpump_optimizer/translations/nb.json
+Auto-merging custom_components/heatpump_optimizer/translations/sv.json
+Auto-merging docs/configuration.md
+Auto-merging tests/doc_claims.py
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+Auto-merging tests/features_actuation.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+Auto-merging tests/plants.py
+Auto-merging tests/structure_budgets.json
+merge-tree rc=1
+=== features_frozen_budgets.json vs 4b559714ef ===
+HEAD:
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 104166b933..8705059b14 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 105525,
++ "lines": 105459,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+origin/main:
+diff --git a/tests/features_frozen_budgets.json b/tests/features_frozen_budgets.json
+index 104166b933..de4193b219 100644
+--- a/tests/features_frozen_budgets.json
++++ b/tests/features_frozen_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "lines": 105525,
++ "lines": 105357,
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+=== Protected files (VERSION, manifest.json, RELEASE_NOTES.md) ===
+(empty = untouched)
+=== Role contract diff ===
+(empty = current)
+=== probe/ci-batch-e-r2-91edbd6e ancestry ===
+cd4211772417e7eb57ccd2a5d1750573d8623c4a 4942e7ed6054c14877e890074762706cdf03849a ci receipt: r12-post1500-w2-ci-batch-e-r2 PASS
+4942e7ed6054c14877e890074762706cdf03849a 3cffcd6fe660f9a292776903811f17895b4abdef dd71e4f8f8eba18753474269814b07e097e9d040 Merge pull request #4784 from tvofi/fix/r11-docs-truth-delta-p2-1219-pr

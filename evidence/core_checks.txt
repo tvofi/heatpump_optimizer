@@ -1,0 +1,16 @@
+Head: 91edbd6e72a926e785ec810fee42de9f18f45d11
+Merge-base (origin/main at branch fork): 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+Current origin/main: 0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+
+=== py_compile on d3edda789e Python files ===
+py_compile rc=0
+
+=== Recorded earlier runs (exact RESULT lines) ===
+tests/structure.py: STRUCTURE RATCHET PASSED (rc=0; 25/25 ok, 0 headroom)
+tests/guard_pins.py: ALL 667 GUARD PIN CHECKS PASSED (rc=0)
+tests/closure.py no-copies: closure: no test file defines a symbol production also defines (rc=0)
+tests/comment_ratchet.py: RESULT base=4b559714ef6e files=267 long_units_base=1911 long_units_head=1889 | comment_ratchet: OK (rc=0)
+dev/audit/harnesses/r12_emitter_coverage.py: RESULT levels=240 unplaced=0 unit=count (rc=0)
+tests/features_cycle.py: 2 of 101 FEATURE CHECKS (CYCLE SEAM) FAILED (rc=1)
+tests/features_model.py: timed out (rc=-1 at 600s concurrent, rc=124 at 90s solo; last output: Error fetching heatpump_optimizer data)
+tests/features_plan.py: timed out (rc=-1 at 600s concurrent; last output: Heat-curve entity number.hc_offset write failed)

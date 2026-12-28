@@ -1,0 +1,109 @@
+=== tests/structure_budgets.json (91edbd6e72 vs 136e6a2424) ===
+commit 91edbd6e72a926e785ec810fee42de9f18f45d11
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 16:42:33 2026 +0000
+
+    chore(batch-e): record 6 improved structure budgets
+
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 8dc6c1dcca..9df7c37389 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 15105,
++ "class_excess_loc": 15006,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 101,
+  "coordinator_module_reach": 9,
+@@ -13,16 +13,16 @@
+  "functions_cc_over_15": 23,
+  "functions_cc_over_25": 6,
+  "import_cycle_modules": 0,
+- "in_function_copies": 2,
++ "in_function_copies": 0,
+  "inherited_excess_loc": 765,
+  "max_cc": 44,
+- "max_class_loc": 5600,
++ "max_class_loc": 5564,
+  "max_method_loc": 333,
+- "methods_over_150": 11,
+- "methods_over_200": 6,
+- "module_excess_loc": 18251,
++ "methods_over_150": 10,
++ "methods_over_200": 5,
++ "module_excess_loc": 18249,
+  "name_kept_members": 33,
+- "recorded_at": "5058e9d1086f91df5e33afec140ce3120f1197e2",
++ "recorded_at": "4b559714ef6ed1d2aa1876036241ed89a947bfb3",
+  "seam_cut_total": 306,
+  "unloaded_package_imports": 0
+ }
+
+=== tests/structure_budgets.json (91edbd6e72 vs 4b559714ef) ===
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 476eb77359..9df7c37389 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,9 +1,9 @@
+ {
+- "class_excess_loc": 15335,
++ "class_excess_loc": 15006,
+  "const_modules_over_50": 4,
+- "coordinator_attrs": 123,
+- "coordinator_module_reach": 12,
+- "coordinator_multiassigned_attrs": 89,
++ "coordinator_attrs": 101,
++ "coordinator_module_reach": 9,
++ "coordinator_multiassigned_attrs": 70,
+  "coordinator_private_reach": 0,
+  "dead_class_constants": 4,
+  "dead_methods": 0,
+@@ -13,16 +13,16 @@
+  "functions_cc_over_15": 23,
+  "functions_cc_over_25": 6,
+  "import_cycle_modules": 0,
+- "in_function_copies": 2,
++ "in_function_copies": 0,
+  "inherited_excess_loc": 765,
+  "max_cc": 44,
+- "max_class_loc": 6558,
++ "max_class_loc": 5564,
+  "max_method_loc": 333,
+- "methods_over_150": 11,
+- "methods_over_200": 6,
+- "module_excess_loc": 19661,
+- "name_kept_members": 34,
+- "recorded_at": "d8f38327b87267b91f14ac81d5583ce166e986e0",
+- "seam_cut_total": 398,
++ "methods_over_150": 10,
++ "methods_over_200": 5,
++ "module_excess_loc": 18249,
++ "name_kept_members": 33,
++ "recorded_at": "4b559714ef6ed1d2aa1876036241ed89a947bfb3",
++ "seam_cut_total": 306,
+  "unloaded_package_imports": 0
+ }
+
+=== Coordinator class span across revisions ===
+4b559714ef: HeatPumpOptimizerCoordinator 3239-9796 span=6558
+19163107c8: HeatPumpOptimizerCoordinator 2792-8384 span=5593
+136e6a2424: HeatPumpOptimizerCoordinator 2797-8391 span=5595
+91edbd6e72: HeatPumpOptimizerCoordinator 2794-8357 span=5564
+
+=== Method spans 136e6a2424 -> 91edbd6e72 ===
+coordinator.py         _advance_rooms                      3 ->    0 (-3)
+coordinator.py         _dhw_plan_fields                   70 ->   39 (-31)
+coordinator.py         _learning_ports                    28 ->   29 (+1)
+dhw_learning.py        quantile_window_targets             0 ->    9 (+9)
+emitters.py            slab_seed_plan                      7 ->    0 (-7)
+optimizer.py           _settlement_schedule               94 ->   77 (-17)
+optimizer.py           _settlement_tracks                 30 ->   17 (-13)
+slot_drivers.py        nzone_scores                       17 ->    0 (-17)
+thermal_learning.py    _propagated_slab                   14 ->   12 (-2)
+thermal_learning.py    async_learn                        25 ->   27 (+2)
+thermal_model.py       _simulate_step_single              99 ->   94 (-5)
+thermal_model.py       _simulate_step_two_zone            50 ->   52 (+2)
+thermal_model.py       from_horizon                       14 ->   15 (+1)
+thermal_model.py       simulate_step                     115 ->  116 (+1)
+zone_physics.py        step_legacy_two_zone              108 ->  109 (+1)

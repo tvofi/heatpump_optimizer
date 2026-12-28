@@ -1,0 +1,19 @@
+2Z throttled space_flow scalar on-vs-off max buf diff: 5.949929 K
+2Z throttled space_flow batch  on-vs-off max buf diff: 0.000000 K
+2Z throttled space_flow=0 scalar-vs-batch max buf diff: 5.949929 K
+2Z+src space_flow batch on-vs-off max buf diff: 0.000000 K
+2Z+src space_flow=0 scalar-vs-batch max buf diff: 4.401372 K
+2Z+src space_flow=0 scalar-vs-batch max src diff: 1.155441 kW
+1Z throttled space_flow=0 scalar-vs-batch max buf diff: 0.000000 K
+1Z _emitter_factor=0.5 scalar-vs-batch max buf diff: 0.000000 K
+2Z _emitter_factor=0.5 scalar-vs-batch max buf diff: 2.929615 K
+raised_floor len=3 held=[19.5, 20.0] comfort_bounds=[19.0, 20.0] lifts=[0.2, 0.0]
+valve_flow_set (-15 C, 0.2x): rad=55.00 floor=45.00
+slab_estimates str mock: {'slab_temperature': "the plan's"}
+ValveCurveShift(curve=80, max_flow_c=60, outlet=75): shift_k=-20.0
+nzone zone_conductances baseline: [0.4666666666666667, 0.4666666666666667]
+nzone zone_conductances normal: [0.05099014997786368, 0.15517241379310348]
+nzone zone_conductances second_source: [0.05099014997786368, 0.15517241379310348]
+nzone zone_conductances combi: [0.05099014997786368, 0.15517241379310348]
+nzone zone_conductances no_valve: [0.05099014997786368, 0.15517241379310348]
+observe_valve_shift nzone (g0=19, g1=23, room=19, target=21): 20.3273
