@@ -4599,9 +4599,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "a833923514053c3890435fe64e87ba8b8599e1ce",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/__init__.py', 'custom_components/heatpump_optimizer/defrost.py', 'custom_components/heatpump_optimizer/dhw_learning.py', 'custom_components/heatpump_optimizer/device_prefill.py', 'custom_components/heatpump_optimizer/mixing_valve.py', 'custom_components/heatpump_optimizer/off_restore.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/room_record.py', 'custom_components/heatpump_optimizer/scenario_offer.py', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/setup_slots.py', 'custom_components/heatpump_optimizer/store.py', 'custom_components/heatpump_optimizer/sysid.py', 'custom_components/heatpump_optimizer/topology.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/narrative.py', 'custom_components/heatpump_optimizer/room_history.py']; hot_files ['www/heatpump-optimizer-card.js', 'optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] -> ['optimizer.py', 'thermal_model.py', 'coordinator.py', 'config_flow.py', 'const.py', '__init__.py', 'defrost.py', 'dhw_learning.py'] | set-size M -> L"
@@ -7082,9 +7082,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r12-batch-g",
-    "commit": "ee96147bce31b056db207a4873fe42bd49046d72",
+    "commit": "5c02221e0631806c14849bac466b1954407f3f4f",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94).",
