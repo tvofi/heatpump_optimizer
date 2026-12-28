@@ -1,10 +1,13 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-28T21:58:14Z",
-  "load_avg": 0.08,
-  "mem_free_mb": 15162
+  "free_slots": 1,
+  "active_jobs": [
+    "w3-pin-batch-t-s5of6-v2",
+    "w3-pin-batch-t-s6of6-v2"
+  ],
+  "updated_at": "2026-12-28T21:58:34Z",
+  "load_avg": 0.13,
+  "mem_free_mb": 15107
 }
