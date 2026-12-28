@@ -1,0 +1,193 @@
+=== tests/closure.py no-copies ===
+closure: no test file defines a symbol production also defines
+
+=== ref_privacy.py --check --ref HEAD ===
+ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 45243 line(s) added since 4b559714ef6e judged, 0 refused
+
+=== tests/structure.py (tail) ===
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 4b559714ef6e) ##########
+  ok   class_excess_loc 15214 <= 15214
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 123 <= 123
+  ok   coordinator_module_reach 12 <= 12
+  ok   coordinator_multiassigned_attrs 89 <= 89
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 1 <= 1
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 0 <= 0
+  ok   inherited_excess_loc 758 <= 758
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 6550 <= 6550
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 10 <= 10
+  ok   methods_over_200 5 <= 5
+  ok   module_excess_loc 19613 <= 19613
+  ok   name_kept_members 34 <= 34
+  ok   seam_cut_total 398 <= 398
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+
+=== tests/guard_pins.py (tail) ===
+  ok   R12-MUTATION scenario_offer control: an entity scenario reads its entity
+  ok   R12-MUTATION hot_water_gaps SHORTFALL_K dead band zeroes 0.04 and 0.05, keeps 0.06 and -5.0
+  ok   R12-MUTATION hot_water_gaps dead_band=0.0 keeps raw positive gaps
+  ok   R12-MUTATION hot_water_gaps breach cost sums positive gaps only and empty is zero
+
+ALL 668 GUARD PIN CHECKS PASSED
+
+=== tests/setup_check.py (tail) ===
+  ok   learned_max_kw downward: no menu entry, status text only, nothing written
+  ok   actionable UA with no QUESTION still opens menu
+  ok   confirm form shows preset disarm note
+  ok   confirm=False writes nothing
+  ok   confirm=True saves UA and disarms building_preset_enabled
+  ok   concurrent edit triggers min_power_above_max and writes nothing
+  ok   concurrent edit raising setting past candidate writes nothing
+  ok   reanchored preserves effective UA (0.20*0.7 == 0.14*1.0)
+  ok   draw.ceiling persists across config change
+  ok   async_check_inputs flips heat_basis_earned with meter.earned
+
+ALL 302 SETUP CHECK CHECKS PASSED
+
+=== tests/config_flow_steps.py (tail) ===
+RESULT step_opt_learning happy=3/3 error_branches=0/0
+RESULT step_opt_learning_features happy=1/1 error_branches=0/0
+RESULT step_opt_modbus_prefill happy=29/29 error_branches=12/12
+RESULT step_opt_quick_setup happy=61/61 error_branches=0/0
+RESULT options_steps_covered=25/25 pages
+RESULT step_reconfigure happy=7/7 error_branches=3/3
+RESULT reauth_round_trips=1
+RESULT reconfigure_round_trips=1
+RESULT options_close_round_trips=1
+RESULT duplicate_aborts=1
+
+ALL 1339 checks PASSED
+
+=== tests/features_inputs.py (tail) ===
+  ok   null: two duty reads at one instant keep the history
+
+-- a clock set back: the last good pump mode's age is unknowable
+  ok   a negative age is expired; 0 and the limit are the last good mode, past it expired, None as before
+
+-- a clock set back past a disinfection stamp: the guard re-anchors it once
+  ok   a completion stamped 400 days ahead counts from the first cycle and falls due after one interval
+  ok   and the re-anchored stamp is saved, once
+  ok   null: a stamp in the past counts as it did, and is not rewritten
+  ok   completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest
+  ok   an attempt alone ahead is re-anchored; the completion behind the clock stays
+  ok   a boost closed short is an attempt at now, told once, with its peak only where a probe read it
+  ok   a probe's close says why: unread, at temperature within 1 K of the target, else short of it
+
+ALL 370 FEATURE CHECKS (inputs) PASSED
+
+=== targeted tests/doc_claims.py ===
+
+=== doc claims vs code facts (#1413) ===
+>>> check_surface_coverage
+
+-- every user-facing surface has its home in the user docs, default included (R10-USER-DOCS-FINAL)
+  ok   every surface class enumerates from the tree (anchor)
+  ok   every _Suggested option enumerates its fallback as its default, never <computed> (anchor: one exists)
+  ok   every surface has its home, or a reasoned exemption that still names one
+       (675 surface(s), 674 homed, 1 exempt: python3 tests/doc_claims.py --surfaces lists them)
+  ok   red fixture: a service planted in services.yaml with no home is the one finding
+  ok   red fixture: a Default cell that disagrees with the shipped default (away_dhw_min_temperature) is a finding
+  ok   red fixture: an exemption naming a surface no longer enumerated is a finding
+  ok   red fixture: a one-word exemption reason is a finding
+  ok   null control: the delta of a surface list against itself is three empty sections
+  ok   red fixture: a changed default is exactly one CHANGED line, nothing LANDED or REMOVED
+  ok   red fixture: an added key is LANDED and a dropped key is REMOVED
+>>> check_flow_text_claims
+
+-- flow help text vs the code it describes (R10-CONFIG-FLOW-TEXT-VERIFY)
+  ok   every quoted figure in the flow help (19 pins) is its constant's value
+  ok   null: a pump-duty text quoting 60 minutes for the 90-minute lease is found
+  ok   the arbiter's written slots are derived (anchor: mode, both set-points)
+  ok   no flow help says a slot the arbiter writes is never written, unless it names Control
+  ok   null: the other group's sentence is found once it is not exempted
+  ok   null: the pre-fix space set-point unit sentence is found
+>>> check_quickstart_numbering
+
+-- Quick start step numbering is distinct and diagram-agreed (#1535)
+  ok   the Quick start section still has 5+ numbered prose headings and 5+ numbered diagram nodes (anchor)
+  ok   every label numbered in both the diagram and the prose agrees on its number
+  ok   every Quick start prose heading number is used exactly once (the property #1535 round 1's own fix broke: two headings both read '3 ·' at that PR's head)
+  ok   the duplicate-number check fires on round 1's own regression (null control)
+  ok   and does not fire on the corrected shape (null control, other arm)
+>>> check_options_page_census
+
+-- a field the docs place on an options page is on that page (I5, D6-s1-02)
+  ok   the options forms have titled pages and labelled fields (anchor)
+  ok   the corpus places options fields on pages (anchor)
+  ok   every field the corpus places on an options page is rendered there
+  ok   the census fires on a field placed on a page that does not render it (null control)
+>>> check_ui_labels
+
+-- docs name the labels the Add integration picker and menus show (D5-s1-01)
+  ok   the picker name and the menu buttons exist (anchor)
+  ok   every 'Add integration' name and menu-button label in the docs is what the UI shows
+  ok   a drifted picker name and a suffixed button label are both refused (null control)
+>>> check_ha_free_imports
+  ok   the HA-free claim set is derived and non-empty (anchor: grid_fee states it)
+  ok   the own-import-free set is derived (anchors: grid_fee in it, accuracy out)
+  ok   null control: a module importing Home Assistant itself fails under the refusal
+  ok   comfort_band.py says comfort_band is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   device_prefill.py says device_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   diagnosis.py says diagnosis is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   disinfection.py says disinfection is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   draw_range.py says draw_range is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_lift.py says flow_lift is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_meter.py says flow_meter is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   freq_control.py says freq_control is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   grid_fee.py says grid_fee is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   heat_energy.py says heat_energy is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   inputs.py says inputs is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   ledger.py says ledger is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   mixing_valve.py says mixing_valve is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   modbus_prefill.py says modbus_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   name_match.py says name_match is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   narrative.py says narrative is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   prefill_offer.py says prefill_offer is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   process_plant.py says process_plant is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quick_setup.py says quick_setup is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quiet_windows.py says quiet_windows is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   room_source.py says room_source is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   setup_slots.py says setup_slots is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   silent_mode.py says silent_mode is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   slab_seed.py says slab_seed is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   topology.py says topology is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_answers.py says zone_answers is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_groups.py says zone_groups is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_physics.py says zone_physics is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   zone_solver.py says zone_solver is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
+  ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
+>>> check_one_home
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+>>> check_supported_installs
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.

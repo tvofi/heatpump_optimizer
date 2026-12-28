@@ -1,0 +1,84 @@
+HEAD=dd6b2a7e02f77d6880abee4ad49caf75780fc0e9
+PARENT=c777fb3c53380324887090025cfe78ef0a31d051
+ORIGIN_MAIN=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+MERGE_BASE=4b559714ef6ed1d2aa1876036241ed89a947bfb3
+ROLES_DRIFT_LINES=0
+VERSION_MANIFEST_NOTES_DIFF_LINES=0
+MERGE_TREE=0b4f8041b08f600a10139869d720ccdb12d44f62
+100644 1299b9279df02e105881c829b7f9b14ea557fd5c 1	custom_components/heatpump_optimizer/strings.json
+100644 224999e4ce100e41e27afbb672bcba9fb60603a1 2	custom_components/heatpump_optimizer/strings.json
+100644 096ed2b9712dabeb7a1fd224e685667840a74f8f 3	custom_components/heatpump_optimizer/strings.json
+100644 7a0544767d657e6ede42502414a6682fdb1cd5d3 1	custom_components/heatpump_optimizer/translations/da.json
+100644 a9f281c6669124b3a54801133c30bbc8de01c87a 2	custom_components/heatpump_optimizer/translations/da.json
+100644 dbe9799bfa63e7647da11e98cdb91e672294712b 3	custom_components/heatpump_optimizer/translations/da.json
+100644 1ebe4b5f01fbaf3cbfdf066a9b56d72d370cf764 1	custom_components/heatpump_optimizer/translations/de.json
+100644 1732b775572561570c2fc60b817444af60e575df 2	custom_components/heatpump_optimizer/translations/de.json
+100644 e26864237d13ee0e8b29e9156b955408b0fa870f 3	custom_components/heatpump_optimizer/translations/de.json
+100644 1299b9279df02e105881c829b7f9b14ea557fd5c 1	custom_components/heatpump_optimizer/translations/en.json
+100644 224999e4ce100e41e27afbb672bcba9fb60603a1 2	custom_components/heatpump_optimizer/translations/en.json
+100644 096ed2b9712dabeb7a1fd224e685667840a74f8f 3	custom_components/heatpump_optimizer/translations/en.json
+100644 f1cc18888bb248326215313229262dfe8909a3a2 1	custom_components/heatpump_optimizer/translations/fi.json
+100644 fcf7b6dd01a3abd83b0a8ab396d79377fb5ee1c9 2	custom_components/heatpump_optimizer/translations/fi.json
+100644 aa8e4ac0d7aeefd648323ebf32ae38ca9a4e82c2 3	custom_components/heatpump_optimizer/translations/fi.json
+100644 6240a3f072aefc3eef8e11e9839497cf1a583501 1	custom_components/heatpump_optimizer/translations/nb.json
+100644 8a6c6456bf258f6cd4b0ad772120329e639b790f 2	custom_components/heatpump_optimizer/translations/nb.json
+100644 23abc0e6188ca626e148e37829728a77fa902120 3	custom_components/heatpump_optimizer/translations/nb.json
+100644 9240bcf7625f061475b381b52eee93f36526d1f6 1	custom_components/heatpump_optimizer/translations/sv.json
+100644 e97edf18d9afe752961c2210ca6fe64fb20127e0 2	custom_components/heatpump_optimizer/translations/sv.json
+100644 90bdc64b4c4159f2cc3ba979f09fd940c510aad8 3	custom_components/heatpump_optimizer/translations/sv.json
+100644 104166b9331fb45e1631ce2daf6f7d1fcd3457b3 1	tests/features_frozen_budgets.json
+100644 de4193b2194f7672e8210ccd5b869db6fe19c96c 2	tests/features_frozen_budgets.json
+100644 8705059b14df87f45920586266e17fbe00ff7334 3	tests/features_frozen_budgets.json
+
+Auto-merging custom_components/heatpump_optimizer/pump_arbiter.py
+Auto-merging custom_components/heatpump_optimizer/strings.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/strings.json
+Auto-merging custom_components/heatpump_optimizer/translations/da.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/translations/da.json
+Auto-merging custom_components/heatpump_optimizer/translations/de.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/translations/de.json
+Auto-merging custom_components/heatpump_optimizer/translations/en.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/translations/en.json
+Auto-merging custom_components/heatpump_optimizer/translations/fi.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/translations/fi.json
+Auto-merging custom_components/heatpump_optimizer/translations/nb.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/translations/nb.json
+Auto-merging custom_components/heatpump_optimizer/translations/sv.json
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/translations/sv.json
+Auto-merging docs/configuration.md
+Auto-merging tests/doc_claims.py
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+Auto-merging tests/features_actuation.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+Auto-merging tests/plants.py
+Auto-merging tests/structure_budgets.json
+MERGE_TREE_RC=0
+=== DIFF STAT c777fb3c53..dd6b2a7e02 ===
+ README.md                                          |   2 -
+ custom_components/heatpump_optimizer/strings.json  | 122 +++++++++++++++++++--
+ .../heatpump_optimizer/translations/da.json        | 122 +++++++++++++++++++--
+ .../heatpump_optimizer/translations/de.json        | 122 +++++++++++++++++++--
+ .../heatpump_optimizer/translations/en.json        | 122 +++++++++++++++++++--
+ .../heatpump_optimizer/translations/fi.json        | 122 +++++++++++++++++++--
+ .../heatpump_optimizer/translations/nb.json        | 122 +++++++++++++++++++--
+ .../heatpump_optimizer/translations/sv.json        | 122 +++++++++++++++++++--
+ .../_wood_share_vec.CLAMP_DROP.f37ca9ce.json       |   6 -
+ tests/mutation_survivors.json                      |  34 +++---
+ 10 files changed, 800 insertions(+), 96 deletions(-)
+=== CUSTOM_COMPONENTS PY DIFF ===
+=== README.md DIFF ===
+diff --git a/README.md b/README.md
+index 555bb4ac22..3312c8f33a 100644
+--- a/README.md
++++ b/README.md
+@@ -1176,8 +1176,6 @@ Each clears itself once the cause is gone.
+ - **A price entity reports a unit the optimizer cannot read** — the number is used as published. Choose a sensor that prices per kWh, MWh or Wh in a currency or its hundredth.
+ - **A configured grid fee looks 100× too large** — almost always öre or cents entered where whole currency was meant. Correct it on **Transfer fees and contract**.
+ - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
+-- **The pump return and the floor loop return are the same sensor** — one sensor is set as both, on a plant with a buffer tank or a mixing valve between the heat pump and the floor. Clear the floor loop return, or pick a sensor in the floor loop itself; a pump that feeds the floor loops directly is right to use one sensor.
+-- **The floor return sensor reads far warmer than any floor loop** — the floor return field reads more than 12 K above the room, almost always the heat pump's own return or a buffer-tank sensor. The reading is ignored and the slab is estimated as with no sensor; pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty.
+ - **The downstairs temperature is modelled, not measured** — two-zone planning without a lower-floor thermometer. Assign the *Lower floor temperature sensor* to remove it.
+ - **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.
+ - **One sensor is chosen for two different waters** — the same sensor stands in two places that hold different water in the system you described. This and the next eight come from the [set-up check](./docs/configuration.md#set-up-check), which compares what is entered with ten days of your sensors' history and changes nothing. Pick the right sensor, or correct the tank or valve.
