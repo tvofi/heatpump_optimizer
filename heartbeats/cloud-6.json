@@ -1,15 +1,14 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T19:42:35Z",
+  "updated_at": "2026-12-28T20:11:15Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-post1500-w2-ci-4955-head",
-    "r12-post1500-w3-ci-hotfix-runner-calibrated",
     "r12-post1500-w3-pin-batch-e-shard1"
   ],
-  "load_avg": 7.94,
-  "mem_free_mb": 14348,
-  "note": "claimed w3-pin-batch-e-shard1; 3 active"
+  "load_avg": 10.15,
+  "mem_free_mb": 14416,
+  "note": "completed w3-ci-hotfix-runner-calibrated (FAIL); 2 active"
 }
