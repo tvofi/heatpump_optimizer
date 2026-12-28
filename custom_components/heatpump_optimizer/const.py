@@ -2089,3 +2089,6 @@ ENTITY_FAMILY_OVERRIDES: Final[dict[str, str]] = {
     "space_heating_energy": "lifetime",
     "total_energy": "lifetime",
 }
+
+#: Least total electrical draw, kW, above which the pump counts as running.
+MIN_RUNNING_DRAW_KW = 0.1

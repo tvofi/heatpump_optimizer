@@ -474,6 +474,8 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
             return {}
         return {
             "solve_time_ms": data.get("solve_time_ms", 0),
+            "plan_shortened": data.get("plan_shortened", False),
+            "plan_shortened_refused": data.get("plan_shortened_refused"),
             "prices_available": data.get("prices_available", 0),
             "weather_forecast_available": data.get("weather_forecast_available", 0),
             "two_zone_enabled": data.get("two_zone_enabled", False),

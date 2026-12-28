@@ -15683,6 +15683,7 @@ _FR_STORES = {
     "away": "kept: the user's own override",
     "boost": "kept: the user's own override",
     "hybrid_source": "kept: the user's own switches",
+    "solve_pace": "kept: what this computer's solves took, nothing about the house or pump",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
     "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
@@ -16215,6 +16216,7 @@ async def _src_previous_run():
     await coord._dhw_learner.async_save_draws()
     await coord._async_save_manual_plan()
     await _fr_ds.async_save_record(_fr_ds.record_for(coord))
+    await _src_boost._pace_store(coord.hass, coord.entry.entry_id).async_save({"need": 150000.0, "speed": 30.0, "kills": 1, "row": 0, "waited": 2})
 
 
 def _src_restart(disk, *, race, refresh=True, only=None):
@@ -58034,7 +58036,7 @@ class _T6Worker2:
         self.stdin = writer if stdin else None
         self._rc = rc
 
-    def poll(self):
+    def wait(self, timeout=None):
         return self._rc
 
 
@@ -74172,7 +74174,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
 # -- in the fused gradient, the ``eps`` option or both -- moves only the fused
 # arm and the exact null below refuses it (review O2).
 def _r10s_scalar_valued_run(objective, batch_objective, x0, bounds, args,
-                            maxiter, memo=None):
+                            maxiter, memo=None, cap=None):
     """The pre-fusion run: ``f`` from the scalar, the gradient from the batch."""
     if batch_objective is None:
         return _r10s_optmod._scoped_minimize(
@@ -102563,7 +102565,7 @@ class _SgDeaf:
 
 
 _sg_deaf = _SgDeaf()
-_sg_cm._reap_killed(_sg_deaf)
+_sg_cm.worker_pipe.reap_killed(_sg_deaf, _sg_cm._SHUTDOWN_LOCK_TIMEOUT_S)
 R.check(
     "D1-s3-04: the fault arms' reap of a kill-deaf worker is bounded by the shutdown "
     "timeout and does not raise",
