@@ -60,7 +60,7 @@
   "_current_weather": "fetch",
   "_cut_action": "core",
   "_cycle_on": "core",
-  "_delivered_floor": "core",
+  "_floor_rails": "core",
   "_detect_immersion": "core",
   "_detect_outage": "grid",
   "_dhw_effective_windows": "dhw",

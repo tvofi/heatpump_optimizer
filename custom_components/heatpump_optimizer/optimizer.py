@@ -1001,6 +1001,7 @@ def _settlement_schedule(
     def _l(x: Any) -> list[Any]:
         return list(np.asarray(x, dtype=float).tolist())
 
+    room_temps, slab_temps, upper_temps, lower_temps = trajectories.room, trajectories.slab, trajectories.upper, trajectories.lower
     tracks: dict[str, list[Any]] = {"room_temperature": _l(room_temps), "slab_temperature": _l(slab_temps)}
     if p.two_zone_enabled:
         tracks |= {"upper_floor_temperature": _l(upper_temps), "lower_floor_temperature": _l(lower_temps)}
@@ -3805,12 +3806,12 @@ def _comfort_bounds(
     comfort_targets = np.array([own.get_comfort_temp(hour, when) for own, hour, when in held])
     low, temp_max_bounds = np.array([own.get_temp_bounds(hour, when) for own, hour, when in held]).T
     margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-    temp_min_bounds = raised_floor(low, temp_max_bounds, margins, min_temp_floors, n_steps)
+    temp_min_bounds = raised_floor(low, temp_max_bounds, margins, min_temp_floors, n_steps)[0]
     lifts = None
     if room_lifts is not None:  # the same arithmetic on the margins less the lift, clipped at 0
         lifts = temp_min_bounds - raised_floor(low, temp_max_bounds, _padded_nonneg(
             (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps),
-            min_temp_floors, n_steps)  # >= 0: each step is monotone in the margins
+            min_temp_floors, n_steps)[0]  # >= 0: each step is monotone in the margins
     return comfort_targets, temp_min_bounds, temp_max_bounds, lifts
 
 

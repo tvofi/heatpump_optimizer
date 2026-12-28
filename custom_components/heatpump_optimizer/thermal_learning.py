@@ -505,9 +505,7 @@ class ThermalLearning:
             await self.async_save()
         await self._ports.interval_learned()
         slab = await self._propagated_slab(prior, prior_at, interval) if slab_unsensed else None
-        return zone_learning.carry(self._ports.params(), self._last_house_sample, slab)
-        slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
-        return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
+        return zone_learning.carry(self._ports.params(), self._last_house_sample, {} if slab is None else {"slab_temperature": slab})
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float) -> float:
         """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""

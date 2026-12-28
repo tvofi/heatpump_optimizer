@@ -4253,6 +4253,7 @@ class ThermalModel:
 
         house, initial_state, (room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, wood_temps, upper_slab) = _opened(
             self.params, initial_state, (n_steps + 1,))
+        store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours, house=house)
         dhw_temps = np.zeros(n_steps + 1)
         dhw_temps[0] = (initial_state.dhw_temperature, initial_state.buffer_tank_temperature)[store is not None]
         lift, source_kw = source_steps(weather.second_source, n_steps)
@@ -4265,7 +4266,6 @@ class ThermalModel:
         # #53: the space step needs its hour only when a learned gains
         # profile exists — hoisted for the same reason as the coil flag.
         gains_hours_matter = self.params.internal_gains_profile is not None
-        store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours, house=house)
         ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)
         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,)), *(() if upper_slab is None else (upper_slab,))]
         trail = trail or WalkTrail()
