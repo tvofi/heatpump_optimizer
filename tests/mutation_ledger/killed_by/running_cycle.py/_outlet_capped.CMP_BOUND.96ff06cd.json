@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:_outlet_capped CMP_BOUND 96ff06cd",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    return outlet_limit_c is not None and outlet_limit_c < threshold_c and cause != \"programme_off\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return outlet_limit_c is not None and outlet_limit_c <= threshold_c and cause != \"programme_off\"`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

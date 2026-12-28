@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). TYPE_CHECKING is False whenever tank_memory.py runs, so the imports under it are skipped either way, and `from __future__ import annotations` keeps the names they bind out of runtime evaluation. Measured: tests/features_dhw.py, tests/guard_pins.py, and tests/structure.py are all green under the mutant.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:TankMemory.async_note GUARD_OFF 018249cb",
+  "killed_by": "tests/features_dhw.py",
+  "old": "            if reading.ok and reading.value is not None and entity_id:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

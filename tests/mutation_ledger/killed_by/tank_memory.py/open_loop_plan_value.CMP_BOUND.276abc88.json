@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:open_loop_plan_value CMP_BOUND 276abc88",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return float(trajectory[0]) if starts[0] - now_s <= step_s else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return float(trajectory[0]) if starts[0] - now_s < step_s else None`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
