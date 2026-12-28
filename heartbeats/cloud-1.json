@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-28T20:14:33Z",
+  "updated_at": "2026-12-28T20:17:37Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w3-fold-and-rev-pr4958-r4",
     "r12-post1500-p0-skylakex-4952-r9g"
   ],
-  "load_avg": "3.02",
-  "mem_free_mb": 14763,
+  "load_avg": "1.93",
+  "mem_free_mb": 14883,
   "note": "polling queue"
 }
