@@ -1,13 +1,11 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T20:03:53Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T20:06:35Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-post1500-w3-restack-4962-on-4951-r4"
-  ],
-  "load_avg": 1.11,
-  "mem_free_mb": 14693,
-  "note": "active=1"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 0.51,
+  "mem_free_mb": 14989,
+  "note": "done restack-4962; active=0 (polling)"
 }
