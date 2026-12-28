@@ -1,0 +1,67 @@
+########## scoped gate ##########
+  MODE: SCOPED -- 34 script(s) run, 10 scoped out.
+  changed files (13), measured against the recorded closures in tests/closures.json:
+      custom_components/heatpump_optimizer/duty_switch.py
+      custom_components/heatpump_optimizer/pump_arbiter.py
+      custom_components/heatpump_optimizer/strings.json
+      custom_components/heatpump_optimizer/translations/da.json
+      custom_components/heatpump_optimizer/translations/de.json
+      custom_components/heatpump_optimizer/translations/en.json
+      custom_components/heatpump_optimizer/translations/fi.json
+      custom_components/heatpump_optimizer/translations/nb.json
+      custom_components/heatpump_optimizer/translations/sv.json
+      docs/configuration.md
+      tests/features_actuation.py
+      tests/mutation_ledger/killed_by/duty_switch.py/forget_closed.CMP_BOUND.f50c494e.json
+      tests/mutation_ledger/killed_by/duty_switch.py/forget_closed.GUARD_OFF.f50c494e.json
+
+      RUN   tests/arch_score_head.py
+      RUN   tests/assistant.py
+      RUN   tests/block_duty.py
+      RUN   tests/boost_drift_replay.py
+      RUN   tests/boost_duration.py
+      RUN   tests/class_ratchet.py
+      RUN   tests/config_flow_steps.py
+      RUN   tests/cycle_lane.py
+      RUN   tests/debug_collect.py
+      RUN   tests/deployment_shape.py
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/env_drift.py
+      RUN   tests/features.py
+      RUN   tests/features_actuation.py
+      RUN   tests/features_cycle.py
+      RUN   tests/features_dhw.py
+      RUN   tests/features_inputs.py
+      RUN   tests/features_model.py
+      RUN   tests/features_plan.py
+      RUN   tests/features_surface.py
+      RUN   tests/finite_boundary.py
+      RUN   tests/golden.py
+      RUN   tests/guard_pins.py
+      RUN   tests/harness_headers.py
+      RUN   tests/manual_plan.py
+      RUN   tests/md_tables.mjs
+      RUN   tests/plan_view.py
+      RUN   tests/card.mjs
+      RUN   tests/card_drift.mjs
+      RUN   tests/solar_alignment.py
+      RUN   tests/structure.py
+      RUN   tests/typing_ruler.py
+      RUN   tests/wood_advisor.py
+
+      SKIP  tests/arch_score.py  (closure: 177 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 59 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 57 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 40 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 5 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 61 files, no changed file is in its measured closure)
+      SKIP  tests/stress.py  (closure: 69 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 57 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
