@@ -652,12 +652,6 @@ def combi_shortfall_steps(
     return space, dhw, status, space_of
 
 
-def hold_steps(store: DhwStore, dt: float) -> int:
-    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
-    which the heating draws down within the hour."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0
-
-
 def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
     """Whether a plan's own tank reaches the disinfection temperature and holds it as the credit asks. A tank of its own
     is held by the pump once there; a combi store has the heating's draw in the plan, so the plan must show the hold."""
