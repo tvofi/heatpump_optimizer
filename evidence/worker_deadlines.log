@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/hpo-wt-r12-post1500-w3-rev-batch-t-r3/tests/worker_deadlines.py", line 28, in <module>
+    from harness import FakeHass
+  File "/tmp/hpo-wt-r12-post1500-w3-rev-batch-t-r3/tests/harness.py", line 31, in <module>
+    from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+  File "/home/antigravity/.local/state/hpo/venv-ci/lib/python3.14/site-packages/homeassistant/config_entries.py", line 30, in <module>
+    from . import data_entry_flow, loader
+  File "/home/antigravity/.local/state/hpo/venv-ci/lib/python3.14/site-packages/homeassistant/data_entry_flow.py", line 17, in <module>
+    from .core import HomeAssistant, callback
+  File "/home/antigravity/.local/state/hpo/venv-ci/lib/python3.14/site-packages/homeassistant/core.py", line 47, in <module>
+    from . import util
+ImportError: cannot import name 'util' from 'homeassistant' (/home/antigravity/.local/state/hpo/venv-ci/lib/python3.14/site-packages/homeassistant/__init__.py)

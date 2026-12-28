@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/hpo-wt-r12-post1500-w3-rev-batch-t-r3/dev/audit/harnesses/r12_slow_device_cycles.py", line 403, in <module>
+    HOURS = asked.hours
+            ^^^^^^^^^^^
+AttributeError: 'Namespace' object has no attribute 'hours'
