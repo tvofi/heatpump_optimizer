@@ -1,0 +1,27 @@
+{
+  "job": "r12-post1500-w3-hotfix-runner-calibrated-limits-and-redos",
+  "nonce": "49bfdc79",
+  "base_sha": "5316ce35843dce194572cc44c6ccf5796ab4b40a",
+  "head_sha": "11731e3db048007b8f37828df842173a33dd9cc6",
+  "handoff_ref": "refs/heads/handoff/r12-hotfix-runner-calibrated-limits-and-redos",
+  "body_ref": "refs/heads/handoff-body/r12-hotfix-runner-calibrated-limits-and-redos",
+  "checks": {
+    "stress_dual_arch_SkylakeX": "pass",
+    "stress_dual_arch_Haswell": "pass",
+    "stress_budgets_frozen_new_keys": [
+      "winter/tariff+cycle.blas_ratios.Haswell",
+      "winter/tariff+pv+cycle.blas_ratios.Haswell"
+    ],
+    "replay_controls": "53/53 pass",
+    "replay_loop_2x_red_classes": ["lref83", "lref116", "lref133", "lref159"],
+    "replay_4982_missing_columns": ["run", "event", "created", "jobname", "ref_ms", "cpu_ratio", "peak_kib"],
+    "field_coverage_replay_cuts": "pass",
+    "host_probe_self_test": "pass",
+    "gate_lock_wait_cases": "9/9 pass",
+    "mutant_guard_self_test": "pass (3.34 ms adversarial)",
+    "mutant_guard_check": "530 files, 0 defect(s)",
+    "structure_ratchet": "pass",
+    "policy_lint_pr_body": "0 error(s)",
+    "merge_tree_pr_mm_r3_tests_yml": "clean auto-merge"
+  }
+}
