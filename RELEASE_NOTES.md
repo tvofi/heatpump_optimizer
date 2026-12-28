@@ -1,3 +1,28 @@
+## v11.3.2
+
+**Planning uses less CPU on slower machines by cutting repeated solver loop work.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** on slower machines such as a Raspberry Pi, the planner now makes far fewer redundant internal loop calls during optimization, reducing planning CPU time without changing heating or hot-water decisions.
+
+### Integration changes
+
+- #4947 Cuts repeated solver loop calls on slower machines and ports the fuse advisor onto the updated plan seam.
+- #4957 Updates internal code comments across eight integration modules; no change in behaviour.
+
+### Development and tests
+
+- #4943 Records which files the tools' own tests read.
+- #4944 Audit and planning tooling updates (batch 1).
+- #4945 Audit and planning tooling updates (batch 2).
+- #4946 Records which files the tools' own tests read.
+- #4948 Records merged changes.
+- #4954 Adds install-replay, finder-pair, and setup-test tooling plus documentation and test comment updates (batch 3).
+- #4960 Records which files the tools' own tests read.
+
+- Delivery record: the rows the stamp flushed before tagging (#4969).
+
 ## v11.3.1
 
 **Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed.**
@@ -283,7 +308,7 @@ No action is needed to update. Option keys and setup page ids are unchanged, so 
 
 ## v11.0.2
 
-**Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1 (5 merges since v11.0.1).**
+**Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1 (6 merges since v11.0.1).**
 
 No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
 
@@ -326,7 +351,7 @@ No action is needed to update. Option keys and setup page ids are unchanged, so 
 
 ## v11.0.0
 
-**Round 11 closeout stamp: 30 merges since v10.4.22 (major version per audit-round numbering).**
+**Round 11 closeout stamp: 31 merges since v10.4.22 (major version per audit-round numbering).**
 
 No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
 
@@ -525,7 +550,7 @@ No action is needed to update.
 
 ## v10.4.11
 
-**Patch stamp: 8 merges since v10.4.10: user solar forecast sensor option (`#4294`), two-zone lower-zone learner at rest (`#4290`), refreshed setup screenshots and docs (`#4304`), and Antigravity seat tooling (`#4300`, `#4299`, `#4306`).**
+**Patch stamp: 9 merges since v10.4.10: user solar forecast sensor option (`#4294`), two-zone lower-zone learner at rest (`#4290`), refreshed setup screenshots and docs (`#4304`), and Antigravity seat tooling (`#4300`, `#4299`, `#4306`).**
 
 No action is needed to update. To use your own PV production forecast, pick one or more forecast sensors under the solar PV options page (`pv_forecast_entities`); the built-in PV model remains the fallback for any step the forecast does not cover.
 
@@ -685,13 +710,13 @@ No action is needed to update.
 
 ## v10.4.2
 
-**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised by an approach time learned per install, and failure messages are translated into the user's language instead of splicing English text.**
+**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised to at least an approach time learned per install (up to 15 min), and failure messages are translated into the user's language instead of splicing English text.**
 
 No action is needed to update.
 
 ### Integration changes
 
-- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum by that approach so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
+- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum to at least that approach (capped at 15 min) so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
 - #4222 Known failure causes (update failed, Tibber sign-in and fetch failures and the like) are shown as a sentence in the user's language (en, sv, de, da, fi, nb) with the numbers or entity ids filled in, instead of splicing the English cause into a translated message. An unrecognised cause keeps its English text behind a fixed "technical detail" mark (#3798).
 
 ### Evidence, tests and tooling
@@ -802,7 +827,7 @@ No change to the integration's behaviour.
 
 ## v10.2.6
 
-**Patch stamp: 12 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**
+**Patch stamp: 11 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**
 
 No action is needed to update.
 
@@ -821,11 +846,11 @@ No change to the integration's behaviour.
 - #4178 train throughput, part 1: post-merge bookkeeping off the merge path, proof push before pre-approval.
 - #4197 solver basins: the per-seed basin harness; no production line changes.
 - #4199 `codescan_wait` reads an earlier-attempt codeql job as carried over.
-- #4110, #4204, #4207 record: delivery rows.
+- #4110, #4204 record: delivery rows.
 
 ## v10.2.5
 
-**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and a store seam move; the rest is CI and tooling.**
+**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and store cell-loader contract tightening; the rest is CI and tooling.**
 
 No action is needed to update.
 
@@ -834,7 +859,7 @@ No action is needed to update.
 - #4136 Installs without indoor learners (R11 D12 no-indoor learners).
 - #4174 The DHW-path space solve seeds are anchored on thermostat demand.
 - #4169 The card's charge slots are floored on the re-intake seeds.
-- #4170 The store's cell loaders move into their own seam.
+- #4170 Store cell-loader hardening: tighten night-register bounds, pair-integrity domains, and floor comments.
 
 ### Evidence, tests and tooling
 
@@ -1091,7 +1116,7 @@ Nothing asks you to act. A boost started the old way, from the switch's `turn_on
 
 ### #3998 Boost duration: pick a length for each boost (R11-OWNER-BOOST-DURATION)
 
-In the card, an off boost channel shows the pills `2 h 4 h 6 h 8 h`; a running channel shows a countdown, a depleting bar, `+1 h` and `Stop`. The new `heatpump_optimizer.set_boost` service takes `entry_id`, `channel`, `duration` or `extend` (15 to 480 minutes) and `active`. While a boost switch is on it publishes `started_at`, `finishes_at` and `duration`. A length other than two hours is kept across a restart, and a restored boost is held to two hours before any cycle runs. The strip names a block or the global boost mode on its channel. A refused call clears the card's starting state and shows its reason. The learner's settling tail follows the boost's real length.
+In the card, an off boost channel shows the pills `2 h 4 h 6 h 8 h`; a running channel shows a countdown, a depleting bar, `+1 h` and `Stop`. The new `heatpump_optimizer.set_boost` service takes `entry_id`, `channel`, `duration` or `extend` (15 to 480 minutes) and `active`. While a boost switch is on it publishes `started_at`, `finishes_at` and `duration`. A length other than two hours is kept across a restart, and a restored block is held to two hours before any cycle runs. The strip names a block or the global boost mode on its channel. A refused call clears the card's starting state and shows its reason. The learner's settling tail follows the boost's real length.
 
 ### #4009 Learners: reading-noise term and closed-loop harness (R11-SEAM-learners part 1)
 
