@@ -1,0 +1,30 @@
+  ok   an experiment's step after failed solves, a hold since its last sample: stood down for ['supply_held']
+  ok   an experiment's step after failed solves, null: no hold: stood down for []
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the interval the hold is in
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the next one
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: an interval that a failed cycle made longer
+  ok   early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   supply_held: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   frost_hold: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   the accuracy pass asks from its own sample's start, in every kind it asks
+  ok   the tank learner's draws asks from its own sample's start, in every kind it asks
+  ok   the curve learner asks from its own sample's start, in every kind it asks
+  ok   a cut's last instant: now while it holds, the next cycle, a refused resume, and no later
+
+-- R12-SEAM-actuation-feedback part 2: proportional power-feedback law and combined two-leg level (#4654)
+  ok   point1_ceiling_outer_clamp: _feedback_bounds keeps hi outer and _feedback never exceeds hi (offset + fractional step)
+  ok   point2_default_10min_collapse: default 10-min leg minimums collapse heating level to 2.0 across every caller (DEFAULT_RULE=3.5)
+  ok   point2_collapsed_latch and point2_split_latch: latched rec.order governs two-leg level and lo=rec.w_c rounds up (35.4 -> 35.5)
+  ok   latched_split_dhw_below_floor: dhw below duty_floor_kw and unloaded rec.order return single-leg level
+  ok   served_split_kw_invariants: open split two-leg sums to 3.5; idle, closed tank, observe mode, and space-only do not
+  ok   pass_origin_and_gap_reset: start->feedback at 5 min, exact 3-min gap keeps run, 4-min gap resets while offset_k=0.06 persists
+  ok   learn_offset_hold_expiry: offset stops at 0.3 K after minute 5, output falls back to base 42.0, restart resets start
+  ok   clock_step_back: backward jump clamps elapsed time to 0.0 (offset_k stays 0.06, never negative)
+  ok   dr-p2-r3-4: neutral rec.ask_k=0.0 on clamped/below-floor running pass; subsequent stop winds offset to 0.3 K by min 5 then clears ask_k
+  ok   proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds
+  ok   boundary killers: FeedbackRun.draw_kw=0.0, OOB index, out=None ask_k=0.0, missing band/step, low limit, served_kw, and kw>s
+  ok   rec threading (_arbitrate -> _note_pass -> _pass_record -> _map_inputs), unclamped offset_k, and stopped low-limit clamp (I3 preserved)
+  ok   boundary killers: ask_k kept at exact heating floor (level == floor) and negative ask clamped to -FEEDBACK_DOWN_K
+  ok   carry audit (#6/#8): disinfection clears closed latch; stale or ahead open dhw_run clears on _effective early return and MODE_OFF drops run
+
+ALL 652 FEATURE CHECKS (ACTUATION SEAM) PASSED

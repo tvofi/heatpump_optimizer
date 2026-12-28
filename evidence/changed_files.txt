@@ -1,0 +1,13 @@
+custom_components/heatpump_optimizer/duty_switch.py
+custom_components/heatpump_optimizer/pump_arbiter.py
+custom_components/heatpump_optimizer/strings.json
+custom_components/heatpump_optimizer/translations/da.json
+custom_components/heatpump_optimizer/translations/de.json
+custom_components/heatpump_optimizer/translations/en.json
+custom_components/heatpump_optimizer/translations/fi.json
+custom_components/heatpump_optimizer/translations/nb.json
+custom_components/heatpump_optimizer/translations/sv.json
+docs/configuration.md
+tests/features_actuation.py
+tests/mutation_ledger/killed_by/duty_switch.py/forget_closed.CMP_BOUND.f50c494e.json
+tests/mutation_ledger/killed_by/duty_switch.py/forget_closed.GUARD_OFF.f50c494e.json

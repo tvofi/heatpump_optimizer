@@ -1,0 +1,14 @@
+ .../heatpump_optimizer/duty_switch.py              |  9 +++-
+ .../heatpump_optimizer/pump_arbiter.py             | 10 ++--
+ custom_components/heatpump_optimizer/strings.json  |  2 +-
+ .../heatpump_optimizer/translations/da.json        |  2 +-
+ .../heatpump_optimizer/translations/de.json        |  2 +-
+ .../heatpump_optimizer/translations/en.json        |  2 +-
+ .../heatpump_optimizer/translations/fi.json        |  2 +-
+ .../heatpump_optimizer/translations/nb.json        |  2 +-
+ .../heatpump_optimizer/translations/sv.json        |  2 +-
+ docs/configuration.md                              |  7 +--
+ tests/features_actuation.py                        | 57 ++++++++++++++++++++++
+ .../forget_closed.CMP_BOUND.f50c494e.json          |  6 +++
+ .../forget_closed.GUARD_OFF.f50c494e.json          |  6 +++
+ 13 files changed, 92 insertions(+), 17 deletions(-)
