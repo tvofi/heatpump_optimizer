@@ -1,0 +1,8 @@
+PR #4975 head 25ceff98af60903a0f2e9cbf63fe636879e120a2 (base main b1664ef07e3fa44f15db86339a46a1a063e71bfd, parent b4890a49eadbfa4738840c4523cfe221709d0b93)
+- mergeable=MERGEABLE, mergeStateStatus=BLOCKED
+- git merge-tree --write-tree origin/main HEAD -> 313d5884fafa6dfc57d42e18322a08948a4f9058 (exit 0)
+- run 52188277776 (pull_request): overall conclusion=cancelled; jobs cancelled at 2026-12-28T03:37:21Z..25Z; partial rerun of gate/fast/lane-proofs at 14:42Z left gate conclusion=failure at 14:44:39Z citing cancelled jobs (pr-contract, fast 1/4..4/4, lane-proofs passed)
+- run 52190401184 (pull_request_review): conclusion=success (budget-raise-gate, gate passed; tests/governance/codeql/hassfest/validate/arch-score skipped)
+- run 52279193476 (pull_request_review): conclusion=success (budget-raise-gate, gate passed; tests/governance/codeql/hassfest/validate/arch-score skipped)
+- CodeQL check run: success
+- Reviews: hpo-approver APPROVED (2026-12-27T23:48:11Z), tvofi APPROVED (2026-12-28T10:49:00Z)
