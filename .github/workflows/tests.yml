@@ -1043,11 +1043,7 @@ jobs:
           COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 60 --ceiling 130 --fallback 90 --py 3.13)
           echo "coverage active step deadline: ${COV_DEADLINE_MIN}m (HPO_PROBE_S=${HPO_PROBE_S:-unset})"
           cov_rc=0
-          if test -f tools/audit/w5-partition/coverage_tree.sh; then
-            timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/audit/w5-partition/coverage_tree.sh fast || cov_rc=$?
-          else
-            timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
-          fi
+          timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
           if [ "$cov_rc" -eq 124 ] || [ "$cov_rc" -eq 137 ]; then
             echo "Coverage measurement hit its ${COV_DEADLINE_MIN}m runner-calibrated deadline (HPO_PROBE_S=${HPO_PROBE_S:-unset})."
             exit "$cov_rc"
