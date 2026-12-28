@@ -1,0 +1,26 @@
+HEAD=7051b43ecab93fcd6ffe15c7e007198eaad0f837
+BASE=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+REF=refs/heads/handoff/r12-pr4966-r6
+MERGE_BASE=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+=== git diff -- VERSION manifest.json RELEASE_NOTES.md ===
+=== git diff -- claim files ===
+=== git diff -- dev/governance/roles/ (base..main) ===
+=== git merge-tree --write-tree ===
+bf851a97e7debc9d69b2c0f3027d56d13768489f
+MERGE_TREE_RC=0
+=== added non-ledger files ===
+custom_components/heatpump_optimizer/thermal_learning.py
+dev/audit/harnesses/learner_state_bits.py
+dev/programme/delivery/4966.md
+=== mutation_budgets.json diff ===
+=== 8 anchors in 7051b43eca ===
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._async_earn_basis BOOLOP d66cd5bb => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._async_earn_basis GUARD_OFF d66cd5bb => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._cop_reference RETURN_DEL 43c8f938 => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._space_interval GUARD_OFF f7f3f4b9 => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._watch_lift GUARD_OFF 14ee3e8f => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._watch_lift GUARD_OFF cb880e5e => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.fold_flow_lift CMP_BOUND 2951e706 => tests/features_model.py
+custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.fold_flow_lift GUARD_OFF 2951e706 => tests/features_model.py
+=== closure.py no-copies ===
+closure: no test file defines a symbol production also defines

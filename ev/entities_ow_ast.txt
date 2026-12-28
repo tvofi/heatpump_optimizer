@@ -1,0 +1,4 @@
+ok   a learner changes only through ThermalLearning's own methods: outside its module it is read, never set, filled, called to change or handed on  [[]]
+ok   ... each planted change is refused; null control: reads, a copy and a named method are not  [{'a set': 1, 'an item set': 1, 'a deletion': 1, "a learner's own method": 1, 'a frequency sample': 1, 'a container cleared': 1, 'a container filled': 1, 'a container renamed': 1, 'an item filled': 1, 'a learner renamed': 1, 'a learner handed on': 1, 'the whole object': 1, 'a method by path': 1}]
+ok   no function is asked with a learner here and with the coordinator there: a record kept by its owner has one owner; the planted one is seen  [[] ['mean_kw']]
+RESULT ow_ast_checks=3 count
