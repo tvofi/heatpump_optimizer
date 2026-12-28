@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_judged CMP_BOUND 5fbea848",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if np.ndim(floors) > 1:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.ndim(floors) >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
+}

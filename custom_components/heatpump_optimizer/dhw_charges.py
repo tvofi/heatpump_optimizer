@@ -628,19 +628,24 @@ def cut_combi_dhw(
 
 def combi_shortfall_steps(
     solve_space: Any, space_of: Any, arm: str, plan: tuple[np.ndarray, np.ndarray, str],
-    ladder: tuple[float | None, float, int], short: Callable[[np.ndarray], bool],
-) -> tuple[np.ndarray, str, Any]:
-    """Step a combi store's shortfall price from ``heat`` to ``full``, re-centering ``exo`` if still short."""
+    ladder: tuple[float | None, float, int], checks: tuple[Callable[[np.ndarray, np.ndarray], bool], Callable[..., Any]],
+) -> tuple[np.ndarray, np.ndarray, str, Any]:
+    """Step a combi store's shortfall price from ``heat`` to ``full``, re-centering ``exo`` if still short or trimmed short."""
     space, dhw, status = plan
     heat, full, rounds = ladder
+    short, trim = checks
     if heat is None:
-        return space, status, space_of
+        return space, dhw, status, space_of
     low = heat or full * 1e-3
     for price in full * (low / full) ** np.linspace(1.0, 0.0, rounds):
         space_of = partial(solve_space, arm=arm, short_price=float(price))
         space, status, _ = space_of(dhw, space)
+        if np.any(dhw > 1e-6):
+            sp_t, dw_t, ht_t = trim(space, dhw)
+            if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
+                space, dhw = sp_t, dw_t
     for _ in range(2):
-        if not short(space):
+        if not short(space, dhw):
             break
         space, status, _ = space_of(dhw, space)
-    return space, status, space_of
+    return space, dhw, status, space_of

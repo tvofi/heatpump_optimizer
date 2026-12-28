@@ -2186,9 +2186,10 @@ def _joint_walk(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any
 
 def _joint_flux(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any) -> np.ndarray:
     """The hot-water side's net flux into a combi store along the walk of both plans."""
+    _, dhw, heat = _walk_inputs(opt, np.asarray(space, dtype=float), np.asarray(dhw, dtype=float), opt.model.params.max_electrical_power)
     return combi_dhw_net_series(
-        opt.model, _joint_walk(opt, h, draw_rates, space, dhw)[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
-        level_kw=space + dhw)
+        opt.model, _joint_walk(opt, h, draw_rates, heat, dhw)[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
+        level_kw=heat + dhw)
 
 
 def _heat_price(opt: HeatPumpOptimizer, h: _Horizon) -> float:
@@ -2196,7 +2197,6 @@ def _heat_price(opt: HeatPumpOptimizer, h: _Horizon) -> float:
     store = opt.model.params.dhw_store
     cop = opt.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
     return float(np.max(np.abs(h.prices))) * store.capacity_kwh_per_c / cop
-
 
 
 def _within_limits(
@@ -5196,10 +5196,9 @@ class HeatPumpOptimizer:
         bounds, objective, objective_batch, _ = scope
         if arm == _OFF:  # the all-off arm stands undescended at its scope's own objective (D0-s3-02)
             return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
-        if h.space_blocked and h.space_pins is None:
+        if getattr(h, "space_blocked", False) and h.space_pins is None:
             self._space_avail = scope[3]
-            off = _lower_bound_start(bounds)
-            return off, "optimal", float(objective(off, dhw_plan))
+            return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
         starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
@@ -5909,9 +5908,10 @@ class HeatPumpOptimizer:
                     h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                     solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
                 )
-            space, status, space_of = combi_shortfall_steps(
+            space, dhw, status, space_of = combi_shortfall_steps(
                 solve_space, space_of, arm, (space, dhw, status), (heat, full, _COMBI_EXCHANGE_ROUNDS),
-                lambda sp: _walked_breach(self, h, dhw_draw_rates, sp, dhw, self._dhw_requirement) > 0.0)
+                (lambda sp, dw: _walked_breach(self, h, dhw_draw_rates, _walk_inputs(self, sp, dw, p_max)[2], dw, self._dhw_requirement) > 0.0,
+                 lambda sp, dw: _within_limits(self, h, limits, dhw_draw_rates, sp, dw, p_max)))
             if (published := _published_walk(
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
