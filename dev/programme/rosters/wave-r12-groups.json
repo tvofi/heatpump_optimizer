@@ -25569,9 +25569,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"I want you to add recording the cause of every bug\". Extend loop_ledger.py and roster_edit.py, no second record: every verified objective bug (by finding id or issue) gets found_by, owned_by, caused_by = the pull request that introduced it, \"original\" or \"external\". A command proposes the cause from the fix's changed lines (blame to the introducing merge); the fix reviewer confirms or corrects it, never the fixer. --require-recorded refuses a round close with a gap. Backfill round 12's judged bugs and escapes and print injected, whole and per dimension; unread stays unread. Null: a planted wrong cause is refused; a deleted row reddens.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r12-owner-bug-cause",
-    "commit": "d29f5d5e5dc4983a8c0106814909118f8bf970bf",
+    "commit": "8eb4a0f4f7608feb81ee015a876dcdebb7dad08f",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4961,
@@ -25616,9 +25616,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"two independent finders per area\". finder_overlap.py twins three D1 seats only. From round 13 each area (seat of scopes.json) of the product dimensions has two finders who do not see each other's work, on different models or, where one model must do both, on differently ordered briefs; the judge joins findings; the overlap estimate is printed per area and dimension, unseen bugs listed. D5, D6, D11 and D13 keep one finder unless their own estimate asks for two; owner-only dimensions are never paired. State seats and tokens with and without, from round 12's ledger. Touches scopes and audit-find.js, COMMON.md or the playbook in one place, stateless. Policy text reviewed in opus.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "d29f5d5e5dc4983a8c0106814909118f8bf970bf",
+    "commit": "8eb4a0f4f7608feb81ee015a876dcdebb7dad08f",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4961,
