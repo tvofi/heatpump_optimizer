@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-pr-mm-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T17:42:19Z"
+  "updated_at": "2026-12-28T17:48:53Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-pr-mm-r3-5e3a9f1c"
+  ],
+  "note": "Fix review: blocked 7b54c19573e5ed71701ea52e1d919b754fb1765b merge-conflict (probe/rev-pr-mm-r3-5e3a9f1c@c17edaa35f933c16d42834806ef68b526518de6d). dev/governance/roles/standing-dispatch.md conflicts with origin/main (b94d5b453d8f); prior R2 blocker and notes resolved, all checks green."
 }
