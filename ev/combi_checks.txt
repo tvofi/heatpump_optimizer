@@ -1,0 +1,19 @@
+curated stv_store_combi_internal_coil dt=59.48s errs=[] over_max=0.0
+curated stv_store_combi_tank_in_tank dt=68.24s errs=[] over_max=-0.0
+curated stv_store_combi_hybrid dt=132.77s errs=[] over_max=0.0
+curated edge_stv_combi_external_station dt=80.88s errs=[] over_max=0.0
+combi_4942 dt=246.95s {"rows": [{"row": 6, "p_max": 5.0, "cap_kw": 3.0, "max_tot": 3.0, "over_cap": 0.0, "over_max": -2.0, "ok": true}], "ok": true}
+combi_39_41 dt=2.05s {"cases": [{"case": "default_outlet", "diff_buf_c": 0.1428, "diff_dhw_c": 0.0, "ok": true}, {"case": "no_outlet_limit_near_rating", "diff_buf_c": 0.5613, "diff_dhw_c": 0.0, "ok": true}], "ok": true}
+in_memory_mutants:
+  unmutated: (True, 40.484375, [35.16, 36.33, 36.58, 36.7, 36.83], [40.33, 41.5, 41.75, 41.87, 42.0], [35.16, 36.33, 36.58, 36.7, 36.83])
+  M1_disable_series_step_tank: (False, 40.484375, [35.16, 37.15, 39.15, 39.06, 37.99], [40.33, 42.33, 44.32, 44.24, 43.17], [35.16, 37.15, 39.15, 39.06, 37.99])
+  M2_clamp_drop_flow_minus_z: (False, 40.484375, [35.16, 37.15, 39.15, 39.06, 37.99], [40.33, 42.33, 44.32, 44.24, 43.17], [35.16, 37.15, 39.15, 39.06, 37.99])
+  M3_phi2_for_all_alpha_gt_0: (True, 40.484375, [35.16, 36.33, 36.58, 36.7, 36.83], [40.33, 41.5, 41.75, 41.87, 42.0], [35.16, 36.33, 36.58, 36.7, 36.83])
+  two_zone_lift_scalar_vs_batch_max_diff: 0.0
+  r11_hybrid_null_single: fl=28.071 alpha=1.2069 null_scalar=0.0e+00 null_batch=0.0e+00
+  r11_hybrid_null_two_zone: fl=24.414 alpha=1.2069 null_scalar=0.0e+00 null_batch=0.0e+00
+  closure_no_copies: closure: no test file defines a symbol production also defines
+  ref_privacy_check: 38 file(s) with a push site, 14 guarded, 12222 line(s) added since 1f2437be8c6f judged, 0 refused
+  tmp_paths_check: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 1f2437be8c6f
+  full_curated_only_status: stopped at 29:31 elapsed / 23:25 CPU under shared 4-core contention (31 slab_state log lines, 0 FAIL/RESULT/SUSPECT lines)
+  combi_24h_lane_status: not run (55 rows)

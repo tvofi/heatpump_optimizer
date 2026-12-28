@@ -1,0 +1,30 @@
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at b4890a49eadb) ##########
+  ok   class_excess_loc 15241 <= 15241
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 123 <= 123
+  ok   coordinator_module_reach 12 <= 12
+  ok   coordinator_multiassigned_attrs 89 <= 89
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 1 <= 1
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 0 <= 0
+  ok   inherited_excess_loc 765 <= 765
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 6552 <= 6552
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 10 <= 10
+  ok   methods_over_200 5 <= 5
+  ok   module_excess_loc 19636 <= 19636
+  ok   name_kept_members 34 <= 34
+  ok   seam_cut_total 398 <= 398
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED

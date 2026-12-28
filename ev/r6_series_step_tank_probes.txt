@@ -1,0 +1,32 @@
+TEST_PARAMS fl=40.484375 ua=1.6000 c_buf=0.5800 spread=0.3333 alpha=2.0690
+DEFECT_1_LIFT_CROSSING_TEST_PARAMS:
+  tc= 30.00 out0=35.156 outp=40.329 tank_bal=0.00e+00
+  tc= 34.00 out0=36.577 outp=41.750 tank_bal=0.00e+00
+  tc= 36.00 out0=36.827 outp=41.999 tank_bal=0.00e+00
+  tc= 40.47 out0=37.384 outp=42.557 tank_bal=0.00e+00
+  tc= 40.48 out0=37.385 outp=42.558 tank_bal=0.00e+00
+  tc= 40.49 out0=33.198 outp=38.371 tank_bal=0.00e+00
+  tc= 41.48 out0=34.187 outp=39.359 tank_bal=0.00e+00
+DEFECT_1_LIFT_CROSSING_TWO_ZONE:
+  tc= 40.47 out2=37.384
+  tc= 40.49 out2=33.198
+DEFECT_1_LIFT_CROSSING_STV_STORE_COMBI_HYBRID:
+  fl=36.7589 c_buf=0.6148 ua=1.8667 alpha=2.2772
+  tc= 35.00 out0=34.287 outp=39.167 exact_p=36.225 err_p=+2.942
+  tc= 36.75 out0=34.464 outp=39.344 exact_p=36.403 err_p=+2.940
+  tc= 36.77 out0=30.990 outp=35.870 exact_p=36.405 err_p=-0.535
+  tc= 38.00 out0=32.218 outp=37.098 exact_p=37.099 err_p=-0.001
+DEFECT_2_ALPHA_1_JUMP_HOLD_50:
+  fl=42.00 alpha=0.9655 st= 22.400 src= 11.200 tout=35.345
+  fl=42.50 alpha=1.0110 st= 14.266 src= 12.000 tout=38.851
+DEFECT_2_ALPHA_1_JUMP_VOLUME:
+  lit=1035.0 alpha=0.9995 tout=36.953
+  lit=1034.0 alpha=1.0005 tout=37.696
+DEFECT_3_PUMP_IGNORED_ERROR:
+  tc= 30.00 r6_tout=40.329 exact_tout=37.920 err=+2.408
+  tc= 32.00 r6_tout=41.501 exact_tout=38.430 err=+3.071
+  tc= 35.00 r6_tout=41.875 exact_tout=38.900 err=+2.975
+  tc= 40.47 r6_tout=42.557 exact_tout=39.588 err=+2.969
+  tc= 40.49 r6_tout=38.371 exact_tout=39.590 err=-1.220
+DEFECT_4_CLIPPED_SOURCE_TWO_ZONE_SIGN_FLIP:
+  tc=35.00 r6_st=1.277 ex_st=-1.000 r6_tout=34.449 ex_tout=35.431 r6_src=1.000 ex_src=1.000

@@ -1,0 +1,35 @@
+  ok   ... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that needed three would wait while the sweep starts
+  ok   ... a probe with exactly two cheap cycles left runs both
+  ok   ... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed
+  ok   D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum to the time elapsed, and every shortened cycle files its next-room temperature
+  ok   D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each commands as long as at 30 min, the null control, and none runs past the cheap night
+  ok   ... null control, at 30 min nothing shortens
+
+-- The setpoint sweep, on its own (#9)
+  ok   the heaviest window sizes the tank: the larger learned draw, whichever window has it, else the profile's own
+  ok   a candidate that holds exactly the heaviest window covers it, a colder one does not; the cheapest that covers is recommended
+  ok   a tank too small at any setpoint is told the hottest, and that it does not cover
+  ok   a candidate below the tank minimum still meets an empty window, and a COP under 0.5 is priced at 0.5
+  ok   a store colder on average than its room loses no standby heat, and gains none
+
+-- R12-CLASS-CLOSE-PRODUCT: the price rows, the learner freeze and the stored instant read as before
+  ok   known_prices_for reads shuffled rows, mixed offsets and naive stamps as the same instants, and a non-numeric total as no row
+  ok   learner_unmetered: a switch alone learns, one declared on/off or beside a setpoint is frozen, declared modulating or metered learns
+  ok   stored_instant refuses an offset that leaves datetime's range in year 1 or 9999, and keeps every instant inside it
+
+-- R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp
+  ok   a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit
+
+-- D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner
+  ok   a non-finite supply or curve temperature books no sample and leaves the bias at zero
+  ok   ... null control: a finite pair is booked
+  ok   a non-finite residual yields no Newton step
+  ok   ... null control: a finite residual yields one
+
+-- Joint gains fold: the hours never sampled in the dark follow the mean the sampled hours hold
+  ok   an evening above the ceiling: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound
+  ok   ... and the learned mean of the sampled hours is that solved mean
+  ok   a night below zero: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound
+  ok   ... and the learned mean of the sampled hours is that solved mean
+
+ALL 738 FEATURE CHECKS (MODEL SEAM) PASSED
