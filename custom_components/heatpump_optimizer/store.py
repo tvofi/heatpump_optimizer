@@ -1,15 +1,11 @@
 """The store-load boundary: a ``Store`` whose loads cannot hand back a non-finite number.
 
-Learned/live state is reconstituted by ~11 independent ``Store`` reads feeding
-~18 hand-written loader seams, each over a ``float()`` coercion guarded by
-``(TypeError, ValueError, OverflowError)``. That guard is blind to non-finite by
-construction of the Python float type: ``float('nan')`` raises nothing, and
-``np.clip`` propagates NaN onto the live model while *clamping* +-inf rather
-than refusing it. So finiteness was enforced **per demonstrated field** — a
-guard sat on the seam a harness happened to show, while its sibling in the same
-store dict stayed open. The fifth seam of #1296/#1345 (``apply_cooling_rate``,
-70 lines below the guarded ``normalize_profile`` in the same file) and its
-sibling (``DefrostDerate.from_dict``'s ``duty`` grid) are the round-6 instances.
+Learned/live state uses multiple ``QuarantiningStore`` and ``LedgerStore``
+constructions feeding loader seams over ``float()`` guards that miss non-finite
+floats (``float('nan')`` raises nothing; ``np.clip`` propagates NaN and clamps
++-inf). Finiteness was therefore enforced per demonstrated field, leaving
+siblings open. Round-6 instances (#1296/#1345): the former
+``apply_cooling_rate`` and ``DefrostDerate.from_dict``'s ``duty`` grid.
 
 This module closes the class by construction instead of one more guard: every
 store is a ``QuarantiningStore``, whose ``async_load`` scrubs poisoned numeric
@@ -272,7 +268,9 @@ def _log_off_domain(store: Any, data: Any) -> None:
 async def load_mapping(store: Any, what: str) -> dict[str, Any] | None:
     """``store``'s payload when it is a dict, else ``None``; a failed load is logged and reads as none.
 
-    The one prelude of every restore that starts from nothing on a bad read (boost, away, the pump arbiter).
+    Shared prelude for restores that start from nothing on a bad read
+    (``boost``, ``away``, the pump arbiter). ``room_record._load`` and
+    ``slab_keep.py`` handle their own load errors directly.
     """
     try:
         raw = await store.async_load()
@@ -346,9 +344,9 @@ class QuarantiningStore(Store[_StorePayload]):
         """``lead``: how far ahead of the clock a stored instant may lie.
 
         Zero for a store of things that happened; the longest legitimate lead
-        for one holding expiries (a boost's maximum); ``None`` only for a
-        store of user-set instants no system bound governs. ``naive_zone``:
-        the one zone the store's loader reads every naive instant in,
+        for one holding expiries (a boost's maximum); ``None`` disables the
+        bound (used for user-set instants and ``boost._hybrid_store``).
+        ``naive_zone``: the one zone the store's loader reads every naive instant in,
         the one it passes ``drift.stored_instant``; unstated, a naive instant
         is held to both that rule's zones, UTC and Home Assistant's.
         """

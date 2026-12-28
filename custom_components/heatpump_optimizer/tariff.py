@@ -663,7 +663,7 @@ def _window_starts(
     #
     # So for an off-grid length this walk REDISTRIBUTES the disagreement rather
     # than leaving a residual, and not only downwards. Both ends are driven at
-    # both transitions by ``tools/audit/round3/D2/window_size_sweep.py``, which
+    # both transitions by ``dev/audit/rounds/round3/D2/window_size_sweep.py``, which
     # prints a pre/post pair per day and size: summed over the two transition
     # days, 90 minutes is one window WORSE after this change than before it (its
     # spring arm alone accounts for two of sixteen), and 120 is unchanged. The

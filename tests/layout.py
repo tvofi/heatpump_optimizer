@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """The repository layout barrier (R9-RO-1): every tracked path in its place.
 
-tests/layout.json is the TARGET tree of the reorganisation (lane RO): ordered
-categories of globs, the `retired` paths the lane moves out of the way, and the
-`historical` prefixes whose text keeps the paths that were true when it was
-written (tvofi's D2). Four arms, each counted separately:
+tests/layout.json defines the reorganisation target tree (lane RO).
+It holds ordered category globs, `retired` paths, and `historical` prefixes
+whose text keeps the paths true when written (tvofi's D2).
+Four arms are counted separately:
 
-  category    every `git ls-files` path matches exactly one category glob
-  retired     no tracked path sits at a retired `old` path
-  reference   no live text file cites a retired `old` path as a path token --
-              which a basename fallback (brief_lint's lookupPath) never sees
-  dead        every category glob and every retired entry still matches a
-              tracked file, and every retired target lands in one category:
-              a glob that matches nothing is a check that measures nothing
+  category    every `git ls-files` path matches exactly one category glob.
+  retired     no tracked path sits at a retired `old` path.
+  reference   no live text file cites a retired `old` path as a path token.
+              A basename fallback (brief_lint's lookupPath) misses those.
+  dead        every category glob and retired entry matches a tracked file.
+              Every retired target lands in one category. An empty glob
+              measures nothing.
 
 plus a fifth, uncounted check (`gitignore_config`): the .gitignore `config/`
 rule stays root-anchored. Its findings fail the exit code in every mode.
@@ -181,9 +181,9 @@ def locate(p: str, exists=None, root: Path = ROOT, is_file=None) -> str:
 
 
 def locate_self_test(root: Path) -> int:
-    """`locate` on stub listings: a file is read at its old path beside a copy
-    at its new one (#1886 review, round 1: a copy there shadowed a grown file),
-    a moved file at its new path, and with neither the old path stays named."""
+    """Test `locate` on stub listings. A file is read at its old path even beside
+    a copy at the new path (#1886 review, round 1). A moved file is read at its
+    new path. With neither, the old path stays named."""
     m = load(root)
     old = next(r["old"] for r in m["retired"] if r["new"] and not r["old"].endswith("/"))
     new = target(old, m["retired"])
@@ -290,20 +290,18 @@ def report(found: dict[str, list[str]], n: int, verbose: bool) -> None:
 #
 # The four arms above measure the whole tree's distance to the target, so they
 # stay in report mode until the moves finish. The guard reads only the diff
-# from the merge base, and refuses three things that move the tree AWAY from
-# the target, so it enforces from the day it lands:
+# from the merge base. It refuses three changes moving away from the target,
+# so it enforces immediately:
 #
-#   new-reference  a changed file gains a line citing a LANDED retired path
-#   unswept        this diff lands a move, and a live line still cites it
-#   placement      an added file sits outside every category (unless it is
-#                  under a planned move not yet made), or at a path whose move
-#                  had landed at the base
+#   new-reference  a changed file gains a line citing a LANDED retired path.
+#   unswept        this diff lands a move, and a live line still cites it.
+#   placement      an added file sits outside every category (unless under a
+#                  planned move not yet made), or at a path already moved.
 #
 # A retired entry has LANDED when no tracked file sits under its old path.
-# Each exemption is keyed on the ENTRY, never on the line: a line is not a
-# citation of `old` when it also names that entry's new path (a dual-path
-# fallback, or a narrative that tells its reader where the file went), when
-# `old` is the literal argument of `locate(` or `canon(` (the move map
+# Exemptions are keyed on the ENTRY, never on the line. A line is exempt
+# when it also names that entry's new path (dual-path fallback or move note).
+# It is also exempt when `old` is the literal argument of `locate(` or `canon(` (the move map
 # resolves it), or when it carries `layout:old=<old>` (a fixture building the
 # old tree on purpose). Any of the three for one path exempts no other path
 # on the same line.
@@ -331,9 +329,8 @@ def landed(files: list[str], retired: list[dict],
     (a `git diff -- <dir>`, a glob) then reads nothing, silently.
 
     A `ref_namespaces` prefix (the manifest's) names git REFS, not a tracked
-    directory: `handoff/<topic>` is a branch, so the parent a move empties is
-    not a path a line can cite, and manufacturing it as a moved path would
-    sweep every branch name the seat tools spell. Only manufactured ancestors
+    directory. `handoff/<topic>` is a branch, so its emptied parent is not a
+    path a line can cite. Treating it as moved would sweep seat branch names. Only manufactured ancestors
     are skipped -- an explicit entry whose `old` is under the prefix, and the
     moved tree itself, are still swept."""
     have = {p[:i + 1] for p in files for i, c in enumerate(p) if c == "/"} | set(files)
