@@ -1,0 +1,108 @@
+diff --git a/tools/ci/selftest_closures.json b/tools/ci/selftest_closures.json
+index 396d20865c..8f1d1752db 100644
+--- a/tools/ci/selftest_closures.json
++++ b/tools/ci/selftest_closures.json
+@@ -440,2 +440,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -5315,2 +5316,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -6036,2 +6038,3 @@
+     "dev/audit/harnesses/r12_unread_flags.py",
++    "dev/audit/harnesses/r12_whatif_fit.py",
+     "dev/audit/harnesses/r9_ci2b_closures_merge.py",
+@@ -6074,2 +6077,3 @@
+     "dev/audit/intake/4239/zero_energy_restart.py",
++    "dev/audit/rca/R12-released-heat-defects/held_freeze.py",
+     "dev/audit/rca/bugclasses/replay.sh",
+@@ -7697,2 +7701,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -8596,2 +8601,3 @@
+     "dev/audit/rca/2028",
++    "dev/audit/rca/R12-released-heat-defects",
+     "dev/audit/rca/bugclasses",
+@@ -9545,2 +9551,3 @@
+     "tests/mutation_ledger/survivor_triage/config_flow.py",
++    "tests/mutation_ledger/survivor_triage/const.py",
+     "tests/mutation_ledger/survivor_triage/coordinator.py",
+@@ -9559,2 +9566,3 @@
+     "tests/mutation_ledger/survivor_triage/early_cutoff.py",
++    "tests/mutation_ledger/survivor_triage/entity.py",
+     "tests/mutation_ledger/survivor_triage/entry_config.py",
+@@ -10137,2 +10145,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -10858,2 +10867,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -11266,2 +11276,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -11748,2 +11759,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -12107,2 +12119,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -12373,2 +12386,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -12835,2 +12849,3 @@
+     "dev/audit/rca/2028/.gitattributes",
++    "dev/audit/rca/R12-released-heat-defects/.gitattributes",
+     "dev/audit/rca/bugclasses/.gitattributes",
+@@ -13918,2 +13933,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -14291,2 +14307,3 @@
+     "dev/audit/rca/2028",
++    "dev/audit/rca/R12-released-heat-defects",
+     "dev/audit/rca/bugclasses",
+@@ -15240,2 +15257,3 @@
+     "tests/mutation_ledger/survivor_triage/config_flow.py",
++    "tests/mutation_ledger/survivor_triage/const.py",
+     "tests/mutation_ledger/survivor_triage/coordinator.py",
+@@ -15254,2 +15272,3 @@
+     "tests/mutation_ledger/survivor_triage/early_cutoff.py",
++    "tests/mutation_ledger/survivor_triage/entity.py",
+     "tests/mutation_ledger/survivor_triage/entry_config.py",
+@@ -16759,2 +16778,3 @@
+     "dev/audit/rca/2028",
++    "dev/audit/rca/R12-released-heat-defects",
+     "dev/audit/rca/bugclasses",
+@@ -17708,2 +17728,3 @@
+     "tests/mutation_ledger/survivor_triage/config_flow.py",
++    "tests/mutation_ledger/survivor_triage/const.py",
+     "tests/mutation_ledger/survivor_triage/coordinator.py",
+@@ -17722,2 +17743,3 @@
+     "tests/mutation_ledger/survivor_triage/early_cutoff.py",
++    "tests/mutation_ledger/survivor_triage/entity.py",
+     "tests/mutation_ledger/survivor_triage/entry_config.py",
+@@ -17910,2 +17932,3 @@
+     ".github/workflows",
++    "<unknown>",
+     "HEAD",
+@@ -18147,2 +18170,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",
+@@ -18627,2 +18651,3 @@
+     "dev/audit/rca/2028/.gitattributes",
++    "dev/audit/rca/R12-released-heat-defects/.gitattributes",
+     "dev/audit/rca/bugclasses/.gitattributes",
+@@ -19792,2 +19817,3 @@
+     "tools/audit/seat/selftest_absorb.py",
++    "tools/audit/seat/selftest_mutants.py",
+     "tools/audit/seat/selftest_wiring.py",

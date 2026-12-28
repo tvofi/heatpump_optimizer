@@ -1,0 +1,44 @@
+STEP steps.beat-job-rows.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.budget-raise-gate.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.ci-predictor.files: +3 -0
+  + dev/audit/harnesses/r12_whatif_fit.py
+  + dev/audit/rca/R12-released-heat-defects/held_freeze.py
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.dependency-graph-census.dirs: +3 -0
+  + dev/audit/rca/R12-released-heat-defects
+  + tests/mutation_ledger/survivor_triage/const.py
+  + tests/mutation_ledger/survivor_triage/entity.py
+STEP steps.field-coverage.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.hooks-setup.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.merge-train.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.open-pr.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.outside-contract.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.owner-only-channel.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.policy-lint-mutants.probes: +1 -0
+  + dev/audit/rca/R12-released-heat-defects/.gitattributes
+STEP steps.pr-args.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.prepr.dirs: +3 -0
+  + dev/audit/rca/R12-released-heat-defects
+  + tests/mutation_ledger/survivor_triage/const.py
+  + tests/mutation_ledger/survivor_triage/entity.py
+STEP steps.self-tests-outside-seat.dirs: +3 -0
+  + dev/audit/rca/R12-released-heat-defects
+  + tests/mutation_ledger/survivor_triage/const.py
+  + tests/mutation_ledger/survivor_triage/entity.py
+STEP steps.selftest-scope.probes: +1 -0
+  + <unknown>
+STEP steps.selftest-wiring.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
+STEP steps.temp-or-machine-path.probes: +1 -0
+  + dev/audit/rca/R12-released-heat-defects/.gitattributes
+STEP steps.update-pr.files: +1 -0
+  + tools/audit/seat/selftest_mutants.py
