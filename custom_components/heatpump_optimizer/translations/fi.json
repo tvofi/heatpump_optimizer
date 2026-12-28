@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Pika-asennus",
-        "description": "Kerro optimoijalle, mikä järjestelmäsi on, niin se hoitaa loput. Seuraavalla sivulla tarjotaan lämpöpumppulaitteen entiteettien lukemista: valitse laite ja lähetä nähdäksesi ehdotukset, joita voit muokata, tai jätä tyhjäksi ohittaaksesi. Kaikki tässä pois jätetty lähtee järkevästä oletuksesta, jota voit tarkentaa myöhemmin kohdassa Asetukset.",
+        "description": "Kerro optimoijalle, mikä järjestelmäsi on, niin se hoitaa loput. Vastaus, jonka valitsemasi anturi jo antaa, on kytketty päälle, ja se tallennetaan vasta, kun lähetät. Kaikki tässä pois jätetty lähtee järkevästä oletuksesta, jota voit tarkentaa myöhemmin kohdassa Asetukset.\n\n**Kytketty päälle valintojesi perusteella**\n{proposed}",
         "data": {
           "two_zone": "Kaksivyöhykkeinen talo",
           "buffer_tank": "Puskurivaraaja",
@@ -810,7 +810,8 @@
           "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
           "assistant": "Tekoälyavusteinen määritys",
           "all_settings": "Kaikki asetukset tekstinä",
-          "back": "Takaisin"
+          "back": "Takaisin",
+          "setup_check": "Asetusten tarkistus"
         }
       },
       "menu_comfort_hot_water": {
@@ -2281,6 +2282,20 @@
           "curve_learning_enabled": "Useimmat lämmityskäyrät asetettiin kerran, varovaisesti, asentajan toimesta, joka ei koskaan palannut. Tämä oppii pysyvän korjauksen päiviltä, jotka pitivät mukavuuden reilulla varalla — hiipien viileämmäksi enintään kuusi kymmenesosaa astetta viikossa ja palaten asentajan käyrään välittömästi mukavuuden pettäessä. Se voi vain jäähdyttää liian kuuman käyrän, ei koskaan lämmittää.",
           "zone_groups": "Tallentaa koko ehdotetun vyöhykeluettelon; poista valinta, jos haluat pitää vyöhykkeesi ennallaan."
         }
+      },
+      "setup_check": {
+        "description": "Mitä antureiden viimeisten kymmenen päivän historia kertoo asetuksista. Täällä ei muuteta mitään. Kysymys kertoo, mikä ei täsmää; lähetä avataksesi sivut, joita se koskee.\n\n**Kysymykset**\n{question}\n\n**Täsmää**\n{fits}\n\n**Ei arvioitu, ja miksi**\n{unchecked}\n\n**Ehdotetut arvot**\n{suggestions}",
+        "title": "Asetusten tarkistus"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Kyllä, tallenna tämä arvo"
+        },
+        "data_description": {
+          "confirm": "Mikään ei muutu, ellei tätä ole valittu: ilman valintaa lähetettynä mitään ei tallenneta."
+        },
+        "description": "{setting}\n\n- Mitattu: {measured} {unit}\n- Asetettu: {entered}\n- Lähde: {source}{note}",
+        "title": "Käytä ehdotettua arvoa"
       }
     },
     "error": {
@@ -2598,6 +2613,65 @@
         "yes": "Kyllä",
         "no": "Ei"
       }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "tarvitsee lämpömittarin tai COP-anturin ennen ehdotusta",
+        "house_heat_loss": "Opittu koko talon lämpöhäviö",
+        "learned_max_kw": "Opittu leudon sään yläraja",
+        "learned_min_kw": "Opittu vähimmäisteho",
+        "not_set": "ei asetettu",
+        "out_of_widget_range": "sallitun asetusvälin ulkopuolella",
+        "outlet_limit": "Kuumimman veden lämpötila käyttövesiajoissa",
+        "power": "Suurin mitattu teho (p99)",
+        "preset_disarm_note": "Tämä poistaa rakennuksen vastauksista johtamisen käytöstä, jotta niiden myöhempi tallennus ei korvaa arvoasi.",
+        "scale_at_limit": "opittu korjaus osui rajaansa; tarkista ensin rakennuksen vastaukset",
+        "still_learning": "tarvitsee lisää opittuja mittauksia ennen ehdotusta",
+        "take_over": "Käytä arvoa {value} asetukselle {setting}",
+        "transient_ceiling_cap": "pidetään vain suunnitelman vaihteluvälissä; ei tallenneta pysyväksi rajaksi"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "huone: mikä tahansa huone voi olla viilein",
+        "ask_heater": "vastaa ensin, onko sähkövastus tehomittarin takana",
+        "blended_water": "kahden veden sekoitus: mikä tahansa arvo niiden välissä on oikea",
+        "cooling_not_known": "ei tiedetä, milloin pumppu jäähdyttää",
+        "duty_not_known": "ei tiedetä, milloin pumppu lämmittää käyttövettä: valitse käynnissä olevan tehtävän anturi",
+        "fire_heated": "tuli lämmittää sitä, ei pumppu",
+        "fire_not_recorded": "tulisija: palamisaikaa ei tallenneta",
+        "heat_loss_typed": "lämpöhäviö on syötetty käsin, ei taloa koskevista vastauksista",
+        "heater_on_meter": "sähkövastus on saman tehomittarin takana",
+        "mains_water": "kylmä vesi seuraa maaperää, mikään ei testaa sitä",
+        "may_be_one_water": "voi olla samaa vettä: onko anturi ennen varaajaa tai venttiiliä vai sen jälkeen?",
+        "near_the_end": "lähellä opittavan alueen rajaa, ei uutta kysymystä",
+        "no_floor_loop": "piiriä ei ole ilmoitettu lattialämmitykseksi",
+        "no_power_sensor": "vaatii lämpöpumpun tehoanturin",
+        "no_set_point": "vaatii pumpun käyttöveden asetusarvon",
+        "no_tank_sensor": "vaatii käyttövesianturin",
+        "not_known_when_asked": "ei tiedetä, milloin käyttövettä pyydettiin",
+        "plant_room_air": "varaajan ympärillä oleva ilma voi olla lämmintä tai yhtä kylmää kuin ulkona",
+        "set_point": "asetusarvo, ei mitattu lämpötila",
+        "still_learning": "lämpöhäviötä opitaan vielä",
+        "too_few_hours": "liian vähän tallennettuja tunteja",
+        "too_few_hours_since_change": "liian vähän tunteja siitä, kun asetusta tai termostaattia viimeksi muutettiin",
+        "too_few_runs": "liian vähän tallennettuja käyttöveden lämmityksen aloituksia",
+        "two_circuits": "alempi piiri ohittaa venttiilin, joten piirejä on kaksi",
+        "unblended_tank_water": "piiri saa varaajan vettä sekoittamatta, joten se saa olla lämmin"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Lämpöhäviö, opittu suhteessa vastattuun",
+        "hot_water_answer": "Reaktio käyttöveden lämmityksen alkaessa",
+        "loop_level": "Lattiapiirin lämpötila",
+        "order": "Lämpimämpi ja viileämpi puoli",
+        "outlet_limit": "Kuumin vesi, jonka pumppu tekee",
+        "power": "Suurin teho",
+        "same_sensor": "Oma anturi kullekin vedelle",
+        "same_water": "Piirin ja pumpun vesi erillään",
+        "tank_level": "Käyttöveden lämpötila"
+      }
     }
   },
   "issues": {
@@ -2744,14 +2818,6 @@
     "grid_fee_sign": {
       "title": "Määritetty verkkomaksu on negatiivinen",
       "description": "Verkkomaksukerros sisältää hinnan {rate} {currency}/kWh (lähteestä {source}). Siirtomaksu on veloitus, joten negatiivinen on lähes aina etumerkkivirhe — ja suunnitelma hinnoittelee jokaisen tunnin, jota se koskee, tuettuna, suosien juuri niitä tunteja, joista verkkoyhtiö veloittaa. Mitään ei muuteta tai rajata: suunnitelma hinnoittelee edelleen täsmälleen määritetyllä arvolla. Korjaa arvo \"Siirtomaksut ja sopimus\" -asetussivulla (tai korjaa maksuanturi), niin tämä ilmoitus poistuu seuraavalla suunnittelukierroksella."
-    },
-    "return_sensor_shared": {
-      "title": "Pumpun paluu ja lattiapiirin paluu ovat sama anturi",
-      "description": "{entity} on valittu sekä lämpöpumpun paluuksi että lattiapiirin paluuksi. Laitteistossa on lämpöpumpun ja lattian välissä puskurisäiliö tai sekoitusventtiili, joten lämpötilat voivat olla erilaiset eikä yksi anturi voi mitata molempia. Silloin lattialaatta voidaan arvioida todellista lämpimämmäksi tai kylmemmäksi ja lämmitys suunnitellaan väärin. Tyhjennä anturiasetuksissa lattiapiirin paluulämpötilan kenttä tai valitse anturi itse lattiapiiristä. Jos lämpöpumppu syöttää lattiapiirejä suoraan, yksi anturi on oikein eikä tästä tarvitse välittää."
-    },
-    "floor_return_implausible": {
-      "title": "Lattian paluuanturi lukee paljon lämpimämpää kuin mikään lattiapiiri",
-      "description": "{entity} lukee {reading} °C huoneen ollessa {room} °C, yli {bound} K sen yläpuolella. Lattiapiiristä palaava vesi on muutaman kelvinin lämmitettyä huonetta lämpimämpää, joten tämä on lähes aina lämpöpumpun oma paluu tai puskurivaraajan anturi, joka on määritetty lattian paluun kenttään. Integraatio arvioi, kuinka paljon lämpöä lattialaatta pitää sisällään, tästä kentästä: näin lämmin lukema sai suunnitelman uskomaan laatan olevan jo täynnä ja suunnittelemaan vähän tai ei lainkaan lämmitystä huoneiden ollessa tavoitteen alapuolella. Kunnes tämä poistuu, lukema ohitetaan ja laatta arvioidaan mallilla, kuten ilman anturia. Valitse anturiasetuksista anturi itse lattiapiiristä, mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen, tai jätä kenttä tyhjäksi; tämä ilmoitus poistuu seuraavalla kierroksella, kun lukema on uskottava."
     },
     "lower_floor_modelled": {
       "title": "Alakerran lämpötila on mallinnettu, ei mitattu",
@@ -2930,6 +2996,42 @@
           "price_entity_no_series": "Anturi ei julkaise hintasarjaa. Valitse hinta-anturi hintaintegraatiosta, kuten Nord Pool, jossa on tämän ja huomisen päivän hinnat."
         }
       }
+    },
+    "setup_check_building": {
+      "description": "Opittu lämpöhäviö on {value} se, minkä pinta-ala, rakennusaika, perustus ja rakenne yhdessä antavat, eikä ohjelma voi oppia pidemmälle. Ovatko nämä neljä vastausta oikein? Remontoitu talo kuuluu aikakauteen, jonka tason se nyt täyttää. Myös anturittoman tulisijan tai monien ihmisten ja laitteiden lämpö saa opitun häviön näyttämään pieneltä. Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Talo ei menetä lämpöä taloa koskevien vastausten mukaisesti"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} muuttuu tyypillisesti {value}, kun pumppu alkaa lämmittää käyttövettä. Pumpun omien antureiden ja käyttövesivaraajan pitäisi silloin lämmetä, varaajan tai venttiilin takana olevan lämmityspiirin tai puskurivaraajan ei. Onko anturi oikea, ja onko sen ja pumpun välissä varaaja tai venttiili? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Anturi ei reagoi käyttöveden lämmitykseen paikkansa mukaisesti"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: piirin paluu on tyypillisesti {value} huonetta lämpimämpi. Onko piiri lattialämmitystä? Jos se syöttää pattereita, muuta alakerran lämmönluovutuksen vastaus. Jos se on lattialämmitystä, anturi voi olla pumpun omassa vedessä tai varaajassa. Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Lattiapiiri on lämpimämpi kuin lattialämmitys"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: kun pumppu lämmittää, ensimmäisen pitäisi olla lämpimämpi, mutta se on ollut viileämpi (tyypillinen ero {value}). Ovatko ne vaihtuneet, vai onko toinen niistä jokin muu anturi? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Kaksi lämpötila-anturia näyttää vaihtuneen keskenään"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: pumppu lopettaa käyttöveden lämmityksen ennen kuin varaaja saavuttaa annetun asetusarvon, ja sen kuumin vesi on silloin joka kerta {value}. Onko se kuuminta vettä, jonka pumppu pystyy tekemään? Aseta silloin tämä lämpötila pumpun suurimmaksi veden lämpötilaksi, niin suunnitelma ottaa sen huomioon. Pumpulla voi olla myös oma aikaraja käyttövedelle. Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Käyttövesi jää alle suunnitellun lämpötilan"
+    },
+    "setup_check_power": {
+      "description": "{sensors} on näyttänyt {value} pumpun käydessä, enemmän kuin asettamasi suurin teho. Onko luku pumpun sähköteho, ja käyttääkö jokin muu samaa mittaria? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Lämpöpumppu ottaa enemmän tehoa kuin asetettu suurin teho"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: sama anturi on kahdessa paikassa, joissa on kuvaamassasi järjestelmässä eri vesi tai eri ilma. Onko toinen niistä väärä anturi, vai eikö välissä ole varaajaa tai venttiiliä? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Sama anturi on valittu kahdelle eri vedelle"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: nämä kaksi pysyvät {value} sisällä toisistaan pumpun käydessä, vaikka kuvaamassasi järjestelmässä niiden välissä on varaaja. Onko ensimmäinen pumpun omassa vedessä? Silloin suunnitelma pitää piiriä lämpimämpänä kuin se on. Valitse itse patteri- tai lattiapiirin anturi tai jätä kenttä tyhjäksi. Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Piirin paluuanturi seuraa lämpöpumpun omaa paluuta"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} on tyypillisesti {value} käyttöveden vähimmäislämpötilasta niinä tunteina, joina haluat lämmintä vettä. Onko se käyttövesivaraajan anturi, ja onko minimi oikein? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät.",
+      "title": "Käyttövesianturi näyttää paljon alle asettamasi minimin"
     }
   },
   "device": {

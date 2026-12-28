@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Snabb installation",
-        "description": "Berätta vad ditt system är så gör optimeraren resten. Nästa skärm erbjuder att läsa in en värmepumpsenhets entiteter: välj enheten och skicka för att se förslag som du kan redigera, eller lämna tomt för att hoppa över. Allt du lämnar här startar från ett vettigt standardvärde som du kan finjustera senare under Inställningar.",
+        "description": "Berätta vad ditt system är så gör optimeraren resten. Ett svar som en givare du valt redan ger är påslaget, och sparas först när du skickar. Allt du lämnar här startar från ett vettigt standardvärde som du kan finjustera senare under Inställningar.\n\n**Påslaget på grund av dina val**\n{proposed}",
         "data": {
           "two_zone": "Hus med två zoner",
           "buffer_tank": "Bufferttank",
@@ -810,7 +810,8 @@
           "modbus_prefill": "Förifyll från en värmepumpsenhet",
           "assistant": "AI-installationsassistent",
           "all_settings": "Alla inställningar som text",
-          "back": "Tillbaka"
+          "back": "Tillbaka",
+          "setup_check": "Inställningskontroll"
         }
       },
       "menu_comfort_hot_water": {
@@ -2281,6 +2282,20 @@
           "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma.",
           "zone_groups": "Sparar hela den föreslagna zonlistan; avmarkera för att behålla dina zoner som de är."
         }
+      },
+      "setup_check": {
+        "description": "Vad givarnas historik för de senaste tio dagarna säger om det som är inställt. Inget ändras här. En fråga visar vad som inte stämmer; skicka för att öppna sidorna den gäller.\n\n**Frågor**\n{question}\n\n**Stämmer**\n{fits}\n\n**Inte bedömt, och varför**\n{unchecked}\n\n**Föreslagna värden**\n{suggestions}",
+        "title": "Inställningskontroll"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Ja, spara det här värdet"
+        },
+        "data_description": {
+          "confirm": "Inget ändras om inte rutan är ikryssad: skickas den okryssad sparas inget."
+        },
+        "description": "{setting}\n\n- Uppmätt: {measured} {unit}\n- Inställt: {entered}\n- Källa: {source}{note}",
+        "title": "Använd föreslaget värde"
       }
     },
     "error": {
@@ -2598,6 +2613,65 @@
         "yes": "Ja",
         "no": "Nej"
       }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "kräver värmemätare eller COP-givare innan förslag ges",
+        "house_heat_loss": "Inlärd värmeförlust för hela huset",
+        "learned_max_kw": "Inlärt tak vid milt väder",
+        "learned_min_kw": "Inlärd lägsta effekt",
+        "not_set": "inte inställt",
+        "out_of_widget_range": "utanför tillåtet inställningsintervall",
+        "outlet_limit": "Varmaste vattnet under varmvattenkörningar",
+        "power": "Högsta uppmätta effekt (p99)",
+        "preset_disarm_note": "Detta stänger av härledning från byggnadssvaren så att de inte skriver över ditt värde senare.",
+        "scale_at_limit": "den inlärda korrigeringen nådde sin gräns; kontrollera byggnadssvaren först",
+        "still_learning": "behöver fler inlärda mätningar innan förslag ges",
+        "take_over": "Använd {value} för {setting}",
+        "transient_ceiling_cap": "behålls bara i planens intervall; sparas inte som permanent gräns"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "ett rum: vilket rum som helst kan vara svalast",
+        "ask_heater": "svara först om en elpatron går genom effektmätaren",
+        "blended_water": "en blandning av två vatten: alla värden däremellan är rätt",
+        "cooling_not_known": "okänt när pumpen kyler",
+        "duty_not_known": "okänt när pumpen gör varmvatten: välj givaren för pågående uppgift",
+        "fire_heated": "värms av en brasa, inte av pumpen",
+        "fire_not_recorded": "en kamin: när det brinner spelas inte in",
+        "heat_loss_typed": "värmeförlusten är inskriven, inte tagen från svaren om huset",
+        "heater_on_meter": "en elpatron går genom samma effektmätare",
+        "mains_water": "kallvattnet följer marken, inget här prövar det",
+        "may_be_one_water": "kan vara samma vatten: sitter givaren före eller efter en tank eller ventil?",
+        "near_the_end": "nära gränsen för vad som kan läras in, ingen ny fråga",
+        "no_floor_loop": "slingan är inte angiven som golvvärme",
+        "no_power_sensor": "kräver en effektgivare för värmepumpen",
+        "no_set_point": "kräver pumpens börvärde för varmvatten",
+        "no_tank_sensor": "kräver en varmvattengivare",
+        "not_known_when_asked": "okänt när varmvatten efterfrågades",
+        "plant_room_air": "luften runt tanken kan vara varm eller lika kall som ute",
+        "set_point": "ett börvärde, inte en uppmätt temperatur",
+        "still_learning": "värmeförlusten lärs fortfarande in",
+        "too_few_hours": "för få timmar inspelade",
+        "too_few_hours_since_change": "för få timmar sedan en inställning eller termostaten senast ändrades",
+        "too_few_runs": "för få varmvattenstarter inspelade",
+        "two_circuits": "den nedre kretsen går förbi ventilen, så det är två kretsar",
+        "unblended_tank_water": "slingan får tankvatten som ingen ventil blandar, så den får vara varm"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Värmeförlust, inlärd mot besvarad",
+        "hot_water_answer": "Reaktion när varmvatten startar",
+        "loop_level": "Golvslingans temperatur",
+        "order": "Varmare och kallare sida",
+        "outlet_limit": "Varmaste vattnet pumpen gör",
+        "power": "Högsta effekt",
+        "same_sensor": "Egen givare för varje vatten",
+        "same_water": "Slingans och pumpens vatten skilda åt",
+        "tank_level": "Varmvattnets temperatur"
+      }
     }
   },
   "issues": {
@@ -2744,14 +2818,6 @@
     "grid_fee_sign": {
       "title": "En konfigurerad nätavgift är negativ",
       "description": "Nätavgiftslagret innehåller en avgift på {rate} {currency}/kWh (från källan {source}). En överföringsavgift är en kostnad, så en negativ är nästan alltid ett teckenfel — och planen prissätter varje timme den gäller som subventionerad, och gynnar just de timmar nätbolaget tar betalt för. Ingenting ändras eller begränsas: planen fortsätter att prissätta med exakt det värde som konfigurerats. Rätta värdet på alternativsidan \"Överföringsavgifter och avtal\" (eller åtgärda avgiftssensorn) så försvinner meddelandet vid nästa planeringscykel."
-    },
-    "return_sensor_shared": {
-      "title": "Pumpens retur och golvslingans retur är samma givare",
-      "description": "{entity} är vald både som värmepumpens retur och som golvslingans retur. Anläggningen har en ackumulatortank eller en shunt mellan värmepumpen och golvet, så de två kan ha olika temperatur och en givare kan inte mäta båda. Då kan golvplattan bedömas som varmare eller kallare än den är och värmen planeras fel. Töm fältet för golvslingans returtemperatur under givarinställningarna, eller välj en givare i själva golvslingan. Om värmepumpen matar golvslingorna direkt är en givare rätt och du kan bortse från detta."
-    },
-    "floor_return_implausible": {
-      "title": "Returgivaren för golvvärmen visar långt varmare än någon golvslinga",
-      "description": "{entity} visar {reading} °C när rummet har {room} °C, mer än {bound} K över. Returvattnet från en golvslinga ligger bara några kelvin över rummet det värmer, så nästan alltid är det värmepumpens egen returgivare eller en ackumulatortanksgivare som angetts i fältet för golvvärmens retur. Ur det fältet uppskattar integrationen hur mycket värme plattan håller: ett så varmt värde fick planen att tro att plattan redan var full, och den planerade lite eller ingen värme fast rummen låg under målet. Tills meddelandet försvinner ignoreras värdet och plattan uppskattas av modellen, som utan givare. Välj under givaralternativen en givare i själva golvslingan, efter ackumulatortank eller shuntventil, eller lämna fältet tomt; meddelandet försvinner nästa cykel när värdet är rimligt."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
@@ -2930,6 +2996,42 @@
           "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser."
         }
       }
+    },
+    "setup_check_building": {
+      "description": "Den inlärda värmeförlusten är {value} den som yta, byggår, grund och stomme tillsammans ger, så långt programmet kan lära sig. Stämmer de fyra svaren? Ett renoverat hus hör till den period vars standard det nu uppfyller. Värme från en kamin utan givare, eller från många människor och apparater, gör också att den inlärda förlusten ser liten ut. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Huset förlorar inte värme som svaren om huset säger"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} ändras typiskt {value} när pumpen börjar göra varmvatten. Pumpens egna givare och varmvattentanken ska då bli varmare; en värmeslinga eller bufferttank bakom en tank eller ventil ska inte det. Är det rätt givare, och finns det en tank eller ventil mellan den och pumpen? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "En givare reagerar inte på varmvatten som dess plats borde"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: slingans retur är typiskt {value} över rummet. Är slingan golvvärme? Går den till radiatorer, ändra svaret om värme på nedervåningen. Är den golvvärme kan givaren sitta i pumpens eget vatten eller i en tank. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "En golvslinga är varmare än golvvärme blir"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: när pumpen värmer ska den första vara varmast, men den har varit den kallare (typisk skillnad {value}). Är de förväxlade, eller är en av dem en annan givare? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Två temperaturgivare ser ut att vara förväxlade"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: pumpen avslutar varmvattenkörningarna innan tanken når börvärdet den fått, och dess varmaste vatten är då {value} varje gång. Är det det varmaste vatten den kan göra? Ange då den temperaturen som pumpens högsta vattentemperatur, så räknar planen med den. Pumpen kan också ha en egen tidsgräns för varmvatten. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Varmvattnet stannar under den planerade temperaturen"
+    },
+    "setup_check_power": {
+      "description": "{sensors} har visat {value} medan pumpen gick, mer än den högsta effekt du angett. Är siffran pumpens elektriska effekt, och går något annat genom samma mätare? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Värmepumpen drar mer än den inställda högsta effekten"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: samma givare står på två ställen som har olika vatten, eller olika luft, i det system du beskrivit. Är en av dem fel givare, eller finns det ingen tank eller ventil emellan? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "En givare är vald för två olika vatten"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: de två håller sig inom {value} från varandra medan pumpen går, fast det står en tank emellan i det system du beskrivit. Sitter den första i pumpens eget vatten? Då tror planen att slingan är varmare än den är. Välj givaren i själva radiator- eller golvslingan, eller lämna fältet tomt. Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Slingans returgivare följer värmepumpens egen retur"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} ligger typiskt {value} från din lägsta varmvattentemperatur under de timmar du vill ha varmvatten. Är det givaren i varmvattentanken, och är minimumet rätt? Inget har ändrats. Sidan Inställningskontroll under Alternativ visar allt som hittats; meddelandet försvinner när inställningen ändras eller värdena stämmer.",
+      "title": "Varmvattengivaren visar långt under ditt minimum"
     }
   },
   "device": {
