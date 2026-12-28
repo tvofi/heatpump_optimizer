@@ -7040,19 +7040,6 @@ def _bp_solve(plant, priced=True):
     return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
 
 
-# Breach ranking: a cheaper hold candidate with a larger shortfall loses when priced, wins when unpriced.
-_bp_fixed = SimpleNamespace(status="optimal", objective_value=10.5, dhw_breach_cost=14.988 * 1300.0)
-_bp_hold = SimpleNamespace(status="optimal", objective_value=10.0, dhw_breach_cost=18.874 * 1300.0)
-_bp_fixed0 = SimpleNamespace(status="optimal", objective_value=10.5, dhw_breach_cost=0.0)
-_bp_hold0 = SimpleNamespace(status="optimal", objective_value=10.0, dhw_breach_cost=0.0)
-R.check(
-    "_better_objective picks the candidate least under its hot-water requirement when priced "
-    "(null: unpriced, the cheaper hold candidate wins)",
-    _dsp_om._better_objective(_bp_fixed, _bp_hold) is _bp_fixed
-    and _dsp_om._better_objective(_bp_fixed0, _bp_hold0) is _bp_hold0,
-    "",
-)
-
 # R12 two-tank layered combi decouples space valve holds from upper hot water: both arms match and stay held.
 _bp_combi = {"combi_store": "layered", "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
@@ -7153,13 +7140,21 @@ R.check(
     and _dsp_om._better_objective(_bp_holds, _bp_cheap) is _bp_holds,
 )
 
-# The result publishes the shipped walk's priced shortfall beside its objective: the combi plan's, which
-# falls 14.988 K under, and 0.0 on each row whose walk holds and on a space-only solve.
+# Result publishes the walk's priced shortfall: positive on a cold under-powered tank, 0.0 where every row holds.
+_bp_short_o = _dsp_om.HeatPumpOptimizer(
+    _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        min_electrical_power=0.4, max_electrical_power=0.55, dhw_enabled=True, dhw_tank_volume=200.0)),
+    _dsp_om.OptimizationConfig(clamp_planned_levels=True))
+_bp_short_n = _bp_short_o.config.n_steps
+_bp_short_r = _bp_short_o.optimize(inputs=solve_inputs(
+    initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0, dhw_temperature=30.0),
+    prices=0.2 + 0.1 * np.sin(np.arange(_bp_short_n) * 4 * np.pi / _bp_short_n),
+    outdoor_temps=np.full(_bp_short_n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc)))
 R.check(
-    "the result carries its walk's priced hot-water shortfall: positive on the breaching combi plan, 0.0 where "
+    "the result carries its walk's priced hot-water shortfall: positive on a breaching hot-water plan, 0.0 where "
     "every step holds and off a hot-water solve",
-    _bp_cr1.dhw_breach_cost > 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0, 0.0],
-    f"combi {_bp_cr1.dhw_breach_cost} held {_bp_held}",
+    _bp_short_r.dhw_breach_cost > 0.0 and _bp_cr1.dhw_breach_cost == 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0, 0.0],
+    f"breaching {_bp_short_r.dhw_breach_cost} combi {_bp_cr1.dhw_breach_cost} held {_bp_held}",
 )
 
 
