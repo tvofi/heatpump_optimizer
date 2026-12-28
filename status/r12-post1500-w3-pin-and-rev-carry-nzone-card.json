@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T19:14:28Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T19:25:07Z",
+  "note": "timeout: mutation_table.py --scope changed --pin-killed --scripts tests/features_surface.py exited -1 after ~10m"
 }
