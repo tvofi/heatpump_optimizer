@@ -1075,7 +1075,7 @@ await block('the scoped round driver', async () => {
   if (!blk) return
   t('the dispatch block draws on no randomness and no clock', !/Math\.random|Date\b|performance\.now|crypto/.test(blk[0]), 'found one')
   t('and no planSeats: seats come from the scopes, not a rotation over the ledger', !/planSeats/.test(rd), 'audit-find.js still names planSeats')
-  const D = new Function(`${blk[0]}\nreturn { seatsFromScopes, BOXES, CHROMIUM, boxGaps, ownerOnlyOf: typeof ownerOnlyOf === 'function' ? ownerOnlyOf : undefined, carryOf: typeof carryOf === 'function' ? carryOf : undefined, seatCarry: typeof seatCarry === 'function' ? seatCarry : undefined, denominatorGaps: typeof denominatorGaps === 'function' ? denominatorGaps : undefined }`)()
+  const D = new Function(`${blk[0]}\nreturn { seatsFromScopes, BOXES, CHROMIUM, boxGaps, pairedDimsOf: typeof pairedDimsOf === 'function' ? pairedDimsOf : undefined, ownerOnlyOf: typeof ownerOnlyOf === 'function' ? ownerOnlyOf : undefined, carryOf: typeof carryOf === 'function' ? carryOf : undefined, seatCarry: typeof seatCarry === 'function' ? seatCarry : undefined, denominatorGaps: typeof denominatorGaps === 'function' ? denominatorGaps : undefined }`)()
   // The denominator is unconditional (COMMON.md; tvofi 2026-11-13): the schema's
   // coverage rows require it AND the driver enforces it. Each half is read from
   // its own file, so dropping `enumerator` from the schema and the driver's
@@ -1143,15 +1143,16 @@ await block('the scoped round driver', async () => {
   const PREP = { exportDir: '/x', worktrees: Object.fromEntries(fileSeats.filter((id) => isoDims.has(id.split('-')[0])).map((id) => [id, `/w/${id}`])), python: 'py', rotation_ok: true, scopes_ok: true, scopes_rc: 0, scopes_out: 'ok' }
   // A closed denominator for a seat: one row per step it owns, every carried item answered examined.
   const closed = (id, args) => {
-    const seat = D.seatsFromScopes(args.scopes, id.split('-')[0]).find((x) => x.id === id)
+    const baseId = String(id).replace(/-twin$/, '')
+    const seat = D.seatsFromScopes(args.scopes, baseId.split('-')[0]).find((x) => x.id === baseId)
     if (!seat) return []
     const carry = D.seatCarry(args.rotation, args.round, seat)
     return seat.steps.map((m) => ({ step: `${seat.dim}.${m}`, enumerator: 'stub-enumerator', universe: 1, examined: 1, not_reached: [], redispatched: carry.filter((c) => c.step === m).map((c) => ({ item: c.id, state: 'examined' })), evidence: 'stub' }))
   }
-  const drive = async (args, { prep = {}, report = () => ({}), nullSeats = [], leadsOut = {}, gather } = {}) => {
+  const drive = async (args, { prep = {}, report = () => ({}), nullSeats = [], leadsOut = {}, gather, src = rbody } = {}) => {
     const calls = []
     const agent = async (prompt, o) => {
-      calls.push({ label: o.label, prompt, schema: o.schema })
+      calls.push({ label: o.label, model: o.model, prompt, schema: o.schema })
       if (o.label === 'prepare') return { ...PREP, ...prep }
       if (o.label === 'gather' && gather) return gather(prompt)
       if (o.label === 'gather') return { reports: Object.fromEntries(fileSeats.map((id) => [id, { dimension: id.split('-')[0], report_path: `/r/${id}`, coverage: closed(id, args), unfinished: [], findings: [], non_findings: [], harnesses: [], leads: [], ...report(id) }])), absent_boxes: [] }
@@ -1162,7 +1163,7 @@ await block('the scoped round driver', async () => {
       if (o.label.startsWith('collect-')) return { branch: 'b', commit: 'c' }
       return { dimension: o.label.split('-')[0], report_path: `/r/${o.label}`, coverage: closed(o.label, args), unfinished: [], findings: [], non_findings: [], harnesses: [], leads: [], ...report(o.label) }
     }
-    const fn = new Function('agent', 'log', 'phase', 'pipeline', 'args', `return (async () => { ${rbody} })()`)
+    const fn = new Function('agent', 'log', 'phase', 'pipeline', 'args', `return (async () => { ${src} })()`)
     let out, error = ''
     const logs = []
     try { out = await fn(agent, (m) => logs.push(m), () => {}, (items, f) => Promise.all(items.map((x) => f(x))), args) } catch (e) { error = e.message }
@@ -1441,6 +1442,94 @@ await block('the scoped round driver', async () => {
     t(`a carried item of a step ${sh?.ss.length} seats own (${sh?.d}.${sh?.m}) leaves the ledger once the seat holding its cell (${last}) examined it`,
       !!sh && held.error === '' && J(held.missing) === J([]) && J(held.nr) === J([]), J(held))
     t('...and stays, once, when no owner examined it (null control)', !!sh && none1.error === '' && J(none1.nr) === J([sh.item]), J(none1))
+
+    // Two-finder pairing from round 13 (tvofi 2026-12-26; finder_overlap.py):
+    // product dimensions dispatch an isolated twin per area (`<seat>-twin`),
+    // D5/D6/D11/D13 keep one finder unless `ask_two` requests them, DX0 never pairs.
+    const pairedDims = D.pairedDimsOf(scopes)
+    const expectedPaired = pubDims.filter((d) => !['D5', 'D6', 'D11', 'D13'].includes(d))
+    t('pairedDimsOf selects product dimensions only and excludes D5, D6, D11, D13 and owner_only DX0',
+      J(pairedDims) === J(expectedPaired.sort()), J(pairedDims))
+    const twinWorktrees = Object.fromEntries(fileSeats.filter((id) => isoDims.has(id.split('-')[0])).map((id) => [`${id}-twin`, `/w/${id}-twin`]))
+    const twinPrep = { worktrees: { ...PREP.worktrees, ...twinWorktrees } }
+    const expectedTwins = pairedDims.flatMap((d) => Object.keys(scopes[d].seats).map((k) => `${d}-${k}-twin`))
+    const r13 = await drive({ ...base, round: 13 }, { prep: twinPrep })
+    const twins13 = r13.labels.filter((l) => l.endsWith('-twin'))
+    t(`round 13 dispatches ${expectedTwins.length} twin finder(s) across product dims, and none for D5/D6/D11/D13/DX0`,
+      r13.error === '' && J([...twins13].sort()) === J([...expectedTwins].sort()) && !twins13.some((l) => /^(D5|D6|D11|D13|DX0)-/.test(l)),
+      r13.error || J(twins13))
+    const d1s1 = r13.calls.find((c) => c.label === 'D1-s1')?.prompt ?? ''
+    const d1s1Twin = r13.calls.find((c) => c.label === 'D1-s1-twin')?.prompt ?? ''
+    const d0s1 = r13.calls.find((c) => c.label === 'D0-s1')?.prompt ?? ''
+    const d0s1Twin = r13.calls.find((c) => c.label === 'D0-s1-twin')?.prompt ?? ''
+    t('twin receives reversed brief and step order under same-model default, independent directory, separate worktree if isolated, and ids 71..99',
+      d1s1.includes('D1-s1-01, -02') && d1s1Twin.includes('71..99') && d1s1Twin.includes('D1/s1-twin/REPORT') && d1s1Twin.includes('Read dev/governance/dimensions/D1.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md') && d1s1Twin.includes('D1/s1/') && d0s1.includes('/w/D0-s1') && d0s1Twin.includes('/w/D0-s1-twin'),
+      d1s1Twin.slice(0, 400))
+    const diffModels = await drive({ ...base, round: 13, pair_models: { 'D1-s1': { a: 'opus', b: 'sonnet' } } }, { prep: twinPrep })
+    const diffA = diffModels.calls.find((c) => c.label === 'D1-s1')
+    const diffTwinCall = diffModels.calls.find((c) => c.label === 'D1-s1-twin')
+    const diffTwin = diffTwinCall?.prompt ?? ''
+    t('...and keeps normal brief/step order when pair_models assigns distinct models (null control)',
+      diffTwin.includes('Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/D1.md, then dev/audit/README.md') && diffTwin.includes('71..99'), diffTwin.slice(0, 400))
+    t('pair_models passes configured model option to agent() for both seat A and twin, and leaves unpaired/default seats unset',
+      diffA?.model === 'opus' && diffTwinCall?.model === 'sonnet' &&
+      diffModels.calls.find((c) => c.label === 'D5-s1')?.model === undefined &&
+      r13.calls.find((c) => c.label === 'D1-s1')?.model === undefined &&
+      r13.calls.find((c) => c.label === 'D1-s1-twin')?.model === undefined,
+      J({ a: diffA?.model, b: diffTwinCall?.model, d5: diffModels.calls.find((c) => c.label === 'D5-s1')?.model }))
+    const askD5 = await drive({ ...base, round: 13, ask_two: ['D5', 'DX0'] }, { prep: twinPrep })
+    const d5Twins = askD5.labels.filter((l) => l.startsWith('D5-') && l.endsWith('-twin'))
+    t('ask_two pairs D5 seats when requested, and never pairs owner-only DX0',
+      askD5.error === '' && d5Twins.length === Object.keys(scopes.D5.seats).length && !askD5.labels.some((l) => l.startsWith('DX0-')),
+      askD5.error || J(d5Twins))
+    const badTwinId = await drive({ ...base, round: 13 }, { prep: twinPrep, report: (l) => (l === 'D1-s1-twin' ? { findings: [{ id: 'D1-s1-01', scope: 'D1-s1', class_guess: 'new', step: 'D1.M1', severity: 'low', title: 'collide' }] } : {}) })
+    t('a twin finding rejected unless numbered 71..99 under scope, keeping twin ids disjoint from seat A',
+      J(badTwinId.out?.intake_rejected?.map((r) => r.id) ?? []) === J(['D1-s1-01']) || badTwinId.calls.find((c) => c.label === 'intake')?.prompt.includes('"id":"D1-s1-01"') && /must be numbered 71\.\.99/.test(badTwinId.calls.find((c) => c.label === 'intake')?.prompt ?? ''),
+      badTwinId.calls.find((c) => c.label === 'intake')?.prompt.slice(-400) ?? badTwinId.error)
+    const fObj = (fid, title = 't') => ({ id: fid, scope: 'D1-s1', class_guess: 'new', step: 'D1.M1', severity: 'low', title })
+    const accJson = (res) => JSON.parse(res.calls.find((c) => c.label === 'intake')?.prompt.match(/The accepted findings: (\[.*?\]); the reports:/)?.[1] ?? '[]')
+    const badSeatAId = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-71', 'from-a')] } : l === 'D1-s1-twin' ? { findings: [fObj('D1-s1-71', 'from-b')] } : {}),
+    })
+    const accA = accJson(badSeatAId)
+    t('seat A finding ids >= TWIN_FROM (71) are rejected at intake, preventing seat A vs twin id collisions',
+      badSeatAId.out?.rejected?.length === 1 && badSeatAId.out?.rejected?.[0]?.seat === 'D1-s1' &&
+      badSeatAId.out?.rejected?.[0]?.id === 'D1-s1-71' && /01\.\.70/.test(badSeatAId.out?.rejected?.[0]?.reason ?? '') &&
+      accA.length === 1 && accA[0].seat === 'D1-s1-twin' && accA[0].title === 'from-b',
+      J({ rejected: badSeatAId.out?.rejected, accA }))
+    const dupId = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-01', 'first'), fObj('D1-s1-01', 'second')] } : {}),
+    })
+    const accDup = accJson(dupId)
+    t('duplicate finding ids are rejected at intake rather than forwarded twice',
+      dupId.out?.rejected?.length === 1 && dupId.out?.rejected?.[0]?.id === 'D1-s1-01' &&
+      /duplicate|collides/i.test(dupId.out?.rejected?.[0]?.reason ?? '') &&
+      accDup.length === 1 && accDup[0].title === 'first',
+      J({ rejected: dupId.out?.rejected, accDup }))
+    const mutNoModel = await drive({ ...base, round: 13, pair_models: { 'D1-s1': { a: 'opus', b: 'sonnet' } } }, {
+      prep: twinPrep,
+      src: rbody.replace('...(model ? { model } : {}), label: seat.id', 'label: seat.id'),
+    })
+    t('mutant killed: omitting model option in agent() drops pair_models model forwarding',
+      mutNoModel.calls.find((c) => c.label === 'D1-s1')?.model === undefined &&
+      mutNoModel.calls.find((c) => c.label === 'D1-s1-twin')?.model === undefined,
+      J(mutNoModel.calls.find((c) => c.label === 'D1-s1')?.model))
+    const mutNoSeatABound = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      src: rbody.replace('!s.isTwin && !(Number.isInteger(num) && num >= 1 && num < TWIN_FROM)', 'false'),
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-71', 'from-a')] } : {}),
+    })
+    t('mutant killed: dropping seat A id < TWIN_FROM check admits D1-s1-71 from seat A',
+      (mutNoSeatABound.out?.rejected ?? []).length === 0, J(mutNoSeatABound.out?.rejected))
+    const mutNoDupCheck = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      src: rbody.replace('else if (seenIds.has(f.id))', 'else if (false)'),
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-01', 'first'), fObj('D1-s1-01', 'second')] } : {}),
+    })
+    t('mutant killed: dropping seenIds check admits duplicate finding ids',
+      (mutNoDupCheck.out?.rejected ?? []).length === 0, J(mutNoDupCheck.out?.rejected))
 
   })
 })
