@@ -33,17 +33,17 @@ Each optimization produces two outputs for the controller:
   power for that step.
 
 The displace schedule is derived from the power schedule, not chosen
-separately: planned power is normalised against the pump's min and max, mapped
-onto the configured displace range, given a weather anticipation bias over the
-first eight hours (wind and rain push it up, expected sun pulls it down), and
-nudged up slightly below 0 °C outdoors. The result is then passed through the
+separately. Planned power is normalised against the pump's min and max and
+mapped onto the configured displace range. It then receives a weather
+anticipation bias over the first eight hours (wind and rain push it up, expected
+sun pulls it down) and a slight nudge below 0 °C outdoors. The result is then passed through the
 same first-order lag the controller itself is assumed to have, so the optimizer
 never asks for a change faster than the loop can follow.
 
 Before publishing, the coordinator adds the learned heat-curve bias if curve
-learning is enabled (it may only cool an over-hot curve, never heat, and is
-clamped well inside your configured range), clamps the result to your
-configured range, and rounds to a whole number. The rounding applies to every
+learning is enabled, clamps the result to your configured range, and rounds to
+a whole number. That bias may only cool an over-hot curve, never heat, and is
+clamped well inside your configured range. The rounding applies to every
 way, not only the controller that needs it: the ECL110, the first controller
 this was built for, takes integers.
 
@@ -96,21 +96,20 @@ bare number, or a JSON object carrying `displace` (or `command.displace`) and
 optionally `effective_displace`, which overrides the modelled value below.
 
 Publishing goes through Home Assistant's own `mqtt.publish` service, so the
-MQTT integration has to be set up. The topics have no shipped
-default: each one is exactly what you stored, an empty or absent topic leaves
-that arm off, and nothing is published or subscribed until a topic is set —
-so an install whose controller takes nothing over MQTT never touches these
-topics at all.
+MQTT integration has to be set up. The topics have no shipped default: each one is exactly what you stored, and
+an empty or absent topic leaves that arm off. Nothing is published or
+subscribed until a topic is set, so an install whose controller takes nothing
+over MQTT never touches these topics at all.
 
 ## Options
 
 All fourteen settings live on the options page **Heat curve control**, under
 *Heating system & building*: the eight below, the three of the
 [offset entity](#without-mqtt-a-number-entity), and three more shown only when
-that entity is a stored curve parameter. They are not asked during
-initial setup, because only owners of such a controller can answer them; installs that never open the
-page run no heat-curve surface at all — the topic options below suggest empty and
-a topic only exists once you store one.
+that entity is a stored curve parameter. They are not asked during initial setup, because only owners of such a
+controller can answer them. Installs that never open the page run no
+heat-curve surface at all; the topic options below suggest empty and a topic
+only exists once you store one.
 
 The `ecl110_` prefix on the option keys is historical, from when MQTT to an
 ECL110 was the only way. The topics, quality of service and retain apply to
@@ -134,8 +133,11 @@ They bound both the plan and every override, including the peak guard's.
 
 ## Sensors
 
-Two sensors report the displace, whichever way it goes out. Both follow the
-MQTT topics and the entity: with none stored they are **unavailable and disabled by default**, and because heat-curve settings are configured only on the **Heat curve control** options page (not during initial setup), both start disabled on every new install until you enable them from the integration's device page. Both are **diagnostic**, so they sit with the other advisories there.
+Two sensors report the displace, whichever way it goes out. Both follow the MQTT topics and the entity: with none stored they are
+**unavailable and disabled by default**. Because heat-curve settings live only
+on the **Heat curve control** options page (not during initial setup), both
+start disabled on every new install until you enable them from the
+integration's device page. Both are **diagnostic**, so they sit with the other advisories there.
 
 | Sensor | Unit | What it shows |
 |---|---|---|
@@ -144,16 +146,15 @@ MQTT topics and the entity: with none stored they are **unavailable and disabled
 
 ## PI/PID dynamics
 
-A weather-compensated controller does not jump to a new offset. The ECL110's
-manual, for one, documents PI-style loop dynamics, and the integration assumes
-the same of every controller: a commanded shift arrives gradually, and treating
-the command as if it took effect instantly would make the thermal model expect
-heat that has not been delivered yet.
+A weather-compensated controller does not jump to a new offset. The ECL110's manual documents PI-style loop dynamics, and the integration
+assumes the same of every controller. A commanded shift arrives gradually;
+treating the command as instant would make the thermal model expect heat that
+has not been delivered yet.
 
 The integration models this as a first-order lag with the time constant you
-configure: at each update, the effective displace moves a fraction
-`time since the last update / time constant` of the remaining distance toward
-the command, and the result is clamped to the same min/max range. That modelled value is what
+configure. At each update, the effective displace moves a fraction `time since
+the last update / time constant` of the remaining distance toward the command,
+and the result is clamped to the same min/max range. That modelled value is what
 **Heat-Curve Effective Displace** publishes, and it is replaced by the controller's
 own figure whenever a status payload reports `effective_displace`.
 
@@ -191,19 +192,18 @@ temperature difference in the entity's own unit: kelvin, °C or no unit as is,
 °F times 9/5; any other unit is refused. It is bounded to
 ±**Largest offset written to the entity** (default 3 K, 0.5 to 5 K) and to the
 entity's own range; where the entity's range is the narrower one, the value
-saturates and a warning is logged once. The 3 K default and its 5 K ceiling
-come from an earlier web survey of controller documentation (sources marked
-inline below; no copy of that survey is stored in this repository): ±5 K is the user heating correction a
-Luxtronik controller offers *[documented, a third-party app's docs]*, and 3 K is
-an *[estimate]* between that and the +1 to +2 offset steps an SG-Ready boost
-uses on NIBE *[documented]*. No source states a generic value.
+saturates and a warning is logged once. The 3 K default and its 5 K ceiling come from an earlier web survey of
+controller documentation (sources marked inline below; no copy of that survey
+is stored in this repository). A ±5 K range is the user heating correction a Luxtronik controller offers *[documented, a third-party app's docs]*. 3 K is an
+*[estimate]* between that and the +1 to +2 offset steps an SG-Ready boost uses
+on NIBE *[documented]*. No source states a generic value.
 
 **How often.** Nothing is written while the entity already reads the target
-(within half its step). Each write is recorded: a reading that still differs
-within 90 s proves nothing; after that one more write is sent, and if the
-entity still does not hold it a warning is logged and that value is sent
-again only every 6 hours, until the target changes or the reading matches, so
-a controller that accepts writes again is written without you acting. More than
+(within half its step). Each write is recorded, and a reading that still differs within 90 s proves
+nothing. After that one more write is sent. If the entity still does not hold
+it, a warning is logged and that value is resent only every 6 hours until the
+target changes or the reading matches, so a recovering controller resumes
+without you acting. More than
 2 × 1440 / *optimization interval* writes in 24 hours (96 at the default 30
 minutes) is treated as a loop bug: refused and logged. An entity that is
 missing, unavailable, of another domain or unit, or whose service call
@@ -225,16 +225,14 @@ off or unload after the next start. A write back that fails is logged and kept
 for the next off or unload.
 
 **Example: a Luxtronik controller with the SHI interface** (alpha innotec,
-Novelan and others). python-luxtronik (Bouni/python-luxtronik at
+Novelan and others). `python-luxtronik` (Bouni/python-luxtronik at
 `02afea84bd5bf3ee87445de6f2a42b8029983169`) describes the SHI holding
-`heating_offset` as an offset applied to the current return-temperature
-set-point, volatile, and in effect only while the SHI heating mode is
-`offset`; the `luxtronik_shi` integration exposes it as a number in K, −20 to
-20, step 0.5. Measured by one user on one installation (an alpha innotec
-LWDV 91-1/3, 2026-11-07):
-+2 K raised the return target from 27.7 °C to 29.7 °C at that operating point,
-and the same user reports +1 K giving exactly +1 K at another outdoor
-temperature, so on that installation it behaves as a parallel shift. The optimizer does not own the heating mode: after a controller
+`heating_offset` as a volatile offset on the current return-temperature
+set-point, active only in SHI heating mode `offset`. The `luxtronik_shi`
+integration exposes it as a number in K, −20 to 20, step 0.5. Measured by one user on one installation (an alpha innotec LWDV 91-1/3,
+2026-11-07), +2 K raised the return target from 27.7 °C to 29.7 °C at that
+operating point. The same user reports +1 K giving exactly +1 K at another
+outdoor temperature, so on that installation it behaves as a parallel shift. The optimizer does not own the heating mode: after a controller
 restart the mode can fall back to off, the offset reads back as written, and it
 has no effect, which the integration cannot detect. Check the mode after a
 controller restart. The heating-curve parameters themselves (the end point,
@@ -253,55 +251,51 @@ python-luxtronik's README states that parameter writes go to the controller's
 NAND memory while the SHI offset registers are volatile *[documented]*.
 
 **The baseline.** Before its first write the optimizer reads the entity and
-records that value, with the entity it was read from, in its own store. That
-recorded value is the baseline: every write is the baseline plus the displace,
-as a difference in the entity's unit (°F times 9/5), in whole steps of the
-entity, never more than **Largest displacement of a stored parameter** away
-from the baseline (default 3 K, 0.5 to 5 K) and never outside the entity's own
-range. A restart keeps the baseline, so a value the optimizer wrote is never
+records that value, with the entity it was read from, in its own store. That recorded value is the baseline. Every write is the baseline plus the
+displace, in the entity's unit (°F times 9/5) and in whole entity steps. It
+stays within **Largest displacement of a stored parameter** of the baseline
+(default 3 K, 0.5 to 5 K) and inside the entity's own range. A restart keeps the baseline, so a value the optimizer wrote is never
 mistaken for yours. The entity must read a value inside its own range when you
 save the page, and at every write; otherwise nothing is written.
 
 **Your own change wins.** If the entity, after a write and its 90 s grace,
-reads neither what the optimizer wrote nor what it read before that write, the
-change is yours: the baseline moves by the same amount, logged once, and the
-optimizer keeps displacing from there. A change that would move the baseline
-outside the entity's own range moves it to that range's edge instead, so the
-write back on off is always a value the entity accepts; the optimizer then
-displaces from that edge, which can write over part of your change. A reading still at the value before the
-write is a write that did not land: it is sent once more, and if it still
-does not land a warning is logged and that value is sent again only every 6
-hours, counted on the wall clock across a restart, until the target changes
-or the reading matches. A service call that fails is not counted as a write
+reads neither what the optimizer wrote nor what it read before, the change is
+yours. The baseline moves by the same amount, logged once, and the optimizer
+keeps displacing from there. A change that would move the baseline outside the entity's own range moves it
+to that range's edge instead, so the write back on off is always accepted. The
+optimizer then displaces from that edge, which can write over part of your
+change. A reading still at the value before the write did not land, so it is sent once
+more. If it still does not land, a warning is logged and that value is resent
+only every 6 hours (on the wall clock across restarts) until the target
+changes or the reading matches. A service call that fails is not counted as a write
 that did not land.
 
 **How often.** Nothing is written while the entity already reads the target.
 After a write, the next waits at least **Least time between writes to a stored
 parameter** (default 60 min, 15 min to 6 h), counted on the wall clock so it
-holds across a restart. Writes in one local day, the write back on off
-included, are capped at **Most writes a day to a stored parameter** (default
-12, 0 to 48), and one is always kept back for that write back: a displace that
-would leave none is refused, logged once a day. 0 writes nothing at all, and
+holds across a restart. Writes in one local day, including the write back on off, are capped at **Most
+writes a day to a stored parameter** (default 12, 0 to 48). One write is
+always reserved for that write back; a displace that would leave none is
+refused and logged once a day. 0 writes nothing at all, and
 neither does 1: its one write is the one kept back. The
 offset kind's 24-hour loop guard does not apply to this kind; the daily cap
 replaces it.
 
 **Turning it off.** Switching the optimizer off, and every unload (a reload
 after an options change, or a disable), writes the baseline back to the entity
-it was read from, even if you have since named another entity or cleared it;
-the new entity is only read and written after that. Home Assistant stopping or
+it was read from. That happens even if you have since named another entity or
+cleared it; the new entity is read and written only after that. Home Assistant stopping or
 restarting writes nothing: the entity keeps the last value, and the baseline is
 kept for the next off or unload. A write back that fails is logged, kept, and tried again at the next off
 or unload. Removing the integration writes nothing: if a baseline is still
 owed then, a warning names the entity and the value to set by hand.
 
-**Where the defaults come from.** An earlier web survey of controller documentation
-(not stored as a file in this repository;
-*[documented]*, *[forum]*, *[estimate]*, *[snippet only]* and, below,
-*[measured]* mark the evidence)
-found no manufacturer endurance figure for a generic curve parameter, so these
-rest partly on forum posts and estimates; lower them if your controller's maker
-documents a quota.
+**Where the defaults come from.** An earlier web survey of controller
+documentation (not stored in this repository; *[documented]*, *[forum]*,
+*[estimate]*, *[snippet only]* and *[measured]* mark the evidence) found no
+manufacturer endurance figure for a generic curve parameter. These defaults
+therefore rest partly on forum posts and estimates; lower them if your
+controller's maker documents a quota.
 
 - Band, 3 K: Luxtronik's own user heating correction is ±5 K (Homey Luxtronik
   app *[documented, third party]*), so 5 K is the maximum; NIBE's SG-Ready
@@ -311,42 +305,40 @@ documents a quota.
 - Writes a day, 12: the only manufacturer write quota found is Daikin's 7000
   control commands a year, about 19 a day (Daikin EKMBDXA design guide, quoted
   on a forum *[forum]*, and the budulinek Daikin-P1P2 gateway's docs
-  *[documented]*); 12 a day for 15 years is 66 % of a 100 000-cycle SLC NAND
-  cell (Micron datasheet *[documented]*); choosing 12 rather than 19 rests on
-  wear levelling *[estimate]*. That is six shift-and-return episodes a day.
+  *[documented]*). At 12 a day for 15 years, that is 66 % of a 100 000-cycle
+  SLC NAND cell (Micron datasheet *[documented]*). Choosing 12 rather than 19
+  rests on wear levelling *[estimate]*. That is six shift-and-return episodes a day.
   48 is above Daikin's quota. A NIBE figure of one million writes per
   position *[forum, snippet only]* and ioBroker write counts *[forum, snippet
   only]* could not be verified; nothing was found for Vaillant, Stiebel
   Eltron, Mitsubishi or Panasonic.
 - Dwell, 60 min: about three response times of a radiator system, which warms
-  in 10 to 20 minutes (enpal.de *[forum]*); SG-Ready's 10-minute minimum
-  (gridx.ai *[documented, secondary]*) is below the 15-minute floor; a floor
+  in 10 to 20 minutes (enpal.de *[forum]*). SG-Ready's 10-minute minimum
+  (gridx.ai *[documented, secondary]*) is below the 15-minute floor. A floor
   heating system responds in 2 to 3 hours (GWF Stuttgart sheet *[forum]*), so
   the range reaches 6 h.
 
 **A stored curve parameter is rarely a parallel shift.** Kind *persistent*
 writes the baseline plus the displace, which moves the water target by the
 displace only if the parameter shifts the whole curve. Many controllers' curve
-settings are not shifts. On a Luxtronik (controller firmware V3.92.3, from one
-outside contributor's static analysis of its heating-curve function) the
-two curve parameters are the end point E and the *Parallelverschiebung* F,
-5 to 35 °C, and the target at outdoor temperature T is
+settings are not shifts. On a Luxtronik (firmware V3.92.3, from one outside contributor's static
+analysis of its heating-curve function), the two curve parameters are end
+point E and *Parallelverschiebung* F (5 to 35 °C). The target at outdoor
+temperature T is
 
     F + (E − 20) × (F − T) / (20 − (T − F) / 2)
 
 before the circuit's minimum and maximum clamp it (the return target for the
 heating circuit, the flow target for a mixing circuit). T is the instantaneous
-outdoor temperature, not the controller's averaged one. A controlled test on
-one install (Bankaifan: firmware V3.92.3, an LWDV 91-1/3, the optimizer off)
-read the return target at five E/F pairs within 0.1 K of the formula
-*[measured]*; at E/F 30/22 and an outdoor 8.25 °C the formula gives 27.12 °C
-against 27.1 °C read, where the averaged 6.5 °C would give 27.59 °C. F is the outdoor
+outdoor temperature, not the controller's averaged one. A controlled test on one install (Bankaifan: firmware V3.92.3, an LWDV 91-1/3,
+optimizer off) read the return target at five E/F pairs within 0.1 K of the
+formula *[measured]*. At E/F 30/22 and outdoor 8.25 °C the formula gives
+27.12 °C against 27.1 °C read, where the averaged 6.5 °C would give 27.59 °C. F is the outdoor
 temperature at which the target equals the outdoor temperature, and moving it
 changes the slope too: it is neither a parallel shift nor a foot point the
-curve turns about. With E = 30, raising F from 22 to 23 °C raises the target
-by 1.15 K at −10 °C, 1.25 K at 6 °C and 1.35 K at 15 °C, so a displace d
-written to F moves the return target by more than d, by an amount that varies
-with the outdoor temperature. On a Luxtronik, use kind *offset* on the SHI
+curve turns about. With E = 30, raising F from 22 to 23 °C raises the target by 1.15 K at −10 °C,
+1.25 K at 6 °C and 1.35 K at 15 °C. A displace d written to F therefore moves
+the return target by more than d, varying with the outdoor temperature. On a Luxtronik, use kind *offset* on the SHI
 heating offset, which is the parallel shift (above); kind *persistent* on F
 over-shifts. Whether another controller's stored setting is a true parallel
 shift was not measured here.
