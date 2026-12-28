@@ -7330,7 +7330,8 @@ R.check(
 def _bp_derate_booked():
     cfg = dict(_cc_golden.SCENARIOS["extreme_prices"])
     cfg["param_overrides"] = {**(cfg.get("param_overrides") or {}), "cop_partload_derate": 0.3,
-                              "buffer_tank_volume": 300.0, "mixing_valve_mode": "smart_write"}
+                              "buffer_tank_volume": 300.0, "mixing_valve_mode": "smart_write",
+                              "valve_write_configured": True}
     cfg["opt_overrides"] = {**(cfg.get("opt_overrides") or {}), "price_weight": 2.0}
     seen_arms, seen_res, kept_opt = [], [], {}
     real_lo, real_bo, real_opt = _dsp_om._lowest_arm, _dsp_om._better_objective, _dsp_om.HeatPumpOptimizer.optimize
