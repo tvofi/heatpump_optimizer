@@ -1,6 +1,12 @@
 {
   "job_id": "r12-post1500-w3-hotfix-runner-calibrated-limits-and-redos",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:40:53Z"
+  "updated_at": "2026-12-28T18:53:27Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-hotfix-runner-calibrated-limits-and-redos",
+    "refs/heads/handoff-body/r12-hotfix-runner-calibrated-limits-and-redos",
+    "refs/heads/probe/hotfix-runner-calibrated-49bfdc79"
+  ],
+  "note": "Done (handoff@11731e3db048, body@0c0265c8029d, summary@a961da5ed770). BLAS-class stress_budgets, loop_ref_ms replay classes (job 161885683758 stored in COST_LOOP_ONLY_DRAWS without fabricating missing cols), runner-speed-aware coverage/gate_lock timeouts, and O(n) _has_git_restore replacing _GIT_RESTORES. All self-tests and structure.py PASS."
 }
