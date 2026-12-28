@@ -21646,6 +21646,25 @@ import debug_ingest as _dbg_ingest  # noqa: E402
 import debug_replay as _dbg_replay  # noqa: E402
 import dbg_bundle_gen as _dbg_gen  # noqa: E402
 import release_speed as _release_speed  # noqa: E402
+import install_replay as _install_replay  # noqa: E402
+
+# R12-OWNER-INSTALL-REPLAY: the replay itself needs two trees and is run by
+# hand (--self-test); what holds on the register and the refusals holds here.
+_ir_described = _install_replay.load_register()["described"]
+_ir_refused = {
+    d["install"]: errs for d in _ir_described
+    for day in _install_replay.DAYS
+    if (errs := _install_replay.validator_errors(_install_replay.materialize(
+        _install_replay.settings(d["config"], day))[0]))}
+R.check("install replay: every described install passes the options flow's validators, every day",
+        bool(_ir_described) and not _ir_refused, str(_ir_refused))
+_ir_row = {"plan": dict.fromkeys(_install_replay.FIGURES, 1.0)}
+_ir_rows = {("a", "plain@30"): _ir_row, ("b", "plain@30"): _ir_row, ("a", "away@30"): _ir_row}
+R.check("install replay: equal houses are suspect and a day that moves nothing is named",
+        len(_install_replay.suspects(_ir_rows)) == 1 and len(_install_replay.no_effect(_ir_rows)) == 1)
+R.check("install replay: an unread key and a changed value refuse a row, a matching one does not",
+        [len(_install_replay.settings_proof_from({"read": read, "held": held}, {"k": 1.0}, ["k"]))
+         for read, held in (([], {}), (["k"], {"k": 2.0}), (["k"], {"k": 1.0}))] == [1, 1, 0])
 
 # The scoped gate refuses to skip anything when a changed file is in no
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
@@ -53282,6 +53301,7 @@ _R11_CL_REGISTRY = {
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day_quarters'): ('non_parameter', 'exogenous 15-min price model; no thermal/DHW covariate'),
     ('price_tiles.py', 'fold'): ('non_parameter', 'exogenous 15-min price quartile display helper'),
+    ('pump_arbiter.py', '_learn_offset'): ('non_parameter', 'pump arbiter feedback sensor offset (in-memory, never persisted); reads no meter and learns no model parameter'),
     ('pump_arbiter.py', '_observe'): ('non_parameter', 'pump arbiter actuator observation'),
     ('pump_arbiter.py', '_observed'): ('non_parameter', 'pump arbiter mode telemetry'),
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),

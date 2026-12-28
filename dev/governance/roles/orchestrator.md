@@ -51,7 +51,7 @@ reviewer and you cannot be it, so every task you take yourself removes a check.
 
 The test: *could a seat have done this with a brief?* If yes, write it.
 
-## 2b. From round 11, you execute the approved plan
+## 2b. You execute the approved plan
 
 P3 is the architect's plan (`architect-planner.md`), reviewed
 (`plan-review.md`) and approved by the owner (decision 0015). Your P4 executes
@@ -109,8 +109,8 @@ whenever you merge.
   a sweep line `WORKAROUND <id> onset=<UTC> cost=<min>`. Its permanent fix is
   proposal `<id>` in `$HPO_STATE_DIR/r<N>/`, citing the prototype and its
   measured effect: `proposal-triage.md` rules all proposals once at round end,
-  duplicates merged, uses and cost summed; ACCEPTs are built before the next
-  round's finders, others deferred, refused or logged with numbers. A workaround never touches
+  duplicates merged, uses and cost summed; ACCEPTs are triaged and built before
+  the round closes, others deferred, refused or logged with numbers. A workaround never touches
   production code, gates, budgets or reviews. Exempt: a production defect,
   an owner order, a red required check on main, an owner or outside item. A mandate-taken
   recommendation joins the batch.
