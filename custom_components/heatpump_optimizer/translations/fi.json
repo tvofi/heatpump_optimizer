@@ -806,12 +806,12 @@
         "description": "Katso järjestelmäsi nykyiset asetukset, käynnistä pika-asennus, esitäytä arvot lämpöpumppulaitteesta tai selaa kaikkia asetuksia tekstinä.",
         "menu_options": {
           "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "setup_check": "Asetusten tarkistus",
           "quick_setup": "Pika-asennus",
           "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
           "assistant": "Tekoälyavusteinen määritys",
           "all_settings": "Kaikki asetukset tekstinä",
-          "back": "Takaisin",
-          "setup_check": "Asetusten tarkistus"
+          "back": "Takaisin"
         }
       },
       "menu_comfort_hot_water": {

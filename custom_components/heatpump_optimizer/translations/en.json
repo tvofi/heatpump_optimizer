@@ -806,12 +806,12 @@
         "description": "See your system as configured, run quick setup, prefill from a heat pump device, or browse every setting as text.",
         "menu_options": {
           "setup_overview": "Your system, as configured",
+          "setup_check": "Set-up check",
           "quick_setup": "Quick setup",
           "modbus_prefill": "Pre-fill from a heat pump device",
           "assistant": "AI setup assistant",
           "all_settings": "All settings as text",
-          "back": "Back",
-          "setup_check": "Set-up check"
+          "back": "Back"
         }
       },
       "menu_comfort_hot_water": {

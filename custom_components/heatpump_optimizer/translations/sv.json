@@ -806,12 +806,12 @@
         "description": "Se ditt system som det är konfigurerat, kör snabbinstallation, förifyll från en värmepumpsenhet eller bläddra bland alla inställningar som text.",
         "menu_options": {
           "setup_overview": "Ditt system, som det är inställt",
+          "setup_check": "Inställningskontroll",
           "quick_setup": "Snabb installation",
           "modbus_prefill": "Förifyll från en värmepumpsenhet",
           "assistant": "AI-installationsassistent",
           "all_settings": "Alla inställningar som text",
-          "back": "Tillbaka",
-          "setup_check": "Inställningskontroll"
+          "back": "Tillbaka"
         }
       },
       "menu_comfort_hot_water": {
