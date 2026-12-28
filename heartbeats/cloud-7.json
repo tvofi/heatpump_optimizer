@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T20:55:53Z",
+  "updated_at": "2026-12-28T21:00:32Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r12-post1500-p0-pin-4952-r9g-shard4",
     "r12-post1500-p0-pin-4952-r9g-s2-v2"
   ],
-  "load_avg": 6.28,
-  "mem_free_mb": 13948,
+  "load_avg": 6.18,
+  "mem_free_mb": 11714,
   "note": "active=2"
 }
