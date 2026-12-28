@@ -2,12 +2,13 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-post1500-w3-carry-audit-actuation-feedback-p2",
-    "r12-post1500-w3-rev-4961-d29f5d5e"
+    "r12-post1500-w3-rev-4961-d29f5d5e",
+    "r12-post1500-w3-rev-4955-r6"
   ],
-  "updated_at": "2026-12-28T18:38:41Z",
+  "updated_at": "2026-12-28T18:38:59Z",
   "load_avg": 2.68,
-  "mem_free_mb": 14206
+  "mem_free_mb": 14076
 }
