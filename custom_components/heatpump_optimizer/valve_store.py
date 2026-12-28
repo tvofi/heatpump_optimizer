@@ -210,7 +210,7 @@ def buffer_charged(p: ThermalParameters, buffer_c: Any, below_kw: Any, dt_hours:
     both ``buffer_max_temp`` and ``pump_max_outlet_c`` apply identically and a tank read above a ceiling is
     never dragged down."""
     c_buf = buffer_capacity(p)
-    kw = np.maximum(0.0, below_kw)
+    kw = np.full_like(buffer_c, np.maximum(0.0, below_kw), dtype=float) if isinstance(buffer_c, np.ndarray) and np.ndim(below_kw) == 0 else np.maximum(0.0, below_kw)
     rate, refused = tank_charge_rate(p, kw / c_buf, kw, buffer_c, c_buf, dt_hours)
     return buffer_c + rate * dt_hours, refused
 

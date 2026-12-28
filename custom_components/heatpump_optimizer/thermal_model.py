@@ -47,7 +47,7 @@ from . import cop_law
 from . import mixing_valve
 from . import presets
 from .emitters import (
-    THERMAL_MASS_FLOOR, Floors, House, ZoneEmitters, buffer_capacity, circuit_nodes, circuit_total, emitter_setup, floor_slabs, heated_by,
+    THERMAL_MASS_FLOOR, Floors, House, ZoneEmitters, circuit_nodes, circuit_total, emitter_setup, floor_slabs, heated_by,
     house_emitters, kept_slabs, opened_house, read_fields, split_heat, stepped_nodes, valve_ua,
 )
 from .valve_store import (
@@ -1227,46 +1227,6 @@ def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
     )
     out["dhw_cooling_rate"] = out["buffer_cooling_rate"]
     return out
-
-
-#: The fields only one topology reads. On two zones every reader takes the
-#: floors' masses and losses instead of the whole house's (D17-s1-03,
-#: D17-s3-02); the two-zone keys' presence is what makes an "auto" config
-#: two-zone, and on one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
-#: the solar orientation, which weighs the sun on a house forced to one zone
-#: too. They are the two-zone page's whole set (R12 D17-s1-03).
-SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
-    const.CONF_HOUSE_THERMAL_MASS,
-    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
-)
-TWO_ZONE_FIELDS: tuple[str, ...] = (
-    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
-    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
-    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
-    const.CONF_UPPER_FLOOR_AREA_RATIO, const.CONF_SOLAR_ORIENTATION_FACTOR,
-)
-
-
-def two_zone_from_config(config: Mapping[str, Any]) -> bool:
-    """Whether the model runs two zones: the one answer every reader takes.
-
-    Two-zone and DHW are inferred from whether their settings are present
-    at all, rather than from a flag, so an entry written before either
-    existed keeps working. The mode key (v4.0.0) is an explicit override
-    on top: presence alone can never turn the model *off*, because an
-    options page saves a value and never removes a zone key. "auto" — the
-    default, so every entry without the key — is the presence rule
-    unchanged; an unknown value is
-    treated as "auto" rather than silently disabling a running model.
-    """
-    two_zone_mode = str(
-        config.get(const.CONF_TWO_ZONE_MODE, const.DEFAULT_TWO_ZONE_MODE)
-    )
-    if two_zone_mode == const.TWO_ZONE_MODE_ON:
-        return True
-    if two_zone_mode == const.TWO_ZONE_MODE_OFF:
-        return False
-    return any(key in config for key in TWO_ZONE_FIELDS)
 
 
 def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
@@ -3763,13 +3723,10 @@ class ThermalModel:
                 initial_state, np.asarray(power_schedule, dtype=float)[None], weather, dt_hours=dt_hours,
                 valve_targets=valve_targets, step_hours=step_hours)
             return Tracks(*first_row(rows))
-        outdoor_temps = weather.outdoor_temps
-        wind_speeds = weather.wind_speeds
-        precipitation = weather.precipitation
-        solar_radiation = weather.solar_radiation
-        humidity = weather.humidity
-        external_heat_kw = weather.external_heat_kw
-        room_kw = weather.room_heat_kw
+        outdoor_temps, wind_speeds, precipitation, solar_radiation = (
+            weather.outdoor_temps, weather.wind_speeds, weather.precipitation, weather.solar_radiation,
+        )
+        humidity, external_heat_kw, room_kw = weather.humidity, weather.external_heat_kw, weather.room_heat_kw
         level = power_schedule if weather.dhw_power_kw is None else power_schedule + weather.dhw_power_kw
         n_steps = len(power_schedule)
 
@@ -3800,10 +3757,10 @@ class ThermalModel:
                 hour_of_day=float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
                 source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])), level_kw=level[i], limits=limits, house=house,
             )
-            if below is not None and below_refused is not None:
+            if below is not None:
                 state.buffer_tank_temperature, over = map(float, buffer_charged(self.params, state.buffer_tank_temperature, below[i], dt_hours))
                 self._step_store_below_refused = over
-                below_refused[i] = over
+                below_refused[i] = over  # type: ignore[index]
             room_temps[i + 1], slab_temps[i + 1] = state.room_temperature, state.slab_temperature
             upper_temps[i + 1], lower_temps[i + 1] = state.upper_floor_temperature, state.lower_floor_temperature
             buffer_temps[i + 1], buffer_refused[i] = state.buffer_tank_temperature, self._step_buffer_refused

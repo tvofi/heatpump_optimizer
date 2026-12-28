@@ -1998,7 +1998,7 @@ def _tr_emitter_drawn(room):
     """The mean draw, kW, an hour's fall of the tank from 40 to 36 °C is read as."""
     from heatpump_optimizer import emitter_evidence
     p = replace(_tr_params(room), two_zone_enabled=False, zone_groups=(), mixing_valve_mode="manual",
-                second_source=False, dhw_combi_tank_enabled=False)
+                second_source=False, one_store=False)
     learner = emitter_evidence.EmitterEvidence()
     for i, tank in enumerate((40.0, 38.0, 36.0)):
         learner.observe(p, emitter_evidence.Reading(i / 2.0, tank, tank, 2.0, 19.0, 19.0, -5.0, 19.0, 20.0, 25.0))
@@ -12141,7 +12141,7 @@ for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"),
-    "combi": dict(dhw_combi_tank_enabled=True), "second_source": dict(second_source=True),
+    "combi": dict(one_store=True), "second_source": dict(second_source=True),
     "emitters_unanswered": dict(upper_floor_emitter=None),
 }
 for _oe_why, _oe_fields in _oe_stays.items():
@@ -13802,6 +13802,7 @@ for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 2
 R.section("R12-OWNER-COMBI-LAYERED: two-tank combi store, buffer_charged, Option 1B")
 import heatpump_optimizer.const as _cl_const  # noqa: E402
 import heatpump_optimizer.thermal_model as _cl_tm  # noqa: E402
+from heatpump_optimizer.emitters import buffer_capacity as _cl_buf_cap  # noqa: E402
 import heatpump_optimizer.valve_store as _cl_vs  # noqa: E402
 import heatpump_optimizer.optimizer as _cl_opt  # noqa: E402
 import heatpump_optimizer.coordinator as _cl_coord  # noqa: E402
@@ -13901,7 +13902,7 @@ else:
     _cl_jt = _cl_um.simulate_trajectory_with_dhw(_cl_us, _cl_sp, _cl_hw, _cl_uw)
     _cl_ji = _cl_um.simulate_trajectory_with_dhw(_cl_us, _cl_sp, np.zeros(8), _cl_uw)
     _cl_heat_below = _cl_tm.charge_below_kw(_cl_up, _cl_tm.dhw_charge_kw(_cl_um, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
-    _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * _cl_tm.buffer_capacity(_cl_up)
+    _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * _cl_buf_cap(_cl_up)
     _cl_wood_d = abs(_cl_jt[6][1] - _cl_ji[6][1]) if _cl_jt[6] is not None else 0.0
     _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um)
     _cl_sc = _cl_um.simulate_trajectory(_cl_us, _cl_sp, _cl_plan_w)
@@ -13928,7 +13929,7 @@ else:
         _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm)
         _cl_zb = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_zpw)["buffer"][0][1]
         _cl_z0 = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_za)["buffer"][0][1]
-        _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * _cl_tm.buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * _cl_tm.buffer_capacity(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
+        _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * _cl_buf_cap(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * _cl_buf_cap(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
     R.check("share 0.7 warms buffer in 2- and 3-group joint and batch walks", _cl_z_ok)
 
     # F2b: buffer_charged clamps at buffer_max_temp AND pump_max_outlet_c without dragging hotter tank down
@@ -14127,7 +14128,7 @@ for _clr_off, _clr_dt, _clr_dhwt in ((5.0, 1.0, 50.0), (0.0, 0.25, 54.5)):
     _clr_b1_on = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.array([4.0]), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
     _clr_b1_off = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.zeros(1), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
     _clr_b1_dhw_e = (_clr_b1_on[4][1] - _clr_b1_off[4][1]) * _clr_b1_p.dhw_store.capacity_kwh_per_c
-    _clr_b1_buf_e = (_clr_b1_on[5][1] - _clr_b1_off[5][1]) * _cl_tm.buffer_capacity(_clr_b1_p)
+    _clr_b1_buf_e = (_clr_b1_on[5][1] - _clr_b1_off[5][1]) * _cl_buf_cap(_clr_b1_p)
     _clr_b1_want_buf_e = _cl_tm.charge_below_kw(_clr_b1_p, _clr_b1_bnd) * _clr_dt
     _clr_b1_share = _clr_b1_buf_e / (_clr_b1_buf_e + _clr_b1_dhw_e)
     if not (

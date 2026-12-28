@@ -451,7 +451,7 @@ def evidence_stay(p: ThermalParameters) -> str | None:
     return next((why for why, stays in (
         ("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),
         ("zone_groups", p.nzone_active),
-        ("combi", p.dhw_combi_tank_enabled),
+        ("combi", p.one_store),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),
         ("several_kinds", any(len(zone) > 1 for zone in zone_entries(p))),

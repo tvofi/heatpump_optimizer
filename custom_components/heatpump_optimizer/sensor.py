@@ -49,7 +49,7 @@ from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
-from .entity import PayloadFlagMixin, dhw_split_attributes
+from .entity import PayloadFlagMixin
 from .emitters import slabs
 from .entry_config import EntryConfig
 from . import plan_rows
