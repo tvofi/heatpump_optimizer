@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T21:54:28Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/rev-hotfix-r5-fd714950"
+  ],
+  "updated_at": "2026-12-28T21:57:53Z",
+  "note": "merge+PASS; ci=refs/heads/probe/ci-hotfix-r5-d0bfcefe"
 }
