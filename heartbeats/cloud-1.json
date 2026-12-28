@@ -1,7 +1,7 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-28T20:23:48Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T20:26:54Z",
+  "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
@@ -9,7 +9,7 @@
     "r12-post1500-p0-skylakex-4952-r9g",
     "r12-post1500-w3-rev-fix-4934-4931"
   ],
-  "load_avg": "2.29",
-  "mem_free_mb": 14874,
-  "note": "3 active subagent(s); last r12-post1500-w3-rev-fix-4934-4931 -> claimed"
+  "load_avg": "4.18",
+  "mem_free_mb": 14235,
+  "note": "polling queue"
 }
