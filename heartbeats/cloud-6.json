@@ -1,14 +1,15 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T20:32:23Z",
+  "updated_at": "2026-12-28T20:32:35Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-post1500-w2-ci-4955-head",
-    "r12-post1500-w3-pin-batch-e-shard1"
+    "r12-post1500-w3-pin-batch-e-shard1",
+    "r12-post1500-p0-pin-4952-r9g-s3-v2"
   ],
-  "load_avg": 11.05,
-  "mem_free_mb": 13558,
-  "note": "completed p0-rev-4952-r9g-code; 2 active"
+  "load_avg": 10.88,
+  "mem_free_mb": 13585,
+  "note": "claimed p0-pin-4952-r9g-s3-v2; 3 active"
 }
