@@ -1,0 +1,116 @@
+{
+  "job": "r12-post1500-w2-ci-pr-mm-v2",
+  "role": "ciproxy",
+  "pr": "pr-mm",
+  "ref": "refs/heads/handoff/r12-owner-merge-methods",
+  "head": "b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce",
+  "main": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
+  "merge_base": "b1664ef07e3fa44f15db86339a46a1a063e71bfd",
+  "status": "PASS",
+  "passed": true,
+  "generated_at": "2026-12-28T16:52:47Z",
+  "checks": [
+    {
+      "name": "tests/structure.py",
+      "command": "python3 tests/structure.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 129,
+      "summary": "STRUCTURE RATCHET PASSED (max_class_loc 6558<=6558, max_method_loc 333<=333, methods_over_150 11<=11, methods_over_200 6<=6, module_excess_loc 19661<=19661, name_kept_members 34<=34, seam_cut_total 398<=398, unloaded_package_imports 0<=0)"
+    },
+    {
+      "name": "tests/closure.py no-copies",
+      "command": "python3 tests/closure.py no-copies",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 28,
+      "summary": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "name": "node tools/policy/policy_lint.mjs",
+      "command": "node tools/policy/policy_lint.mjs",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 162,
+      "summary": "TOTAL: 0 error(s) across 58 policy file(s); KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s); FIXTURE ok: 98 error(s) hold 325 pins across 12 check classes; skip: checkProvenance-pin (shallow clone) and ruleset bypass_actors unrecorded"
+    },
+    {
+      "name": "node tools/policy/policy_lint.mjs --budgets",
+      "command": "node tools/policy/policy_lint.mjs --budgets",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 1,
+      "summary": "always-loaded: ~3595 tokens (cap 3349 +band 500 = 3849); corpus: ~71289 (cap 71488 +band 500 = 71988); role fixer ~6247 (cap 5852 +band 500 = 6352); role record ~7128 (cap 7405 +band 500 = 7905); role policy ~9858 (cap 9958 +band 500 = 10458)"
+    },
+    {
+      "name": "node tools/policy/brief_lint.mjs",
+      "command": "node tools/policy/brief_lint.mjs",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 342,
+      "summary": "CARRY: 41 carry file(s); TOTAL: 0 error(s) across 42 file(s); CARRY ok, CONTROL ok, LEGACY-CONTROL ok, LEGACY-LISTED-CLEAN ok, TREEREV ok, PLAYBOOK ok, REPIN ok"
+    },
+    {
+      "name": "node tools/policy/rules_sync.mjs --check",
+      "command": "node tools/policy/rules_sync.mjs --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 0,
+      "summary": "RULES-SYNC ok: every generated rule is the generated form of its source"
+    },
+    {
+      "name": "python3 -I tools/audit/seat/selftest_wiring.py --check",
+      "command": "python3 -I tools/audit/seat/selftest_wiring.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 135,
+      "summary": "selftest_wiring: 184 self-testing, 184 wired, 0 unwired; 5 control(s) that need a run line, 0 without one; 0 index gap(s)"
+    },
+    {
+      "name": "python3 -I tools/audit/seat/batch_build.py --self-test",
+      "command": "python3 -I tools/audit/seat/batch_build.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 46,
+      "summary": "batch_build self-test: 156 checks, 0 failed"
+    },
+    {
+      "name": "python3 -I tools/audit/seat/roster_sync.py --self-test",
+      "command": "python3 -I tools/audit/seat/roster_sync.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 11,
+      "summary": "roster_sync self-test: 106 checks, 0 failed"
+    },
+    {
+      "name": "python3 -I tools/audit/seat/postmerge.py --self-test",
+      "command": "python3 -I tools/audit/seat/postmerge.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 18,
+      "summary": "postmerge self-test: 97 checks, 0 failed"
+    },
+    {
+      "name": "python3 -I tools/audit/seat/plan_page.py --self-test",
+      "command": "python3 -I tools/audit/seat/plan_page.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 5,
+      "summary": "plan_page self-test: 174 checks, 0 failed"
+    },
+    {
+      "name": "python3 -I tools/audit/seat/merge_train.py --self-test",
+      "command": "python3 -I tools/audit/seat/merge_train.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 270,
+      "summary": "merge_train self-test: 998 checks, 0 failed"
+    }
+  ],
+  "totals": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "elapsed_s": 1147
+  }
+}
