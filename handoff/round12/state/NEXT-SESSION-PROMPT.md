@@ -20,8 +20,8 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-TEXT-comments-production (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-comments-tooling (stage in-review, branch `handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms`): `git fetch origin handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-dev-docs (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-CLASS-CLOSE-PRODUCT (stage carries-open, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-CLASS-CLOSE-GOV (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-CLASS-CLOSE-GOV (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-LEDGERED-SURVIVORS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CYCLE-SURFACE (stage carries-open, branch `handoff/r12-fix-nzone-cycle-surface-p2`): `git fetch origin handoff/r12-fix-nzone-cycle-surface-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -42,7 +42,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OUTSIDE-REPORT-LEARN-WHY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-COMBI-LAYERED (stage design, branch `handoff-wip/r12-design-r12-owner-combi-layered-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-combi-layered-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-STATELESS-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-OWNER-ROUND-PLAYBOOK (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-OWNER-ROUND-PLAYBOOK (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-NIGHT-MINIMUM (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-ASSISTANT-GUIDE (stage in-progress, branch `handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms`): `git fetch origin handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M8-LEARNER-STATE (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -70,8 +70,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-INSTALL-REPLAY (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-RELEASE-SPEED (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-PROPOSAL-TRIAGE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-OWNER-BUG-CAUSE (stage in-progress, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-OWNER-FINDER-PAIRS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-OWNER-BUG-CAUSE (stage carries-open, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-SETUP-TESTS (stage in-progress, branch `handoff-wip/r12-design-r12-owner-setup-tests-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-setup-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-selftest-refusals (stage in-progress): no branch pushed yet, so nothing to fetch
 
