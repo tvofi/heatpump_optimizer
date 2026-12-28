@@ -1,7 +1,9 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-s2-v2",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T21:56:15Z",
-  "note": "claimed"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T22:17:28Z",
+  "note": "Stage A mutation_table.py --pin-killed --shard 2/4 hit ~10m command timeout before writing killed_by/*.json; needs finer shards (/8 or /16)"
 }
