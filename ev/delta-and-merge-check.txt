@@ -1,0 +1,40 @@
+1. Delta 09dab6118f..426a32b2bf (7 files, +15/-15):
+   - strings.json, translations/{da,de,en,fi,nb,sv}.json:
+     * Reordered options.step.menu_overview_setup.menu_options so setup_check
+       immediately follows setup_overview (before quick_setup, back last),
+       matching _MENU_NODES in custom_components/heatpump_optimizer/config_flow.py.
+   - translations/de.json:
+     * Updated options.step.entities.sections.frost.data_description.frost_hold
+       from "Mit der Wärmepumpen-Betriebssteuerung auf Steuern" to
+       "Mit Steuerung der Pumpenfunktion auf Steuern", matching
+       options.step.entities_pump.data.pump_duty_mode ("Steuerung der Pumpenfunktion").
+     * Remaining occurrences of "Wärmepumpen-Betriebssteuerung" in de.json: 0.
+     * Verified all 7 files contain their exact localized pump_duty_mode label
+       in both frost_hold and space_setpoint_power_feedback descriptions.
+
+2. Conflict resolution 09dab6118f vs raw git merge-tree(dd6b2a7e02, 0e416f880c):
+   - Auto-merged files identical to git merge-tree (5d4d57a21918d0f24e69b191f60051284b860cbc):
+     pump_arbiter.py, docs/configuration.md, tests/closure.py, tests/closures.json
+     (LEDGER-MERGE set union -> 759 entries in tests/entities.py), tests/doc_claims.py,
+     tests/entities.py, tests/features.py, tests/features_actuation.py, tests/plants.py,
+     tests/replay.py, tests/structure_budgets.json (LEDGER-MERGE module_excess_loc=19592).
+   - Conflicted files resolved in 09dab6118f (8 total):
+     * 7 JSON files (strings.json + translations/{da,de,en,fi,nb,sv}.json):
+       3-way leaf-key verification against MB=4b559714ef, P1=dd6b2a7e02, P2=0e416f880c:
+       - total_keys=2308 in all 7 files
+       - dropped_p1=0, dropped_p2=0, both_changed=0 in all 7 files
+       - duplicate_keys=0 (object_pairs_hook) at 09dab6118f and 426a32b2bf
+       - missing_keys=0, extra_keys=0, placeholder_mismatches=0 vs strings.json
+       - strings.json and translations/en.json are byte-identical (cmp exit 0)
+       - space_setpoint_power_feedback wording reviewed in all 6 languages:
+         consistent figures (±1.5 K, 1 K/kW, 10 %, 0.3 K, 5 min, 0.5 K, 10 min, 600 s),
+         no frost_hold duplication, no untranslated leaks.
+     * tests/features_frozen_budgets.json:
+       - took P2 lower line cap 105357 (down from MB 105525; P1 had 105459).
+       - live tests/features.py line count: 105231 <= 105357.
+       - dev/audit/harnesses/features_freeze.py --check: FEATURES FREEZE: HOLDS (0 refusal(s)).
+
+3. Version / release / mergeability checks:
+   - Three-dot diff (0e416f880c..426a32b2bf) on VERSION, manifest.json, RELEASE_NOTES.md: empty.
+   - git merge-tree --write-tree origin/main 426a32b2bf: exit=0, tree=6b2c658bc952cdb33458a04205c36558b56486ec
+     (LEDGER-MERGE cleanly resolved tests/closures.json set unions).

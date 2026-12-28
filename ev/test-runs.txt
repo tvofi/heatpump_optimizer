@@ -1,0 +1,29 @@
+All runs executed in detached worktree at 426a32b2bf8bb49832cb018d68e6ab8ebc99a7fd:
+
+- PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py
+  exit=0 | ALL 1339 checks PASSED (flow_checks_covered=1034/1034, options_steps_covered=25/25, flow_error_triples=95, unrecovered=0)
+- PYTHONPATH=tests/hastub python3 tests/setup_check.py
+  exit=0 | ALL 302 SETUP CHECK CHECKS PASSED
+- PYTHONPATH=tests/hastub python3 tests/assistant.py
+  exit=0 | ALL 217 assistant checks PASSED
+- PYTHONPATH=tests/hastub python3 tests/deployment_shape.py
+  exit=0 | ALL DEPLOYMENT SHAPE CHECKS PASSED
+- PYTHONPATH=tests/hastub python3 tests/guard_pins.py
+  exit=0 | ALL 668 GUARD PIN CHECKS PASSED
+- PYTHONPATH=tests/hastub python3 tests/structure.py
+  exit=0 | STRUCTURE RATCHET PASSED (25/25 exact; module_excess_loc 19592 <= 19592)
+- PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py
+  exit=0 | RESULT base=0e416f880c48 files=271 long_units_base=1908 long_units_head=1886 | comment_ratchet: OK
+- python3 dev/audit/harnesses/features_freeze.py --check
+  exit=0 | FEATURES FREEZE: HOLDS (0 refusal(s))
+- node tools/policy/policy_lint.mjs
+  exit=0 | TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 98 error(s) hold 325 pins
+- python3 -I tools/audit/seat/tmp_paths.py --check
+  exit=0 | tmp_paths: 0 refused, 0 stale allow entries at HEAD
+- python3 -I tools/audit/seat/ref_privacy.py --check
+  exit=0 | 38 file(s) with a push site, 14 guarded, 45235 line(s) added since 0e416f880c48 judged, 0 refused
+- python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff/r12-batch-v-strings --commits HEAD --over 0e416f880c488d0d67600b2907b38a4f490a7830 --strict -C .
+  exit=0
+- PYTHONPATH=tests/hastub python3 tests/entities.py (partial run before 10m sandbox cap):
+  Sections #558 D3/D4/D5/D6 (all enum/icon/service/hassfest translation checks) PASSED.
+  Observed 1 pre-existing non-delta failure at line 21549 (tests/deployment_shape.py closure reaches 171/174 production files; setup_{check,history,page}.py from parent dd6b2a7e02 not yet recorded in tests/closures.json).

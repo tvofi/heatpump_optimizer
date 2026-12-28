@@ -1,0 +1,10 @@
+topic: rev-batch-v-strings
+ref: refs/heads/handoff/r12-batch-v-strings
+head: 426a32b2bf8bb49832cb018d68e6ab8ebc99a7fd
+merge_commit: 09dab6118fe137d46f40faec6b2fcfbe5018dd7d
+merge_parent_1: dd6b2a7e02f77d6880abee4ad49caf75780fc0e9
+merge_parent_2: 0e416f880c488d0d67600b2907b38a4f490a7830
+merge_parents_base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+origin_main: 5316ce35843dce194572cc44c6ccf5796ab4b40a
+merge_base_origin_main: 0e416f880c488d0d67600b2907b38a4f490a7830
+bus_nonce: b7eca035
