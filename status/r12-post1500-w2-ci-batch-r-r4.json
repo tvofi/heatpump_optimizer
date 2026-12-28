@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w2-ci-batch-r-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T17:11:51Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-r-r4-c1787e58"
+  ],
+  "updated_at": "2026-12-28T17:36:41Z",
+  "note": "PASS: pushed 94ec141d4b61534f77965bb127291ddfc29ca5b3 (all 8 scoped CI checks passed)"
 }
