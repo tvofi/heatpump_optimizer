@@ -9,8 +9,7 @@ from typing import Any
 import numpy as np
 
 from . import const
-from .accuracy import COP_HEAT_METERED, COP_NO_ELECTRIC, COP_SENSOR
-from .draw_range import AGREE_TOLERANCE
+from .draw_range import AGREE_TOLERANCE, COP_HEAT_METERED, COP_NO_ELECTRIC, COP_SENSOR
 from .fabric_learning import HOUSE_LOSS_ALPHA, HOUSE_LOSS_MAX_STEP
 from .slab_seed import SLAB_SEED_MAX_ABOVE_ROOM_K
 
