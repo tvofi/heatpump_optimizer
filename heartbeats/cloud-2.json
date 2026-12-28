@@ -1,8 +1,12 @@
 {
   "worker": "cloud-2",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-28T15:14:22Z"
+  "free_slots": 0,
+  "active_jobs": [
+    "r12-post1500-rev-batch-u-r2",
+    "r12-post1500-rev-batch-r-r3",
+    "r12-post1500-rev-batch-q-ag-r3"
+  ],
+  "updated_at": "2026-12-28T15:16:47Z"
 }
