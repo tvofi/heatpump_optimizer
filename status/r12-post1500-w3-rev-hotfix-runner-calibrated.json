@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-hotfix-runner-calibrated",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T19:31:13Z"
+  "updated_at": "2026-12-28T19:45:15Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-hotfix-runner-calibrated-c7deb54a"
+  ],
+  "note": "Fix review: blocked 11731e3db048007b8f37828df842173a33dd9cc6 test-regression (probe/rev-hotfix-runner-calibrated-c7deb54a@bb4e2246591a0cc082889d5c1c5cabc77edcf695). HPO_PROBE_S exported by host_probe.py breaks gate_lock.py --accept (1/47) on slow runners and crashes all 6 entities.py _gl_stub_tree callers with ModuleNotFoundError."
 }
