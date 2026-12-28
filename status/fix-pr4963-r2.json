@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "6d22c99fe9c61888a05e3b108f0a29bd",
-  "updated_at": "2026-12-28T14:58:54Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T15:01:02Z",
+  "note": "superseded (already fulfilled by 938d879069 / 6d84d9a12b and r3 b9bec3483c; PR #4963 head 2ba4f9dd08)"
 }
