@@ -340,11 +340,8 @@ class LegionellaGuard:
         self._seen: datetime | None = None
         self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c))
         self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
-            hass,
-            LEGIONELLA_STORE_VERSION,
-            f"{DOMAIN}_{entry_id}_dhw_legionella",
-            naive_zone=dt_util.DEFAULT_TIME_ZONE,  # async_load's zone
-        )
+            hass, LEGIONELLA_STORE_VERSION, f"{DOMAIN}_{entry_id}_dhw_legionella",
+            naive_zone=dt_util.DEFAULT_TIME_ZONE)  # async_load's zone
         # #24: minutes the tank has HELD the disinfection temperature.
         self.hold_minutes: float = 0.0
         self.hold_last: datetime | None = None
@@ -394,6 +391,11 @@ class LegionellaGuard:
     def boost_peak(self) -> float | None:
         """The followed cycle's highest reading."""
         return None if self.cycle is None else self.cycle.peak
+
+    @boost_peak.setter
+    def boost_peak(self, value: float | None) -> None:
+        if self.cycle is not None:
+            self.cycle.peak = value
 
     async def async_load(self) -> None:
         """Load the cycle record; a fresh install counts from now, confirming nothing."""
@@ -489,9 +491,7 @@ class LegionellaGuard:
         self.clear_unreachable_issue()
         self.clear_unverified_issue()
         self.check_overdue()
-        _LOGGER.info(
-            "DHW anti-legionella cycle observed at %.1f°C, timer reset", dhw_temp
-        )
+        _LOGGER.info("DHW anti-legionella cycle observed at %.1f°C, timer reset", dhw_temp)
         await self.async_save()
 
     async def async_track_cycle(
@@ -894,8 +894,7 @@ class LegionellaGuard:
         """
         set_issue(
             self.hass,
-            key,
-            days is not None,
+            key, days is not None,
             placeholders={
                 field: f"{days}",
                 "interval_days": f"{float(params.dhw_legionella_interval_days):.0f}",
