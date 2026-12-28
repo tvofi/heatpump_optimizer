@@ -57,7 +57,6 @@ import hashlib
 import io
 import operator
 import os
-import re
 import signal
 import subprocess
 import sys
@@ -189,8 +188,30 @@ def _called(call: ast.Call) -> tuple[str, str]:
     return "", f.id if isinstance(f, ast.Name) else ""
 
 
-#: `git [-C dir] [-c k=v] checkout|restore` where a shell starts a command
-_GIT_RESTORES = re.compile(r"(?:^|[;&|(]\s*)git\s+(?:-[Cc]\s+\S+\s+)*(?:checkout|restore)\s")
+_CMD_SEPS = (";", "&", "|", "(")
+
+
+def _has_git_restore(line: str) -> bool:
+    """True when `line` starts a `git [-C dir] [-c k=v] checkout|restore` command.
+
+    Linear-time O(n) token scan replacing the backtracking regex (CodeQL py/redos).
+    """
+    segments = [line]
+    for sep in _CMD_SEPS:
+        segments = [part for seg in segments for part in seg.split(sep)]
+    for seg in segments:
+        words = seg.split()
+        if not words or words[0] != "git":
+            continue
+        idx = 1
+        while idx + 1 < len(words) and words[idx] in ("-C", "-c"):
+            idx += 2
+        if idx < len(words) and words[idx] in ("checkout", "restore"):
+            # Require a following token or trailing whitespace in the segment,
+            # matching the original `(?:checkout|restore)\s` boundary.
+            if idx + 1 < len(words) or (seg and seg[-1].isspace()):
+                return True
+    return False
 
 
 def _writes(call: ast.Call) -> bool:
@@ -211,7 +232,7 @@ def _writes(call: ast.Call) -> bool:
     lines = words + ["".join(str(v.value) if isinstance(v, ast.Constant) else "X" for v in c.values)
                      for c in nodes if isinstance(c, ast.JoinedStr)]
     return (("git" in words or "git" in fn) and bool({"checkout", "restore"} & set(words))) \
-        or any(_GIT_RESTORES.search(line) for line in lines)
+        or any(_has_git_restore(line) for line in lines)
 
 
 def _calls(nodes) -> list[ast.Call]:
@@ -328,11 +349,47 @@ def _self_test() -> int:
         check("a planted leftover mutant refuses rc 2 naming the file", rc == 2 and "f.txt" in err)
         check("the refusal leaves the planted file as found", (tmp / "f.txt").read_text() == "MUTANT\n")
         _selector_checks(check)
+        _git_restore_checks(check)
         _rule_checks(check, tmp / "planted", throwaway_git_init)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("MUTANT GUARD SELF-TEST " + ("FAILED" if fails else "PASSED"))
     return 1 if fails else 0
+
+
+def _git_restore_checks(check) -> None:
+    import time
+    positives = (
+        "git checkout -- f.py",
+        "git restore f.py",
+        "git -C /repo checkout -- f.py",
+        "git -c core.autocrlf=false -C /repo restore f.py",
+        "git\t-C\tdir\tcheckout\tf.py",
+        "echo ok; git checkout -- f.py",
+        "echo ok && git restore f.py",
+        "echo ok | (git -C d checkout f.py)",
+        "git checkout ",
+    )
+    negatives = (
+        "git status -- f.py",
+        "git -C /repo status -- f.py",
+        "git checkout",
+        "git restore",
+        "echo git checkout -- f.py",
+        "mygit checkout -- f.py",
+        "git -C /repo diff checkout -- f.py",
+        "git -C dir; echo checkout f.py",
+    )
+    check("_has_git_restore matches positive forms", all(_has_git_restore(s) for s in positives))
+    check("null: _has_git_restore rejects non-restore forms", not any(_has_git_restore(s) for s in negatives))
+    adv = "git" + "\t-C\t" * 5000 + "status"
+    adv_args = "git" + "\t-C\tdir" * 5000 + "\tstatus"
+    adv_hit = "git" + "\t-C\tdir" * 5000 + "\tcheckout\tf.py"
+    t0 = time.perf_counter()
+    got = (_has_git_restore(adv), _has_git_restore(adv_args), _has_git_restore(adv_hit))
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    check(f"_has_git_restore handles adversarial git\\t-C\\t repetition in linear time ({dt_ms:.2f} ms)",
+          got == (False, False, True) and dt_ms < 50.0)
 
 
 def _selector_checks(check) -> None:

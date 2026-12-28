@@ -1605,6 +1605,23 @@ def budget_table_problems(table: dict) -> list[str]:
                         f"{BUDGET_TABLE_PATH}: {label} {field}="
                         f"{entry[field]!r} is below {MIN_RSS_ATTRIB_MB:.1f} MiB "
                         f"(sits in import-floor noise, P807)")
+        if "blas_ratios" in entry:
+            br = entry["blas_ratios"]
+            if not isinstance(br, dict):
+                out.append(f"{BUDGET_TABLE_PATH}: {label} blas_ratios={br!r} "
+                           f"is not a mapping")
+            else:
+                for arch_name, val in sorted(br.items()):
+                    if not isinstance(arch_name, str) or not arch_name.strip():
+                        out.append(f"{BUDGET_TABLE_PATH}: {label} blas_ratios "
+                                   f"key {arch_name!r} is not a non-empty string")
+                        continue
+                    problem = cap_problem(BUDGET_TABLE_PATH, br, arch_name,
+                                          low_open=True)
+                    if problem:
+                        out.append(problem.replace(
+                            ": ", f": {label} blas_ratios.", 1
+                        ))
         if "simulate_allowance" in entry:
             allow = entry["simulate_allowance"]
             factor = allow.get("factor") if isinstance(allow, dict) else None
@@ -1785,7 +1802,65 @@ def record_memory_table(combos: list[dict]) -> None:
     print("END MEMORY TABLE")
 
 
-def scenario_budget(label: str, table: dict) -> float | None:
+def live_blas_arch() -> str | None:
+    """Return the active BLAS kernel architecture name (e.g. 'SkylakeX', 'Haswell').
+
+    Queries ``threadpoolctl.threadpool_info()`` first so the reported value
+    matches the actually loaded OpenBLAS kernel; falls back to
+    ``OPENBLAS_CORETYPE`` if threadpoolctl is unavailable or reports none.
+    """
+    try:
+        import threadpoolctl
+        archs = [
+            info["architecture"].strip()
+            for info in threadpoolctl.threadpool_info()
+            if info.get("user_api") == "blas"
+            and isinstance(info.get("architecture"), str)
+            and info["architecture"].strip()
+        ]
+        if archs:
+            return archs[0]
+    except Exception:
+        pass
+    env_arch = (os.environ.get("OPENBLAS_CORETYPE") or "").strip()
+    return env_arch or None
+
+
+def _scenario_ratio_entry(
+    label: str, table: dict, blas_arch: str | None = None
+) -> tuple[float, str | None] | None:
+    """Return ``(recorded_ratio, matched_blas_arch)`` for ``label``, or None."""
+    entry = table.get(label)
+    if not isinstance(entry, dict):
+        return None
+    arch = live_blas_arch() if blas_arch is None else blas_arch
+    br = entry.get("blas_ratios")
+    if arch and isinstance(br, dict):
+        arch_key = arch.strip().lower()
+        for name, val in br.items():
+            if isinstance(name, str) and name.strip().lower() == arch_key:
+                try:
+                    recorded = float(val)
+                except (TypeError, ValueError):
+                    return None
+                return (recorded, name) if np.isfinite(recorded) and recorded > 0.0 else None
+    recorded = float(entry.get("ratio", 0.0))
+    if not np.isfinite(recorded) or recorded <= 0.0:
+        return None
+    return recorded, None
+
+
+def scenario_recorded_ratio(
+    label: str, table: dict, blas_arch: str | None = None
+) -> float | None:
+    """Recorded CPU ratio for ``label``, honoring ``blas_ratios`` for the active BLAS arch."""
+    found = _scenario_ratio_entry(label, table, blas_arch=blas_arch)
+    return None if found is None else found[0]
+
+
+def scenario_budget(
+    label: str, table: dict, blas_arch: str | None = None
+) -> float | None:
     """This scenario's allowed work ratio, or None when unrecorded.
 
     The floor is a per-machine escape hatch for a box whose cheap scenarios
@@ -1795,19 +1870,20 @@ def scenario_budget(label: str, table: dict) -> float | None:
     floor / factor -- which is why the detection check refuses a floor that
     would let any recorded scenario reach DETECTION_TARGET times its cost.
     """
-    entry = table.get(label)
-    if not isinstance(entry, dict):
-        return None
-    recorded = float(entry.get("ratio", 0.0))
-    if recorded <= 0.0:
+    recorded = scenario_recorded_ratio(label, table, blas_arch=blas_arch)
+    if recorded is None:
         return None
     return max(
         recorded * SCENARIO_BUDGET_FACTOR, SCENARIO_BUDGET_FLOOR_RATIO
     )
 
 
-def scenario_verdict(label: str, ratio: float,
-                     table: dict[str, dict[str, float]]) -> tuple[str | None, str | None] | None:
+def scenario_verdict(
+    label: str,
+    ratio: float,
+    table: dict[str, dict],
+    blas_arch: str | None = None,
+) -> tuple[str | None, str | None] | None:
     """One scenario's budget verdict: (over-budget line, stale-cheap line).
 
     None when the scenario has no recorded budget. Lifted out of the sweep in
@@ -1815,20 +1891,22 @@ def scenario_verdict(label: str, ratio: float,
     comparison there left every runnable check green, and `scenario_budget`
     itself ran zero times under both drivers that reach this file.
     """
-    allowed = scenario_budget(label, table)
-    if allowed is None:
+    found = _scenario_ratio_entry(label, table, blas_arch=blas_arch)
+    if found is None:
         return None
-    recorded = float(table[label]["ratio"])
+    recorded, matched_arch = found
+    allowed = max(recorded * SCENARIO_BUDGET_FACTOR, SCENARIO_BUDGET_FLOOR_RATIO)
+    arch_tag = f" [BLAS {matched_arch}]" if matched_arch else ""
     over = stale = None
     if ratio > allowed:
         over = (f"{label} at {ratio:.1f}x its reference vs its own "
                 f"budget {allowed:.1f}x (recorded {recorded:.1f}x "
-                f"x {SCENARIO_BUDGET_FACTOR:.0f})")
+                f"x {SCENARIO_BUDGET_FACTOR:.0f}){arch_tag}")
     if stale_cheap_verdict(ratio, recorded):
         stale = (f"{label} at {ratio:.1f}x vs recorded {recorded:.1f}x "
                  f"(cheaper by more than {SCENARIO_STALE_FACTOR:g}x: "
                  f"re-record, or a regression back to the old cost "
-                 f"would pass unnoticed)")
+                 f"would pass unnoticed){arch_tag}")
     return over, stale
 
 
@@ -4691,6 +4769,38 @@ if __name__ == "__main__":
         f"0.99 MiB={budget_table_problems({'planted/edge': _edge_row})!r}, "
         f"1.0 MiB={budget_table_problems({'planted/floor': _floor_row})!r}, "
         f"committed={budget_table_problems(_committed_table)!r}",
+    )
+    _br_row = {"ratio": 69.09, "blas_ratios": {"Haswell": 229.15}}
+    _br_tab = {"winter/tariff+cycle": _br_row}
+    _br_bad = [
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": "Haswell"}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"": 1.0}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": float("nan")}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": 0.0}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": True}}}),
+    ]
+    _br_sk_ok = scenario_verdict("winter/tariff+cycle", 148.73, _br_tab, blas_arch="SkylakeX")
+    _br_sk_red = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="SkylakeX")
+    _br_hw_ok = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="Haswell")
+    _br_hw_case = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="haswell")
+    _br_hw_red = scenario_verdict(
+        "winter/tariff+cycle", 229.15 * SCENARIO_BUDGET_FACTOR + 1.0, _br_tab, blas_arch="Haswell"
+    )
+    _br_fb_ok = scenario_verdict("winter/tariff+cycle", 148.73, _br_tab, blas_arch="UnknownArch")
+    _br_fb_red = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="UnknownArch")
+    R.check(
+        "per-row blas_ratios selects Haswell without weakening SkylakeX and "
+        "refuses malformed entries",
+        all(_br_bad)
+        and _br_sk_ok == (None, None)
+        and _br_sk_red is not None and _br_sk_red[0] is not None and "BLAS" not in _br_sk_red[0]
+        and _br_hw_ok == (None, None)
+        and _br_hw_case == (None, None)
+        and _br_hw_red is not None and _br_hw_red[0] is not None and "[BLAS Haswell]" in _br_hw_red[0]
+        and _br_fb_ok == (None, None)
+        and _br_fb_red is not None and _br_fb_red[0] is not None,
+        f"bad={[bool(x) for x in _br_bad]} sk_ok={_br_sk_ok} sk_red={_br_sk_red} "
+        f"hw_ok={_br_hw_ok} hw_red={_br_hw_red}",
     )
 
     # (e4) same-host sweep budget (P845). Each row of _sb_clean is a

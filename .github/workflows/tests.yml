@@ -878,9 +878,10 @@ jobs:
         || github.event_name == 'workflow_dispatch'
       ) && needs.closure-scope.outputs.coverage_skip != 'skip'
     runs-on: ubuntu-latest
-    # The instrumented `fast` stage is the whole default gate minus the four
-    # end-to-end scripts, run under a tracer that costs roughly a third again.
-    timeout-minutes: 90
+    # Outer ceiling for slow EPYC 7763 runners (~40-45s host probe); the
+    # active Measure the tree step enforces a tighter wall-clock deadline
+    # scaled by tests/host_probe.py from PROBE_REFERENCE_S (60m base .. 130m cap).
+    timeout-minutes: 135
     # A light diff that reaches no script, the tracer or its tools (#3885,
     # tools/ci/prelude.py) measures nothing: a push carries its range base's
     # trusted entry forward under this commit's key instead, so the next
@@ -1039,10 +1040,17 @@ jobs:
           else
             echo "No per-script coverage for ${{ steps.covkey.outputs.base }}: measuring every script."
           fi
+          COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 60 --ceiling 130 --fallback 90 --py 3.13)
+          echo "coverage active step deadline: ${COV_DEADLINE_MIN}m (HPO_PROBE_S=${HPO_PROBE_S:-unset})"
+          cov_rc=0
           if test -f tools/audit/w5-partition/coverage_tree.sh; then
-            tools/audit/w5-partition/coverage_tree.sh fast || true
+            timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/audit/w5-partition/coverage_tree.sh fast || cov_rc=$?
           else
-            tools/coverage/coverage_tree.sh fast || true
+            timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
+          fi
+          if [ "$cov_rc" -eq 124 ] || [ "$cov_rc" -eq 137 ]; then
+            echo "Coverage measurement hit its ${COV_DEADLINE_MIN}m runner-calibrated deadline (HPO_PROBE_S=${HPO_PROBE_S:-unset})."
+            exit "$cov_rc"
           fi
           test -s "$W5P_WORK/out/coverage.json" || {
             echo "The instrument produced no coverage.json. That is this job"

@@ -602,18 +602,31 @@ def _mark_held(lock_dir: Path, label: str) -> None:
     _held_path(lock_dir, label).touch()
 
 
+def _speed_scale() -> float:
+    """Runner-speed multiplier from HPO_PROBE_S via host_probe.py, or 1.0 when unset."""
+    if not os.environ.get("HPO_PROBE_S", "").strip():
+        return 1.0
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import host_probe
+    return host_probe.runner_speed_factor(host_probe.env_probe_s())
+
+
 def wait_bound_for(scope_run: str) -> float:
     """The wait bound for the script(s) in run.sh's SCOPE_RUN file: the longest
     recorded duration among them, so a bound is never shorter than the run it
-    waits behind; ``LEASE_SECONDS`` when a name is unnamed or unrecorded."""
+    waits behind; ``LEASE_SECONDS`` when a name is unnamed or unrecorded.
+    Scaled by ``host_probe.runner_speed_factor`` when ``HPO_PROBE_S`` is set."""
+    scale = _speed_scale()
     try:
         names = Path(scope_run).read_text().split()
     except OSError:
-        return float(LEASE_SECONDS)
+        return float(LEASE_SECONDS) * scale
     seconds = [_recorded_seconds(name) for name in names]
     if not seconds or any(sec is None for sec in seconds):
-        return float(LEASE_SECONDS)
-    return float(max(seconds))
+        return float(LEASE_SECONDS) * scale
+    return float(max(seconds)) * scale
 
 
 def renew(
@@ -1430,6 +1443,23 @@ def _wait_cases(g) -> list[tuple[str, bool, str]]:
                         recorded is not None and wait_bound_for(str(stress)) == recorded
                         and wait_bound_for(str(unnamed)) == LEASE_SECONDS,
                         f"recorded={recorded}"))
+            saved_probe = os.environ.get("HPO_PROBE_S")
+            try:
+                import ci_ratchet as _cr
+                _ref = _cr.PROBE_REFERENCE_S[f"{sys.version_info.major}.{sys.version_info.minor}"]
+                os.environ["HPO_PROBE_S"] = f"{_ref * 2.0:.2f}"
+                scaled = wait_bound_for(str(stress))
+                os.environ.pop("HPO_PROBE_S", None)
+                unscaled = wait_bound_for(str(stress))
+            finally:
+                if saved_probe is None:
+                    os.environ.pop("HPO_PROBE_S", None)
+                else:
+                    os.environ["HPO_PROBE_S"] = saved_probe
+            out.append(("wait_bound_for scales with HPO_PROBE_S and stays 1x when unset",
+                        recorded is not None and abs(scaled - recorded * 2.0) < 1e-3
+                        and unscaled == recorded,
+                        f"scaled={scaled} unscaled={unscaled} recorded={recorded}"))
 
             # P211: the lease lapsed between two commands of a label that held it.
             ran = root / "ran"
