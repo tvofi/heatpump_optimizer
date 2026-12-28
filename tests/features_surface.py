@@ -13506,7 +13506,7 @@ def _wp_takes(value):
 
 
 # The options page's own maximum in the currency whose units are smallest.
-_wp_top = max(_wp_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
+_wp_top = max(_wp_cf._money(10000, 10, "/m³").of(SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
               for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
 _wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
 R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
