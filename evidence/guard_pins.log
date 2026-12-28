@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<worktree>/tests/guard_pins.py", line 33, in <module>
+    import heatpump_optimizer.legionella as legionella_mod
+  File "<worktree>/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+  File "<venv-ci>/lib/python3.14/site-packages/homeassistant/config_entries.py", line 30, in <module>
+    from . import data_entry_flow, loader
+  File "<venv-ci>/lib/python3.14/site-packages/homeassistant/data_entry_flow.py", line 17, in <module>
+    from .core import HomeAssistant, callback
+  File "<venv-ci>/lib/python3.14/site-packages/homeassistant/core.py", line 47, in <module>
+    from . import util
+ImportError: cannot import name 'util' from 'homeassistant' (<venv-ci>/lib/python3.14/site-packages/homeassistant/__init__.py)

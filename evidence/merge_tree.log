@@ -1,0 +1,19 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/class_ratchet.py: merged as a set (1229 entries)
+  closures.tests/entities.py: merged as a set (1139 entries)
+  closures.tests/harness_headers.py: merged as a set (869 entries)
+  inert_reads.tests/class_ratchet.py: merged as a set (1627 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1395 entries)
+  re-run the gate that owns this file before pushing
+212a8ff5508e450c303f5dc2dcf135bb85eb6937
+100644 1b263421b9aff2c56713b2d0829572a940c52c49 1	tests/features_inputs.py
+100644 dd6732f3eaf8d06d1661ef2c7392ae5c44370330 2	tests/features_inputs.py
+100644 73ddcce9ebd3d37d79bfefc5c6f7020f83675534 3	tests/features_inputs.py
+
+Auto-merging tests/card.mjs
+Auto-merging tests/closure.py
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+Auto-merging tests/features_inputs.py
+CONFLICT (content): Merge conflict in tests/features_inputs.py
+Auto-merging tests/replay.py
