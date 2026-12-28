@@ -69029,12 +69029,12 @@ _pa_rboth._thermal_model = _pa_real
 _pa_rboth._current_state.outdoor_temperature = 5.0
 _pa_run(_pa_rboth, 10)
 R.check(
-    "on the real curve a heating-plus-hot-water step's heating share writes Heating and the level's flow",
+    "on the real curve a heating-plus-hot-water step's heating share writes Heating and the combined level's flow",
     ("select", "select_option", "Heating") in _pa_rboth.writes()
-    and ("number", "set_value", _pa_flow_written) in _pa_rboth.writes()
-    and _pa.FLOW_HOLD_C < _pa_flow_written < _pa.FLOW_HEAT_C
+    and ("number", "set_value", round(_pa_flow_for_level(3.5, _pa_real.params.min_electrical_power, _pa_real.params.max_electrical_power, _pa.FLOW_HEAT_C, _pa.FLOW_HOLD_C))) in _pa_rboth.writes()
+    and _pa.FLOW_HOLD_C < round(_pa_flow_for_level(3.5, _pa_real.params.min_electrical_power, _pa_real.params.max_electrical_power, _pa.FLOW_HEAT_C, _pa.FLOW_HOLD_C)) < _pa.FLOW_HEAT_C
     and ("number", "set_value", _pa.FLOW_GATE_C) not in _pa_rboth.writes(),
-    f"{_pa_rboth.writes()} level {_pa_flow_level}",
+    f"{_pa_rboth.writes()} level {_pa_flow_for_level(3.5, _pa_real.params.min_electrical_power, _pa_real.params.max_electrical_power, _pa.FLOW_HEAT_C, _pa.FLOW_HOLD_C)}",
 )
 _pa_rbase = _PaCoord(_PA_TUYA, duties="ss")
 _pa_rbase._thermal_model = _pa_real
@@ -80197,7 +80197,7 @@ def _r11awb_fb(power, on=True, passes=((60, True),)):
     ``(run, run kept, held.feedback)`` after the last."""
     hass = _r11ar_hass()
     hass.states.set(_R11AWB_RET, FakeState("27.0", unit="°C"))
-    cfg = {**_r11ar_config(), "heat_pump_return_temp_entity": _R11AWB_RET}
+    cfg = {**_r11ar_config(), "heat_pump_return_temp_entity": _R11AWB_RET, "heat_pump_supply_temp_entity": _R11AWB_RET}
     c = _r11ar_coord(hass, _r11ar_Entry(data=cfg, entry_id=f"r11awb_{next(_R11AR_IDS)}"))
     c._mode = _R11AR_AUTO
     t = _R11AR_T0 + timedelta(minutes=30)
@@ -93160,7 +93160,7 @@ R.check(
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
-                     "drop_run", "forget_closed", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "drop_run", "forget_closed", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
                      "record_for", "restore_learned", "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
