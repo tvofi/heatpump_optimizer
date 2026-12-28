@@ -1,0 +1,60 @@
+HEAD: 7473c797ea7e6ae6ae50b4d11a461b37458074a0
+merge-base (vs b1664ef07e3fa44f15db86339a46a1a063e71bfd): 555db4e38bb400f5d30012912511ef78b0aa6c05
+merge-tree vs b1664ef07e3fa44f15db86339a46a1a063e71bfd: c84c88b227afbbe0f533fd9b986975027d028156 (rc=0)
+merge-tree vs 0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af: 8e4ddef1df948b5e7452a6caf6968acfb07fb5e2 (rc=0)
+
+[P849 prepr.sh closures_verdict]
+LEASE_SECONDS=1800
+tests/entities.py seconds=4064.8
+tests/golden.py seconds=0.8
+tests/features_plan.py seconds=1890.8
+prepr closures_verdict[over] rc=1: UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list: -- wait for CI `closures-autofix` for tests/entities.py (4065 s) (exceeds 1800 s gate lease)
+prepr closures_verdict[fast] rc=1: UNDER-SCOPED: tests/features_plan.py really reads 1 file(s) the committed closure does not list: -- wait for CI `closures-autofix` for tests/features_plan.py (1891 s) (exceeds 1800 s gate lease)
+prepr closures_verdict[mixed] rc=1: UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list: -- wait for CI `closures-autofix` for tests/entities.py (4065 s), tests/features_plan.py (1891 s) (exceeds 1800 s gate lease)
+
+[R12-OWNER-FINDER-PAIRS finder_overlap.py]
+join [arabic digits]: ok=True why=''
+join [trailing newline]: ok=False why='D0-s1: id D0-s1-01\n outside 01..70 (prefix D0-s1)'
+join [non-string id]: ok=False why='D0-s1: id 123 outside 01..70 (prefix D0-s1)'
+join [twin prefix wrong]: ok=False why='D0-s1-twin: id D0-s1-twin-71 outside 71..99 (prefix D0-s1)'
+join [wrong prefix]: ok=False why='D0-s2: colliding (D0-s1 and D0-s2) finding id D0-s2-01; D0-s1: id D0-s2-01 outside 01..70 (prefix D0-s1)'
+join [intra dup]: ok=False why='D0-s1: duplicate finding id D0-s1-01'
+join [cross pair collision]: ok=False why='D0-s2: colliding (D0-s1 and D0-s2) finding id D0-s2-01; D0-s1: id D0-s2-01 outside 01..70 (prefix D0-s1)'
+join [3-digit tail]: ok=False why='D0-s1: id D0-s1-001 outside 01..70 (prefix D0-s1)'
+join [single oor]: ok=False why='D5-s1: id D5-s1-99 outside 01..70 (prefix D5-s1)'
+ledger [dim D99 seat D0-s1]: ['tokens without pairing: 2500 (product 2000, single 500)', 'tokens with pairing: 4500 (product 4000, single 500, +2000 twin tokens)']
+ledger [dim D0 seat D0-s99]: ['tokens without pairing: 2500 (product 2000, single 500)', 'tokens with pairing: 4500 (product 4000, single 500, +2000 twin tokens)']
+ledger [dim D0 seat D5-s1]: ["tokens without/with pairing: unread (seat 'D5-s1' mismatches dimension 'D0')"]
+ledger [dim D0 seat D0-s1-extra]: ["tokens without/with pairing: unread (malformed seat 'D0-s1-extra' in finder row)"]
+ledger [negative tokens]: ['tokens without pairing: 300 (product -200, single 500)', 'tokens with pairing: 100 (product -400, single 500, +-200 twin tokens)']
+
+[P869 card.mjs scanSpliceSites]
+LIVE: {"lexOk":true,"errmsg":[],"errfield":[],"sftLines":11}
+(err) + "" => errmsg=[] errfield=[]
+"" + (err) => errmsg=[] errfield=[]
+destructure { message } multiline => errmsg=[] errfield=[]
+multiline alias w/ assign => errmsg=[] errfield=[]
+multiline alias simple => errmsg=[] errfield=["9: L(..., { errorAlias })"]
+arrow block alias same-line => errmsg=[] errfield=["7: L(..., { errorAlias })"]
+sft extra err.message => errmsg=["6085: err.message"] errfield=[]
+sft duplicate exact fallback => errmsg=["6087: err.message","6087: String(err)"] errfield=[]
+sft extra err.message via + => errmsg=[] errfield=[]
+sft extra String(err) => errmsg=["6085: String(err)"] errfield=[]
+coerce rhs w/ space before + => errmsg=["7: err + \"\""] errfield=[]
+coerce rhs template no prefix => errmsg=["7: err + \"\""] errfield=[]
+coerce lhs template suffix => errmsg=["7: \"\" + err"] errfield=[]
+MUTANT disable_fbRe_exact: fails=1 killed_by=["mutation control: extra err.message splice inside serviceFailureText is caught by js-errmsg"]
+MUTANT disable_coerceRhs: fails=1 killed_by=["js-errmsg domain corpus catches all 29 planted exception-splice spellings"]
+MUTANT disable_coerceLhs: fails=1 killed_by=["js-errmsg domain corpus catches all 29 planted exception-splice spellings"]
+MUTANT disable_readStmtSlice: fails=2 killed_by=["js-errfield domain corpus catches all 18 planted .error-splice spellings","null control: all 18 clean spellings pass both js-errmsg and js-errfield"]
+MUTANT disable_stripFnBlocks: fails=1 killed_by=["null control: all 18 clean spellings pass both js-errmsg and js-errfield"]
+
+[P849/P851/P852 mutants]
+ci_predict recorded_repair_self_test: bad=0 (21/21 ok)
+ci_predict mut_secs_ge_lease: rc=2 (2 failed)
+ci_predict mut_via_for: rc=2 (2 failed)
+merge_pr mut:posted_merge: rc=1 (61 checks, 1 failed: merged deadbeef)
+P852[clean]: rc=0
+P852[price_div100]: rc=1 (2 of 12 FEATURE CHECKS (inputs) FAILED)
+P852[power_factor]: rc=1 (1 of 12 FEATURE CHECKS (inputs) FAILED)
+bus.sh selftest_absorb_exempt matrix: 24 cases, 0 failed
