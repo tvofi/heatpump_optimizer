@@ -20111,9 +20111,13 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         if (k === 0 && p === 0 && b === 0) return text.slice(start, i);
         k--;
       } else if (ch === "\n" && p === 0 && b === 0 && k === 0) {
-        let j = i + 1;
-        while (j < text.length && isWs(text.charCodeAt(j))) j++;
-        if (STMT_START_RE.test(text.slice(j))) return text.slice(start, i);
+        const soFar = text.slice(start, i).trimEnd();
+        const prev = soFar ? soFar[soFar.length - 1] : "=";
+        if (!/[=?:,&|^!~<>*/%+-]/.test(prev) || /(?:\+\+|--)$/.test(soFar)) {
+          let j = i + 1;
+          while (j < text.length && isWs(text.charCodeAt(j))) j++;
+          if (STMT_START_RE.test(text.slice(j))) return text.slice(start, i);
+        }
       }
     }
     return text.slice(start);
@@ -20245,23 +20249,25 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const inner = safeErrStrip(stripBalancedCalls(scanText.slice(m.index + 2, close), SAFE_HELPER_RE), nre);
       if (new RegExp(`(?<![.\\w$])(?:${nre})\\b`).test(inner)) pushErr(m.index, "${err}");
     }
-    // 4b. Implicit string coercion: err + "", "" + err, err += ..., s += err
-    const coerceRhsRe = /(?<![.\w$])([A-Za-z_$][\w$]*)\s*(?:\+(?![=+])\s*["'`]|\+=)/g;
+    // 4b. Implicit string coercion / binary + concatenation: err + "", "" + err, (err) + "", text + err, err += ..., s += err
+    const coerceRhsRe = /(?:(?<![.\w$)\]])\(\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\s*\)(?:\s*\))*|(?<![.\w$])([A-Za-z_$][\w$]*))\s*(?:\+(?![=+])|\+=)/g;
     while ((m = coerceRhsRe.exec(scanText)) !== null) {
+      const id = m[1] || m[2];
       const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
-      if (names.test(m[1])) pushErr(m.index, `${m[1]} + ""`);
+      if (names.test(id)) pushErr(m.index, `${id} + ""`);
     }
-    const coerceLhsRe = /(?:["'`]\s*\+(?![=+])|\+=)\s*([A-Za-z_$][\w$]*)\b(?!\s*(?:\?\.|\.))/g;
+    const coerceLhsRe = /(?:["'`\w$)\]]\s*\+(?![=+])|\+=)\s*(?:\(\s*)*([A-Za-z_$][\w$]*)\b(?!\s*(?:\?\.|\.))/g;
     while ((m = coerceLhsRe.exec(scanText)) !== null) {
       const names = new RegExp(`^(?:${errNamesAt(m.index)})$`);
       if (names.test(m[1])) pushErr(m.index, `"" + ${m[1]}`);
     }
     // 5. Destructuring { message } = err
-    const destMsgRe = /\{([^{}]*)\}\s*=(?![=>])([^;\n]*)/g;
+    const destMsgRe = /\{([^{}]*)\}\s*=(?![=>])/g;
     while ((m = destMsgRe.exec(scanText)) !== null) {
       if (!/(?:^|[,\s])message(?:\s*:|\s*[}=,]|\s*$)/.test(m[1])) continue;
+      const rhs = stripFnBlocks(readStmtSlice(scanText, destMsgRe.lastIndex));
       const nre = errNamesAt(m.index);
-      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b|(?:\\?\\.|\\.)\\s*error\\b`).test(m[2])) pushErr(m.index, "{ message } = err");
+      if (new RegExp(`(?<![.\\w$])(?:${nre})\\b|(?:\\?\\.|\\.)\\s*error\\b`).test(rhs)) pushErr(m.index, "{ message } = err");
     }
     // 6. L(key, vars): raw error objects (js-errmsg) and .error / 1-hop aliases (js-errfield)
     const fnRanges = functionScopes(scanText);
@@ -20305,12 +20311,18 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("mutation control: removing serviceFailureText exemption makes js-errmsg flag its fallback",
     unexempt.errmsg.length >= 2 && unexempt.errmsg.some((h) => h.includes("err.message")) && unexempt.errmsg.some((h) => h.includes("String(err)")),
     unexempt.errmsg.join(" | "));
-  // Mutation control: an extra err.message splice inside serviceFailureText must not be blanked.
+  // Mutation control: an extra err.message or binary + err splice inside serviceFailureText must not be blanked.
   const sftExtra = cardSrc.replace("if (text) return text;", 'if (text) return text + " " + err.message;');
   const sftExtraHits = scanSpliceSites(sftExtra);
-  check("mutation control: extra err.message splice inside serviceFailureText is caught by js-errmsg",
-    sftExtra !== cardSrc && sftExtraHits.errmsg.some((h) => h.includes("err.message")),
-    sftExtraHits.errmsg.join(" | "));
+  const sftConcatLhs = cardSrc.replace("if (text) return text;", "if (text) return text + err;");
+  const sftConcatLhsHits = scanSpliceSites(sftConcatLhs);
+  const sftConcatRhs = cardSrc.replace("if (text) return text;", "if (text) return err + text;");
+  const sftConcatRhsHits = scanSpliceSites(sftConcatRhs);
+  check("mutation control: extra err.message or + err splice inside serviceFailureText is caught by js-errmsg",
+    sftExtra !== cardSrc && sftExtraHits.errmsg.some((h) => h.includes("err.message"))
+    && sftConcatLhs !== cardSrc && sftConcatLhsHits.errmsg.length > 0
+    && sftConcatRhs !== cardSrc && sftConcatRhsHits.errmsg.length > 0,
+    `extra=[${sftExtraHits.errmsg.join(", ")}] lhs=[${sftConcatLhsHits.errmsg.join(", ")}] rhs=[${sftConcatRhsHits.errmsg.join(", ")}]`);
   // Planted-defect controls in the live card (one in a new method, one in an existing method).
   const plantedA = cardSrc.replace(/^class ManualPlan \{\n/m, (hdr) => `${hdr}  planted(err) {\n    return L("errors.could_not_save", { err: (err && err.message) || err });\n  }\n`);
   const plantedBoth = plantedA.replace(/^  async run\(\) \{\n/m, (hdr) => `${hdr}    return L("errors.could_not_simulate", { err: first.error });\n`);
@@ -20335,7 +20347,14 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     "return `${err}`;",
     'return err + "";',
     'return "" + err;',
+    'return (err) + "";',
+    'return (( err )) + "";',
+    'return "" + (err);',
+    'return "" + (( err ));',
+    'return text + err;',
+    'return err + text;',
     'let out = ""; out += err;',
+    'let out = ""; out += (err);',
     "try { f(); } catch (boom) { return boom.message; }",
     "try { f(); } catch (boom) { return String(boom); }",
     "try { f(); } catch (e) { return e.message; }",
@@ -20345,6 +20364,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     "p.catch((boom) => String(boom));",
     "p.catch(({ message }) => message);",
     "const { message } = err; return message;",
+    "const { message } =\n  err;\nreturn message;",
     'return L("errors.could_not_save", { err: (err && err.message) || err });',
     'return L("errors.could_not_save", { err: String(err) });',
     'return L("errors.could_not_save", { err });',
@@ -20368,6 +20388,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     'return L("advisor.apply_failed", { error: first.error });',
     'const msg = first.error; return L("errors.could_not_simulate", { err: msg });',
     'const msg =\n  first.error;\nreturn L("errors.could_not_simulate", { err: msg });',
+    'const msg =\n  tmp = first.error;\nreturn L("errors.could_not_simulate", { err: msg });',
     'const msg = (\n  first.error\n);\nreturn L("errors.could_not_simulate", { err: msg });',
     'const msg = key\n  ? first.error\n  : "fallback";\nreturn L("errors.could_not_simulate", { err: msg });',
     'const f = () => { const msg = first.error; return L("errors.could_not_simulate", { err: msg }); };',
@@ -20397,6 +20418,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     "const m = /err\\.message|String\\(err\\)/; return m;",
     'const xs = ["message"]; return xs;',
     'const k = "prefix:" + err.translation_key; return k;',
+    'const k = "prefix:" + serviceFailureText(hass, err); return k;',
+    'const k = serviceFailureText(hass, err) + "!"; return k;',
     'const f = () => { const msg = first.error; return msg; }; return L("errors.x", { err: f });',
   ];
   const falsePos = cleanSpellings.filter((b) => {
