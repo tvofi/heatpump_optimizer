@@ -981,9 +981,9 @@ jobs:
           --build-constraint tests/requirements-build.txt
           -r tests/requirements-ci.txt
 
-      # The runner's speed probe: see the `fast` job's.
+      # The runner's speed probe: see the `fast` job's (attempt-1 PR/dispatch runs probe once in SLOW_RUNNER below).
       - name: Probe the runner's speed (python 3.13)
-        if: env.STAND_DOWN != 'true'
+        if: env.STAND_DOWN != 'true' && !(github.run_attempt == 1 && github.event_name != 'push' && github.event_name != 'merge_group')
         run: python3 tests/host_probe.py
 
       # Deliberately NOT added to tests/requirements-ci.txt. env_drift's cache
@@ -1009,6 +1009,49 @@ jobs:
       # tracer removes the stall the check exists to see -- and that pair is
       # `fast`'s to judge, on an uninstrumented run, where it is honest. What
       # this job judges is the JSON.
+      # Capped slow-runner fast-fail guard (R12-OWNER-MERGE-METHODS): on
+      # attempt 1 of a full 31-script PR/dispatch coverage run, measure
+      # host_probe.py's own perf_counter() duration and fail this named step
+      # when > 35.0s. tools/ci/sweep.py (gate-sweep.yml, workflow_run:
+      # completed) detects this step failure on run_attempt == 1 and re-runs
+      # failed jobs once; attempt >= 2 skips this step and runs to completion.
+      - name: "SLOW_RUNNER: fail fast for single retry"
+        if: >-
+          env.STAND_DOWN != 'true'
+          && github.run_attempt == 1
+          && github.event_name != 'push'
+          && github.event_name != 'merge_group'
+        run: |
+          probe_out=$(python3 tests/host_probe.py)
+          printf '%s\n' "$probe_out"
+          FULL_RUN=0
+          if [ "${{ steps.covtrust.outputs.trusted }}" != "true" ]; then
+            FULL_RUN=1
+          else
+            PYTHONPATH=tests/hastub python tests/closure.py select \
+              --diff "${{ steps.covkey.outputs.restore_base }}" \
+              --workdir "$RUNNER_TEMP/coverage-scope"
+            if [ -s "$RUNNER_TEMP/coverage-scope/scope.json" ] && python3 -I -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          sys.exit(0 if d.get("mode") == "full" or len(d.get("run") or []) >= 31 else 1)
+          ' "$RUNNER_TEMP/coverage-scope/scope.json"; then
+              FULL_RUN=1
+            fi
+          fi
+          if [ "$FULL_RUN" = "1" ]; then
+            dt=$(printf '%s\n' "$probe_out" | python3 -I -c '
+          import re, sys
+          m = re.search(r"host_probe:\s+([0-9.]+)\s+s\b", sys.stdin.read())
+          print(m.group(1) if m else "")
+          ')
+            if [ -n "$dt" ] && python3 -I -c 'import sys; sys.exit(0 if float(sys.argv[1]) > 35.0 else 1)' "$dt"; then
+              echo "::error::SLOW_RUNNER: host_probe=${dt}s (>35.0s) on attempt 1 of full 31-script coverage run; failing fast for sweep single retry"
+              echo "SLOW_RUNNER: host_probe=${dt}s (>35.0s) on attempt 1 of full coverage run; gate-sweep.yml re-queues failed jobs once (attempt >= 2 runs to completion)." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
+
       - name: Measure the tree
         if: env.STAND_DOWN != 'true'
         env:
@@ -1031,9 +1074,11 @@ jobs:
           # no closure mentions). Only on a hit the marker check trusted; a
           # miss or a discarded entry measures everything.
           if [ "${{ steps.covtrust.outputs.trusted }}" = "true" ]; then
-            PYTHONPATH=tests/hastub python tests/closure.py select \
-              --diff "${{ steps.covkey.outputs.restore_base }}" \
-              --workdir "$RUNNER_TEMP/coverage-scope"
+            if [ ! -s "$RUNNER_TEMP/coverage-scope/scope.json" ]; then
+              PYTHONPATH=tests/hastub python tests/closure.py select \
+                --diff "${{ steps.covkey.outputs.restore_base }}" \
+                --workdir "$RUNNER_TEMP/coverage-scope"
+            fi
             export W5P_SCOPE="$RUNNER_TEMP/coverage-scope/scope.json"
             export W5P_REUSE="$RUNNER_TEMP/coverage-base"
           else
@@ -1562,6 +1607,11 @@ jobs:
         env:
           PYTHONPATH: tests/hastub
         run: python3 tests/replay.py
+
+      - name: Refuse the install replay's planted faults
+        env:
+          PYTHONPATH: tests/hastub
+        run: python3 tools/replay/install_replay.py --self-test
 
   # The telling. `nightly-ha` and `slow` run on nightly.yml's `schedule` (and
   # dispatch), never on a pull request but for nightly-ha's driver arm above,

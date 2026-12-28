@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Plans, builds and checks a batch: reviewed heads joined into one branch.
 
-    batch_build.py plan  [--base REF] [--roster-ref REF | --roster FILE] [--member SHA[=NAME]]... [--json OUT]
+    batch_build.py plan  [--base REF] [--roster-ref REF | --roster FILE] [--member SHA[=NAME]]...
+                         [--track auto|A|B] [--allow-mixed] [--max-prod-files N] [--max-prod-loc N] [--json OUT]
     batch_build.py build --plan FILE
     batch_build.py check (--plan FILE | --base REF --member SHA[=NAME]...) [--head REF] [--main REF] [--join ITEM]...
-                         [--body FILE] [--whole FILE] [--box-plan OUT]
+                         [--body FILE] [--whole FILE] [--box-plan OUT] [--skip-mutation-gate]
     batch_build.py --self-test
 
 `plan` reads the roster and the verdict refs, takes every head whose newest verdict is a merge and that is neither
@@ -35,8 +36,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path[:0] = [str(HERE), str(ROOT / "tests")]
+sys.path[:0] = [str(HERE), str(ROOT / "tests"), str(ROOT / "tools" / "ci")]
 
+from prelude import LIGHT_LANES, NEVER_LIGHT, PRODUCTION_FILES, PRODUCTION_PREFIXES  # noqa: E402
 import proof_watch  # noqa: E402  the one reader of the verdict grammar
 import review_packet  # noqa: E402  which file of a verdict commit holds the text
 import roster_lib  # noqa: E402  stages, `after` edges, pull request to group
@@ -51,6 +53,15 @@ EVIDENCE_HEAD = ("ev/HEAD.txt", "evidence/HEAD.txt")
 WORKERS = 4
 HUNK_LINES, FILE_HUNKS, SHOWN = 40, 6, 12
 MARKER = re.compile(r"^(<{7}|>{7})( |$)", re.M)
+COVERAGE_PATHS = LIGHT_LANES["coverage"][1]
+CLAIM_FILES = frozenset({"tests/golden/claimed_drift.txt", "tests/golden/card_claimed_drift.txt"})
+DEFAULT_MAX_PROD_FILES = 45
+DEFAULT_MAX_PROD_LOC = 3500
+CLOSING_KW = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s*"
+    r"(?:https?://[^\s]*/issues/|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#|[Gg][Hh]-|#)(\d+)\b",
+    re.I,
+)
 
 #: The lines of a whole box test, for the script that runs a plan of commands in a cloud box; `--whole` holds them
 #: against that script's own REQUIRED. $PINNED is main's commit there.
@@ -198,6 +209,131 @@ def joined(repo, ours: str, theirs: str, tree: str) -> str:
 def touched(repo, base: str, head: str) -> set[str]:
     names = run(repo, "diff", "--no-renames", "--name-only", "-z", f"{base}...{head}").stdout
     return {f for f in names.split("\0") if f}
+
+
+def is_prod_file(path: str) -> bool:
+    return path in PRODUCTION_FILES or path.startswith(PRODUCTION_PREFIXES)
+
+
+def is_track_b_file(path: str) -> bool:
+    return is_prod_file(path) or path.startswith(NEVER_LIGHT) or path.startswith(COVERAGE_PATHS)
+
+
+def track_of(files: set[str]) -> str:
+    return "B" if any(is_track_b_file(f) for f in files) else "A"
+
+
+def prod_metrics(repo, base: str, head: str) -> tuple[set[str], int]:
+    """(distinct production files touched, changed production LOC) in base...head."""
+    rows = run(repo, "diff", "--no-renames", "--numstat", f"{base}...{head}").stdout.splitlines()
+    pfiles: set[str] = set()
+    loc = 0
+    for row in rows:
+        parts = row.split("\t", 2)
+        if len(parts) != 3 or not is_prod_file(parts[2]):
+            continue
+        pfiles.add(parts[2])
+        if parts[0].isdigit() and parts[1].isdigit():
+            loc += int(parts[0]) + int(parts[1])
+    return pfiles, loc
+
+
+def parse_codeowners(raw: str) -> list[tuple[str, list[str]]]:
+    rules: list[tuple[str, list[str]]] = []
+    for line in (raw or "").splitlines():
+        parts = line.split("#", 1)[0].split()
+        if parts:
+            rules.append((parts[0], parts[1:]))
+    return rules
+
+
+def codeowners_rules(repo, base: str) -> list[tuple[str, list[str]]]:
+    raw = blobs(repo, [f"{base}:.github/CODEOWNERS"]).get(f"{base}:.github/CODEOWNERS")
+    if raw is None:
+        p = Path(repo, ".github/CODEOWNERS")
+        raw = p.read_text() if p.is_file() else ""
+    return parse_codeowners(raw)
+
+
+def codeowner_hit(pat: str, path: str) -> bool:
+    anchored = pat.startswith("/")
+    p = pat.strip("/")
+    if p in ("", "*", "**"):
+        return True
+    if pat.endswith("/") or not any(ch in p for ch in "*?["):
+        if anchored or "/" in p:
+            return path == p or path.startswith(p + "/")
+        parts = path.split("/")
+        return any(seg == p for seg in (parts[:-1] if pat.endswith("/") else parts))
+    rx = re.escape(p).replace(r"\*\*", ".*").replace(r"\*", "[^/]*").replace(r"\?", "[^/]")
+    if anchored or "/" in p:
+        return re.fullmatch(rx + ("(?:/.*)?" if pat.endswith("/") else ""), path) is not None
+    return re.search(rf"(?:^|/){rx}(?:$|/)", path) is not None
+
+
+def is_codeowned(path: str, rules: list[tuple[str, list[str]]]) -> bool:
+    owners: list[str] = []
+    for pat, who in rules:
+        if codeowner_hit(pat, path):
+            owners = who
+    return bool(owners)
+
+
+def serial_reason(repo, base: str, head: str, files: set[str],
+                  co_rules: list[tuple[str, list[str]]]) -> str:
+    """Why a head is Track S (mandatory serial), or empty string if batchable."""
+    bfiles = [f for f in sorted(files) if f.endswith("_budgets.json")]
+    if bfiles:
+        fork = out(repo, "merge-base", base, head)
+        text = blobs(repo, [f"{r}:{f}" for f in bfiles for r in (fork, head)])
+        for f in bfiles:
+            try:
+                old_n = numbers(json.loads(text.get(f"{fork}:{f}", "{}")))
+                new_n = numbers(json.loads(text.get(f"{head}:{f}", "{}")))
+            except ValueError:
+                return f"unreadable budget file {f}"
+            for key in sorted(old_n.keys() & new_n.keys()):
+                if new_n[key] > old_n[key]:
+                    return f"raises budget cap in {f} ({key}: {old_n[key]} -> {new_n[key]})"
+    for f in sorted(files):
+        if f in CLAIM_FILES or (f.startswith("tests/golden/") and f.endswith("claimed_drift.txt")):
+            return f"modifies claim file {f}"
+    for f in sorted(files):
+        if is_codeowned(f, co_rules):
+            return f"touches code-owned path {f}"
+    return ""
+
+
+def closing_issues(text: str) -> set[int]:
+    return {int(m.group(1)) for m in CLOSING_KW.finditer(text or "")}
+
+
+def member_closing_issues(repo, m: Member, roster: dict | None, listing: str) -> set[int]:
+    """Union of a constituent member's closing issues from roster and handoff-body/*."""
+    owed: set[int] = set()
+    if roster:
+        byid = {g.get("group"): g for g in roster.get("groups", [])}
+        g = byid.get(m.group) if m.group else group_of(roster, m.name, m.sha)
+        if g:
+            for n in (g.get("fixes") or g.get("issues") or []):
+                if isinstance(n, int) and not isinstance(n, bool):
+                    owed.add(n)
+                elif isinstance(n, str) and n.isdigit():
+                    owed.add(int(n))
+    refs = {ref.removeprefix("refs/heads/"): sha for ref, sha in refs_of(listing)}
+    bsha = ""
+    if m.body and m.body.startswith("handoff-body/"):
+        bname = m.body.split(" ", 1)[0]
+        bsha = refs.get(bname, "")
+    if not bsha:
+        bname = f"handoff-body/{m.name}"
+        bsha = refs.get(bname, "")
+    if bsha:
+        fetch_missing(repo, [bsha])
+        found = blobs(repo, [f"{bsha}:BODY.md", f"{bsha}:body.md"])
+        btext = found.get(f"{bsha}:BODY.md") or found.get(f"{bsha}:body.md") or ""
+        owed |= closing_issues(btext)
+    return owed
 
 
 # --- verdicts --------------------------------------------------------------------------------------------------------
@@ -708,7 +844,8 @@ def readers(repo, base: str, head: str, main: str, members: list[Member], commit
 
 
 def check(repo, base: str, head: str, main: str, members: list[Member], verdicts: list[Verdict], *,
-          join=(), body: str | None = None, whole: str | None = None, box_plan: str | None = None) -> int:
+          join=(), body: str | None = None, whole: str | None = None, box_plan: str | None = None,
+          roster: dict | None = None, listing: str = "", skip_mutation_gate: bool = False) -> int:
     need_drivers(repo)
     if head != base and contains(repo, main, head):
         raise Unavailable(f"{main[:12]} holds the head, so none of its commits would be read: give --main {base[:12]}")
@@ -766,11 +903,36 @@ def check(repo, base: str, head: str, main: str, members: list[Member], verdicts
             refused.append(f"the box plan lacks {', '.join(lack)}")
         if box_plan:
             Path(box_plan).write_text("".join(f"{line}\n" for line in plan))
+    head_track = track_of(touched(repo, base, head))
+    if head_track == "B":
+        if skip_mutation_gate:
+            print("MUTATION skipped (--skip-mutation-gate)")
+        elif out(repo, "rev-parse", "HEAD") != head or out(repo, "status", "--porcelain"):
+            refused.append("mutation gate unread: checkout is not clean on the head")
+        elif not Path(repo, "tests/mutation_table.py").is_file():
+            refused.append("mutation gate unavailable: tests/mutation_table.py missing")
+        else:
+            mr = subprocess.run(
+                [sys.executable, "tests/mutation_table.py", "--scope", "changed", "--base", base, "--max", "0"],
+                cwd=repo, capture_output=True, text=True, errors="replace",
+            )
+            combined_mut = f"{mr.stdout}\n{mr.stderr}"
+            if mr.returncode == 0 and "INCONCLUSIVE" not in combined_mut.upper():
+                print("MUTATION ok: 0 unpinned changed sites")
+            else:
+                tail_line = (combined_mut.strip().splitlines() or [f"rc {mr.returncode}"])[-1][:160]
+                kind = "inconclusive" if mr.returncode == 0 else "failed"
+                refused.append(f"mutation gate {kind} (tests/mutation_table.py --scope changed "
+                               f"--base {base[:12]} --max 0: {tail_line})")
     print(member_table(repo, members, commits))
     if body is not None:
         refused += [f"the body does not name {m.name}'s {what}" for m in members
                     for what, text in (("head", m.sha), ("verdict", m.verdict_ref.removeprefix("refs/heads/")))
                     if text and text not in body]
+        body_closed = closing_issues(body)
+        for m in members:
+            for n in sorted(member_closing_issues(repo, m, roster, listing) - body_closed):
+                refused.append(f"the body omits closing reference for {m.name}'s issue #{n}")
     print("\n".join(f"REFUSE {r}" for r in refused) or "CHECK ok: every member is in the head with its merge verdict")
     return 1 if refused else 0
 
@@ -818,6 +980,38 @@ def plan_cmd(repo, a, listing: str, verdicts: list[Verdict]) -> int:
             print(f"REFUSE {said}: name the round's roster with --roster-ref")
             return 1
         print(f"NOTE {said}")
+    files_by = {m.sha: touched(repo, base, m.sha) for m in members}
+    co_rules = codeowners_rules(repo, base)
+    serial_out: list[tuple[Member, str]] = []
+    batchable: list[Member] = []
+    for m in members:
+        why_s = serial_reason(repo, base, m.sha, files_by[m.sha], co_rules)
+        if why_s:
+            serial_out.append((m, why_s))
+        else:
+            batchable.append(m)
+    members = batchable
+    tracks = {m.sha: track_of(files_by[m.sha]) for m in members}
+    a_ms = [m for m in members if tracks[m.sha] == "A"]
+    b_ms = [m for m in members if tracks[m.sha] == "B"]
+    want_track = getattr(a, "track", "auto")
+    allow_mixed = getattr(a, "allow_mixed", False)
+    if want_track == "A":
+        for m in b_ms:
+            left.append((f"{m.name} {m.sha[:12]}", "track B (excluded by --track A)"))
+        members, plan_track = a_ms, "A"
+    elif want_track == "B":
+        for m in a_ms:
+            left.append((f"{m.name} {m.sha[:12]}", "track A (excluded by --track B)"))
+        members, plan_track = b_ms, "B"
+    else:
+        if a_ms and b_ms and not allow_mixed:
+            for m, why_s in serial_out:
+                print(f"SERIAL {m.sha} {why_s}")
+            print(f"REFUSE cross-track mix: Track A ({', '.join(m.name for m in a_ms)}) and "
+                  f"Track B ({', '.join(m.name for m in b_ms)}); pass --track A|B or --allow-mixed")
+            return 1
+        plan_track = "mixed" if (a_ms and b_ms) else ("B" if b_ms else "A")
     needs, waits = edges(repo, base, members, roster)
     if a.member:
         for m in members:
@@ -829,7 +1023,34 @@ def plan_cmd(repo, a, listing: str, verdicts: list[Verdict]) -> int:
                 left.append((f"{m.name} {m.sha[:12]}", "waits for " + (", ".join(waits[m.sha]) or "a head left out")))
             members = [m for m in members if m not in stuck]
     batch, out_ = propose(repo, base, members, needs, a.keep_colliding)
+    max_files = getattr(a, "max_prod_files", DEFAULT_MAX_PROD_FILES)
+    max_loc = getattr(a, "max_prod_loc", DEFAULT_MAX_PROD_LOC)
+    if plan_track in ("B", "mixed") and batch:
+        capped, cap_out, seen_files, seen_loc, kept_shas = [], [], set(), 0, set()
+        for m in batch:
+            if m.inside and m.inside in {x.name for x in capped}:
+                capped.append(m)
+                kept_shas.add(m.sha)
+                continue
+            if needs.get(m.sha, set()) - kept_shas:
+                cap_out.append((m, "waits for a head deferred by Track B size cap"))
+                continue
+            pfiles, ploc = prod_metrics(repo, base, m.sha)
+            next_files = seen_files | pfiles
+            next_loc = seen_loc + ploc
+            if (max_files >= 0 and len(next_files) > max_files) or (max_loc >= 0 and next_loc > max_loc):
+                cap_out.append((m, f"exceeds Track B cap (prod files {len(next_files)}/{max_files}, "
+                                   f"prod LOC {next_loc}/{max_loc})"))
+                continue
+            seen_files, seen_loc = next_files, next_loc
+            capped.append(m)
+            kept_shas.add(m.sha)
+        batch = capped
+        out_ = [*out_, *cap_out]
     print(f"BASE {base}")
+    print(f"TRACK {plan_track}")
+    for m, why_s in serial_out:
+        print(f"SERIAL {m.sha} {why_s}")
     for m in batch:
         tail = "".join(f"; {n}" for n in ([f"comes inside {m.inside}"] if m.inside else []) + m.notes)
         print(f"MEMBER {m.name} {m.sha} {m.verdict_ref.removeprefix('refs/heads/')}{tail}")
@@ -837,9 +1058,10 @@ def plan_cmd(repo, a, listing: str, verdicts: list[Verdict]) -> int:
         print(f"LEFT {m.name} {m.sha[:12]}: {why}{''.join(f'; {n}' for n in m.notes)}")
     for where, why in left:
         print(f"LEFT {where}: {why}")
-    print(f"PLAN members={len(batch)} left={len(out_) + len(left)}")
+    print(f"PLAN members={len(batch)} left={len(out_) + len(left)} serial={len(serial_out)}")
     if a.json:
-        Path(a.json).write_text(json.dumps({"batch": a.name, "base": base, "members": [asdict(m) for m in batch]}))
+        Path(a.json).write_text(json.dumps({"batch": a.name, "base": base, "track": plan_track,
+                                            "members": [asdict(m) for m in batch]}))
     return 0
 
 
@@ -861,6 +1083,13 @@ def main(argv: list[str]) -> int:
     pl.add_argument("--name", default="the batch", help="the batch's name in its merge commits")
     pl.add_argument("--batch-ref", action="append", default=[], help="full ref of another batch, instead of the name rule")
     pl.add_argument("--keep-colliding", action="store_true", help="leave no named head out: `build` stops at each conflict")
+    pl.add_argument("--track", choices=("auto", "A", "B"), default="auto",
+                    help="partition into Track A or Track B; auto refuses cross-track mixing unless --allow-mixed")
+    pl.add_argument("--allow-mixed", action="store_true", help="allow mixing Track A and Track B candidates")
+    pl.add_argument("--max-prod-files", type=int, default=DEFAULT_MAX_PROD_FILES,
+                    help="Track B cap on distinct production files (default 45)")
+    pl.add_argument("--max-prod-loc", type=int, default=DEFAULT_MAX_PROD_LOC,
+                    help="Track B cap on gross changed production LOC (added + deleted, default 3500)")
     pl.add_argument("--json")
     bu.add_argument("--plan", required=True)
     ch.add_argument("--plan")
@@ -868,6 +1097,8 @@ def main(argv: list[str]) -> int:
     ch.add_argument("--main", default="origin/main")
     ch.add_argument("--join", action="append", default=[], metavar="ITEM",
                     help="the item the joined head was reviewed as, e.g. batch-b of probe/pre-batch-b-<sha8>")
+    ch.add_argument("--skip-mutation-gate", action="store_true",
+                    help="skip the Track B unpinned-mutant --max 0 gate (offline unit tests only)")
     for o in ("--body", "--whole", "--box-plan"):
         ch.add_argument(o)
     a = p.parse_args(argv)
@@ -886,8 +1117,17 @@ def main(argv: list[str]) -> int:
         if plan is None and not (a.base and a.member):
             p.error("check takes --plan, or --base with --member")
         base = commit_of(repo, a.base or plan["base"])
+        roster = None
+        if a.roster or a.roster_ref:
+            roster = read_roster(repo, a)[0]
+        else:
+            try:
+                roster = read_roster(repo, a)[0]
+            except (Unavailable, roster_lib.RosterNotFound) as exc:
+                print(f"NOTE roster unread ({exc}); constituent roster issues/fixes not checked")
+                roster = None
         if a.member:
-            members, refused = named(repo, base, a.member, verdicts, read_roster(repo, a)[0], listing)
+            members, refused = named(repo, base, a.member, verdicts, roster or {"groups": []}, listing)
             if refused:
                 print("\n".join(f"REFUSE {r}" for r in refused))
                 return 1
@@ -895,7 +1135,8 @@ def main(argv: list[str]) -> int:
             members = [Member(**m) for m in plan["members"]]
         text = {k: Path(v).read_text() if v else None for k, v in (("body", a.body), ("whole", a.whole))}
         return check(repo, base, commit_of(repo, a.head), commit_of(repo, a.main), members, verdicts,
-                     join=a.join, box_plan=a.box_plan, **text)
+                     join=a.join, box_plan=a.box_plan, roster=roster, listing=listing,
+                     skip_mutation_gate=a.skip_mutation_gate, **text)
     except (Unavailable, roster_lib.RosterNotFound, OSError) as e:
         print(f"batch_build: {e}", file=sys.stderr)
         return 2
