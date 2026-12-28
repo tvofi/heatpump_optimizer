@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-4955-r6",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:38:59Z"
+  "updated_at": "2026-12-28T18:52:35Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4955-503d92e7"
+  ],
+  "note": "Fix review: merge 62b51e3f1ce65566eca33b3759f5a4ebd76b1aaf (probe/rev-4955-503d92e7@23354371b650d5ebe226d10f9dd3023154795b18). Clean merge of #4961 r6 + #4955 r5; merge-tree, ref_privacy, tmp_paths, regret_oracle 92/92, 2/2 harness_headers mutants, 5/5 read_bundle mutants all PASS."
 }
