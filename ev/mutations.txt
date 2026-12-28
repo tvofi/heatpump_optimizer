@@ -1,0 +1,8 @@
+In-memory mutation proofs (detached worktree kept unmodified):
+MUT ro drop_is_not_none KILLED (step_minutes=0 returned 24.0)
+MUT ro drop_bool KILLED (step_minutes=True returned 10.0)
+MUT ro drop_isfinite KILLED (step_minutes=nan raised raw ValueError)
+MUT ro drop_len2 KILLED (len_costs_1 returned 0.0)
+MUT ro drop_naive KILLED (naive_start raised raw TypeError)
+MUT hh_drop_kw_name KILLED (imp_kw_late returned ())
+MUT hh_scan_before_check KILLED (loop_imp_before & loop_partial_pin returned ())

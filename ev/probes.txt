@@ -1,0 +1,47 @@
+=== tools/audit/regret_oracle.py (lines 412-430) ===
+PASS step_minutes=0: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes 0)
+PASS step_minutes=0.0: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes 0.0)
+PASS step_minutes=-0.0: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes -0.0)
+PASS step_minutes=-60: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes -60)
+PASS step_minutes=True: Refuse (promise 2026-01-15 has boolean step_minutes True)
+PASS step_minutes=False: Refuse (promise 2026-01-15 has boolean step_minutes False)
+PASS step_minutes=nan: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes nan)
+PASS step_minutes=inf: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes inf)
+PASS step_minutes=1e307: Refuse (promise 2026-01-15 has non-positive/non-finite step_minutes 1e+307)
+NOTE step_minutes=1e-323 (positive IEEE subnormal): returned 0.0 (matches accuracy.py:663 isfinite(step) and step > 0)
+PASS step_minutes=abc: Refuse (promise 2026-01-15 has invalid step_minutes 'abc')
+PASS step_minutes='': Refuse (promise 2026-01-15 has invalid step_minutes '')
+PASS step_minutes=[]: Refuse (promise 2026-01-15 has invalid step_minutes [])
+PASS start=123: Refuse (promise 2026-01-15 has non-string start 123)
+PASS naive_start: Refuse (promise 2026-01-15 has naive start '2026-01-15T00:00:00')
+PASS date_only_start: Refuse (promise 2026-01-15 has naive start '2026-01-15')
+PASS bad_start: Refuse (promise 2026-01-15 has invalid start 'not-a-date')
+PASS len_costs_1: Refuse (promise 2026-01-15 needs at least 2 cost points, got 1)
+CTRL valid_dated_str_60: (23.5, 'energy store since 2026-01-15', 24.0, 24.0, 'promises 2026-01-15,2026-01-16')
+
+=== tests/harness_headers.py (lines 924-935, 961-970) ===
+PASS hh imp_kw_late: ('pin',)
+PASS hh imp_kw_pkg_late: ('pin',)
+PASS hh dunder_kw_late: ('pin',)
+PASS hh bare_imp_mod_kw_late: ('pin',)
+PASS hh loop_imp_before: ('pin',)
+PASS hh loop_partial_pin: ('pin',)
+PASS hh loop_partial_pin_kw: ('pin',)
+PASS hh if_before_pin: ('pin',)
+PASS hh imp_kw_good: ()
+PASS hh loop_pure_good: ()
+PASS hh pos_and_kw_nonnum: ()
+live contract_scan(None, LEGACY_CONTRACT_EXEMPT, Path('.')): []
+
+=== tools/policy/brief_lint.mjs PLAYBOOK_STATELESS_RULES ===
+round_12 => [ 'playbook round' ]
+bare_r12 => [ 'playbook round' ]
+upper_R12 => [ 'playbook round' ]
+round-12 => [ 'playbook round' ]
+round12 => [ 'playbook round' ]
+audit-r12 => [ 'playbook round' ]
+wave-r12 => [ 'playbook round' ]
+R12-TEST => [ 'playbook round' ]
+audit_r12 => []
+placeholder_rN => []
+outside_section => []
