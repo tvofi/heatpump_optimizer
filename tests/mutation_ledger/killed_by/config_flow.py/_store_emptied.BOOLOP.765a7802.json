@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_store_emptied BOOLOP 765a7802",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    cleared = {k: None for k in page_slots - held - shown_keys if rendered.get(k, False) is None and stored.get(k)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cleared = {k: None for k in page_slots - held - shown_keys if rendered.get(k, False) is None or stored.get(k)}`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+}
