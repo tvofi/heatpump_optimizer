@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:12:17Z",
+  "updated_at": "2026-12-28T19:16:58Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w3-pin-batch-e-shard1",
     "r12-post1500-w3-ci-install-replay-carries"
   ],
-  "load_avg": 7.52,
-  "mem_free_mb": 12779,
+  "load_avg": 5.54,
+  "mem_free_mb": 13670,
   "note": "3/3 post-15:00Z jobs active"
 }
