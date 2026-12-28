@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T15:26:46Z",
+  "updated_at": "2026-12-28T15:31:38Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-ci-batch-u-r2",
     "r12-post1500-rev-batch-p-r3"
   ],
-  "load_avg": 7.01,
-  "mem_free_mb": 12027,
-  "note": "done ci-4975; active=3 claimed=r12-post1500-rev-batch-p-r3"
+  "load_avg": 13.67,
+  "mem_free_mb": 10696,
+  "note": "3/3 post-15:00Z jobs active"
 }
