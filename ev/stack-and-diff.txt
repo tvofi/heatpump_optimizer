@@ -1,0 +1,116 @@
+HEAD=c777fb3c53380324887090025cfe78ef0a31d051
+ORIGIN_MAIN=b1664ef07e3fa44f15db86339a46a1a063e71bfd
+MERGE_BASE=4b559714ef6ed1d2aa1876036241ed89a947bfb3
+ROLES_DRIFT_LINES=0
+VERSION_MANIFEST_NOTES_DIFF_LINES=0
+MERGE_TREE=8c424369f84ea6e81371554d00d1c1c0be90170f
+MERGE_TREE_RC=0
+COMMITS_AHEAD_OF_MB=347
+=== TOP 6 COMMITS ===
+c777fb3c53380324887090025cfe78ef0a31d051 7239045b0c301678a9dd2013d532557c3c7be02b tvofi <70032254+tvofi@users.noreply.github.com> test(features_inputs): drop stale setpoint_check._return_shared block (moved to setup_check)
+7239045b0c301678a9dd2013d532557c3c7be02b ef2ecb7b0e12aa05e2892aa2926b978506b0707d tvofi <70032254+tvofi@users.noreply.github.com> chore(structure): record class_excess_loc 15222 -> 15214, module_excess_loc 19622 -> 19613 after stacking Batch Q-AG r2 on Batch P r3 + D2 r9e
+ef2ecb7b0e12aa05e2892aa2926b978506b0707d 54167a93f4977945ae89e250b489321e26cfee7f f9c868602598706976a4755bc5451708dc9a0ff0 tvofi <70032254+tvofi@users.noreply.github.com> Merge remote-tracking branch 'origin/handoff/r12-batch-q-ag-r2' into HEAD
+54167a93f4977945ae89e250b489321e26cfee7f 6126b745447e1a2a0f709153a8bc535715b8bf39 tvofi <70032254+tvofi@users.noreply.github.com> chore(structure): record class_excess_loc 15233 -> 15229 after stacking Batch P r2 on D2 r9e
+6126b745447e1a2a0f709153a8bc535715b8bf39 4415064ab4b93a5e223b5f2b355fc3ef36073a4d 80e55e2ad4d281dfb8fc89e8031ecd80dbb6f296 tvofi <70032254+tvofi@users.noreply.github.com> Merge remote-tracking branch 'origin/handoff/r12-batch-p-r2' into HEAD
+4415064ab4b93a5e223b5f2b355fc3ef36073a4d 2e67532b550274d957e24535b8b5f810dbda6ea9 tvofi <70032254+tvofi@users.noreply.github.com> test(features_model): read buffer_loss_kw from valve_store after re-export drop (#4952)
+=== c777fb3c53 DIFF ===
+commit c777fb3c53380324887090025cfe78ef0a31d051
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 14:27:09 2026 +0000
+
+    test(features_inputs): drop stale setpoint_check._return_shared block (moved to setup_check)
+
+diff --git a/tests/features_inputs.py b/tests/features_inputs.py
+index e6e966fe88..73ddcce9eb 100644
+--- a/tests/features_inputs.py
++++ b/tests/features_inputs.py
+@@ -6972,39 +6972,4 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
+         [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
+          for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
+ 
+-
+-
+-R.section("one sensor as the pump return and the floor loop return: warned where the two waters differ")
+-from heatpump_optimizer import setpoint_check as _rs  # noqa: E402
+-from heatpump_optimizer import const as _rsc  # noqa: E402
+-from heatpump_optimizer.thermal_model import ThermalParameters as _RsParams  # noqa: E402
+-
+-
+-def _rs_run(pump="sensor.ret", floor="sensor.ret", **plant):
+-    hass = FakeHass()
+-    config = {_rsc.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: pump, _rsc.CONF_FLOOR_RETURN_TEMP_ENTITY: floor}
+-    coord = type("_RsCoord", (), {
+-        "hass": hass, "effective_config": {k: v for k, v in config.items() if v},
+-        "thermal_params": _RsParams(**plant), "entry": FakeEntry(data={}),
+-    })()
+-    _rs.evaluate(coord)
+-    return any(i[:2] == (_rsc.DOMAIN, _rs.ISSUE_RETURN_SHARED) for i in getattr(hass, "issues", []))
+-
+-
+-# The default plant is a direct floor: a 35 L tank, no throttling valve, no hot water.
+-_RS_STORE, _RS_VALVE, _RS_DHW = {"buffer_tank_volume": 200.0}, {"mixing_valve_mode": sorted(_rs.mixing_valve.THROTTLING_MODES)[0]}, {"dhw_enabled": True}
+-for _rs_name, _rs_got, _rs_want in (
+-    ("a direct floor plant may share one sensor", _rs_run(), False),
+-    ("a direct two-zone floor plant may share one sensor", _rs_run(two_zone_enabled=True), False),
+-    ("a buffer store", _rs_run(**_RS_STORE), True),
+-    ("a buffer store of exactly the smallest volume that counts", _rs_run(buffer_tank_volume=_rsc.BUFFER_STORE_MIN_VOLUME), True),
+-    ("a mixing valve", _rs_run(**_RS_VALVE), True),
+-    ("a direct floor plant with hot water: the tank takes the pump's water in turns", _rs_run(**_RS_DHW), False),
+-    ("a buffer store with hot water", _rs_run(**_RS_STORE, **_RS_DHW), True),
+-    ("null control: two sensors on a plant with all three", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW), False),
+-    ("null control: no floor loop return", _rs_run(floor=None, **_RS_STORE), False),
+-    ("null control: neither return configured", _rs_run(pump=None, floor=None, **_RS_STORE), False),
+-):
+-    R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
+-
+ sys.exit(R.close("FEATURE CHECKS (inputs)"))
+=== 7239045b0c DIFF ===
+commit 7239045b0c301678a9dd2013d532557c3c7be02b
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 14:23:15 2026 +0000
+
+    chore(structure): record class_excess_loc 15222 -> 15214, module_excess_loc 19622 -> 19613 after stacking Batch Q-AG r2 on Batch P r3 + D2 r9e
+
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index b53aa52f12..874507866d 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 15222,
++ "class_excess_loc": 15214,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 123,
+  "coordinator_module_reach": 12,
+@@ -20,9 +20,9 @@
+  "max_method_loc": 333,
+  "methods_over_150": 10,
+  "methods_over_200": 5,
+- "module_excess_loc": 19622,
++ "module_excess_loc": 19613,
+  "name_kept_members": 34,
+- "recorded_at": "267af13547f9ff708e93c209b5fc5abacd93abd5",
++ "recorded_at": "4b559714ef6ed1d2aa1876036241ed89a947bfb3",
+  "seam_cut_total": 398,
+  "unloaded_package_imports": 0
+ }
+=== RETURN_SHARED / FLOOR_RETURN_IMPLAUSIBLE GREP (excluding dev/audit) ===
+custom_components/heatpump_optimizer/strings.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/strings.json:2752:    "floor_return_implausible": {
+custom_components/heatpump_optimizer/translations/da.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/translations/da.json:2752:    "floor_return_implausible": {
+custom_components/heatpump_optimizer/translations/de.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/translations/de.json:2752:    "floor_return_implausible": {
+custom_components/heatpump_optimizer/translations/en.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/translations/en.json:2752:    "floor_return_implausible": {
+custom_components/heatpump_optimizer/translations/fi.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/translations/fi.json:2752:    "floor_return_implausible": {
+custom_components/heatpump_optimizer/translations/nb.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/translations/nb.json:2752:    "floor_return_implausible": {
+custom_components/heatpump_optimizer/translations/sv.json:2748:    "return_sensor_shared": {
+custom_components/heatpump_optimizer/translations/sv.json:2752:    "floor_return_implausible": {
+tests/features.py:100184:    and "floor_return_implausible" not in _ssg_ok[2],
+tests/features.py:100197:    and "floor_return_implausible" not in _ssg_dhw[2],
+tests/setup_check.py:566:        R.check(f"{language}: today's floor-return notice is gone", "floor_return_implausible" not in t["issues"])
+tests/setup_check.py:876:    # Sole-owner check for shared pump/loop return (replacing setpoint_check._return_shared).
+tests/setup_check.py:893:        R.check("mutant: old return_sensor_shared predicate falsely flags valve without probe and volume-only tank",

@@ -1,0 +1,116 @@
+=== tests/structure.py (tail) ===
+  internal call occurrences: 689, crossing a seam: 246 (ratio 0.3570, evidence only)
+  seam        units  attrs  xattr  xmeth    cut
+  dhw            14      3     27      6     33
+  learning       61     30     90     28    118
+  fetch          27      9     50     12     62
+  grid           25     22     75     21     96
+  views          18      3     80      9     89
+  seam_cut_total = 398
+
+########## RESULT lines ##########
+RESULT class_excess_loc=15214 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=123 count
+RESULT coordinator_module_reach=12 count
+RESULT coordinator_multiassigned_attrs=89 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_class_constants=4 count
+RESULT dead_methods=0 count
+RESULT dead_nested_functions=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=1 count
+RESULT functions_cc_over_15=23 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=0 count
+RESULT inherited_excess_loc=758 count
+RESULT max_cc=44 count
+RESULT max_class_loc=6550 count
+RESULT max_method_loc=333 count
+RESULT methods_over_150=10 count
+RESULT methods_over_200=5 count
+RESULT module_excess_loc=19613 count
+RESULT name_kept_members=34 count
+RESULT seam_cut_total=398 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 4b559714ef6e) ##########
+  ok   class_excess_loc 15214 <= 15214
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 123 <= 123
+  ok   coordinator_module_reach 12 <= 12
+  ok   coordinator_multiassigned_attrs 89 <= 89
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 1 <= 1
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 0 <= 0
+  ok   inherited_excess_loc 758 <= 758
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 6550 <= 6550
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 10 <= 10
+  ok   methods_over_200 5 <= 5
+  ok   module_excess_loc 19613 <= 19613
+  ok   name_kept_members 34 <= 34
+  ok   seam_cut_total 398 <= 398
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+
+=== tests/closure.py no-copies ===
+closure: no test file defines a symbol production also defines
+
+=== tests/guard_pins.py (tail) ===
+  ok   R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
+  ok   R12-MUTATION scenario_offer control: a scenario already on keeps its stored entity
+  ok   R12-MUTATION scenario_offer an entity scenario with no entity asks for no state
+  ok   R12-MUTATION scenario_offer a flat scenario does not read the entity stored beside it
+  ok   R12-MUTATION scenario_offer control: an entity scenario reads its entity
+  ok   R12-MUTATION hot_water_gaps SHORTFALL_K dead band zeroes 0.04 and 0.05, keeps 0.06 and -5.0
+  ok   R12-MUTATION hot_water_gaps dead_band=0.0 keeps raw positive gaps
+  ok   R12-MUTATION hot_water_gaps breach cost sums positive gaps only and empty is zero
+
+ALL 668 GUARD PIN CHECKS PASSED
+
+=== tests/config_flow_steps.py (tail) ===
+RESULT step_opt_entities happy=57/57 error_branches=10/10
+RESULT step_opt_entities_metering happy=54/54 error_branches=12/12
+RESULT step_opt_entities_pump happy=43/43 error_branches=0/0
+RESULT step_opt_comfort happy=10/10 error_branches=9/9
+RESULT step_opt_hot_water happy=22/22 error_branches=9/9
+RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
+RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
+RESULT step_opt_building happy=72/72 error_branches=12/12
+RESULT step_opt_thermal_model happy=21/21 error_branches=5/5
+RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
+RESULT step_opt_tuning happy=6/6 error_branches=0/0
+RESULT step_opt_heat_curve happy=15/15 error_branches=9/9
+RESULT step_opt_building_preset happy=3/3 error_branches=0/0
+RESULT step_opt_grid happy=9/9 error_branches=5/5
+RESULT step_opt_grid_connection happy=8/8 error_branches=6/6
+RESULT step_opt_grid_fees happy=13/13 error_branches=9/9
+RESULT step_opt_solar_pv happy=17/17 error_branches=4/4
+RESULT step_opt_away happy=12/12 error_branches=0/0
+RESULT step_opt_learning happy=3/3 error_branches=0/0
+RESULT step_opt_learning_features happy=1/1 error_branches=0/0
+RESULT step_opt_modbus_prefill happy=29/29 error_branches=12/12
+RESULT step_opt_quick_setup happy=61/61 error_branches=0/0
+RESULT options_steps_covered=25/25 pages
+RESULT step_reconfigure happy=7/7 error_branches=3/3
+RESULT reauth_round_trips=1
+RESULT reconfigure_round_trips=1
+RESULT options_close_round_trips=1
+RESULT duplicate_aborts=1
+
+ALL 1339 checks PASSED
+
+=== ref_privacy --check --ref HEAD ===
+ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 44631 line(s) added since 4b559714ef6e judged, 0 refused

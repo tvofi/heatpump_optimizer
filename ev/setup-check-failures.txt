@@ -1,0 +1,50 @@
+81:  FAIL a section runs to its end (texts_in_six_languages)  [KeyError: 'setup_check_rule' at texts_in_six_languages:546]
+149:  FAIL a section runs to its end (<lambda>)  [KeyError: 'setup_check_rule' at _options_page:728]
+155:  FAIL a wrong entry raises a repair of its rule's text, held by no reload  [{'setup_check_hot_water_answer_loop_return_4646553f_abc': {'translation_key': 'setup_check_hot_water_answer', 'placeholders': {'sensors': 'sensor.pump_return_2', 'value': '24.2 °C'}}}]
+236:  FAIL a section runs to its end (<lambda>)  [KeyError: 'setup_check_rule' at _apply_and_validators:1025]
+239:4 of 235 SETUP CHECK CHECKS FAILED
+--- context ---
+  ok   the hot-water schedule is changed: another id
+  ok   one repair per sensor, though several rules question it
+  ok   every temperature slot has a rule or a reason
+  ok   and never both
+  ok   each rule's id names every entry it reads
+  ok   every setting a question is about has an options page
+  FAIL a section runs to its end (texts_in_six_languages)  [KeyError: 'setup_check_rule' at texts_in_six_languages:546]
+  ok   no sensor: the device page comes first, then the questions
+  ok   no sensor: exactly its answers are switched on
+  ok   no sensor: the page names the sensor
+  ok   no sensor: nothing is written before the submit
+  ok   no sensor: the untouched submit stores what was shown
+  ok   two_zone: the device page comes first, then the questions
+  ok   two_zone: exactly its answers are switched on
+  ok   two_zone: the page names the sensor
+  ok   two_zone: nothing is written before the submit
+  ok   power, ask_heater: leads to ['entities_pump']
+  ok   power, fits: leads to no page
+  ok   building, near_the_end: leads to no page
+  ok   the highest power and the hot-water minimum have their pages
+  FAIL a section runs to its end (<lambda>)  [KeyError: 'setup_check_rule' at _options_page:728]
+  ok   the heater question has nothing chosen and no default
+  ok   the page saved untouched stores no answer
+  ok   unanswered, the reader says so
+  ok   answered yes
+  ok   answered no
+  FAIL a wrong entry raises a repair of its rule's text, held by no reload  [{'setup_check_hot_water_answer_loop_return_4646553f_abc': {'translation_key': 'setup_check_hot_water_answer', 'placeholders': {'sensors': 'sensor.pump_return_2', 'value': '24.2 °C'}}}]
+  ok   which names its sensor
+  ok   the next start raises the same ids, so an ignored one stays ignored
+  ok   deleting an entry clears its repairs and no other's
+  ok   the right entry clears it, and another entry's repair stays
+  ok   ten reads of a day each
+  ok   watts read as kilowatts
+  ok   Fahrenheit read as Celsius
+  ok   mutant: AGREE_TOLERANCE=0.5 would wrongly suppress 7.5 on 6.0
+  ok   mutant: SENSORS_DIFFER_K=9.0 would wrongly suppress 55 vs 60
+  ok   live_figures reads both ends from pump_max_power
+  ok   live_figures reads UA and COP observability from coordinator.data
+  ok   live_figures reads heat_counter, metered_heat_basis, heat_basis_earned
+  ok   setup_page never reads runtime_data.data directly
+  FAIL a section runs to its end (<lambda>)  [KeyError: 'setup_check_rule' at _apply_and_validators:1025]
+  ok   async_check_inputs flips heat_basis_earned with meter.earned
+
+4 of 235 SETUP CHECK CHECKS FAILED

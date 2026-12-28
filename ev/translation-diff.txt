@@ -1,0 +1,79 @@
+strings.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
+  - issues.setup_check_building.description
+  - issues.setup_check_building.title
+  - issues.setup_check_hot_water_answer.description
+  - issues.setup_check_hot_water_answer.title
+  - issues.setup_check_loop_level.description
+  - issues.setup_check_loop_level.title
+  - issues.setup_check_order.description
+  - issues.setup_check_order.title
+  - issues.setup_check_outlet_limit.description
+  - issues.setup_check_outlet_limit.title
+  - issues.setup_check_power.description
+  - issues.setup_check_power.title
+  - issues.setup_check_same_sensor.description
+  - issues.setup_check_same_sensor.title
+  - issues.setup_check_same_water.description
+  - issues.setup_check_same_water.title
+  - issues.setup_check_tank_level.description
+  - issues.setup_check_tank_level.title
+  - options.step.menu_overview_setup.menu_options.setup_check
+  - options.step.setup_check.description
+  - options.step.setup_check.title
+  - options.step.setup_check_apply.data.confirm
+  - options.step.setup_check_apply.data_description.confirm
+  - options.step.setup_check_apply.description
+  - options.step.setup_check_apply.title
+  - selector.setup_check_note.options.cop_unmeasured
+  - selector.setup_check_note.options.house_heat_loss
+  - selector.setup_check_note.options.learned_max_kw
+  - selector.setup_check_note.options.learned_min_kw
+  - selector.setup_check_note.options.not_set
+  - selector.setup_check_note.options.out_of_widget_range
+  - selector.setup_check_note.options.outlet_limit
+  - selector.setup_check_note.options.power
+  - selector.setup_check_note.options.preset_disarm_note
+  - selector.setup_check_note.options.scale_at_limit
+  - selector.setup_check_note.options.still_learning
+  - selector.setup_check_note.options.take_over
+  - selector.setup_check_note.options.transient_ceiling_cap
+  - selector.setup_check_reason.options.any_room
+  - selector.setup_check_reason.options.ask_heater
+  - selector.setup_check_reason.options.blended_water
+  - selector.setup_check_reason.options.cooling_not_known
+  - selector.setup_check_reason.options.duty_not_known
+  - selector.setup_check_reason.options.fire_heated
+  - selector.setup_check_reason.options.fire_not_recorded
+  - selector.setup_check_reason.options.heat_loss_typed
+  - selector.setup_check_reason.options.heater_on_meter
+  - selector.setup_check_reason.options.mains_water
+  - selector.setup_check_reason.options.may_be_one_water
+  - selector.setup_check_reason.options.near_the_end
+  - selector.setup_check_reason.options.no_floor_loop
+  - selector.setup_check_reason.options.no_power_sensor
+  - selector.setup_check_reason.options.no_set_point
+  - selector.setup_check_reason.options.no_tank_sensor
+  - selector.setup_check_reason.options.not_known_when_asked
+  - selector.setup_check_reason.options.plant_room_air
+  - selector.setup_check_reason.options.set_point
+  - selector.setup_check_reason.options.still_learning
+  - selector.setup_check_reason.options.too_few_hours
+  - selector.setup_check_reason.options.too_few_hours_since_change
+  - selector.setup_check_reason.options.too_few_runs
+  - selector.setup_check_reason.options.two_circuits
+  - selector.setup_check_reason.options.unblended_tank_water
+  - selector.setup_check_rule.options.building
+  - selector.setup_check_rule.options.hot_water_answer
+  - selector.setup_check_rule.options.loop_level
+  - selector.setup_check_rule.options.order
+  - selector.setup_check_rule.options.outlet_limit
+  - selector.setup_check_rule.options.power
+  - selector.setup_check_rule.options.same_sensor
+  - selector.setup_check_rule.options.same_water
+  - selector.setup_check_rule.options.tank_level
+translations/da.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
+translations/de.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
+translations/en.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
+translations/fi.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
+translations/nb.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
+translations/sv.json: missing=72 extra=['issues.combi_store_direct_slab.description', 'issues.combi_store_direct_slab.title', 'issues.floor_return_implausible.description', 'issues.floor_return_implausible.title', 'issues.return_sensor_shared.description', 'issues.return_sensor_shared.title']
