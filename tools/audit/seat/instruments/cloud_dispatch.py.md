@@ -17,7 +17,7 @@
   group's `model.fixer` / `model.reviewer`, else `fixerModel` /
   `reviewerModel`) refuses in one line, and a role it rules nothing for passes;
   the environment is the overlay / `HPO_CLOUD_ENV_ID`; a flag it does
-  not consume (`--topic`, `--brief`, `--repo`, `--env-id`, `--out`,
+  not consume (`--topic`, `--brief`, `--repo`, `--env-id`, `--design`, `--out`,
   `--publish`) refuses; it renders through the same `publish_seat` as the flag
   path's `--publish` (the payload is that path's byte for byte), publishes
   PAYLOAD.json and PROMPT.md on origin as `dispatch/<role>-<topic>`
@@ -95,7 +95,7 @@ batch larger than that is held by the pacer and starts a new cache lifetime.
 
 Design roles (decision 0014): `--role designer` and `--role design-reviewer`
 take the roster group id as the topic (`dispatch/designer-<group>`,
-`dispatch/design-reviewer-<group>`); only L and XL groups are accepted. The
+`dispatch/design-reviewer-<group>`); L and XL groups are accepted, as are smaller groups given `--design-requested <handoff-wip ref>` whose `BLOCKED.md` carries a `Design departure:` line. The
 designer may push only `design/<group>` (through `bus.sh push-design`) and
 opens no pull request; the design reviewer may push only
 `design-verdict/<group>` and is pinned to the `design/<group>` tip read from

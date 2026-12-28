@@ -31,13 +31,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULT = re.compile(r"RESULT\s+([A-Za-z0-9_]+)=(\S+)")
 SKIP = {"thread_factor", "load1", "swapins", "concurrent_stress_procs"}
 
-# Every harness whose header carries EXPECTED RESULT lines is executed and
-# its printed numbers compared against the header. The static tuple this
-# replaced named three files, and a fourth harness drifted on main for a day
-# behind that limit (#987's review of the claims.py header): a header nobody
-# executes is a header nobody re-records. Discovery is dynamic so a harness
-# with a RESULT header joins the check the moment it lands. Discovered in
-# main() below. #951's qs_rules.py joins via its live-header marker;
+# `_discover()` executes the three listed round-3 harnesses plus any harness
+# carrying the `live-header` marker. Their printed numbers are compared
+# against their EXPECTED RESULT lines. Frozen evidence headers without
+# `live-header` are not executed. #951's qs_rules.py joins via that marker;
 # its declared_mismatch line is the quality-scale register's drift alarm, and
 # its two coverage-bearing rows are pinned by tests/entities.py against
 # tests/coverage_budgets.json instead (they need a coverage payload).
