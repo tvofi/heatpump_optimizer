@@ -7,8 +7,8 @@ integration does rather than how it is built, start with
 request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
-knows nothing about Home Assistant. Fewer than half of the modules import the
-`homeassistant` package at module level; the rest take numbers in and give
+knows nothing about Home Assistant: fewer than half of the modules import the
+`homeassistant` package at module level. The rest take numbers in and give
 numbers back. The glue reads
 entity states, writes actuators and persists learned state. Keeping those two
 apart is what lets the model and the optimizer be driven directly by the test
