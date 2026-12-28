@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T19:04:57Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/rev-carry-actuation-p3-3d554050"
+  ],
+  "updated_at": "2026-12-28T19:12:07Z",
+  "note": "merge; 1c03eb2b895e1fe7bc46c3e41af59afb82389ea7"
 }
