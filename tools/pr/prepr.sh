@@ -3421,7 +3421,7 @@ def make_rec(s, over=None):
 s = "tests/wood_advisor.py"
 for sub, over in (("ok", {}), ("under", None), ("dead", {"rc": 3, "files": make_rec(s)["files"]})):
     (d / sub / "wood_advisor.py.json").write_text(json.dumps(make_rec(s, over)))
-for sub, sc in (("over", "tests/entities.py"), ("fast", "tests/features_plan.py")):
+for sub, sc in (("over", "tests/entities.py"), ("fast", "tests/golden.py")):
     (d / sub / (pathlib.Path(sc).name + ".json")).write_text(json.dumps(make_rec(sc)))
     (d / "mixed" / (pathlib.Path(sc).name + ".json")).write_text(json.dumps(make_rec(sc)))
 PY
@@ -3443,12 +3443,12 @@ PY
   case "$got" in *--single*|*derive_closures.sh*) r=1 ;; esac
   st "$r" 0 "6b verdict directs tests/entities.py (> LEASE_SECONDS) to closures-autofix only, never --single ($got)"
   got=$(cd "$CLM/r" && closures_verdict "$CLM/fast" 2>&1); r=$?
-  st "$r" 1 "6b verdict refuses a fast UNDER-SCOPED recording (tests/features_plan.py)"
-  case "$got" in *'derive_closures.sh --single tests/features_plan.py'*) r=0 ;; *) r=1 ;; esac
+  st "$r" 1 "6b verdict refuses a fast UNDER-SCOPED recording (tests/golden.py)"
+  case "$got" in *'derive_closures.sh --single tests/golden.py'*) r=0 ;; *) r=1 ;; esac
   case "$got" in *'wait for CI'*) r=1 ;; esac
-  st "$r" 0 "6b verdict keeps --single for tests/features_plan.py (<= LEASE_SECONDS, null control) ($got)"
+  st "$r" 0 "6b verdict keeps --single for tests/golden.py (<= LEASE_SECONDS, null control) ($got)"
   got=$(cd "$CLM/r" && closures_verdict "$CLM/mixed" 2>&1); r=$?
-  case "$got" in *'derive_closures.sh --single tests/features_plan.py'*'closures-autofix'*) r=0 ;; *) r=1 ;; esac
+  case "$got" in *'derive_closures.sh --single tests/golden.py'*'closures-autofix'*) r=0 ;; *) r=1 ;; esac
   case "$got" in *'--single tests/entities.py'*) r=1 ;; esac
   st "$r" 0 "6b verdict splits mixed fast+oversized scripts ($got)"
   mv "$CLM/ci_predict.bak" "$CLM/r/tools/pr/ci_predict.py"
