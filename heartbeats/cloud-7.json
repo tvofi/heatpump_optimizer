@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T20:13:22Z",
+  "updated_at": "2026-12-28T20:18:03Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-p0-pin-4952-r9g-shard3",
     "r12-post1500-p0-pin-4952-r9g-shard4"
   ],
-  "load_avg": 0.0,
-  "mem_free_mb": 14969,
-  "note": "claimed=['r12-post1500-p0-pin-4952-r9g-shard2', 'r12-post1500-p0-pin-4952-r9g-shard3', 'r12-post1500-p0-pin-4952-r9g-shard4']"
+  "load_avg": 5.77,
+  "mem_free_mb": 13762,
+  "note": "3/3 P0 pin-4952-r9g shards active"
 }
