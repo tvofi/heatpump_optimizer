@@ -33,6 +33,7 @@ parameters are not provided.
 from __future__ import annotations
 
 import logging
+from functools import lru_cache
 import math
 from collections.abc import Mapping
 from dataclasses import astuple, dataclass, field, replace
@@ -4121,22 +4122,18 @@ class ThermalModel:
                 [self._batch_cop(outdoor_temps[i], hum[i], T_buf, False) for i in range(n_steps)]), power_arr, factor=pl_matrix)
             peak = heat.max(axis=0).tolist()
 
+        substeps_at = lru_cache(maxsize=16)(lambda w, r: self._substeps_and_loss(w, r, dt_hours, ua_valve, C_buf))
         for i in range(n_steps):
             out_i, wind_i, rain_i, sol_i = outdoor_temps[i], wind[i], rain[i], solar[i]
-            power_i = power_arr[:, i]
-            pl_i = None if pl_matrix is None else pl_matrix[:, i]
-            ext, exo_i, vt = np.maximum(0.0, ext_kw[i]), exo_kw[i], targets[i]  # vt: None falls back to the configured target
+            power_i, pl_i = power_arr[:, i], (None if pl_matrix is None else pl_matrix[:, i])
+            ext, exo_i, vt = max(0.0, ext_kw[i]), exo_kw[i], targets[i]  # vt: None falls back to target
             room_i = None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1]))
             src_i = lift.at(i) if lift is not None and lifts else None
             source_acc: Any = 0.0  # the second source's kW, summed over sub-steps
             need_i = limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
             hour_i = float(gains_clock[i]) % 24.0 if gains_clock is not None else None
-
-            n_sub, u_first, u_second = self._substeps_and_loss(wind_i, rain_i, dt_hours, ua_valve, C_buf)
-            # Uniform across the batch: substeps depend on weather and
-            # dt only. The scalar path subdivides the same way; the
-            # refused figure averages over substeps exactly as it does.
-            refused_acc = np.zeros_like(buf[:, 0])
+            n_sub, u_first, u_second = substeps_at(wind_i, rain_i)
+            refused_acc: Any = 0.0
             if p.two_zone_enabled and throttled:  # the curve's inputs are per step
                 flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second, room_i, direct=direct)
             for _sub in range(n_sub):
@@ -4198,10 +4195,10 @@ class ThermalModel:
                         T_upper, T_lower, T_slab, out_i,
                         q_rad, q_floor, (u_upper, u_lower), sol_i, hour_i, room_i,
                     )
-                    T_upper = T_upper + dT_upper * dt
-                    T_lower = T_lower + dT_lower * dt
-                    T_slab = T_slab + dT_slab * dt
-                    T_buf = T_buf + dT_buf * dt
+                    T_upper += dT_upper * dt
+                    T_lower += dT_lower * dt
+                    T_slab += dT_slab * dt
+                    T_buf += dT_buf * dt
                     out_upper, out_lower = T_upper, T_lower
                 else:
                     # Single-zone twin of _simulate_step_single. The room is

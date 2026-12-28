@@ -1942,6 +1942,28 @@ def _mts_pin_bisection_reads():
             and read["probed"][0] < 0.7 * read["probed"][1] and read["all"][0] <= read["all"][1] + 1)
 
 
+def _mts_pin_smooth_topk_dedup():
+    """_smooth_topk_sum_batch and _descent_topk_sum_batch match scalar to the bit on duplicate rows and m == 1."""
+    rows = np.array([
+        [4.0, 3.9, 3.8, 1.0],
+        [4.0, 3.9, 3.8, 1.0],
+        [4.1, 3.9, 1.0, 1.0],
+        [4.1, 3.9, 1.0, 1.0],
+        [0.0, 0.0, 0.0, 0.0],
+        [2.5, 2.5, 2.5, 2.5],
+    ])
+    for k in (1, 2, 4):
+        if not np.array_equal(tariff_mod._smooth_topk_sum_batch(rows, k, 0.05),
+                              np.array([tariff_mod._smooth_topk_sum(r, k, 0.05) for r in rows])):
+            return False
+        if not np.array_equal(tariff_mod._descent_topk_sum_batch(rows, k),
+                              np.array([tariff_mod._descent_topk_sum(r, k) for r in rows])):
+            return False
+    one = np.array([[3.25], [0.0]])
+    return (tariff_mod._descent_topk_sum_batch(one, 1).tolist() == [3.25, 0.0]
+            and tariff_mod._descent_topk_sum(one[0], 1) == 3.25)
+
+
 def _mts_pin_envelope_flag():
     """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
     def env(enabled, power):
@@ -1970,6 +1992,9 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
         "a descent's peak slopes under the highest window": _money_safe(_mts_pin_descent_topk),
         "the batched bisection reads no more than it must": _money_safe(_mts_pin_bisection_reads),
+
+
+        "smooth top-k batch dedup and k==m parity": _money_safe(_mts_pin_smooth_topk_dedup),
         "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
     }
 
