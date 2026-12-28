@@ -8852,6 +8852,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_p3_survivor_pins().items():
+        R.check(f"R12-P3 {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9162,6 +9164,145 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
         "breach cost sums positive gaps only and empty is zero": (
             dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
+    }
+
+
+def _r12_p3_survivor_pins() -> dict[str, bool]:
+    """Pin the 8 killable R12-P3 mutation survivors and #3800 FakeServices unavailable skip."""
+    from heatpump_optimizer import (
+        const as c,
+        dhw_planner as dp,
+        fabric_learning as fl,
+        freq_control as fc,
+        repairs as rep,
+    )
+    from heatpump_optimizer.mixing_valve import MODE_SMART_WRITE
+    from homeassistant.helpers import storage as ha_storage
+
+    # 1. dhw_planner.py:_repair_dhw_floor CMP_BOUND ac2aab74 (usable = headroom > 1e-6)
+    class _UnitCop(ThermalModel):
+        def marginal_cop(self, *args, **kwargs):
+            return 1.0
+
+        def compute_cop_dhw(self, *args, **kwargs):
+            return 1.0
+
+    p_dhw = ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, dhw_cooling_rate=0.0,
+        dhw_inlet_temp=0.0, dhw_inlet_seasonal_amplitude=0.0, dhw_inlet_current=0.0, tank_room_temp=0.0,
+    )
+    c_dhw = p_dhw.dhw_store.capacity_kwh_per_c
+    store0 = replace(p_dhw.dhw_store, ua_kw_per_c=0.0, inlet_c=0.0, ambient_c=0.0)
+    ctx_ac2 = dp._DhwPlanContext(
+        prices=np.array([1.0, 5.0]), import_prices=np.array([1.0, 5.0]),
+        outdoor_temps=np.array([10.0, 10.0]), humidity=None, n_steps=2, dt=c_dhw,
+        store=store0, p_dhw_max=1e-6, min_run_power=1e-6, max_lead_steps=96,
+    )
+    pl_dhw = DhwPlanner(_UnitCop(p_dhw), OptimizationConfig(horizon_hours=24, time_step_minutes=15), None, None)
+    got_ac2 = pl_dhw._repair_dhw_floor(
+        ctx_ac2, plan=np.array([0.0, 0.0]), initial_temp=0.0, draw_rates=np.zeros(2),
+        requirement=np.array([0.0, 1.0]), max_temp=np.array([5.0, 5.0]),
+    )
+
+    # 2. fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 45ad55d7
+    p_fl = ThermalParameters(two_zone_enabled=False)
+    base_u, cap_fl = fl.house_loss_terms(p_fl)
+    ua_hi = 4.0 * base_u
+    my_hi = 0.5 - ua_hi * 20.0
+    m_fl = fl.JointGainsMoments()
+    m_fl.hours[3] = (300.0, 6000.0, 6000.0, 300.0 * my_hi, 300.0 * 409.0, 300.0 * (20.0 * my_hi - 9.0 * ua_hi))
+    t0_fl = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+    m_fl.last = (t0_fl + timedelta(hours=2.5), 20.0)
+    r_fl = ((0.5 - ua_hi * 20.0) + base_u * 20.0 - 0.5) * 0.5 / cap_fl
+    got_fl = fl.fold_joint_heat_loss_and_gains(m_fl, 1.0, [0.5] * 24, p_fl, t0_fl + timedelta(hours=3), r_fl, 20.0, 0.5)
+    want_fl = 1.0 + fl.HOUSE_LOSS_ALPHA * (fl.HOUSE_HEAT_LOSS_SCALE_MAX - 1.0)
+
+    # 3. freq_control.py:FrequencyMap.observe CMP_BOUND 9ffc3787 (both < hz_min and > hz_max*1.05)
+    fmap = fc.FrequencyMap()
+    fmap.observe(20.0, 1.0, 20.0, 60.0)
+    fmap.observe(63.0, 1.0, 20.0, 60.0)
+
+    # 4. repairs.py:ScenarioExternalOfferRepairFlow._apply_connect CMP_BOUND ece1b506 (both 0.001 and 1000.0)
+    saved_disk = dict(ha_storage._DISK)
+    try:
+        ha_storage._DISK.clear()
+        h_rep = FakeHass()
+        h_rep.states.set("sensor.nw_scen", FakeState("1.0", attributes={
+            "hypothetical": True, "unit_of_measurement": "SEK/kWh",
+            "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 1.0}],
+        }))
+        flow = rep.ScenarioExternalOfferRepairFlow()
+        flow.hass, flow.data = h_rep, None
+        conn_lo = asyncio.run(flow._apply_connect(None, {c.CONF_SCENARIO_ENTITY: "sensor.nw_scen", c.CONF_SCENARIO_CURRENCY_FACTOR: 0.001}, "SEK"))
+        conn_hi = asyncio.run(flow._apply_connect(None, {c.CONF_SCENARIO_ENTITY: "sensor.nw_scen", c.CONF_SCENARIO_CURRENCY_FACTOR: 1000.0}, "SEK"))
+    finally:
+        ha_storage._DISK.clear()
+        ha_storage._DISK.update(saved_disk)
+
+    # 5. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP c3677ae5, CMP_BOUND c3677ae5 (den>=0), GUARD_OFF de90014a
+    dts20 = np.full(20, 0.25)
+    t20 = np.cumsum(dts20)
+    alt = np.array([0.05 if i % 2 == 0 else -0.05 for i in range(20)])
+    tn = t20 - float(np.mean(t20))
+    b20 = tn ** 2 - float(np.mean(tn ** 2))
+    xseed = np.array([0.0, 0.0, 0.3])
+    alt_hw = sysid_mod._slab_drift_bias_halfwidth(
+        xseed,
+        lambda x: alt + 0.008 * t20 + 0.5 * x[0] * (t20 + 0.2 * b20) + 0.5 * x[1] * b20 + 0.5 * (x[2] - 0.3),
+        dts20, 0.3, 1.0,
+    )
+    const_hw = sysid_mod._slab_drift_bias_halfwidth(
+        xseed, lambda _x: np.full(6, 1.0), np.zeros(6), 0.3, 1.0,
+    )
+    inf_hw = sysid_mod._slab_drift_bias_halfwidth(
+        xseed,
+        lambda x: np.full(10, np.inf) if abs(x[0]) < 1e-9 else 0.1 * (x[0] - 0.2) + 0.01 * np.cumsum(np.full(10, 0.25)),
+        np.full(10, 0.25), 0.3, 1.0,
+    )
+
+    # 6. sysid.py:_declared_night_halfwidth CLAMP_DROP 1152705b
+    throt = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode=MODE_SMART_WRITE,
+        valve_write_configured=True, buffer_tank_volume=200.0, mixing_valve_target=21.0,
+    )
+    warm_hw = sysid_mod._declared_night_halfwidth(
+        sysid_mod.SysIdConfig(gains_prior_kw=2.0, step_hours=2.0, relax_hours=2.0),
+        (0.15, 5.0), (1.0, 20.0), throt, (21.0, 22.0, 0.25), 8, 2.0,
+    )
+
+    # 7. #3800: FakeServices.async_call skips unavailable entities as HA entity_service_call does
+    h_p11 = FakeHass({
+        "switch.down": FakeState("unavailable"),
+        "switch.up": FakeState("off"),
+    })
+    seen_p11 = []
+
+    async def _p11_handler(call):
+        seen_p11.append(call.data.get("entity_id"))
+
+    h_p11.services.async_register("switch", "turn_on", _p11_handler)
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.down"}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": ["switch.down", "switch.up"]}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.up"}))
+
+    return {
+        "dhw_planner _repair_dhw_floor refuses headroom exactly at 1e-6 (ac2aab74)": got_ac2[0] == 0.0,
+        "fabric_learning fold_joint clips UA scale at HOUSE_HEAT_LOSS_SCALE_MAX (45ad55d7)": (
+            got_fl is not None and abs(got_fl[0] - want_fl) < 1e-6),
+        "freq_control FrequencyMap.observe accepts exact hz_min and hz_max*1.05 bounds (9ffc3787)": (
+            0 in fmap.buckets and (fc.FREQ_DECILES - 1) in fmap.buckets
+            and fmap.buckets[0][1] == 1 and fmap.buckets[fc.FREQ_DECILES - 1][1] == 1),
+        "repairs _apply_connect accepts exact 0.001 and 1000.0 currency factor bounds (ece1b506)": (
+            conn_lo == {} and conn_hi == {}),
+        "sysid _slab_drift_bias_halfwidth clips negative rho at 0 (c3677ae5 CLAMP_DROP)": alt_hw == 0.0,
+        "sysid _slab_drift_bias_halfwidth handles zero centered variance without ZeroDivisionError (c3677ae5 CMP_BOUND)": const_hw == 0.0,
+        "sysid _slab_drift_bias_halfwidth returns 0 on non-finite base cost3 (de90014a GUARD_OFF)": inf_hw == 0.0,
+        "sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)": (
+            abs(warm_hw - 0.60330055) < 0.005),
+        "FakeServices.async_call skips unavailable entity targets (#3800)": (
+            seen_p11 == [["switch.up"], "switch.up"]
+            and len(h_p11.services.calls) == 2
+            and len(h_p11.services.skipped_calls) == 1),
     }
 
 

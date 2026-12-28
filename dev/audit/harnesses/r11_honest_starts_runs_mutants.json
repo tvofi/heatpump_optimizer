@@ -74,20 +74,20 @@
  {
   "name": "CANDIDATE_1_LEFT_OUT",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "    plans = [first, *_run_plans(opt, h, space, other, lo, hi, cycled)]\n",
-  "new": "    plans = [*_run_plans(opt, h, space, other, lo, hi, cycled)]\n"
+  "old": "    plans = [x for end in np.atleast_2d(space) for x in (\n        _projection(opt, end, dhw, hi, cycled), *_run_plans(opt, h, end, other, lo, hi, cycled))]\n",
+  "new": "    plans = [x for end in np.atleast_2d(space) for x in (\n        _run_plans(opt, h, end, other, lo, hi, cycled))]\n"
  },
  {
   "name": "LOWEST_SCORE_CHOICE",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "    return min((float(scores[order[0]]), *scoped[order[0]]), resolved, key=lambda c: c[0])\n",
-  "new": "    return max((float(scores[order[0]]), *scoped[order[0]]), resolved, key=lambda c: c[0])\n"
+  "old": "    return min([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])\n",
+  "new": "    return max([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])\n"
  },
  {
   "name": "LOWEST_RELAXED_PLAN",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "            for space in relaxed\n        ), key=lambda c: c[0])[1:]\n",
-  "new": "            for space in relaxed[:1]\n        ), key=lambda c: c[0])[1:]\n"
+  "old": "        return min((_best_runs(opt, h, scope, space, dhw, maxiter, rescope) for space in relaxed),\n                   key=lambda c: c[0])[1:]\n",
+  "new": "        return min((_best_runs(opt, h, scope, space, dhw, maxiter, rescope) for space in relaxed[:1]),\n                   key=lambda c: c[0])[1:]\n"
  },
  {
   "name": "MASK_TO_BOUNDS",
@@ -110,7 +110,7 @@
  {
   "name": "UNPRICED_DESCENT",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "    if opt.config.start_price > 0 and _priced_stops(opt) is not None:\n        free_room, free = rescope(None)\n",
+  "old": "    if arm != _OPERAND and priced:\n        free_room, free = rescope(None)\n",
   "new": "    if False:\n        free_room, free = rescope(None)\n"
  },
  {
@@ -175,15 +175,15 @@
  },
  {
   "name": "COORD_ARGUMENT",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "            compressor_running=duty_switch.running_now(duty_switch.record_for(self), self._current_action),\n",
-  "new": ""
+  "file": "custom_components/heatpump_optimizer/duty_switch.py",
+  "old": "    return {\"state\": state, \"compressor_running\": running}\n",
+  "new": "    return {\"state\": state}\n"
  },
  {
   "name": "WHATIF_ARGUMENT",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "            compressor_running=duty_switch.record_for(self).solved_running,\n",
-  "new": ""
+  "file": "custom_components/heatpump_optimizer/duty_switch.py",
+  "old": "    return {\"state\": replace(state, dhw_charge_under_way=rec.solved_charge), \"compressor_running\": rec.solved_running}\n",
+  "new": "    return {\"state\": replace(state, dhw_charge_under_way=rec.solved_charge)}\n"
  },
  {
   "name": "HORIZON_RUNNING",
@@ -212,8 +212,8 @@
  {
   "name": "UNPRICED_DESCENT_COST_ARM",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "    if opt.config.start_price > 0 and _priced_stops(opt) is not None:\n        free_room, free = rescope(None)\n",
-  "new": "    if _priced_stops(opt) is not None:\n        free_room, free = rescope(None)\n"
+  "old": "    priced = opt.config.start_price > 0 and _priced_stops(opt) is not None\n",
+  "new": "    priced = _priced_stops(opt) is not None\n"
  },
  {
   "name": "CANDIDATE_OWN_BOUND",
@@ -229,25 +229,25 @@
  },
  {
   "name": "N6_ROW_PER_VARIABLE",
-  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "file": "custom_components/heatpump_optimizer/fd_gradient.py",
   "old": "    stepped = np.flatnonzero(free)\n",
   "new": "    stepped = np.arange(x0.size)\n"
  },
  {
   "name": "N6_EMPTY_BATCH_SIMULATED",
-  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "file": "custom_components/heatpump_optimizer/fd_gradient.py",
   "old": "    if lead == 0 and not free.any():\n",
   "new": "    if False:\n"
  },
  {
   "name": "N6_FIXED_ENTRY_WRITTEN",
-  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "file": "custom_components/heatpump_optimizer/fd_gradient.py",
   "old": "    grad[free] = (f - f0) / dx[free]\n",
   "new": "    grad[:] = np.resize((f - f0) / dx[free], x0.size)\n"
  },
  {
   "name": "N6_EMPTY_GUARD_OR",
-  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "file": "custom_components/heatpump_optimizer/fd_gradient.py",
   "old": "    if lead == 0 and not free.any():\n",
   "new": "    if lead == 0 or not free.any():\n"
  },
@@ -266,8 +266,8 @@
  {
   "name": "COMMIT_RUNNING",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "        dt=h.dt, running=h.compressor_running,\n",
-  "new": "        dt=h.dt, running=False,\n"
+  "old": "        dt=h.dt, running=h.compressor_running, entry_kwh=0.0 if opt._approach is None else opt._approach.entry_kwh(floor, opt.model.params.max_electrical_power),\n",
+  "new": "        dt=h.dt, running=False, entry_kwh=0.0 if opt._approach is None else opt._approach.entry_kwh(floor, opt.model.params.max_electrical_power),\n"
  },
  {
   "name": "OUT_OF_BAND_CLAMP",
@@ -290,7 +290,7 @@
  {
   "name": "REV_NO_POLISH",
   "file": "custom_components/heatpump_optimizer/optimizer.py",
-  "old": "    x = np.asarray(_lbfgsb_restart(run, scope[1], box, args, maxiter, scope[2]).x, dtype=float)\n",
+  "old": "    x = np.asarray(_lbfgsb_restart(run, scope[1], box, args, maxiter, scope[2], memo).x, dtype=float)\n",
   "new": "    x = np.asarray(run.x, dtype=float)\n"
  },
  {

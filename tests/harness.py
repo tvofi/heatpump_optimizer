@@ -208,7 +208,7 @@ class FakeHass:
     def __init__(self, states: dict | None = None) -> None:
         self.states = FakeStates(states)
         self.data = {}
-        self.services = FakeServices()
+        self.services = FakeServices(states=self.states)
         self.auth = FakeAuth()
         self.config = FakeConfig()
         self.config_entries = FakeConfigEntries()
@@ -292,14 +292,42 @@ class FakeServices:
     exercises the handler body rather than a recording stub.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, states: FakeStates | None = None) -> None:
         self.calls = []
         self.call_flags = []
+        self.skipped_calls = []
         self._registry: dict[str, dict] = {}
         self._schemas: dict[tuple, object] = {}
         self.supports_response: dict[tuple, object] = {}
+        self._states = states
 
     async def async_call(self, domain, service, data=None, blocking=False, context=None, **kwargs):
+        # Home Assistant's entity_service_call (helpers/service.py) skips any
+        # targeted entity whose state is "unavailable" without raising (#3800,
+        # class P11). Recording or dispatching an unavailable target lets a
+        # write-then-book seam agree with the double and lose the command on a
+        # real install.
+        if self._states is not None and isinstance(data, dict) and "entity_id" in data:
+            target = data["entity_id"]
+            if isinstance(target, str):
+                st = self._states.get(target)
+                if st is not None and str(getattr(st, "state", "")) == "unavailable":
+                    self.skipped_calls.append((domain, service, data))
+                    return None
+            elif isinstance(target, (list, tuple, set)):
+                kept = [
+                    eid for eid in target
+                    if not (
+                        isinstance(eid, str)
+                        and (st := self._states.get(eid)) is not None
+                        and str(getattr(st, "state", "")) == "unavailable"
+                    )
+                ]
+                if target and not kept:
+                    self.skipped_calls.append((domain, service, data))
+                    return None
+                if len(kept) != len(target):
+                    data = {**data, "entity_id": kept}
         self.calls.append((domain, service, data))
         self.call_flags.append((blocking, kwargs.get("return_response", False)))
         handler = self._registry.get(domain, {}).get(service)
