@@ -1,7 +1,11 @@
 {
   "job_id": "r12-post1500-w3-rev-4970-r9",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T18:04:49Z",
-  "updated_at": "2026-12-28T18:04:49Z"
+  "updated_at": "2026-12-28T18:17:34Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4970-703cb252"
+  ],
+  "note": "Fix review: merge e760bbdd5d85b1bff5ece4b29484d59689ee1926 pushed to refs/heads/probe/rev-4970-703cb252 (df6c59148f; features_dhw 199/199, guard_pins 663/663, mutation_table --max 0 PASSED, both tank_memory triage entries verified equivalent)"
 }
