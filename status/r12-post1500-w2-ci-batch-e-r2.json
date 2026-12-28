@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T16:50:18Z",
-  "note": "claimed by cloud-5"
+  "state": "done",
+  "worker_conv": "e69164a08cae6e2d07f3082a57484fe7",
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-e-r2-91edbd6e"
+  ],
+  "updated_at": "2026-12-28T17:03:48Z",
+  "note": "ci batch e r2 passed"
 }
