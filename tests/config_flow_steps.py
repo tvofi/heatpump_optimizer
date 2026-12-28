@@ -5532,7 +5532,9 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "back", "zone_group", *(n.step for n in config_flow._MENU_NODES
+    } - {"init", "back", "zone_group", config_flow.setup_page.APPLY_STEP,
+         *(f"take_over_{k}" for k in config_flow.setup_page.setup_check.SUGGESTED_SPECS),
+         *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
         "registry",
@@ -11548,6 +11550,7 @@ _ENTRY_WRITERS = {
     ("repairs.py", "_apply_connect"): "writes the scenario keys alone",
     ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
     ("services.py", "handle_apply_schedule"): "writes schedule keys",
+    ("setup_page.py", "_confirm_apply"): "writes one of four thermal/loss numbers and preset disarm; never an entity",
 }
 
 
