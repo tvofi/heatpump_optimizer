@@ -11075,7 +11075,7 @@ R.check(
     and abs(_dsp_om.heat_price.tank_span_per_cop(lambda t: 2.0 if t <= 30.0 else 4.0, 32.0, 30.0) + 0.625) < 1e-12
     and abs(_dsp_om.heat_price.tank_refill_per_cop(lambda t: 4.0 if t < 20.0 else 2.0, 10.0, 2.0)(50.0) - 12.5) < 1e-12
     and np.allclose(_tkc_lin, [(50.5**2 - 30.25**2) / 200, (30.25**2 - 50.5**2) / 200, (41.7**2 - 41.2**2) / 200, 0.0], atol=1e-12)
-    and _tkc_out(0.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12,
+    and _tkc_out(0.0) == _tkc_out(-4.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12,
     repr((_tkc_lin, _tkc_out(21.0))),
 )
 
@@ -11147,13 +11147,13 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
         model=SimpleNamespace(params=SimpleNamespace(dhw_store=None, cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
         config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _combi_dhw_fraction=0)
     gaps = iter(short)
-    planner = SimpleNamespace(charge_runs=runs, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
+    planner = SimpleNamespace(builds={}, charge_runs=runs, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
 
     def build(*a, **k):
         built.append(1)
         return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
     with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda w, *a: w,
+            _dsp_om, _dhw_build=build, known_build=lambda fn, *a, **k: fn(*a, **k), _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda w, *a: w,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
@@ -11715,13 +11715,7 @@ _nz_saved = [
     if any(getattr(got, n) != getattr(_nz_read(_nz_banded(_nz_house(_nz_many, **{**_nz_rich, **ask})), {})[1][g], n)
            for n in (*_NZ_TARGETS, "min_temp", "max_temp"))]
 R.check("on a house that is not away an ask equals saving the setting and solving", not _nz_saved, repr(_nz_saved[:4]))
-_nz_drop_cfg = _nz_banded(_nz_house(), _NZ_GONE, (1.5,))
-R.check(
-    "away's drop is each group's own: its floor before away less its floor before any widening",
-    _nz_zs.zone_away_drops(_nz_drop_cfg, 3.0) == [3.0, 0.0, 5.0, 0.0, 8.0, 1.5]
-    and _nz_zs.zone_away_drops(_nz_house(), None) == [None] * 6,
-    repr(_nz_zs.zone_away_drops(_nz_drop_cfg, 3.0)),
-)
+
 
 
 # The solver on groups. A plant of ``groups`` in a house of the shared profile.
@@ -12166,13 +12160,34 @@ R.check(
     repr(_nz_under["zone_lifts"]),
 )
 from heatpump_optimizer import slot_drivers as _nz_sd  # noqa: E402
-_nz_rows = _nz_sd.away_floor_drops(_nz_gone_cfg, _nz_hours, _nz_when, 3.0)
 _nz_bare = _DspOpt(_nz_k4_opt.model, _DspCfg())
+_nz_gs = _nz_sd.group_scores(
+    lambda air, lo, hi: (float(np.sum(np.maximum(lo - air[0, :, 1:], 0.0) + np.maximum(air[0, :, 1:] - hi, 0.0))), 0.5),
+    ("a", "b"), np.array([[20.0, 17.0, 21.0], [20.0, 19.0, 25.0]]),
+    np.array([[19.0, 19.0], [16.0, 16.0]]), np.array([[23.0, 23.0], [23.0, 23.0]]),
+    {"energy": 3.0, "grid": 0.25, "end_heat": -0.5}, 7.25)
+_nz_why_specs = [_NzSpec("a", "a", comfort_day_c=21.5, comfort_night_c=21.5, comfort_min_c=20.5),
+                 _NzSpec("b", "b", comfort_day_c=17.5, comfort_night_c=17.5, comfort_min_c=15.0)]
+_nz_why_st = _nz_replace(_NZ_START, dhw_temperature=35.0, zone_temperatures=(20.2, 17.5), zone_slab_temperatures=(20.2, 17.5))
+_nz_why_plans = {
+    dhw: _nz_solve(_nz_opt(_nz_why_specs, dhw=dhw), n=32, out=-5.0, prices=np.ones(32), state=_nz_why_st)
+    for dhw in (False, True)
+}
 R.check(
-    "the why-now drop has a row per group; a caller whose configuration names no groups solves the model's",
-    _nz_rows.shape == (4, 8) and _nz_rows[:, 0].tolist() == [3.0, 0.0, 0.0, 3.0]
-    and _nz_bare.target == _nz_k4_opt.target == (21.0, 17.0, 14.0, 20.0),
-    f"{_nz_rows[:, 0]} {_nz_bare.target}",
+    "group_scores splits an N-zone plan's penalty into each group_id's floor and the shared ceiling, and both "
+    "space-only and DHW solves populate run_why per group; a configuration without groups solves the model's",
+    _nz_bare.target == _nz_k4_opt.target == (21.0, 17.0, 14.0, 20.0)
+    and _nz_gs.terms == {("energy", ""): 3.0, ("grid", ""): 0.25, ("end_heat", ""): -0.5, ("comfort", ""): 0.5,
+                         ("floor", "a"): 2.0, ("floor", "b"): 0.0, ("ceiling", ""): 2.0}
+    and {g: (t.tolist(), f.tolist()) for g, (t, f) in _nz_gs.held.items()}
+    == {"a": ([17.0, 21.0], [19.0, 19.0]), "b": ([19.0, 25.0], [16.0, 16.0])}
+    and all(plan.status == "optimal" and "space" in plan.run_why
+            and {("floor", "a"), ("floor", "b"), ("energy", ""), ("end_heat", "")} <= set(plan.run_why["space"].rises)
+            and plan.run_why["space"].floor is not None and plan.run_why["space"].floor["zone"] == "a"
+            for plan in _nz_why_plans.values())
+    and "hot_water" in _nz_why_plans[True].run_why
+    and ("floor", "hot_water") in _nz_why_plans[True].run_why["hot_water"].rises,
+    f"{_nz_gs} {[(k, p.status, p.run_why) for k, p in _nz_why_plans.items()]}",
 )
 
 
@@ -12210,20 +12225,16 @@ R.check(
     f"{_nz_alone[0][2].tolist()} {_nz_alone[1][2].tolist()}",
 )
 _nz_back_cfg = _nz_replace(_nz_k4, **_nz_away.solve_bands(_nz_k4, _NZ_TANK, _nz_return)[0])
-_nz_rows = _nz_sd.away_floor_drops(_nz_back_cfg, _nz_hours, _nz_when, 3.0)
-_nz_drops = _nz_zs.zone_away_drops(_nz_banded(_nz_house(), _nz_return, (1.5,)), 3.0)
-_nz_rec = _mt_coord.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
+_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
 _nz_tiled = []
 for _nz_ask in list(dict(_nz_tiles.specs(_nz_back_cfg, 6.0)).values())[:2]:
     _nz_cfg = _nz_whatif.scratch_copies(_nz_tiles.tile_base(_nz_rec, _nz_ask).config, _nz_k4_opt.model.params, _nz_ask)[0]
     _nz_o = _DspOpt(_nz_k4_opt.model, _nz_cfg)
     _nz_tiled.append((_nz_o._build_comfort_bounds(_nz_hours, 8, None, None, _nz_when)[0] - _nz_back[0]).tolist())
 R.check(
-    "each group's why-now drop is its own and ends at the return, and a degree tile moves every group's target on both sides of it",
-    _nz_rows.tolist() == [[3.0] * 4 + [0.0] * 4, [0.0] * 8, [0.0] * 8, [3.0] * 4 + [0.0] * 4]
-    and _nz_drops == _nz_zs.zone_away_drops(_nz_drop_cfg, 3.0) == [3.0, 0.0, 5.0, 0.0, 8.0, 1.5]
-    and _nz_tiled == [[[step] * 8] * 4 for step in (-1.0, 1.0)],
-    f"{_nz_rows.tolist()} {_nz_drops} {_nz_tiled}",
+    "a degree tile moves every group's target on both sides of an away return",
+    _nz_tiled == [[[step] * 8] * 4 for step in (-1.0, 1.0)],
+    f"{_nz_tiled}",
 )
 
 

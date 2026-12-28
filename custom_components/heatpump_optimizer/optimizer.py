@@ -3233,13 +3233,7 @@ class _Horizon:
     #: Prepended ahead of the usual candidates so the solver can escape the
     #: kink at a lowered ceiling instead of re-descending onto it.
     extra_starts: tuple[np.ndarray, ...] | None = None
-    #: What ``slot_drivers`` reads and the solve does not (R10-WHY-NOW-WIDGET):
-    #: the comfort floor before the mold guard, the mold floor padded to the
-    #: horizon, and the floor the away setback and holiday profile took off.
-    #: ``room_lifts`` is the part of ``temp_min_bounds`` the room lift raised (#3616).
-    comfort_floors: np.ndarray | None = None
-    mold_floors: np.ndarray | None = None
-    away_floor_drops: np.ndarray | None = None
+    #: The part of ``temp_min_bounds`` the room lift raised (#3616); the solve does not read it.
     room_lifts: np.ndarray | None = None
     #: The input prices before the risk premium, what a bill pays (D2-s3-01).
     #: ``None`` means ``prices`` carries no premium.
@@ -3326,9 +3320,6 @@ class SolveLimits:
     dhw_blocked: bool = False
     off_steps: np.ndarray | None = None
     quiet_actions: np.ndarray | None = None
-    #: The configured floor less the one the away setback solves against, °C,
-    #: for the steps it is in force; None when it is in force at none.
-    away_floor_drop_c: float | None = None
     #: The room lift per step, °C (``rooms.floor_limits``); None when no step
     #: is lifted. Read for attribution only: the lift is already in
     #: ``min_temp_margins``. ``zone_lifts`` is each zone group's own, ``[K, n]``
@@ -3669,20 +3660,19 @@ def _judged(result: OptimizationResult, two_zone: bool, floors: np.ndarray) -> t
 def _comfort_bounds(
     config: OptimizationConfig, steps: list[tuple[float, datetime | None]], min_temp_margins: np.ndarray | None,
     min_temp_floors: np.ndarray | None, room_lifts: np.ndarray | None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, tuple[np.ndarray, np.ndarray | None, np.ndarray | None]]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
     n_steps = len(steps)
     held = [(config.in_force_at(when), hour, when) for hour, when in steps]
     comfort_targets = np.array([own.get_comfort_temp(hour, when) for own, hour, when in held])
     low, temp_max_bounds = np.array([own.get_temp_bounds(hour, when) for own, hour, when in held]).T
     margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-    temp_min_bounds, comfort_floors, mold_floors = raised_floor(
-        low, temp_max_bounds, margins, min_temp_floors, n_steps)
+    temp_min_bounds = raised_floor(low, temp_max_bounds, margins, min_temp_floors, n_steps)
     lifts = None
     if room_lifts is not None:  # the same arithmetic on the margins less the lift, clipped at 0
         lifts = temp_min_bounds - raised_floor(low, temp_max_bounds, _padded_nonneg(
             (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps),
-            min_temp_floors, n_steps)[0]  # >= 0: each step is monotone in the margins
-    return comfort_targets, temp_min_bounds, temp_max_bounds, (comfort_floors, mold_floors, lifts)
+            min_temp_floors, n_steps)  # >= 0: each step is monotone in the margins
+    return comfort_targets, temp_min_bounds, temp_max_bounds, lifts
 
 
 class HeatPumpOptimizer:
@@ -3856,6 +3846,7 @@ class HeatPumpOptimizer:
         terminal_cost_batch: Callable[[Mapping[str, np.ndarray]], np.ndarray],
         comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
+        scored: list[slot_drivers.PlanScore] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
 
@@ -3881,15 +3872,22 @@ class HeatPumpOptimizer:
         energy = energy_cost_of(grid_power) * weight
         if fuel_cost_of is not None:  # per row, the scalar objective's own function (#4001)
             energy = energy + np.array([fuel_cost_of(row) for row in traj["source"]]) * weight
+        end = terminal_cost_batch(named_tracks(self.model.params, traj))
         # ``np.asarray`` on the sum is a no-op view: it types the value
         # without touching a bit of it.
-        return np.asarray(
-            energy
-            + penalty
-            + comfort_cost
-            + level_cost * weight
-            + terminal_cost_batch(named_tracks(self.model.params, traj))
-        )
+        totals = np.asarray(energy + penalty + comfort_cost + level_cost * weight + end)
+        if scored is not None:
+            def group_comfort(air: np.ndarray, floors: np.ndarray, ceilings: np.ndarray) -> tuple[float, float]:
+                pen, pull = self._comfort_terms_batch(
+                    traj["room"], traj["upper"], traj["lower"], comfort[0], floors, ceilings, comfort[-1], zone_air=air)
+                return float(pen[0]), float(pull[0])
+
+            scored.append(slot_drivers.group_scores(
+                group_comfort, [g.group_id for g in self.model.params.zone_groups],
+                traj["zone_air"][0], comfort[1], comfort[2],
+                {"energy": float(energy[0]), "grid": float(level_cost[0] * weight), "end_heat": float(end[0])},
+                float(totals[0])))
+        return totals
 
     def _buffer_survival(
         self,
@@ -4674,13 +4672,12 @@ class HeatPumpOptimizer:
             step_datetimes, self.config.holiday_dates
         )
 
-        comfort_targets, temp_min_bounds, temp_max_bounds, floors = (
+        comfort_targets, temp_min_bounds, temp_max_bounds, room_lifts = (
             self._build_comfort_bounds(
                 step_hours, n_steps, min_temp_margins, min_temp_floors,
                 step_datetimes, limits.room_lifts, limits.zone_lifts,
             )
         )
-        away_drops = slot_drivers.away_floor_drops(self.config, step_hours, step_datetimes, limits.away_floor_drop_c)
         if inputs.held_start:
             initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, dt)
             self._stash_buffer_seed(initial_state)
@@ -4759,10 +4756,7 @@ class HeatPumpOptimizer:
                 dhw_blocked=dhw_blocked,
                 off_steps=off_steps,
                 extra_starts=extra_starts,
-                comfort_floors=floors[0],
-                mold_floors=floors[1],
-                away_floor_drops=away_drops,
-                room_lifts=floors[2],
+                room_lifts=room_lifts,
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
@@ -5000,10 +4994,9 @@ class HeatPumpOptimizer:
         step_times: list[datetime] | None = None,
         room_lifts: np.ndarray | None = None,
         zone_lifts: np.ndarray | None = None,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, tuple[np.ndarray, np.ndarray | None, np.ndarray | None]]:
-        """The per-step comfort target and the band the solve must stay in,
-        then the comfort floor before the mold guard, the padded mold floor
-        and the part of the floor ``room_lifts`` raised (None without it).
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
+        """The per-step comfort target, the band the solve must stay in, then
+        the part of the floor ``room_lifts`` raised (None without it).
 
         With zone groups each series is ``[K, n]``, one row per group: its own
         targets and bounds, and its own room lift from ``zone_lifts``."""
@@ -5011,14 +5004,12 @@ class HeatPumpOptimizer:
         if not self.model.params.nzone_active:
             return _comfort_bounds(self.config, steps, min_temp_margins, min_temp_floors, room_lifts)
         margins = np.zeros(n_steps) if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-        targets, lows, highs, floors = zip(*(
+        targets, lows, highs, lifts = zip(*(
             _comfort_bounds(
                 own, steps, min_temp_margins if zone_lifts is None else margins + zone_lifts[k], mold,
                 None if zone_lifts is None else zone_lifts[k])
             for k, (own, mold) in enumerate(zip(zone_configs(self.config), zone_mold_floors(self.config, min_temp_floors)))))
-        comfort, molds, lifts = (None if series[0] is None else np.array(series) for series in zip(*floors))
-        assert comfort is not None
-        return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)
+        return np.array(targets), np.array(lows), np.array(highs), None if lifts[0] is None else np.array(lifts)
 
     def _build_space_power_caps(
         self,
@@ -5481,9 +5472,9 @@ class HeatPumpOptimizer:
             scored: list[slot_drivers.PlanScore] | None = None,
         ) -> float:
             """Compute the total cost with predictive weather anticipation; ``scored`` collects its terms."""
-            if self.model.params.nzone_active and scored is None:
+            if self.model.params.nzone_active:
                 return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent,
-                                             store_requirement=store_requirement)[0])
+                                             store_requirement=store_requirement, scored=scored)[0])
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
@@ -5532,6 +5523,7 @@ class HeatPumpOptimizer:
             descent: str | None = None,
             held: bool = True,
             store_requirement: np.ndarray | None = None,
+            scored: list[slot_drivers.PlanScore] | None = None,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5565,6 +5557,7 @@ class HeatPumpOptimizer:
                 terminal_cost_batch=terminal_cost_batch,
                 comfort=comfort,
                 fuel_cost_of=fuel_cost_of,
+                scored=scored,
             )
 
         return (

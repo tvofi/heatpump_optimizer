@@ -68,7 +68,7 @@ def tank_refill_per_cop(
     its curve read once for every plan a solve scores."""
     at = _per_cop_curve(cop_at, 0.0, cap_c)
     full = at(cap_c)
-    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if deficit else 0.0
+    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if max(deficit, 0.0) else 0.0
 
 
 def _finite(values: Sequence[Any], default: float) -> np.ndarray:

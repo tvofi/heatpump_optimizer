@@ -13553,7 +13553,8 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 19.0, two_zone_enabled=True, buffer_tank_volume=500.0)
+# With rounded comfort-corner starts (R12-SEAM-solver-tank-credit), 4 C coasts at 14:00; at -20 C it heats now for the later floor.
+_why_opt, _why_far = _why_solve(_WHY_DEAR, -20.0, 19.0, two_zone_enabled=True, buffer_tank_volume=500.0)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}

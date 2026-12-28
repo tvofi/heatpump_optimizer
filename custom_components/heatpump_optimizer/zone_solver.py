@@ -220,28 +220,6 @@ def zone_mold_floors(config: OptimizationConfig, floors: np.ndarray | None) -> l
     return [floors if floors is None or cap is None else np.minimum(floors, cap + config.zone_shift_c) for cap in caps]
 
 
-def zone_away_drops(config: OptimizationConfig, house_drop: float | None) -> list[float | None]:
-    """How far away lowered each group's floor, before any widening, where it
-    lowered the house's by ``house_drop``; None for each while no setback is in force."""
-    if house_drop is None:
-        return [None] * len(config.zones)
-    config = _until_return(config)
-
-    def before(floor: float) -> float:
-        return floor if floor_c is None else floor_c
-
-    drops: list[float | None] = []
-    for zone, own in zip(config.zones, zone_configs(config)):
-        floor_c = zone.min_c
-        after = own.min_temp if own.unwidened_min_temp is None else own.unwidened_min_temp
-        house = config.min_temp if config.unwidened_min_temp is None else config.unwidened_min_temp
-        top = before(house + house_drop)
-        if floor_c is None and zone.max_c is not None:
-            top = min(top, zone.max_c - BAND_GAP_C)
-        drops.append(max(0.0, top - after))
-    return drops
-
-
 @dataclass(frozen=True, slots=True)
 class Zone:
     """One row of the zone table. The names are its tracks in a simulated batch
@@ -553,6 +531,4 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
 
     return replace(
         h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
-        temp_max_bounds=bound(h.temp_max_bounds), comfort_floors=bound_if(h.comfort_floors),
-        mold_floors=bound_if(h.mold_floors), away_floor_drops=bound_if(h.away_floor_drops),
-        room_lifts=bound_if(h.room_lifts))
+        temp_max_bounds=bound(h.temp_max_bounds), room_lifts=bound_if(h.room_lifts))

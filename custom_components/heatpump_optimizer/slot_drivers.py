@@ -16,7 +16,6 @@ result, and ``get_current_action`` reads step ``i``'s entry through
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
 
@@ -25,7 +24,6 @@ import numpy as np
 from .drift import utc_shift
 from .payload import REASON_LATER_FLOOR, REASON_SCHEDULED
 from .thermal_model import channel_heating_steps
-from .zone_solver import zone_away_drops, zone_configs
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationResult
@@ -96,40 +94,6 @@ def harsher_ahead(
     return ahead
 
 
-def away_floor_drops(
-    config: OptimizationConfig, step_hours: np.ndarray, times: list[datetime],
-    away_floor_drop_c: float | None,
-) -> np.ndarray | None:
-    """Per step, the floor the away setback and the holiday profile took off.
-
-    The setback arrives as one figure (``SolveLimits.away_floor_drop_c``),
-    owed by every step before ``away_until`` where the plan reaches a return.
-    The holiday calendar reaches the solve through ``get_temp_bounds``. It
-    keys the day/night split on the holiday profile's hours and lowers the
-    floor to a holiday target below it. Its drop is that floor against the
-    one the same instant has on a working day. None when neither applies.
-    With zone groups each has a row of its own, against its own floor.
-    """
-    if config.zones:
-        rows = [away_floor_drops(replace(own, zones=()), step_hours, times, drop)
-                for own, drop in zip(zone_configs(config), zone_away_drops(config, away_floor_drop_c))]
-        return None if rows[0] is None else np.array(rows)
-    hol = config.holiday_dates
-    on_holiday = [bool(hol) and t.date() in hol for t in times]
-    if away_floor_drop_c is None and not any(on_holiday):
-        return None
-    regular = replace(config, holiday_dates=frozenset())
-    return np.array([
-        (max(0.0, float(away_floor_drop_c or 0.0))
-         if config.away_until is None or config.in_force_at(t) is not config else 0.0) + (
-            max(0.0, regular.in_force_at(t).get_temp_bounds(hour, when=t)[0]
-                - config.in_force_at(t).get_temp_bounds(hour, when=t)[0])
-            if held else 0.0
-        )
-        for hour, t, held in zip(step_hours, times, on_holiday)
-    ])
-
-
 class PlanScore(NamedTuple):
     """One plan as the objective scored it, term by term."""
 
@@ -155,6 +119,15 @@ def scored(objective: Callable[..., float], *plan: Any) -> PlanScore:
     return terms[0]
 
 
+def _plan_score(
+    total: float, shared: Mapping[str, float], penalty: float, pull: float,
+    below: Mapping[tuple[str, str], float], held: dict[str, tuple[np.ndarray, np.ndarray]],
+) -> PlanScore:
+    return PlanScore(
+        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
+                **below, ("ceiling", ""): penalty - sum(below.values())}, held)
+
+
 def zone_scores(
     comfort: Callable[..., tuple[float, float]], temps: Mapping[str, np.ndarray], two_zone: bool,
     floors: np.ndarray, ceilings: np.ndarray, shared: Mapping[str, float], total: float,
@@ -172,10 +145,24 @@ def zone_scores(
         (FLOOR, zone): comfort(*(t if z == zone else resting for z, t in temps.items()), floors, np.full_like(floors, np.inf))[0]
         for zone in zones
     }
-    return PlanScore(
-        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
-                **below, ("ceiling", ""): penalty - sum(below.values())},
-        {zone: (temps[zone][1:], floors) for zone in zones})
+    return _plan_score(total, shared, penalty, pull, below, {zone: (temps[zone][1:], floors) for zone in zones})
+
+
+def group_scores(
+    comfort: Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[float, float]],
+    groups: Sequence[str], air: np.ndarray, floors: np.ndarray, ceilings: np.ndarray,
+    shared: Mapping[str, float], total: float,
+) -> PlanScore:
+    """``zone_scores`` for ``[K, n + 1]`` group air and ``[K, n]`` bounds, one minimum row per ``group_id``."""
+    resting = np.concatenate([floors[:, :1], floors], axis=1)
+    penalty, pull = comfort(air[None], floors, ceilings)
+    no_ceiling = np.full_like(floors, np.inf)
+    below = {
+        (FLOOR, group): comfort(
+            np.where(np.arange(len(groups))[:, None] == k, air, resting)[None], floors, no_ceiling)[0]
+        for k, group in enumerate(groups)
+    }
+    return _plan_score(total, shared, penalty, pull, below, {group: (air[k, 1:], floors[k]) for k, group in enumerate(groups)})
 
 
 class RunWhy(NamedTuple):
