@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4964-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T17:14:50Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4964-a80b4fc3"
+  ],
+  "updated_at": "2026-12-28T17:31:43Z",
+  "note": "Fix review: blocked baeae985f3 (e6942c0e2556) metric-gamed: 5 AST-identical hunks remain"
 }
