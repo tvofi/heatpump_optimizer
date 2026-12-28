@@ -4843,9 +4843,10 @@ class HeatPumpOptimizer:
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
             )
+            dhw, call = (planner, lambda: self._optimize_with_dhw(horizon, planner)) if dhw_enabled else (None, lambda: self._optimize_space_only(horizon))
             if inputs.instead is not None:
-                inputs.instead(self, horizon, planner if dhw_enabled else None)
-            return self._optimize_with_dhw(horizon, planner) if dhw_enabled else self._optimize_space_only(horizon)
+                inputs.instead(self, horizon, dhw)
+            return call()
 
         # #1295: the plan the caller hands in -- the coordinator seeds it from
         # the last shipped plan -- is one extra candidate on the FIRST solve

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:with_house_band GUARD_OFF 83f68787",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if day is None or not zone.from_house:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

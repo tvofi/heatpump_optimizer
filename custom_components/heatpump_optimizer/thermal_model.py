@@ -120,7 +120,7 @@ from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_tem
 from .entry_config import EntryConfig
 from .const import finite_float, typed_number
 from .wood_fuel import wood_furnace_on
-from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
+from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups, zone_loss
 from .zone_physics import (
     WalkTrail,
     EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
@@ -267,10 +267,6 @@ class ThermalParameters:
             if not np.isfinite(value) or value < THERMAL_MASS_FLOOR:
                 value = THERMAL_MASS_FLOOR
             setattr(self, name, value)
-        self.zone_groups = tuple(replace(
-            g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),
-            slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == "slab" else 0.0,
-        ) for g in self.zone_groups)
         if len(self.zone_loss_ratios) != len(self.zone_groups):
             self.zone_loss_ratios = (1.0,) * len(self.zone_groups)
 
@@ -290,6 +286,10 @@ class ThermalParameters:
             if not np.isfinite(value) or value < POSITIVE_PARAM_FLOOR:
                 value = POSITIVE_PARAM_FLOOR
             setattr(self, name, value)
+        self.zone_groups = tuple(replace(
+            g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),
+            slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == "slab" else 0.0,
+        ) for g in in_house(self.zone_groups, self))
         self.cop_partload_derate = _partload_derate(self.cop_partload_derate, self)
 
     @property
@@ -1183,7 +1183,8 @@ class ThermalParameters:
         )
 
         values["two_zone_enabled"] = two_zone_from_config(config)
-        values["zone_groups"] = parsed.zone_groups
+        values["zone_groups"] = in_plant(parsed.zone_groups, values["topology_layout_override"], wood_tank=values[
+            "wood_tank_configured"], throttling=mixing_valve.is_throttling(values["mixing_valve_mode"]))
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp

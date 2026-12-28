@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_check_group GUARD_OFF 5081c760",
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_check_house GUARD_OFF 9c95862f",
   "killed_by": "tests/features_inputs.py",
-  "old": "        if (value > 0.0) is not slab:",
+  "old": "    if len({group.from_house for group in groups}) > 1:",
   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
 }
