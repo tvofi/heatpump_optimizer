@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4951-r3",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T16:34:12Z"
+  "state": "done",
+  "updated_at": "2026-12-28T16:38:55Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4951-596a0e76@04441369c323b4059ebe123f13b561ccac7a0014"
+  ],
+  "note": "Fix review: blocked 34912ffebbe6f72f180a0c756a88a5ed23b74fe6 (bus-nonce 596a0e760dec1f674eb659cd4fd58eb8); stale hold_steps pin removed (0 stale pins, completeness_problems=0), but origin/main 0a62438dcd9d still conflicts in tests/features.py and tests/features_frozen_budgets.json"
 }
