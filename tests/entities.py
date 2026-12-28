@@ -21641,6 +21641,13 @@ import install_replay as _install_replay  # noqa: E402
 # R12-OWNER-INSTALL-REPLAY: the two-tree replay is run by hand; its
 # --self-test runs in the scoped replay job (.github/workflows/tests.yml).
 _ir_described = _install_replay.load_register()["described"]
+_ir_bad_assumed = {
+    d["install"]: d["assumed"] for d in _ir_described
+    if "assumed" in d and (
+        not isinstance(d["assumed"], list) or not d["assumed"]
+        or not all(isinstance(k, str) and k in d["config"] for k in d["assumed"]))}
+R.check("install replay: any assumed list on a described install names keys in its config",
+        not _ir_bad_assumed, str(_ir_bad_assumed))
 _ir_refused = {
     d["install"]: errs for d in _ir_described
     for day in _install_replay.DAYS
@@ -21655,6 +21662,11 @@ R.check("install replay: equal houses are suspect and a day that moves nothing i
 R.check("install replay: an unread key and a changed value refuse a row, a matching one does not",
         [len(_install_replay.settings_proof_from({"read": read, "held": held}, {"k": 1.0}, ["k"]))
          for read, held in (([], {}), (["k"], {"k": 2.0}), (["k"], {"k": 1.0}))] == [1, 1, 0])
+R.check("install replay: an unknown install label is refused and a known one is accepted",
+        _install_replay.unknown_installs({"described": _ir_described, "bundles": []}, ["no-such-install"])
+        == ["no-such-install"]
+        and _install_replay.unknown_installs({"described": _ir_described, "bundles": []},
+                                             [_ir_described[0]["install"]]) == [])
 
 # The scoped gate refuses to skip anything when a changed file is in no
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
