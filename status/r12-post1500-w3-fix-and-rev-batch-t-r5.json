@@ -1,9 +1,11 @@
 {
+  "job_id": "r12-post1500-w3-fix-and-rev-batch-t-r5",
   "state": "done",
-  "worker_conv": "cloud-5",
+  "worker": "cloud-7",
   "pushed_refs": [
-    "refs/heads/handoff/r12-batch-t-r5"
+    "refs/heads/handoff/r12-batch-t-r5",
+    "refs/heads/probe/rev-batch-t-r5-ebf7f7e9"
   ],
-  "updated_at": "2026-12-28T22:26:28Z",
-  "note": "merge; 55e3104684c170661ae354ad138b55727f9da75f; verdict=refs/heads/probe/rev-batch-t-r5-ebf7f7e9"
+  "updated_at": "2026-12-28T22:36:00Z",
+  "note": "verified existing origin handoff/r12-batch-t-r5 and probe/rev-batch-t-r5-ebf7f7e9; structure ratchet passed"
 }
