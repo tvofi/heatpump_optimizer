@@ -30,9 +30,9 @@ Dispatch a reviewer at a pull request's head H, or start a merge at H, only
 when no `mutation-autofix`, `closures-autofix` or `claims-autofix` job at H is
 queued or in_progress, and either a bot commit has moved the head (act at the
 new head) or every autofix job concluded with no push; a red one pushes
-nothing (`ci-autofix.md`). Read it with `tools/audit/seat/failure_logs.sh` or
-`pull_request_read` (`get_check_runs`). A dispatch at the handoff, before a
-pull request exists, has no check-runs and is outside the hold.
+nothing (`ci-autofix.md`). Read `pull_request_read` (`get_check_runs`);
+`tools/audit/seat/failure_logs.sh` reads `completed` runs only. A dispatch
+before a PR exists has no check-runs and is outside the hold.
 
 ## Recycle
 
