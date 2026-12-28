@@ -6408,6 +6408,32 @@ const restartStates = (patch = {}) => {
       /"setup\.tidy_layout": "Tidy up"/.test(cardSrc) &&
       /"setup\.tidy_layout": "Städa upp"/.test(cardSrc) &&
       (cardSrc.match(/"setup\.tidy_layout_aria":/g) || []).length === Object.keys(fn("STRINGS")).length);
+
+    // Wide columns (many zone groups) must finish bounded instead of enumerating n! orders.
+    const layoutCostFn = fn("layoutCost");
+    const layoutStackFn = fn("layoutStack");
+    const wideOk = [5, 8, 32].every((n) => {
+      const col0 = [{ place: "heat_pump", col: 0, w: 200, h: 60 }];
+      const col1 = [{ place: "buffer_tank", col: 1, w: 200, h: 60 }, { place: "mixing_valve", col: 1, w: 200, h: 60 }];
+      const col2 = Array.from({ length: n }, (_, i) => ({ place: `zone_g${i}`, col: 2, w: 200, h: 52 }));
+      const boxes = [...col0, ...col1, ...col2];
+      const edges = [
+        ["heat_pump", "buffer_tank"],
+        ["buffer_tank", "mixing_valve"],
+        ...col2.map((z, i) => [i % 2 === 0 ? "buffer_tank" : "mixing_valve", z.place]),
+      ];
+      const initCost = layoutCostFn(layoutStackFn([col0, col1, col2]), edges);
+      const t0 = Date.now();
+      const pos1 = layoutArrange(boxes, edges);
+      const dt = Date.now() - t0;
+      const pos2 = layoutArrange(boxes, edges);
+      const placed = boxes.map((b) => ({ ...b, x: pos1[b.place][0], y: pos1[b.place][1] }));
+      const afterCost = layoutCostFn(placed, edges);
+      return dt < 2000 && Object.keys(pos1).length === boxes.length
+        && JSON.stringify(pos1) === JSON.stringify(pos2)
+        && afterCost <= initCost + 1e-9;
+    });
+    check("layoutArrange stays bounded, deterministic, and non-worsening for 5, 8, and 32 zone groups", wideOk);
   }
 }
 
@@ -20017,6 +20043,15 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
 
   const house = fn("processZones")({ parts: ["zone", "buffer", "zone"].map((kind, id) => ({ kind, id })) }).map((p) => p.id).join();
   check("a plant's zones keep the order they are piped in", house === "0,2", house);
+}
+
+// #3783: a slider rounds a stored value to its own step, so the step is the precision the setting is stored and shown at.
+{
+  const step = Object.fromEntries([...cardSrc.matchAll(/<input type="range" class="(wi-[\w-]+)"[^>]*? step="([\d.]+)"/g)].map((m) => [m[1], Number(m[2])]));
+  const onGrid = (at, name, min) => Math.abs((at - min) / step[name] - Math.round((at - min) / step[name])) < 1e-6;
+  check("every slider can show a value stored between its old steps: 21.3 and 45.3 degrees, a share of 0.62, and a ceiling of 50.3",
+    Object.keys(step).sort().join() === "wi-dhw-min,wi-quiet-frac,wi-temp" && onGrid(21.3, "wi-temp", 16) && onGrid(45.3, "wi-dhw-min", 35)
+    && onGrid(50.3, "wi-dhw-min", 35) && onGrid(0.62, "wi-quiet-frac", 0.6), JSON.stringify(step));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

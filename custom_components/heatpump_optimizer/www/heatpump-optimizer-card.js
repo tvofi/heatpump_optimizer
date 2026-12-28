@@ -17819,7 +17819,7 @@ class WhatIfPanel {
           <div class="wi-row">
             <label class="wi-field">
               <span>${esc(L("whatif.comfort_temp"))}</span>
-              <input type="range" class="wi-temp" min="16" max="24" step="0.5"
+              <input type="range" class="wi-temp" min="16" max="24" step="0.1"
                 value="${draft.comfort}" aria-label="${esc(
                   L("whatif.comfort_temp")
                 )}">
@@ -17830,7 +17830,7 @@ class WhatIfPanel {
             <label class="wi-field">
               <span>${esc(L("whatif.dhw_min"))}</span>
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
-                max="${ceiling}" step="0.5" value="${draft.dhwMin}"
+                max="${ceiling}" step="0.1" value="${draft.dhwMin}"
                 aria-label="${esc(L("whatif.dhw_min_aria"))}">
               <span class="wi-value wi-dhw-value">${draft.dhwMin.toFixed(1)}&nbsp;°C</span>
             </label>
@@ -18106,7 +18106,7 @@ class WhatIfPanel {
     const slider = hasSilent
       ? `<label class="wi-field">
               <span>${esc(L("whatif.quiet_frac"))}</span>
-              <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.05"
+              <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.01"
                 value="${fracVal}" aria-label="${esc(L("whatif.quiet_frac"))}">
               <span class="wi-value">${fracVal.toFixed(2)}</span>
             </label>${
@@ -21549,8 +21549,8 @@ class SetupPage {
 // A recovery affordance: drag positions persist with no column reset. With
 // column abscissae fixed the search is each column's internal permutations
 // only -- at most 3!·3!·2! = 72 candidates -- so enumerate all of them and
-// keep the lowest cost. Deterministic tie-break: enumeration index, never
-// randomness or DOM measurement.
+// keep the lowest cost. Wider columns use bounded adjacent swaps. Deterministic
+// tie-break: enumeration index, never randomness or DOM measurement.
 //
 // cost = w_pipe · (pipe-pair crossings, endpoint-sharing pairs excluded)
 //      + w_tank · (pipe-over-tank incidences, the pipe's endpoints excluded)
@@ -21648,9 +21648,18 @@ function layoutSegCross(ax, ay, bx, by, cx, cy, dx, dy) {
 }
 
 function layoutPolylinesCross(ptsA, ptsB) {
-  return layoutSegments(ptsA).some(([a0, a1]) =>
-    layoutSegments(ptsB).some(([b0, b1]) =>
-      layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)));
+  for (let i = 0; i + 1 < ptsA.length; i++) {
+    const a0 = ptsA[i], a1 = ptsA[i + 1];
+    const ax0 = a0.x < a1.x ? a0.x : a1.x, ax1 = a0.x > a1.x ? a0.x : a1.x;
+    const ay0 = a0.y < a1.y ? a0.y : a1.y, ay1 = a0.y > a1.y ? a0.y : a1.y;
+    for (let j = 0; j + 1 < ptsB.length; j++) {
+      const b0 = ptsB[j], b1 = ptsB[j + 1];
+      if (ax1 < (b0.x < b1.x ? b0.x : b1.x) || (b0.x > b1.x ? b0.x : b1.x) < ax0) continue;
+      if (ay1 < (b0.y < b1.y ? b0.y : b1.y) || (b0.y > b1.y ? b0.y : b1.y) < ay0) continue;
+      if (layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)) return true;
+    }
+  }
+  return false;
 }
 
 function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
@@ -21672,8 +21681,15 @@ function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
 }
 
 function layoutPolylineHitsRect(pts, box) {
-  return layoutSegments(pts).some(([a, b]) =>
-    layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h));
+  const rx2 = box.x + box.w;
+  const ry2 = box.y + box.h;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if ((a.x < b.x ? b.x : a.x) <= box.x || (a.x < b.x ? a.x : b.x) >= rx2) continue;
+    if ((a.y < b.y ? b.y : a.y) <= box.y || (a.y < b.y ? a.y : b.y) >= ry2) continue;
+    if (layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h)) return true;
+  }
+  return false;
 }
 
 function layoutPolylineLength(pts) {
@@ -21723,12 +21739,84 @@ function layoutCost(boxes, edges) {
   return cost;
 }
 
+const LAYOUT_EXHAUSTIVE_MAX = 72;
+const LAYOUT_BOUNDED_EVALS = 256;
+
+/** Factorial capped at `cap + 1`, so wide columns never overflow or spin. */
+function layoutFactCap(n, cap) {
+  let prod = 1;
+  for (let i = 2; i <= n; i++) {
+    prod *= i;
+    if (prod > cap) return cap + 1;
+  }
+  return prod;
+}
+
+/** Stack three ordered columns at their fixed x positions and top/gap spacing. */
+function layoutStack(ordered) {
+  const candidate = [];
+  for (let col = 0; col < 3; col++) {
+    let y = LAYOUT_COL_TOP;
+    for (const b of ordered[col]) {
+      candidate.push({
+        place: b.place,
+        col,
+        w: b.w,
+        h: b.h,
+        x: LAYOUT_COL_X[col],
+        y,
+      });
+      y += b.h + LAYOUT_COL_GAP;
+    }
+  }
+  return candidate;
+}
+
+/** Deterministic bounded adjacent-swap search for wide columns (e.g. many zone groups). */
+function layoutArrangeBounded(cols, edges) {
+  const best = cols.map((col) => [...col]);
+  let bestCand = layoutStack(best);
+  let bestCost = layoutCost(bestCand, edges);
+  let evals = 1;
+  let improved = true;
+  while (improved && evals < LAYOUT_BOUNDED_EVALS) {
+    improved = false;
+    for (let c = 0; c < 3 && evals < LAYOUT_BOUNDED_EVALS; c++) {
+      const col = best[c];
+      for (let i = 0; i + 1 < col.length && evals < LAYOUT_BOUNDED_EVALS; i++) {
+        [col[i], col[i + 1]] = [col[i + 1], col[i]];
+        const cand = layoutStack(best);
+        const cost = layoutCost(cand, edges);
+        evals++;
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestCand = cand;
+          improved = true;
+        } else {
+          [col[i], col[i + 1]] = [col[i + 1], col[i]];
+        }
+      }
+    }
+  }
+  return bestCand;
+}
+
 /** Best in-column ordering; returns `{ place: [x, y], … }`. */
 function layoutArrange(boxes, edges) {
   const cols = [[], [], []];
   for (const b of boxes) {
     const c = b.col;
     if (c >= 0 && c < 3) cols[c].push(b);
+  }
+  let total = 1;
+  for (const col of cols) {
+    total *= layoutFactCap(col.length, LAYOUT_EXHAUSTIVE_MAX);
+    if (total > LAYOUT_EXHAUSTIVE_MAX) break;
+  }
+  if (total > LAYOUT_EXHAUSTIVE_MAX) {
+    const out = {};
+    for (const b of layoutArrangeBounded(cols, edges)) out[b.place] = [b.x, b.y];
+    return out;
   }
   const perms = cols.map((col) => layoutPermutations(col));
   let bestCost = Infinity;
@@ -21738,22 +21826,7 @@ function layoutArrange(boxes, edges) {
   for (const col0 of perms[0]) {
     for (const col1 of perms[1]) {
       for (const col2 of perms[2]) {
-        const ordered = [col0, col1, col2];
-        const candidate = [];
-        for (let col = 0; col < 3; col++) {
-          let y = LAYOUT_COL_TOP;
-          for (const b of ordered[col]) {
-            candidate.push({
-              place: b.place,
-              col,
-              w: b.w,
-              h: b.h,
-              x: LAYOUT_COL_X[col],
-              y,
-            });
-            y += b.h + LAYOUT_COL_GAP;
-          }
-        }
+        const candidate = layoutStack([col0, col1, col2]);
         const cost = layoutCost(candidate, edges);
         if (cost < bestCost || (cost === bestCost && idx < bestIdx)) {
           bestCost = cost;
@@ -22360,7 +22433,7 @@ class LayoutEditor {
    *
    * Positions only: edges and the matched layout key are untouched, so
    * Save stays available whenever it was before. The search is exhaustive
-   * over in-column permutations (at most 72), not a heuristic.
+   * up to 72 permutations; wider columns use bounded adjacent swaps.
    */
   tidy() {
     const ed = this.openEdit();

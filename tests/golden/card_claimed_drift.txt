@@ -895,3 +895,26 @@
 # R12-OUTSIDE-REPORT-LEARN-WHY: the Why now header says in its hover what its rows
 # are now, the plan with and without the current run. The one state that draws the
 # headline moves on that text only.
+
+# #3783 (re-applied from 6bf1fbbee7): What-if sliders step by 0.1 °C (wi-temp,
+# wi-dhw-min) and 0.01 (wi-quiet-frac) so stored values display as stored.
+expanded_plan  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+expanded_zoomed  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+draft_dirty_menu_open  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+draft_mid_drag  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+whatif_edited  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+whatif_weekly  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+override_active  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+shared_steps  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+shared_steps_hover  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+tooltip_hover  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+coarse_pointer  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+wood_whatif  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+away_toggle  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+away_return  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+away_status  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+history_panned  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+history_deep_panned  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+history_no_power  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+history_unavailable  # What-if sliders step by 0.1 °C and 0.01 (#3783)
+history_pending  # What-if sliders step by 0.1 °C and 0.01 (#3783)
