@@ -126,6 +126,7 @@ SLOW_RUNNER_STEP = "SLOW_RUNNER: fail fast for single retry"
 SLOW_RUNNER_DOWNSTREAM = frozenset({
     SLOW_RUNNER_JOB, "gate", "pr-contract / pr-contract", "tests / coverage-ratchet", SELF_JOB,
 })
+SLOW_RUNNER_CLEAN_CONCL = frozenset({None, "success", "skipped", "neutral", "cancelled"})
 
 
 class RateLimited(Exception):
@@ -181,7 +182,7 @@ def slow_runner(jobs):
             st.get("name") == SLOW_RUNNER_STEP and st.get("conclusion") == "failure"
             for st in cov.get("steps") or ())):
         return False
-    return not any(j.get("conclusion") == "failure" and j.get("name") not in SLOW_RUNNER_DOWNSTREAM for j in jobs)
+    return not any(j.get("name") not in SLOW_RUNNER_DOWNSTREAM and j.get("conclusion") not in SLOW_RUNNER_CLEAN_CONCL for j in jobs)
 
 
 def latest_gate(jobs):

@@ -997,6 +997,17 @@ def run_checks():
     rc, out = w.sweep()
     ok("SLOW_RUNNER null: unrelated code job failure (tests / fast) blocks SLOW_RUNNER retry",
        w.posts == [] and "SLOW_RUNNER" not in out)
+    bad_concls = []
+    for idx, concl in enumerate(("startup_failure", "action_required", "timed_out"), 15):
+        w = World([slow_run(idx, attempt=1, extra_jobs=[{
+            "id": idx * 100 + 9, "name": "tests / fast (3.14)", "status": "completed",
+            "conclusion": concl, "started_at": "2", "completed_at": "4", "steps": [],
+        }])], idx)
+        _, out_c = w.sweep()
+        if w.posts != [] or "SLOW_RUNNER" in out_c:
+            bad_concls.append(concl)
+    ok("SLOW_RUNNER null: unrelated startup_failure, action_required, or timed_out blocks SLOW_RUNNER retry",
+       not bad_concls)
     return checks
 
 
