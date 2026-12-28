@@ -24,8 +24,10 @@ Time box: 45 min of seat time for L, 75 min for XL.
 5. **Check consistency with `D7.md` and with sibling designs in flight**: read
    every open `design/*` ref whose hot files overlap, so two designs do
    not claim one seam.
-6. **Check the cost**: the design's file count and churn fit the group's size.
-   A design that needs a larger group is `revise` with a proposed split.
+6. **Check the cost, simplicity and mechanical-check rule** (`designer.md`
+   step 4): file count/churn fit the size; an unreasoned special case, setup
+   regression (`D12.md`), or LLM feature a simple mechanical check could do is
+   `revise`.
 7. **Return** `Design review: approve <sha>` or `Design review: revise <sha>
    <class>` at `design-verdict/<group>`, each point one line naming file, line
    and the fix wanted, in `fix-review.md`'s verdict words where they fit
