@@ -1,7 +1,12 @@
 {
   "job_id": "r12-post1500-w3-fix-survivors-p3-and-test-gates",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T18:53:33Z",
-  "updated_at": "2026-12-28T18:53:33Z"
+  "updated_at": "2026-12-28T19:48:11Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pr4958-p3-complete",
+    "refs/heads/probe/fix-survivors-p3-b10754ce"
+  ],
+  "note": "R12-LEDGERED-SURVIVORS-P3 pushed ea8d5d2ec5 to refs/heads/handoff/r12-pr4958-p3-complete + RECEIPT (322bbc2d7f) to refs/heads/probe/fix-survivors-p3-b10754ce (mutation_survivors 10->0 via 8 behavioral kills + 2 proven equiv; 13 stale r11 entries refreshed 53/53; #3800 FakeServices skip + P11 ok; D9-s3-05/07 checked; guard_pins 677/677, structure/cycle_lane/mutation_table/ref_privacy OK)"
 }
