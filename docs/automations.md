@@ -16,13 +16,13 @@ The Cost Power Headroom sensor (`sensor.heat_pump_optimizer_cost_power_headroom`
 `min(main fuse, capacity threshold) − current house draw`, clamped at zero, in
 kW — a number an EV charger can follow. The sensor is disabled by default:
 enable it on the integration's device page. Once enabled, it stays unavailable
-only while nothing bounds the house: set a main fuse size in the options, or
-enable a capacity tariff, and it reports — the fuse is unset by default, so a
+only while nothing bounds the house. Set a main fuse size in the options, or
+enable a capacity tariff, and it reports; the fuse is unset by default, so a
 tariff-only install has the sensor too. Until the month's first metering
-window closes there is no reference peak yet, so a tariff-only install then
-reads 0.0 kW — no kW is free while the month's peak is being set — and the
-`limit_source` attribute reads `capacity tariff with no peak reference yet`,
-which tells that state apart from a measured limit. With no fuse and no
+window closes there is no reference peak yet, so a tariff-only install reads
+0.0 kW because no kW is free while the peak is being set. Its `limit_source`
+attribute then reads `capacity tariff with no peak reference yet`, telling that
+state apart from a measured limit. With no fuse and no
 capacity tariff it stays unavailable, and without a whole-house meter it only
 sees the heat pump itself, which the sensor's attributes say out loud.
 
@@ -188,5 +188,5 @@ Blueprints → Import Blueprint:
 - [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above.
 - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
-- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`), or, where the price or the sensors that estimate it are missing, that it includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).
-- [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — one phone notification on a day the plan expects firewood to be cheaper than the heat pump, naming the cheaper windows (the Wood Cheaper Than Heat Pump sensor's `cheaper_windows` attribute) and when to light the furnace (`lighting_start` to `lighting_end`, opened by the lead time set on the **Heating system and heat storage** page before the first window), with an optional follow-up when a replan brings a window that is not yet open and overlaps none the plan had before (a moved or split window sends nothing), and no follow-up after a configurable time, 21:00 by default. Silent on a day with none.
+- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).
+- [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — one phone notification on a day the plan expects firewood to be cheaper than the heat pump. It names the cheaper windows (`cheaper_windows` on the Wood Cheaper Than Heat Pump sensor) and when to light the furnace (`lighting_start` to `lighting_end`, opened by the lead time on **Heating system and heat storage**). An optional follow-up fires when a replan adds a new non-overlapping window that is not yet open; a moved or split window sends nothing. No follow-up is sent after a configurable cutoff, 21:00 by default. Silent on a day with none.

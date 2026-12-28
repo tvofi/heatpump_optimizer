@@ -1,10 +1,10 @@
 # Setting up the integration
 
 Every screen Home Assistant shows when you add the Heat Pump Cost Optimizer,
-in the order you meet it, with a picture of each. Quick setup — the
-recommended route — asks one page of questions plus an automatic read of the
-heat pump's own entities; the full wizard is one menu entry later, and everything either
-path sets can be refined afterwards in Options.
+in the order you meet it, with a picture of each. Quick setup — the recommended route — asks one page of questions plus an
+automatic read of the heat pump's own entities. The full wizard is one menu
+entry later, and everything either path sets can be refined afterwards in
+Options.
 
 This page is the journey. For what every field *means* — defaults, ranges,
 and the options pages you return to later — see
@@ -169,10 +169,10 @@ optimizer trusts its own model of the room, which drifts over time.
 
 ## The choice: how to finish
 
-After the opening screens the flow asks **Finish setup now?** — a menu
-with up to five answers (Quick setup and both AI setup assistant entries are
-offered only until the house has been described, and the AI Task entry only when
-an AI Task entity can generate data):
+After the opening screens the flow asks **Finish setup now?**, a menu with up
+to five answers. Quick setup and both AI setup assistant entries appear only
+until the house has been described, and the AI Task entry appears only when an
+AI Task entity can generate data:
 
 ![The finish-setup menu: Quick setup (recommended), AI setup assistant, AI setup assistant with an AI Task entity, Continue setup, Finish setup now](img/setup/03-menu.png)
 
@@ -186,7 +186,7 @@ an AI Task entity can generate data):
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
 | **Finish setup now** | Go straight to the review screen, then create the entry with shipped defaults; refine everything later in Options. |
 
-As cited capability guidance (estimated, not a measured floor in this repository): any assistant capable of emitting one `hpo-suggest/1` JSON object works for copy and paste; for self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at an estimated ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
+As cited capability guidance (estimated, not a measured floor in this repository), any assistant that emits one `hpo-suggest/1` JSON object works for copy and paste. For self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
 
 ### AI setup assistant via an entity
 
@@ -195,9 +195,10 @@ The menu entry **AI setup assistant with an AI Task entity** (above) opens this 
 Two things worth knowing about this menu:
 
 - **It belongs to adding a new entry, and Quick setup also to changing one.**
-  The menu itself appears only while setting the integration up, but the
-  Quick setup questions are also reachable afterwards: open the integration
-  and choose **Configure**, where **System overview & setup → Quick setup** is the second page of the first group. It asks the same questions over the entry's existing settings,
+  The menu itself appears only while setting the integration up, though the
+  Quick setup questions remain reachable afterwards. Open the integration and
+  choose **Configure**: **System overview & setup → Quick setup** is the second
+  page of the first group. It asks the same questions over the entry's existing settings,
   each pre-filled with the entry's own recorded answer: change an answer and
   submit, and the thermal model is re-derived from the questionnaire;
   submit without changing anything and nothing is written. The device
@@ -241,11 +242,11 @@ gate — the volume alone changes nothing the model reads:
 
 ### The building questionnaire
 
-The six questions below the toggles are the same ones the full wizard asks,
-and a house answered here derives the identical physics as one answered
-there: what the house is built from, roughly when it was built, the
-foundation, the heated floor area (everything is scaled by this, so it is the
-number worth getting closest to right), and what each floor is heated by.
+The six questions below the toggles match the full wizard, and a house
+answered here derives the identical physics as one answered there. They cover
+what the house is built from, roughly when it was built, the foundation, and
+what each floor is heated by. They also ask the heated floor area — everything
+scales by this, so it is the number worth getting closest to right.
 These set starting values only — the self-learning model refines them from
 how the house actually behaves. The full table of choices is in
 [configuration.md](configuration.md#initial-setup).
@@ -276,16 +277,7 @@ where nothing is published, from the entity names — so check each before
 keeping it. The page itself says which is which: any role it filled from a
 name is listed under the form, as `role → friendly name (entity id)`, so a
 name-matched suggestion can be checked against the entity you recognise.
-Which fields appear depends on what the entities can answer. On the setup page
-(from a device's published definitions or entity names), up to twelve fields can
-be suggested; on the Options page, the Modbus register package can additionally
-suggest hot-water windows (`dhw_windows`), night-mode windows
-(`silent_mode_windows`), the space set-point unit (`space_setpoint_unit`), the
-anti-legionella interval (`dhw_legionella_interval_days`, from register `r714`
-when it differs from the value in force — default 7 days), and the mixing-valve
-write target kind (`mixing_valve_write_target_kind`, from register `r4109` when
-the unit uses water-temperature control and the two-zone model is enabled —
-`two_zone_mode == "on"`, or `"auto"` with a two-zone field configured):
+Which fields appear depends on what the entities can answer. On the setup page (from a device's published definitions or entity names), up to twelve fields can be suggested. On the Options page, the Modbus register package can also suggest hot-water windows (`dhw_windows`), night-mode windows (`silent_mode_windows`), and the space set-point unit (`space_setpoint_unit`). It can also suggest the anti-legionella interval (`dhw_legionella_interval_days`, from register `r714` when it differs from the current value, default 7 days). Finally, it can suggest the mixing-valve write target kind (`mixing_valve_write_target_kind`, from register `r4109` on water-temperature control when the two-zone model is enabled — `two_zone_mode == "on"`, or `"auto"` with a two-zone field configured):
 
 | Field | What it fills |
 |---|---|
@@ -324,10 +316,10 @@ temperatures:
 *The gap between the comfort temperatures and the minimum is what makes savings possible:
 the wider it is, the more the house can coast through expensive hours.*
 
-After the temperatures the wizard asks how you want to describe your
-building — the same questionnaire Quick setup shows, or raw thermal values if
-you hold a real energy declaration — then the heat pump's nameplate numbers,
-hot water, and weather sensitivity. Every field, default and range on those
+After the temperatures the wizard asks how you want to describe your building:
+either the Quick setup questionnaire, or raw thermal values if you hold a real
+energy declaration. It then asks the heat pump's nameplate numbers, hot water,
+and weather sensitivity. Every field, default and range on those
 pages is documented in [configuration.md](configuration.md#initial-setup);
 the same checks that guard the options pages later (a minimum above the
 target, a night above the day temperature, and so on) run here too.
@@ -342,12 +334,12 @@ defaults once you confirm one last overview of what will be created:
 *What the optimizer believes your system is. An empty slot is shown as empty
 on purpose — it is a sensor this setup could use and does not have.*
 
-Everything the overview shows can be changed afterwards: open the integration
-and choose **Configure**, which presents the 29 options pages described in
-[configuration.md](configuration.md#changing-settings-later) — with **Quick
-setup** among the everyday pages, for an install that wants to answer the
-house questions now, and **System overview & setup → AI setup assistant** — and the
-[README](../README.md#changing-settings-after-setup).
+Everything the overview shows can be changed afterwards. Open the integration
+and choose **Configure** to see the 29 options pages described in
+[configuration.md](configuration.md#changing-settings-later) and the
+[README](../README.md#changing-settings-after-setup). **Quick setup** sits among
+the everyday pages for answering the house questions later, alongside
+**System overview & setup → AI setup assistant**.
 
 ## Already have an entry?
 
@@ -356,14 +348,12 @@ The setup flow — including the finish-setup menu — runs when an entry is
 
 - **Configure** (Options) re-opens the settings pages: sensors, the building
   and questionnaire, hot water, tariffs, learning — everything the wizard
-  asked and more, one page at a time. **System overview & setup → Quick setup** is here too: the same house questions as at setup, each pre-filled with
-  the entry's own recorded answer — change one and submit to re-derive the
-  thermal model, or submit untouched and nothing is written.
+  asked and more, one page at a time. **System overview & setup → Quick setup** is here too, with the same house questions as at setup pre-filled from the entry's recorded answers. Change one and submit to re-derive the thermal model; submit untouched and nothing is written.
 - **Reconfigure** re-opens Screen 1 (price source and weather), the chosen
-  price source's own page (a rotated token or renamed price sensor; if the
-  other source still holds a value, it is shown too so you can keep or clear
-  it), and Screen 2 (optional sensors) — and saves back onto the same entry,
-  without walking the wizard again.
+  price source's own page, and Screen 2 (optional sensors), then saves back
+  onto the same entry without walking the wizard again. On the price page you
+  can rotate a token or rename a price sensor; if the other source still holds
+  a value, it is shown too so you can keep or clear it.
 
 A second heat pump gets a second entry, added through the same flow as the
 first.

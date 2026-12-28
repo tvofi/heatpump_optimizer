@@ -7,8 +7,8 @@ integration does rather than how it is built, start with
 request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
-knows nothing about Home Assistant: fewer than half of the modules import the
-`homeassistant` package at module level, and the rest take numbers in and give
+knows nothing about Home Assistant. Fewer than half of the modules import the
+`homeassistant` package at module level; the rest take numbers in and give
 numbers back. The glue reads
 entity states, writes actuators and persists learned state. Keeping those two
 apart is what lets the model and the optimizer be driven directly by the test
@@ -90,16 +90,15 @@ Read the diagram as four regions.
   service, never imported.
 - **The Home Assistant boundary** is where side effects live.
   `inputs.InputReader` reads and normalises the sensor inputs it is asked
-  for. It is not the only reader of entity state; four examples, not the
-  list: `coordinator.py` reads the price, weather and PV production entities
-  itself, `pump_arbiter` reads the entity behind a slot before it writes it
-  and the pump's power switch, `away.py` reads the holiday calendar, and
-  `services.py` refuses to assign an entity that has no state;
-  `coordinator.HeatPumpOptimizerCoordinator` is the orchestration seam that
-  calls the core and then writes; `pump_arbiter` writes the pump's mode and
-  set-points and owns the power switch; `store.QuarantiningStore` is the
-  persistence boundary; `open_meteo.py` owns the network client; `issues.py`
-  and `repairs.py` own the repair registry.
+  for. It is not the only reader of entity state (four examples, not the full
+  list). `coordinator.py` reads the price, weather and PV production entities
+  itself, and `pump_arbiter` reads each slot before writing plus the pump's
+  power switch. `away.py` reads the holiday calendar, and `services.py` refuses
+  to assign a stateless entity. `coordinator.HeatPumpOptimizerCoordinator` is
+  the orchestration seam that calls the core and then writes. `pump_arbiter`
+  writes the pump's mode and set-points and owns the power switch.
+  `store.QuarantiningStore` is the persistence boundary, `open_meteo.py` owns
+  the network client, and `issues.py` and `repairs.py` own the repair registry.
 - **The pure core** — the model, the optimizer, the price and tariff
   arithmetic and the one-shot solve worker — takes plain numbers and returns
   plain numbers. No module there imports `homeassistant`.
@@ -389,27 +388,27 @@ that looks entirely normal. Only a mechanism-level test catches it.
 ## The three big ones
 
 **`coordinator.py`** is the update loop, and the only module that talks to
-almost everything else. Each interval it reads the configured entities through
-`inputs`, fetches Tibber prices and the weather forecast, refreshes Open-Meteo
-irradiance when that is the selected source, folds any newly complete price day
-into the learned price shape, runs the optimization, applies the first step to
-the heat pump, and compares last interval's prediction with what actually
-happened so the learners have something to learn from. What it publishes is
+almost everything else. Each interval it reads the configured entities through `inputs`, fetches
+Tibber prices and the weather forecast, and refreshes Open-Meteo irradiance
+when selected. It folds any newly complete price day into the learned price
+shape, runs the optimization, and applies the first step to the heat pump. It
+also compares the last interval's prediction with what actually happened so the
+learners have evidence to learn from. What it publishes is
 composed from small per-domain views — thermal, DHW, learning, measurement,
 grid, ECL110, external heat, health — rather than one long literal.
 
 **`thermal_model.py`** holds the physics: two zones with their own masses and
-losses, the slab, the buffer tank, the mixing valve when one is configured, the
-DHW tank with its draws and standby losses, and the COP model with its learned
-derates. It is a simulator, not a controller — it answers "if this much power
+losses, the slab, the buffer tank, and the mixing valve when configured. It
+also models the DHW tank with its draws and standby losses, plus the COP
+model and its learned derates. It is a simulator, not a controller — it answers "if this much power
 goes in for this long, where does everything end up".
 
-**`optimizer.py`** does the solve. Hot water is planned first as a deferrable
-on/off load, by a linear program plus a cheapest-first repair against the real
-tank simulation -- the `DhwPlanner` in `dhw_planner.py`, built once per solve
-from that solve's inputs; space heating is then optimized around those fixed blocks by
-multi-start L-BFGS-B; and one co-optimization pass re-plans hot water where the
-two competed for the compressor. Comfort bounds are soft penalties rather than
+**`optimizer.py`** does the solve. Hot water is planned first as a deferrable on/off load by `DhwPlanner` in
+`dhw_planner.py`, built once per solve from that solve's inputs. It uses a
+linear program plus a cheapest-first repair against the real tank simulation.
+Space heating is then optimized around those fixed blocks by multi-start
+L-BFGS-B. One co-optimization pass re-plans hot water where the two competed
+for the compressor. Comfort bounds are soft penalties rather than
 hard constraints, so a cold morning can never be infeasible.
 
 ## How a plan is made
@@ -496,10 +495,10 @@ These instruments keep this page honest:
 Each bullet names the module that owns one rule, and what the rule is.
 
 - **The thermal parameters have one writer.** `_publish_params` in `coordinator.py` builds a new parameter set, which re-runs the divisor floor, and rebinds the coordinator context and the live model to it. A solve or a learner in the middle of an await keeps the set it read. The coordinator context is a frozen dataclass, replaced whole.
-- **A long computation works on a snapshot of the live state.** In `coordinator.py` a solve takes its own deep copy of the configuration, the parameters and the thermal state, and the away recovery job and the diagnosis each take a copy of the thermal state.
+- **A long computation works on a snapshot of the live state.** In `coordinator.py` a solve takes its own deep copy of the configuration, the parameters and the thermal state. The away recovery job and the diagnosis each take a copy of the thermal state.
 - **One owner per duplicated shape.** `inputs.py` owns the power conversion: `normalize_power_kw` converts by the entity's declared unit and refuses an unknown one, and `state_power_kw` refuses a reading that is not finite before or after conversion. `finite_float` in `const.py` gives a value as a finite float, or a default. Two functions own what the end of the day reads as: `quiet_windows.wall_clock` folds it to 00:00, and `dhw_schedule.format_clock` keeps a window label's 24:00.
-- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule, the zone set-point attributes and the combi store's `dhw_split` attribute, which the hot-water cost and energy sensors and the climate entity all publish from one function. A mixin in `sensor.py` reads the number at one path of the payload.
-- **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured, the time the pump spent in each duty, and the one rule that splits an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
+- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule, the zone set-point attributes and the combi store's `dhw_split` attribute. The hot-water cost and energy sensors and the climate entity all publish `dhw_split` from one function. A mixin in `sensor.py` reads the number at one path of the payload.
+- **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured and the time the pump spent in each duty. It also owns the one rule splitting an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
 - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
 - **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
@@ -514,7 +513,7 @@ Each bullet names the module that owns one rule, and what the rule is.
 - Adding a setting: `const.py` for the key and default, `config_flow.py` for
   the page it belongs on, then wherever it is read.
 - Adding an entity: the platform module, plus `strings.json`, `translations/en.json`
-  and every other catalogue under `translations/` for its name — display names come from the translation key, and
+  and every other catalogue under `translations/` for its name. Display names come from the translation key, and
   `tests/entities.py` pins the entity counts the README publishes against the
   entities the platforms actually construct.
 - Running or extending the test suite: [tests/README.md](../tests/README.md)
