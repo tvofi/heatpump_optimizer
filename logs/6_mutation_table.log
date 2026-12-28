@@ -1,0 +1,517 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:400 RETURN_DEL: return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mo
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:433 RETURN_DEL: return {**config, "unwidened_min_temp": floor, "min_temp": widened_floor
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:441 GUARD_OFF: if zones := getattr(opt_config, "zones", ()):
+    ADDED UNPINNED custom_components/heatpump_optimizer/batchmath.py:73 CMP_BOUND: if width <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/batchmath.py:73 GUARD_OFF: if width <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/batchmath.py:75 CLAMP_DROP: bend = np.clip(over + 0.5 * width, 0.0, width)
+    ADDED UNPINNED custom_components/heatpump_optimizer/batchmath.py:76 RETURN_DEL: return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_floor.py:15 CONST: BAND_GAP_C = 0.5
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_floor.py:44 CLAMP_DROP: held: np.ndarray = np.minimum(low, high - BAND_GAP_C)
+    ADDED UNPINNED custom_components/heatpump_optimizer/comfort_floor.py:45 RETURN_DEL: return held
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:985 GUARD_OFF: if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.s
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2442 CMP_BOUND: heated = [plan.zone_temps.get(group.group_id) for group in params.zone_g
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4554 CLAMP_DROP: return max(0.0, float(params.house_heat_loss_base * params.house_heat_lo
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4554 RETURN_DEL: return max(0.0, float(params.house_heat_loss_base * params.house_heat_lo
+    ADDED UNPINNED custom_components/heatpump_optimizer/cop_law.py:141 BOOLOP: if type(cop) in (int, float) and type(factor) in (int, float):
+    ADDED UNPINNED custom_components/heatpump_optimizer/cop_law.py:141 GUARD_OFF: if type(cop) in (int, float) and type(factor) in (int, float):
+    ADDED UNPINNED custom_components/heatpump_optimizer/cop_law.py:142 BOOLOP: return 1.0 if cop >= 1.0 and prod < 1.0 else prod
+    ADDED UNPINNED custom_components/heatpump_optimizer/cop_law.py:142 CMP_BOUND*2: return 1.0 if cop >= 1.0 and prod < 1.0 else prod
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:44 CONST: WALK_STEPS = 8
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:185 CMP_BOUND*3: return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:186 CLAMP_DROP: np.fmin(np.full(n, p_max), padded(h.power_caps_extra, n)))
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:190 CLAMP_DROP*2: kept: np.ndarray = np.minimum(space, np.maximum(0.0, self.top_kw[:space.
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:191 RETURN_DEL: return kept
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:196 CMP_BOUND: if not store.limited or requirement is None or float(np.max(requirement)
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:196 GUARD_OFF: if not store.limited or requirement is None or float(np.max(requirement)
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:199 RETURN_DEL: return need
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:205 RETURN_DEL: return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limit
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:294 CLAMP_DROP: for k in range(1, min(hold, off.size - 1) + 1):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:297 RETURN_DEL: return taken
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:412 RETURN_DEL: return dhw_power_kw(self.params, reads, np.where(fills, share, 0.0) * fu
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:502 CMP_BOUND: while start < plan.size:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:503 CLAMP_DROP: end = min(start + WALK_STEPS, plan.size)
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:506 CMP_BOUND: for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end +
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:510 RETURN_DEL: return None
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:597 BOOLOP: if params.combi_tank_active and state.dhw_temperature != state.buffer_ta
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:597 GUARD_OFF: if params.combi_tank_active and state.dhw_temperature != state.buffer_ta
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:611 CMP_BOUND*2: space_off = (padded(h.space_pins, dhw.size) < 0.5) | bool(h.space_blocke
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:615 CMP_BOUND*2: steps = np.flatnonzero((high > 0.02) & (dhw > 1e-6) & after)
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:616 GUARD_OFF: if not steps.size:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:620 CMP_BOUND: new_d = kept if kept >= p.min_electrical_power else 0.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:624 CLAMP_DROP*2: space = limits.beside(cand if caps is None else np.fmin(cand, np.maximum
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:626 RETURN_DEL: return space, dhw, heat
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:637 GUARD_OFF: if heat is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:643 CMP_BOUND: if np.any(dhw > 1e-6):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:643 GUARD_OFF: if np.any(dhw > 1e-6):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:645 BOOLOP: if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:645 GUARD_OFF: if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:648 GUARD_OFF: if not short(space, dhw):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_charges.py:651 RETURN_DEL: return space, dhw, status, space_of
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:268 RETURN_DEL: return StepEnd(self.coast(draw_rates, i, temp), self.dt / self.c_dhw, se
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:520 CMP_BOUND: off, hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperatu
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:586 GUARD_OFF: if off is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:641 GUARD_OFF: if store.limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:714 CLAMP_DROP: cop = max(self.model.marginal_cop(float(h.outdoor_temps[nxt]), "dhw", ne
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:735 CMP_BOUND: if need <= alone[m]:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:735 GUARD_OFF: if need <= alone[m]:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:739 RETURN_DEL: return taken
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:780 BOOLOP: if limits is not None and store.limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:780 GUARD_OFF: if limits is not None and store.limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:783 GUARD_OFF: if np.any(pinned):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:787 BOOLOP: if free is None or step is not None and (step <= last or free > last):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:787 CMP_BOUND*2: if free is None or step is not None and (step <= last or free > last):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:787 GUARD_OFF: if free is None or step is not None and (step <= last or free > last):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:804 GUARD_OFF: if kept is not None:  # a run-up reaches back over the pins it was place
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:805 CLAMP_DROP: plan.runup_temps[kept] = np.minimum(plan.runup_temps[kept], params.dhw_s
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:886 CLAMP_DROP*2: capped: np.ndarray = np.minimum(ready, max(full, float(np.max(floors))))
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:887 RETURN_DEL: return capped
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:977 CLAMP_DROP: max(dhw_setpoint, params.dhw_everyday_max_c),
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1100 CLAMP_DROP: requirement = np.maximum(owed, runup_temps).view(Requirement)
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1426 GUARD_OFF: if not ctx.store.combi:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1429 RETURN_DEL: return StepEnd(bare, dt / c_dhw, ctx.store.rating_max_temp)
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1442 CLAMP_DROP: energy_max = np.maximum(dhw_heat_kw(params, cop, reads(cop_temps), p_dhw
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:191 GUARD_OFF: if room != held.room:
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:210 RETURN_DEL: return (groups[0].sensor_entity if groups else None) or cfg.indoor_temp_
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:288 CLAMP_DROP: return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:288 RETURN_DEL: return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:299 BOOLOP: trajectory = plan.sensor_trajectory(False) if groups and plan is not Non
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:323 GUARD_OFF: if inp.opt_config.zones:  # the first group's place stays, so that one w
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:325 CMP_BOUND: return any(air < target for air, target in pump_schedule.floor_rails(inp
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:325 RETURN_DEL: return any(air < target for air, target in pump_schedule.floor_rails(inp
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:326 GUARD_OFF: if not getattr(inp.params, "two_zone_enabled", False):
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:328 CMP_BOUND: return float(inp.state.lower_floor_temperature) < limit - MARGIN_K
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:328 RETURN_DEL: return float(inp.state.lower_floor_temperature) < limit - MARGIN_K
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF: if (room := _reading(event, inp.hass, held.room or "")) is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:356 BOOLOP: if reason is None and _other_zone_cold(inp, limit, now):
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:356 GUARD_OFF: if reason is None and _other_zone_cold(inp, limit, now):
+    ADDED UNPINNED custom_components/heatpump_optimizer/fd_gradient.py:37 GUARD_OFF: if isinstance(func, partial):
+    ADDED UNPINNED custom_components/heatpump_optimizer/heat_price.py:45 CLAMP_DROP: i = max(math.floor(temp) - first, 0)
+    ADDED UNPINNED custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP*2: at = _per_cop_curve(cop_at, min(start_c, end_c), max(start_c, end_c))
+    ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1513 GUARD_OFF: if entity_id.startswith("climate."):
+    ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1515 RETURN_DEL: return temperature_c(getattr(state, "state", None), state_unit(state))
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:92 CONST: REFERENCE_BASIS = 6
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:32 CONST: PAUSE_S = 0.002
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF: if self.thread.ident is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:103 CONST: MAX_BATCH_ROWS = 97
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:132 CMP_BOUND: if chunk and total + count > MAX_BATCH_ROWS:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:132 GUARD_OFF: if chunk and total + count > MAX_BATCH_ROWS:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:186 BOOLOP: if isinstance(lane.outcome, BaseException) and not isinstance(lane.outco
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:188 RETURN_DEL: return [lane.outcome for lane in lanes]
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:205 GUARD_OFF: if k in seen or k in missing:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:207 GUARD_OFF: if memo is not None and k in memo:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:211 BOOLOP: if len(missing) > 1 and batch_score is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:211 CMP_BOUND: if len(missing) > 1 and batch_score is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:211 GUARD_OFF: if len(missing) > 1 and batch_score is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:219 RETURN_DEL: return [seen[k] for k in keys]
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:242 BOOLOP: if batch_score is not None and len(candidates) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:242 CMP_BOUND: if batch_score is not None and len(candidates) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:242 GUARD_OFF: if batch_score is not None and len(candidates) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:248 GUARD_OFF: if not scored:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:257 GUARD_OFF: if not scored:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:259 RETURN_DEL: return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:272 BOOLOP: if part.start and part:
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:275 BOOLOP: overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:287 RETURN_DEL: return total
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:292 RETURN_DEL: return any(not isinstance(outcome, Exception) and outcome[1] for outcome
+    ADDED UNPINNED custom_components/heatpump_optimizer/lockstep.py:300 RETURN_DEL: return outcomes
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:299 BOOLOP: cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floo
+    ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:299 CMP_BOUND: cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floo
+    ADDED UNPINNED custom_components/heatpump_optimizer/mixing_valve.py:122 CMP_BOUND: q_hold = heat_loss_coefficient * (dt if dt > 0.0 else 0.0) - free_heat_k
+    ADDED UNPINNED custom_components/heatpump_optimizer/mixing_valve.py:123 CMP_BOUND*2: return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if 
+    ADDED UNPINNED custom_components/heatpump_optimizer/mixing_valve.py:145 BOOLOP: notices.report(hass, "combi_store_direct_slab", True if params.dhw_store
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:380 GUARD_OFF: if exo is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:383 RETURN_DEL: return partial(scalar, **beside), partial(batch, **beside)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:389 CLAMP_DROP: short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row, dead_b
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:390 RETURN_DEL: return price * (short[0] if temps.ndim == 1 else np.array(short))
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:875 RETURN_DEL: return target
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:884 GUARD_OFF: if isinstance(default, tuple):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:970 GUARD_OFF: if p.two_zone_enabled:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:972 BOOLOP: if buffer_temps is not None and len(buffer_temps) > h.n_steps:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:972 CMP_BOUND: if buffer_temps is not None and len(buffer_temps) > h.n_steps:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:972 GUARD_OFF: if buffer_temps is not None and len(buffer_temps) > h.n_steps:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:975 GUARD_OFF: if zone_walk is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1048 BOOLOP: assert weather.wind_speeds is not None and weather.precipitation is not 
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1071 GUARD_OFF: if not len(weather.outdoor_temps):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1084 CLAMP_DROP: min(own, temp) for own in target) if isinstance(target, tuple) else temp
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1085 CMP_BOUND: if valved and (h_need := need(h)) > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1085 GUARD_OFF: if valved and (h_need := need(h)) > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1095 GUARD_OFF: if unreachable(held):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1097 CLAMP_DROP: held_at, unreachable, min(outdoor, coldest), warmest)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1098 GUARD_OFF: if p.two_tank_modelled:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1102 RETURN_DEL: return held
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1115 BOOLOP: if not (model.params.several_zones and len(weather.outdoor_temps)):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1115 GUARD_OFF: if not (model.params.several_zones and len(weather.outdoor_temps)):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1279 GUARD_OFF: if isinstance(target, tuple) or model.params.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1312 GUARD_OFF: if p.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1322 CONST: _CONTINUATION_WIDTH_K = 0.1
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1324 CONST: _CONTINUATION_KEPT = 2
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1328 CONST: _COMFORT_PULL = 0.025
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1353 RETURN_DEL: return contextlib.nullcontext() if _blas_threads is None else _blas_thre
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1382 CLAMP_DROP: start = np.clip(x0, low, high)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1384 CMP_BOUND*3: unit = float(np.linalg.norm(slope[np.where(slope > 0.0, start > low, sta
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1388 RETURN_DEL: return value / unit, grad / unit
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1392 RETURN_DEL: return res
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1656 GUARD_OFF: if self.batch is self.law:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1661 GUARD_OFF: if free == self.objective(res.x, *args):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1682 GUARD_OFF: if not params.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1689 BOOLOP: if score_batch is not None and len(moved) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1689 CMP_BOUND: if score_batch is not None and len(moved) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1689 GUARD_OFF: if score_batch is not None and len(moved) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1691 RETURN_DEL: return [moved[i] for i in sorted(range(len(moved)), key=vals.__getitem__
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1692 RETURN_DEL: return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1708 GUARD_OFF: if not params.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1718 RETURN_DEL: return [np.asarray(best.x, dtype=float), cands[first]]
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1739 BOOLOP: return (lambda rows: batch_objective(rows, *args)) if batch_objective is
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1778 CMP_BOUND: shared_memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = ({}, {}
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1789 GUARD_OFF: if shared_memos is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1800 GUARD_OFF: if shared_memos is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1822 RETURN_DEL: return None if opt._limits is None else PlanLimits.asked(opt._limits, op
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1866 CONST: _COMBI_EXCHANGE_ROUNDS = 4
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1877 BOOLOP: if not (store.limited and model.params.legionella_cycle_active):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1877 GUARD_OFF: if not (store.limited and model.params.legionella_cycle_active):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1920 BOOLOP: return opt._limits.beside(space_power, schedule) if opt._limits is not N
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1920 RETURN_DEL: return opt._limits.beside(space_power, schedule) if opt._limits is not N
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1938 RETURN_DEL: return _walked_breach(opt, h, draw_rates, beside(schedule), schedule, op
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1948 GUARD_OFF: if store.limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1949 CLAMP_DROP: best = min(walked(dhw_power), best, key=lambda taken: taken[0])
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1950 GUARD_OFF: if settled:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1952 GUARD_OFF: if space_net is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1954 GUARD_OFF: if store.limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1955 GUARD_OFF: if best[1] is not dhw_power:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1959 GUARD_OFF: if planner.charge_runs is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1972 BOOLOP: return committed if kept and (not store.limited or walked(committed)[0] 
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1972 CMP_BOUND: return committed if kept and (not store.limited or walked(committed)[0] 
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1972 RETURN_DEL: return committed if kept and (not store.limited or walked(committed)[0] 
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2010 RETURN_DEL: return opt._space_avail, opt._dhw_requirement
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2033 RETURN_DEL: return hot_water_breach_cost(requirement, _joint_walk(opt, h, draw_rates
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2105 BOOLOP: if _failed(kept.plan[2]) and not _failed(plan[2]):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2105 GUARD_OFF: if _failed(kept.plan[2]) and not _failed(plan[2]):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2107 RETURN_DEL: return (*_walk_inputs(opt, *plan[:2], p_max), plan[2])
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2143 CMP_BOUND: return 0.0 if arr is None else float(np.sum(arr[arr > 1e-9]) * dt)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2143 RETURN_DEL: return 0.0 if arr is None else float(np.sum(arr[arr > 1e-9]) * dt)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2151 RETURN_DEL: return level_kw + float(added_power_for_heat_per_cop_kw(model.params, le
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2158 CMP_BOUND: if need is None or float(np.max(need)) <= store.charge_max_temp:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2158 GUARD_OFF: if need is None or float(np.max(need)) <= store.charge_max_temp:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2159 BOOLOP: moved = store.limited and store.rating_max_temp > store.charge_max_temp
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2159 CMP_BOUND: moved = store.limited and store.rating_max_temp > store.charge_max_temp
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2161 CMP_BOUND: step = int(np.argmax(np.asarray(need) >= float(np.max(need)) - 1e-6))
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2162 RETURN_DEL: return replace(plan, legionella_due=True, legionella_step=step, legionel
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2172 BOOLOP: return [REASON_LEGIONELLA if heats and asked > limit else reason
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND: return [REASON_LEGIONELLA if heats and asked > limit else reason
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2179 CLAMP_DROP: cop = max(opt.model.marginal_cop(float(h.outdoor_temps[i]), "dhw", tank_
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2180 RETURN_DEL: return float(added_power_for_heat_per_cop_kw(p, dhw_kw, kelvin * p.dhw_s
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2203 RETURN_DEL: return float(np.max(np.abs(h.prices))) * store.capacity_kwh_per_c / cop
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2219 GUARD_OFF: if not store.limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2222 CMP_BOUND: cycle = np.zeros(dhw.size, dtype=bool) if need is None else need > store
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2236 CMP_BOUND: for i in np.flatnonzero(refused > 1e-9):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2237 CLAMP_DROP*2: taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2238 GUARD_OFF: if np.array_equal(taken, space):  # to the last 1e-9 kW: what is left ha
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2241 RETURN_DEL: return space, dhw, heat
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2273 RETURN_DEL: return status.startswith("failed")
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2289 GUARD_OFF: if lf != rf:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2291 CMP_BOUND: if abs(ref_right - ref_left) > 1e-9:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2291 GUARD_OFF: if abs(ref_right - ref_left) > 1e-9:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2292 CMP_BOUND: return right if ref_right < ref_left else left
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2293 RETURN_DEL: return _better_objective(left, right)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2310 BOOLOP: ) if combi and walk is not None else None
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2951 GUARD_OFF: if self.zone_temps or not (two_zone and self.upper_temp_trajectory and s
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2962 GUARD_OFF: if self.zone_temps:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3468 BOOLOP: if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3468 CMP_BOUND: if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3468 GUARD_OFF: if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3469 CLAMP_DROP: room_heat_kw = np.maximum(0.0, np.vstack([rk, np.zeros((n_steps - len(rk
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3630 GUARD_OFF: if not params.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3633 RETURN_DEL: return sum(mass * cap for mass, cap in slabs) / sum(mass for mass, _ in 
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3717 GUARD_OFF: if buffer_per_cop is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3725 RETURN_DEL: return refill_price * (per_cop if refill is None else refill(per_cop, de
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3727 RETURN_DEL: return refill_price * (deficit / cop_denom if refill is None else refill
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3735 GUARD_OFF: if np.ndim(floors) > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3897 BOOLOP: if zone_air is None and params.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3897 GUARD_OFF: if zone_air is None and params.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3899 GUARD_OFF: if zone_air is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3906 CLAMP_DROP*2: undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maxi
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3957 GUARD_OFF: if scored is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:4174 GUARD_OFF: if self.model.params.nzone_active or not self.model.params.two_zone_enab
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:4223 GUARD_OFF: if zone_walk is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:4348 BOOLOP: if self.model.params.dhw_store.limited and self._limits is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:4348 GUARD_OFF: if self.model.params.dhw_store.limited and self._limits is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:4350 RETURN_DEL: return space_power, dhw_power, status
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5058 GUARD_OFF: if not self.model.params.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5060 RETURN_DEL: return tuple(own.target_temp for own in zone_configs(self.config))
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5078 GUARD_OFF: if not self.model.params.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5086 RETURN_DEL: return np.array(targets), np.array(lows), np.array(highs), None if lifts
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5160 CLAMP_DROP: steps = min(planned.size, floors.size)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5198 BOOLOP: if getattr(h, "space_blocked", False) and h.space_pins is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5198 GUARD_OFF: if getattr(h, "space_blocked", False) and h.space_pins is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5200 RETURN_DEL: return (off := _lower_bound_start(bounds)), "optimal", float(objective(o
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5227 RETURN_DEL: return guess, f"failed ({e})", float(objective(guess, dhw_plan))
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5302 GUARD_OFF: if floors.ndim > 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5325 CMP_BOUND: for i in np.flatnonzero(refused > 1e-9):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5338 CMP_BOUND: int(np.count_nonzero(refused > 1e-9)),
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5362 RETURN_DEL: return info, _refused_kwh(info[2], dt)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5373 GUARD_OFF: if _better_arrived(result, again, ref_cur, ref_next) is result:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5377 RETURN_DEL: return result
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5421 CMP_BOUND: if i < len(floors)
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5441 GUARD_OFF: if dhw_pins is not None and (need := _cycle_need(self)) is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5443 CMP_BOUND*2: taken = (_padded(dhw_pins, need.size) < 0.5) & (need > self.model.params
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5444 GUARD_OFF: if np.any(taken):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5550 GUARD_OFF: if self.model.params.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5642 RETURN_DEL: return rows["zone_air"][0], rows["zone_slab"][0]
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5898 BOOLOP: heat, full = _heat_price(self, h) if arm != _OFF and self.model.params.d
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5909 CMP_BOUND: (lambda sp, dw: _walked_breach(self, h, dhw_draw_rates, _walk_inputs(sel
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5919 GUARD_OFF: if self.model.params.dhw_store.combi:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6194 GUARD_OFF: if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6198 GUARD_OFF: if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modell
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6205 BOOLOP: if store == "buffer" and not p.buffer_is_store:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6205 GUARD_OFF: if store == "buffer" and not p.buffer_is_store:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6207 GUARD_OFF: if (cop_store := cop_at(caps.get(store))) != cop:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6209 GUARD_OFF: elif cop_at(max(ends)) != cop:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6342 GUARD_OFF: if not self.model.params.several_zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6431 GUARD_OFF: if p.several_zones and p.two_tank_modelled and state.wood_tank_temperatu
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6435 GUARD_OFF: if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
+    ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6437 GUARD_OFF: if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modell
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_rows.py:36 RETURN_DEL: return list(rows)
+    ADDED UNPINNED custom_components/heatpump_optimizer/plan_rows.py:38 RETURN_DEL: return cached
+    ADDED UNPINNED custom_components/heatpump_optimizer/price_tiles.py:315 RETURN_DEL: return {key: round(float(v) + step, 1) for key, v in targets.items()} | 
+    ADDED UNPINNED custom_components/heatpump_optimizer/published_plan.py:41 GUARD_OFF: if t is float or t is int or t is str or t is bool or value is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/published_plan.py:180 GUARD_OFF: if not params.dhw_day_windows:
+    ADDED UNPINNED custom_components/heatpump_optimizer/published_plan.py:199 CLAMP_DROP: high_usage = in_window & (usage >= max(1.0, float(np.percentile(usage, 7
+    ADDED UNPINNED custom_components/heatpump_optimizer/published_plan.py:199 CMP_BOUND: high_usage = in_window & (usage >= max(1.0, float(np.percentile(usage, 7
+    ADDED UNPINNED custom_components/heatpump_optimizer/published_plan.py:211 CLAMP_DROP: float(max(plan.floor_temps[0], plan.ready_temps[0])) if n_steps else flo
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:93 GUARD_OFF: if params.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:95 CMP_BOUND: return [(air, floor) for group, own, floor in rows if group.emitter_shar
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:98 GUARD_OFF: if params.two_floors:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:132 CMP_BOUND: if temp < floor + margin:
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:359 GUARD_OFF: if groups := getattr(params, "zone_groups", ()):
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:361 GUARD_OFF: elif getattr(params, "two_zone_enabled", False):
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:362 CLAMP_DROP*2: upper = max(0.0, min(1.0, float(getattr(params, "upper_floor_area_ratio"
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:368 CMP_BOUND: if host is None or host >= len(shares):
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:368 GUARD_OFF: if host is None or host >= len(shares):
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:370 RETURN_DEL: return tuple(float(k == host) for k in range(len(shares)))
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:379 BOOLOP: two_floors = getattr(params, "two_zone_enabled", False) and not getattr(
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:380 RETURN_DEL: return weights[0] if two_floors else 1.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:580 GUARD_OFF: if sum(_is_releasing(st) for _spec, st, _weights in rows) != 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:610 BOOLOP: for spec in active if (st := states.get(spec.slot)) is not None and not 
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:619 CMP_BOUND: if st.mean_kw > 0.0]
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:620 RETURN_DEL: return tuple(sum(column) for column in zip(*rows)) or None
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:333 GUARD_OFF: if config.zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:335 RETURN_DEL: return replace(max(groups, key=lambda held: (held.lift_c, held.gate is N
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:398 GUARD_OFF: if config.zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:402 RETURN_DEL: return {**unlifted, "zone_lifts": lifts} if lifts.any() else unlifted
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:404 RETURN_DEL: return {"min_temp_margins": margins + lift, "room_lifts": lift} if lift.
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:414 CLAMP_DROP: ramp = max(held.anchor_c - float(margins[0]), 0.0) \
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:416 CLAMP_DROP*3: lift: np.ndarray = np.clip(np.minimum(np.minimum(band, ramp), held.lift_
+    ADDED UNPINNED custom_components/heatpump_optimizer/rooms.py:417 RETURN_DEL: return lift
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:137 GUARD_OFF: if floors.ndim == 2:
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:166 RETURN_DEL: return float(penalty[0]), float(pull[0])
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:197 GUARD_OFF: if config.zones:
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:200 RETURN_DEL: return None if rows[0] is None else np.array(rows)
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:202 BOOLOP: on_holiday = [bool(hol) and t.date() in hol for t in times]
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:203 BOOLOP: if away_floor_drop_c is None and not any(on_holiday):
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:203 GUARD_OFF: if away_floor_drop_c is None and not any(on_holiday):
+    ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:207 CLAMP_DROP: (max(0.0, float(away_floor_drop_c or 0.0))
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:780 CLAMP_DROP: np.minimum(w, 60.0, out=w)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:785 RETURN_DEL: return w
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:860 CLAMP_DROP*2: cell = min(max(int(np.count_nonzero(sums > 0)) - 1, 0), 63)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:860 CMP_BOUND: cell = min(max(int(np.count_nonzero(sums > 0)) - 1, 0), 63)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:862 CLAMP_DROP: root += 64.0 * step * float(sums[cell]) / max(float(sums[cell] - sums[ce
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:864 CMP_BOUND: return (np.where(surplus(below) > 2e-6, below, -np.inf),
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:865 CMP_BOUND: np.where(surplus(above) < -2e-6, above, np.inf))
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:914 CMP_BOUND: if (mid <= below).all():
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:914 GUARD_OFF: if (mid <= below).all():
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:916 CMP_BOUND: elif (mid >= above).all():
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:916 GUARD_OFF: elif (mid >= above).all():
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:920 CMP_BOUND: done = done | (np.abs(count) < 1e-6)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:923 CMP_BOUND: lo = np.where(done | ~(count > 0), lo, mid)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:924 CMP_BOUND: hi = np.where(done | (count > 0), hi, mid)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1104 CONST: _DESCENT_MAX_TAU = 0.03
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1110 RETURN_DEL: return float(_descent_topk_sum_batch(x.reshape(1, -1), 1)[0]) if k == 1 
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1119 GUARD_OFF: if m == 0 or (pos := _rows_with_positive(x)).size == 0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1122 GUARD_OFF: if m == 1:
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1124 RETURN_DEL: return out
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1126 CLAMP_DROP: scale = np.maximum(_DESCENT_MAX_TAU * peak, 1e-9)
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1127 CLAMP_DROP: out[pos] = peak + scale * np.log(row_sums(np.exp(np.clip((px - peak[:, N
+    ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1128 RETURN_DEL: return out
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:629 RETURN_DEL: return self.zone_groups != ()
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:634 RETURN_DEL: return self.two_zone_enabled and not self.zone_groups
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:639 CMP_BOUND: return len(self.zone_groups) > 1 if self.zone_groups else self.two_zone_
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:639 RETURN_DEL: return len(self.zone_groups) > 1 if self.zone_groups else self.two_zone_
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:700 RETURN_DEL: return self.dhw_combi_tank_enabled and self.combi_tank_active and not zo
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:706 GUARD_OFF: if not self.combi_store_limited:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:708 CLAMP_DROP: stop = max(self.dhw_everyday_max_c, flow_c)
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:709 CLAMP_DROP: return min(stop, self.pump_max_outlet_c or stop)
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:709 RETURN_DEL: return min(stop, self.pump_max_outlet_c or stop)
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:715 CLAMP_DROP: return min(self.buffer_charge_max_c, self.dhw_everyday_max_c) if self.co
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:715 RETURN_DEL: return min(self.buffer_charge_max_c, self.dhw_everyday_max_c) if self.co
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:792 CMP_BOUND: return self.cop_nominal if self.cop_nominal > 1.0 else 1.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:792 RETURN_DEL: return self.cop_nominal if self.cop_nominal > 1.0 else 1.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:797 CMP_BOUND: return self.emitter_design_delta_t if self.emitter_design_delta_t > 1.0 
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:969 CLAMP_DROP*2: return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inl
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:969 RETURN_DEL: return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inl
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:991 CLAMP_DROP: return None if target is None else max(self.dhw_setpoint, self.dhw_every
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1949 CLAMP_DROP: (max(params.dhw_setpoint, params.dhw_everyday_max_c), params.dhw_everyda
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1955 CMP_BOUND: if params.dhw_everyday_max_c <= params.dhw_max_temp:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1957 CLAMP_DROP: return max(written, cast(float, grid.bounded(params.dhw_everyday_max_c, 
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:1957 RETURN_DEL: return max(written, cast(float, grid.bounded(params.dhw_everyday_max_c, 
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2205 CMP_BOUND: if not store.combi or store.capacity_kwh_per_c <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2205 GUARD_OFF: if not store.combi or store.capacity_kwh_per_c <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2208 RETURN_DEL: return StepEnd(bare, dt_hours / store.capacity_kwh_per_c, store.rating_m
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2218 CMP_BOUND: if not dhw_kw > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2218 GUARD_OFF: if not dhw_kw > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2223 CMP_BOUND: if not probe > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2223 GUARD_OFF: if not probe > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2226 CMP_BOUND: return net(charge_at(reads._replace(k_per_kw=rise)) if rise > 0.0 else p
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2226 RETURN_DEL: return net(charge_at(reads._replace(k_per_kw=rise)) if rise > 0.0 else p
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2232 RETURN_DEL: return float(combi_net_floored_kw(store, temp, charge_kw - draw, dt_hour
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2245 CLAMP_DROP: return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2245 RETURN_DEL: return min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2267 CLAMP_DROP: p.buffer_store_volume, min(everyday, p.buffer_max_temp),
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2268 CLAMP_DROP*2: min(max(p.dhw_hard_max_temp, everyday), p.buffer_max_temp), _combi_effec
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2341 GUARD_OFF: if reads is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2344 RETURN_DEL: return _combi_net_kw(store, temp, draw_nominal_kw, dt_hours, charge)
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2376 CLAMP_DROP: top = store.rating_max_temp if outlet is None else min(store.rating_max_
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2380 CMP_BOUND: under = after < top - 1e-6
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2388 RETURN_DEL: return series
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2393 CLAMP_DROP: return store.capacity_kwh_per_c * (after - temp) / max(dt_hours, 1e-6) +
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2393 RETURN_DEL: return store.capacity_kwh_per_c * (after - temp) / max(dt_hours, 1e-6) +
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2405 RETURN_DEL: return np.asarray(_space_net_kw(store, temps[:-1], temps[1:], np.asarray
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2477 CLAMP_DROP*3: x = (0.0 if x < 0.0 else (1.0 if x > 1.0 else x)) if type(x) in (int, fl
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2477 CMP_BOUND*2: x = (0.0 if x < 0.0 else (1.0 if x > 1.0 else x)) if type(x) in (int, fl
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2591 BOOLOP: if outlet is None and not isinstance(temp, StepEnd):
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2591 GUARD_OFF: if outlet is None and not isinstance(temp, StepEnd):
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2594 GUARD_OFF: if not isinstance(temp, StepEnd):
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2597 CLAMP_DROP*2: room = np.maximum((temp.rating_c if outlet is None else min(temp.rating_
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2599 GUARD_OFF: if outlet is None or taper is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2601 CLAMP_DROP: return np.minimum(room, taper / (1.0 + dhw_heat_cap_kw(full, outlet - 1.
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2601 RETURN_DEL: return np.minimum(room, taper / (1.0 + dhw_heat_cap_kw(full, outlet - 1.
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3393 BOOLOP: if self.params.pump_max_outlet_c is not None and not store.combi:  # the
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3393 GUARD_OFF: if self.params.pump_max_outlet_c is not None and not store.combi:  # the
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3984 BOOLOP: if flow_carnot_eligible and (p.charge_offset_space_k or p.pump_max_outle
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3984 GUARD_OFF: if flow_carnot_eligible and (p.charge_offset_space_k or p.pump_max_outle
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4129 CLAMP_DROP: ext, exo_i, vt = max(0.0, ext_kw[i]), exo_kw[i], targets[i]  # vt: None 
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4245 GUARD_OFF: if wood is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4350 GUARD_OFF: if store is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:210 CMP_BOUND: per_hour = dt_hours if dt_hours > 1e-6 else 1e-6
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:212 CMP_BOUND: stop = p.pump_heat_stop_c(flow_c if limits is None or limits.need_c <= f
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:213 GUARD_OFF: if stop is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:215 CLAMP_DROP*2: dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (stop -
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:240 RETURN_DEL: return None if limits is None else limits._replace(need_c=float(need_c[i
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:261 RETURN_DEL: return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:303 GUARD_OFF: elif p.slab_fed_direct if direct is None else direct:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:342 CMP_BOUND: / (dt_hours if dt_hours > 1e-6 else 1e-6)
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:532 GUARD_OFF: if not valved:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:534 CLAMP_DROP*2: rad, floor = (ua * max(0.0, min(level, top) - zone)
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:536 RETURN_DEL: return rad, floor
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:553 RETURN_DEL: return held, sum(feeds(level, x))
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:559 GUARD_OFF: if not valved:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:565 GUARD_OFF: if valved:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:566 CLAMP_DROP: low, high = outdoor, max(min(top, p.buffer_charge_max_c) for _, top, _ i
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:572 RETURN_DEL: return held_at(low)[0]
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1255 GUARD_OFF: if pump_heat_kw <= limits.sure * (limits.ceiling_c - (upper_c if upper_c
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1315 RETURN_DEL: return air, slab
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1328 GUARD_OFF: if circuits is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1331 CLAMP_DROP: ua, water = np.array([ua for ua, _, _ in circuits]), np.array([min(level
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1337 RETURN_DEL: return with_zone_temperatures(model.params, state, air, slab), float(np.
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:181 RETURN_DEL: return 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:187 RETURN_DEL: return first
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:59 RETURN_DEL: return {name: value for name, value in targets.items() if value is not N
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:83 CLAMP_DROP*2: return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL: return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:90 GUARD_OFF: if low is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP: low = config.min_temp if high is None else min(config.min_temp, high - B
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:92 GUARD_OFF: if high is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:93 CLAMP_DROP: high = config.max_temp if zone.min_c is None else max(config.max_temp, l
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:94 RETURN_DEL: return low, high
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP*2: return min(max(value, bottom), top)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF: if own is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:125 GUARD_OFF: if weekend in house:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:127 GUARD_OFF: if holiday in house:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:128 CLAMP_DROP: out[holiday] = min(house[holiday], out[everyday])
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:132 GUARD_OFF: if away_target is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:133 CLAMP_DROP: out = {name: min(value, away_target) for name, value in out.items()}
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:134 BOOLOP: if widen_by and low is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:134 GUARD_OFF: if widen_by and low is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:137 GUARD_OFF: if high is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:139 GUARD_OFF: if mold_cap is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:141 RETURN_DEL: return out
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF: if config.zone_bands:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:152 GUARD_OFF: if shift := config.zone_shift_c:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:155 RETURN_DEL: return tuple(own_figures(config, zone, None, ()) for zone in config.zone
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:161 GUARD_OFF: if low is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:164 CLAMP_DROP: "max_temp": max(config.max_temp, low + BAND_GAP_C) if high is None else 
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF: if high is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:169 CLAMP_DROP: "min_temp": min(config.min_temp, high - BAND_GAP_C),
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:170 CLAMP_DROP: "unwidened_min_temp": None if unwidened is None else min(unwidened, high
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:182 GUARD_OFF: if (value := house.get(name)) is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:186 CLAMP_DROP*2: inside = min(max(asked, floor), math.inf if high is None else high)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL: return float(value if inside == asked else inside + shift)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:191 GUARD_OFF: if own is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:196 RETURN_DEL: return out
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:202 RETURN_DEL: return config if until is None else config.in_force_at(until - timedelta
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF: if (gone := _until_return(config)) is config:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:220 CLAMP_DROP: return [floors if floors is None or cap is None else np.minimum(floors, 
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:220 RETURN_DEL: return [floors if floors is None or cap is None else np.minimum(floors, 
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:226 GUARD_OFF: if house_drop is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:239 BOOLOP: if floor_c is None and zone.max_c is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:239 GUARD_OFF: if floor_c is None and zone.max_c is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:240 CLAMP_DROP: top = min(top, zone.max_c - BAND_GAP_C)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:241 CLAMP_DROP: drops.append(max(0.0, top - after))
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:242 RETURN_DEL: return drops
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:279 GUARD_OFF: if key == _ZONE_TABLE_MEMO[0]:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:281 RETURN_DEL: return cached
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:285 GUARD_OFF: if p.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:297 RETURN_DEL: return table
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:306 GUARD_OFF: if p.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:308 RETURN_DEL: return air.tolist(), slab.tolist()
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:316 GUARD_OFF: if len(columns) == len(zones):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:321 RETURN_DEL: return tuple(total * zone.gain_share for zone in zones)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:329 RETURN_DEL: return gained
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:362 RETURN_DEL: return weight * quadratic + weight * linear * breach_price, pull * weigh
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:377 CLAMP_DROP: return value if cap is None else min(value, cap)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:381 GUARD_OFF: if zone.slab is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:385 RETURN_DEL: return total
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:390 GUARD_OFF: if not p.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:395 GUARD_OFF: if zone.slab is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:397 RETURN_DEL: return named
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:417 GUARD_OFF: if zone.slab is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:421 GUARD_OFF: if room is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:422 CLAMP_DROP: need -= max(0.0, room[k])
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:423 CLAMP_DROP*2: caps[zone.slab] = min(own + max(0.0, need) / zone.slab_transfer, p.buffe
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:424 RETURN_DEL: return caps
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:437 RETURN_DEL: return [(u, b, a) for u, a, b in rows] if len(rows) == 1 else rows
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:458 GUARD_OFF: if zone.slab is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:461 CLAMP_DROP: goal = own + max(0.0, need) / zone.slab_transfer + 2.0 * (own - air[k])
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:463 CLAMP_DROP: total = total + max(0.0, need)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:464 RETURN_DEL: return total
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:488 CLAMP_DROP*2: short = short + (max(asked, 0.0) - max(given, 0.0))
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:489 RETURN_DEL: return short
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:503 CLAMP_DROP: own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) /
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:506 GUARD_OFF: if p.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:518 GUARD_OFF: if isinstance(target, tuple):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:522 RETURN_DEL: return lost
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:523 RETURN_DEL: return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:528 GUARD_OFF: if not isinstance(target, tuple):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:531 RETURN_DEL: return sum(ua * own for ua, own in zip(losses, target)) / sum(losses)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:543 RETURN_DEL: return np.concatenate([air[group[:1], 0], air[group, steps + 1]]), floor
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:552 RETURN_DEL: return picked
+MUTATION TABLE REFUSED -- 544 unpinned site(s) against 247 at the ratchet base b1664ef07e3fa44f15db86339a46a1a063e71bfd, 529 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base b1664ef07e3fa44f15db86339a46a1a063e71bfd` records every one a driver kills.
+    custom_components/heatpump_optimizer/away.py:400 RETURN_DEL: return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mo
+    custom_components/heatpump_optimizer/away.py:433 RETURN_DEL: return {**config, "unwidened_min_temp": floor, "min_temp": widened_floor
+    custom_components/heatpump_optimizer/away.py:441 GUARD_OFF: if zones := getattr(opt_config, "zones", ()):
+    custom_components/heatpump_optimizer/batchmath.py:73 CMP_BOUND: if width <= 0.0:
+    custom_components/heatpump_optimizer/batchmath.py:73 GUARD_OFF: if width <= 0.0:
+    custom_components/heatpump_optimizer/batchmath.py:75 CLAMP_DROP: bend = np.clip(over + 0.5 * width, 0.0, width)
+    custom_components/heatpump_optimizer/batchmath.py:76 RETURN_DEL: return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0
+    custom_components/heatpump_optimizer/comfort_floor.py:15 CONST: BAND_GAP_C = 0.5
+    custom_components/heatpump_optimizer/comfort_floor.py:44 CLAMP_DROP: held: np.ndarray = np.minimum(low, high - BAND_GAP_C)
+    custom_components/heatpump_optimizer/comfort_floor.py:45 RETURN_DEL: return held
+    custom_components/heatpump_optimizer/coordinator.py:985 GUARD_OFF: if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.s
+    custom_components/heatpump_optimizer/coordinator.py:2442 CMP_BOUND: heated = [plan.zone_temps.get(group.group_id) for group in params.zone_g
+    custom_components/heatpump_optimizer/coordinator.py:4554 CLAMP_DROP: return max(0.0, float(params.house_heat_loss_base * params.house_heat_lo
+    custom_components/heatpump_optimizer/coordinator.py:4554 RETURN_DEL: return max(0.0, float(params.house_heat_loss_base * params.house_heat_lo
+    custom_components/heatpump_optimizer/cop_law.py:141 BOOLOP: if type(cop) in (int, float) and type(factor) in (int, float):
+    custom_components/heatpump_optimizer/cop_law.py:141 GUARD_OFF: if type(cop) in (int, float) and type(factor) in (int, float):
+    custom_components/heatpump_optimizer/cop_law.py:142 BOOLOP: return 1.0 if cop >= 1.0 and prod < 1.0 else prod
+    custom_components/heatpump_optimizer/cop_law.py:142 CMP_BOUND: return 1.0 if cop >= 1.0 and prod < 1.0 else prod
+    custom_components/heatpump_optimizer/cop_law.py:142 CMP_BOUND: return 1.0 if cop >= 1.0 and prod < 1.0 else prod
+    custom_components/heatpump_optimizer/dhw_charges.py:44 CONST: WALK_STEPS = 8
