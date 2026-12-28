@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T14:59:11Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-docs-9-r2",
+    "refs/heads/handoff-body/r12-batch-docs-9-r2"
+  ],
+  "updated_at": "2026-12-28T15:00:54Z",
+  "note": "already merged via PR #4968 (555db4e38b); refs preserved"
 }
