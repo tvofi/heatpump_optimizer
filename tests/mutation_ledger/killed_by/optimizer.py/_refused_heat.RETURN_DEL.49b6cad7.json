@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_refused_heat RETURN_DEL 49b6cad7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return sched, dhw, ref",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
+}

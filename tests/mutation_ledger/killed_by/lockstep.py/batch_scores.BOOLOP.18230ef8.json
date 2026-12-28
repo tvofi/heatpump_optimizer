@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/lockstep.py:batch_scores BOOLOP 18230ef8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if memo is not None and k in memo:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if memo is not None or k in memo:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
+}
