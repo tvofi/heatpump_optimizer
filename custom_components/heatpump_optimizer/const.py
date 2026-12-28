@@ -179,7 +179,9 @@ FAULT_TEXT_ENTITIES_MAX: Final = 4
 #     the ones it would show unconstrained.
 CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: Final = "heat_pump_backup_heater_entity"
 CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: Final = "heat_pump_dhw_booster_entity"
-CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: Final = "heat_pump_capacity_limited_entity"
+CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: Final = (
+    "heat_pump_capacity_limited_entity"
+)
 
 # --- The water the pump is actually moving (#1067) -------------------------
 #

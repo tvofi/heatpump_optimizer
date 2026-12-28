@@ -75,8 +75,12 @@ from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
     CurrentAction,
     IDLE_REASONS,
-    REASON_COMFORT_FLOOR, REASON_CHEAP_PRICE, REASON_PREHEAT_WEATHER,
-    REASON_SCHEDULED, REASON_TERMINAL_VALUE, REASON_SOLAR_SURPLUS,
+    REASON_COMFORT_FLOOR,
+    REASON_CHEAP_PRICE,
+    REASON_PREHEAT_WEATHER,
+    REASON_SCHEDULED,
+    REASON_TERMINAL_VALUE,
+    REASON_SOLAR_SURPLUS,
     REASON_DHW_WINDOW,
     REASON_DHW_READY,
     REASON_DHW_PREHEAT,
@@ -3726,6 +3730,7 @@ class _Solved:
     #: ``_build_result``'s hot-water arguments, and the result fields stamped after it.
     reported: Mapping[str, Any] = field(default_factory=dict)
     stamped: Mapping[str, Any] = field(default_factory=dict)
+    ranked_dhw_breach_cost: float | None = None
 
 
 def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _Solved]) -> OptimizationResult:
@@ -3755,25 +3760,16 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
     _LOGGER.info(
         line, (_time_mod.monotonic() - h.t_start) * 1000, plan.predicted_cost, *cost_note, plan.baseline_cost,
         savings_pct(plan.baseline_cost, savings), *tail)
-    return replace(opt._build_result(
+    res = replace(opt._build_result(
         h,
-        space_power=plan.space_power,
-        trajectories=plan.trajectories,
-        buffer_temps=plan.buffer_temps,
-        wood_temps=plan.wood_temps,
-        objective_value=plan.objective_value,
-        status=plan.status,
-        predicted_cost=plan.predicted_cost,
-        baseline_cost=plan.baseline_cost,
+        plan,
         savings=savings,
         deferred_cost=deferred_cost,
         fuel_cost=fuel_cost,
-        baseline_power=plan.baseline_power,
-        dhw_power=plan.dhw_power,
-        source_kw=plan.source_kw,
-        run_why=plan.run_why,
         **plan.reported,
     ), **plan.stamped)
+    res._ranked_dhw_breach_cost = plan.ranked_dhw_breach_cost
+    return res
 
 
 class HeatPumpOptimizer:
@@ -4251,76 +4247,65 @@ class HeatPumpOptimizer:
     def _build_result(
         self,
         h: _Horizon,
+        plan: _Solved,
         *,
-        space_power: np.ndarray,
-        trajectories: tuple[Any, ...],
-        status: str,
-        predicted_cost: float,
-        baseline_cost: float,
         savings: float,
         deferred_cost: float,
         fuel_cost: dict[str, float],
-        dhw_power: np.ndarray | None = None,
         dhw_temps: np.ndarray | None = None,
         dhw_cost: float = 0.0,
         combi_dhw_fraction: float | None = None,
-        baseline_power: np.ndarray | None = None,
-        buffer_temps: np.ndarray | None = None,
-        wood_temps: np.ndarray | None = None,
         predictive_info: dict[str, Any] | None = None,
-        objective_value: float = float("nan"),
         dhw_in_window: np.ndarray | None = None,
         dhw_ready: np.ndarray | None = None,
         dhw_legionella_step: int | None = None,
         dhw_floors: np.ndarray | None = None,
-        source_kw: np.ndarray | None = None,
-        run_why: dict[str, slot_drivers.RunWhy],
     ) -> OptimizationResult:
         """Assemble the result both solve paths return, once, so the two cannot
         diverge; what is specific to hot water arrives through the optional
         arguments.
         """
 
-        room_temps, slab_temps, upper_temps, lower_temps = trajectories
+        room_temps, slab_temps, upper_temps, lower_temps = plan.trajectories
         total_power = (
-            space_power if dhw_power is None else space_power + dhw_power
+            plan.space_power if plan.dhw_power is None else plan.space_power + plan.dhw_power
         )
         # The published grid figures are folded at ``h.start_time``
         # (``_grid_report``); only the baseline load array is wanted here.
         baseline_load = self.config.baseline_load_array(h.n_steps)
         grid = self._grid_report(total_power, baseline_load, h.dt, h.start_time, h.compressor_running)
-        upper_setpoints, lower_setpoints = self._zone_setpoints(space_power, h.timestamps)
+        upper_setpoints, lower_setpoints = self._zone_setpoints(plan.space_power, h.timestamps)
         room = upper_temps if self.model.params.two_zone_enabled else room_temps
         idle_caps = _idle_caps(h.power_caps_extra, _duty_floor(self))
-        source_report = fuel_report(h.source_cost, source_kw, h.dt)
+        source_report = fuel_report(h.source_cost, plan.source_kw, h.dt)
 
         return restate_dhw_cost(OptimizationResult(
-            power_schedule=space_power.tolist(),
+            power_schedule=plan.space_power.tolist(),
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
             buffer_temp_trajectory=_float_list(
-                buffer_temps, mixing_valve.buffer_modelled(
+                plan.buffer_temps, mixing_valve.buffer_modelled(
                     self.model.params.two_zone_enabled, self.model.params.mixing_valve_mode)),
             valve_target_schedule=_float_list(h.valve_targets),
-            wood_temp_trajectory=_float_list(wood_temps, self.model.params.two_tank_modelled),
-            objective_value=objective_value,
+            wood_temp_trajectory=_float_list(plan.wood_temps, self.model.params.two_tank_modelled),
+            objective_value=plan.objective_value,
             timestamps=h.timestamps,
             prices=h.money_prices.tolist(),
             outdoor_temps=h.outdoor_temps.tolist(),
-            predicted_cost=predicted_cost,
-            baseline_cost=baseline_cost,
+            predicted_cost=plan.predicted_cost,
+            baseline_cost=plan.baseline_cost,
             predicted_savings=savings,
-            savings_percentage=savings_pct(baseline_cost, savings),
+            savings_percentage=savings_pct(plan.baseline_cost, savings),
             deferred_energy_cost=deferred_cost,
             fuel_cost=fuel_cost,
-            optimal_setpoints=self._power_to_setpoints(space_power, h.timestamps),
-            status=status,
+            optimal_setpoints=self._power_to_setpoints(plan.space_power, h.timestamps),
+            status=plan.status,
             solve_time_ms=(_time_mod.monotonic() - h.t_start) * 1000,
             displace_schedule=self._power_to_displace_schedule(
-                space_power, h.outdoor_temps, h.forecast
+                plan.space_power, h.outdoor_temps, h.forecast
             ),
             heat_pump_on_schedule=self._power_to_heat_pump_schedule(
-                space_power, dhw_power
+                plan.space_power, plan.dhw_power
             ),
             upper_temp_trajectory=upper_temps.tolist(),
             lower_temp_trajectory=lower_temps.tolist(),
@@ -4330,34 +4315,34 @@ class HeatPumpOptimizer:
             ],
             upper_setpoints=upper_setpoints,
             lower_setpoints=lower_setpoints,
-            dhw_power_schedule=_float_list(dhw_power),
-            baseline_power_schedule=_baseline_power_list(baseline_power),
-            settlement_schedule=_settlement_schedule(self, h, trajectories, buffer_temps, baseline_power),
+            dhw_power_schedule=_float_list(plan.dhw_power),
+            baseline_power_schedule=_baseline_power_list(plan.baseline_power),
+            settlement_schedule=_settlement_schedule(self, h, plan.trajectories, plan.buffer_temps, plan.baseline_power),
             dhw_temp_trajectory=_float_list(dhw_temps),
             dhw_heating_cost=dhw_cost,
             combi_dhw_fraction=combi_dhw_fraction,
             space_cop=heat_price.space_cops(
-                self.model, h.outdoor_temps, [step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
+                self.model, h.outdoor_temps, [step_humidity(h.humidity, i) for i in range(h.n_steps)], plan.buffer_temps),
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
                     mark_room_floor(mark_cap_reasons(slot_drivers.mark_later_floor(classify_space_steps(
-                        space_power,
+                        plan.space_power,
                         h.prices,
                         room,
                         h.temp_min_bounds,
                         h.heat_loss_factors,
                         self._pv_surplus,
                         h.n_steps,
-                        idle=IdleContext(other=dhw_power, caps=idle_caps),
+                        idle=IdleContext(other=plan.dhw_power, caps=idle_caps),
                         outlook=slot_drivers.WeatherOutlook(h.outdoor_temps, h.comfort_targets, h.dt),
-                    ), run_why.get(slot_drivers.SPACE)), h.power_caps_reasons), room, h.temp_min_bounds, h.room_lifts),
+                    ), plan.run_why.get(slot_drivers.SPACE)), h.power_caps_reasons), room, h.temp_min_bounds, h.room_lifts),
                     h.space_pins,
                 ),
                 h.space_blocked,
             ),
-            run_why=run_why,
+            run_why=plan.run_why,
             dhw_reasons=_dhw_reason_list(
-                h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
+                h, plan.space_power, plan.dhw_power, dhw_temps, dhw_in_window, dhw_ready,
                 dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
             ),
             price_known=self._price_known_list(h.n_steps),
@@ -6121,7 +6106,8 @@ class HeatPumpOptimizer:
                 }),
             stamped=dict(
                 dhw_cop=heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction),
-                dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, dhw_temps, prices) * self.config.price_weight, _ranked_dhw_breach_cost=shipped.dhw_breach_cost),
+                dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, dhw_temps, prices) * self.config.price_weight),
+            ranked_dhw_breach_cost=shipped.dhw_breach_cost,
         )
 
     def _settlement_caps(
