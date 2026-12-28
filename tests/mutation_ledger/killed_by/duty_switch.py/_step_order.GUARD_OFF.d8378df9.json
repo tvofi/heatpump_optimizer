@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_step_order GUARD_OFF d8378df9",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if rec is not None and rec.loaded and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i]:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
+}
