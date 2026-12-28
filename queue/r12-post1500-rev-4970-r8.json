@@ -1,0 +1,14 @@
+{
+  "id": "r12-post1500-rev-4970-r8",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-pr4970-r8",
+  "pr": 4970,
+  "head": "bd8a6dacd56bd23eda6d5175ec379358b5cea966",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-post1500-rev-4970-r8.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4970-*"
+  ],
+  "created_at": "2026-12-28T15:15:19Z"
+}

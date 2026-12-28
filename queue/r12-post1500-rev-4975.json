@@ -1,0 +1,14 @@
+{
+  "id": "r12-post1500-rev-4975",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-pr4975-selftest-absorb",
+  "pr": 4975,
+  "head": "25ceff98af60903a0f2e9cbf63fe636879e120a2",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-post1500-rev-4975.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4975-*"
+  ],
+  "created_at": "2026-12-28T15:15:19Z"
+}

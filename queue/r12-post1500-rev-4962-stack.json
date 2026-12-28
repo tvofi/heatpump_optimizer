@@ -1,0 +1,14 @@
+{
+  "id": "r12-post1500-rev-4962-stack",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-pr4962-stack",
+  "pr": 4962,
+  "head": "4e8e9bd15dc1584ed5ffb767d0b5b0a227a26106",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-post1500-rev-4962-stack.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4962-*"
+  ],
+  "created_at": "2026-12-28T15:15:19Z"
+}

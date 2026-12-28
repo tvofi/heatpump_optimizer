@@ -1,0 +1,14 @@
+{
+  "id": "r12-post1500-ci-batch-r-r3",
+  "role": "ci-runner",
+  "model": "flash",
+  "topic": "ci-batch-r-r3",
+  "pr": null,
+  "head": "b2bc601a592b5eaab92b3cb46a9743b33cd53911",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-post1500-ci-batch-r-r3.md",
+  "return_refs": [
+    "refs/heads/probe/ci-batch-r-b2bc601a"
+  ],
+  "created_at": "2026-12-28T15:15:19Z"
+}
