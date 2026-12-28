@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "11c9ce20a6e12b66483d743bf4c32859",
-  "updated_at": "2026-12-28T20:11:29Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T23:11:17Z",
+  "note": "env_drift rc=1 (fuse_guard stale fixture, 0 stale/unclaimed claims), features_plan 655/655 rc=0, h9 H24/H12 rc=0; ref refs/heads/probe/skylakex-4952-r9g-bc68a5db at 1d54840f5408c5ce4cd95433e40b269f9d913603"
 }
