@@ -1,7 +1,8 @@
 {
   "job_id": "fix-r12-text-verify-docs-pre",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T16:58:56Z",
-  "note": "claimed"
+  "updated_at": "2026-12-28T14:57:54Z",
+  "note": "sandbox shutdown interrupted post-edit doc_claims.py (5 doc drifts fixed, uncommitted)"
 }

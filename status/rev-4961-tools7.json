@@ -1,7 +1,10 @@
 {
   "job_id": "rev-4961-tools7",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-27T17:03:55Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4961-2ed82ff4"
+  ],
+  "updated_at": "2026-12-28T14:57:54Z",
+  "note": "BLOCK: pushed 4ce65744e6ac28b704958f1a5d098f8e697e19ae (conflicts with #4954 + defects in card.mjs/finder_overlap.py/ci_predict.py)"
 }
