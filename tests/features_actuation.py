@@ -8963,7 +8963,7 @@ def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high
         solve_band={"planned_min_kw": floor_kw, "planned_max_kw": p_max},
     )
     params = SimpleNamespace(
-        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_cycle_temp=None,
+        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
         min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
     )
     hass = FakeHass(states)
