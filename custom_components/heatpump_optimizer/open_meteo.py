@@ -83,7 +83,7 @@ _MAX_PLAUSIBLE_GHI = 1400.0
 
 
 class SolarDiagnostics(TypedDict):
-    """``OpenMeteoClient.diagnostics``: the payload's ``solar_diagnostics``.
+    """``OpenMeteoSolar.diagnostics``: the payload's ``solar_diagnostics``.
 
     Defined here, not in ``payload.py``: ``tests/open_meteo.py`` executes this
     module with ``const.py`` alone, so it can import no other package module.

@@ -493,6 +493,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"{k}/#": _DHW_INTENSITY for k in ("hourly_profile", "profile_weekday", "profile_weekend")},
         **{f"{k}_samples": _COUNT for k in ("profile_weekday", "profile_weekend", "cooling")},
         "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
+        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
+                                     unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,
     },
@@ -503,7 +505,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "dhw_legionella": {
         # The attempt and its peak are one record: the peak is read only
-        # beside a readable attempt (``DhwLegionella.async_load``).
+        # beside a readable attempt (``LegionellaGuard.async_load``).
         "last_cycle": _AT0, "last_attempt_peak": _R,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
         "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,

@@ -65,7 +65,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 for _extra in ("tools/audit", "tests/hastub", "tests", "custom_components"):
     sys.path.insert(0, str(ROOT / _extra))
 
-from harness import Results, SHIPPED_CATALOGUES, TRANSLATED_LANGS  # noqa: E402
+from harness import Results, SHIPPED_CATALOGUES, SHIPPED_LANGS, TRANSLATED_LANGS  # noqa: E402
 from throwaway_git import throwaway_git_init  # noqa: E402
 
 R = Results("doc claims vs code facts (#1413)")
@@ -643,7 +643,7 @@ def _section(text: str, start: str, end: str, where: str) -> str | None:
     """The text between ``start`` and the next ``end``, or None after a named FAIL.
 
     An anchor a doc rewrite moves must fail as a check, not abort the run with
-    an IndexError that hides every other arm's result (carry-1645.json).
+    an IndexError that hides every other arm's result (dev/archive/carries/carry-1645.json).
     """
     parts = text.split(start, 1)
     R.check(f"{where} still has {start.strip()!r} (anchor)", len(parts) == 2)
@@ -1256,9 +1256,9 @@ _PROSE_COUNT_SHAPES: tuple[tuple[str, re.Pattern[str], tuple[tuple[str, str], ..
     ("the opening module total and its importer count",
      re.compile(r"\b(?P<n>\d+) modules, of which\s+(?P<m>\d+) import"),
      (("n", "modules"), ("m", "modules_importing_homeassistant"))),
-    ("the editable options-page count",
-     re.compile(r"(?P<n>\d+) with fields to fill in plus two read-only pages"),
-     (("n", "editable_options_pages"),)),
+    ("the settings options-page count",
+     re.compile(r"\b(?P<n>\d+) settings pages\b"),
+     (("n", "settings_options_pages"),)),
     ("the options-page count",
      re.compile(r"\b(?P<n>\d+) (?:option|options) pages\b"),
      (("n", "options_pages"),)),
@@ -1277,6 +1277,9 @@ _PROSE_COUNT_SHAPES: tuple[tuple[str, re.Pattern[str], tuple[tuple[str, str], ..
     ("the services count",
      re.compile(r"\b(?P<n>\d+) services\b"),
      (("n", "services"),)),
+    ("the shipped language count",
+     re.compile(r"\b(?P<n>\d+) languages\b"),
+     (("n", "languages"),)),
     ("the module total",
      re.compile(r"\b(?P<n>\d+) modules\b"),
      (("n", "modules"),)),
@@ -1339,6 +1342,17 @@ def _module_level(body):
             yield from _module_level(node.orelse)
 
 
+_NON_SETTINGS_PAGES = frozenset({"find_setting", "factory_reset"})
+_LANG_DISPLAY = {
+    "da": "Danish",
+    "de": "German",
+    "en": "English",
+    "fi": "Finnish",
+    "nb": "Norwegian Bokmål",
+    "sv": "Swedish",
+}
+
+
 def tree_count_facts() -> dict[str, int]:
     """Every quantity a prose-count shape names, derived from the tree.
 
@@ -1348,7 +1362,7 @@ def tree_count_facts() -> dict[str, int]:
     registered voluptuous schemas (the helper the F8.3 arm above uses, never a
     second reading of services.yaml). Finally, the page counts come from the
     registered ``_OPTION_PAGES`` table with the pages the translation catalog
-    actually renders a field on.
+    actually renders a field on, and the languages from ``SHIPPED_LANGS``.
     """
     from heatpump_optimizer import config_flow, store_schema
 
@@ -1370,6 +1384,10 @@ def tree_count_facts() -> dict[str, int]:
         "services": len(services),
         "options_pages": len(pages),
         "editable_options_pages": sum(1 for step in pages if step in rendering),
+        "settings_options_pages": sum(
+            1 for step in pages if step in rendering and step not in _NON_SETTINGS_PAGES
+        ),
+        "languages": len(SHIPPED_LANGS),
         # Per entry: the integration-wide scenario_offer store is no entry's file.
         "store_domains": len(set(store_schema.DOMAINS) - {"scenario_offer"}),
         **{f"fields_of_{name}": len(keys - {"entry_id"}) for name, keys in services.items()},
@@ -1438,7 +1456,8 @@ def check_prose_tree_counts() -> None:
     claims, unread = prose_count_census(CORPUS, facts)
     tree_wide = ("modules", "modules_importing_homeassistant",
                  "modules_free_of_homeassistant", "services",
-                 "options_pages", "editable_options_pages", "store_domains")
+                 "options_pages", "editable_options_pages",
+                 "settings_options_pages", "languages", "store_domains")
     print("  derived: " + ", ".join(f"{key}={facts[key]}" for key in tree_wide))
     R.check(
         "every tree-wide quantity a count shape names measured positive "
@@ -1448,10 +1467,35 @@ def check_prose_tree_counts() -> None:
     )
     R.check(
         "exactly two options pages render no field, the overview and the "
-        "settings text (#4244), so 'plus two read-only pages' still holds "
+        "settings text (#4244), so 'two read-only pages' still holds "
         "(anchor for the editable-page count)",
         facts["options_pages"] - facts["editable_options_pages"] == 2,
         f"{facts['options_pages']} pages, {facts['editable_options_pages']} editable",
+    )
+    R.check(
+        "exactly two editable options pages are search/action rather than settings "
+        "(find_setting, factory_reset), so 'settings pages' holds (D5-s1-07)",
+        facts["editable_options_pages"] - facts["settings_options_pages"] == len(_NON_SETTINGS_PAGES),
+        f"{facts['editable_options_pages']} editable, {facts['settings_options_pages']} settings",
+    )
+    _lang_m = re.search(r"\b\d+\s+languages\s+\(([^)]+)\)", CORPUS["README.md"])
+    _readme_langs = (
+        {s.strip() for s in re.split(r",|\band\b", _lang_m.group(1)) if s.strip()}
+        if _lang_m else set()
+    )
+    _shipped_lang_names = {_LANG_DISPLAY.get(code, code) for code in SHIPPED_LANGS}
+    R.check(
+        "README's named language list matches SHIPPED_LANGS (#4576)",
+        bool(_lang_m) and _readme_langs == _shipped_lang_names,
+        f"readme={sorted(_readme_langs)} shipped={sorted(_shipped_lang_names)}",
+    )
+    _lang_probe, _ = prose_count_census(
+        {"probe.md": f"Translated into {facts['languages'] + 1} languages."}, facts
+    )
+    R.check(
+        "a stale language count planted in prose is read and refused (null control, #4576)",
+        any(q == "languages" and s != m for _d, _l, q, s, m in _lang_probe),
+        repr(_lang_probe),
     )
     R.check(
         "the census read a positive number of counts (anchor: not green by "

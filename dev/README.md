@@ -13,12 +13,11 @@ wins.
 **It describes `main`.** Everything it names is written from the tree, and
 `tests/doc_claims.py` resolves each path, script argument, workflow job,
 ledger kind and diagram node it names. A page that describes a shape still to
-land marks each such element with the roster group that lands it:
-`[target: <group>]` for an element that exists once the group merges,
+land marks each such element with a Wave 10 roster group (`wave-r10-groups.json`,
+`R10-*` only): `[target: <group>]` for an element that exists once the group merges,
 `[retired-by: <group>]` for one the group removes, and `; owner step` where
 the change lands only on the owner's own action. `tests/doc_claims.py` refuses
-a marker naming no roster group, and a marker outside an HTML comment whose
-groups are all done.
+a marker outside that grammar or outside an HTML comment whose groups are all done.
 
 ## Reading the figures
 
@@ -42,13 +41,12 @@ dev/
     dimensions/        one brief per audit dimension
     decisions/         the ADRs: identity, merge boundary, verdicts, process
     config/            policy_budgets.json, policy_known_bad.json, corpus exclusions
-  programme/           plan of record, living state, and delivery record
-    plan-2026-09-open-issues.md   the plan of record
+  programme/           living state, delivery record and the September worklist
+    plan-2026-09-open-issues.md   the September 2026 worklist, frozen; scripts read its path
     HANDOVER.md                   the one living handover (state, not policy)
     delivery/                     one row per pull request: <N>.md
     carries/                      forward-carry files: carry-<N>.json
     rosters/                      wave group rosters: wave-r<N>-groups.json
-    designs/                      approved architect notes, one per designed group
     register/                     the audit register
   audit/               audit evidence and re-runnable measurement
     config/            scopes.json, bugclasses.json, finding.schema.json, rotation.json
@@ -74,7 +72,7 @@ round adds its own directory rather than rewriting an earlier one.
 | `CLAUDE.md` | repository root | the index: names every policy file, the obligation each carries, and the role or dimension it binds |
 | `AGENTS.md` | repository root | the harness-neutral entry point; it defers to `CLAUDE.md` and states no policy of its own |
 | `tools/audit/seat/INSTRUMENTS.md` | `tools/audit/seat/` | the operator's guide to the seat instruments: what each does and which refusal saves you (usage, not policy) |
-| role contracts | `dev/governance/roles/` | one contract per role: `COMMON.md` (the finder's contract), `fixer.md`, `fix-review.md`, `designer.md`, `design-review.md`, `verifier.md`, `judge.md`, `root-cause.md`, `orchestrator.md` |
+| role contracts | `dev/governance/roles/` | 18 contracts: `COMMON.md` (the finder's contract), `fixer.md`, `fix-review.md`, `designer.md`, `design-review.md`, `verifier.md`, `judge.md`, `root-cause.md`, `orchestrator.md`, `architect-planner.md`, `evaluator.md`, `plan-review.md`, `proposal-triage.md`, `standing.md`, `standing-dispatch.md`, `standing-merge.md`, `standing-roster.md`, `standing-tick.md` |
 | rules | `dev/governance/rules/` | the canonical rule files; `.claude/rules/` is generated from them by `node tools/policy/rules_sync.mjs`, never edited by hand |
 | dimension briefs | `dev/governance/dimensions/` | each in the owner's words: what the dimension measures and how |
 | decisions | `dev/governance/decisions/` | the ADRs: the identity split, the merge boundary, verdict authorship, the design seats |
@@ -186,8 +184,8 @@ flowchart LR
 An arrow from one job to the next means the second job needs the first. The
 prelude (`tools/ci/prelude.py`) computes once what the run is, and each unit
 runs when the prelude's work set names it; the figure names five of the
-prelude's outputs. `ci.yml` carries three more jobs: `cancel-superseded` and
-`refresh` need no other job, and `sweep-self` needs `gate`.
+prelude's outputs. `ci.yml` carries two more jobs: `cancel-superseded` (which
+also runs the refresh step) needs no other job, and `sweep-self` needs `gate`.
 
 The ruleset is the owner's. `tools/ci/ruleset_cutover.py` is the instrument
 that cut its required contexts over to `gate`: it saves a rollback copy, PUTs
@@ -295,8 +293,8 @@ flowchart TB
         hold[("relay hold list")]
         ledger[("obligations ledger")]
         board[("board file")]
-        roster[("roster branch<br/>handoff/audit-r10-roster")]
-        sdoc[("state documents and plan page<br/>handoff/audit-r10-plan")]
+        roster[("roster branch<br/>handoff/audit-r11-roster")]
+        sdoc[("state documents and plan page<br/>handoff/audit-r11-plan")]
         pr[("pull request")]
         thold[("train-hold ref")]
         hbref[("heartbeat ref")]
@@ -547,7 +545,7 @@ sequenceDiagram
     O->>M: read the verdict back
     O->>T: board the verdicted pull request
     T->>M: merge --match-head-commit
-    O->>M: land the delivery row
+    Note over M: nightly record-autofix rows the merge
     O->>M: stamp the version after the merge
 ```
 

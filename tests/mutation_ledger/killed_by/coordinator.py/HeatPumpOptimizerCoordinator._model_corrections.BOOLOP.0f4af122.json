@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._model_corrections BOOLOP 0f4af122",
-  "killed_by": "tests/features.py",
+  "killed_by": "tests/features_model.py",
   "old": "                if gains_on and self._learned.internal_gains_profile is not None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if gains_on or self._learned.internal_gains_profile is not None`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if gains_on or self._learned.internal_gains_profile is not None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
 }
