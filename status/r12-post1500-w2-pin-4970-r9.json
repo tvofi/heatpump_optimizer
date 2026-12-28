@@ -1,1 +1,10 @@
-{"job_id":"r12-post1500-w2-pin-4970-r9","worker":"cloud-3","state":"cancelled","updated_at":"2026-12-28T17:46:48Z","note":"cloud-3 moved on after 111m; re-routed to local Neon on hpo-burst"}
+{
+  "job_id": "r12-post1500-w2-pin-4970-r9",
+  "state": "done",
+  "worker": "cloud-3",
+  "updated_at": "2026-12-28T18:00:53Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pr4970-r9"
+  ],
+  "note": "Done (handoff/r12-pr4970-r9@e760bbdd5d85b1bff5ece4b29484d59689ee1926). Disposed of all 198 remaining added unpinned sites (194 new killed_by, 2 equivalent survivor_triage, 1 re-recorded, 4 targeted checks in features_dhw.py). mutation_table --scope changed --max 0 PASSED, structure PASSED, closure no-copies PASSED, guard_pins 663/663 PASSED."
+}
