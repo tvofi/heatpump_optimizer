@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-4955-r5",
+  "kind": "ciproxy",
+  "pr": "4955",
+  "ref": "refs/heads/handoff/r12-pr4955-r5",
+  "head": "0caff3ef41cacea08aca974468025618b945546e",
+  "nonce": "d87dc509c2dd99a33dbd9e13611ddcc3",
+  "created_at": "2026-12-28T17:00:12Z",
+  "priority": 1,
+  "prompt": "Stand-in scoped CI receipt for PR #4955 r5 at 0caff3ef41cacea08aca974468025618b945546e (refs/heads/handoff/r12-pr4955-r5): run regret_oracle.py --self-test, harness_headers.py, tests/structure.py, tests/closure.py no-copies, policy_lint.mjs, policy_lint.mjs --budgets, brief_lint.mjs, rules_sync.mjs --check, check-wave-script.mjs, fold_ledger.py check, and check_scopes.py --repo ., and publish orphan ciproxy.json receipt to refs/heads/probe/ci-4955-0caff3ef."
+}

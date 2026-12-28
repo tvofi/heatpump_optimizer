@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-ci-batch-p-r4",
+  "kind": "ciproxy",
+  "pr": "batch-p-r4",
+  "ref": "refs/heads/handoff/r12-batch-p-r4",
+  "head": "5a5f6dc28df219bb0f54747f84b64c0a28dbbda7",
+  "nonce": "b1492c87572a1e7d5d14cfb0a9def88a",
+  "created_at": "2026-12-28T17:00:12Z",
+  "priority": 1,
+  "prompt": "Stand-in scoped CI receipt for Batch P r4 at 5a5f6dc28df219bb0f54747f84b64c0a28dbbda7 (refs/heads/handoff/r12-batch-p-r4): run tests/structure.py, tests/closure.py no-copies, tests/guard_pins.py, tests/config_flow_steps.py, and node tests/card.mjs, and publish orphan ciproxy.json receipt to refs/heads/probe/ci-batch-p-r4-5a5f6dc2."
+}

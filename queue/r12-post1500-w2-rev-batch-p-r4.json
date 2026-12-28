@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-batch-p-r4",
+  "kind": "fix-review",
+  "pr": "batch-p-r4",
+  "ref": "refs/heads/handoff/r12-batch-p-r4",
+  "head": "5a5f6dc28df219bb0f54747f84b64c0a28dbbda7",
+  "nonce": "32e80cc5297d67cd19fecc96158dcb01",
+  "created_at": "2026-12-28T17:00:12Z",
+  "priority": 1,
+  "prompt": "Delta adversarial fix-review for Batch P r4 at 5a5f6dc28df219bb0f54747f84b64c0a28dbbda7 (refs/heads/handoff/r12-batch-p-r4) over delta 54167a93f497..5a5f6dc28df219bb0f54747f84b64c0a28dbbda7 against prior verdict origin/probe/rev-batch-p-r3-3718b9bd. Verify config_flow._store_emptied switch-off refusal fix + 6 regression tests in config_flow_steps.py + 3 pinned mutants + clean origin/main merge; publish orphan verdict.md to refs/heads/probe/rev-batch-p-r4-32e80cc5."
+}
