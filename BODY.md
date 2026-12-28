@@ -1,8 +1,10 @@
-Runner-calibrated stress, replay, and coverage timeout limits plus an O(n) replacement for the `mutant_guard.py` `_GIT_RESTORES` regex (CodeQL `py/redos` alerts #89 and #90), and r2 sync of `tests/coverage_ratchet.py`'s `cap_problem` docstring with `tests/structure.py` plus removal of the retired `tools/audit/w5-partition/` fallback branch in `.github/workflows/tests.yml`.
+# hotfix: runner-calibrated stress/replay/timeout limits and O(n) mutant_guard scanner
+
+Runner-calibrated stress, replay, and coverage timeout limits plus an O(n) replacement for the `mutant_guard.py` `_GIT_RESTORES` regex (CodeQL `py/redos` alerts #89 and #90), r2 sync of `tests/coverage_ratchet.py`'s `cap_problem` docstring with `tests/structure.py` plus removal of the retired `tools/audit/w5-partition/` fallback branch in `.github/workflows/tests.yml`, and r3 addition of `dev/audit/config/bundles.json` to `inert_reads["tests/entities.py"]` in `tests/closures.json`.
 
 ## Head
 
-56fa73cbe2f046f835f993486b6e24ffcc311ac5
+4c07356c2c8fb30273a69956d21ff1138e9121cf
 
 Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 
@@ -13,6 +15,7 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `tests/host_probe.py`: forcing `runner_speed_factor` to `1.0` returns `60` minutes for a `45.0s` probe instead of `122` minutes.
 - `dev/audit/harnesses/mutant_guard.py`: forcing `_has_git_restore` to `False` drops the `guard` defect on `subprocess.run("git -C /tmp checkout -- f.py", shell=True)` inside `finally:` (`defects=[]`).
 - `tests/coverage_ratchet.py`: before restoring lines 193-194 of `cap_problem`, AST comparison against `tests/structure.py` reported `tests/coverage_ratchet.py` drifted (`2796` vs `2805` chars); after restoring them, all three grader copies match `tests/structure.py` character for character (`drifted=[]`), and `coverage_ratchet.main()` refuses a NaN `package_percent_floor` (`rc=1`) while passing the committed table (`rc=0`).
+- `tests/closures.json`: removing `dev/audit/config/bundles.json` from `inert_reads["tests/entities.py"]` restores the `115`-entry list where `main` reports `INERT READS UNDER-APPROXIMATED: tests/entities.py: dev/audit/config/bundles.json`; restoring it yields `116` sorted unique entries with `closure.is_inert('dev/audit/config/bundles.json') == True`.
 
 ## Null control
 
@@ -22,6 +25,7 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `dev/audit/harnesses/mutant_guard.py`: before the change, `--self-test` and `--check` passed (`530 files, 0 defect(s)`) with `_GIT_RESTORES` using nested quantifiers `(?:-[Cc]\s+\S+\s+)*`.
 - `tests/coverage_ratchet.py`: `tests/mutation_table.py` and `tests/typing_ruler.py` already matched `tests/structure.py` (`2805` chars); `python3 tests/coverage_ratchet.py` passed the committed pragma cap (`10 <= 10`) before and after the docstring sync.
 - `.github/workflows/tests.yml`: before removing the dead `if test -f tools/audit/w5-partition/coverage_tree.sh` branch, `python3 -I tests/layout.py --guard` reported `1 refusal(s)` (`new-reference`); after removing it, it reports `0 refusal(s)` against `5316ce35843d` and `tools/coverage/coverage_tree.sh` is the only path in the tree.
+- `tests/closures.json`: at `56fa73cbe2f0` and `origin/main` (`5316ce3584`), `dev/audit/config/bundles.json` was already listed in `inert_reads["tests/class_ratchet.py"]` but absent from `inert_reads["tests/entities.py"]` (`115` entries).
 
 ## Figures
 
@@ -37,7 +41,8 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `python3 tests/coverage_ratchet.py` (no `--self-test` flag exists; default pragma check): `COVERAGE RATCHET PASSED` (`pragmas 10 <= 10`).
 - `PYTHONPATH=tests/hastub python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
 - `python3 -I tests/layout.py --guard`: `layout: GUARD: 0 refusal(s) against 5316ce35843d`.
-- `PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main`: `CI PREDICT: no closures, fast, governance or instrument red predicted against 5316ce35843d`.
+- `PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main`: `CI PREDICT: no closures, fast, governance or instrument red predicted against 5316ce35843d (a data-file read is not seen)`.
+- `PYTHONPATH=tests/hastub python3 -c "import json, sys; sys.path.insert(0, 'tests'); import closure; t=open('tests/closures.json').read(); d=json.loads(t); ent=d['inert_reads']['tests/entities.py']; assert t==json.dumps(d, indent=1, sort_keys=True)+'\n' and ent==sorted(set(ent)) and 'dev/audit/config/bundles.json' in ent and closure.is_inert('dev/audit/config/bundles.json'); print(len(ent))"`: `116`.
 - `git merge-tree --write-tree HEAD <handoff/r12-owner-merge-methods-r3>`: `.github/workflows/tests.yml` auto-merges cleanly (conflict is only in `dev/governance/roles/standing-dispatch.md` on that branch).
 
 ## Red checks
@@ -46,6 +51,7 @@ Base (`origin/main`): `5316ce35843dce194572cc44c6ccf5796ab4b40a`
 - `budget-raise-gate` (`budget_raise_gate.py file_raises` on `tests/stress_budgets.json`): flags `winter/tariff+cycle.blas_ratios.Haswell` (`None -> 229.15`) and `winter/tariff+pv+cycle.blas_ratios.Haswell` (`None -> 233.1`) as `FROZEN` new keys requiring owner approval; see `## Raise justification` (cheaper detector: `budget_raise_gate.py` already runs in `prepr.sh --body-check`).
 - `tests/entities.py` (`every grader's copy of the barrier is the original, character for character`): caused on `main` `5316ce35843d` by `e287af2b2d` rewriting two docstring lines in `tests/coverage_ratchet.py`'s `cap_problem`; repaired in r2 by restoring those two lines verbatim from `tests/structure.py` (cheaper detector: the AST comparison check in `tests/entities.py` already guards all three single-file graders).
 - `tests/layout.py --guard` (`new-reference` in `.github/workflows/tests.yml`): `11731e3db0` wrapped the dead `tools/audit/w5-partition/coverage_tree.sh` branch in `timeout`; repaired in r2 by calling `tools/coverage/coverage_tree.sh` directly (cheaper detector: `ci_predict.py` / `tests/layout.py --guard` runs in seconds before handoff).
+- `tests / closures` (`INERT READS UNDER-APPROXIMATED: tests/entities.py: dev/audit/config/bundles.json`): `dev/audit/config/bundles.json` was missing from `inert_reads["tests/entities.py"]` in `tests/closures.json`; repaired in r3 by inserting it sorted (cheaper detector: `ci_predict.py` does not trace data-file reads under `strace`; CI's Linux `closures` / `closures-autofix` job is the standing detector).
 
 ## Raise justification
 
