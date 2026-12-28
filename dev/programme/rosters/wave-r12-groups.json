@@ -15537,10 +15537,10 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "c66202bab19d089c0f6d0c19bd973984d4931edd",
+    "commit": "943e2cfee03bd6b365c7e45eaede12133de4d406",
     "last_step": null,
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 4982,
     "note": "added 2026-12-26 on the owner's order; starts once the install catalogue is in (local seat af521accaf34b6a4c)"
    },
    "carry": [
