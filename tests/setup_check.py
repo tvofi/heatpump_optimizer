@@ -43,7 +43,7 @@ R = Results("setup check")
 COMPONENT = Path("custom_components/heatpump_optimizer")
 LANGUAGES = ("en", "sv", "da", "nb", "de", "fi")
 Q = sc.QUESTION
-KEY = {role: key for key, role in sc.ROLES.items()} | sh._OTHERS | {"lower_floor": C.CONF_LOWER_FLOOR_TEMP_ENTITY}
+ROLE_KEY = {role: key for key, role in sc.ROLES.items()} | sh._OTHERS | {"lower_floor": C.CONF_LOWER_FLOOR_TEMP_ENTITY}
 OWN = {"away": "binary_sensor.away", "optimizer": "switch.optimizer"}
 START = datetime(2026, 1, 7)    # a Wednesday: ten days end on a Friday night, five days after a weekend window
 FORMS = {   # every form the hot-water schedule can take: (entries, windows the plan has learned)
@@ -132,7 +132,7 @@ def plant(seed, days=10, pipe="direct", emitter="floor", dhw=True, tank_sensor=T
     elif upper: config[C.CONF_UPPER_EMITTER] = upper
     config[C.CONF_LOWER_EMITTER] = lower or emitter
     def add(role, values, attributes=None):
-        config[KEY[role]] = f"sensor.{role}"
+        config[ROLE_KEY[role]] = f"sensor.{role}"
         states[f"sensor.{role}"] = [NS(state=str(v), entity_id=f"{'binary_' if attributes is None and role.endswith('heater') else ''}sensor.{role}", attributes=attributes or {}) for v in values]
     skip = set() if store_ and tank == "probe" else {"buffer"}
     if not dhw or not tank_sensor: skip.add("hot_water")
@@ -152,9 +152,9 @@ def plant(seed, days=10, pipe="direct", emitter="floor", dhw=True, tank_sensor=T
     if own:
         for entity_id, value in zip(OWN.values(), ("on" if away else "off", "on")): states[entity_id] = [NS(state=value, entity_id=entity_id, attributes={})] * len(E[s])
     if two: add("lower_floor", np.round(X["indoor"][s] - 1, 1), units)
-    if shared: config[KEY["loop_return"]] = config[KEY["house_return"]] = config[KEY["pump_return"]]
+    if shared: config[ROLE_KEY["loop_return"]] = config[ROLE_KEY["house_return"]] = config[ROLE_KEY["pump_return"]]
     if prefill:
-        config = {k: v for k, v in config.items() if k not in (KEY["house_supply"], KEY["house_return"])}
+        config = {k: v for k, v in config.items() if k not in (ROLE_KEY["house_supply"], ROLE_KEY["house_return"])}
         states["sensor.valve_outlet"] = states.get("sensor.house_supply", [])
         if valve: config[C.CONF_VALVE_OUTLET_TEMP_ENTITY] = "sensor.valve_outlet"
         config |= {k: v for k, v in flow_meter.house_probe_suggestions(config).items() if v}
@@ -179,34 +179,34 @@ def swap(*pairs):
     def wrong(made):
         config = dict(made[0])
         for a, b in pairs:
-            if KEY[a] not in config or KEY[b] not in config: return None
-            config[KEY[a]], config[KEY[b]] = config[KEY[b]], config[KEY[a]]
+            if ROLE_KEY[a] not in config or ROLE_KEY[b] not in config: return None
+            config[ROLE_KEY[a]], config[ROLE_KEY[b]] = config[ROLE_KEY[b]], config[ROLE_KEY[a]]
         return config, made[1]
     return wrong
 
 
-def take(slot, other, same=False):
+def borrow_sensor(slot, other, same=False):
     """`slot` is given a sensor of the water `other` reads: another sensor there, or with `same` the very one."""
     def wrong(made):
         config, states = dict(made[0]), dict(made[1])
-        if KEY[slot] not in config or KEY[other] not in config: return None
-        source = config[KEY[other]]; config[KEY[slot]] = source if same else source + "_2"; states[source + "_2"] = states[source]
+        if ROLE_KEY[slot] not in config or ROLE_KEY[other] not in config: return None
+        source = config[ROLE_KEY[other]]; config[ROLE_KEY[slot]] = source if same else source + "_2"; states[source + "_2"] = states[source]
         return config, states
     return wrong
 
 
-def half(made): return ({**made[0], **{k: made[0][k] / 2 for k in (C.CONF_HEAT_PUMP_MIN_POWER, C.CONF_HEAT_PUMP_MAX_POWER)}}, made[1]) if KEY["power"] in made[0] else None
+def half(made): return ({**made[0], **{k: made[0][k] / 2 for k in (C.CONF_HEAT_PUMP_MIN_POWER, C.CONF_HEAT_PUMP_MAX_POWER)}}, made[1]) if ROLE_KEY["power"] in made[0] else None
 
 
 def floor_answered(made): return ({**made[0], C.CONF_LOWER_EMITTER: "floor"}, made[1]) if made[0][C.CONF_LOWER_EMITTER] == "radiators" else None
 
 
 WRONG = {"pump pair swapped": swap(("pump_supply", "pump_return")), "in/out swapped": swap(("indoor", "outdoor")),
-         "pump return in loop slot": take("loop_return", "pump_return"), "loop return in pump slot": take("pump_return", "loop_return"),
-         "tanks exchanged": swap(("buffer", "hot_water")), "tank sensor outdoors": take("hot_water", "outdoor"), "power at half": half,
-         "one sensor twice": take("loop_return", "pump_return", True), "pump supply in house slot": take("house_supply", "pump_supply"),
+         "pump return in loop slot": borrow_sensor("loop_return", "pump_return"), "loop return in pump slot": borrow_sensor("pump_return", "loop_return"),
+         "tanks exchanged": swap(("buffer", "hot_water")), "tank sensor outdoors": borrow_sensor("hot_water", "outdoor"), "power at half": half,
+         "one sensor twice": borrow_sensor("loop_return", "pump_return", True), "pump supply in house slot": borrow_sensor("house_supply", "pump_supply"),
          "house pair swapped": swap(("house_supply", "house_return")), "pump and house pairs exchanged": swap(("pump_supply", "house_supply"), ("pump_return", "house_return")),
-         "pump supply in buffer slot": take("buffer", "pump_supply"), "pump return in buffer slot": take("buffer", "pump_return"), "radiators answered as floor": floor_answered}
+         "pump supply in buffer slot": borrow_sensor("buffer", "pump_supply"), "pump return in buffer slot": borrow_sensor("buffer", "pump_return"), "radiators answered as floor": floor_answered}
 V, B = dict(pipe="valve"), dict(pipe="buffer")
 ROWS = {"direct, floor": {}, "direct, radiators": dict(emitter="radiators"), "buffer, floor": B, "buffer, radiators": dict(B, emitter="radiators"),
      "valve, floor": V, "valve, radiators": dict(V, emitter="radiators"),
@@ -279,10 +279,10 @@ def right_and_wrong_entries() -> None:
     warm = [m for s in range(10) if asked(floor_answered(m := plant(s, pipe="valve", emitter="radiators")))]
     found.update(["radiators answered as floor"] * len(warm))
     R.check("every kind of wrong entry is found", set(found) == set(WRONG), str(set(WRONG) - set(found)))
-    direct = asked(take("loop_return", "pump_return")(plant(0)))
+    direct = asked(borrow_sensor("loop_return", "pump_return")(plant(0)))
     R.check("a pump return in the loop slot is not questioned where it may be one water", not direct, str(direct))
     for sensor in (True, False):
-        got = asked(take("loop_return", "pump_return")(plant(0, pipe="valve", tank_sensor=sensor)))
+        got = asked(borrow_sensor("loop_return", "pump_return")(plant(0, pipe="valve", tank_sensor=sensor)))
         R.check(f"and is behind a valve and a probed tank, hot-water sensor {sensor}", "hot_water_answer:loop_return" in got, str(got))
 
 
@@ -425,16 +425,16 @@ def added_checks() -> None:
     for name, kw in (("no hot water, radiators", dict(pipe="valve", dhw=False, emitter="radiators")), ("no hot water, floor", dict(pipe="valve", dhw=False)),
                      ("hot water, radiators, tank without a valve", dict(pipe="buffer", emitter="radiators"))):
         houses = [plant(s, **kw) for s in range(10)]
-        wrong = [take("loop_return", "pump_return")(m) for m in houses]
+        wrong = [borrow_sensor("loop_return", "pump_return")(m) for m in houses]
         found = sum("same_water:loop_return+pump_return" in asked(m) for m in wrong)
         R.check(f"{name}: the pump's return in the loop slot is named, 10 of 10; the right sensor in none", found == 10 and not any(asked(m) for m in houses), f"{found}, {[asked(m) for m in houses if asked(m)][:2]}")
-    one = asked(take("loop_return", "pump_return")(plant(0, dhw=False, emitter="radiators")))
+    one = asked(borrow_sensor("loop_return", "pump_return")(plant(0, dhw=False, emitter="radiators")))
     R.check("without a tank between the two are one water: not named", not one, str(one))
     capped = [plant(s, pipe="valve", hottest=48.0) for s in range(10)]
     got = [[v for v in sc.review(evidence(m)) if v.rule == "outlet_limit"][0] for m in capped]
     named = [v for v in got if v.state == Q]
     R.check("charges that end under the set-point at the pump's hottest water are named, with that temperature", len(named) >= 6 and all(abs(v.value - 48) <= 1 for v in named), f"{len(named)} of 10, {sorted(round(v.value, 1) for v in named)}")
-    off = take("loop_return", "pump_return")(plant(0, pipe="valve", dhw=False))
+    off = borrow_sensor("loop_return", "pump_return")(plant(0, pipe="valve", dhw=False))
     for k, want in ((0.5, Q), (1.5, sc.FITS)):
         moved = (off[0], {**off[1], "sensor.pump_return_2": [NS(state=str(round(float(x.state) + k, 1)), entity_id=x.entity_id, attributes=x.attributes) for x in off[1]["sensor.pump_return_2"]]})
         v = next(v for v in sc.review(evidence(moved)) if v.rule == "same_water")
@@ -463,11 +463,11 @@ def life_of_a_finding() -> None:
     made = plant(0, pipe="valve", signals=())
     say = lambda raised, m: sc.speak(raised, sc.review(evidence(m)))  # noqa: E731
     ids = lambda ask: {v.key for v in ask}  # noqa: E731
-    twin = take("loop_return", "pump_return", True)(made)
+    twin = borrow_sensor("loop_return", "pump_return", True)(made)
     up = ids(say((), twin)[0])
     R.check("one sensor in two slots raises one question", len(up) == 1 and next(iter(up)).startswith("same_sensor"), str(up))
-    direct = ({k: v for k, v in twin[0].items() if k not in (C.CONF_MIXING_VALVE_MODE, C.CONF_BUFFER_TANK_VOLUME, KEY["buffer"])}, twin[1])
-    empty = ({k: v for k, v in twin[0].items() if k != KEY["loop_return"]}, twin[1])
+    direct = ({k: v for k, v in twin[0].items() if k not in (C.CONF_MIXING_VALVE_MODE, C.CONF_BUFFER_TANK_VOLUME, ROLE_KEY["buffer"])}, twin[1])
+    empty = ({k: v for k, v in twin[0].items() if k != ROLE_KEY["loop_return"]}, twin[1])
     for name, changed in (("no tank and no valve is answered", direct), ("the slot is emptied", empty)):
         ask, clear = say(up, changed)
         R.check(f"{name}: cleared", clear == up and not ids(ask) & up)
@@ -482,11 +482,11 @@ def life_of_a_finding() -> None:
     ask, clear = say(up, (half_[0], {**half_[1], "sensor.power": []}))
     R.check("the meter is not recorded for a while: kept, not raised again", not ask and not clear)
     R.check("an entry the rule does not read changes: same id", ids(say(up, ({**half_[0], C.CONF_DHW_WINDOWS: "06:00-08:00"}, half_[1]))[0]) == up)
-    cold = take("hot_water", "outdoor")(plant(0, pipe="valve", form="one daily"))
+    cold = borrow_sensor("hot_water", "outdoor")(plant(0, pipe="valve", form="one daily"))
     up = {v.key for v in sc.review(evidence(cold)) if v.rule == "tank_level" and v.state == Q}
     new = {v.key for v in sc.review(evidence(({**cold[0], C.CONF_DHW_WINDOWS: "18:00-20:00"}, cold[1]))) if v.rule == "tank_level"}
     R.check("the hot-water schedule is changed: another id", len(up) == 1 and not up & new)
-    lost = take("loop_return", "pump_supply")(next(m for s in range(20) if len(asked(take("loop_return", "pump_supply")(m := plant(s, pipe="valve")))) > 1))
+    lost = borrow_sensor("loop_return", "pump_supply")(next(m for s in range(20) if len(asked(borrow_sensor("loop_return", "pump_supply")(m := plant(s, pipe="valve")))) > 1))
     questions = [v for v in sc.review(evidence(lost)) if v.state == Q]
     heads = [v.roles[0] for v in say((), lost)[0]]
     R.check("one repair per sensor, though several rules question it", len(questions) > len(heads) == len(set(heads)), f"{asked(lost)} {heads}")
@@ -694,7 +694,7 @@ def _entry(config, **kw):
     return FakeEntry(data=dict(config), options={}, **kw)
 
 
-async def _leads_to(*verdicts) -> set[str]:
+async def _page_links(*verdicts) -> set[str]:
     """The pages the set-up check offers for these verdicts."""
     async def told(hass, entry):
         return sc.Evidence(c={}, entity={}), sc.LiveFigures()
@@ -713,11 +713,11 @@ async def _options_page() -> None:
         (sc.Verdict("building", ("heat_loss",), Q), {"building_preset"}), (sc.Verdict("loop_level", ("loop_return", "indoor"), Q), {"entities", "building_preset"}),
         (sc.Verdict("power", ("power",), sc.UNCHECKED, "ask_heater"), {"entities_pump"}), (sc.Verdict("power", ("power",), sc.FITS), set()),
         (sc.Verdict("building", ("heat_loss",), sc.UNCHECKED, "near_the_end"), set())):
-        got = await _leads_to(verdict)
+        got = await _page_links(verdict)
         R.check(f"{verdict.rule}, {verdict.why or verdict.state}: leads to {sorted(want) or 'no page'}", got == want | {back}, str(got))
-    got = await _leads_to(sc.Verdict("power", ("power",), Q), sc.Verdict("tank_level", ("hot_water",), Q))
+    got = await _page_links(sc.Verdict("power", ("power",), Q), sc.Verdict("tank_level", ("hot_water",), Q))
     R.check("the highest power and the hot-water minimum have their pages", len(got) >= 3 and back in got, str(got))
-    made = take("loop_return", "pump_return")(plant(0, pipe="valve"))
+    made = borrow_sensor("loop_return", "pump_return")(plant(0, pipe="valve"))
     e = evidence(made)
     entry = _entry({**made[0], C.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.outlet"})
     flow = flow_mod.HeatPumpOptimizerOptionsFlow(entry)
@@ -773,7 +773,7 @@ def _flat(schema):
 
 async def _repairs() -> None:
     raised, issues_seen = {}, {}
-    wrong = take("loop_return", "pump_return")(plant(0, pipe="valve"))
+    wrong = borrow_sensor("loop_return", "pump_return")(plant(0, pipe="valve"))
     now = {"made": wrong}
 
     async def told(hass, entry):
@@ -809,7 +809,7 @@ class _Hass(FakeHass):
         return f(*a)
 
 
-async def _reader() -> None:
+async def _check_reader() -> None:
     """One day at a time, on the grid alone; units and words as the product reads them; no recorder is no error."""
     spans = []
 
@@ -865,7 +865,7 @@ def figures() -> None:
         R.check(f"{rule} {value} is shown as {want}", got == want, got)
 
 
-def waters_apart() -> None:
+def check_waters_apart() -> None:
     """The design's table, and the pre-fill that reads it."""
     probe, volume, valve = {C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, {C.CONF_BUFFER_TANK_VOLUME: 200.0}, {C.CONF_MIXING_VALVE_MODE: "manual"}
     beside = {**valve, C.CONF_TWO_ZONE_MODE: "on", C.CONF_TOPOLOGY_LAYOUT: C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}
@@ -1141,7 +1141,7 @@ def main() -> int:
     full = "--full" in sys.argv
     sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, added_checks, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
-                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart, figures,
+                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_check_reader()), shared_tank, check_waters_apart, figures,
                 suggested_rules, live_reader_and_schema, lambda: asyncio.run(_apply_and_validators()), lambda: asyncio.run(_check_inputs_earned())]
     for section in sections:
         try:

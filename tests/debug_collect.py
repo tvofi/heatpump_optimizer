@@ -502,15 +502,15 @@ week = [_row(indoor_temp=21.0, prices_rows=96, solve_failures=1),
         _row(indoor_temp=21.0, prices_rows=96, solve_failures=3),
         _row(indoor_temp=20.5, prices_rows=96, weather_stale_h=0.0, solve_failures=3),
         _row(prices_rows=96, solve_failures=3)]
-sensors = debugger.sensor_sanity(week, {"problem_inputs": ["sensor.x"], "mode": "auto"})
+sensor_report = debugger.sensor_sanity(week, {"problem_inputs": ["sensor.x"], "mode": "auto"})
 R.check(
     "the sensor self-test counts a missing reading and the longest unchanged run per input, "
     "and reads the live input-health view",
-    sensors["indoor_temp"]["missing"] == 1 and sensors["indoor_temp"]["longest_flat"] == 3
-    and sensors["outdoor_temp"]["missing"] == 5 and sensors["outdoor_temp"]["longest_flat"] == 0
-    and sensors["now"] == {"problem_inputs": ["sensor.x"], "input_ages_minutes": None,
+    sensor_report["indoor_temp"]["missing"] == 1 and sensor_report["indoor_temp"]["longest_flat"] == 3
+    and sensor_report["outdoor_temp"]["missing"] == 5 and sensor_report["outdoor_temp"]["longest_flat"] == 0
+    and sensor_report["now"] == {"problem_inputs": ["sensor.x"], "input_ages_minutes": None,
                            "learners_frozen": None},
-    str(sensors),
+    str(sensor_report),
 )
 feeds = debugger.feed_health(week)
 R.check(
@@ -2566,7 +2566,7 @@ R.check(
 )
 _trace_eve = T0.replace(hour=23, minute=55)
 _block = debugger.trace_open(_trace_eve)
-_steps = [debugger.trace_add(_block, _trace_eve, {"a": "1", "b": "x"}),
+_trace_steps = [debugger.trace_add(_block, _trace_eve, {"a": "1", "b": "x"}),
           debugger.trace_add(_block, _trace_eve, {"a": "9", "b": "x"}),
           debugger.trace_add(_block, _trace_eve + timedelta(minutes=2), {"a": "1", "b": "y", "c": "5"}),
           debugger.trace_add(_block, _trace_eve + timedelta(minutes=3), {"a": "2", "c": "5"}),
@@ -2576,10 +2576,10 @@ R.check(
     "a trace block: an unchanged cell is empty, a minute already written is skipped, a "
     "skipped minute is counted in the gap column, a column new to the block opens with "
     "a gap, one gone from it reads a gap, and the next UTC day opens a new block",
-    _steps == [True, True, True, True, False]
+    _trace_steps == [True, True, True, True, False]
     and _enc == {"start": _trace_eve.isoformat(), "n": 3, "gap": "0,1,",
                  "cols": {"a": "1,,2", "b": "x,y,~", "c": "~,5,"}},
-    f"{_steps} {_enc}",
+    f"{_trace_steps} {_enc}",
 )
 _summary = debugger.trace_summary([_enc, {**_enc, "start": (_trace_eve + timedelta(minutes=10)).isoformat()}])
 R.check(

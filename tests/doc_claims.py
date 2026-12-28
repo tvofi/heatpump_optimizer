@@ -4824,7 +4824,7 @@ def _user_pages(root: pathlib.Path = ROOT) -> dict[str, str]:
     return {p: (root / p).read_text() for p in USER_PAGES if (root / p).is_file()}
 
 
-def _shown(cls: str, value: object) -> str:
+def _shown_default(cls: str, value: object) -> str:
     if cls == "entity":
         return str(value)
     if cls not in ("option", "setup_field", "card_option"):
@@ -4840,7 +4840,7 @@ def surface_rows(pages: dict[str, str] | None = None, sources: list[dict] | None
     for src in surface_sources() if sources is None else sources:
         found, why = _home(src, pages)
         rows.append({**src, "page": _HOMES[src["class"]][0], "home": int(found), "why": why,
-                     "default": _shown(src["class"], src["value"]),
+                     "default": _shown_default(src["class"], src["value"]),
                      "exempt": SURFACE_EXEMPT.get((src["class"], src["id"]))})
     return sorted(rows, key=lambda r: (r["class"], r["id"]))
 

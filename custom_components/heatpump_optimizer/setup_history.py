@@ -18,9 +18,9 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from . import const, dhw_schedule, heat_energy, issues, presets, process_plant, pump_mode
-from .const import finite_float
+from .const import TEMPERATURE_UNIT_TO_C, finite_float
 from .entry_config import EntryConfig
-from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit
+from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, temperature_c
 from .mixing_valve import is_throttling
 from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors, speak
 from .thermal_model import ThermalParameters, on_threshold_kw, probe_install
@@ -63,11 +63,11 @@ def _steps(states: Sequence[Any], grid: np.ndarray) -> list[Any]:
 def _temperature(key: str, state: Any) -> float:
     if state is None:
         return np.nan
-    try:
-        value = normalize_temperature_c(float(state.state), state_unit(state))
-    except (TypeError, ValueError):
+    unit = state_unit(state)
+    if str(unit).strip() not in TEMPERATURE_UNIT_TO_C:
         return np.nan
-    return value if value is not None and plausible_c(key, value, state_unit(state)) else np.nan
+    value = temperature_c(state.state, unit)
+    return value if value is not None and plausible_c(key, value, unit) else np.nan
 
 
 def _on(state: Any) -> bool:

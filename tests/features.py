@@ -18388,13 +18388,13 @@ R.check(
     "unmasked observation is bit-identical to the old tracker",
     _pt_flat.peaks == [8.0],
 )
-_power = np.zeros(96)
-_power[92:96] = 6.0  # a 23:00 burst on a day starting at midnight
+_burst_power = np.zeros(96)
+_burst_power[92:96] = 6.0  # a 23:00 burst on a day starting at midnight
 _day_start = datetime(2026, 1, 14, 0, 0)
-_nf = _wfactors(_masked_ct, _day_start, _mwindows(_power, 60, 0.25).size)
-_cost_masked = _peak_cost(_power, np.zeros(96), PeakBilling(1.0, 10.0, 60, 0.25, 3,
+_nf = _wfactors(_masked_ct, _day_start, _mwindows(_burst_power, 60, 0.25).size)
+_cost_masked = _peak_cost(_burst_power, np.zeros(96), PeakBilling(1.0, 10.0, 60, 0.25, 3,
                           window_factors=_nf))
-_cost_flat = _peak_cost(_power, np.zeros(96), PeakBilling(1.0, 10.0, 60, 0.25, 3))
+_cost_flat = _peak_cost(_burst_power, np.zeros(96), PeakBilling(1.0, 10.0, 60, 0.25, 3))
 R.check(
     "the plan's peak term prices a night burst at the off-peak rate",
     0.0 < _cost_masked < _cost_flat
@@ -18405,10 +18405,10 @@ _ct_free_night = _CT(enabled=True, price_per_kw=30.0, peak_hours=((7.0, 19.0),),
                      offpeak_factor=0.0)
 R.check(
     "free off-peak hours make a night burst cost nothing in capacity",
-    _peak_cost(_power, np.zeros(96), PeakBilling(1.0, 10.0, 60, 0.25, 3,
+    _peak_cost(_burst_power, np.zeros(96), PeakBilling(1.0, 10.0, 60, 0.25, 3,
                window_factors=_wfactors(
                    _ct_free_night, _day_start,
-                   _mwindows(_power, 60, 0.25).size))) == 0.0,
+                   _mwindows(_burst_power, 60, 0.25).size))) == 0.0,
 )
 _pt_round = _PT.from_dict(_pt_night.as_dict())
 R.check(

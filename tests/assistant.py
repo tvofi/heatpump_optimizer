@@ -2146,7 +2146,7 @@ async def test_zones_suggestion() -> None:
             and "value_zones" not in assistant.suggest_structure((c.CONF_PRICE_WEIGHT,))["items"]["selector"]["object"]["fields"])
 
     def _typed_zones(zones):
-        return assistant.answer_from_structured({"format": "hpo-suggest/1", "items": [
+        return assistant.answer_from_structured({"format": _typed()["format"], "items": [
             {"key": key, "reason": "r", "value_zones": zones, "value_number": None}]})
 
     text = _typed_zones([{"label": "A", "area_m2": 10, "day_c": None, "rooms": [{"room": 1}, {"room": 3}]}])

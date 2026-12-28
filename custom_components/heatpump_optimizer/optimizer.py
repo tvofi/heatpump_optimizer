@@ -4850,12 +4850,12 @@ class HeatPumpOptimizer:
         # Gated on smart_write with a write entity (nothing else can actuate it, #4586), on the tank being a real store, and away
         # from manual pins: the pin-safety loop above has finished, and a hand-pinned day is not the day
         # to get clever with the valve.
+        has_pins = space_pins is not None or dhw_pins is not None
         if (
             self.model.params.mixing_valve_mode == mixing_valve.MODE_SMART_WRITE
             and self.model.params.valve_write_configured
             and self.model.params.buffer_is_store
-            and space_pins is None
-            and dhw_pins is None
+            and not has_pins
             and np.isfinite(result.objective_value)
         ):
             schedule = self._derive_hold_schedule(
@@ -4877,7 +4877,7 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
-        result.manual_pins_active = space_pins is not None or dhw_pins is not None
+        result.manual_pins_active = has_pins
         result.manual_released_space = sorted(released_space)
         result.manual_released_dhw = sorted(released_dhw)
         result.mode_blocked_space = bool(space_blocked)

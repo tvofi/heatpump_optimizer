@@ -538,9 +538,9 @@ DATA = {
 # ===========================================================================
 R.section("Sensors")
 
-sensors = collect(sensor)
-by_name = {display_name("sensor", s): s for s in sensors}
-R.check("all sensors are constructible", len(sensors) > 30, str(len(sensors)))
+sensor_entities = collect(sensor)
+by_name = {display_name("sensor", s): s for s in sensor_entities}
+R.check("all sensor_entities are constructible", len(sensor_entities) > 30, str(len(sensor_entities)))
 
 # #3616: the room list's two sensors exist only where a list is configured,
 # so the default roster above (no list) is their null control. Driven through
@@ -562,9 +562,9 @@ _room_by_key = {e._attr_translation_key: e for e in room_sensors}
 R.check(
     "a configured room list adds exactly the room average, spread and separability sensors; null "
     "control, the default roster with no list holds none of them",
-    len(_room_all) == len(sensors) + 3 and set(_room_by_key) == set(_room_keys)
-    and not any(e._attr_translation_key in _room_keys for e in sensors),
-    f"{len(_room_all)} vs {len(sensors)}: {sorted(_room_by_key)}",
+    len(_room_all) == len(sensor_entities) + 3 and set(_room_by_key) == set(_room_keys)
+    and not any(e._attr_translation_key in _room_keys for e in sensor_entities),
+    f"{len(_room_all)} vs {len(sensor_entities)}: {sorted(_room_by_key)}",
 )
 R.check(
     "the room sensors read the payload's rooms block: average in degC, spread in K, the dropped "
@@ -587,10 +587,10 @@ duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
 R.check(
     "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
     "step closes; null control, the default roster with the option off holds none",
-    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    len(_duty_all) == len(sensor_entities) + 1 and len(duty_sensors) == 1
     and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
-    and not any(e._attr_translation_key == "duty_step" for e in sensors),
-    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+    and not any(e._attr_translation_key == "duty_step" for e in sensor_entities),
+    f"{len(_duty_all)} vs {len(sensor_entities)}: {[e._attr_translation_key for e in duty_sensors]}",
 )
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): the second heat source diagnostic sensor exists only when
 # hybrid_source_enabled is on (null control leaves default 62 sensors untouched). Registered even
@@ -617,14 +617,14 @@ _hy_ref_fc._config = {"hybrid_source_enabled": True, "mixing_valve_mode": "none"
 _hy_ref_sensors = [e for e in collect(sensor, coordinator=_hy_ref_fc) if e._attr_translation_key == "hybrid_source"]
 R.check(
     "hybrid_source_enabled adds HybridSourceSensor on modelled and refused layouts; null control holds none",
-    len(_hy_sensor_all) == len(sensors) + 1 and len(hybrid_sensors) == 1
+    len(_hy_sensor_all) == len(sensor_entities) + 1 and len(hybrid_sensors) == 1
     and hybrid_sensors[0].entity_category == "diagnostic"
     and hybrid_sensors[0].native_value == "active"
     and hybrid_sensors[0].extra_state_attributes.get("freeze_reason") == "delivering"
     and len(_hy_ref_sensors) == 1 and _hy_ref_sensors[0].native_value == "refused"
     and _hy_ref_sensors[0].extra_state_attributes.get("refusal") == "hybrid_needs_valve"
-    and not any(e._attr_translation_key == "hybrid_source" for e in sensors),
-    f"{len(_hy_sensor_all)} vs {len(sensors)}: {[e._attr_translation_key for e in hybrid_sensors]}",
+    and not any(e._attr_translation_key == "hybrid_source" for e in sensor_entities),
+    f"{len(_hy_sensor_all)} vs {len(sensor_entities)}: {[e._attr_translation_key for e in hybrid_sensors]}",
 )
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
@@ -1638,7 +1638,7 @@ _documented = [
     and not _re.fullmatch(r"\|[\s|:-]+\|", line.strip())
     and line.split("|")[1].strip() != "Sensor"  # each group's own header row
 ]
-_expected_names = {display_name("sensor", s) for s in sensors}
+_expected_names = {display_name("sensor", s) for s in sensor_entities}
 R.check(
     "every sensor the platform builds has a row in the README, and every row "
     "is a sensor it builds",
@@ -1662,7 +1662,7 @@ R.check(
 
 R.check(
     "unique ids are unique",
-    len({s._attr_unique_id for s in sensors}) == len(sensors),
+    len({s._attr_unique_id for s in sensor_entities}) == len(sensor_entities),
 )
 
 # docs-removal-instructions (Bronze, #183): the README says how to remove the
@@ -7680,7 +7680,7 @@ for _display, _expected in (
 # the trap MONETARY + TOTAL_INCREASING already sprang here once. The table is
 # Home Assistant's own, mirrored in the stub.
 _impossible = []
-for _entity in sensors:
+for _entity in sensor_entities:
     _dc = getattr(_entity, "_attr_device_class", None)
     _sc = getattr(_entity, "_attr_state_class", None)
     if _dc is None or _sc is None:
@@ -10033,7 +10033,7 @@ R.check(
     and all(not row["empty"] for row in _gap_filled),
     repr(_gap_filled),
 )
-_gap_sensor = next(s for s in sensors if s._key == "sensor_gap_advisor")
+_gap_sensor = next(s for s in sensor_entities if s._key == "sensor_gap_advisor")
 R.check(
     "the sensor-gap advisor is a diagnostic sensor",
     _gap_sensor._key == "sensor_gap_advisor"
@@ -11131,7 +11131,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive(coro):
+def _drive_step(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11295,8 +11295,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive(
+    _thermal_schema = _drive_step(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _drive_step(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -14336,7 +14336,7 @@ _expected_disabled = {
 }
 _actually_disabled = {
     s._key
-    for s in sensors
+    for s in sensor_entities
     if not registry_default(s)
 }
 R.check(
@@ -14540,7 +14540,7 @@ R.check(
 # the card's ``plan_`` run alongside the five other card-addressed sensors --
 # a card-resolved family whose object ids have to sort together, which a
 # ``dhw_`` object id cannot do.
-_dhw_keyed = [s for s in sensors if s._key.startswith("dhw")]
+_dhw_keyed = [s for s in sensor_entities if s._key.startswith("dhw")]
 R.check(
     "the hot-water domain is the nine dhw-keyed sensors",
     len(_dhw_keyed) == 9,
@@ -14577,7 +14577,7 @@ for _display, _new_id, _uid in (
 # --- D8-04 (#175): the headline family shares one category -----------------
 _stat_family = {
     s._key: getattr(s, "_attr_entity_category", None)
-    for s in sensors
+    for s in sensor_entities
     if (getattr(s, "extra_state_attributes", None) or {}).get("stat_kind")
 }
 R.check(
@@ -14669,7 +14669,7 @@ _expected_diagnostic = {
 }
 _actually_diagnostic = {
     s._key
-    for s in sensors
+    for s in sensor_entities
     if getattr(s, "_attr_entity_category", None) == EntityCategory.DIAGNOSTIC
 }
 R.check(
@@ -16253,7 +16253,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
+    [("sensor", s) for s in (*sensor_entities, *room_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -16524,7 +16524,7 @@ R.check(
 # drifting away from it.
 _FAM_ACC_OUTSIDE = sorted(
     s._attr_translation_key
-    for s in sensors
+    for s in sensor_entities
     if isinstance(s, sensor._AccumulatingSensor)
     and s._attr_translation_key
     not in {k for _m in _FAM_FAMILIES.values() for _p, k in _m}
@@ -16773,7 +16773,7 @@ for _stat_suffix in (
     _derived = _plan_id.replace("_plan_space_heating", _stat_suffix)
     R.check(
         f"the card's suffix derivation for {_stat_suffix} stays valid",
-        _derived in {s.entity_id for s in sensors},
+        _derived in {s.entity_id for s in sensor_entities},
         _derived,
     )
 
@@ -16940,7 +16940,7 @@ for _kind, _current in (
     ("dhw", "_plan_dhw_heating"),
 ):
     _derived_live = [
-        s.entity_id for s in sensors
+        s.entity_id for s in sensor_entities
         if s.entity_id.endswith(_current)
     ]
     R.check(
@@ -17027,12 +17027,12 @@ R.check(
 )
 R.check(
     "no sensor claims the retired solar_radiation unique id",
-    not [s for s in sensors if s._attr_unique_id.endswith("_solar_radiation")],
+    not [s for s in sensor_entities if s._attr_unique_id.endswith("_solar_radiation")],
 )
 R.check(
     "the sensor platform builds 62 entities, the model status and the predicted indoor temperature included",
-    len(sensors) == 62,
-    str(len(sensors)),
+    len(sensor_entities) == 62,
+    str(len(sensor_entities)),
 )
 R.check(
     "the survivor still publishes the shared irradiance value",
@@ -17149,7 +17149,7 @@ R.check(
 )
 _missing_precision = sorted(
     s._key
-    for s in sensors
+    for s in sensor_entities
     if getattr(s, "_attr_native_unit_of_measurement", None)
     and getattr(s, "_attr_suggested_display_precision", None) is None
     and s._attr_native_unit_of_measurement not in ("Hz",)
@@ -17783,15 +17783,15 @@ R.check(
 # instead of dead-ending a user's setup. The slider spans below are the
 # schema's own (target 15-28, min 14-25, max 18-28, day 16-26, night
 # 15-24, all at 0.5 °C steps).
-def _steps(lo, hi):
+def _temp_steps(lo, hi):
     return [round(lo + 0.5 * i, 2) for i in range(int(round((hi - lo) / 0.5)) + 1)]
 
 
-_target_pos = _steps(15, 28)
-_min_pos = _steps(14, 25)
-_max_pos = _steps(18, 28)
-_day_pos = _steps(16, 26)
-_night_pos = _steps(15, 24)
+_target_pos = _temp_steps(15, 28)
+_min_pos = _temp_steps(14, 25)
+_max_pos = _temp_steps(18, 28)
+_day_pos = _temp_steps(16, 26)
+_night_pos = _temp_steps(15, 24)
 _unsatisfiable = []
 for _mn in _min_pos:
     for _mx in _max_pos:
@@ -53134,8 +53134,13 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads heat_energy.meter_of(coord).earned for the set-up check page; learns no parameter'),
+    ('setup_history.py', 'async_evidence'): ('non_parameter', 'reads ten days of recorded states for the set-up check; learns no parameter'),
+    ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes or clears set-up check repair issues; learns no parameter'),
+    ('setup_history.py', 'async_report'): ('non_parameter', 'runs the pure set-up check over recorded evidence for the page; learns no parameter'),
     ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
@@ -53416,7 +53421,7 @@ R.check(
 # #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
 _r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 _r12_all_sensors = {
-    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+    type(_e): _e for _e in (*sensor_entities, *_room_all, *duty_sensors, *hybrid_sensors)
 }.values()
 
 
