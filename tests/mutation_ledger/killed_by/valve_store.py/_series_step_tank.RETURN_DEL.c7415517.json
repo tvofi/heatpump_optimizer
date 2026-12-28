@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_series_step_tank RETURN_DEL c7415517",
+  "killed_by": "tests/features_model.py",
+  "old": "    return np.where((tank_c < lift_c) & (alpha > 1.0), tank_c - (_circuit_total(q_st0s) * dt_hours / c_buf) * phi2, tank_c)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

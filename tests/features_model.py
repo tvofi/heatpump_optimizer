@@ -1357,6 +1357,44 @@ R.check(
     f"bounded {float(_hy_tb[0] + _hy_tb[1])} want {_hy_tb_want}",
 )
 
+# Stiff series step (alpha > 2): exponential step-averaging keeps tank_out monotonic and below max(flow_set, tank_in).
+_hy_stiff_p = _hy_params(False, design_dt=15.0, litres=500.0)
+_hy_stiff_p.max_electrical_power = 8.0
+_hy_stiff_p.heat_loss_coefficient = 0.25
+_hy_stiff_src = _hy_vs.SourceStep(12.0, None, 5.0)
+_hy_stiff_fl = _hy_vs.valve_flow_set(_hy_stiff_p, None, -15.5, _hy_stiff_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_stiff_p))
+_hy_stiff_tanks = (30.0, 32.0, 34.0, 35.0, 36.0)
+_hy_stiff_out0 = [
+    tc + 0.25 * float(_hy_vs.single_valve_rates(
+        _hy_stiff_p, tc, 29.96, 0.0, -15.5, _hy_stiff_p.heat_loss_coefficient, None, 0.25, _hy_stiff_src)[1])
+    for tc in _hy_stiff_tanks
+]
+_hy_stiff_outp = [
+    tc + 0.25 * float(_hy_vs.single_valve_rates(
+        _hy_stiff_p, tc, 29.96, 12.0, -15.5, _hy_stiff_p.heat_loss_coefficient, None, 0.25, _hy_stiff_src)[1])
+    for tc in _hy_stiff_tanks
+]
+_hy_stiff_p2 = _hy_params(True, design_dt=15.0, litres=500.0)
+_hy_stiff_p2.max_electrical_power = 8.0
+_hy_stiff_p2.heat_loss_coefficient = 0.25
+_hy_stiff_c2 = _hy_vs.buffer_capacity(_hy_stiff_p2)
+_hy_stiff_out2 = []
+for _tc in _hy_stiff_tanks:
+    _ql = _hy_vs.buffer_loss_kw(_hy_stiff_p2, _tc)
+    _sr, _sf, _, _ = _hy_vs.two_zone_lift(
+        _hy_stiff_p2, (29.96, 29.96, _tc), _hy_stiff_fl, 0.0, _ql, 0.25, _hy_stiff_src)
+    _hy_stiff_out2.append(_tc + 0.25 * float((-_sr - _sf - _ql) / _hy_stiff_c2))
+R.check(
+    "hybrid source at alpha > 2: tank_out is monotonic in tank_in and return water never "
+    "heats the store above max(flow_set, tank_in) in single- or two-zone valve steps",
+    all(_hy_stiff_out0[i] <= _hy_stiff_out0[i + 1] + 1e-9 for i in range(len(_hy_stiff_tanks) - 1))
+    and all(_hy_stiff_outp[i] <= _hy_stiff_outp[i + 1] + 1e-9 for i in range(len(_hy_stiff_tanks) - 1))
+    and all(_hy_stiff_out2[i] <= _hy_stiff_out2[i + 1] + 1e-9 for i in range(len(_hy_stiff_tanks) - 1))
+    and all(o <= max(_hy_stiff_fl, tc) + 1e-9 for tc, o in zip(_hy_stiff_tanks, _hy_stiff_out0))
+    and all(o <= max(_hy_stiff_fl, tc) + 1e-9 for tc, o in zip(_hy_stiff_tanks, _hy_stiff_out2)),
+    f"flow={_hy_stiff_fl:.2f} out0={[round(x,2) for x in _hy_stiff_out0]} outp={[round(x,2) for x in _hy_stiff_outp]} out2={[round(x,2) for x in _hy_stiff_out2]}",
+)
+
 # The single-zone step's balance: emitter heat is the store's share plus the
 # source's (invariant iii), and the tank pays only its share.
 _hy_p = _hy_params(False)
