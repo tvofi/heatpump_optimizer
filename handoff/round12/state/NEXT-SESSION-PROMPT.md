@@ -20,7 +20,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-TEXT-comments-production (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-comments-tooling (stage in-review, branch `handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms`): `git fetch origin handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-dev-docs (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-CLASS-CLOSE-PRODUCT (stage carries-open, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-CLASS-CLOSE-GOV (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-LEDGERED-SURVIVORS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -34,6 +34,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-EMITTER-CONDUCTANCE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-SLOW-DEVICE-FALLBACK (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CIRCULATION-PLANNING (stage in-progress, branch `handoff-wip/r12-fix-r12-owner-circulation-planning-comms`): `git fetch origin handoff-wip/r12-fix-r12-owner-circulation-planning-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-MERGE-METHODS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CARD-MODULES (stage carries-open, branch `handoff/r12-owner-card-modules`): `git fetch origin handoff/r12-owner-card-modules && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-DISINFECTION-CYCLE (stage in-progress, branch `handoff/r12-owner-disinfection-cycle`): `git fetch origin handoff/r12-owner-disinfection-cycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-PREP-PER-ROOM-DESIGNS (stage design): no branch pushed yet, so nothing to fetch
@@ -60,7 +61,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SIMPLIFY-P09 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P17 (stage in-progress, branch `handoff/r12-simplify-p17`): `git fetch origin handoff/r12-simplify-p17 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-ONE-ENGINE-CPU (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-actuation-feedback-P2 (stage in-progress, branch `handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms`): `git fetch origin handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-actuation-feedback-P2 (stage carries-open, branch `handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms`): `git fetch origin handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M7-STORE-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-EMITTER-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-ONE-ENGINE-P1 (stage in-review): no branch pushed yet, so nothing to fetch

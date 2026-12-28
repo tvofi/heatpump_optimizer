@@ -179,7 +179,7 @@ gantt
 | R12-CATCHUP-D2-M5 | F | 1 | done | - | opus/opus | - | Catch-up finder pass for D2.M5 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the roun... |  |
 | R12-CATCHUP-D6-M2 | F | 1 | done | - | opus/opus | - | Catch-up finder pass for D6.M2 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the roun... |  |
 | R12-CATCHUP-D14-M3M4 | F | 1 | done | - | opus/opus | - | Catch-up finder pass for D14.M3 and D14.M4 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed... |  |
-| R12-CLASS-CLOSE-PRODUCT | CORE | 9 | carries-open | #3744, #3748, #3749, #3757, #3762, #3764, #3768, #3774, #3783, #3784, #3789, #3790, #3796, #4732, #4736, #4740, #4742, #4743, #4745, #4746, #4749, #4750, #4751, #4755, #4761, #4763, #4767, #4772, **#4929**, **#4930** | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
+| R12-CLASS-CLOSE-PRODUCT | CORE | 9 | in-progress | #3744, #3748, #3749, #3757, #3762, #3764, #3768, #3774, #3783, #3784, #3789, #3790, #3796, #4732, #4736, #4740, #4742, #4743, #4745, #4746, #4749, #4750, #4751, #4755, #4761, #4763, #4767, #4772, **#4929**, **#4930** | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-CLOSE-GOV | IN | 10 | in-progress | #3313, #3314, #3369, #3637, #3656, #3706, #3746, #3747, #3755, #3756, #3758, #3761, #3777, #3778, #3787, #3922, #3961, #4560, #4611, #4616, #4621, #4622, #4623, #4624, #4625, #4626, #4627, #4628, #4629, #4631, #4632, #4633, #4635, #4636, #4639, #4645, #4677, #4730, #4731, #4733, #4734, #4735, #4737, #4738, #4739, #4753, #4759 | opus/opus | - | Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). |  |
 | R12-CLASS-R11-RESIDUE | IN | 1 | done | #3766, #3770, #3771, #3788, #3792 | opus/opus | - | Revision 5. |  |
 | R12-TRIAGE-FRICTION | IN | 1 | done | - | opus/opus | - | Revision 5. |  |
@@ -277,7 +277,7 @@ gantt
 | R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
 | R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-review | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
 | R12-OWNER-CIRCULATION-PLANNING | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), owner class, above the cap, design first. |  |
-| R12-OWNER-MERGE-METHODS | C | 2 | not-started | - | opus/- | - | At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead tim... |  |
+| R12-OWNER-MERGE-METHODS | C | 2 | in-progress | - | opus/- | - | At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead tim... |  |
 | R12-OWNER-CARD-MODULES | CORE | 2 | carries-open | - | opus/- | - | "do a feasibility study, and design and build it if feasible and truly more maintainable. |  |
 | R12-OWNER-DISINFECTION-CYCLE | CORE | 1 | in-progress | - | opus/- | - | Owner order 2026-12-25 (tvofi): a started disinfection must finish. |  |
 | R13-PREP-PER-ROOM-DESIGNS | IN | 1 | design | - | -/- | - | Preparation for round 13, owner: tvofi (order of 2026-12-25). |  |
@@ -313,7 +313,7 @@ gantt
 | R12-SIMPLIFY-P17 | CORE | 2 | in-progress | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE-CPU | CORE | 7 | in-progress | **#3794** | opus/opus | - | R12-ONE-ENGINE-CPU (plan/r12 revision 18). |  |
 | R12-OWNER-ARCHSCORE-RECALIBRATION | IN | 1 | done | - | opus/opus | - | R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). |  |
-| R12-SEAM-actuation-feedback-P2 | CORE | 3 | in-progress | #4402, #4403, **#4654**, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |
+| R12-SEAM-actuation-feedback-P2 | CORE | 3 | carries-open | #4402, #4403, **#4654**, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |
 | R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | in-progress | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
 | R12-OWNER-EMITTER-P3 | CORE | 5 | in-progress | - | opus/opus | - | R12-OWNER-EMITTER-P3 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE | CORE | 8 | not-started | - | opus/opus | - | R12-ONE-ENGINE (plan/r12 revision 18). |  |
