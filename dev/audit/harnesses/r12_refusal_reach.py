@@ -244,7 +244,10 @@ def main():
             bad = 0
             for f, st, null, reach, cut in plan:
                 if null.result()[0] or reach.result()[0]:
-                    bad = 1; print(f"REFUSED tool={f}: not green unmutated (null rc {null.result()[0]}, logged rc {reach.result()[0]})"); continue
+                    nrc, _, nout = null.result()
+                    lrc, _, lout = reach.result()
+                    tail = " | ".join(l[1:].strip() for l in (nout if nrc else lout).splitlines() if l.startswith("#") and l[1:].strip())[-240:]
+                    bad = 1; print(f"REFUSED tool={f}: not green unmutated (null rc {nrc}, logged rc {lrc}){f' ({tail})' if tail else ''}"); continue
                 hit = reach.result()[1]; left = 0
                 for x, c in zip(st, cut):
                     if c.result()[0] == 0:

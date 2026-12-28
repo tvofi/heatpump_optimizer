@@ -121,6 +121,12 @@ PINNED_PROGRAMS = "tools/ci/"                             # Its pathspec 'tools/
 SWEEP_ACTOR = "github-actions[bot]"   # gate-sweep.yml's github.token; ci.yml's refresh posts as it too.
 SELF_JOB = "sweep-self"               # The ci.yml job sweeping its own run from inside it (module doc).
 DEFER_STEP = "Defer: sources still running"   # The ci.yml prelude step a deferring run fails on (module doc).
+SLOW_RUNNER_JOB = "tests / coverage"
+SLOW_RUNNER_STEP = "SLOW_RUNNER: fail fast for single retry"
+SLOW_RUNNER_DOWNSTREAM = frozenset({
+    SLOW_RUNNER_JOB, "gate", "pr-contract / pr-contract", "tests / coverage-ratchet", SELF_JOB,
+})
+SLOW_RUNNER_CLEAN_CONCL = frozenset({None, "success", "skipped", "neutral", "cancelled"})
 
 
 class RateLimited(Exception):
@@ -166,6 +172,17 @@ def deferred(jobs):
     pre = next((j for j in jobs if j.get("name") == "prelude"), None)
     return bool(pre) and pre.get("conclusion") == "failure" and any(
         st.get("name") == DEFER_STEP and st.get("conclusion") == "failure" for st in pre.get("steps") or ())
+
+
+def slow_runner(jobs):
+    """Whether a run's latest listing shows `tests / coverage` failed on SLOW_RUNNER_STEP
+    with no unrelated code job failing (R12-OWNER-MERGE-METHODS single-retry guard)."""
+    cov = next((j for j in jobs if j.get("name") == SLOW_RUNNER_JOB), None)
+    if not (cov and cov.get("conclusion") == "failure" and any(
+            st.get("name") == SLOW_RUNNER_STEP and st.get("conclusion") == "failure"
+            for st in cov.get("steps") or ())):
+        return False
+    return not any(j.get("name") not in SLOW_RUNNER_DOWNSTREAM and j.get("conclusion") not in SLOW_RUNNER_CLEAN_CONCL for j in jobs)
 
 
 def latest_gate(jobs):
@@ -407,6 +424,20 @@ class Sweep:
             self.out(f"SWEEP re-ran the failed jobs of deferred run {r['id']} (attempt {r['run_attempt']}): "
                      "no source at the head is busy")
 
+    def retry_slow_runner(self, v):
+        """Re-run failed jobs ONCE when an attempt-1 completed run failed tests / coverage on
+        SLOW_RUNNER_STEP with no unrelated job failures. Hard-capped at run_attempt == 1."""
+        if (v.get("status") != "completed" or int(v.get("run_attempt") or 1) != 1
+                or v["id"] == self.caller or v["id"] in self.rerun_ids or v["id"] in self.deferred_ids):
+            return False
+        if not slow_runner(self.jobs_of(v["id"])):
+            return False
+        self.rerun_ids.add(v["id"])
+        self.post(f"repos/{self.repo}/actions/runs/{v['id']}/rerun-failed-jobs")
+        self.reruns += 1
+        self.out(f"SWEEP re-ran failed jobs of run {v['id']} (attempt 1, SLOW_RUNNER)")
+        return True
+
     def judge(self, run, gate, why, runs=()):
         """Re-run a completed, not-successful gate once, if its run is idle and has attempts left;
         a stale-pinned one is re-judged by a fresh run instead (module doc). A deferred run is
@@ -434,6 +465,9 @@ class Sweep:
         pr = self.pull_number = prs[0]["number"]
         runs = self.runs_at(head)
         self.undefer(runs, head)
+        if self.retry_slow_runner(v):
+            self.out(f"SWEEP-DONE run={run_id} reruns={self.reruns} dispatches={self.dispatches}")
+            return 0
         vg = self.gate_of(run_id)
         if not covers_newest(vg, runs):
             if self.completion(v, vg, runs):

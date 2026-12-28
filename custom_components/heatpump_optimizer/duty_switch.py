@@ -56,7 +56,7 @@ from weakref import WeakKeyDictionary
 from homeassistant.util import dt as dt_util
 
 from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
-from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
+from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
 from .inputs import read_dhw_running, reads_back, source_polls
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, load_mapping, save_held
@@ -713,6 +713,35 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
     space = list(result.power_schedule or [])
     dhw = (list(getattr(result, "dhw_power_schedule", None) or []) + [0.0] * len(space))[:len(space)]
     return duty_legs.plan_legs(space, dhw, getattr(result, "duty_floor_kw", None), rule, step_min)
+
+
+def _level_rule(rec: _Record | None, cfg: Any) -> duty_legs.LegRule:
+    if cfg is None:
+        return duty_legs.DEFAULT_RULE
+    return leg_rule(rec, cfg) if rec is not None else duty_legs.entry_rule(duty_legs.DEFAULT_RULE, cfg, duty_legs.IDLE, False)
+
+
+def _step_order(result: Any, i: int, rec: _Record | None, legs: tuple[Any, ...]) -> Any:
+    stamps = getattr(result, "timestamps", None) or ()
+    if rec is not None and rec.loaded and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i]:
+        return rec.order[1]
+    return legs[i]
+
+
+def heating_level_kw(result: Any, i: int, rec: _Record | None = None, cfg: Any = None) -> float | None:
+    """The level step ``i``'s heating leg runs at, kW: ``space + dhw`` on a split two-leg step (#4654, #4656),
+    matching ``duty_legs.delivered_space`` and ``heat_price.space_heat_cops``; else ``space`` (``None`` if absent)."""
+    legs = _plan_legs(result, _level_rule(rec, cfg), PLAN_STEP_MINUTES)
+    if i >= len(legs):
+        return None
+    s = finite_float(result.power_schedule[i])
+    dhw = getattr(result, "dhw_power_schedule", None) or ()
+    w = finite_float(dhw[i]) if i < len(dhw) else None
+    floor = getattr(result, "duty_floor_kw", None)
+    if s is not None and w is not None and len(_step_order(result, i, rec, legs)) == 2:
+        if planned_draw_runs(s, modulation_floor=floor) and planned_draw_runs(w, modulation_floor=floor):
+            return s + w
+    return s
 
 
 def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
