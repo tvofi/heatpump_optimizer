@@ -1,0 +1,2 @@
+baseline ref 'v99.99.99' is not fetched locally: fetch tags or pass --baseline
+exit=1
