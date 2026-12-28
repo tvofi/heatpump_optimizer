@@ -1,6 +1,11 @@
 {
   "job_id": "r12-post1500-w3-fix-learned-edits-4927-4928",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:53:55Z"
+  "updated_at": "2026-12-28T19:57:54Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-fix-learned-edits-4927-4928",
+    "refs/heads/probe/fix-learned-edits-91d8bca3"
+  ],
+  "note": "Done (handoff/r12-fix-learned-edits-4927-4928@7338107c49da, probe/fix-learned-edits-91d8bca3@55e5853d5e6d). All 7 un-landed edits fixed (#4927, #4928, heat_pump_cop_nominal, #4926 follow-ups) + P2 census wired (40/10/0 on 1z & 2z). features_model 758/758, features_dhw 104/104, config_flow_steps 1292/1292, structure lowered, mutant_run 20/20 PROOF; 31 added unpinned sites left for CI mutation-autofix."
 }
