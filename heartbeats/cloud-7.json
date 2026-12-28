@@ -1,14 +1,14 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T18:16:05Z",
+  "updated_at": "2026-12-28T18:20:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 1,
   "active_jobs": [
     "r12-post1500-ci-batch-r-r3",
-    "r12-post1500-w3-ci-4958-6b73fcb2"
+    "r12-post1500-w3-fix-batch-q-ag-r5-closures"
   ],
-  "load_avg": 1.91,
-  "mem_free_mb": 14904,
-  "note": "active=2"
+  "load_avg": 1.49,
+  "mem_free_mb": 13503,
+  "note": "done ci-4958; active=2 claimed=['r12-post1500-w3-fix-batch-q-ag-r5-closures']"
 }
