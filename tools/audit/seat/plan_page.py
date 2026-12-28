@@ -87,6 +87,8 @@ sys.path.insert(0, str(_SEAT))
 sys.path.insert(0, str(_SEAT.parents[1] / "plan"))
 import roster_lib  # noqa: E402 -- the one roster reader
 import replan  # noqa: E402 -- the one owner of plan.json and its freshness
+sys.path.insert(0, str(_SEAT.parents[1] / "ci"))
+import prelude  # noqa: E402 -- Track A/B/S admission predicates
 sys.path.insert(0, str(_SEAT.parent))
 import merge_throughput as mt  # noqa: E402 -- the flow board's computations
 import bottleneck_check  # noqa: E402 -- its alerts; 0.6, 0.7 and 2 h are also typed here
@@ -107,6 +109,27 @@ _DELIVERY_TITLE = re.compile(rf"\A({roster_lib.GROUP_NAME}):")
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 # The swimlanes' floor on a narrow screen: px per hour of timeline.
 LANE_MIN_PX_PER_HOUR = 6
+# Three-Route Hybrid routing (R12-OWNER-MERGE-METHODS), anchored to prelude.py.
+_TRACK_S_CLAIMS = frozenset({
+    "tests/golden/claimed_drift.txt",
+    "tests/golden/card_claimed_drift.txt",
+})
+_TRACK_S_POLICY_PREFIXES = ("dev/governance/rules/", "dev/governance/roles/")
+_TRACK_S_POLICY_FILES = frozenset({"CLAUDE.md"})
+_PROD_LANES = frozenset({
+    "CORE", "CO", "LE", "UX", "Core", "Learner", "Product UX",
+    "Solver", "DHW", "Actuation",
+})
+_BATCH_BRANCH = re.compile(
+    r"(?:^|/)(?:r\d+-)?batch-([a-z0-9][a-z0-9-]*?)(?:-r\d+|-v\d+.*)?$", re.I)
+_BATCH_TITLE = re.compile(
+    r"\b((?:Tools\s+)?Batch\s+[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\b")
+_TRACK_LABELS = {
+    "A": "Track A (LIGHT)",
+    "B": "Track B (Batch)",
+    "S": "Track S (Serial)",
+}
+_BATCH_PALETTE_SIZE = 6
 
 
 def _t(s: str) -> dt.datetime:
@@ -211,6 +234,166 @@ def _plain_key(key: list) -> str:
 def _wave_text(wave) -> str:
     """A group's wave for a tooltip or attribute: a dash when it has none."""
     return "—" if wave is None else str(wave)
+
+
+def _norm_track(raw) -> str | None:
+    if not isinstance(raw, str):
+        return None
+    val = raw.strip().upper().removeprefix("TRACK ").strip()
+    return val if val in _TRACK_LABELS else None
+
+
+def group_track(entry: dict, pg: dict | None = None) -> str:
+    """Route a group under the Three-Route Hybrid Policy (R12-OWNER-MERGE-METHODS).
+
+    Reads `tools/ci/prelude.py` predicates as the single source of truth:
+    Track S (mandatory serial exception) for budget raises, code-owned policy
+    paths, `.github/`, golden claim files, or owner-gated work; Track B
+    (bounded joined batch) for production files or `tests/`/`tools/coverage/`
+    that trigger `coverage`; Track A (fast-path `LIGHT`) otherwise.
+    """
+    explicit = _norm_track((pg or {}).get("track")) or _norm_track(entry.get("track"))
+    if explicit:
+        return explicit
+    files = [str(p) for p in (*(entry.get("files") or []), *(entry.get("hot_files") or [])) if p]
+    if entry.get("owner_gate") or any(
+            p.endswith("_budgets.json") or p in _TRACK_S_CLAIMS
+            or p in _TRACK_S_POLICY_FILES or p.startswith(_TRACK_S_POLICY_PREFIXES)
+            or p.startswith(prelude.NEVER_LIGHT) for p in files):
+        return "S"
+    cov_prefixes = prelude.LIGHT_LANES["coverage"][1]
+    if any(p.startswith(prelude.PRODUCTION_PREFIXES) or p in prelude.PRODUCTION_FILES
+           or p.startswith(cov_prefixes) for p in files):
+        return "B"
+    if not files and (entry.get("kind") == "feature" or entry.get("lane") in _PROD_LANES):
+        return "B"
+    return "A"
+
+
+def _fmt_batch_label(raw: str) -> str:
+    s = str(raw).strip()
+    if not s:
+        return ""
+    if s.lower().startswith(("batch ", "tools batch ")) or (s.startswith("B") and s[1:].isdigit()):
+        return s
+    if s.isdigit():
+        return f"B{s}"
+    return f"Batch {s.upper()}"
+
+
+def resolve_batches(roster: dict, plan: dict, snap: dict | None,
+                    rows: list) -> tuple[list[dict], dict[str, dict]]:
+    """Collect visual merge batches from PR titles, roster fields, and `plan.json`.
+
+    Solo single-group `plan.json` batches with no explicit name stay unbatched
+    so the chart highlights genuine multi-group or named batches without noise.
+    Returns `(batches, batch_by_group)` over scheduled open rows.
+    """
+    row_by_g = {r["g"]: r for r in rows}
+    sched = {r["g"] for r in rows if r["st"] != "done" and r["start"]}
+    if not sched:
+        return [], {}
+    G = roster_lib.groups_of(roster) if roster else {}
+    claimed: set[str] = set()
+    raw_batches: list[dict] = []
+
+    def _add(label: str, members: list[str], at: str | None = None,
+             pr: str | None = None, track: str | None = None,
+             order: int | None = None, source: str = "plan") -> None:
+        mems = sorted(g for g in dict.fromkeys(members) if g in sched and g not in claimed)
+        if not mems:
+            return
+        claimed.update(mems)
+        raw_batches.append({
+            "label": label, "members": mems, "at": at, "pr": pr,
+            "explicit_track": _norm_track(track), "explicit_order": order,
+            "source": source,
+        })
+
+    # 1. Open batch PRs naming >= 2 scheduled open groups in their title.
+    for p in sorted((snap or {}).get("open_prs") or [], key=lambda x: x.get("number", 0)):
+        title = p.get("title") or ""
+        bm = _BATCH_TITLE.search(title)
+        if not bm:
+            continue
+        named = [m for m in _GROUP_ID.findall(title) if m in sched and m not in claimed]
+        if len(dict.fromkeys(named)) >= 2:
+            _add(bm.group(1), named, pr=f"#{p['number']}", source="pr")
+
+    # 2. Explicit roster `batch`/`batch_id` fields, or >= 2 open groups sharing a batch branch.
+    by_roster_batch: dict[str, list[str]] = {}
+    by_branch_batch: dict[str, list[str]] = {}
+    for g in sorted(sched):
+        if g in claimed or g not in G:
+            continue
+        entry = G[g]
+        eb = entry.get("batch") or entry.get("batch_id")
+        if eb:
+            by_roster_batch.setdefault(_fmt_batch_label(str(eb)), []).append(g)
+            continue
+        br = (entry.get("resume") or {}).get("branch") or ""
+        m = _BATCH_BRANCH.search(br)
+        if m:
+            by_branch_batch.setdefault(_fmt_batch_label(m.group(1)), []).append(g)
+    for lab, mems in sorted(by_roster_batch.items()):
+        _add(lab, mems, source="roster")
+    for lab, mems in sorted(by_branch_batch.items()):
+        if len(mems) >= 2:
+            _add(lab, mems, source="roster")
+
+    # 3. Multi-group or explicitly named batches from `plan.json`.
+    for b in plan.get("batches") or []:
+        mems = [g for g in (b.get("groups") or []) if g in sched and g not in claimed]
+        explicit_name = b.get("label") or b.get("name")
+        if len(mems) >= 2 or (mems and (explicit_name or b.get("pr"))):
+            lab = _fmt_batch_label(str(explicit_name or b.get("id", "")))
+            pr_val = b.get("pr")
+            pr_str = (f"#{pr_val}" if isinstance(pr_val, int) else (str(pr_val) if pr_val else None))
+            _add(lab, mems, at=b.get("at"), pr=pr_str,
+                 track=b.get("track"), order=b.get("order"), source="plan")
+
+    if not raw_batches:
+        return [], {}
+
+    batches: list[dict] = []
+    for rb in raw_batches:
+        mems = rb["members"]
+        finishes = [row_by_g[g]["finish"] for g in mems if row_by_g[g].get("finish")]
+        at = rb["at"] or (max(finishes) if finishes else None)
+        tracks = {row_by_g[g].get("track", "B") for g in mems}
+        if rb["explicit_track"]:
+            trk = rb["explicit_track"]
+            mixed = len(tracks) > 1
+            trk_lab = _TRACK_LABELS[trk]
+        elif "S" in tracks:
+            trk, mixed = "S", len(tracks) > 1
+            trk_lab = "Track S (Serial split)" if len(mems) > 1 else _TRACK_LABELS["S"]
+        elif "B" in tracks:
+            trk, mixed = "B", "A" in tracks
+            trk_lab = "Track B (mixed A+B)" if mixed else _TRACK_LABELS["B"]
+        else:
+            trk, mixed = "A", False
+            trk_lab = _TRACK_LABELS["A"]
+        waves = sorted({row_by_g[g]["wave"] for g in mems if row_by_g[g].get("wave") is not None})
+        batches.append({
+            "label": rb["label"], "members": mems, "at": at, "pr": rb["pr"],
+            "track": trk, "track_label": trk_lab, "mixed": mixed,
+            "waves": waves, "source": rb["source"], "explicit_order": rb["explicit_order"],
+        })
+
+    batches.sort(key=lambda b: (
+        b["explicit_order"] if b["explicit_order"] is not None else 999999,
+        b["at"] or "",
+        b["label"],
+    ))
+    by_group: dict[str, dict] = {}
+    for idx, b in enumerate(batches):
+        b["order"] = idx + 1
+        b["key"] = f"batch-{idx + 1}"
+        b["color_idx"] = idx % _BATCH_PALETTE_SIZE
+        for g in b["members"]:
+            by_group[g] = b
+    return batches, by_group
 
 
 def build_rows(roster: dict, plan: dict, snap: dict) -> list:
@@ -323,6 +506,8 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
             "part": bool(part),
             # An owner-stated price is the owner's word, not a measurement: the row says so.
             "owner_priced": bool(pg.get("owner_priced")),
+            "track": group_track(entry, pg),
+            "plan_batch": pg.get("batch"),
             "wave": None if g in done else pg["wave"],
             "start": None if g in done else pg["start"],
             "finish": None if g in done else pg["finish"]})
@@ -376,12 +561,37 @@ def time_axis(plan: dict) -> tuple[dt.datetime, dt.datetime]:
            for _ in [0] if plan["summary"].get("post_closure_finish")])
 
 
-def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, int]:
+def _pill_layout(items: list[tuple[float, str, object]], max_x: float,
+                 px_per_char: float = STAMP_LABEL_PX_PER_CHAR,
+                 pad: float = 8.0, min_x: float = 0.0) -> list[tuple[float, int, str, str, float, object]]:
+    """Collision-free multi-row placement for axis pills: `[(tx, row, label, anchor, lx, payload)]`."""
+    placed: list[list[tuple[float, float]]] = []
+    out = []
+    for x, label, payload in sorted(items, key=lambda it: (it[0], it[1])):
+        width = len(label) * px_per_char + pad
+        if x + 3 + width > max_x and x - 3 - width >= min_x:
+            anchor, tx, span_l, span_r = "end", x - 3, x - 3 - width, x
+        else:
+            tx_start = max(min_x, x + 3)
+            anchor, tx, span_l, span_r = "start", tx_start, tx_start - 2, tx_start + width
+        row = next((i for i, ivs in enumerate(placed)
+                    if all(b <= span_l or span_r <= a for a, b in ivs)), len(placed))
+        if row == len(placed):
+            placed.append([])
+        placed[row].append((span_l, span_r))
+        out.append((tx, row, label, anchor, x, payload))
+    return out
+
+
+def swimlanes(plan: dict, rows: list, pauses: list | None = None,
+              batches: list[dict] | None = None,
+              batch_by_group: dict[str, dict] | None = None) -> tuple[str, int]:
     """The SVG chart on the plan's time axis; and how many critical-path links
     it draws (a link crossing more than one lane or two hours is left to the
     ◆ marks and the caption). `pauses` (default: the plan's own
     `capacity.pauses`) are shaded across every lane, each labelled with its
-    reason: no seat runs inside one."""
+    reason: no seat runs inside one. Wave markers and multi-group/named batch
+    brackets are drawn when present and omitted cleanly otherwise."""
     now, end = time_axis(plan)
     slots = plan["generated"]["caps"]["slots"]
     span_h = max(1.0, (end - now).total_seconds() / 3600)
@@ -394,11 +604,15 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
     def px(t: dt.datetime) -> float:
         return LW + (t - now).total_seconds() / 3600 / span_h * (W - LW - 20)
 
+    if batches is None or batch_by_group is None:
+        batches, batch_by_group = resolve_batches({}, plan, None, rows)
+
     segs_of = {n: [(_t(a), _t(b)) for a, b in g["segments"]]
                for n, g in plan["groups"].items() if g.get("segments")}
     open_rows = [dict(r, s=_t(r["start"]), f=_t(r["finish"]),
                       segs=segs_of.get(r["g"]) or [(_t(r["start"]), _t(r["finish"]))])
                  for r in rows if r["st"] != "done" and r["start"]]
+    open_set = {r["g"] for r in open_rows}
     lanes = list(replan.LANES) + sorted({r["lane"] for r in open_rows} - set(replan.LANES))
     tracks_of: dict = {lane: [] for lane in lanes}
     for r in open_rows:
@@ -408,7 +622,12 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                 break
         else:
             tracks_of[r["lane"]].append([r])
-    parts, ypos, y = [], {}, 34 + 52 + 6
+
+    wave_items = [w for w in (plan.get("waves") or [])
+                  if w.get("opens") and any(g in open_set for g in (w.get("groups") or []))]
+    wave_strip_h = 22 if wave_items else 0
+    wave_y = 34 + 52 + 6
+    parts, ypos, y = [], {}, wave_y + wave_strip_h
     # Occupancy: groups in flight each hour against the slot cap, from the
     # plan's own start and finish -- the constraint made visible, not re-run.
     occ = [(now + dt.timedelta(hours=h),
@@ -440,8 +659,43 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                  f'<text x="10" y="62" class="tick">cap {slots}</text>')
     for t, gx, tx, anchor in plan_phases.time_axis_ticks(now, span_h * 3600, LW, W, right_pad=20):
         a_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
-        parts.append(f'<line x1="{gx:.1f}" y1="{y}" x2="{gx:.1f}" y2="__H__" class="grid"/>'
+        parts.append(f'<line x1="{gx:.1f}" y1="{wave_y}" x2="{gx:.1f}" y2="__H__" class="grid"/>'
                      f'<text x="{tx:.1f}" y="14" class="tick"{a_attr}>{t.strftime("%a %Hh")}</text>')
+    if wave_items:
+        parts.append(f'<rect x="0" y="{wave_y}" width="{W}" height="{wave_strip_h - 4}" class="waveband"/>'
+                     f'<text x="10" y="{wave_y + 13}" class="tick">waves</text>')
+        placed_w: list[tuple[float, float]] = []
+        drawn_wx: set[int] = set()
+        for w in sorted(wave_items, key=lambda x: (_t(x["opens"]), x["wave"])):
+            wx = px(_t(w["opens"]))
+            if wx < LW - 1 or wx > W - 18:
+                continue
+            rx_key = round(wx)
+            wlabel = f'W{w["wave"]}'
+            wopens = _when(w["opens"])
+            wdrains = _when(w["drains"]) if w.get("drains") else "—"
+            wgroups = ", ".join(short(g) for g in (w.get("groups") or []) if g in open_set)
+            wbatches = ", ".join(f"B{b}" for b in (w.get("batch") or [])) or "—"
+            wstamp = w.get("stamp") or "—"
+            if rx_key not in drawn_wx and wx > LW + 1:
+                drawn_wx.add(rx_key)
+                parts.append(f'<line x1="{wx:.1f}" y1="{wave_y}" x2="{wx:.1f}" y2="__H__" '
+                             f'class="waveline"/>')
+            cw = len(wlabel) * 6.0 + 8.0
+            cx = min(wx + 2.0, W - 2.0 - cw)
+            if cx >= LW and all(b <= cx - 2.0 or cx + cw + 2.0 <= a for a, b in placed_w):
+                placed_w.append((cx, cx + cw))
+                parts.append(
+                    f'<g class="wavemk" data-wlabel="Wave {w["wave"]}" data-wopens="{wopens}" '
+                    f'data-wdrains="{wdrains}" data-wcount="{len(w.get("groups") or [])}" '
+                    f'data-wbatches="{html.escape(wbatches)}" data-wstamp="{html.escape(wstamp)}">'
+                    f'<title>Wave {w["wave"]}: opens {wopens}, drains {wdrains}, '
+                    f'{len(w.get("groups") or [])} group(s), batches {html.escape(wbatches)}, '
+                    f'stamp {html.escape(wstamp)} ({html.escape(wgroups[:140])})</title>'
+                    f'<rect x="{cx:.1f}" y="{wave_y + 2}" width="{cw:.1f}" height="14" rx="3" '
+                    f'class="wavechip"/>'
+                    f'<text x="{cx + 4:.1f}" y="{wave_y + 12}" class="wavelab">{wlabel}</text></g>')
+
     lane_idx = {}
     for li, lane in enumerate(lanes):
         lane_idx[lane] = li
@@ -455,18 +709,42 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                 yy = y + 6 + i * (RH + 6)
                 ypos[r["g"]] = (x0, x1, yy + RH / 2)
                 name, w = short(r["g"]), max(x1 - x0, 4)
+                bi = batch_by_group.get(r["g"])
+                trk_code = r.get("track", "B")
+                trk_lab = _TRACK_LABELS.get(trk_code, _TRACK_LABELS["B"])
+                has_stripe = bool(bi and w >= 6)
                 # A label stays inside its bar, cut to fit, or is not drawn:
                 # text outside a box reads as naming the next bar along.
-                pad_l = 14 if r["crit"] else 5
+                stripe_pad = 4 if has_stripe else 0
+                pad_l = (14 if r["crit"] else 5) + stripe_pad
                 room = int((w - (pad_l + 4)) / 6.6)
                 txt = name if room >= len(name) else (name[:room - 1] + "…" if room >= 4 else "")
                 when = r["s"].strftime("%a %d %b %H:%M")
+                b_attrs = ""
+                b_title = f", {trk_lab}"
+                if bi:
+                    b_at = _when(bi["at"]) if bi.get("at") else "—"
+                    b_mems = ", ".join(short(m) for m in bi["members"])
+                    b_pr = bi.get("pr") or "—"
+                    b_attrs = (
+                        f' data-batch="{html.escape(bi["key"])}"'
+                        f' data-batch-label="{html.escape(bi["label"])}"'
+                        f' data-batch-order="#{bi["order"]}"'
+                        f' data-batch-at="{html.escape(b_at)}"'
+                        f' data-batch-track="{html.escape(bi["track_label"])}"'
+                        f' data-batch-members="{html.escape(b_mems)}"'
+                        f' data-batch-pr="{html.escape(b_pr)}"'
+                    )
+                    b_title = (f', {bi["label"]} (#{bi["order"]}, {bi["track_label"]}, '
+                               f'target {b_at}, members: {b_mems})')
                 parts.append(
-                    f'<g class="grp" data-st="{r["st"]}" data-part="{int(r["part"])}" data-name="{html.escape(name)}" '
-                    f'data-state="{html.escape(r["label"])}" data-start="{when}" '
-                    f'data-eta="{r["finish"]}" data-wave="{_wave_text(r["wave"])}">'
-                    f'<title>{r["g"]}: {html.escape(r["label"])}, starts {when}, '
-                    f'ETA {r["finish"] or "—"}, wave {_wave_text(r["wave"])}</title>')
+                    f'<g class="grp" data-st="{r["st"]}" data-part="{int(r["part"])}" '
+                    f'data-name="{html.escape(name)}" data-state="{html.escape(r["label"])}" '
+                    f'data-start="{when}" data-eta="{r["finish"]}" '
+                    f'data-wave="{_wave_text(r["wave"])}" data-track-code="{trk_code}" '
+                    f'data-track="{html.escape(trk_lab)}"{b_attrs}>'
+                    f'<title>{r["g"]}: {html.escape(r["label"])}{html.escape(b_title)}, '
+                    f'starts {when}, ETA {r["finish"] or "—"}, wave {_wave_text(r["wave"])}</title>')
                 if w < 16:  # widen a narrow bar's hover target, not the bar
                     parts.append(f'<rect x="{x0 - 3:.1f}" y="{yy}" width="{w + 8:.1f}" '
                                  f'height="{RH}" fill="transparent"/>')
@@ -477,13 +755,87 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                     parts.append(f'<rect x="{sx0:.1f}" y="{yy}" width="{max(sx1 - sx0, 4):.1f}" '
                                  f'height="{RH}" rx="3" '
                                  f'class="bar {r["st"]}{" crit" if r["crit"] else ""}"/>')
+                if has_stripe:
+                    parts.append(f'<rect x="{x0 + 0.5:.1f}" y="{yy + 1}" width="3.5" '
+                                 f'height="{RH - 2}" rx="1.5" class="bstripe bc-{bi["color_idx"]}"/>')
                 if r["crit"]:
-                    parts.append(f'<text x="{x0 + 3:.1f}" y="{yy + 16}" class="critmark">◆</text>')
+                    parts.append(f'<text x="{x0 + 3 + stripe_pad:.1f}" y="{yy + 16}" '
+                                 f'class="critmark">◆</text>')
                 if txt:
                     parts.append(f'<text x="{x0 + pad_l:.1f}" y="{yy + 16}" class="barlab">'
                                  f'{html.escape(txt)}</text>')
                 parts.append("</g>")
         y += h + 4
+
+    lanes_y = y
+    batch_layer: list[str] = []
+    batch_pill_items: list[tuple[float, str, object]] = []
+    batch_ymax: dict[str, float] = {}
+    for bi in batches:
+        mem_pos = [ypos[g] for g in bi["members"] if g in ypos]
+        if not mem_pos:
+            continue
+        bx = (min(W - 22.0, max(float(LW) + 4.0, px(_t(bi["at"]))))
+              if bi.get("at") else max(m[1] for m in mem_pos))
+        y_min = min(m[2] for m in mem_pos)
+        y_max = max(m[2] for m in mem_pos)
+        batch_ymax[bi["key"]] = y_max
+        b_at = _when(bi["at"]) if bi.get("at") else "—"
+        b_mems = ", ".join(short(m) for m in bi["members"])
+        b_waves = ", ".join(f"w{w}" for w in bi["waves"]) or "—"
+        b_pr = bi.get("pr") or "—"
+        if len(mem_pos) >= 2:
+            segs = [f"M{bx:.1f},{y_min:.1f} L{bx:.1f},{y_max:.1f}"]
+            dots = []
+            for _, mx1, my in mem_pos:
+                tx0 = min(mx1, bx - 4.0) if abs(bx - mx1) < 2.0 else mx1
+                segs.append(f"M{tx0:.1f},{my:.1f} L{bx:.1f},{my:.1f}")
+                dots.append(f'<circle cx="{bx:.1f}" cy="{my:.1f}" r="2.8" '
+                            f'class="bnode bc-{bi["color_idx"]}"/>')
+            batch_layer.append(
+                f'<g class="batch-conn bc-{bi["color_idx"]}" data-batch="{html.escape(bi["key"])}" '
+                f'data-batch-label="{html.escape(bi["label"])}" data-batch-order="#{bi["order"]}" '
+                f'data-batch-at="{html.escape(b_at)}" data-batch-track="{html.escape(bi["track_label"])}" '
+                f'data-batch-members="{html.escape(b_mems)}" data-batch-waves="{html.escape(b_waves)}" '
+                f'data-batch-pr="{html.escape(b_pr)}">'
+                f'<title>{html.escape(bi["label"])} (merge #{bi["order"]} · {html.escape(bi["track_label"])}): '
+                f'target {b_at}, waves {b_waves}, PR {html.escape(b_pr)} — '
+                f'{html.escape(b_mems)}</title>'
+                f'<path d="{" ".join(segs)}" class="brail"/>' + "".join(dots) + "</g>")
+        batch_pill_items.append((bx, bi["label"], bi))
+
+    stamp_base_y = lanes_y
+    if batch_pill_items:
+        parts.append(f'<text x="10" y="{lanes_y + 14}" class="tick">batches</text>')
+        placed_b = _pill_layout(batch_pill_items, max_x=W - 2, px_per_char=6.4,
+                                pad=10.0, min_x=float(LW))
+        for tx, row, blab, anchor, lx, bi in placed_b:
+            by = lanes_y + 14 + row * 15
+            bw = len(blab) * 6.4 + 8.0
+            rx = (tx - bw + 3.0) if anchor == "end" else (tx - 3.0)
+            a_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
+            b_at = _when(bi["at"]) if bi.get("at") else "—"
+            b_mems = ", ".join(short(m) for m in bi["members"])
+            b_waves = ", ".join(f"w{w}" for w in bi["waves"]) or "—"
+            b_pr = bi.get("pr") or "—"
+            stem_top = batch_ymax.get(bi["key"], float(lanes_y))
+            batch_layer.append(
+                f'<g class="batchpill bc-{bi["color_idx"]}" data-batch="{html.escape(bi["key"])}" '
+                f'data-batch-label="{html.escape(bi["label"])}" data-batch-order="#{bi["order"]}" '
+                f'data-batch-at="{html.escape(b_at)}" data-batch-track="{html.escape(bi["track_label"])}" '
+                f'data-batch-members="{html.escape(b_mems)}" data-batch-waves="{html.escape(b_waves)}" '
+                f'data-batch-pr="{html.escape(b_pr)}">'
+                f'<title>{html.escape(bi["label"])} (merge #{bi["order"]} · {html.escape(bi["track_label"])}): '
+                f'target {b_at}, waves {b_waves}, PR {html.escape(b_pr)} — '
+                f'{html.escape(b_mems)}</title>'
+                f'<line x1="{lx:.1f}" y1="{stem_top:.1f}" x2="{lx:.1f}" y2="{by - 10:.1f}" '
+                f'class="bstem"/>'
+                f'<rect x="{rx:.1f}" y="{by - 10}" width="{bw:.1f}" height="13" rx="3" '
+                f'class="bpillbg"/>'
+                f'<text x="{tx:.1f}" y="{by}" class="batchlab"{a_attr}>'
+                f'{html.escape(blab)}</text></g>')
+        stamp_base_y = lanes_y + 15 * (max(r for _, r, _, _, _, _ in placed_b) + 1) + 6
+
     PG, arrows = plan["groups"], []
     chain = plan["critical_path"]
     for a, b in zip(chain, chain[1:]):
@@ -500,16 +852,16 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                                 if px(_t(s["at"])) <= W - 10], max_x=W - 2)
     for tx, row, version, anchor, lx in marks:
         a_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
-        parts.append(f'<line x1="{lx:.1f}" y1="22" x2="{lx:.1f}" y2="{y + 4 + row * 12}" '
+        parts.append(f'<line x1="{lx:.1f}" y1="22" x2="{lx:.1f}" y2="{stamp_base_y + 4 + row * 12}" '
                      f'class="stampline"/>'
-                     f'<text x="{tx:.1f}" y="{y + 14 + row * 12}" class="stamplab"{a_attr}>'
+                     f'<text x="{tx:.1f}" y="{stamp_base_y + 14 + row * 12}" class="stamplab"{a_attr}>'
                      f'{html.escape(version)}</text>')
-    lanes_y = y
-    y += 12 * max([r for _, r, _, _, _ in marks], default=0)
-    svg = (f'<svg viewBox="0 0 {W} {y + 24}" width="{W}" class="lanes" '
+    final_y = stamp_base_y + 12 * max([r for _, r, _, _, _ in marks], default=0)
+    batch_svg = (f'<g class="batch-layer">{"".join(batch_layer)}</g>' if batch_layer else "")
+    svg = (f'<svg viewBox="0 0 {W} {final_y + 24}" width="{W}" class="lanes" '
            f'style="min-width:{min_w}px" role="img" aria-label="Swimlanes">'
            + "".join(parts).replace("__H__", str(lanes_y)).replace("__PH__", str(lanes_y - 22))
-           + "".join(arrows) + "</svg>")
+           + batch_svg + "".join(arrows) + "</svg>")
     return svg, len(arrows)
 
 
@@ -722,9 +1074,20 @@ def flow_section(plan: dict, rows: list, flow: dict | None) -> str:
             + '  <h3>Merge-wait per PR, 24 h (merge verdict to merge)</h3>\n'
             + '  <div class="scroll"><table><thead><tr><th>PR</th><th>Kind</th><th>Wait</th><th>Verdict at merged head</th>'
               f'</tr></thead><tbody>{wait_rows or "<tr><td colspan=4>—</td></tr>"}</tbody></table></div>\n'
+            + '  <p class="note">Under the Three-Route Hybrid policy (R12-OWNER-MERGE-METHODS), '
+              'Track A / Track S single-PR waits measure train-to-merge latency directly, whereas '
+              'Track B joined batches include batch-assembly queueing and detached-worktree join '
+              'review even when PR-opened-to-merge CI wall time is shorter.</p>\n'
             + '  <h3>Train skips per batch (latest 8)</h3>\n'
             + '  <div class="scroll"><table><thead><tr><th>Batch (UTC)</th><th>Skipped</th><th>Why</th><th>State</th>'
               f'</tr></thead><tbody>{batch_rows or "<tr><td colspan=4>—</td></tr>"}</tbody></table></div>\n'
+            + '  <p class="note">Reads <code>train.log</code> for Track A / Track S serial '
+              '<code>merge_train.py</code> runs (distinct from Track B joined batches built via '
+              '<code>batch_build.py</code>). Note that <code>CI code</code> PR cancellations stem '
+              'from <code>synchronize</code> pushes and repeated <code>CI edit</code> updates '
+              '(<code>cancel-in-progress: true</code>), whereas Track B batching reduces '
+              '<code>push</code>-on-<code>main</code> cancellations and amortizes the 31-script '
+              '<code>coverage</code> run.</p>\n'
             + "</section>\n")
 
 
@@ -733,24 +1096,131 @@ def _chip(n, closer, is_open, title) -> str:
     return f'<span class="{cls}" title="{html.escape(title)}">#{n}</span>'
 
 
-def group_rows(rows: list) -> str:
+def _track_pill(track: str, label: str | None = None, mixed: bool = False) -> str:
+    e = html.escape
+    cls = f"trk trk-{track.lower()}" + (" trk-warn" if mixed or (track == "S" and label and "split" in label) else "")
+    txt = label or f"Track {track}"
+    return f'<span class="{cls}">{e(txt)}</span>'
+
+
+def _batch_pill(bi: dict) -> str:
+    e = html.escape
+    pr_txt = f" {bi['pr']}" if bi.get("pr") else ""
+    return (f'<span class="bpill bc-{bi["color_idx"]}" '
+            f'title="merge #{bi["order"]} · {e(bi["track_label"])}">'
+            f'{e(bi["label"])}{e(pr_txt)}</span>')
+
+
+def group_rows(rows: list, batch_by_group: dict[str, dict] | None = None) -> str:
     """The Groups table's body: one row per group row, the page's one drawing of it."""
     e, chip = html.escape, _chip
-    return "".join(
-        f'<tr class="{r["st"]}" data-st="{r["st"]}" data-part="{int(r["part"])}"><td class="g">'
-        + ('<span class="cp" title="critical path">◆</span>' if r["crit"] else "")
-        + ('<span class="cp hotcp" title="hotfix blocking a critical-path group">▲</span>'
-           if r["hot"] else "")
-        + f'{e(short(r["g"]))}<div class="lanec">{e(r["lane"])}</div></td>'
-        f'<td class="d">{e(r["desc"])}</td>'
-        f'<td class="st">{pill(r["st"], r["label"])}</td>'
-        f'<td class="tier">{r["tier"] if r["tier"] is not None else "—"}</td>'
-        f'<td class="mono">{e(r["pr"])}</td>'
-        f'<td>{"".join(chip(*i) for i in r["issues"]) or "—"}</td>'
-        f'<td class="blk">{e(", ".join(map(short, r["blk"]))) or "—"}</td>'
-        f'<td class="mono" title="{e(r["why"])}">{r["finish"] or "—"}'
-        f'{" <span class=owner-priced>owner-stated price, not measured</span>" if r["owner_priced"] else ""}</td>'
-        f'<td class="mono">{r["wave"] or "—"}</td></tr>' for r in rows)
+    by_g = batch_by_group or {}
+    out = []
+    for r in rows:
+        trk = r.get("track", "B")
+        bi = by_g.get(r["g"])
+        meta = ""
+        if r["st"] != "done":
+            pills = [_track_pill(trk)]
+            if bi:
+                pills.append(_batch_pill(bi))
+            meta = f'<div class="meta-pills">{" ".join(pills)}</div>'
+        b_attr = f' data-batch="{e(bi["key"])}"' if bi else ""
+        out.append(
+            f'<tr class="{r["st"]}" data-st="{r["st"]}" data-track-code="{trk}"{b_attr} '
+            f'data-part="{int(r["part"])}"><td class="g">'
+            + ('<span class="cp" title="critical path">◆</span>' if r["crit"] else "")
+            + ('<span class="cp hotcp" title="hotfix blocking a critical-path group">▲</span>'
+               if r["hot"] else "")
+            + f'{e(short(r["g"]))}<div class="lanec">{e(r["lane"])}</div>{meta}</td>'
+            f'<td class="d">{e(r["desc"])}</td>'
+            f'<td class="st">{pill(r["st"], r["label"])}</td>'
+            f'<td class="tier">{r["tier"] if r["tier"] is not None else "—"}</td>'
+            f'<td class="mono">{e(r["pr"])}</td>'
+            f'<td>{"".join(chip(*i) for i in r["issues"]) or "—"}</td>'
+            f'<td class="blk">{e(", ".join(map(short, r["blk"]))) or "—"}</td>'
+            f'<td class="mono" title="{e(r["why"])}">{r["finish"] or "—"}'
+            f'{" <span class=\"owner-priced\">owner-stated price, not measured</span>" if r["owner_priced"] else ""}</td>'
+            f'<td class="mono">{r["wave"] or "—"}</td></tr>')
+    return "".join(out)
+
+
+def batches_section(batches: list[dict], rows: list) -> str:
+    """Planned and active multi-group or named merge batches with Three-Route Hybrid tracks."""
+    if not batches:
+        return ""
+    e = html.escape
+    by_g = {r["g"]: r for r in rows}
+    brows = []
+    for bi in batches:
+        mems = ", ".join(
+            f'<span class="bmem {by_g[g]["st"]}" title="{e(by_g[g]["label"])}">'
+            f'{e(short(g))}</span>' for g in bi["members"] if g in by_g)
+        waves = ", ".join(f"w{w}" for w in bi["waves"]) or "—"
+        brows.append(
+            f'<tr data-batch="{e(bi["key"])}">'
+            f'<td class="num">#{bi["order"]}</td>'
+            f'<td>{_batch_pill(bi)}</td>'
+            f'<td>{_track_pill(bi["track"], bi["track_label"], bi["mixed"])}</td>'
+            f'<td class="mono">{e(bi.get("pr") or "—")}</td>'
+            f'<td class="mono">{_when(bi["at"]) if bi.get("at") else "—"}</td>'
+            f'<td class="mono">{e(waves)}</td>'
+            f'<td class="bmembers">{mems}</td></tr>')
+    return (
+        '<section id="merge-batches">\n'
+        f'  <h2>Merge batches ({len(batches)})</h2>\n'
+        '  <p class="note">Grouped by the Three-Route Hybrid policy (R12-OWNER-MERGE-METHODS), '
+        'partitioned using <code>tools/ci/prelude.py</code> predicates: '
+        '<b>Track A</b> (fast-path <code>LIGHT</code>, coverage stand-down: docs, governance, '
+        'non-coverage tools — serial <code>merge_train.py</code> or pure Track A batch when ≥3 ready), '
+        '<b>Track B</b> (bounded joined batch of 2–4 groups, ≤45 production files, ≤3,500 net '
+        'production LOC: <code>custom_components/</code>, production root files, or '
+        '<code>tests/</code>/<code>tools/coverage/</code> — built via <code>batch_build.py</code> '
+        'to amortize <code>coverage</code> and reduce <code>push</code>-on-<code>main</code> '
+        'cancellations), and <b>Track S</b> (mandatory serial exception: <code>*_budgets.json</code> '
+        'raises, code-owned policy paths, <code>.github/</code>, or golden claim files — never '
+        'auto-batched). Ruleset-toggle admin merge is retired from standing operations; a red '
+        'Track B batch recovers by one localized repair or deterministic member eviction.</p>\n'
+        '  <div class="scroll"><table>\n'
+        '    <thead><tr><th class="num">Order</th><th>Batch</th><th>Route</th><th>PR</th>'
+        '<th>Target merge (UTC)</th><th>Waves</th><th>Constituent groups</th></tr></thead>\n'
+        f'    <tbody>{"".join(brows)}</tbody>\n'
+        '  </table></div>\n'
+        '</section>\n'
+    )
+
+
+def swim_toolbar(rows: list, batches: list[dict]) -> str:
+    """Track-focus and batch-connector controls above the swimlanes."""
+    sched = [r for r in rows if r["st"] != "done" and r["start"]]
+    if not sched:
+        return ""
+    e = html.escape
+    tcnt = {k: sum(1 for r in sched if r.get("track") == k) for k in ("A", "B", "S")}
+    tbtns = [
+        '<button type="button" data-tf="all" aria-pressed="true">All tracks</button>',
+        f'<button type="button" data-tf="A" aria-pressed="false">Track A ({tcnt["A"]})</button>',
+        f'<button type="button" data-tf="B" aria-pressed="false">Track B ({tcnt["B"]})</button>',
+        f'<button type="button" data-tf="S" aria-pressed="false">Track S ({tcnt["S"]})</button>',
+    ]
+    btoggle = (
+        '<label class="chk"><input type="checkbox" id="toggle-batches" checked> '
+        'Batch connectors</label>' if batches else ""
+    )
+    bchips = ""
+    if batches:
+        pills = "".join(
+            f'<button type="button" class="bchip bc-{bi["color_idx"]}" '
+            f'data-bf="{e(bi["key"])}" aria-pressed="false" '
+            f'title="merge #{bi["order"]} · {e(bi["track_label"])}: '
+            f'{e(", ".join(short(m) for m in bi["members"]))}">'
+            f'{e(bi["label"])} ({len(bi["members"])})</button>'
+            for bi in batches[:18])
+        more = (f'<span class="note">+{len(batches) - 18} more in Merge batches</span>'
+                if len(batches) > 18 else "")
+        bchips = f'\n  <div class="batch-chips" role="group" aria-label="Focus batch">{pills}{more}</div>'
+    return (f'  <div class="swim-tools" role="group" aria-label="Swimlane routing controls">'
+            f'{"".join(tbtns)}{btoggle}</div>{bchips}\n')
 
 
 def next_round_pane(roster: dict, plan: dict, snap: dict) -> str:
@@ -775,7 +1245,9 @@ def next_round_pane(roster: dict, plan: dict, snap: dict) -> str:
     ids = set(sub["groups"])
     nroster = {**roster, "groups": [g for g in roster.get("groups", []) if g["group"] in ids]}
     rows = build_rows(nroster, sub, snap)
-    svg, _ = swimlanes(sub, rows, (plan.get("capacity") or {}).get("pauses") or [])
+    nbatches, nby_g = resolve_batches(nroster, sub, snap, rows)
+    svg, _ = swimlanes(sub, rows, (plan.get("capacity") or {}).get("pauses") or [],
+                       nbatches, nby_g)
     svg = svg.replace('<g class="grp"', '<g class="grp" data-tab="next"')
     stamps = "".join(
         f'<tr><td class="mono">{e(x["version"])}</td><td class="mono">{_when(x["at"])}</td>'
@@ -789,7 +1261,7 @@ def next_round_pane(roster: dict, plan: dict, snap: dict) -> str:
             + '  <h3>Groups</h3>\n  <div class="scroll"><table>\n    <thead><tr><th>Group</th>'
               '<th>Description</th><th>Status</th><th>Tier</th><th>PR</th><th>Issues</th>'
               '<th>Blocked by</th><th>ETA (UTC)</th><th>Wave</th></tr></thead>\n'
-            + f'    <tbody id="rows-next">{group_rows(rows)}</tbody>\n  </table></div>\n'
+            + f'    <tbody id="rows-next">{group_rows(rows, nby_g)}</tbody>\n  </table></div>\n'
             + '  <h3>Planned stamps (preliminary)</h3>\n  <div class="scroll"><table>\n'
               '    <thead><tr><th>Version</th><th>Projected (UTC)</th><th>Carries</th>'
               f'<th>Kind</th></tr></thead>\n    <tbody>{stamps}</tbody>\n  </table></div>\n'
@@ -991,9 +1463,10 @@ def _num(v) -> str:
     return f"{v:g}" if isinstance(v, (int, float)) and not isinstance(v, bool) else html.escape(str(v))
 
 
-def hero(plan: dict) -> str:
+def hero(plan: dict, rows: list | None = None, batches: list[dict] | None = None) -> str:
     """The compact header: the closure (with and without pauses when the plan
-    carries a capacity record) and the critical path's length and slack."""
+    carries a capacity record), the critical path's length and slack, and the
+    Three-Route Hybrid / joined-batch summary when open groups exist."""
     summ, b = plan["summary"], plan.get("binding") or {}
     cap = plan.get("capacity") or {}
     tiles = [f'  <div class="stat end"><b>{_t(summ["closure"]).strftime("%a %d %b %H:%M")}</b>'
@@ -1007,6 +1480,15 @@ def hero(plan: dict) -> str:
         tiles.append(f'  <div class="stat"><b>{b.get("critical_path_hours", 0):g} h</b>'
                      f'<span>critical path, {len(plan["critical_path"])} groups</span>'
                      f'<em>slack {b.get("critical_path_slack_hours", 0):g} h</em></div>\n')
+    sched = [r for r in (rows or []) if r["st"] != "done" and r["start"]]
+    if sched:
+        ta = sum(1 for r in sched if r.get("track") == "A")
+        tb = sum(1 for r in sched if r.get("track") == "B")
+        ts = sum(1 for r in sched if r.get("track") == "S")
+        nb = len(batches or [])
+        tiles.append(f'  <div class="stat"><b>{nb}</b>'
+                     f'<span>joined/named batches ({summ["batches"]} plan merges)</span>'
+                     f'<em>Track A {ta} · Track B {tb} · Track S {ts}</em></div>\n')
     return '<div class="strip hero">\n' + "".join(tiles) + '</div>\n'
 
 
@@ -1030,7 +1512,8 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
     if theirs - mine:
         snap = {**snap, "issues": [i for i in snap["issues"] if i["number"] not in theirs - mine]}
     rows = build_rows(roster, plan, snap)
-    svg, drawn = swimlanes(plan, rows)
+    batches, batch_by_group = resolve_batches(roster, plan, snap, rows)
+    svg, drawn = swimlanes(plan, rows, None, batches, batch_by_group)
     gen, summ = plan["generated"], plan["summary"]
     caps, model = gen["caps"], gen["model"]
     slots, every = caps["slots"], caps["stamp_every"]
@@ -1051,15 +1534,20 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
     e = html.escape
     tabbed = bool(later and plan.get("next_round"))
 
-    trs = group_rows(rows)
+    trs = group_rows(rows, batch_by_group)
     stamps = "".join(
         f'<tr><td class="mono">{e(s["version"])}</td><td class="mono">{_when(s["at"])}</td>'
         f'<td>{e(", ".join(map(short, s["carries"])) or "—")}</td>'
         f'<td class="mono">{e(s["kind"])}</td></tr>' for s in plan["stamps"])
+    wave_batches_of: dict[int, list[dict]] = {}
+    for bi in batches:
+        for wn in bi["waves"]:
+            wave_batches_of.setdefault(wn, []).append(bi)
     waves = "".join(
         f'<tr><td class="mono">{w["wave"]}</td><td class="mono">{_when(w["opens"])}</td>'
         f'<td class="mono">{_when(w["drains"])}</td>'
         f'<td>{e(", ".join(map(short, w["groups"])) or "—")}</td>'
+        f'<td>{" ".join(_batch_pill(bi) for bi in wave_batches_of.get(w["wave"], [])) or "—"}</td>'
         f'<td class="mono">{e(w["stamp"] or "—")}</td></tr>' for w in plan["waves"])
     crit = " → ".join(f'{e(short(g))} <span class="cpw">w{waves_of.get(g, "—")}</span>'
                       for g in chain)
@@ -1068,6 +1556,12 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
         rnd = f"Round {roster_lib.roster_round(roster_src.rsplit(':', 1)[-1])} "
     except roster_lib.RosterNotFound:
         rnd = ""
+    has_waves = any(w.get("opens") for w in (plan.get("waves") or []))
+    wave_leg = ('\n    <span><i style="background:var(--wave-bg);border-color:var(--wave-bd)">'
+                '</i>wave opening</span>' if has_waves else "")
+    batch_leg = ('\n    <span><i style="background:var(--b0);border-color:var(--b0)">'
+                 '</i>joined/named merge batch (color stripe + merge-target bracket)</span>'
+                 if batches else "")
     fill = {
         "title": f"{rnd}Fix Plan",
         "now": _t(gen["start"]).strftime("%d %b %H:%M"),
@@ -1083,9 +1577,13 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
                                                       phase_hours=model.get("phase_hours")) if phases else "",
         "issues_chart": issues_section(roster, plan, snap),
         "flow": flow_section(plan, rows, flow),
-        "hero": hero(plan),
+        "hero": hero(plan, rows, batches),
         "capacity_strip": capacity_strip(plan),
         "capacity_section": capacity_section(plan),
+        "swim_tools": swim_toolbar(rows, batches),
+        "batches_section": batches_section(batches, rows),
+        "wave_legend": wave_leg,
+        "batch_legend": batch_leg,
         "pause_legend": ('\n    <span><i style="background:var(--pause);opacity:.35;border-color:var(--pause)">'
                          '</i>token pause: no seat runs</span>' if plan.get("capacity") else ""),
         "svg": svg, "crit": crit or "—", "trs": trs, "stamps": stamps, "waves": waves,
@@ -1112,7 +1610,10 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
                if summ.get("post_closure") else "")
             + f". Hover any bar, however narrow, for its name, state, "
             f"start, ETA and wave. {drawn} of {max(0, len(chain) - 1)} critical-path links "
-            f"are drawn; the ◆ and the caption carry the rest."),
+            f"are drawn; the ◆ and the caption carry the rest."
+            + (f" {len(batches)} joined/named batch(es) are linked with colored merge-target "
+               f"brackets; hover any batch pill or bar to highlight all constituent groups."
+               if batches else "")),
         "sizes": e(sizes),
         "sizes_provenance": e(model.get("sizes_provenance") or ""),
         "live_pct": f"{model['live_remaining_fraction'] * 100:g}",
@@ -1234,6 +1735,8 @@ _CLASS_METRICS = {
     "pausetxt": (6.2, 10.0),
     "accttxt": (6.8, 11.0),
     "resetlab": (6.2, 10.0),
+    "wavelab": (6.0, 9.5),
+    "batchlab": (6.4, 10.5),
 }
 
 
@@ -2241,6 +2744,88 @@ def _self_test() -> int:
             out.unlink(missing_ok=True)
             check("and replan --check refuses the same plan",
                   bool(replan.stale_reason(plan, str(repo))))
+
+            # Batch & wave visualization + Three-Route Hybrid routing (R12-OWNER-MERGE-METHODS).
+            # 1. Track classification reads prelude.py predicates cleanly.
+            t_roster = {"groups": [
+                grp("R12-T-A", "DOCS", files=["docs/configuration.md", "tools/plan/replan.py"]),
+                grp("R12-T-B1", "CORE", files=["custom_components/heatpump_optimizer/optimizer.py"]),
+                grp("R12-T-B2", "IN", files=["tests/test_smoke.py"]),
+                grp("R12-T-S1", "CORE", files=["tests/structure_budgets.json"]),
+                grp("R12-T-S2", "CORE", files=["tests/golden/claimed_drift.txt"]),
+                grp("R12-T-S3", "IN", files=[".github/workflows/governance.yml"]),
+                grp("R12-T-S4", "IN", files=["dev/governance/roles/orchestrator.md"]),
+                grp("R12-T-S5", "DOCS", files=["docs/readme_note.md"], owner_gate="tvofi"),
+            ]}
+            tracks_got = {e_["group"]: group_track(e_) for e_ in t_roster["groups"]}
+            check("track routing: Track A (LIGHT), Track B (prod + tests/ coverage), Track S "
+                  "(budgets, claims, .github/, policy roles, owner_gate)",
+                  tracks_got == {
+                      "R12-T-A": "A", "R12-T-B1": "B", "R12-T-B2": "B",
+                      "R12-T-S1": "S", "R12-T-S2": "S", "R12-T-S3": "S",
+                      "R12-T-S4": "S", "R12-T-S5": "S",
+                  }, tracks_got)
+
+            # 2. Multi-group plan batches + open batch PR + wave markers render cleanly.
+            b_roster = {"groups": [
+                grp("R12-B1", "CORE", files=["custom_components/heatpump_optimizer/optimizer.py"]),
+                grp("R12-B2", "CORE", files=["custom_components/heatpump_optimizer/dhw_planner.py"]),
+                grp("R12-A1", "DOCS", files=["docs/setup.md"]),
+                grp("R12-A2", "DOCS", files=["docs/faq.md"]),
+                grp("R12-SOLO", "IN", files=["dev/governance/rules/gate-scoping.md"]),
+            ]}
+            b_plan = replan.build_plan(b_roster, durations, dict(replan.DEFAULT_CAPS), start,
+                                       "v11.3.2", "main", "b" * 40, round_n=12)
+            # Ensure a multi-group batch in plan.json and a named batch PR in snapshot.
+            b_plan["batches"] = [
+                {"id": 1, "at": b_plan["groups"]["R12-B1"]["finish"], "groups": ["R12-B1", "R12-B2"]},
+                {"id": 2, "at": b_plan["groups"]["R12-SOLO"]["finish"], "groups": ["R12-SOLO"]},
+            ]
+            b_plan["summary"]["batches"] = 2
+            b_snap = {
+                "issues": [],
+                "open_prs": [
+                    {"number": 4964, "head_ref": "fix/r12-batch-l",
+                     "title": "feat(r12): Batch L — R12-A1 + R12-A2"},
+                ],
+                "merged_prs": [],
+            }
+            b_page = render(b_roster, "main:dev/programme/rosters/wave-r12-groups.json", b_plan, b_snap)
+            check("batch viz: multi-group plan batch + named batch PR draw brackets, pills, stripes, "
+                  "wave markers, Merge batches table, and Track A/B/S routing",
+                  'class="batch-layer"' in b_page and 'class="batch-conn ' in b_page
+                  and 'class="batchpill ' in b_page and 'class="bstripe ' in b_page
+                  and 'class="wavemk"' in b_page and 'id="merge-batches"' in b_page
+                  and "Batch L" in b_page and "#4964" in b_page and "B1" in b_page
+                  and "Track A (LIGHT)" in b_page and "Track B (Batch)" in b_page
+                  and "Track S (Serial)" in b_page
+                  and "Three-Route Hybrid policy (R12-OWNER-MERGE-METHODS)" in b_page
+                  and not svg_geometry_issues(b_page)
+                  and plan_public.refusal(b_page) is None,
+                  (svg_geometry_issues(b_page), plan_public.refusal(b_page)))
+
+            # 3. Graceful empty-batch null control: solo-only batches draw no batch brackets/pills/table.
+            solo_plan = json.loads(json.dumps(b_plan))
+            solo_plan["batches"] = [
+                {"id": i + 1, "at": solo_plan["groups"][g]["finish"], "groups": [g]}
+                for i, g in enumerate(["R12-B1", "R12-B2", "R12-A1", "R12-A2", "R12-SOLO"])
+            ]
+            solo_plan["summary"]["batches"] = 5
+            solo_page = render(b_roster, "main:dev/programme/rosters/wave-r12-groups.json",
+                               solo_plan, {"issues": [], "open_prs": [], "merged_prs": []})
+            solo_body = solo_page.split("</style>", 1)[1]
+            check("batch viz (null control): solo-only batches draw zero batch brackets, pills, "
+                  "stripes, or Merge batches table while keeping wave markers and Track labels",
+                  'class="batch-layer"' not in solo_body and 'class="batch-conn' not in solo_body
+                  and 'class="batchpill' not in solo_body and 'class="bstripe' not in solo_body
+                  and 'id="merge-batches"' not in solo_body
+                  and 'class="wavemk"' in solo_body and 'data-track-code="S"' in solo_body
+                  and not svg_geometry_issues(solo_page),
+                  svg_geometry_issues(solo_page))
+
+            # 4. Account C CSS styling present in both light and dark themes.
+            check("capacity strip: acctC has explicit light and dark CSS color variables",
+                  "--accC:" in b_page and ".acctC{fill:var(--accC)}" in b_page)
     except Exception as exc:  # noqa: BLE001 -- reported, never swallowed
         check("the fixture arms ran to the end", False, f"{type(exc).__name__}: {exc}")
     print(f"plan_page self-test: {n[0]} checks, {len(fails)} failed")
@@ -2263,44 +2848,72 @@ _TEMPLATE = """<!doctype html>
   --bg:#f3f5f6; --panel:#ffffff; --fg:#17232b; --muted:#5d6b74; --line:#d8dee2;
   --accent:#d9561f; --done:#2f8f5b; --live:#1f6fb0; --ready:#a07a00; --blocked:#8a96a0; --partial:#75508f;
   --done-bg:#e3f2ea; --live-bg:#e2eef8; --ready-bg:#f6efd6; --blocked-bg:#eceff1; --partial-bg:#efe8f6;
-  --display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --zebra:#f7f9fa; --hover:#eef3f6; --pause:#6b7780; --accA:#2f6fa8; --accB:#7a4fa3;
+  --display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --zebra:#f7f9fa; --hover:#eef3f6; --pause:#6b7780;
+  --accA:#2f6fa8; --accB:#7a4fa3; --accC:#2d8a6e; --accD:#b56b26;
+  --wave-bg:#e9eff3; --wave-bd:#b6c4ce; --wave-fg:#394c59;
+  --trkA:#247a57; --trkA-bg:#e2f3ec; --trkB:#1e62a0; --trkB-bg:#e2eef9;
+  --trkS:#a84b18; --trkS-bg:#fbeae0; --warn:#b03a2e; --warn-bg:#fdedec;
+  --b0:#1f6fb0; --b1:#7a4fa3; --b2:#218368; --b3:#b8611a; --b4:#a33b6e; --b5:#4f68b5;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10171c; --panel:#162028; --fg:#e4ebef; --muted:#93a3ad; --line:#2a3842;
   --accent:#f07a42; --done:#5cc48a; --live:#5aa7e6; --ready:#d9b440; --blocked:#76848e; --partial:#b78be0;
   --done-bg:#173226; --live-bg:#152b3d; --ready-bg:#33290f; --blocked-bg:#1e2a32; --partial-bg:#2a1f38;
-  --zebra:#19242c; --hover:#1f2d37; --pause:#8a97a1; --accA:#4d8fcc; --accB:#a07ad0; color-scheme:dark}}
+  --zebra:#19242c; --hover:#1f2d37; --pause:#8a97a1;
+  --accA:#4d8fcc; --accB:#a07ad0; --accC:#4db896; --accD:#d9954c;
+  --wave-bg:#1e2c36; --wave-bd:#3a4e5c; --wave-fg:#b6c6d0;
+  --trkA:#5cc48a; --trkA-bg:#163126; --trkB:#69b0ec; --trkB-bg:#142b40;
+  --trkS:#f08c55; --trkS-bg:#381f14; --warn:#f07468; --warn-bg:#381b19;
+  --b0:#5aa7e6; --b1:#b58ae6; --b2:#4ec9a3; --b3:#e5944d; --b4:#de75a6; --b5:#839ce8;
+  color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10171c; --panel:#162028; --fg:#e4ebef; --muted:#93a3ad; --line:#2a3842;
   --accent:#f07a42; --done:#5cc48a; --live:#5aa7e6; --ready:#d9b440; --blocked:#76848e; --partial:#b78be0;
   --done-bg:#173226; --live-bg:#152b3d; --ready-bg:#33290f; --blocked-bg:#1e2a32; --partial-bg:#2a1f38;
-  --zebra:#19242c; --hover:#1f2d37; --pause:#8a97a1; --accA:#4d8fcc; --accB:#a07ad0; color-scheme:dark}
+  --zebra:#19242c; --hover:#1f2d37; --pause:#8a97a1;
+  --accA:#4d8fcc; --accB:#a07ad0; --accC:#4db896; --accD:#d9954c;
+  --wave-bg:#1e2c36; --wave-bd:#3a4e5c; --wave-fg:#b6c6d0;
+  --trkA:#5cc48a; --trkA-bg:#163126; --trkB:#69b0ec; --trkB-bg:#142b40;
+  --trkS:#f08c55; --trkS-bg:#381f14; --warn:#f07468; --warn-bg:#381b19;
+  --b0:#5aa7e6; --b1:#b58ae6; --b2:#4ec9a3; --b3:#e5944d; --b4:#de75a6; --b5:#839ce8;
+  color-scheme:dark}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);margin:0;padding:20px 16px 40px}
-main{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
-h1{font:700 2.1rem/1 var(--display);letter-spacing:.01em;margin:0}
-h2{font:600 1.25rem/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
-h3{font:600 1rem/1.2 var(--display);letter-spacing:.04em;margin:14px 0 8px}
+main{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font:700 1.9rem/1.05 var(--display);letter-spacing:-.01em;margin:0}
+h2{font:600 1.05rem/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+h3{font:600 .92rem/1.2 var(--display);letter-spacing:.03em;color:var(--muted);margin:14px 0 8px}
 .alerts{margin:0;padding-left:1.2em}
 .alerts li{overflow-wrap:break-word}
 pre,code{white-space:pre-wrap;overflow-wrap:break-word}
-.sub{color:var(--muted);margin:6px 0 0}
+.sub{color:var(--muted);margin:6px 0 0;font-size:.9rem}
 .strip{display:flex;flex-wrap:wrap;gap:10px}
+.strip.hero .stat{flex:1 1 200px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-width:120px;flex:1}
-.stat b{display:block;font:600 1.6rem/1.1 var(--mono);font-variant-numeric:tabular-nums}
-.stat span{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.stat.end b{color:var(--accent);font-size:1.15rem;padding-top:6px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
-.scroll{max-width:100%}
-@media (max-width:480px){body{padding:14px 10px 32px}section{padding:12px}h1{font-size:1.7rem}}
-.scroll{overflow-x:auto}
-svg{display:block;font-family:var(--mono)}
+.stat b{display:block;font:600 1.55rem/1.15 var(--mono);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.stat em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);margin-top:3px}
+.stat.end b{color:var(--accent);font-size:1.15rem;padding-top:4px;white-space:nowrap}
+.stat.alt b{font-size:1.15rem;padding-top:4px;white-space:nowrap}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.scroll{max-width:100%;overflow-x:auto}
+.scroll:has(> table){max-height:78vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+@media (max-width:480px){body{padding:14px 10px 32px}section{padding:12px}h1{font-size:1.65rem}}
+svg{display:block;font-family:var(--mono);max-width:100%;height:auto}
+svg.lanes{max-width:none;width:100%}
 .grid{stroke:var(--line);stroke-width:1}
 .tick{fill:var(--muted);font-size:10px}
 .lane{fill:transparent;stroke:var(--line)}
 .lanelab{fill:var(--muted);font:600 13px var(--display);letter-spacing:.05em;text-transform:uppercase}
-.bar{stroke-width:1}
+.waveband{fill:var(--zebra);stroke:var(--line);stroke-width:.7}
+.waveline{stroke:var(--wave-bd);stroke-width:.9;stroke-dasharray:2 4;opacity:.65}
+.wavemk{cursor:pointer}
+.wavechip{fill:var(--wave-bg);stroke:var(--wave-bd);stroke-width:.9}
+.wavelab{fill:var(--wave-fg);font-size:9.5px;font-weight:600}
+.bar{stroke-width:1;transition:opacity .12s ease}
 .bar.live{fill:var(--live-bg);stroke:var(--live)}
 .bar.ready{fill:var(--ready-bg);stroke:var(--ready)}
 .bar.blocked{fill:var(--blocked-bg);stroke:var(--blocked)}
@@ -2318,21 +2931,69 @@ svg{display:block;font-family:var(--mono)}
 .issarea{fill:var(--accent);fill-opacity:.12}
 .closeline{stroke:var(--done);stroke-width:1.2;stroke-dasharray:1 3}
 .closelab{fill:var(--done);font-size:10px;font-weight:600}
-.chk{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);margin-left:6px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted);margin-top:10px}
+/* Batch connectors, stripes, pills and focus highlighting */
+.bc-0{--bc:var(--b0)} .bc-1{--bc:var(--b1)} .bc-2{--bc:var(--b2)}
+.bc-3{--bc:var(--b3)} .bc-4{--bc:var(--b4)} .bc-5{--bc:var(--b5)}
+.bstripe{fill:var(--bc)}
+.batch-conn{cursor:pointer;opacity:.45;transition:opacity .12s ease}
+.batch-conn .brail{fill:none;stroke:var(--bc);stroke-width:1.5;stroke-dasharray:3 2}
+.batch-conn .bnode{fill:var(--bc);stroke:var(--panel);stroke-width:1.2}
+.batchpill{cursor:pointer;transition:opacity .12s ease}
+.batchpill .bstem{stroke:var(--bc);stroke-width:1;stroke-dasharray:2 2;opacity:.45}
+.batchpill .bpillbg{fill:var(--panel);stroke:var(--bc);stroke-width:1.1}
+.batchpill .batchlab{fill:var(--bc);font-size:9.8px;font-weight:700}
+svg.lanes.hide-batches .batch-layer{display:none}
+svg.lanes.batch-focus g.grp{opacity:.26}
+svg.lanes.batch-focus g.grp.batch-hi{opacity:1}
+svg.lanes.batch-focus g.grp.batch-hi .bar{stroke-width:2}
+svg.lanes.batch-focus .batch-conn{opacity:.12}
+svg.lanes.batch-focus .batch-conn.batch-hi{opacity:1}
+svg.lanes.batch-focus .batch-conn.batch-hi .brail{stroke-width:2.3;stroke-dasharray:none}
+svg.lanes.batch-focus .batchpill{opacity:.25}
+svg.lanes.batch-focus .batchpill.batch-hi{opacity:1}
+svg.lanes.batch-focus .batchpill.batch-hi .bstem{opacity:.95;stroke-width:1.6}
+svg.lanes.track-focus g.grp{opacity:.2}
+svg.lanes.track-focus g.grp.track-hi{opacity:1}
+.swim-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.swim-tools button,.batch-chips button{font:600 .78rem var(--body);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.swim-tools button[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.batch-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.batch-chips .bchip{font:600 .75rem var(--mono);border-color:var(--bc);color:var(--bc);background:var(--panel);padding:2px 9px}
+.batch-chips .bchip[aria-pressed="true"]{background:var(--bc);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted);margin-left:6px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:12px 16px;font-size:.84rem;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid}
-.cpnote{font-size:.9rem;margin-top:8px}
+.cpnote{font-size:.86rem;margin-top:10px}
 .cpnote b{color:var(--accent)}
-table{border-collapse:collapse;width:100%;font-size:.88rem}
-th{font:600 .8rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:2px solid var(--line);padding:6px 8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th{font:600 .78rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:7px 8px;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:2;background:var(--panel);box-shadow:inset 0 -2px 0 var(--line);border-bottom:0}
 td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
-td.g{font:600 .85rem var(--mono);white-space:nowrap}
-td.d{min-width:260px;max-width:440px}
-.lanec{font:400 .72rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+tbody tr:nth-child(even){background:var(--zebra)}
+tbody tr:hover{background:var(--hover)}
+td.g{font:600 .84rem var(--mono);white-space:nowrap}
+td.d{min-width:200px;max-width:420px;overflow-wrap:anywhere}
+td.blk{color:var(--muted);font-size:.82rem;max-width:200px;overflow-wrap:anywhere}
+td.tier,td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+td.num.neg{color:var(--accent);font-weight:600}
+.lanec{font:400 .71rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.meta-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.trk{display:inline-block;font:600 .69rem var(--mono);border-radius:4px;padding:1px 6px;border:1px solid transparent;white-space:nowrap}
+.trk-a{background:var(--trkA-bg);color:var(--trkA);border-color:var(--trkA)}
+.trk-b{background:var(--trkB-bg);color:var(--trkB);border-color:var(--trkB)}
+.trk-s{background:var(--trkS-bg);color:var(--trkS);border-color:var(--trkS)}
+.trk-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.bpill{display:inline-block;font:600 .71rem var(--mono);border-radius:4px;padding:1px 6px;border:1px solid var(--bc);color:var(--bc);background:var(--panel);white-space:nowrap}
+.bmembers{font-size:.82rem;line-height:1.55;overflow-wrap:anywhere}
+.bmem{font-family:var(--mono);font-size:.78rem}
+.bmem.live{color:var(--live);font-weight:600}
+.bmem.ready{color:var(--ready);font-weight:600}
+.bmem.blocked{color:var(--muted)}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.82rem}
 .alerts li.mono{white-space:normal}
-.blk{color:var(--muted);font-size:.82rem;max-width:200px}
+.wrap{white-space:normal;overflow-wrap:anywhere}
 .cp{color:var(--accent);margin-right:4px}
+.cp.hotcp{color:var(--ready)}
 .pill{display:inline-block;max-width:100%;box-sizing:border-box;border-radius:999px;padding:1px 9px;font-size:.78rem;line-height:1.35;white-space:normal;overflow-wrap:break-word;word-break:normal;border:1px solid}
 td.st{min-width:11rem}
 .pill.done{background:var(--done-bg);color:var(--done);border-color:var(--done)}
@@ -2341,53 +3002,37 @@ td.st{min-width:11rem}
 .pill.blocked{background:var(--blocked-bg);color:var(--blocked);border-color:var(--blocked)}
 .pill.partial{background:var(--partial-bg);color:var(--partial);border-color:var(--partial);border-style:dashed}
 .pill.held{background:var(--blocked-bg);color:var(--blocked);border-color:var(--blocked);border-style:dotted}
+.owner-priced{display:inline-block;font:600 .68rem var(--body);color:var(--ready);background:var(--ready-bg);border:1px solid var(--ready);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.na{display:inline-block;font:600 .78rem var(--mono);color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn);border-radius:4px;padding:1px 6px}
+.note.flag{color:var(--warn);font-weight:600;border-left:3px solid var(--warn);padding-left:8px}
+.note.preliminary{border-left:3px solid var(--accent);padding-left:10px}
+.orphans{margin:6px 0 0;padding-left:1.3em;font-size:.83rem}
+.orphans li.unplanned{font-family:var(--mono);color:var(--fg);margin:2px 0}
 .chip{display:inline-block;font:.76rem var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:0 3px 3px 0}
 .chip.closer{border-color:var(--fg);font-weight:600}
 .chip.closed{text-decoration:line-through;color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .filters button{font:600 .8rem var(--body);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
-.filters button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.note{color:var(--muted);font-size:.85rem;max-width:72ch}
+.filters button:focus-visible,.swim-tools button:focus-visible,.batch-chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{color:var(--muted);font-size:.86rem;max-width:78ch}
 .tabs{display:flex;gap:8px;margin-top:10px}
 .tabs button{font:600 .9rem var(--body);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px 6px 0 0;padding:6px 16px;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
-.tabpane{display:flex;flex-direction:column;gap:22px}
+.tabpane{display:flex;flex-direction:column;gap:18px}
 .tabpane[hidden]{display:none}
-.tip{position:fixed;z-index:20;max-width:300px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:12px/1.4 var(--body);box-shadow:0 8px 22px rgba(0,0,0,.18);pointer-events:none}
+.tip{position:fixed;z-index:20;max-width:340px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 11px;font:12px/1.45 var(--body);box-shadow:0 8px 22px rgba(0,0,0,.2);pointer-events:none}
 .tip b{font-family:var(--mono);font-size:12.5px}
 .tip span{color:var(--muted)}
-/* one type scale and spacing; tables: sticky headers, zebra and hover, numbers right-aligned */
-body{font-size:15px}
-h1{font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
-h2{font-size:1.05rem;letter-spacing:.06em}
-h3{font-size:.92rem;letter-spacing:.03em;color:var(--muted)}
-.note,.cpnote{font-size:.86rem}
-main{gap:18px}
-section{padding:16px 18px}
-.scroll{overflow-x:auto}
-.scroll:has(> table){max-height:78vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
-table{font-size:.86rem}
-thead th{position:sticky;top:0;z-index:2;background:var(--panel);box-shadow:inset 0 -2px 0 var(--line);border-bottom:0}
-tbody tr:nth-child(even){background:var(--zebra)}
-tbody tr:hover{background:var(--hover)}
-td.tier,td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
-td.num.neg{color:var(--accent);font-weight:600}
-td.d{min-width:200px;max-width:420px;overflow-wrap:anywhere}
-td.blk{overflow-wrap:anywhere}
-.wrap{white-space:normal;overflow-wrap:anywhere}
-svg{max-width:100%;height:auto}
-svg.lanes{max-width:none;width:100%}
-.strip.hero .stat{flex:1 1 200px}
-.stat em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);margin-top:2px}
-.stat.alt b{font-size:1.15rem;padding-top:6px}
-.stat.end b,.stat.alt b{white-space:nowrap}
+.tip .tip-meta{display:block;margin-top:3px;padding-top:3px;border-top:1px solid var(--line);font-size:11.5px}
 .pauseband{fill:var(--pause);fill-opacity:.16}
 .pauseband.solid{fill-opacity:.35}
 .pauselab,.pausetxt{fill:var(--fg);font-size:10px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:3;stroke-linejoin:round}
-.acct{stroke:none;fill-opacity:.85}
+.acct{stroke:none;fill:var(--accA);fill-opacity:.88}
 .acctA{fill:var(--accA)}
 .acctB{fill:var(--accB)}
+.acctC{fill:var(--accC)}
+.acctD{fill:var(--accD)}
 .accttxt{fill:#fff;font-size:11px;font-weight:700}
 .resetline{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:2 2}
 .resetlab{fill:var(--muted);font-size:10px}
@@ -2402,7 +3047,7 @@ svg.lanes{max-width:none;width:100%}
 
 {{pane_open}}{{hero}}{{capacity_strip}}<section>
   <h2>Swimlanes</h2>
-  <div class="scroll">{{svg}}</div>
+{{swim_tools}}  <div class="scroll">{{svg}}</div>
   <div class="legend">
     <span><i style="background:var(--live-bg);border-color:var(--live)"></i>fixer working</span>
     <span><i style="background:var(--ready-bg);border-color:var(--ready)"></i>ready</span>
@@ -2411,7 +3056,7 @@ svg.lanes{max-width:none;width:100%}
     <span><i style="background:var(--blocked-bg);border-color:var(--blocked);border-style:dotted"></i>held</span>
     <span><i style="background:transparent;border-color:var(--accent);border-width:2px"></i>critical path (◆ marks each link)</span>
     <span><i style="background:transparent;border-color:var(--done);border-style:dashed"></i>planned stamp</span>
-    <span><i style="background:transparent;border:0;border-top:2px solid var(--accent)"></i>groups in flight above the {{slots}}-slot cap line</span>{{pause_legend}}
+    <span><i style="background:transparent;border:0;border-top:2px solid var(--accent)"></i>groups in flight above the {{slots}}-slot cap line</span>{{wave_legend}}{{batch_legend}}{{pause_legend}}
   </div>
   <p class="cpnote"><b>Critical path:</b> {{crit}}</p>
   <p class="note">{{slots_note}}</p>
@@ -2445,14 +3090,14 @@ svg.lanes{max-width:none;width:100%}
     <thead><tr><th>Group</th><th>Description</th><th>Status</th><th title="dispatch tier: {{tier_legend}}">Tier</th><th>PR</th><th>Issues</th><th>Blocked by</th><th>ETA (UTC)</th><th>Wave</th></tr></thead>
     <tbody id="rows">{{trs}}</tbody>
   </table></div>
-  <p class="note">Issue chips: bold border = this group closes it; struck through = the issue is closed. ◆ marks the critical path. Tier is the plan's dispatch priority: {{tier_legend}} (— for a merged group); an ETA's hover names the roster field that decided it. Blocked-by lists the roster's <code>after</code> groups not yet done. <b>Part merged</b> means a merged pull request titled with the group delivered part of it and its brief names the residual, so the group stays open and is not counted as merged.</p>
+  <p class="note">Issue chips: bold border = this group closes it; struck through = the issue is closed. ◆ marks the critical path; ▲ marks a hotfix blocking a critical-path group. Route pills show the Three-Route Hybrid track (<code>Track A</code> fast-path <code>LIGHT</code>, <code>Track B</code> bounded joined batch, <code>Track S</code> mandatory serial exception). Tier is the plan's dispatch priority: {{tier_legend}} (— for a merged group); an ETA's hover names the roster field that decided it. Blocked-by lists the roster's <code>after</code> groups not yet done. <b>Part merged</b> means a merged pull request titled with the group delivered part of it and its brief names the residual, so the group stays open and is not counted as merged.</p>
 </section>
 
-<section>
+{{batches_section}}<section>
   <h2>Waves</h2>
   <p class="note">Waves overlap. A wave is the set of groups dispatched at one moment, and the next opens as soon as one of the {{slots}} pull-request slots frees; the cap still binds, no more than {{slots}} groups in flight. A minor stamp is cut per production feature and a patch stamp once {{every}} production fixes have landed. Every row is the plan model's output.</p>
   <div class="scroll"><table>
-    <thead><tr><th>wave</th><th>opens (UTC)</th><th>last merge (UTC)</th><th>groups</th><th>stamp it cuts</th></tr></thead>
+    <thead><tr><th>wave</th><th>opens (UTC)</th><th>last merge (UTC)</th><th>groups</th><th>batches</th><th>stamp it cuts</th></tr></thead>
     <tbody>{{waves}}</tbody>
   </table></div>
 </section>
@@ -2468,7 +3113,7 @@ svg.lanes{max-width:none;width:100%}
 
 <section>
   <h2>How the ETAs are computed</h2>
-  <p class="note">Every figure on this page is <code>plan.json</code>'s, written by <code>tools/plan/replan.py</code>; this renderer draws it and computes no schedule of its own. A wave is the set of groups dispatched at one moment, and the next opens as soon as one of {{slots}} pull-request slots frees, so a wave never waits for the previous one to drain; the cap limits concurrency, not the wave boundary. Duration is dispatch to merge by roster size, as the plan recorded it from <code>tools/plan/durations.json</code>: {{sizes}}. {{sizes_provenance}} A group whose fixer is already working gets {{live_pct}}% of its size duration as the remaining estimate, and starts now, past the slot cap, unless an unmerged dependency holds it; a held (carries-open) group is priced by its open carries, not its size. Hover an ETA for the group's tier, why it starts when it does, its duration basis and its sort key, all the plan's own fields. Those are measured lead times, not effort: review rounds and queueing are inside them. The batching window is {{window}} minutes; its measured trade is in <code>durations.json</code>.</p>
+  <p class="note">Every figure on this page is <code>plan.json</code>'s, written by <code>tools/plan/replan.py</code>; this renderer draws it and computes no schedule of its own. A wave is the set of groups dispatched at one moment, and the next opens as soon as one of {{slots}} pull-request slots frees, so a wave never waits for the previous one to drain; the cap limits concurrency, not the wave boundary. Duration is dispatch to merge by roster size, as the plan recorded it from <code>tools/plan/durations.json</code>: {{sizes}}. {{sizes_provenance}} A group whose fixer is already working gets {{live_pct}}% of its size duration as the remaining estimate, and starts now, past the slot cap, unless an unmerged dependency holds it; a held (carries-open) group is priced by its open carries, not its size. Hover an ETA for the group's tier, why it starts when it does, its duration basis and its sort key, all the plan's own fields. Those are measured lead times, not effort: review rounds and queueing are inside them. The plan's batching window is {{window}} minutes (solo-PR trade measured in <code>durations.json</code>); in live merge execution (R12-OWNER-MERGE-METHODS), work routes across Track A (<code>LIGHT</code> fast-path where <code>coverage</code> stands down), Track B (bounded 2–4 group joined batches via <code>batch_build.py</code> amortizing the 31-script <code>coverage</code> run and reducing <code>push</code>-on-<code>main</code> cancellations), and Track S (mandatory serial exceptions for budget raises, code-owned policy paths, and golden claim files).</p>
 </section>
 {{next_pane}}</main>
 <div id="tip" class="tip" hidden></div>
@@ -2476,21 +3121,101 @@ svg.lanes{max-width:none;width:100%}
 (function(){
   var tip=document.getElementById('tip');
   function move(e){
-    tip.style.left=Math.min(e.clientX+14, window.innerWidth-310)+'px';
-    tip.style.top=Math.max(8,e.clientY-12)+'px';
+    var w=tip.offsetWidth||320, h=tip.offsetHeight||120;
+    var lx=e.clientX+14; if(lx+w>window.innerWidth-8) lx=Math.max(8,e.clientX-w-14);
+    var ty=e.clientY-12; if(ty+h>window.innerHeight-8) ty=Math.max(8,window.innerHeight-h-8);
+    tip.style.left=Math.max(8,lx)+'px';
+    tip.style.top=Math.max(8,ty)+'px';
+  }
+  function addLine(parent, text, cls){
+    var d=document.createElement('div');
+    if(cls) d.className=cls;
+    d.textContent=text;
+    parent.appendChild(d);
+  }
+  var pinnedBatch='';
+  function setBatchFocus(svg, key){
+    if(!svg) return;
+    svg.querySelectorAll('.batch-hi').forEach(function(el){el.classList.remove('batch-hi')});
+    if(!key){ svg.classList.remove('batch-focus'); return; }
+    svg.classList.add('batch-focus');
+    svg.querySelectorAll('[data-batch="'+key+'"]').forEach(function(el){el.classList.add('batch-hi')});
+  }
+  function showBatchTip(d, e){
+    var b=document.createElement('b');
+    b.textContent=d.batchLabel+' (merge '+d.batchOrder+')';
+    tip.replaceChildren(b);
+    addLine(tip, d.batchTrack+(d.batchPr&&d.batchPr!=='—'?' · PR '+d.batchPr:''));
+    addLine(tip, 'target merge '+d.batchAt+' UTC'+(d.batchWaves&&d.batchWaves!=='—'?' · '+d.batchWaves:''));
+    addLine(tip, 'members: '+d.batchMembers, 'tip-meta');
+    tip.hidden=false; move(e);
   }
   document.querySelectorAll('svg g.grp').forEach(function(g){
     g.addEventListener('mouseenter',function(e){
       var d=g.dataset, b=document.createElement('b'), s=document.createElement('span');
       b.textContent=d.name; s.textContent=d.state;
-      tip.replaceChildren(b, document.createElement('br'), s, document.createElement('br'),
-        'starts '+d.start, document.createElement('br'), 'ETA '+d.eta,
-        document.createElement('br'), 'wave '+d.wave);
+      tip.replaceChildren(b, document.createElement('br'), s);
+      addLine(tip, 'route '+d.track+' · wave '+d.wave);
+      addLine(tip, 'starts '+d.start+' · ETA '+d.eta);
+      if(d.batch){
+        addLine(tip, d.batchLabel+' (merge '+d.batchOrder+', '+d.batchTrack
+          +(d.batchPr&&d.batchPr!=='—'?', PR '+d.batchPr:'')+', target '+d.batchAt
+          +'): '+d.batchMembers, 'tip-meta');
+        if(!pinnedBatch) setBatchFocus(g.closest('svg'), d.batch);
+      }
       tip.hidden=false; move(e);
     });
     g.addEventListener('mousemove',move);
-    g.addEventListener('mouseleave',function(){tip.hidden=true});
+    g.addEventListener('mouseleave',function(){
+      tip.hidden=true;
+      if(!pinnedBatch) setBatchFocus(g.closest('svg'), '');
+    });
   });
+  document.querySelectorAll('svg g.batchpill, svg g.batch-conn').forEach(function(el){
+    el.addEventListener('mouseenter',function(e){
+      if(!pinnedBatch) setBatchFocus(el.closest('svg'), el.dataset.batch);
+      showBatchTip(el.dataset, e);
+    });
+    el.addEventListener('mousemove',move);
+    el.addEventListener('mouseleave',function(){
+      tip.hidden=true;
+      if(!pinnedBatch) setBatchFocus(el.closest('svg'), '');
+    });
+  });
+  document.querySelectorAll('svg g.wavemk').forEach(function(el){
+    el.addEventListener('mouseenter',function(e){
+      var d=el.dataset, b=document.createElement('b');
+      b.textContent=d.wlabel+' ('+d.wcount+' groups)';
+      tip.replaceChildren(b);
+      addLine(tip, 'opens '+d.wopens+' · drains '+d.wdrains);
+      addLine(tip, 'batches: '+d.wbatches+' · stamp: '+d.wstamp, 'tip-meta');
+      tip.hidden=false; move(e);
+    });
+    el.addEventListener('mousemove',move);
+    el.addEventListener('mouseleave',function(){tip.hidden=true});
+  });
+  var mainSvg=document.querySelector('#tab-cur svg.lanes')||document.querySelector('svg.lanes');
+  var btog=document.getElementById('toggle-batches');
+  if(btog && mainSvg){
+    btog.addEventListener('change',function(){mainSvg.classList.toggle('hide-batches', !btog.checked)});
+  }
+  var bchips=document.querySelectorAll('.batch-chips .bchip');
+  bchips.forEach(function(btn){btn.addEventListener('click',function(){
+    var key=btn.getAttribute('data-bf');
+    pinnedBatch=(pinnedBatch===key)?'':key;
+    bchips.forEach(function(x){x.setAttribute('aria-pressed', x.getAttribute('data-bf')===pinnedBatch?'true':'false')});
+    setBatchFocus(mainSvg, pinnedBatch);
+  })});
+  var tbtns=document.querySelectorAll('.swim-tools button[data-tf]');
+  tbtns.forEach(function(btn){btn.addEventListener('click',function(){
+    var tf=btn.getAttribute('data-tf');
+    tbtns.forEach(function(x){x.setAttribute('aria-pressed', x===btn?'true':'false')});
+    if(!mainSvg) return;
+    mainSvg.querySelectorAll('.track-hi').forEach(function(el){el.classList.remove('track-hi')});
+    if(tf==='all'){ mainSvg.classList.remove('track-focus'); return; }
+    mainSvg.classList.add('track-focus');
+    mainSvg.querySelectorAll('g.grp[data-track-code="'+tf+'"]').forEach(function(el){el.classList.add('track-hi')});
+  })});
   var bs=document.querySelectorAll('.filters button'), rows=document.querySelectorAll('#rows tr'),
       bars=document.querySelectorAll('svg g.grp:not([data-tab])'), hide=document.getElementById('hide-done'), f='all';
   function shown(st,part){ return (f==='all'||st===f||(f==='partial'&&part==='1')) && !(hide.checked && st==='done'); }

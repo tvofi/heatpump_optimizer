@@ -22,15 +22,10 @@ contract and the rules in full, and the instrument pages and
 
 ## 1. Verify before claiming
 
-**Nothing is asserted that has not been measured, and the measurement is the
-command, not the impression it left.** Before writing a claim, ask what exactly
-ran, and what its output would have looked like had the claim been false. If you
-cannot answer the second, you have not measured — you have expected.
-
-- Describing an artifact without opening it is the same defect. A wrong claim
-  is corrected under `fixer.md` step 9.
-- **Never chain past a check with `;`.** `check; publish` publishes whether or
-  not the check refused. Use `check && publish`.
+**Nothing is asserted unmeasured; the measurement is the command, not its impression.**
+Before claiming, know what ran and what output falsifies it. Describing an
+unopened artifact is the same defect (`fixer.md` step 9). **Never chain past a
+check with `;`** — use `check && publish`.
 
 ## 2. Delegate what a seat can do; do only what only you can do
 
@@ -40,16 +35,9 @@ authority no seat has; everything else is a seat's.
 The reason is **independence** (`fix-review.md` step 2). Work you perform needs a
 reviewer and you cannot be it, so every task you take yourself removes a check.
 
-- A fix, an investigation, a measurement, a survey, a refutation, a root-cause
-  analysis: **dispatch it.**
-- Editing the record, resolving a conflict between two seats' work, deciding
-  merge order, moving a frozen head, filing a decision you alone can make:
-  **yours.**
-- Where you must act inside a seat's territory — a block you can clear in one
-  edit — say so on the pull request, and **route the result through a reviewer**
-  as a seat's work is.
-
-The test: *could a seat have done this with a brief?* If yes, write it.
+- Fixes, investigations, measurements, surveys, refutations, root-cause analyses: **dispatch.**
+- Record edits, cross-seat conflict resolution, merge order, frozen-head moves, owner-level decisions: **yours.**
+- If you edit inside a seat's territory to clear a block, note it on the PR and **route through a reviewer**. Test: *could a briefed seat do this?* If yes, dispatch.
 
 ## 2b. From round 11, you execute the approved plan
 
@@ -68,16 +56,7 @@ instance by you counts toward the third. It runs in **its own seat**
 
 ## 4. The merge message is a second closing surface
 
-A pull request's closing references describe its **body**. The merge message is a separate artifact, written by you at merge
-time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. A pull request can show `[]` forever while its
-merge commit shuts an issue. **GitHub discards the negation**; only the keyword
-and the number matter.
-
-Check both surfaces, and write so the construction cannot arise: "**leaves #N
-open**", never the negated form. Roster text applies too: a seat will
-paraphrase it into its own body. `preflight.sh` as a filter and the
-closed-issue read-back after the merge are `standing-merge.md`'s, and bind you
-whenever you merge.
+GitHub parses both the PR body and the merge commit (`docs/decisions/0010-merge-commits-on-main.md`; default body is the PR title), discarding negation. Write "**leaves #N open**" (including in roster text); `standing-merge.md`'s `preflight.sh` filter and post-merge closed-issue read-back bind you whenever you merge.
 
 ## 5. Before dispatching a seat
 
@@ -178,13 +157,7 @@ restoring it leaves a production file broken in its worktree. Check
 
 ## 8. Fix it; if you cannot, verify it independently; only then file it
 
-The owner's standing instruction, a fallback chain rather than a menu, stated in
-`CLAUDE.md` too; **if the two disagree, `CLAUDE.md` is the rule and this copy is
-the bug.**
-
-An issue is what you write when you cannot act. Filing is not neutral: it enters
-the Delivery-status table, needs a disposition, and is read by later seats as
-established fact, with nothing gating it. A real finding you must not touch goes to that stage's brief (section 10).
+`CLAUDE.md`'s fallback chain binds you (**if the two disagree, `CLAUDE.md` is the rule**). File only when you cannot act; out-of-scope findings propagate to their stage brief (section 10).
 
 ## 9. The record, and the one living handover
 
@@ -226,11 +199,12 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
   <verdict> <head>` reports carried, the files `git diff --name-only <verdict>
   <head>` names miss the branch's own diff,
   or keep its patch (L6); else a resolution delta for the same reviewer.
-- CI green at the verdicted head, landed onto a green `main` by
-  `tools/audit/seat/merge_train.py batch` or `merge_pr.sh` (tvofi, 2026-10-07):
-  a proved batch merges while `main`'s tree equals its proof's; one entry merges
-  unproved, gated by `main`'s FULL push run below. A workflow, claim, grader,
-  budget or conflicting change takes `run`: `main` merged in, CI green again.
+- **Merge routing (`tools/ci/prelude.py`)**:
+  - **Track A** (`LIGHT`, `coverage` stood down: no `PRODUCTION_PREFIXES`, `PRODUCTION_FILES`, `NEVER_LIGHT`, `LIGHT_LANES["coverage"]`): `train.sh`/`merge_train.py` (or pure Track A batch).
+  - **Track B** (production or `tests/`/`tools/coverage/`): bounded joined batch (`2–4` groups, `<= 45` prod files, `<= 3,500` net prod LOC) via `batch_build.py` + `merge_pr.sh --merge`.
+  - **Track S** (serial exception: `*_budgets.json` cap raise, code-owned policy path, `tests/golden/*claimed_drift.txt`): never auto-batched; serial `merge_train.py` (`--pre-flight` parks for owner/mandate review).
+- **Track B recovery (1-repair-then-evict)**: at most 1 repair commit for obvious join/formatting defects (+ `batch_build.py check` and join review); on cross-member, golden, or repeat red, bisect with scoped `run.sh`, rebuild via `batch_build.py plan --member <remaining>...`, re-check (+ join review if resolutions changed), and park the offender serially. Never bypass `gate`.
+- **Concurrency, freeze & pre-push pinning**: cap in-flight Track B prod PRs at `<= 2` (`3` only when `CI-main` and Track A are idle). Freeze branches at handoff and pass final `BODY-*.md` at `open_pr.sh`/`update_pr.sh` time. Before `app_push.sh` on Track B, run `tests/mutation_table.py --scope changed --base <base> --pin-killed` then `--max 0` (triage survivors per `ci-autofix.md`).
 - **An owed red on a required check is answered in the body**, or the reviewer
   returns `root-cause-unanswered` at a settled head (`fix-review.md` step 11,
   `defect-root-cause.md`).

@@ -981,10 +981,18 @@ jobs:
           --build-constraint tests/requirements-build.txt
           -r tests/requirements-ci.txt
 
+      - name: Mark host probe start time
+        if: env.STAND_DOWN != 'true'
+        run: echo "HOST_PROBE_T0=$(date +%s)" >> "$GITHUB_ENV"
+
       # The runner's speed probe: see the `fast` job's.
       - name: Probe the runner's speed (python 3.13)
         if: env.STAND_DOWN != 'true'
         run: python3 tests/host_probe.py
+
+      - name: Record host probe elapsed seconds
+        if: env.STAND_DOWN != 'true'
+        run: echo "HOST_PROBE_DT=$(( $(date +%s) - HOST_PROBE_T0 ))" >> "$GITHUB_ENV"
 
       # Deliberately NOT added to tests/requirements-ci.txt. env_drift's cache
       # key fingerprints the installed distribution set, so a package added
@@ -1038,6 +1046,25 @@ jobs:
             export W5P_REUSE="$RUNNER_TEMP/coverage-base"
           else
             echo "No per-script coverage for ${{ steps.covkey.outputs.base }}: measuring every script."
+          fi
+          # Capped slow-runner fast-fail guard (R12-OWNER-MERGE-METHODS): on
+          # attempt 1 of a full 31-script run, fail fast when host_probe > 35s
+          # so a single retry re-queues at minute ~3 instead of timing out at
+          # 90m. Attempt >= 2 always runs to completion to prevent livelock.
+          FULL_RUN=0
+          if [ "${{ steps.covtrust.outputs.trusted }}" != "true" ]; then
+            FULL_RUN=1
+          elif [ -s "${W5P_SCOPE:-}" ] && python3 -I -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          sys.exit(0 if d.get("mode") == "full" or len(d.get("run") or []) >= 31 else 1)
+          ' "$W5P_SCOPE"; then
+            FULL_RUN=1
+          fi
+          if [ "${{ github.run_attempt }}" = "1" ] && [ "$FULL_RUN" = "1" ] && [ "${HOST_PROBE_DT:-0}" -gt 35 ]; then
+            echo "::error::SLOW_RUNNER: host_probe=${HOST_PROBE_DT}s (>35s) on attempt 1 of full 31-script coverage run; failing fast for single retry"
+            echo "SLOW_RUNNER: host_probe=${HOST_PROBE_DT}s (>35s) on attempt 1 of full coverage run; re-queue once (attempt >= 2 runs to completion)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
           if test -f tools/audit/w5-partition/coverage_tree.sh; then
             tools/audit/w5-partition/coverage_tree.sh fast || true

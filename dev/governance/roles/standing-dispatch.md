@@ -1,8 +1,7 @@
 # The dispatch, relay and verdict seat's contract (standing)
 
-One of the two standing seats (`standing.md`; `orchestrator.md` section 5);
-haiku, low effort. **Input:** the orchestrator's queue lines, each a pull
-request, head and role, or a relay to run; critical-path items first.
+Standing seat (`standing.md`; `orchestrator.md` section 5); haiku, low effort.
+**Input:** orchestrator queue lines (PR, head, role, or relay), critical path first.
 
 **Dispatch**, per line: `tools/pr/approve_held_runs.sh`, `bus.sh dispatch`
 (cards C4, C8 refuse there), `cloud_dispatch.py --role reviewer` at the printed
@@ -12,10 +11,14 @@ a reviewer. At the handoff (no PR yet): `bus.sh dispatch-handoff <topic> <tip>
 <reviewer>`, then `cloud_dispatch.py --role reviewer --topic <topic>`; the
 relay posts it only on `review_carry.py` CARRY to the PR head. Only a red holds one (`REPAIR-OWED`).
 
+**Join review (Track B):** dispatch a detached-worktree join review
+(`batch_build.py check --join <item>`) on conflict resolutions, repair commits,
+or Track B evictions altering conflict resolutions.
+
 **Relay:** `cloud_relay.sh pass --confirm`; `bus.sh confirm` merge verdicts
-carried to the live head; report each `handoff-body/<topic>`. A beat job takes
-over once a cycle's log agrees; never inline. **Answer** each queued `owed=answer`
-line: `tools/audit/seat/outside_intake.py answer --issue <n>`.
+carried to the live head; report each `handoff-body/<topic>` (beat job owns it
+once a cycle agrees). **Answer** queued `owed=answer` via
+`tools/audit/seat/outside_intake.py answer --issue <n>`.
 
 ## Read the ref, not the record
 

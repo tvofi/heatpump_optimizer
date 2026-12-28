@@ -230,7 +230,10 @@
   WAIT (rc 3) where the required set is green. A scope git cannot read (or a
   FULL selection) counts every head red, a step skipped by scoping is never red,
   and an unreadable listing or job, a job-level cancelled or startup_failure, or
-  a red job with no red step is rc 2. A head job not red (no run, success,
+  a red job with no red step is rc 2 (unless a cryptographically verified
+  ciproxy PASS receipt covers the exact non-DIRTY head and no non-gate GitHub
+  check concluded `failure`, in which case cancelled-only checks and cancelled
+  `instrument-self-tests` are waived to pending for `head_ready.decide`). A head job not red (no run, success,
   skipped) costs no extra read; else one job-step read, a run-title API read,
   a fetch/rev-parse of the CI merge commit, and three git reads, and
   for a reached red one listing, one check-run read per push walked and one job-step read of main.

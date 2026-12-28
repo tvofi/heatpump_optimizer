@@ -1077,10 +1077,9 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     state, pending, red = t.classify_at(sha, runs, req)
     unit_req = [n for n in judged(gating_names(req)) if n != MUTATION_CONTEXT]
     _ustate, unit_pend, unit_red = t.classify_at(sha, runs, unit_req)
-    intro, _how = t.introduced(sha, runs)
-    why = approval_owed(t, pr, sha, runs, req) if (state == "red" or RAISE_GATE in unit_red) else None
     last = latest_runs(runs)
     reds = sorted(n for n, c in last.items() if run_state(c) == "red")
+    concl = {n: last[n].get("conclusion") or "" for n in reds}
     raw = ""
     if row is None:
         raw = t.out("gh", "pr", "view", str(pr), "--repo", t.repo, "--json", "headRefOid,mergeStateStatus")
@@ -1098,14 +1097,46 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     cp = ({"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": []}
           if (cp_ignored or sha != live or merge_state == "DIRTY")
           else _probe_ciproxy(t.run, f"origin/{t.base}", pr, live))
+    # P-R12-CIPROXY-SELFTEST-CANCELLED: fail-closed waiver ONLY when a signed
+    # ciproxy PASS receipt verified the exact non-DIRTY head AND no non-gate
+    # GitHub check concluded `failure` (only cancelled/timed_out/success/skipped).
+    no_non_gate_failure = all((c.get("conclusion") != "failure" or n == GATE) for n, c in last.items())
+    extra_notes: list[str] = []
+    try:
+        intro, _how = t.introduced(sha, runs)
+    except Stop as exc:
+        msg = str(exc)
+        if (
+            msg.startswith("selftests:")
+            and "concluded cancelled, which reads no step" in msg
+            and cp.get("state") == "pass"
+            and no_non_gate_failure
+        ):
+            intro = []
+            extra_notes.append("selftests-waived-by-ciproxy")
+        else:
+            raise
+    why = approval_owed(t, pr, sha, runs, req) if (state == "red" or RAISE_GATE in unit_red) else None
     main_at = (main or t.main_reading)() if (reds or intro) else None
-    concl = {n: last[n].get("conclusion") or "" for n in reds}
     if why:
         required_reds: dict[str, str] = {}
         unit_reds: dict[str, str] = {}
     else:
         required_reds = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         unit_reds = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in unit_red}
+    waived_req: list[str] = []
+    waived_unit: list[str] = []
+    if cp.get("state") == "pass" and no_non_gate_failure:
+        for n in list(required_reds):
+            if n == GATE or concl.get(n) in ("cancelled", "timed_out"):
+                required_reds.pop(n, None)
+                waived_req.append(n)
+        for n in list(unit_reds):
+            if n == GATE or concl.get(n) in ("cancelled", "timed_out"):
+                unit_reds.pop(n, None)
+                waived_unit.append(n)
+        if waived_req or waived_unit:
+            extra_notes.append("cancelled-only-waived-by-ciproxy")
     if intro:
         required_reds[SELFTESTS] = hr.INTRODUCED
         unit_reds[SELFTESTS] = hr.INTRODUCED
@@ -1117,8 +1148,8 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     other = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in reds
              if n not in judged_req and n not in all_check_reds}
     red_sources = {n: "github" for n in (all_check_reds | set(other))}
-    pending_t = tuple(pending) + ((SELFTESTS,) if intro is None else ())
-    unit_pending_t = tuple(unit_pend) + ((SELFTESTS,) if intro is None else ())
+    pending_t = tuple(pending) + ((SELFTESTS,) if intro is None else ()) + tuple(waived_req)
+    unit_pending_t = tuple(unit_pend) + ((SELFTESTS,) if intro is None else ()) + tuple(waived_unit)
     facts = hr.Facts(
         asked=sha, live=live, merge_state=merge_state,
         required_reds=required_reds, other_reds=other, named=frozenset(named),
@@ -1128,7 +1159,7 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
         ciproxy_state=cp["state"], ciproxy_ref=cp["ref"], ciproxy_head=cp["head"],
         ciproxy_carried_from=cp["carried_from"], ciproxy_reds=cp["reds"],
         ciproxy_lane=ciproxy_lane, ciproxy_ignored=cp_ignored,
-        red_sources=red_sources, notes=tuple(cp["notes"]),
+        red_sources=red_sources, notes=tuple(cp["notes"]) + tuple(extra_notes),
     )
     return facts, state, pending, red
 
@@ -11986,6 +12017,50 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
                   and fork_res["state"] == "none"
                   and f_ign.ciproxy_ignored is True and f_ign.ciproxy_state == "none"
                   and adm_aborted)
+            # P-R12-CIPROXY-SELFTEST-CANCELLED: positive waiver (signed ciproxy PASS + cancelled-only GH checks)
+            # and fail-closed negative controls (real non-gate GH failure, or no ciproxy PASS receipt).
+            mk_rcpt(50, sha_c, "PASS", sign_key=key)
+            t_cp = Train("o/r", Path("."), None, "", (), 1, run=w_run)
+            t_cp.base = "main"
+            t_cp.required = lambda pr_head=True: [GATE, "tests / fast"]
+            t_cp.main_reading = lambda: {"tests / fast": "green", GATE: "green"}
+            t_cp.pr_body = lambda pr_n: ""
+            row_c = {"headRefOid": sha_c, "mergeStateStatus": "CLEAN"}
+            runs_cancelled = [
+                cr(GATE, conclusion="failure", cid=11),
+                cr("tests / fast", conclusion="cancelled", cid=12),
+                cr(SELFTESTS, conclusion="cancelled", cid=13),
+            ]
+            f_pos, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_cancelled, [GATE, "tests / fast"], row_c,
+                                                    lambda: {"tests / fast": "green", GATE: "green"}, lambda _: "", True)
+            ans_rev = stage_answer(f_pos, "review")
+            ans_mrg = stage_answer(f_pos, "merge")
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED positive: signed ciproxy PASS waives cancelled selftests and cancelled-only reds",
+                  "selftests-waived-by-ciproxy" in f_pos.notes
+                  and "cancelled-only-waived-by-ciproxy" in f_pos.notes
+                  and not f_pos.required_reds and not f_pos.unit_reds
+                  and ans_rev.answer == "ready" and ans_mrg.answer == "ready")
+            # Fail-closed negative 1: real non-gate GitHub failure alongside cancelled selftests MUST NOT waive
+            runs_real_fail = [
+                cr(GATE, conclusion="failure", cid=21),
+                cr("tests / fast", conclusion="failure", cid=22),
+                cr(SELFTESTS, conclusion="cancelled", cid=23),
+            ]
+            neg_fail_stopped = False
+            try:
+                _build_readiness_facts(t_cp, sha_c, 50, runs_real_fail, [GATE, "tests / fast"], row_c,
+                                       lambda: {"tests / fast": "green", GATE: "green"}, lambda _: "", True)
+            except Stop as exc:
+                neg_fail_stopped = str(exc).startswith("selftests:")
+            # Fail-closed negative 2: no ciproxy PASS receipt (pr 52 has none) MUST NOT waive cancelled selftests
+            neg_nocp_stopped = False
+            try:
+                _build_readiness_facts(t_cp, sha_c, 52, runs_cancelled, [GATE, "tests / fast"], row_c,
+                                       lambda: {"tests / fast": "green", GATE: "green"}, lambda _: "", True)
+            except Stop as exc:
+                neg_nocp_stopped = str(exc).startswith("selftests:")
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED fail-closed: real non-gate failure or absent ciproxy PASS refuses waiver",
+                  neg_fail_stopped and neg_nocp_stopped)
         finally:
             if saved_id is None:
                 os.environ.pop("HPO_IDENTITY_DIR", None)

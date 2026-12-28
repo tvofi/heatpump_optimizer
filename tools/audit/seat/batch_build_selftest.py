@@ -583,18 +583,159 @@ def job_cases(lab: Lab, t) -> None:
     lab.git("checkout", "-q", head)
     whole = 'X = 1\nREQUIRED = {"wave": r"^@wave$", "suite": r"tests/run\\.sh"}\n'
     with tempfile.TemporaryDirectory() as d:
-        rc, text = said(bb.check, lab.repo, lab.base, head, lab.base, [], [], whole=whole, box_plan=f"{d}/plan")
+        rc, text = said(bb.check, lab.repo, lab.base, head, lab.base, [], [], whole=whole, box_plan=f"{d}/plan",
+                        skip_mutation_gate=True)
         lines = (Path(d) / "plan").read_text().splitlines()
     t("jobs: numbered from 1", "JOB 1 fold_ledger" in text and "not held against" not in text)
     t("jobs: the selected scripts by box, one not selected left out", rc == 0 and "SCRIPTS mode=scoped 2 scripts" in text
       and "BOX suite 1/2: tests/a.py\n" in text and "BOX suite 2/2: tests/b.py\n" in text)
-    rc, text = said(bb.check, lab.repo, lab.base, head, lab.base, [], [], whole=whole.replace("}", ', "moon": "moon"}'))
+    rc, text = said(bb.check, lab.repo, lab.base, head, lab.base, [], [], whole=whole.replace("}", ', "moon": "moon"}'),
+                    skip_mutation_gate=True)
     t("jobs: a required step the plan lacks refuses", rc == 1 and "REFUSE the box plan lacks moon" in text)
-    t("jobs: without the box script's table that is said", "JOBS not held against" in said(bb.check, lab.repo, lab.base, head, lab.base, [], [])[1])
+    t("jobs: without the box script's table that is said", "JOBS not held against" in said(
+        bb.check, lab.repo, lab.base, head, lab.base, [], [], skip_mutation_gate=True)[1])
     t("jobs: one real start of Home Assistant, the last job", [x for x in lines if "nightly_ha_local" in x] == lines[-1:] and lines[-1].endswith(" 2025.6.0"))
     t("jobs: the box script's required steps are held against the plan", bb.required_missing(whole, ["@wave"]) == ["suite"]
       and bb.required_missing(whole, lines) == [])
     t("jobs: a file without that table is an error", "REQUIRED" in refuses(bb.required_missing, "X = 1\n", []))
+
+
+
+
+def track_and_gate_cases(lab: Lab, t) -> None:
+    """Round 13 Track A/B partitioning, Track S SERIAL exclusion, size caps, closing-ref union & mutation gate."""
+    repo = lab.repo
+    # Put CODEOWNERS on base so Track S code-owned path detection is tested against a real file.
+    base2 = lab.commit("add codeowners", {
+        ".github/CODEOWNERS": "/dev/governance/roles/ @tvofi\n",
+        "tests/golden/claimed_drift.txt": "claims-for: 1.0.0\n",
+        "tests/golden/other.txt": "ok\n",
+        "custom_components/heatpump_optimizer/a.py": "x = 1\n",
+        "custom_components/heatpump_optimizer/b.py": "y = 1\n",
+    })
+    lab.git("push", "-q", "-f", "origin", f"{base2}:refs/heads/main")
+    lab.git("fetch", "-q", "origin")
+
+    # Track A head (docs/tools outside coverage), Track B heads (production + tests/)
+    ha = lab.head("doc-a", {"docs/guide.md": "hello\n"}, at=base2)
+    hb1 = lab.head("prod-1", {"custom_components/heatpump_optimizer/a.py": "x = 2\n" + "z = 1\n" * 10}, at=base2)
+    hb2 = lab.head("prod-2", {"custom_components/heatpump_optimizer/b.py": "y = 2\n" + "w = 1\n" * 10}, at=base2)
+    htest = lab.head("test-1", {"tests/unit_new.py": "assert True\n"}, at=base2)
+
+    # Track S heads: budget raise, code-owned policy, claimed_drift; plus null controls (budget lower, non-claim golden)
+    hs_bud = lab.head("ser-bud", {"tests/x_budgets.json": '{"rows": {"size": 12}, "at": "x"}\n'}, at=base2)
+    hn_bud = lab.head("ok-bud", {"tests/x_budgets.json": '{"rows": {"size": 7}, "at": "x"}\n'}, at=base2)
+    hs_own = lab.head("ser-own", {"dev/governance/roles/orchestrator.md": "rule\n"}, at=base2)
+    hs_clm = lab.head("ser-clm", {"tests/golden/claimed_drift.txt": "claims-for: 1.0.0\nfoo +\n"}, at=base2)
+    hn_gld = lab.head("ok-gld", {"tests/golden/other.txt": "changed\n"}, at=base2)
+
+    for name, sha in (("doc-a", ha), ("prod-1", hb1), ("prod-2", hb2), ("test-1", htest),
+                      ("ser-bud", hs_bud), ("ok-bud", hn_bud), ("ser-own", hs_own),
+                      ("ser-clm", hs_clm), ("ok-gld", hn_gld)):
+        lab.merge_ok(name, sha)
+
+    # Publish a handoff-body ref for prod-2 carrying Fixes #702
+    body_blob = bb.run(repo, "hash-object", "-w", "--stdin", stdin="Summary\n\nFixes #702\n").stdout.strip()
+    body_tree = bb.run(repo, "mktree", stdin=f"100644 blob {body_blob}\tBODY.md\n").stdout.strip()
+    body_c = bb.run(repo, "-c", "user.name=t", "hash-object", "-t", "commit", "-w", "--stdin",
+                    stdin=f"tree {body_tree}\nauthor t <t@e> 1700000100 +0000\ncommitter t <t@e> 1700000100 +0000\n\nb\n").stdout.strip()
+    lab.git("push", "-q", "origin", f"{body_c}:refs/heads/handoff-body/prod-2")
+
+    rosters = "dev/programme/rosters/wave-r1-groups.json"
+    roster_obj = {"groups": [
+        group("R1-DOC-A", "handoff", ha),
+        {**group("R1-PROD-1", "handoff", hb1), "issues": [700, 701], "fixes": [701]},
+        {**group("R1-PROD-2", "handoff", hb2), "issues": [703], "fixes": []},
+        group("R1-TEST-1", "handoff", htest),
+        group("R1-SER-BUD", "handoff", hs_bud),
+        group("R1-OK-BUD", "handoff", hn_bud),
+        group("R1-SER-OWN", "handoff", hs_own),
+        group("R1-SER-CLM", "handoff", hs_clm),
+        group("R1-OK-GLD", "handoff", hn_gld),
+    ]}
+    rtip = lab.head("r1-roster", {rosters: json.dumps(roster_obj)}, at=base2)
+    at = ["--repo", str(repo), "--base", base2, "--roster-ref", rtip]
+
+    # 1. Cross-track mixing refusal + null controls + --track / --allow-mixed
+    rc, text = said(bb.main, ["plan", *at, "--member", ha, "--member", hb1])
+    t("track: mixing Track A and Track B refuses by default", rc == 1 and "REFUSE cross-track mix" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", ha, "--member", htest])
+    t("track: mixing Track A with tests/ (coverage lane) refuses by default", rc == 1 and "REFUSE cross-track mix" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", ha, "--member", hb1, "--allow-mixed"])
+    t("track: --allow-mixed admits both tracks", rc == 0 and "TRACK mixed" in text and "PLAN members=2" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", ha, "--member", hb1, "--track", "A"])
+    t("track: --track A keeps only Track A and leaves Track B",
+      rc == 0 and "TRACK A" in text and f"MEMBER doc-a {ha}" in text and "track B (excluded by --track A)" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", ha, "--member", hb1, "--track", "B"])
+    t("track: --track B keeps only Track B and leaves Track A",
+      rc == 0 and "TRACK B" in text and f"MEMBER prod-1 {hb1}" in text and "track A (excluded by --track B)" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", ha])
+    t("track: null control, pure Track A passes", rc == 0 and "TRACK A" in text and "PLAN members=1" in text)
+
+    # 2. Track S auto-exclusion + null controls
+    rc, text = said(bb.main, ["plan", *at, "--member", hb1, "--member", hs_bud, "--member", hs_own, "--member", hs_clm])
+    t("track S: budget raise, code-owned policy, and claimed_drift emit SERIAL and are excluded",
+      rc == 0 and f"SERIAL {hs_bud} raises budget cap" in text
+      and f"SERIAL {hs_own} touches code-owned path" in text
+      and f"SERIAL {hs_clm} modifies claim file" in text
+      and "PLAN members=1 left=0 serial=3" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", hn_bud, "--member", hn_gld])
+    t("track S: null controls (budget lower, non-claim golden) are NOT excluded as SERIAL",
+      rc == 0 and "SERIAL " not in text and "PLAN members=2 left=0 serial=0" in text)
+
+    # 3. Track B size-cap split (--max-prod-files and --max-prod-loc) + null control
+    rc, text = said(bb.main, ["plan", *at, "--member", hb1, "--member", hb2, "--max-prod-files", "1"])
+    t("size cap: --max-prod-files=1 splits second production member into LEFT",
+      rc == 0 and "PLAN members=1 left=1" in text and "exceeds Track B cap" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", hb1, "--member", hb2, "--max-prod-loc", "15"])
+    t("size cap: --max-prod-loc=15 splits second production member into LEFT",
+      rc == 0 and "PLAN members=1 left=1" in text and "exceeds Track B cap" in text)
+    rc, text = said(bb.main, ["plan", *at, "--member", hb1, "--member", hb2, "--max-prod-files", "45", "--max-prod-loc", "3500"])
+    t("size cap: null control within default caps keeps both members",
+      rc == 0 and "PLAN members=2 left=0" in text)
+
+    # 4. Joined Track B build + check: constituent Fixes #<N> refusal & mutation --max 0 gate
+    with tempfile.TemporaryDirectory() as d:
+        pfile = f"{d}/bplan.json"
+        rc, _ = said(bb.main, ["plan", *at, "--member", hb1, "--member", hb2, "--json", pfile])
+        t("track B plan writes json with track=B", rc == 0 and json.loads(Path(pfile).read_text())["track"] == "B")
+        lab.git("checkout", "-q", "-B", "tb", base2)
+        rc, _ = said(bb.main, ["build", "--repo", str(repo), "--plan", pfile])
+        t("track B build succeeds cleanly", rc == 0)
+
+        # Install minimal closure.py / shards.py / hacs.json + failing mutation_table.py to test mutation gate
+        pick = json.dumps({"mode": "scoped", "reason": "", "run": ["tests/a.py"], "changed": ["a.py"]})
+        split = json.dumps({"n": 1, "s": {"tests/a.py": 1}})
+        lab.commit("add stub gates", {
+            "tests/closure.py": f"print({pick!r})\n",
+            "tools/ci/shards.py": f"print('fast_plan=' + {split!r})\n",
+            "hacs.json": '{"homeassistant": "2025.6.0"}\n',
+            "tests/mutation_table.py": "import sys; print('1 unpinned site'); sys.exit(1)\n",
+        })
+        vs = lab.verdicts()
+        v1 = bb.ruling(vs, hb1)[0].ref.removeprefix("refs/heads/")
+        v2 = bb.ruling(vs, hb2)[0].ref.removeprefix("refs/heads/")
+        b_missing = Path(d) / "body_missing.md"
+        b_missing.write_text(f"{hb1} {v1}\n{hb2} {v2}\nFixes #701\n")
+        rc, text = said(bb.main, ["check", "--repo", str(repo), "--roster-ref", rtip,
+                                  "--plan", pfile, "--body", str(b_missing)])
+        t("check: refuses missing constituent Fixes (#702 from handoff-body, #703 from roster) AND failing mutation gate",
+          rc == 1
+          and "omits closing reference for prod-2's issue #702" in text
+          and "omits closing reference for prod-2's issue #703" in text
+          and "issue #700" not in text
+          and "REFUSE mutation gate failed" in text)
+
+        # Fix mutation_table.py to exit 0 and complete body with all closing refs (null control)
+        lab.commit("pin mutants", {
+            "tests/mutation_table.py": "import sys; assert '--max' in sys.argv and '0' in sys.argv; sys.exit(0)\n",
+        })
+        b_ok = Path(d) / "body_ok.md"
+        b_ok.write_text(f"{hb1} {v1}\n{hb2} {v2}\nFixes #701\nCloses #702\nFixes #703\n")
+        rc, text = said(bb.main, ["check", "--repo", str(repo), "--roster-ref", rtip,
+                                  "--plan", pfile, "--body", str(b_ok)])
+        t("check: null control with all constituent closing refs and clean --max 0 mutation gate passes",
+          rc == 0 and "MUTATION ok: 0 unpinned changed sites" in text and "CHECK ok:" in text)
 
 
 def self_test() -> int:
@@ -606,7 +747,7 @@ def self_test() -> int:
         print(f"  {'ok  ' if ok else 'FAIL'} {name}")
 
     with throwaway_git_environ():
-        for cases in ((verdict_cases,), (read_cases,), (discover_cases,), (propose_cases, build_cases, command_cases, check_cases), (job_cases,)):
+        for cases in ((verdict_cases,), (read_cases,), (discover_cases,), (propose_cases, build_cases, command_cases, check_cases), (job_cases,), (track_and_gate_cases,)):
             with tempfile.TemporaryDirectory() as d:
                 lab, got = Lab(Path(d)), None
                 for fn in cases:
