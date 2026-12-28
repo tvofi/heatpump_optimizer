@@ -1,7 +1,13 @@
 {
   "job_id": "r12-post1500-w3-join-4951-4962-on-4970-r9",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T18:04:49Z",
-  "updated_at": "2026-12-28T18:04:49Z"
+  "updated_at": "2026-12-28T19:49:54Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-pr4951-r4-on-4970r9",
+    "refs/heads/handoff/r12-pr4962-r4-on-4951r4",
+    "refs/heads/probe/join-4951-4962-3102a512"
+  ],
+  "note": "Pre-joined #4951 r4 (f8c4c91701, 0 own unpinned delta over #4952 r9e, fixed features_dhw stub, replaced 2 stale pins) and #4962 r4 (44e1e9a9a0, 0 own unpinned delta over #4951 r4, removed 3 stale anchors + pinned 10 sites via guard_pins/manual_plan) + RECEIPT (f38d86fd6d). Caveat in RECEIPT: 564 unpinned sites over e760bbdd are inherited verbatim from #4952 r9e (4415064ab4) including valve_store.py:310 generator fault."
 }
