@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:forget_closed CMP_BOUND f50c494e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if step is not None and rec.dhw_run is not None and not 0.0 <= utc_elapsed_seconds(step, rec.dhw_run[0]) <= PLAN_STEP_MINUTES * 60.0:",
+  "reason": "Killed by tests/features_actuation.py carry audit check (#6/#8): CMP_BOUND (2 site(s)) verified on an isolated copy of custom_components/ (import path asserted; baseline and null_comment rc=0 PASS; mutant rc=1 AssertionError)."
+}
