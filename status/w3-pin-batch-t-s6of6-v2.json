@@ -1,6 +1,1 @@
-{
-  "job_id": "w3-pin-batch-t-s6of6-v2",
-  "state": "claimed",
-  "worker": "cloud-3",
-  "updated_at": "2026-12-28T21:58:34Z"
-}
+{"state": "cancelled", "updated_at": "2026-12-28T21:59:16Z", "note": "cancelled: 0914beb has baseline red in tests/features_cycle.py (rc=1 failed=2); awaiting r12-batch-t-r4"}
