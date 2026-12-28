@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4961-head",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-28T15:56:12Z"
+  "state": "done",
+  "updated_at": "2026-12-28T16:15:45Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4961-2c1f8745@c5ca356dcfadaf9d6cd741aeba891f3fb01d2295"
+  ],
+  "note": "Fix review: blocked 7473c797ea7e6ae6ae50b4d11a461b37458074a0; prepr.sh self-test uses oversized tests/features_plan.py (1890.8s > 1800s lease); finder_overlap.py validation gaps; lexical bypasses in tests/card.mjs P869"
 }
