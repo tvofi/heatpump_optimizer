@@ -61,11 +61,11 @@ def make_coordinator(open_meteo, weather_solar: float = 0.0, n_steps: int = 96):
     c._solar_radiation = 0.0
     c._solar_radiation_forecast = []
     c._open_meteo = open_meteo
-    # Added in v2.8.0: the learned price prior (item 7) and the PV surplus
-    # model (item 9) are both consulted while the forecast arrays are built.
+    # The learned price prior and the PV surplus model are both consulted
+    # while the forecast arrays are built.
     c._price_learner = PriceShapeLearner()
     c._price_known_steps = 0
-    # Added in v4.0.0 T1: the grid-fee layer's parse cache (#1) is consulted
+    # The grid-fee layer's parse cache is consulted
     # by the fee chokepoint inside ``_price_series``.
     c._grid_fee_cache = None
     c.hass, c.currency, c._config_notices = FakeHass(), "SEK", ConfigNotices()
