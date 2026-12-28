@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "a41430b2f99f1767258e9178eeb8938a",
-  "updated_at": "2026-12-28T15:53:26Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T23:03:46Z",
+  "note": "FAIL (69/72 selftests passed, 3 failed); ref refs/heads/probe/ci-4961-7473c797 at 119322b617d63a6a49bdde0e42ddf7a9195f71a2"
 }
