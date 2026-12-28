@@ -20,8 +20,9 @@ A row — described or recorded bundle — is refused through the same proof, an
 printed NOT RUN with the reason, when its settings did not reach the solve: a
 stored key (outside a bundle row's ``unread`` list) the replay never read, or
 a key the solved configuration holds with another value. A supplied bundle whose
-settings are not read exits non-zero. Two houses whose figures are identical on
-the same day are printed SUSPECT.
+settings are not read exits non-zero. An unknown ``--install`` label, a missing
+baseline ref, or a run that compares zero rows exits non-zero. Two houses whose
+figures are identical on the same day are printed SUSPECT.
 
     python3 tools/replay/install_replay.py                      # against the newest release
     python3 tools/replay/install_replay.py --baseline v11.2.0
@@ -434,11 +435,19 @@ def export_tree(ref: str | None, dest: Path) -> Path:
     return dest
 
 
-def newest_release() -> str:
-    tags = subprocess.run(["git", "tag", "--sort=-v:refname", "--list", "v*"], cwd=ROOT,
+def _check_baseline_ref(ref: str, cwd: Path = ROOT) -> None:
+    proc = subprocess.run(["git", "cat-file", "-e", f"{ref}^{{commit}}"], cwd=cwd,
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise SystemExit(f"baseline ref {ref!r} is not fetched locally: fetch tags or pass --baseline")
+
+
+def newest_release(head: str = "HEAD", cwd: Path = ROOT) -> str:
+    tags = subprocess.run(["git", "tag", "--merged", head, "--sort=-v:refname", "--list", "v*"], cwd=cwd,
                           capture_output=True, text=True, check=True).stdout.split()
     if not tags:
-        raise SystemExit("no release tag here: fetch tags, or pass --baseline")
+        raise SystemExit(f"no release tag merged into {head}: fetch tags, or pass --baseline")
+    _check_baseline_ref(tags[0], cwd=cwd)
     return tags[0]
 
 
@@ -480,9 +489,22 @@ def row_text(label: str, day: str, current: dict, previous: dict) -> str:
     return f"{label:12} {day:18} {' '.join(cells)} | {'MOVED' if moved else 'same'}"
 
 
+def unknown_installs(register: dict, installs: Iterable[str] | None) -> list[str]:
+    """Requested labels that match neither ``described`` nor ``bundles``."""
+    if not installs:
+        return []
+    known = {d["install"] for d in register.get("described", [])} | {
+        entry["install"] for entry in register.get("bundles", [])}
+    return sorted(set(installs) - known)
+
+
 def replay_all(register: dict, current: Path, baseline: Path, days: list[str], work: Path,
                jobs: int, bundles: dict[str, Path], installs: list[str] | None = None,
                intervals: tuple[int, ...] = INTERVALS) -> int:
+    unknown = unknown_installs(register, installs)
+    if unknown:
+        print(f"refused: unknown install label(s): {', '.join(unknown)}", file=sys.stderr)
+        return 1
     described = {d["install"]: d["config"] for d in register.get("described", [])}
     wanted = [(label, day, every) for label in described for day in days for every in intervals
               if not installs or label in installs]
@@ -495,8 +517,11 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         done = list(pool.map(both, wanted))
     now = {(label, f"{day}@{every}"): pair[0] for (label, day, every), pair in done}
+    compared = 0
     for (label, day, every), (new, old) in done:
         print(row_text(label, f"{day}@{every}", new, old), flush=True)
+        if "not_run" not in new and "not_run" not in old:
+            compared += 1
     bad_bundles = False
     for entry in register.get("bundles", []):
         label = entry["install"]
@@ -516,11 +541,15 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
         pair = [bundle_row(tree, bundle, work / label / "recorded" / tree.name, unread=unread)
                 for tree in (current, baseline)]
         print(row_text(label, "recorded", *pair))
+        if "not_run" not in pair[0] and "not_run" not in pair[1]:
+            compared += 1
         if pair[0].get("not_run", "").startswith("settings not read:"):
             bad_bundles = True
     for line in no_effect(now) + suspects(now):
         print(line)
-    return 1 if bad_bundles else 0
+    if compared == 0:
+        print("refused: compared 0 rows (no described or bundle row ran on both trees)", file=sys.stderr)
+    return 1 if bad_bundles or compared == 0 else 0
 
 
 def self_test() -> int:
@@ -624,6 +653,111 @@ def self_test() -> int:
         R.check("a change to the package is seen across trees", line.endswith("| MOVED"), line)
         moved = row_text("planted", "grid_fee", different, good)
         R.check("a moved figure is named", moved.endswith("| MOVED") and "price=" in moved, moved)
+
+        from homeassistant.util import dt as dt_util
+
+        tz = dt_util.DEFAULT_TIME_ZONE
+        hand_data = {
+            "horizon": {
+                "t": [datetime(2026, 1, 15, h, m, tzinfo=tz).isoformat()
+                      for h, m in ((6, 0), (6, 30), (7, 0))],
+                "schedule_steps": 3,
+                "space_power": [2.0, 0.0, 1.0],
+                "dhw_power": [0.0, 0.0, 0.5],
+                "price": [1.0, 2.0, 3.0],
+                "room": [19.0, 21.0, 23.5],
+                "dhw_temp": [46.0, 48.0, 40.0],
+            },
+            "min_temperature": 20.0,
+            "max_temperature": 22.0,
+            "dhw_min_temperature": 50.0,
+        }
+        hand_figs = plan_figures(hand_data, "06:00-07:00")
+        R.check("plan_figures sums price, starts, room bounds and in-window missed hot water",
+                hand_figs == {"price": 3.25, "dhw_missed_kh": 3.0, "rooms_under_kh": 0.5,
+                              "rooms_over_kh": 0.75, "starts": 2, "steps": 3},
+                str(hand_figs))
+
+        refused = described_row(ROOT, "invalid", {"min_temperature": 25.0, "max_temperature": 20.0},
+                                "plain", work)
+        R.check("a configuration refused by the options flow is not run",
+                "the options flow refuses the configuration:" in refused.get("not_run", ""),
+                str(refused.get("not_run")))
+
+        coord_py = planted / "custom_components" / "heatpump_optimizer" / "coordinator.py"
+        coord_src = coord_py.read_text()
+        sig = '    async def _async_update_data(self) -> Payload:\n        """Fetch data and run optimization."""\n'
+        R.check("planted coordinator exposes _async_update_data hook", sig in coord_src)
+        if sig in coord_src:
+            coord_py.write_text(coord_src.replace(sig, sig + '        raise RuntimeError("planted boom")\n', 1))
+            raising_doc = synthesize(base, "plain")
+            raising_doc["window"]["end"] = (START + timedelta(minutes=STEP_MIN)).isoformat()
+            raised = run_row(planted, raising_doc, work / "raised-cycle")
+            R.check("a cycle that raises is refused",
+                    raised.get("not_run", "").startswith("a cycle raised:")
+                    and "planted boom" in raised.get("not_run", ""),
+                    str(raised.get("not_run")))
+
+        err_buf = io.StringIO()
+        with contextlib.redirect_stderr(err_buf):
+            rc_unk = replay_all(register, ROOT, other, ["plain"], work / "unknown",
+                                1, {}, ["no-such-install"], (30,))
+        R.check("an unknown --install label is refused and exits non-zero",
+                rc_unk != 0 and "no-such-install" in err_buf.getvalue(),
+                f"rc={rc_unk} err={err_buf.getvalue()!r}")
+
+        err_buf = io.StringIO()
+        with contextlib.redirect_stderr(err_buf):
+            rc_cli_unk = main(["--null", "--install", "no-such-install"])
+        R.check("CLI --install with an unknown label refuses and exits non-zero",
+                rc_cli_unk != 0 and "no-such-install" in err_buf.getvalue(),
+                f"rc={rc_cli_unk} err={err_buf.getvalue()!r}")
+
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+            rc_zero = replay_all({"described": [], "bundles": [{"install": "install-1"}]},
+                                 ROOT, other, ["plain"], work / "zero", 1, {}, ["install-1"], (30,))
+        R.check("a run that compares zero rows refuses and exits non-zero",
+                rc_zero != 0 and "compared 0 rows" in err_buf.getvalue(),
+                f"rc={rc_zero} err={err_buf.getvalue()!r}")
+
+        git_repo = work / "tag-repo"
+        git_repo.mkdir()
+        git_env = {**os.environ, "GIT_AUTHOR_NAME": "test", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                   "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        def _git(*cmd: str) -> None:
+            subprocess.run(["git", *cmd], cwd=git_repo, env=git_env, check=True, capture_output=True)
+        _git("init", "-b", "main")
+        (git_repo / "f").write_text("base\n")
+        _git("add", "f")
+        _git("commit", "-m", "base")
+        no_tag_failed = False
+        try:
+            newest_release(cwd=git_repo)
+        except SystemExit:
+            no_tag_failed = True
+        R.check("newest_release refuses when no release tag is merged into HEAD", no_tag_failed)
+        _git("checkout", "-b", "side")
+        (git_repo / "f").write_text("side\n")
+        _git("commit", "-am", "side")
+        _git("tag", "v99.0.0")
+        _git("checkout", "main")
+        unmerged_failed = False
+        try:
+            newest_release(cwd=git_repo)
+        except SystemExit:
+            unmerged_failed = True
+        R.check("newest_release ignores unmerged tags and refuses when none is merged", unmerged_failed)
+        missing_ref_failed = False
+        try:
+            _check_baseline_ref("v99.99.99", cwd=git_repo)
+        except SystemExit:
+            missing_ref_failed = True
+        R.check("missing baseline ref is refused", missing_ref_failed)
+        _git("tag", "v1.0.0")
+        picked = newest_release(cwd=git_repo)
+        R.check("newest_release selects the newest release tag merged into HEAD",
+                picked == "v1.0.0", picked)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return R.close("install replay checks")
@@ -647,12 +781,23 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.self_test:
         return self_test()
-    ref = None if args.null else args.baseline or newest_release()
+    register = load_register()
+    unknown = unknown_installs(register, args.install)
+    if unknown:
+        print(f"refused: unknown install label(s): {', '.join(unknown)}", file=sys.stderr)
+        return 1
+    if args.null:
+        ref = None
+    elif args.baseline:
+        ref = args.baseline
+        _check_baseline_ref(ref)
+    else:
+        ref = newest_release()
     work = Path(tempfile.mkdtemp(prefix="install-replay-"))
     try:
         baseline = export_tree(ref, work / "baseline")
         print(f"baseline: {ref or 'this tree (null)'}")
-        return replay_all(load_register(), ROOT, baseline, args.day or list(DAYS), work, args.jobs,
+        return replay_all(register, ROOT, baseline, args.day or list(DAYS), work, args.jobs,
                           dict((a.split("=", 1)[0], Path(a.split("=", 1)[1])) for a in args.bundle), args.install,
                           tuple(args.interval or INTERVALS))
     finally:
