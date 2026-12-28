@@ -4114,13 +4114,13 @@ class ThermalModel:
                     if src_i is not None:
                         given = two_zone_lift(
                             p, (*heated, T_buf), flow_set, thermal_power,
-                            q_buf_loss, dt, src_i, circuits=circuits,
+                            q_buf_loss, dt, src_i, emitter_factor=self._emitter_factor * flow[i], circuits=circuits,
                         )
                         heats, lifted = list(given[:len(circuits)]), given[len(circuits):]
                     elif throttled:
                         heats, wood_draw, q_wood_loss = valve_two_zone_batch(
                             p, (heated, T_buf, T_wood), flow_set, thermal_power,
-                            q_buf_loss, ext, dt, two_tank, house, C_w,
+                            q_buf_loss, ext, dt, two_tank, house, C_w, emitter_factor=self._emitter_factor * flow[i],
                         )
                     else:
                         heats, over = shared_heat(

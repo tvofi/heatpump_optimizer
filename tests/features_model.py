@@ -256,7 +256,7 @@ _sm_got = [_sm_em._radiators_part(0.25, a) for a in (("radiators", "radiators"),
 _sm_shares = [_sm_pr.derive(_sm_two(*a)).get("radiator_power_fraction") for a in (("radiators", "radiators"), ("radiators", "floor"),
                                                                                   ("floor", "radiators"), ("radiators", "floor", False),
                                                                                   ("floor", "radiators", False))]
-R.check("each radiator zone adds its area to the radiators' part; two-zone setup stores the upper floor's part when mixed and one-kind Ruling A otherwise",
+R.check("each radiator zone adds its area to the radiators' part; two-zone setup stores the upper floor's part",
         _sm_got == [1.0, 0.25, 0.75] and _sm_shares == [0.25, 0.25, 0.25, None, None], f"{_sm_got} {_sm_shares}")
 _sm_got = [_sm_pr.derive(_sm_two(*a)) for a in (("floor", "floor"), ("radiators", "floor"), ("radiators", "floor", False))]
 R.check("floor heating upstairs adds its screed to the upper zone alone",
@@ -14531,6 +14531,75 @@ _be_tank = [float(np.mean(r.buffer_temp_trajectory)) for r in (_be_bent, _be_str
 _be_room = [float(np.min(r.room_temp_trajectory)) for r in (_be_bent, _be_straight)]
 R.check("under 30 K a bent radiator gives less than its straight line, so the plan holds the store hotter to keep the same minimum",
         _be_tank[0] > _be_tank[1] + 0.5 and min(_be_room) > 20.4, f"tank {_be_tank} room {_be_room}")
+
+
+R.section("R12-BATCH-E-R3: two-zone batch emitter_factor/space_flow parity and review hardening")
+from heatpump_optimizer.thermal_model import WeatherSeries as _R3Weather  # noqa: E402
+
+def _r3_2z_parity(space_flow_val: float, ef: float, with_source: bool = False) -> tuple[float, float, float]:
+    p = _oe_P(
+        two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=22.0,
+        buffer_tank_volume=500.0, buffer_max_temp=65.0, max_electrical_power=4.0, cop_nominal=3.5,
+        heat_loss_coefficient=0.2, upper_floor_heat_loss=0.1, lower_floor_heat_loss=0.1,
+        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=3.0,
+        upper_floor_emitter="radiators", lower_floor_emitter="floor",
+        second_source=with_source,
+    )
+    m = _oe_Model(p)
+    m._emitter_factor = ef
+    st = _oe_State(
+        room_temperature=20.0, slab_temperature=21.0,
+        upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        buffer_tank_temperature=28.0 if with_source else 45.0, outdoor_temperature=0.0,
+    )
+    n = 4
+    pw = np.full(n, 2.0)
+    src = _p4_vs.SecondSource(capacity_kw=np.full(n, 3.0), design_spread_k=5.0) if with_source else None
+    w = _R3Weather(outdoor_temps=np.zeros(n), space_flow=np.full(n, space_flow_val), second_source=src)
+    sc = m.simulate_trajectory(st, pw, w, dt_hours=0.25)
+    bt = m.simulate_trajectory_batch(st, pw[None, :], w, dt_hours=0.25)
+    buf_diff = float(np.max(np.abs(sc.buffer - bt["buffer"][0])))
+    up_diff = float(np.max(np.abs(sc.upper - bt["upper"][0])))
+    src_diff = float(np.max(np.abs(sc.source - bt["source"][0]))) if with_source else 0.0
+    return buf_diff, up_diff, src_diff
+
+_r3_sf0 = _r3_2z_parity(0.0, 1.0, False)
+_r3_sf0_src = _r3_2z_parity(0.0, 1.0, True)
+_r3_ef05 = _r3_2z_parity(1.0, 0.5, False)
+_r3_ctrl = _r3_2z_parity(1.0, 1.0, False)
+R.check("two-zone simulate_trajectory_batch matches scalar on space_flow=0, SecondSource, _emitter_factor=0.5, and null control",
+        max(_r3_sf0) < 1e-9 and max(_r3_sf0_src) < 1e-9 and max(_r3_ef05) < 1e-9 and max(_r3_ctrl) < 1e-9,
+        f"sf0={_r3_sf0} sf0_src={_r3_sf0_src} ef05={_r3_ef05} ctrl={_r3_ctrl}")
+
+# ValveCurveShift.observe clamps shift_k to [VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K] even when curve > max_flow_c.
+_r3_vcs = _p4_vs.ValveCurveShift()
+_r3_vcs.observe(outlet=75.0, tank=80.0, rooms=(19.0,), target=21.0, curve=80.0, mode="manual", max_flow_c=60.0, now_h=10.0)
+R.check("ValveCurveShift.observe keeps shift_k within [VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K] when curve exceeds max_flow_c",
+        _p4_vs.VALVE_SHIFT_MIN_K <= _r3_vcs.shift_k <= _p4_vs.VALVE_SHIFT_MAX_K and _r3_vcs.shift_k == _p4_vs.VALVE_SHIFT_MIN_K,
+        f"shift_k={_r3_vcs.shift_k}")
+
+# observe_valve_shift returns 0.0 and does not mutate shift on nzone_active=True.
+_r3_nz_sh = _p4_vs.ValveCurveShift()
+_r3_nz_st = _oe_State(
+    room_temperature=19.0, slab_temperature=21.0, upper_floor_temperature=19.0, lower_floor_temperature=23.0,
+    buffer_tank_temperature=50.0, outdoor_temperature=0.0, zone_temperatures=(19.0, 23.0),
+)
+_r3_nz_m = _oe_Model(_p3_nz_b1)
+_r3_nz_rd = type("_R3Rd", (), {"read": lambda self, k: type("_R", (), {"ok": True, "ok_value": 50.0 if "buffer" in k else 45.0, "problem": None})()})()
+_r3_nz_val = _p4_vs.observe_valve_shift(_r3_nz_sh, _r3_nz_rd, _r3_nz_m, _r3_nz_st, 10.0)
+R.check("observe_valve_shift is a no-op on nzone_active=True",
+        _r3_nz_val == 0.0 and _r3_nz_sh.shift_k == 0.0 and _r3_nz_sh.updated_at_h is None,
+        f"val={_r3_nz_val} shift={_r3_nz_sh.shift_k} updated={_r3_nz_sh.updated_at_h}")
+
+# nzone zone_conductances ignores learned emitter_output when second_source, combi, or no valve.
+_r3_nz_base = _oe_em.zone_conductances(_p3_nz_b1)
+_r3_nz_learned = _oe_replace(_p3_nz_b1, emitter_output=(("g0", 0.3), ("g1", 0.3)))
+R.check("nzone zone_conductances holds nameplate when second_source, combi, or mixing_valve_mode=none",
+        _oe_em.zone_conductances(_r3_nz_learned) != _r3_nz_base
+        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, second_source=True)) == _r3_nz_base
+        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, dhw_combi_tank_enabled=True)) == _r3_nz_base
+        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, mixing_valve_mode="none")) == _r3_nz_base,
+        f"base={_r3_nz_base} learned={_oe_em.zone_conductances(_r3_nz_learned)}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

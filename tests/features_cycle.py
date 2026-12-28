@@ -144,7 +144,7 @@ def _bb_slab(params, lower=None):
 
     with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), \
             _BrSwap(LEARNERS_CODE, _replay_interval=replay, _space_interval=lambda _coord, opening, at: LEARNERS_CODE.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
-        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))["slab_temperature"]
 
 
 _br_table("the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups",
@@ -244,7 +244,7 @@ def _bb_seeded(unsensed, params):
                    _learn_measured_cop=lambda _draw: None, _accuracy=_bb_ns(draw=None), _measured_cop=_bb_ns(refusal=None), effective_config=None,
                    _ctx=_bb_ns(_thermal_params=params))
     with _BrSwap(_br_co, _observe_hybrid_interval=_bb_later(None)), \
-            _BrSwap(LEARNERS_CODE, _closed_interval=_bb_later(None), _async_learn_splits=_bb_later(True), _async_learn_span=_bb_later(None), _propagated_slab=_bb_later(25.0)), \
+            _BrSwap(LEARNERS_CODE, _closed_interval=_bb_later(None), _async_learn_splits=_bb_later(True), _async_learn_span=_bb_later(None), _propagated_slab=lambda _self, _p, _a, _i=None, u=True: _br_answer({"slab_temperature": 25.0} if u else {})), \
             _BrSwap(_br_co.boost, persist_room_source=_bb_later(None)):
         return _br_at_noon(lambda: learners_of(house).async_learn(None, slab_unsensed=unsensed))
 

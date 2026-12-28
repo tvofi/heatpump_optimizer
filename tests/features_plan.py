@@ -93,12 +93,12 @@ def _br_slab_now(hours):
     async def replay(_coord, since, _label, _heat):
         return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
 
-    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), _BrSwap(LEARNERS_CODE, _replay_interval=replay):
+    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: 24.25), _BrSwap(LEARNERS_CODE, _replay_interval=replay):
         return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_start, None if hours is None else _br_min(-60.0 * hours)))["slab_temperature"]
 
 
 _br_table("the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one",
-          _br_slab_now, ((0.5,), 30.5), ((1.5,), 31.5), ((1.51,), "the plan's"), ((0.0,), "the plan's"), ((-0.1,), "the plan's"), ((None,), "the plan's"))
+          _br_slab_now, ((0.5,), 30.5), ((1.5,), 31.5), ((1.51,), 24.25), ((0.0,), 24.25), ((-0.1,), 24.25), ((None,), 24.25))
 
 
 # The lower floor's own loss.
@@ -12770,33 +12770,6 @@ _np_mark = _asyncio.run(_np_light())
 _np_every = _np_make("np_every")[2].update_interval.total_seconds()
 R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
         _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
-
-R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the plan on radiators whose output bends")
-
-from heatpump_optimizer import emitters as _be_em
-
-_be_house = _pf_tm.ThermalParameters(
-    mixing_valve_mode="manual", mixing_valve_target=22.0, buffer_tank_volume=500.0, buffer_max_temp=65.0, max_electrical_power=4.0, cop_nominal=3.5,
-    heat_loss_coefficient=0.2, room_thermal_mass=6.0, lower_floor_emitter="radiators", emitter_evidence=1.0)
-#: The same conductance at 30 K on a straight line: all that differs is the bend.
-_be_line = replace(_be_house, zone_emitters=(("house", (_be_em.Emitter("fan_convectors", _be_em.emitter_ends(_be_house)[1][1] / (0.6 / 30.0)),)),))
-
-
-def _be_solve(p):
-    n = 48
-    opt = _PfOpt(_pf_tm.ThermalModel(p), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.5, max_temp=22.5))
-    return opt.optimize(inputs=_pf_inputs(
-        initial_state=_pf_tm.ThermalState(room_temperature=21.0, slab_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
-                                          buffer_tank_temperature=42.0, outdoor_temperature=2.0),
-        prices=np.where(np.arange(n) < 20, 1.0, 1.6), outdoor_temps=np.full(n, 2.0),
-        wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_pf_dt(2026, 1, 15)))
-
-
-_be_bent, _be_straight = _be_solve(_be_house), _be_solve(_be_line)
-_be_tank = [float(np.mean(r.buffer_temp_trajectory)) for r in (_be_bent, _be_straight)]
-_be_room = [float(np.min(r.room_temp_trajectory)) for r in (_be_bent, _be_straight)]
-R.check("under 30 K a bent radiator gives less than its straight line, so the plan holds the store hotter to keep the same minimum",
-        _be_tank[0] > _be_tank[1] + 0.5 and min(_be_room) > 20.4, f"tank {_be_tank} room {_be_room}")
 
 R.section("R12-CLASS-CLOSE-PRODUCT part 2: a slow machine's what-ifs run one solve per interval, and finish")
 

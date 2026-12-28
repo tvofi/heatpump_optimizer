@@ -1240,7 +1240,7 @@ def valve_two_zone_delivery(
 def valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[Sequence[np.ndarray], np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
-    dt: float, two_tank: bool, house: House, C_w: float,
+    dt: float, two_tank: bool, house: House, C_w: float, *, emitter_factor: float = 1.0,
 ) -> tuple[list[np.ndarray], Any, Any]:
     """The batch twin of ``valve_two_zone_delivery``'s store law.
 
@@ -1256,7 +1256,7 @@ def valve_two_zone_batch(
         else T_buf
     )
     t_mix = np.minimum(supply, flow_set)
-    heats = [_drawn(c, (T_buf if around else t_mix) - node) for c, around, node in zip(house.circuits, house.direct, heated)]
+    heats = [_drawn(c, (T_buf if around else t_mix) - node) * emitter_factor for c, around, node in zip(house.circuits, house.direct, heated)]
     backed, wood_draw, q_wood_loss = _stores_backing(
         p, (T_buf, T_wood if two_tank else None, _coldest(heated)), flow_set, circuit_total(heats), thermal_power,
         q_buf_loss, ext, dt, (house.c_buf, C_w))
@@ -1564,10 +1564,9 @@ class ValveCurveShift:
         if owner != "shift" or outlet is None or tank is None:
             return owner
         raw = outlet - curve if outlet <= tank - VALVE_REGULATING_MARGIN_K else max(self.shift_k, outlet - curve)
-        clamped = min(VALVE_SHIFT_MAX_K, max(VALVE_SHIFT_MIN_K, raw))
-        if max_flow_c is not None and curve + clamped > max_flow_c:
-            clamped = max_flow_c - curve
-        self.shift_k = float(clamped)
+        if max_flow_c is not None and curve + raw > max_flow_c:
+            raw = max_flow_c - curve
+        self.shift_k = float(min(VALVE_SHIFT_MAX_K, max(VALVE_SHIFT_MIN_K, raw)))
         self.updated_at_h = now_h
         return "shift"
 
@@ -1598,7 +1597,7 @@ def observe_valve_shift(
 ) -> float:
     """Read the cycle's outlet/tank/rooms into ``shift`` and return the active shift, K."""
     p = model.params
-    if p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
+    if p.nzone_active or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
         return 0.0
     target = p.mixing_valve_target or p.comfort_ceiling
     outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)

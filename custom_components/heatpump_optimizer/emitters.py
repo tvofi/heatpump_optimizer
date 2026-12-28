@@ -303,7 +303,7 @@ def slab_estimates(fields: Sequence[str], replayed: ThermalState | None, planned
     for field in fields:
         val = slab_temp(replayed, field) if replayed is not None else planned(field.replace("temperature", "temp_trajectory"))
         if val is not None:
-            out[field] = float(val) if replayed is not None else val
+            out[field] = float(val)
     return out
 
 
@@ -638,7 +638,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     if p.nzone_active:
         weights = [group.emitter_share for group in p.zone_groups]
         total_w = sum(weights)
-        learned = dict(p.emitter_output)
+        learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.dhw_combi_tank_enabled and not p.second_source else {}
         moves = dict(p.zone_water_moves)
         open_parts = dict(p.zone_open_parts)
         if not learned and total_w <= 0.0:
