@@ -1,6 +1,11 @@
 {
   "job_id": "r12-post1500-w3-carry-audit-learned-edits-and-survivors",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:22:20Z"
+  "updated_at": "2026-12-28T18:38:41Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-carry-learned-survivors",
+    "refs/heads/probe/carry-learned-survivors-176b3e78"
+  ],
+  "note": "Done (handoff/r12-carry-learned-survivors@80036b54b16a, probe/carry-learned-survivors-176b3e78@4c769e2703f6). block_duty 287/287, config_flow_steps 1295/1295, structure PASS, mutation_table empty scope, 8/8 isolated mutants killed, full dispositions for R12-OWNER-LEARNED-EDITS and R12-LEDGERED-SURVIVORS."
 }
