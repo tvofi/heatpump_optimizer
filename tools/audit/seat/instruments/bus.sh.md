@@ -74,14 +74,13 @@ under the review is refused, and so is a topic with no design ref.
   one whose finding items name no valid `Carry:` (`carry_audit.py check` at
   origin/main and the round's roster branch, as the train's pre-flight reads
   them); its push carries a 500 MB `http.postBuffer` (#2563's HTTP 400).
-  `dispatch` reads a head's own delivery row, except a head whose every
-  commit over origin/main is `dependabot[bot]`'s: its row is read on
-  origin/main (a row commit on the bot's head reddens `pr-contract`).
+  `dispatch` no longer reads delivery rows or special-cases `dependabot[bot]`
+  (card C5).
   `watch` holds `<state>/watch.lock` (a directory naming its pid): a second
   watcher refuses naming the holder; a dead pid's lock is taken over.
   `dispatch-handoff <topic> <tip> <reviewer>` (R10-DISPATCH-AT-HANDOFF Carry 0) starts a
   reviewer before the pull request exists: it records `topic:<topic> <tip> ...` in the
-  registry (no reader keys on it), refuses a tip that is not `handoff/<topic>`'s or a second
+  registry (`cloud_relay.sh` `topic_verdict` and `bus.sh` `rekey`/`handoffdup` read it), refuses a tip that is not `handoff/<topic>`'s or a second
   reviewer at one tip, and reads no row, packet or CI. `rekey <topic> <pr>`, run by
   `open_pr.sh`, appends the record under the PR (rc 3: no handoff dispatch; idempotent).
   `adopt <pr> <comment id>` (decision 0017) adopts an allowlisted outside

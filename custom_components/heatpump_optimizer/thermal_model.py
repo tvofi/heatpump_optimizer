@@ -24,7 +24,7 @@ Where:
 
 Heat loss model includes:
     - Wind speed effect: h_conv = h_base * (1 + wind_sensitivity * wind_speed)
-    - Rain effect: U_eff = U_base * rain_multiplier when raining
+    - Rain effect: multiplier ramps linearly from 0.1 mm/h to full at 2 mm/h
     - Both use FORECASTED values per time step for true predictive control
 
 The model falls back to the original single-zone behaviour when two-zone
@@ -1557,9 +1557,9 @@ def declared_modulation(config: Any) -> bool | None:
 
     The one reader of ``compressor_modulation`` and of the legacy
     ``clamp_planned_levels`` (#3289): ``on_off`` -> ``False``,
-    ``modulating`` -> ``True``. ``auto`` or absent reads the legacy key,
-    ``true`` clamping (on/off) and ``false`` opting out (modulating); any
-    other value of either is undeclared, and the probe decides.
+    ``modulating`` -> ``True``. ``auto``, absent, or any unrecognised value
+    falls through to the legacy key (``True`` clamping on/off, ``False``
+    modulating); otherwise returns ``None`` and the probe decides.
     """
     cfg = config or {}
     mode = cfg.get(
@@ -1587,11 +1587,11 @@ def _estimated(source: Any, entity_id: Any) -> bool:
 def flow_setpoint_driven(config: Any) -> bool:
     """The pump-duty arbiter drives the space circuit through a flow set-point.
 
-    Control duty, the flow unit, and a plan that does not write the
-    compressor's power itself: where else the metered draw is the pump's own
-    choice or the plan's frequency echo, not a response to a set-point the
-    arbiter wrote. ``pump_arbiter._flow_command`` adds the run-time half (a
-    written record, the optimizer not off).
+    Control duty, a water unit (``flow``/``return`` in
+    ``const.SPACE_SETPOINT_WATER_UNITS``), and no plan-written compressor power.
+    Otherwise metered draw reflects the pump or a frequency echo, not our
+    set-point. ``pump_arbiter._flow_command`` adds the run-time half (written
+    record, optimizer not off).
     """
     cfg = EntryConfig.from_mapping(config or {})
     return (
