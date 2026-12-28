@@ -1,6 +1,6 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:04:07Z",
+  "updated_at": "2026-12-28T19:07:37Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-post1500-w3-pin-batch-e-shard2",
     "r12-post1500-w3-pin-batch-e-shard1"
   ],
-  "load_avg": 2.26,
-  "mem_free_mb": 14450,
-  "note": "done fix-batch-q-ag-r5-closures; active=3 claimed=r12-post1500-w3-pin-batch-e-shard1"
+  "load_avg": 5.22,
+  "mem_free_mb": 13543,
+  "note": "3/3 post-15:00Z jobs active"
 }
