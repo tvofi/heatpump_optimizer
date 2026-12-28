@@ -1,0 +1,11 @@
+{
+  "job_id": "r12-post1500-w2-rev-batch-e-r2",
+  "kind": "fix-review",
+  "pr": "batch-e-r2",
+  "ref": "refs/heads/handoff/r12-batch-e-r2",
+  "head": "91edbd6e72a926e785ec810fee42de9f18f45d11",
+  "nonce": "89e1eaaf08eb2aa001c025600488d931",
+  "created_at": "2026-12-28T16:47:15Z",
+  "priority": 2,
+  "prompt": "Adversarial fix-review (dev/governance/roles/fix-review.md) for Batch E r2 at 91edbd6e72a926e785ec810fee42de9f18f45d11 (refs/heads/handoff/r12-batch-e-r2). Verify structure.py (6 budgets tightened), guard_pins.py, features_model.py, features_plan.py, and P3 hunks; publish orphan verdict.md to refs/heads/probe/rev-batch-e-r2-89e1eaaf."
+}
