@@ -1,15 +1,11 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-28T14:58:36Z",
-  "state": "busy",
+  "updated_at": "2026-12-28T15:02:51Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "fix-r12-text-comments-tooling-r3",
-    "fix-r12-gov-selftest-refusals-r2",
-    "fix-r12-move-m7-store-schema-r2"
-  ],
-  "load_avg": 4.79,
-  "mem_free_mb": 13203,
-  "note": "claimed 3 jobs: text-comments-tooling-r3, gov-selftest-refusals-r2, move-m7-store-schema-r2"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 7.04,
+  "mem_free_mb": 13144,
+  "note": "aborted pre-15:00Z jobs; polling for >=2026-12-28T15:00Z jobs (0 found)"
 }
