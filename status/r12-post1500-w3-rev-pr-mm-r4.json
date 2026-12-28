@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-rev-pr-mm-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:52:50Z"
+  "updated_at": "2026-12-28T18:58:49Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-pr-mm-r4-a03febe1"
+  ],
+  "note": "Fix review: merge 91b422493a83e98a7c5002629efe65fff1a6ef1a (probe/rev-pr-mm-r4-a03febe1@fea00a3477050e900a1b5befa131dac887e9809c). R3 standing-dispatch.md merge-conflict resolved cleanly; merge-tree, policy_lint, brief_lint, rules_sync, ref_privacy, tmp_paths, selftest_wiring, layout, workflows_yaml, sweep 170/170, batch_build 158/158 all PASS."
 }
