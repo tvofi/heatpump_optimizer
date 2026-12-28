@@ -1,0 +1,60 @@
+{
+  "job": "r12-post1500-w2-ci-4982-943e2cfe",
+  "role": "ciproxy",
+  "pr": "4982",
+  "ref": "refs/heads/fix/r12-batch-u-r3",
+  "head": "943e2cfee03bd6b365c7e45eaede12133de4d406",
+  "main": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
+  "merge_base": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
+  "status": "PASS",
+  "passed": true,
+  "generated_at": "2026-12-28T17:00:48Z",
+  "checks": [
+    {
+      "name": "tests/structure.py",
+      "command": "PYTHONPATH=tests/hastub python3 tests/structure.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 35,
+      "summary": "STRUCTURE RATCHET PASSED (class_excess_loc 15335<=15335, const_modules_over_50 4<=4, coordinator_attrs 123<=123, coordinator_module_reach 12<=12, coordinator_multiassigned_attrs 89<=89, coordinator_private_reach 0<=0, dead_class_constants 4<=4, dead_methods 0<=0, dead_nested_functions 0<=0, dead_top_level_symbols 0<=0, duplication_copies 1<=1, functions_cc_over_15 23<=23, functions_cc_over_25 6<=6, import_cycle_modules 0<=0, in_function_copies 2<=2, inherited_excess_loc 765<=765, max_cc 44<=44, max_class_loc 6558<=6558, max_method_loc 333<=333, methods_over_150 11<=11, methods_over_200 6<=6, module_excess_loc 19640<=19640, name_kept_members 34<=34, seam_cut_total 398<=398, unloaded_package_imports 0<=0)"
+    },
+    {
+      "name": "tests/closure.py no-copies",
+      "command": "python3 tests/closure.py no-copies",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 11,
+      "summary": "closure: no test file defines a symbol production also defines"
+    },
+    {
+      "name": "tests/comment_ratchet.py",
+      "command": "python3 tests/comment_ratchet.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 28,
+      "summary": "RESULT base=0a62438dcd9d files=262 long_units_base=1909 long_units_head=1908; comment_ratchet: OK"
+    },
+    {
+      "name": "tools/audit/seat/selftest_wiring.py --check",
+      "command": "python3 tools/audit/seat/selftest_wiring.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 37,
+      "summary": "selftest_wiring: 185 self-testing, 185 wired, 0 unwired; 5 control(s) that need a run line, 0 without one; 0 index gap(s)"
+    },
+    {
+      "name": "tools/replay/install_replay.py --self-test",
+      "command": "PYTHONPATH=tests/hastub python3 -I tools/replay/install_replay.py --self-test",
+      "exit_code": 0,
+      "status": "PASS",
+      "elapsed_s": 105,
+      "summary": "ALL 20 install replay checks PASSED"
+    }
+  ],
+  "totals": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "elapsed_s": 216
+  }
+}
