@@ -1,0 +1,60 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) CPU @ 2.00GHz
+  blas     Haswell
+  stack    numpy 2.6.0rc1, scipy 1.18.1
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: no recorded closure mentions logs/test_run.log -- an unmeasured file is not a safe skip
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [15:26:48] start  python3 tests/validate.py
+  [15:26:48] start  python3 tests/golden.py
+  [15:26:48] start  python3 tests/env_drift.py --claims-only origin/main
+  [15:26:49] ok     python3 tests/env_drift.py --claims-only origin/main (1s)
+  [15:26:49] start  python3 tests/closure.py selftest
+  [15:27:09] ok     python3 tests/closure.py selftest (20s)
+  [15:27:09] start  python3 tests/features.py
+  [15:31:58] ok     python3 tests/validate.py (310s)
+  [15:31:58] start  python3 tests/edge.py
+  [15:40:31] FAILED python3 tests/features.py (802s)
+  [15:40:31] start  python3 tests/features_plan.py
+  [15:43:55] ok     python3 tests/edge.py (717s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:55] start  python3 tests/backtest.py
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-003.log: No such file or directory
+  [15:43:55] FAILED python3 tests/backtest.py (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:55] start  python3 tests/boost_drift_replay.py
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-004.log: No such file or directory
+  [15:43:55] FAILED python3 tests/boost_drift_replay.py (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:55] start  python3 tests/optimality.py
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-005.log: No such file or directory
+  [15:43:55] FAILED python3 tests/optimality.py (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+tests/run.sh: line 491: /tmp/hpo-gate-1NMKCD/e2e-006.log: No such file or directory
+tests/run.sh: line 492: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:56] start  python3 tests/plan_view.py
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-007.log: No such file or directory
+  [15:43:56] FAILED python3 tests/plan_view.py (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:56] start  python3 tests/frontend.py
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-008.log: No such file or directory
+  [15:43:56] FAILED python3 tests/frontend.py (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:56] start  node tests/card.mjs
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-009.log: No such file or directory
+  [15:43:56] FAILED node tests/card.mjs (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:56] start  node tests/setup_qa_render.mjs
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-010.log: No such file or directory
+  [15:43:56] FAILED node tests/setup_qa_render.mjs (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+  [15:43:57] start  node tests/card_drift.mjs origin/main
+tests/run.sh: line 453: /tmp/hpo-gate-1NMKCD/e2e-011.log: No such file or directory
+  [15:43:57] FAILED node tests/card_drift.mjs origin/main (0s)
+tests/run.sh: line 472: /tmp/hpo-gate-1NMKCD/e2e.manifest: No such file or directory
+tests/run.sh: line 877: /tmp/hpo-gate-1NMKCD/e2e.done: No such file or directory
