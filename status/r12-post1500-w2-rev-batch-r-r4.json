@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-batch-r-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T17:17:43Z"
+  "updated_at": "2026-12-28T17:42:02Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-batch-r-r4-285f8349"
+  ],
+  "note": "Fix review: blocked c1787e589087af995bcca2d2b505d379509fe024 conflict (probe/rev-batch-r-r4-285f8349@f350f1a728ea6dd0eef1efed218b2e4e1b75a5fe). merge-tree against origin/main (b94d5b453d8f) exits 1 with CONFLICT (content) in tests/features_frozen_budgets.json; all prior r3 blockers (claims 55/55, stress.py shoulder economics, deleted carries, 0 stale pins) resolved."
 }
