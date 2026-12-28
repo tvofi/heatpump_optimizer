@@ -1,7 +1,12 @@
 {
   "job_id": "r12-post1500-w3-text-verify-docs-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
   "claimed_at": "2026-12-28T18:17:34Z",
-  "updated_at": "2026-12-28T18:17:34Z"
+  "updated_at": "2026-12-28T19:42:34Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-v-docs-r2",
+    "refs/heads/probe/text-verify-docs-r2-60879a48"
+  ],
+  "note": "R12-TEXT-verify-docs-r2 pushed f56d21dc92 to refs/heads/handoff/r12-batch-v-docs-r2 + LEDGER/SUMMARY (b7884cb581) to refs/heads/probe/text-verify-docs-r2-60879a48 (53 rows: 16 fixed here, 37 cured; 407->0 >40w prose units; doc_claims 484/484 + 22/23 installs, comment_ratchet/policy_lint/md_tables/structure/orphan_doc/tmp_paths/ref_privacy OK)"
 }
