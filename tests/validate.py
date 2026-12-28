@@ -7,7 +7,8 @@ from datetime import datetime, timedelta
 from profiles import prices, weather, house, DT, N
 from profiles import solve_inputs  # noqa: E402
 from heatpump_optimizer.thermal_model import (
-    ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
+    ThermalModel, ThermalParameters, ThermalState, WeatherSeries,
+    channel_heating_steps)
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig, _step_clock
 from heatpump_optimizer.runs import edge_count
 from heatpump_optimizer.dhw_schedule import parse_windows, hour_in_windows
@@ -181,10 +182,11 @@ def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over)
     # slot is indistinguishable from a bug, which is what makes bug reports
     # against this optimizer so weak.
     if r.space_reasons:
+        heats = channel_heating_steps(r.power_schedule, r.dhw_power_schedule)
         unexplained = sum(
-            1 for i, p in enumerate(r.power_schedule)
-            if p > 0.05 and (i >= len(r.space_reasons)
-                             or r.space_reasons[i] == "idle")
+            1 for i, on in enumerate(heats)
+            if on and (i >= len(r.space_reasons)
+                       or r.space_reasons[i] == "idle")
         )
         if unexplained:
             issue(scen, f"{unexplained} heating steps carry no reason code")
