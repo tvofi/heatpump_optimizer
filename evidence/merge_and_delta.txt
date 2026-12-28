@@ -1,0 +1,9 @@
+HEAD=5a5f6dc28df219bb0f54747f84b64c0a28dbbda7
+PRIOR_HEAD=54167a93f4977945ae89e250b489321e26cfee7f
+MERGE_TREE=a8477d909f53d011e1ed2421e30893ab8ddfd785
+MERGE_RC=0
+PROTECTED_DIFF=
+--- FIRST-PARENT COMMITS ---
+5a5f6dc28d test(mutation): pin 3 killed _store_emptied sites in tests/config_flow_steps.py
+b0bf23c92f Merge commit '0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af' into r12-batch-p-r4
+b86e96c32b fix(config_flow): preserve cleared conditional _STORED slot on refusal when switch stays off

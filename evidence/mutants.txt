@@ -1,0 +1,5 @@
+PINNED_FILES=3
+  _store_emptied.BOOLOP.765a7802.json: anchor=custom_components/heatpump_optimizer/config_flow.py:_store_emptied BOOLOP 765a7802 killed_by=tests/config_flow_steps.py old_count_in_src=1
+  _store_emptied.BOOLOP.f9430a10.json: anchor=custom_components/heatpump_optimizer/config_flow.py:_store_emptied BOOLOP f9430a10 killed_by=tests/config_flow_steps.py old_count_in_src=1
+  _store_emptied.RETURN_DEL.795d4d40.json: anchor=custom_components/heatpump_optimizer/config_flow.py:_store_emptied RETURN_DEL 795d4d40 killed_by=tests/config_flow_steps.py old_count_in_src=1
+BEHAVIORAL_CHECKS:
