@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.track_comfort GUARD_OFF 57c2a322",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not (ctx_config.curve_learning_enabled and heat_curve.commanded(ctx_config)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

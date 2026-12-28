@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._model_corrections CMP_BOUND 6f13471a",
+  "killed_by": "tests/features.py",
+  "old": "                and self._learned.solar_aperture[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and self._learned.solar_aperture[\"n\"] > SOLAR_APERTURE_MIN_SAMPLES`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

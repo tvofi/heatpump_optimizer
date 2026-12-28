@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._apply_buffer_rate CLAMP_DROP 9591a32a",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "        self.buffer_cooling_rate = float(np.clip(rate, low, high))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.buffer_cooling_rate = float((rate))`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+}
