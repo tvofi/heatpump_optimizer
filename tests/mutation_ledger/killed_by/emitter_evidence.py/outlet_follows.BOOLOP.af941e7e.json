@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:outlet_follows BOOLOP af941e7e",
+  "killed_by": "tests/features_model.py",
+  "old": "    return larger > 0.0 and product >= 0.5 * larger, product / larger if larger > 0.0 else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return larger > 0.0 or product >= 0.5 * larger, product / larger if larger > 0.0 else 0.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=7."
+}

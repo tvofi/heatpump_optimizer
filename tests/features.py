@@ -6963,7 +6963,7 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
         step_hours=7.0 + 0.25 * np.arange(powers.shape[1]))
     mism = []
     for b in range(powers.shape[0]):
-        r, s, u, l, buf, _, wood, _ = m.simulate_trajectory(
+        r, s, u, l, buf, _, wood, _, _ = m.simulate_trajectory(
             st, powers[b], _WS(ot, wi, ra, so, hum, ext), dt_hours=0.25,
             step_hours=7.0 + 0.25 * np.arange(len(powers[b])))
         refs = (("room", batch["room"][b], r), ("slab", batch["slab"][b], s),
@@ -6992,7 +6992,7 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
     targets = np.full(n, 21.0)
 
     def space_obj(x):
-        rr, _, _, _, _, _, _, _ = m.simulate_trajectory(
+        rr, _, _, _, _, _, _, _, _ = m.simulate_trajectory(
             st, np.clip(x, 0.0, None), _WS(ot, wi, ra, so, hum, ext),
             dt_hours=0.25, step_hours=7.0 + 0.25 * np.arange(len(x)))
         room = rr[1:]
@@ -9186,6 +9186,7 @@ class _LearnPersist:
     _heat_loss_anchors = LEARNERS_CODE._anchors
     _void_heat_loss_learners = LEARNERS_CODE._void
     _apply_learner_payloads = Coord._apply_learner_payloads
+    _clear_additive_learners = Coord._clear_additive_learners
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:
@@ -10337,14 +10338,14 @@ declared = {
 runtime_only = {
     "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
-    "ambient_humidity",         # current conditions, set per update
+    "ambient_humidity", "still_fans",  # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
     "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
     "dhw_window_ready_energy",  # learned per-window quantiles, set per solve
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k",  # learned by flow_lift
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10363,7 +10364,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups"}  # cop_map, zone_groups: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter", "zone_emitters"}  # cop_map, zone_groups, emitters: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -10395,9 +10396,9 @@ def reachable(name: str) -> str | None:
     return None
 
 
-# Volume is gated on the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
+# Decided by several keys together (the written flow by mode, entity and kind); volume by the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
 # does not infer a tank, so the single-key probe cannot see it.
-toggle_gated = {"wood_tank_volume"}
+toggle_gated = {"wood_tank_volume", "valve_flow_written", "heated_area_m2"}  # the area by both emitter answers
 probe = {name: reachable(name) for name in declared - runtime_only - validated_enums}
 # R10-COMBI-TANK (PR B, #3225) wires the combi store PR A landed as test-only
 # fields: each is reached by its own option key, never by another's. PR A's
@@ -11258,8 +11259,8 @@ _tr280 = _m_valve.simulate_trajectory(
 )
 R.check(
     "simulate_trajectory returns the buffer trajectory",
-    len(_tr280) == 8 and _tr280[4] is not None and len(_tr280[4]) == 97,
-    "room, slab, upper, lower, buffer, refused, wood, second source",
+    len(_tr280) == 9 and _tr280[4] is not None and len(_tr280[4]) == 97,
+    "room, slab, upper, lower, buffer, refused, wood, second source, upper slab",
 )
 _r280, _s280, _u280, _l280, _buf280, *_ = _tr280
 _tc280 = float(_term(_r280, _s280, _u280, _l280, _buf280))
@@ -11514,7 +11515,7 @@ def _r4f_parity(m, st, label):
         dt_hours=0.25)
     mism = []
     for b in range(_r4f_pow.shape[0]):
-        r, s, u, l, buf, _, _, _ = m.simulate_trajectory(
+        r, s, u, l, buf, _, _, _, _ = m.simulate_trajectory(
             st, _r4f_pow[b],
             _WS(_r4f_deep, _r4f_calm, _r4f_calm, _r4f_calm), dt_hours=0.25)
         for name, arr, ref in (
@@ -11780,7 +11781,7 @@ def _storage_plan(price_profile, two_zone=True):
         start_time=datetime(2026, 1, 15),
     ))
     pw = np.asarray(r.power_schedule)
-    _, _, _, _, buf, _, _, _ = m.simulate_trajectory(
+    _, _, _, _, buf, _, _, _, _ = m.simulate_trajectory(
         st, pw, _WS(outdoor, zeros, zeros, zeros), dt_hours=0.25)
     _storage_plan.curve = _valve_draw_circuits_s(m, st, -10.0, 0.0, 0.0)[0][1]
     night = float(pw[hours < 5].sum() * 0.25)
@@ -12282,7 +12283,7 @@ def _ct_published(p):
     space = np.full(_CT_N, 1.5)
     dhw = np.zeros(_CT_N)
     dhw[8:12] = 3.0
-    *_, dhw_t, buf_t, _, _ = m.simulate_trajectory_with_dhw(
+    *_, dhw_t, buf_t, _, _, _ = m.simulate_trajectory_with_dhw(
         initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
                                    buffer_tank_temperature=55.0, dhw_temperature=55.0,
                                    outdoor_temperature=0.0),
@@ -13193,7 +13194,7 @@ def _two_zone_rad_demand():
                        lower_floor_temperature=23.0, slab_temperature=30.0,
                        buffer_tank_temperature=24.0, outdoor_temperature=-5.0)
     return _thermostat_demand(
-        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _tp.slab_heat_transfer_floored)
+        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
 
 
 # Unvalved, the two-zone reference still replaces the tank's standing loss
@@ -13209,7 +13210,7 @@ def _two_zone_unvalved_loss():
             _um, ThermalState(room_temperature=21.0, upper_floor_temperature=21.0,
                               lower_floor_temperature=21.0, slab_temperature=25.0,
                               buffer_tank_temperature=tank, outdoor_temperature=-5.0),
-            21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _up.slab_heat_transfer_floored)
+            21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     return _at(50.0) - _at(20.0), _up.buffer_tank_heat_loss_coefficient * 30.0
 
 
@@ -13238,8 +13239,8 @@ def _single_valve_charge_landing():
     _ss = ThermalState(room_temperature=21.0, slab_temperature=25.0,
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
-        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, [25.0], _sd, -5.0, _su, None, 0.25)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 
@@ -13432,12 +13433,12 @@ _ht_st = ThermalState(
     buffer_tank_temperature=60.0, outdoor_temperature=-5.0,
 )
 _ht_zero = np.zeros(24)
-_, _, _, _, _ht_open_buf, _, _, _ = _ht_m.simulate_trajectory(
+_, _, _, _, _ht_open_buf, _, _, _, _ = _ht_m.simulate_trajectory(
     _ht_st, _ht_zero, _WS(np.full(24, -5.0), _ht_zero, _ht_zero, _ht_zero),
     dt_hours=0.25, valve_targets=np.full(24, 23.0),
 )
 _ht_open_end = float(_ht_open_buf[-1])
-_, _, _, _, _ht_held_buf, _, _, _ = _ht_m.simulate_trajectory(
+_, _, _, _, _ht_held_buf, _, _, _, _ = _ht_m.simulate_trajectory(
     _ht_st, _ht_zero, _WS(np.full(24, -5.0), _ht_zero, _ht_zero, _ht_zero),
     dt_hours=0.25, valve_targets=np.full(24, 17.0),
 )
@@ -13499,7 +13500,7 @@ _cp, _cm, _copt, _cst, _cprices, _cout, _czeros = _cap_fixture()
 # The mechanism, directly: a full-power schedule against a near-full tank
 # must refuse heat, and the tighten helper must cut those steps' ceilings.
 _full = np.full(96, _cp.max_electrical_power)
-_, _, _, _, _, _full_refused, _, _ = _cm.simulate_trajectory(
+_, _, _, _, _, _full_refused, _, _, _ = _cm.simulate_trajectory(
     _cst, _full, _WS(_cout, _czeros, _czeros, _czeros), dt_hours=0.25
 )
 R.check(
@@ -13536,7 +13537,7 @@ _cres = _copt.optimize(inputs=solve_inputs(
     solar_radiation=_czeros,
     start_time=datetime(2026, 1, 15),
 ))
-_, _, _, _, _cres_buf, _cres_refused, _, _ = _cm.simulate_trajectory(
+_, _, _, _, _cres_buf, _cres_refused, _, _, _ = _cm.simulate_trajectory(
     _cst, np.asarray(_cres.power_schedule),
     _WS(_cout, _czeros, _czeros, _czeros), dt_hours=0.25,
 )
@@ -15106,7 +15107,7 @@ _FR_LISTED = {
     "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "ecl110_mqtt_qos",
     "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
-    "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups",
+    "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups", "zone_emitters",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -33970,7 +33971,7 @@ from heatpump_optimizer.payload import (  # noqa: E402
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
     classify_space_steps as _classify, slot_drivers as _cl_sd, EndGap as _cl_gap,
-    slab_settlement_cap as _slab_cap,
+    slab_settlement_caps as _slab_caps,
 )
 
 # Ten steps. Prices rise, so the 35th percentile sits low and the later steps
@@ -34140,12 +34141,12 @@ _bat_state = ThermalState(
     outdoor_temperature=-10.0,
     buffer_tank_temperature=None,
 )
-_bat_cap = _slab_cap(_bat_params, 21.0, -10.0)
+_bat_cap = _slab_caps(_bat_params, 21.0, -10.0)["slab"]
 _bat_new = battery_view.build(
     _bat_params, _bat_state,
     comfort_min=19.0, comfort_max=23.0,
     dhw_min=45.0, dhw_max=60.0, cop=3.0,
-    slab_max=_bat_cap,
+    slab_max={"slab": _bat_cap},
 )
 _bat_old = battery_view.build(
     _bat_params, _bat_state,
@@ -34184,7 +34185,7 @@ _rad_cfg.pop("heating_response_hours", None)
 _rad_params = ThermalParameters.from_config(
     {"tibber_token": "x", "weather_entity": "weather.home", **_rad_cfg}
 )
-_rad_cap = _slab_cap(_rad_params, 21.0, -15.0)
+_rad_cap = _slab_caps(_rad_params, 21.0, -15.0)["slab"]
 R.check(
     "a radiator install moves the OTHER way: the cap is above comfort + 6",
     _rad_cap > 23.0 + 6.0,
@@ -34198,12 +34199,12 @@ _tiny = ThermalParameters.from_config(
     {"tibber_token": "x", "weather_entity": "weather.home",
      "slab_heat_transfer": 0.01}
 )
-_tiny_cap = _slab_cap(_tiny, 21.0, -15.0)
+_tiny_cap = _slab_caps(_tiny, 21.0, -15.0)["slab"]
 _tiny_slab = next(
     c
     for c in battery_view.build(
         _tiny, _bat_state, comfort_min=19.0, comfort_max=23.0,
-        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=_tiny_cap,
+        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max={"slab": _tiny_cap},
     ).components
     if c.name == "slab"
 )
@@ -34233,7 +34234,7 @@ R.check(
 # ~63 °C, so two checks below pin the bound from both sides: the schema
 # minimum (0.01 kW/°C, raw cap in the hundreds) and a reachable LOW
 # ceiling (45 °C, a low-temperature store) against derive's own worst
-# case. Deleting the `buffer_max_temp` min() in slab_settlement_cap
+# case. Deleting the `buffer_max_temp` min() in slab_settlement_caps
 # fails both.
 _span_transfers = set()
 _span_worst = 0.0
@@ -34270,7 +34271,7 @@ for _structure in (
                                  "weather_entity": "weather.home", **_cfg}
                             )
                             _span_transfers.add(_p.slab_heat_transfer)
-                            _c = _slab_cap(_p, 21.0, -25.0)
+                            _c = _slab_caps(_p, 21.0, -25.0)["slab"]
                             if _c > _span_worst:
                                 _span_worst = _c
                                 _span_worst_cfg = _cfg
@@ -34295,9 +34296,9 @@ _low_p = ThermalParameters.from_config(
 )
 R.check(
     "a low-temperature plant clamps derive's worst case to its own ceiling",
-    abs(_slab_cap(_low_p, 21.0, -25.0) - 45.0) < 1e-9
+    abs(_slab_caps(_low_p, 21.0, -25.0)["slab"] - 45.0) < 1e-9
     and _span_worst > 45.0,
-    f"capped {_slab_cap(_low_p, 21.0, -25.0):.1f} vs unclamped "
+    f"capped {_slab_caps(_low_p, 21.0, -25.0)['slab']:.1f} vs unclamped "
     f"{_span_worst:.1f} °C",
 )
 
@@ -34334,7 +34335,7 @@ for _d2s2_zone in (False, True):
             ThermalState(
                 room_temperature=21.0, upper_floor_temperature=21.0,
                 lower_floor_temperature=21.0, outdoor_temperature=5.0,
-                slab_temperature=_slab_cap(_d2s2_p, 21.0, 5.0),
+                slab_temperature=_slab_caps(_d2s2_p, 21.0, 5.0)["slab"],
             ),
             electrical_power=0.0, outdoor_temp=5.0, dt_hours=1.0 / 60,
         )
@@ -49578,7 +49579,7 @@ def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
         solar_radiation=[0.0] * n,
     )
     ramp = lambda k: [float(k * i * i + 20) for i in range(n + 1)]
-    traj = (ramp(1), ramp(2), ramp(3), ramp(4))
+    traj = _sw_types.SimpleNamespace(room=ramp(1), slab=ramp(2), upper=ramp(3), lower=ramp(4), upper_slab=None)
     try:
         return _sw_sched(opt, h, traj, None if buf is None else ramp(5)[: buf], base)
     except Exception as exc:  # a mutant that crashes must fail a named check
@@ -64651,7 +64652,7 @@ def _r7d203_coil_mismatches(wood_l):
     rates = opt.model.dhw_draw_rates(np.asarray(h.step_hours) % 24.0)
 
     def one_step(rate):
-        *_, wood, _ = opt.model.simulate_trajectory_with_dhw(
+        *_, wood, _, _ = opt.model.simulate_trajectory_with_dhw(
             initial_state=_copy.deepcopy(h.initial_state),
             space_power_schedule=np.zeros(1), dhw_power_schedule=np.zeros(1),
             weather=WeatherSeries(
@@ -88007,7 +88008,7 @@ def _pli_tighten(derate):
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)
-    _, _, _, _, _, refused, _, _ = m.simulate_trajectory(st, np.minimum(full, caps), weather, dt_hours=0.25)
+    _, _, _, _, _, refused, _, _, _ = m.simulate_trajectory(st, np.minimum(full, caps), weather, dt_hours=0.25)
     return float(caps.min()), float(refused.max())
 
 

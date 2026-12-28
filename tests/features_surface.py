@@ -262,7 +262,7 @@ R.check("the settled house behind its valve holds a temperature for each group",
         len(getattr(_br_rest, "zone_temperatures", None) or ()) == 2, repr(_br_rest)[:200])
 _br_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
 _br_flows = [_br_say(_br_vs.valve_two_zone_delivery, _br_floors, _br_start, 3.0, 0.0, 0.1, 35.0, 0.25, False, **more)
-             for more in ({}, {"c_buf": _br_vs.buffer_capacity(_br_floors)})]
+             for more in ({}, {"setup": (_br_vs.house_emitters(_br_floors)._replace(c_buf=_br_vs.buffer_capacity(_br_floors)), None)})]
 R.check("two floors behind a valve draw from the buffer's own capacity where none is handed in",
         _br_flows[0] == _br_flows[1] and isinstance(_br_flows[0], tuple) and _br_flows[0][0] > 0.0, repr(_br_flows))
 
@@ -285,7 +285,7 @@ R.check("the house's air is its groups' by floor area and its slab its slabs'; a
         [tuple(None if v is None else round(float(v), 9) for v in t) if isinstance(t, tuple) else t for t in _br_temps]
         == [(20.5, 21.0, 19.0, 25.0), (20.0, 21.0, 19.0, None)], repr(_br_temps))
 _br_own = (_br_house.slab_thermal_mass, _br_house.slab_heat_transfer_floored)
-_br_circuits = {name: _br_say(_br_seed._slab_circuit, _br_replace(_br_start, zone_temperatures=temps), _br_replace(_br_house, zone_groups=groups))
+_br_circuits = {name: _br_say(_br_seed._slab_circuit, _br_replace(_br_start, zone_temperatures=temps), _br_replace(_br_house, zone_groups=groups), _br_seed.slabs(_br_house)[0])
                 for name, temps, groups in (("read", (22.0, 18.0), (_br_slab, _br_rads)), ("not yet stepped", None, (_br_slab, _br_rads)),
                                             ("no slab", (22.0, 18.0), (_br_rads, _br_replace(_br_rads, group_id="q"))))}
 R.check("the slab a stopped house starts from is its slab groups' where they have been stepped, else the house's own",
@@ -551,11 +551,12 @@ def _br_tank(heat_kw, tank_c, two_tank=False, wood_c=None):
     """What two floors at 20 °C draw in a quarter from a buffer of 0.5 kWh/K at ``tank_c`` that gets ``heat_kw``."""
     state = _br_replace(_br_start, buffer_tank_temperature=tank_c, wood_tank_temperature=wood_c)
     state = _br_replace(state, slab_temperature=20.0, upper_floor_temperature=20.0)
-    got = _br_vs.valve_two_zone_delivery(_br_floors, state, heat_kw, 0.0, 0.0, 60.0, 0.25, two_tank, c_buf=0.5)
+    got = _br_vs.valve_two_zone_delivery(_br_floors, state, heat_kw, 0.0, 0.0, 60.0, 0.25, two_tank,
+                                         setup=(_br_vs.house_emitters(_br_floors)._replace(c_buf=0.5), None))
     return _br_round(got[0] + got[1])
 
 
-_br_ua = sum(_br_vs.two_zone_uas(_br_floors))
+_br_ua = sum(c.ua for c in _br_vs.emitter_circuits(_br_floors))
 _br_table("two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none",
           _br_tank, ((0.0, 20.0), 0.0), ((-1.0, 20.5), 0.0), ((-1.0, 21.0), _br_round(min(1.0, _br_ua))),
           ((9.0, 30.0), _br_round(10.0 * _br_ua)), ((-1.0, 20.5, True, 20.0), 0.0))
@@ -671,7 +672,7 @@ _br_table("a house whose groups lose more asks hotter water of its valve, and on
           ((lambda: (lambda loss: _br_vs.nzone_flow_set(_br_house, loss, [-10.0], None, _br_np.array([[1.0, 1.0]]))[0]
                      < _br_vs.nzone_flow_set(_br_house, loss, [-10.0], None)[0] - 0.5)(_br_vs.zone_loss(_br_model, [0.0], [0.0])),), True))
 _br_table("a house of groups draws a circuit for each group, one round the valve at the tank's own temperature",
-          lambda groups: [_br_math.isinf(flow) for _ua, flow, _node in _br_vs._valve_draw_circuits(
+          lambda groups: [_br_math.isinf(flow) for _ua, flow, *_ in _br_vs._valve_draw_circuits(
               _br_tm.ThermalModel(_br_replace(_br_house, zone_groups=groups)), _br_start, -5.0, 0.0, 0.0)],
           (((_br_slab, _br_rads),), [False, False]), ((_br_bypass,), [False, True]))
 
@@ -1146,9 +1147,9 @@ _br_table("the state takes every slab and the unread groups' air from the replay
           _bd_carried, ((_br_replace(_bd_air, zone_temperatures=(22.0, 18.0), zone_slab_temperatures=(27.0, 18.0)),), ((21.0, 18.0), (27.0, 18.0))),
           ((None,), ((21.0, 19.0), None)), ((_br_start,), ((21.0, 19.0), None)))
 _br_table("an interval gives the state the house's slab where one was fitted, and the groups' temperatures where it has groups",
-          lambda params, base, slab: _br_zl.carry(params, base, slab),
-          ((_br_floors, _bd_air, 25.0), {"slab_temperature": 25.0}), ((_br_floors, _bd_air, None), {}), ((_bd_house, None, None), {}),
-          ((_bd_house, _bd_air, None), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
+          lambda params, base, slabs_c: _br_zl.carry(params, base, slabs_c),
+          ((_br_floors, _bd_air, {"slab_temperature": 25.0}), {"slab_temperature": 25.0}), ((_br_floors, _bd_air, {}), {}), ((_bd_house, None, {}), {}),
+          ((_bd_house, _bd_air, {}), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
 _br_table("the groups' slabs read as the one slab there is; none without groups, without a state and before one is carried",
           _br_zl.house_slab_c, ((_bd_house, _bd_air), 26.0), ((_br_floors, _bd_air), None), ((_bd_house, None), None), ((_bd_house, _br_start), None))
 
@@ -6399,11 +6400,10 @@ R.check(
 
 # ---------------------------------------------------------------------------
 # R11-SEAM-product-text: the layout catalog's emitter names, and the buffer
-# named by its modelled role. Two layouts name a floor by an emitter (the
-# valve's floor "the radiators", the other "the slab"); an install whose
-# answer for that floor says otherwise reads the positional text, as the
-# card's zone boxes do. Null control: an answer that agrees, or none, keeps
-# the catalog byte-identical to the one an install with no answers gets.
+# named by its modelled role. Two layouts name a circuit by its emitter: the
+# radiators behind the valve, the slab around it. The model feeds every
+# combination of answers that way (R12-OWNER-EMITTER-CONDUCTANCE), so no
+# answer changes the catalog.
 # ---------------------------------------------------------------------------
 R.section("R11-SEAM-product-text: layout and buffer text name what is configured")
 
@@ -6414,45 +6414,7 @@ from heatpump_optimizer import topology as _pt_topo  # noqa: E402
 _pt_answers = (*_pt_topo.EMITTERS, None, "steam")
 _pt_cases = [(two, up, lo) for two in (False, True) for up in _pt_answers for lo in _pt_answers]
 
-_pt_layout_want = {
-    "en": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Valve on the radiators, slab fed direct",
-            "Valve on the upper floor, lower floor fed direct"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separate slab shunt", "Separate lower floor shunt"),
-    },
-    "sv": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil på elementen, plattan matas direkt",
-            "Ventil på övervåningen, nedervåningen matas direkt"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat plattshunt", "Separat shunt för nedervåningen"),
-    },
-    "de": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil am Heizkörperkreis, Estrich direkt versorgt",
-            "Ventil am Obergeschoss, Untergeschoss direkt versorgt"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: (
-            "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
-    },
-    "fi": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Venttiili pattereilla, laatta syötetään suoraan",
-            "Venttiili yläkerrassa, alakerta syötetään suoraan"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Erillinen laatan shuntti", "Erillinen alakerran shuntti"),
-    },
-    "nb": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil på radiatorene, platen mates direkte",
-            "Ventil i øvre etasje, nedre etasje mates direkte"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat platesjunt", "Separat shunt for nedre etasje"),
-    },
-    "da": {
-        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
-            "Ventil på radiatorerne, pladen fødes direkte",
-            "Ventil på øverste etage, nederste etage fødes direkte"),
-        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat pladeshunt", "Separat shunt til nederste etage"),
-    },
-}
+_pt_languages = ("en", "sv", "de", "fi", "nb", "da")
 
 
 def _pt_catalog(two, up, lo, language):
@@ -6464,34 +6426,10 @@ def _pt_catalog(two, up, lo, language):
     return _pt_topo.describe_setup(cfg, language)["catalog"]
 
 
-def _pt_contradicts(up, lo):
-    return up == "floor" or lo == "radiators"
-
-
 _pt_rows = {
     (two, up, lo, lang): _pt_catalog(two, up, lo, lang)
-    for (two, up, lo) in _pt_cases for lang in _pt_layout_want
+    for (two, up, lo) in _pt_cases for lang in _pt_languages
 }
-_pt_bad = [
-    (k, e["key"], e["label"])
-    for k, cat in _pt_rows.items() for e in cat
-    if e["key"] in _pt_layout_want[k[3]]
-    and e["label"] != _pt_layout_want[k[3]][e["key"]][_pt_contradicts(k[1], k[2])]
-]
-R.check(
-    f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
-    len(_pt_rows) == 192 and not _pt_bad, str(_pt_bad[:4]),
-)
-# The positional text replaces the whole entry's prose, description and
-# requirement included: no "slab" or "radiator" word is left in it.
-_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper",
-             "patter", "laat", "plate", "plade")
-_pt_left = [
-    (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
-    for e in cat if e["key"] in _pt_layout_want[k[3]]
-    for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
-]
-R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
 # Every catalog field outside English reads the language's own text: a
 # missing table entry falls back to English, which this check refuses.
 _pt_english = [
@@ -6501,12 +6439,17 @@ _pt_english = [
 ]
 R.check("layout catalog: every language's label, description and requirement is translated",
         not _pt_english, str(_pt_english[:4]))
-# Null control: rows whose answers agree (or are not given) carry the catalog
-# of an install with no answers at all, every field byte-identical.
-_pt_null = [k for k, cat in _pt_rows.items()
-            if not _pt_contradicts(k[1], k[2]) and cat != _pt_catalog(k[0], None, None, k[3])]
-R.check("layout catalog: agreeing or absent answers keep the catalog byte-identical",
-        not _pt_null, str(_pt_null[:4]))
+
+
+
+def _pt_words(catalog):
+    """Everything a layout is offered with but the feeds of the two that lead a slab around the valve."""
+    return [{f: v for f, v in e.items() if f != "edges" or e["key"] not in ("valve_upper_direct_slab", "slab_shunt")} for e in catalog]
+
+
+_pt_moved = [k for k, cat in _pt_rows.items() if _pt_words(cat) != _pt_words(_pt_catalog(k[0], None, None, k[3]))]
+R.check(f"layout catalog: emitter answers change nothing but which floor is fed around the valve ({len(_pt_rows)} rows)",
+        len(_pt_rows) == 192 and not _pt_moved, str(_pt_moved[:4]))
 
 
 # The buffer: a buffer the model does not run as a store is the system's
@@ -6760,6 +6703,8 @@ from heatpump_optimizer import slab_keep as _sk, slab_seed as _sk_seed  # noqa: 
 from heatpump_optimizer.coordinator import _ctx_of as _sk_ctx  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore as _SkStore  # noqa: E402
 
+_SkParams = type(_br_house)
+
 _SK_T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 _SK_ROOM, _SK_SAVED = 21.0, 25.0
 _SK_TAU_H = _tr_const.DEFAULT_SLAB_THERMAL_MASS / _tr_const.DEFAULT_SLAB_HEAT_TRANSFER  # 6.25 h
@@ -6948,27 +6893,34 @@ R.check("slab_seed.refusal(): a stopped loop refuses a plausible reading as no_f
 
 # The pure restore: a stamp ahead of the clock is unknowable, never age 0; the
 # store's own clamp of it (``bounded``) refuses alike; two zones relax toward the lower floor.
-_sk_p1 = SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False,
-                         nzone_active=False, zone_groups=())
-_sk_p2 = SimpleNamespace(**{**vars(_sk_p1), "two_zone_enabled": True})
-_sk_state = SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0)
+_sk_p1 = _SkParams(slab_thermal_mass=5.0, slab_heat_transfer=0.8)
+_sk_p2 = _SkParams(slab_thermal_mass=5.0, slab_heat_transfer=0.8, two_zone_enabled=True)
+
+
+def _sk_kept(saved, ahead, params):
+    (key, slab), = _sk_seed.recorded(params)
+    return _sk_seed.kept(saved, key, slab, ahead, _SK_T0, _sk_state, params)
+
+
+_sk_state = SimpleNamespace(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0, slab_temperature=23.5)
 R.check("slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)",
-        _sk_seed.kept(_sk_saved(-1), False, _SK_T0, _sk_state, _sk_p1) is None
-        and _sk_seed.kept(_sk_saved(0), True, _SK_T0, _sk_state, _sk_p1) is None
-        and _sk_seed.kept(_sk_saved(0), False, _SK_T0, _sk_state, _sk_p1) == _SK_SAVED,
+        _sk_kept(_sk_saved(-1), False, _sk_p1) is None
+        and _sk_kept(_sk_saved(0), True, _sk_p1) is None
+        and _sk_kept(_sk_saved(0), False, _sk_p1) == _SK_SAVED,
         "")
 R.check("slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor",
-        _sk_seed.kept(_sk_saved(375), False, _SK_T0, _sk_state, _sk_p1) is not None
-        and _sk_seed.kept(_sk_saved(375.01), False, _SK_T0, _sk_state, _sk_p1) is None
-        and abs(_sk_seed.kept(_sk_saved(60), False, _SK_T0, _sk_state, _sk_p2) - _sk_advanced(60, 19.0)) < 1e-12,
+        _sk_kept(_sk_saved(375), False, _sk_p1) is not None
+        and _sk_kept(_sk_saved(375.01), False, _sk_p1) is None
+        and abs(_sk_kept(_sk_saved(60), False, _sk_p2) - _sk_advanced(60, 19.0)) < 1e-12,
         "")
 
-_sk_short = SimpleNamespace(**{**vars(_sk_p1), "slab_thermal_mass": 0.5})  # tau 0.625 h
-_sk_massless = SimpleNamespace(**{**vars(_sk_p1), "slab_thermal_mass": 0.0})
+_sk_short = _SkParams(slab_thermal_mass=0.5, slab_heat_transfer=0.8)  # tau 0.625 h
+_sk_massless = _SkParams(slab_heat_transfer=0.8)
+_sk_massless.slab_thermal_mass = 0.0  # past the floor the class is built with
 R.check("slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing",
-        abs(_sk_seed.kept(_sk_saved(10), False, _SK_T0, _sk_state, _sk_short)
+        abs(_sk_kept(_sk_saved(10), False, _sk_short)
             - (21.0 + 4.0 * np.exp(-(10 / 60.0) / 0.625))) < 1e-12
-        and _sk_seed.kept(_sk_saved(0), False, _SK_T0, _sk_state, _sk_massless) is None,
+        and _sk_kept(_sk_saved(0), False, _sk_massless) is None,
         "")
 
 
@@ -6977,7 +6929,7 @@ async def _sk_notes(stamps_min):
     _cm_storage._reset_store_disk()
     keep, disk = _sk.SlabKeep(FakeHass(), "sk_notes"), []
     for k, minute in enumerate(stamps_min):
-        await keep.async_note_cycle(22.0 + k, _SK_T0 + timedelta(minutes=minute))
+        await keep.async_note_cycle(SimpleNamespace(**{**vars(_sk_state), "slab_temperature": 22.0 + k}), _sk_p1, _SK_T0 + timedelta(minutes=minute))
         disk.append(json.loads(_cm_storage._DISK[_sk_key("sk_notes")])["slab_c"])
     return disk
 
@@ -6991,7 +6943,7 @@ async def _sk_unreadable():
     store = keep.store()
     store.async_load = _raise
     keep.store = lambda: store
-    return await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
+    return (await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1))["slab_temperature"]
 
 
 R.check("a store whose read raises restores nothing: the first seed is room + 1 K (#4239)",
@@ -7012,12 +6964,12 @@ async def _sk_forked():
     _cm_storage._reset_store_disk()
     keep = _sk.SlabKeep(FakeHass(), "sk_fork")
     await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
-    await keep.async_note_cycle(23.5, _SK_T0)
+    await keep.async_note_cycle(_sk_state, _sk_p1, _SK_T0)
     return copy.deepcopy(keep).noted
 
 
 R.check("a record that has restored and noted copies with copy.deepcopy, its noted pair with it (#4239)",
-        asyncio.run(_sk_forked()) == (23.5, _SK_T0), "")
+        asyncio.run(_sk_forked()) == ({"slab_c": 23.5}, _SK_T0), "")
 
 R.check("the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, "
         "or behind a clock set back, writes (#4239)",
@@ -11351,12 +11303,27 @@ R.check("a layout with a way around the valve feeds the groups that take it ther
         == [("buffer_tank", "mixing_valve"), ("mixing_valve", "zone_g0"), ("mixing_valve", "zone_g1"), ("buffer_tank", "zone_g2")]
         and _nz_topo.layout_edges(_nz_const.TOPOLOGY_SLAB_SHUNT, two_zone=False, wood=False, zone_groups=_nz_round)[-1]
         == ("slab_shunt", "zone_g2"))
+_nz_fed = {}
+for _nz_up, _nz_low in (("radiators", "floor"), ("floor", "radiators"), ("floor", "floor"), ("radiators", "radiators")):
+    _nz_drawn = _nz_topo.describe_setup({
+        "two_zone_mode": "on", **_nz_valved, "topology_layout": "valve_upper_direct_slab", "upper_floor_emitter": _nz_up, "lower_floor_emitter": _nz_low})
+    _nz_fed[_nz_up, _nz_low] = {zone: source for source, zone in _nz_drawn["edges"] if zone.endswith("_zone")} if [
+        e["edges"] for e in _nz_drawn["catalog"] if e["key"] == _nz_drawn["layout"]] == [_nz_drawn["edges"]] else _nz_drawn
+R.check("the layout that feeds the slab around the valve draws the floor with floor heating there, above or below; one kind on both draws as it runs",
+        _nz_fed == {(up, low): dict(zip(("upper_zone", "lower_zone"), fed)) for (up, low), fed in {
+            ("radiators", "floor"): ("mixing_valve", "buffer_tank"), ("floor", "radiators"): ("buffer_tank", "mixing_valve"),
+            **dict.fromkeys((("floor", "floor"), ("radiators", "radiators")), ("mixing_valve", "buffer_tank"))}.items()}, repr(_nz_fed)[:300])
+_nz_mixed = _nz_topo.describe_setup({
+    "two_zone_mode": "on", **_nz_valved, "topology_layout": "valve_upper_direct_slab", "zone_emitters": {
+        "lower": [{"kind": "radiators"}, {"kind": "floor"}]}})["edges"]
+R.check("a floor with radiators beside its floor heating is fed both ways",
+        [source for source, zone in _nz_mixed if zone == "lower_zone"] == ["mixing_valve", "buffer_tank"], repr(_nz_mixed))
 _nz_at = _nz_dt(2026, 1, 15, 12, 0, tzinfo=_nz_utc)
 _nz_sp = _nz_plant(3, "none", None).params
-_nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, False, _nz_at,
+_nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, *_nz_seed.recorded(_nz_sp)[0], False, _nz_at,
                               _NzS(room_temperature=15.0, zone_temperatures=(18.0, 22.0, 18.0)), _nz_sp)
 _nz_direct = _NzP(two_zone_enabled=True, zone_groups=_nz_groups(1))
-_nz_house_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, False, _nz_at,
+_nz_house_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, *_nz_seed.recorded(_nz_direct)[0], False, _nz_at,
                                _NzS(room_temperature=15.0, lower_floor_temperature=25.0, zone_temperatures=(18.0,)), _nz_direct)
 R.check("a kept slab estimate relaxes toward the groups that have a slab, at their slabs' own rate, and with no slab among "
         "them toward the room",

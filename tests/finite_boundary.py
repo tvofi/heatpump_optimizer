@@ -731,12 +731,14 @@ async def _load_slab_state(coord):
     """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
     ctx = _coord_mod._ctx_of(coord)
     state = ctx._current_state
-    state.slab_temperature = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
+    seeds = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
+    vars(state).update(seeds)
 
 
 async def _save_slab_state(coord):
     """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
-    await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+    ctx = _coord_mod._ctx_of(coord)
+    await coord.slab_keep.async_note_cycle(ctx._current_state, ctx._thermal_params, _dt_util.now())
 
 
 _ROOM_SOURCE_CFG = {
@@ -2275,6 +2277,12 @@ def _a6_enrich(coord, t0) -> None:
         # on it (an arbitrary learned profile moves an ulp).
         setattr(learner, name, [low if h % 2 else 2.0 - low for h in range(24)])
     learner.draw_stats.reservoirs["evening"] = [3.5, 4.5, 2.0]
+    # The emitters' evidence, scored between this coordinator's own end points:
+    # an empty record is refused whole on load, leaving its leaves unprobed.
+    from heatpump_optimizer import emitter_evidence, emitters
+    record = emitter_evidence.record_of(coord)
+    record.ends = tuple(x for end in emitters.emitter_ends(coord._ctx._thermal_params) for x in end)
+    record.scores, record.windows, record.index = -0.5 - abs(emitter_evidence.GRID * 10.0 - 5.0), 5, 5
 
 
 def _a6_savers():

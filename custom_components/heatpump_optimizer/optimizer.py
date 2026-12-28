@@ -107,9 +107,11 @@ from .zone_solver import (
 )
 from .thermal_model import (
     CHANNEL_ACTIVE_KW,
+    DhwTracks,
     ThermalModel,
     ThermalParameters,
     ThermalState,
+    Tracks,
     WeatherSeries,
     mean_humidity,
     step_humidity,
@@ -128,6 +130,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
+from .emitters import House, circuit_nodes, held_slabs, house_emitters, opened_house, slab_parts, slabs
 from .valve_store import (
     HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -899,8 +902,9 @@ def _floor_demand_at_target(
     wind_speed: float,
     precipitation: float,
     solar_radiation: float,
+    zone: int = 1,
 ) -> float:
-    """Thermal kW the slab-fed zone needs to sit at ``target``, zones equal.
+    """Thermal kW ``zone`` (:func:`_floor_demand_terms`) needs to sit at ``target``, zones equal.
 
     Single-zone that is the room; two-zone the lower floor, whose inter-zone
     exchange is zero with both floors at ``target``.
@@ -917,7 +921,7 @@ def _float_list(values: Any, keep: bool = True) -> list[float]:
 def _settlement_schedule(
     opt: "HeatPumpOptimizer",
     h: "_Horizon",
-    trajectories: tuple[Any, ...],
+    trajectories: Tracks | DhwTracks,
     buffer_temps: np.ndarray | None,
     baseline_power: np.ndarray | None,
     zone_walk: tuple[np.ndarray, np.ndarray] | None = None,
@@ -953,7 +957,6 @@ def _settlement_schedule(
     The comfort shortfall converts at the step's steady COP, the one the
     thermostat's steady demand is bought at.
     """
-    room_temps, slab_temps, upper_temps, lower_temps = trajectories
     model = opt.model
     p = model.params
     hums = (
@@ -969,6 +972,8 @@ def _settlement_schedule(
     tracks: dict[str, list[Any]] = {"room_temperature": _l(room_temps), "slab_temperature": _l(slab_temps)}
     if p.two_zone_enabled:
         tracks |= {"upper_floor_temperature": _l(upper_temps), "lower_floor_temperature": _l(lower_temps)}
+    if trajectories.upper_slab is not None:
+        tracks["upper_slab_temperature"] = _l(trajectories.upper_slab)
     if buffer_temps is not None and len(buffer_temps) > h.n_steps:
         tracks["buffer_tank_temperature"] = _l(buffer_temps)
     air = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
@@ -1073,6 +1078,7 @@ def _level_held_state(
     outdoor, wind, rain, _ = weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     p = model.params
+    house = house_emitters(p)
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
 
     def need(h: ThermalState) -> float:
@@ -1084,7 +1090,7 @@ def _level_held_state(
             min(own, temp) for own in target) if isinstance(target, tuple) else temp)
         if valved and (h_need := need(h)) > 0.0:
             h.buffer_tank_temperature = valve_hold_temperature(
-                model, h, h_need, outdoor, wind, rain)
+                model, h, h_need, outdoor, wind, rain, house)
         return h
 
     def unreachable(h: ThermalState) -> bool:
@@ -1268,7 +1274,7 @@ def _emitter_need(
     precipitation: float,
     solar_radiation: float,
     dt: float,
-    k_slab: float,
+    house: House | None = None,
 ) -> float:
     """Thermal power the emitters need this step to hold ``target``, the tank aside.
 
@@ -1290,11 +1296,11 @@ def _thermostat_demand(
     precipitation: float,
     solar_radiation: float,
     dt: float,
-    k_slab: float,
+    house: House | None = None,
 ) -> float:
     """Thermal power the reference thermostat's pump makes this step.
 
-    The zoning's demand is what the emitters need. Behind a valve the pump
+    :func:`_emitter_need` is what the emitters need. Behind a valve the pump
     charges the tank, never the emitters, so the need goes through the tank
     law the step's own draw inverts (``valve_charge_demand``). Unvalved, the
     reference of several zones also replaces what the buffer tank leaks so it does
@@ -1303,11 +1309,11 @@ def _thermostat_demand(
     p = model.params
     need = _emitter_need(
         model, state, target, outdoor_temp, wind_speed, precipitation,
-        solar_radiation, dt, k_slab,
+        solar_radiation, dt, house,
     )
     if mixing_valve.is_throttling(p.mixing_valve_mode):
         return valve_charge_demand(
-            model, state, need, outdoor_temp, wind_speed, precipitation, dt
+            model, state, need, outdoor_temp, wind_speed, precipitation, dt, house
         )
     if p.several_zones:
         need += max(0.0, buffer_loss_kw(p, state.buffer_tank_temperature))
@@ -2849,6 +2855,8 @@ class OptimizationResult:
     #: The hot water's net heat into a combi store along this plan's own walk, kW per step; ``None`` off a combi store.
     store_flux: np.ndarray | None = None
     # Two-zone trajectories
+    # Two-zone trajectories; the upper slab's only where that floor has one
+    upper_slab_temp_trajectory: list[float] = field(default_factory=list)
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
     #: Each zone group's air by its id, in the groups' order; empty without groups.
@@ -3509,13 +3517,12 @@ def hold_demand_kw(
 ) -> float:
     """Net thermal power the house needs to hold target, kW, never negative.
 
-    Deliberately NOT shared with ``slab_settlement_cap``, which computes a
+    Deliberately NOT shared with ``slab_settlement_caps``, which computes a
     similar-looking number for a different question and must keep doing so.
-    That one sizes how hot the slab has to run, so in two-zone mode it uses
-    the lower zone's loss and gains alone — the slab feeds only the lower
-    zone. This one asks how fast the buffer tank drains, and the tank sits
+    That one sizes how hot a slab has to run, so in two-zone mode it uses its
+    own floor's loss and gains alone. This one asks how fast the buffer tank drains, and the tank sits
     upstream of the mixing valve feeding both zones, so it is whole-house.
-    Collapsing the two would either inflate the slab ceiling by the upper
+    Collapsing the two would either inflate the slab ceiling by the other
     zone's demand or understate the tank's drain rate; they are two laws that
     happen to rhyme, not one law written twice.
 
@@ -3599,13 +3606,13 @@ def _deduct_room_heat(q_raw: float, room_heat_kw: Sequence[float] | None) -> flo
     return max(0.0, q_raw)
 
 
-def slab_settlement_cap(
+def slab_settlement_caps(
     params: ThermalParameters, target: float, out_mean: float,
     room_heat_kw: Sequence[float] | None = None,
 ) -> float:
     """The slab temperature above which stored heat is worth nothing.
 
-    The slab has to run above the room to push heat into it, so its useful
+    A slab has to run above the room to push heat into it, so its useful
     ceiling is the temperature that *sustains* the target at the weather in
     front of it, not the target itself. Above that the extra degrees buy
     nothing the plan can spend, so settling them up would credit a plan for
@@ -3625,6 +3632,14 @@ def slab_settlement_cap(
     own floor — crediting heat no slab can physically hold. The bound
     rides existing configuration rather than a constant, so a future
     ceiling change moves it (issue #87).
+
+    A slab feeds its own floor alone, so its ceiling is sized from that
+    floor's demand: its loss (the lower floor's as learned, because every
+    consumer of the dynamics goes through it), its share of the internal gains
+    and its own room heat. Sizing it from the whole house inflated the cap by
+    the other floor's demand and over-valued hot-slab end states by exactly
+    that much. D2-s2-01: with the learned leakage scale, as the dynamics apply
+    it; a cap sized on the nameplate loss does not sustain the target.
     """
     caps = zone_caps(params, target, out_mean, room_heat_kw)
     if not params.nzone_active:
@@ -4102,6 +4117,7 @@ class HeatPumpOptimizer:
             upper_temps: np.ndarray,
             lower_temps: np.ndarray,
             buffer_temps: np.ndarray | None = None,
+            upper_slab_temps: np.ndarray | None = None,
         ) -> float:
             ends = {
                 "room": float(room_temps[-1]),
@@ -4115,6 +4131,7 @@ class HeatPumpOptimizer:
                 "buffer": (
                     float(buffer_temps[-1]) if buffer_temps is not None else 0.0
                 ),
+                "upper_slab": float(upper_slab_temps[-1]) if upper_slab_temps is not None else 0.0,
             }
             # The store terms in store order: the same two multiplies and
             # one subtraction per store the batch twin computes
@@ -4181,7 +4198,7 @@ class HeatPumpOptimizer:
         h: _Horizon,
         *,
         space_power: np.ndarray,
-        trajectories: tuple[Any, ...],
+        trajectories: Tracks | DhwTracks,
         status: str,
         predicted_cost: float,
         baseline_cost: float,
@@ -4193,8 +4210,6 @@ class HeatPumpOptimizer:
         dhw_cost: float = 0.0,
         combi_dhw_fraction: float | None = None,
         baseline_power: np.ndarray | None = None,
-        buffer_temps: np.ndarray | None = None,
-        wood_temps: np.ndarray | None = None,
         predictive_info: dict[str, Any] | None = None,
         objective_value: float = float("nan"),
         dhw_in_window: np.ndarray | None = None,
@@ -4211,7 +4226,8 @@ class HeatPumpOptimizer:
         A step is judged on the group with the least margin over its own floor.
         """
 
-        room_temps, slab_temps, upper_temps, lower_temps = trajectories
+        room_temps, slab_temps, upper_temps, lower_temps = trajectories.room, trajectories.slab, trajectories.upper, trajectories.lower
+        buffer_temps, wood_temps, source_kw = trajectories.buffer, trajectories.wood, trajectories.source
         total_power = _plus_term(space_power, dhw_power)
         # The published grid figures are folded at ``h.start_time``
         # (``_grid_report``); only the baseline load array is wanted here.
@@ -4229,6 +4245,7 @@ class HeatPumpOptimizer:
             power_schedule=space_power.tolist(),
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
+            upper_slab_temp_trajectory=_float_list(trajectories.upper_slab),
             buffer_temp_trajectory=_float_list(
                 buffer_temps, mixing_valve.buffer_modelled(params.several_zones, params.mixing_valve_mode)),
             valve_target_schedule=_float_list(h.valve_targets),
@@ -5551,7 +5568,7 @@ class HeatPumpOptimizer:
                 return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent, scored=scored)[0])
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
-            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
+            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw, upper_slab_temps = (
                 _space_traj(heat_power, buffer_exo_kw, dhw_plan_power)
             )
 
@@ -5714,16 +5731,7 @@ class HeatPumpOptimizer:
             status = f"failed ({e})"
 
         heat_space = _shipped_and_received(self, optimal_power, None, None)[2]
-        (
-            room_temps,
-            slab_temps,
-            upper_temps,
-            lower_temps,
-            buffer_temps,
-            _,
-            wood_temps,
-            source_kw,
-        ) = _space_traj(heat_space)
+        walk = _space_traj(heat_space)
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
         score = partial(slot_drivers.scored, objective)
@@ -5741,7 +5749,7 @@ class HeatPumpOptimizer:
         deferred_cost = self._settle_horizon(
             h, weather, comfort_targets, _sharing_wood_side(baseline_end, optimized_end), optimized_end, baseline_cost,
         )
-        fuel_cost = _planned_fuel_sek(h, source_kw)
+        fuel_cost = _planned_fuel_sek(h, walk.source)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
         t_elapsed = (_time_mod.monotonic() - t_start) * 1000
@@ -5757,9 +5765,7 @@ class HeatPumpOptimizer:
         return self._build_result(
             h,
             space_power=optimal_power,
-            trajectories=(room_temps, slab_temps, upper_temps, lower_temps),
-            buffer_temps=buffer_temps,
-            wood_temps=wood_temps,
+            trajectories=walk,
             objective_value=float(achieved.total),
             status=status,
             predicted_cost=predicted_cost,
@@ -5924,7 +5930,9 @@ class HeatPumpOptimizer:
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         optimized_end, achieved_objective = shipped.end, shipped.objective_value
-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
+        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = (
+            shipped.walk.room, shipped.walk.slab, shipped.walk.upper, shipped.walk.lower,
+            shipped.walk.dhw, shipped.walk.buffer, shipped.walk.wood, shipped.walk.source)
         fraction = None if shipped.flux is None else heat_energy.combi_dhw_fraction(
             dhw_draw_rates, combi_space_net_kw(self.model.params.dhw_store, buffer_temps, shipped.flux, dt), dt)
 
@@ -5970,9 +5978,7 @@ class HeatPumpOptimizer:
         result = self._build_result(
             h,
             space_power=optimal_space,
-            trajectories=(room_temps, slab_temps, upper_temps, lower_temps),
-            buffer_temps=buffer_temps,
-            wood_temps=wood_temps,
+            trajectories=shipped.walk,
             objective_value=achieved_objective,
             status=status,
             predicted_cost=predicted_cost,
@@ -6068,7 +6074,7 @@ class HeatPumpOptimizer:
             # store threshold (item 27) it holds too little to matter, so its
             # cap cannot change any decision. Left alone so these paths stay
             # byte-for-byte identical.
-            caps["buffer"] = slab_cap
+            caps["buffer"] = max(slab_caps.values(), default=target)
         if p.two_tank_modelled:
             # The wood tank is a genuine store too (issue #40): a burn's heat
             # still in it at the horizon end displaces bought heat exactly as
@@ -6271,10 +6277,10 @@ class HeatPumpOptimizer:
         flat ``target_temp`` around the clock booked a configured night
         setback as optimizer savings — value any thermostat delivers.
 
-        Heat is delivered to the slab and only reaches the room on the
-        following step, so power is set by a cascade: the slab is driven to the
-        temperature that sustains the setpoint, with a proportional term that
-        pulls the room back if it has drifted.
+        Radiators reach the room within the step. Heat delivered to a slab only
+        reaches it on the following step, so there power is set by a cascade: the
+        slab is driven to the temperature that sustains the setpoint, with a
+        proportional term that pulls the room back if it has drifted.
 
         The thermostat starts from the state it would have kept, not from
         ``initial_state`` (``_thermostat_held_state``, #2255): a thermostat
@@ -6305,15 +6311,15 @@ class HeatPumpOptimizer:
         baseline_power = np.zeros(n_steps)
         targets = _baseline_targets(comfort_targets, n_steps, self.target)
         hums = [None] * n_steps if humidity is None else np.asarray(humidity, float).tolist()
-        k_slab = p.slab_heat_transfer_floored
         state = start if start is not None else _thermostat_held_state(
             self.model, initial_state, weather, targets[0], dt)
+        house, state = opened_house(p, state)
 
         for i in range(n_steps):
             target = targets[i]
             required_thermal = max(0.0, _thermostat_demand(
                 self.model, state, target, outdoor_temps[i], wind_speeds[i],
-                precipitation[i], solar_radiation[i], dt, k_slab,
+                precipitation[i], solar_radiation[i], dt, house,
             ))
 
             hum_i = hums[i]
@@ -6327,7 +6333,7 @@ class HeatPumpOptimizer:
             state = self.model.simulate_step(
                 state, power, outdoor_temps[i],
                 wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                humidity=hum_i,
+                humidity=hum_i, house=house,
             )
 
         return baseline_power, state
@@ -6448,7 +6454,7 @@ class HeatPumpOptimizer:
     ) -> ThermalState:
         """Final state after running a power schedule through the model.
 
-        The optimizer's own trajectories only carry the room and slab, so a
+        The optimizer's own trajectories carry no whole state, so a
         state rebuilt from them silently falls back to defaults for the zone and
         buffer temperatures. Replaying the schedule keeps every part of the
         state consistent with the model in both single and two-zone mode.
@@ -6462,6 +6468,7 @@ class HeatPumpOptimizer:
         state = initial_state
         room_rows: Any = [None] * len(power_schedule) if room_heat_kw is None else [
             tuple(row) for row in np.asarray(room_heat_kw, dtype=float).tolist()]
+        house, state = opened_house(self.model.params, initial_state)
         for i in range(len(power_schedule)):
             state = self.model.simulate_step(
                 state, float(power_schedule[i]), outdoor_temps[i],
@@ -6470,7 +6477,7 @@ class HeatPumpOptimizer:
                 valve_target=float(valve_targets[i]) if valve_targets is not None else None,
                 humidity=step_humidity(humidity, i),
                 source=None if second_source is None else second_source.at(i),
-                room_heat_kw=room_rows[i],
+                room_heat_kw=room_rows[i], house=house,
             )
         return state
 
