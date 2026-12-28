@@ -7235,6 +7235,94 @@ R.check(
     f"{_bp_report([45.0, 40.0], [50.0, 44.6, 40.0])} {_bp_report([45.0, 40.0], [50.0, 46.0, 41.0])}",
 )
 
+# P09: hot_water_gaps owns the SHORTFALL_K dead band; dead_band=0.0 keeps raw gaps for _dhw_shortfall / combi callers.
+_bp_db_req = np.array([50.0, 0.05, 50.0, 45.0])
+_bp_db_tk = np.array([99.0, 49.96, 0.0, 49.94, 50.0])
+_bp_db_band = _bp_dp.hot_water_gaps(_bp_db_req, _bp_db_tk)
+_bp_db_raw = _bp_dp.hot_water_gaps(_bp_db_req, _bp_db_tk, dead_band=0.0)
+R.check(
+    "hot_water_gaps applies SHORTFALL_K by default, keeps negative gaps, and dead_band=0.0 preserves raw gaps",
+    _bp_db_band[0] == 0.0 and _bp_db_band[1] == 0.0 and abs(_bp_db_band[2] - 0.06) < 1e-9 and _bp_db_band[3] == -5.0
+    and abs(_bp_db_raw[0] - 0.04) < 1e-9 and _bp_db_raw[1] == 0.05
+    and _bp_dp.hot_water_breach_cost([], [], np.array([])) == 0.0,
+    repr((_bp_db_band.tolist(), _bp_db_raw.tolist())),
+)
+
+# Both writers of dhw_floor_breach_c (_publish_breach_reports and plan_breach.publish_causes) share SHORTFALL_K.
+def _bp_cause_info(requirement, trajectory):
+    gaps = _bp_dp.hot_water_gaps(requirement, trajectory)
+    res = SimpleNamespace(predictive_info={}, power_schedule=[1.0] * len(requirement), dhw_power_schedule=[0.0] * len(requirement))
+    _dsp_om.plan_breach.publish_causes(res, None, gaps, _dsp_om.plan_breach.Limits(np.ones(len(requirement)), None, None, 3.0, None))
+    return res.predictive_info
+
+
+R.check(
+    "dhw_floor_breach_c uses the SHORTFALL_K dead band on both _publish_breach_reports and publish_causes",
+    _bp_report([50.0, 0.05], [99.0, 49.96, 0.0]) == 0.0
+    and _bp_report([50.0, 50.0], [99.0, 49.94, 50.0]) == 0.06
+    and _bp_cause_info([50.0, 0.05], [99.0, 49.96, 0.0]) == {}
+    and _bp_cause_info([50.0, 50.0], [99.0, 49.94, 50.0]) == {"dhw_floor_breach_c": 0.06, "dhw_floor_breach_causes": ["idle_fuse"]},
+    repr((_bp_report([50.0, 0.05], [99.0, 49.96, 0.0]), _bp_cause_info([50.0, 0.05], [99.0, 49.96, 0.0]))),
+)
+
+# On a part-load derate solve, result.dhw_breach_cost books the published walk while _better_objective keeps dhw_alone (M09).
+_bp_rk_lo = SimpleNamespace(objective_value=284.0, dhw_breach_cost=7024.3115, _ranked_dhw_breach_cost=0.0, status="optimal")
+_bp_rk_hi = SimpleNamespace(objective_value=285.0, dhw_breach_cost=0.0, _ranked_dhw_breach_cost=0.0, status="optimal")
+_bp_rk_null_lo = SimpleNamespace(objective_value=284.0, dhw_breach_cost=7024.3115, status="optimal")
+R.check(
+    "_better_objective reads _ranked_dhw_breach_cost when present (null: absent falls back to dhw_breach_cost)",
+    _dsp_om._better_objective(_bp_rk_lo, _bp_rk_hi) is _bp_rk_lo
+    and _dsp_om._better_objective(_bp_rk_null_lo, _bp_rk_hi) is _bp_rk_hi,
+)
+
+
+def _bp_derate_booked():
+    cfg = dict(_cc_golden.SCENARIOS["extreme_prices"])
+    cfg["param_overrides"] = {**(cfg.get("param_overrides") or {}), "cop_partload_derate": 0.3,
+                              "buffer_tank_volume": 300.0, "mixing_valve_mode": "smart_write"}
+    cfg["opt_overrides"] = {**(cfg.get("opt_overrides") or {}), "price_weight": 2.0}
+    seen_arms, seen_res, kept_opt = [], [], {}
+    real_lo, real_bo, real_opt = _dsp_om._lowest_arm, _dsp_om._better_objective, _dsp_om.HeatPumpOptimizer.optimize
+
+    def spy_lo(opt, through, branch):
+        def keep_arm(arm, first):
+            got = through(arm, first)
+            seen_arms.append(got)
+            return got
+        return real_lo(opt, keep_arm, branch)
+
+    def spy_bo(left, right):
+        if isinstance(left, _dsp_om.OptimizationResult) and isinstance(right, _dsp_om.OptimizationResult):
+            seen_res.append((left, right))
+        return real_bo(left, right)
+
+    def cap_opt(self, *a, **k):
+        res = real_opt(self, *a, **k)
+        kept_opt["opt"], kept_opt["res"] = self, res
+        return res
+
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", spy_lo), \
+            _sa_mk.patch.object(_dsp_om, "_better_objective", spy_bo), \
+            _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "optimize", cap_opt):
+        try:
+            _cc_golden.capture("extreme_prices", cfg)
+        except SystemExit:
+            pass
+    o, res = kept_opt["opt"], kept_opt["res"]
+    walk_cost = _bp_dp.hot_water_breach_cost(o._dhw_requirement, res.dhw_temp_trajectory, res.prices) * o.config.price_weight
+    ranked = [(p._ranked_dhw_breach_cost, p.dhw_breach_cost) for pair in seen_res for p in pair]
+    return res.dhw_breach_cost, walk_cost, seen_arms[1].dhw_breach_cost, ranked
+
+
+_bp_db_booked, _bp_db_walk, _bp_db_ranked, _bp_db_pairs = _bp_derate_booked()
+R.check(
+    "part-load derate smart_write: result.dhw_breach_cost books the published walk while _lowest_arm and _better_objective keep dhw_alone",
+    _bp_db_walk > 0.0 and _bp_db_ranked == 0.0 and _bp_db_booked == _bp_db_walk
+    and len(_bp_db_pairs) >= 2 and all(r == 0.0 for r, _ in _bp_db_pairs) and any(b > 0.0 for _, b in _bp_db_pairs),
+    repr((_bp_db_booked, _bp_db_walk, _bp_db_ranked, _bp_db_pairs)),
+)
+
+
 def _bp_solve(plant, priced=True):
     """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
     its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""

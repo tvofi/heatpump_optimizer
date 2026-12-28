@@ -2099,8 +2099,8 @@ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_m
 
 
 def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
-    """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
-    under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
+    """The worst shortfall, K, of a DHW trajectory under its requirement beyond ``SHORTFALL_K``; 0.0 where it holds
+    or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
     return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
@@ -2193,10 +2193,10 @@ def _published_walk(
 
 
 def _better_objective(left: Any, right: Any) -> Any:
-    """The plan with the lower finite ``objective_value`` plus ``dhw_breach_cost``; ties keep ``left``.
-    A plan whose solve failed never displaces one that solved."""
-    lo, ro = (np.inf if plan.status.startswith("failed") else float(plan.objective_value) + plan.dhw_breach_cost
-              for plan in (left, right))
+    """The plan with the lower finite ``objective_value`` plus ``_ranked_dhw_breach_cost`` (else ``dhw_breach_cost``);
+    ties keep ``left``. A plan whose solve failed never displaces one that solved."""
+    lo, ro = (np.inf if plan.status.startswith("failed") else float(plan.objective_value) + (
+        r if (r := getattr(plan, "_ranked_dhw_breach_cost", None)) is not None else plan.dhw_breach_cost) for plan in (left, right))
     if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):
         return right
     return left
@@ -2739,9 +2739,10 @@ class OptimizationResult:
     # each descent arm's alone on a solve ``_first_solve_branches`` admits (the
     # hold candidate keeps it); elsewhere, each stage call's lower descent.
     objective_value: float = float("nan")
-    # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
-    # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
+    # The published walk's hot-water shortfall, money (``hot_water_breach_cost``); zero off a hot-water solve.
+    # ``_ranked_dhw_breach_cost`` holds the ``dhw_alone`` shortfall under a derate for ``_better_objective``.
     dhw_breach_cost: float = 0.0
+    _ranked_dhw_breach_cost: float | None = None
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
@@ -6124,7 +6125,7 @@ class HeatPumpOptimizer:
             },
         )
         result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
-        result.dhw_breach_cost = shipped.dhw_breach_cost
+        result.dhw_breach_cost, result._ranked_dhw_breach_cost = hot_water_breach_cost(self._dhw_requirement, dhw_temps, prices) * self.config.price_weight, shipped.dhw_breach_cost
         return result
 
     def _settlement_caps(
