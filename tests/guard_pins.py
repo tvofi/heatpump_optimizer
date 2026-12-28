@@ -902,7 +902,7 @@ def _slider_count(*, hold=False, on_step=None, steps=_SLIDER_STEPS, rows=_slider
     return driven, raised
 
 
-def _standing(hass):
+def _standing_ids(hass):
     """The issue ids standing on the stub registry (``hass.issues``)."""
     return {i[1] for i in getattr(hass, "issues", [])}
 
@@ -920,11 +920,11 @@ def _unreachable_yields_to_the_step_notice() -> bool:
     )
     unreachable = "dhw_legionella_unreachable"
     guard.raise_unreachable_issue(58.0, 62.0)
-    raised_before = unreachable in _standing(hass)
+    raised_before = unreachable in _standing_ids(hass)
     asyncio.run(guard.async_observe(None, None))
-    cleared = unreachable not in _standing(hass)
+    cleared = unreachable not in _standing_ids(hass)
     guard.raise_unreachable_issue(58.0, 62.0)
-    return raised_before and cleared and unreachable not in _standing(hass) and _STEP_ISSUE in _standing(hass)
+    return raised_before and cleared and unreachable not in _standing_ids(hass) and _STEP_ISSUE in _standing_ids(hass)
 
 
 def _credit_edges() -> dict[str, bool]:
@@ -980,10 +980,10 @@ def _off_step_notice_clears() -> bool:
         dhw_blocked=lambda: False,
     )
     asyncio.run(guard.async_observe(None, None))
-    raised = _STEP_ISSUE in _standing(hass)
+    raised = _STEP_ISSUE in _standing_ids(hass)
     params.dhw_legionella_temp = 65.0
     asyncio.run(guard.async_observe(None, None))
-    return raised and _STEP_ISSUE not in _standing(hass)
+    return raised and _STEP_ISSUE not in _standing_ids(hass)
 
 
 def _off_step_notice_pins() -> dict[str, bool]:
@@ -1090,7 +1090,7 @@ def _shortfall_standing(attrs, disinfection) -> set:
     )
     asyncio.run(guard.async_observe(None, None))
     guard.raise_unreachable_issue(58.0, disinfection)
-    return _standing(hass)
+    return _standing_ids(hass)
 
 
 def _range_census():
@@ -6989,7 +6989,7 @@ def _lgm_boost(peak, *, credit_at_start, free=True):
     # With a probe the boost holds until the bound closes it.
     with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
-    return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
+    return guard.attempt, "dhw_legionella_unreachable" in _standing_ids(hass)
 
 
 def _lgm_mode_block(hours_since):

@@ -4102,6 +4102,8 @@ def _p2_registry(sources):
                      "guarded: under _on = wood_furnace_on(config)",
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
+                 "pump_schedule.py::fired_store_c":
+                     "guarded: names the store's thermometer after wood_furnace_on, an outside source or a detected one",
                  "quick_setup.py::stored_answers": answer,
                 "process_plant.py::_add_hosted":
                     "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
@@ -4176,6 +4178,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R12-OWNER-CIRCULATION-PLANNING: whether the pump switched between two reads.
+                 "circulation.py::_flow":
+                     "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
+                     "no age is taken, and state_stamp moves with a re-reported 'off'",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -5754,6 +5760,8 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
 _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
     "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
     "there and says neither that a list is stored nor why it is refused")
+_EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
+    "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5805,7 +5813,7 @@ _EC_NOT_ENTRY = {
     "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
-    "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
+    "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py", "pump_schedule.py",
     "disinfection.py", "legionella.py", "pump_arbiter.py", "pump_signals.py", "sensor.py",
     "setpoint_check.py", "silent_mode.py", "early_cutoff.py", "frost_hold.py",
     "entry_config.py", "freq_control.py",
@@ -8772,12 +8780,12 @@ _cross_page = {
     const.CONF_AWAY_PRESENCE_ENTITY: "person.someone",
     const.CONF_AWAY_RETURN_ENTITY: "input_datetime.back",
 }
-_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t", **_cross_page}))
-_flow.hass = FakeHass()
-_form = asyncio.run(_flow.async_step_entities(None))
+_ent_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t", **_cross_page}))
+_ent_flow.hass = FakeHass()
+_form = asyncio.run(_ent_flow.async_step_entities(None))
 _untouched = _schema_defaults(_form["data_schema"])  # defaults only, as a real untouched save
 _saved = asyncio.run(
-    _flow.async_step_entities({**_untouched, const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
+    _ent_flow.async_step_entities({**_untouched, const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE})
 )["data"]
 for key, value in _cross_page.items():
     R.check(
@@ -53039,6 +53047,7 @@ _R11_CL_REGISTRY = {
     ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),
     ('room_source.py', 'learned_spec'): ('non_parameter', 'read-only: the slot spec with its learned coefficient and decay time where the option is empty; folds nothing'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('circulation.py', 'observe_flow'): ('non_parameter', 'records the space pump entity state for learning_freeze.Facts.space_pump; writes no learned model parameter'),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),

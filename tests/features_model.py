@@ -2852,8 +2852,7 @@ for _wf_name, _wf_row, _wf_want in (
 ):
     R.check(f"the coil-wood pairing, {_wf_name}", _wf_row[:2] == _wf_want, str(_wf_row))
 
-# ===========================================================================
-R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
+# ====================================================================R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
 # Item (d): simulate_step's house_heat_kw drives the valve laws' emitter factor
 # (valve_store.metered_step); item (f): the slots; item (g): sysid's heat input.
 from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
@@ -4680,8 +4679,7 @@ R.check(
     "",
 )
 
-# ===========================================================================
-R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")
+# ====================================================================R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")
 from heatpump_optimizer import accuracy as _nc_acc  # noqa: E402
 from heatpump_optimizer import heat_energy as _nc_he  # noqa: E402
 from heatpump_optimizer import hybrid_source as _nc_hs  # noqa: E402
@@ -13282,6 +13280,24 @@ R.check("restoring a snapshot of the same setting brings its rate back",
 _le_owner = _le_dl.StandbyCooling(lambda: _le_ns(dhw_cooling_rate=0.5), lambda **_kw: None, None)
 R.check("a record with no sample count and no setting is not called superseded",
         not _le_owner.superseded({"cooling_rate": 2.5}))
+R.section("R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from the learners")
+
+from heatpump_optimizer import learning_freeze as _sp_lf  # noqa: E402
+
+_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
+            _sp_lf.Sample.COMFORT, _sp_lf.Sample.OCCUPANCY}
+_SP_TABLE = [(None, None, set()), ("still", "space_pump_still", _SP_ROOM), ("mixed", "space_pump_mixed", _SP_ROOM | {_sp_lf.Sample.STORE})]
+_sp_bad = [(fact, kind.value) for fact, want, kinds in _SP_TABLE for kind in _sp_lf.Sample
+           if _sp_lf.reason(_sp_lf.Facts(space_pump=fact), ("k",), kind) != (want if kind in kinds else None)]
+R.check("a pump that stood refuses every kind that reads heat reaching a room, the comfort and the occupancy kind with them; one that changed "
+        "the store too; null control: with no fact every kind is taken as before", not _sp_bad, f"{_sp_bad}")
+_sp_rank = {name: _sp_lf.reason(_sp_lf.Facts(space_pump="still", **facts), ("k",), kind) for name, facts, kind in (
+    ("ahead of ventilation", {"ventilation": True}, _sp_lf.Sample.SPACE_HEAT), ("ahead of a boost", {"boost": "boost"}, _sp_lf.Sample.ROOM_AIR),
+    ("ahead of away", {"away": True}, _sp_lf.Sample.COMFORT), ("after an unread input", {"unusable": {"k": "stale"}}, _sp_lf.Sample.SPACE_HEAT),
+    ("after a defrost", {"defrosting": True}, _sp_lf.Sample.SPACE_HEAT), ("the store answers its own", {"hybrid_source": True}, _sp_lf.Sample.STORE))}
+R.check("the reason stands behind the inputs' own faults and ahead of an open window, which the heat-loss learner looks past",
+        _sp_rank == {"ahead of ventilation": "space_pump_still", "ahead of a boost": "space_pump_still", "ahead of away": "space_pump_still",
+                     "after an unread input": "stale:k", "after a defrost": "defrosting", "the store answers its own": "hybrid_source"}, f"{_sp_rank}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

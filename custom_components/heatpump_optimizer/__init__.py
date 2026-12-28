@@ -326,6 +326,7 @@ async def async_setup_entry(
     # An unload's deferred hand-back ends here (owner ruling "B", #3529): kept
     # armed for a plan mode's first plan to retake the pump, else written now.
     await (await _async_lazy(hass, "off_restore")).async_setup(hass, entry, coordinator.effective_config)
+    (await _async_lazy(hass, "circulation")).async_setup(hass, entry, coordinator.effective_config)
 
     # The documented events (docs/automations.md) are fired by a listener on
     # the coordinator's updates, so the coordinator itself knows nothing of them.
