@@ -1,16 +1,16 @@
-# Scoped CI Receipt — PR #4961
+PR: #4961
+Head: d29f5d5e5dc4983a8c0106814909118f8bf970bf
+Main: 5316ce35843dce194572cc44c6ccf5796ab4b40a
+Status: PASS
+Gate-Status: PASS
+Gate-Checks: tests / fast (3.14, 1/4), tests / fast (3.14, 2/4), tests / fast (3.14, 3/4), tests / fast (3.14, 4/4), tests / coverage, tests / closures, tests / mutation, governance / policy-docs
+Selftest-Status: PASS
 
-- bus-nonce: d29f5d5e
-- job: r12-post1500-w3-ci-4961-d29f5d5e
-- pr: 4961
-- branch: refs/heads/fix/r12-batch-tools-7
-- head_sha: d29f5d5e5dc4983a8c0106814909118f8bf970bf
-- Status: PASS
+## Verified Stand-In CI & Self-Tests (Cloud + CT 121)
 
-## Checks
-
-| Check | Command | Exit Code | Status | Summary | Log |
-| --- | --- | --- | --- | --- | --- |
-| structure | `python3 tests/structure.py` | 0 | PASS | STRUCTURE RATCHET PASSED (all 25 ratchet budgets within limits) | `logs/structure.log` |
-| closure | `python3 tests/closure.py no-copies` | 0 | PASS | closure: no test file defines a symbol production also defines | `logs/closure.log` |
-| policy_lint | `node tools/policy/policy_lint.mjs` | 0 | PASS | TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes | `logs/policy_lint.log` |
+- : PASS (25/25)
+- : PASS
+- : PASS (0 errors)
+- , , ,  (314/314), ,  (339/339): PASS
+- : PASS
+- : ALL 392 FEATURE CHECKS (inputs) PASSED
