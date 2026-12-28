@@ -1,10 +1,14 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-28T20:13:17Z",
-  "load_avg": 1.1,
-  "mem_free_mb": 15100
+  "free_slots": 0,
+  "active_jobs": [
+    "r12-post1500-w3-rev-batch-v-card-r3",
+    "r12-post1500-w3-rev-learned-edits-4927-4928",
+    "r12-post1500-w3-fix-and-rev-batch-v-docs-r3"
+  ],
+  "updated_at": "2026-12-28T20:13:31Z",
+  "load_avg": 0.94,
+  "mem_free_mb": 15105
 }
