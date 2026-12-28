@@ -21640,6 +21640,25 @@ import debug_ingest as _dbg_ingest  # noqa: E402
 import debug_replay as _dbg_replay  # noqa: E402
 import dbg_bundle_gen as _dbg_gen  # noqa: E402
 import release_speed as _release_speed  # noqa: E402
+import install_replay as _install_replay  # noqa: E402
+
+# R12-OWNER-INSTALL-REPLAY: the replay itself needs two trees and is run by
+# hand (--self-test); what holds on the register and the refusals holds here.
+_ir_described = _install_replay.load_register()["described"]
+_ir_refused = {
+    d["install"]: errs for d in _ir_described
+    for day in _install_replay.DAYS
+    if (errs := _install_replay.validator_errors(_install_replay.materialize(
+        _install_replay.settings(d["config"], day))[0]))}
+R.check("install replay: every described install passes the options flow's validators, every day",
+        bool(_ir_described) and not _ir_refused, str(_ir_refused))
+_ir_row = {"plan": dict.fromkeys(_install_replay.FIGURES, 1.0)}
+_ir_rows = {("a", "plain@30"): _ir_row, ("b", "plain@30"): _ir_row, ("a", "away@30"): _ir_row}
+R.check("install replay: equal houses are suspect and a day that moves nothing is named",
+        len(_install_replay.suspects(_ir_rows)) == 1 and len(_install_replay.no_effect(_ir_rows)) == 1)
+R.check("install replay: an unread key and a changed value refuse a row, a matching one does not",
+        [len(_install_replay.settings_proof_from({"read": read, "held": held}, {"k": 1.0}, ["k"]))
+         for read, held in (([], {}), (["k"], {"k": 2.0}), (["k"], {"k": 1.0}))] == [1, 1, 0])
 
 # The scoped gate refuses to skip anything when a changed file is in no
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
@@ -40977,15 +40996,18 @@ for _sp_p, _sp_f in _SP_FAULTS.items():
     print(f"  cited  {_sp_p} by {', '.join(sorted(set(_SP_CITED[_sp_p])))}: "
           f"{'runs' if not _sp_f else '; '.join(_sp_f)}")
 _sp_unit = "dev/audit/rounds/round4/D12/units.py"
+_sp_dora = "dev/audit/rounds/round4/D11/dora_keys.py"
 R.check(
     "every program live policy or a carry's remeasure tells a seat to run, under a "
     "historical prefix, loads and resolves the paths it opens (#2227)",
     len(_SP_POLICY) >= 20
-    and len(_SP_CITED) >= 2 and not any(_SP_FAULTS.values()) and not _SP_STALE_RUN
+    and len(_SP_CITED) >= 1 and not any(_SP_FAULTS.values()) and not _SP_STALE_RUN
     # Design choice: a carry is the brief of a stage with no roster group and is
     # discharged at closure, so the live tree may hold no carry citing a historical
-    # program; the carry source is pinned by a planted carry's JSON (the cited-program
-    # control below), not by a live file whose existence the arm cannot require.
+    # program, and policy prose now cites only D13.md's dora_keys.py by full path
+    # (COMMON.md tightened #961 D12/units.py); the carry source is pinned by a
+    # planted carry's JSON (the cited-program control below), not by a live file
+    # whose existence the arm cannot require.
     and _sp_cited([("carry-0.json", "\n".join(_sp_remeasures(json.loads(
         '{"carries": [{"remeasure": "run the D12 instrument '
         '(dev/audit/rounds/round4/D12/units.py)"}]}'))))]) == {_sp_unit: ["carry-0.json"]},
@@ -41018,7 +41040,8 @@ R.check(
     "the cited-program arm: a cited harness that runs passes, a planted opened stale "
     "path and a planted unloadable citation are refused, a stale path a program only "
     "holds is not (null controls, perturbation)",
-    _sp_unit in _SP_CITED and not _sp_faults(_sp_unit)
+    _sp_dora in _SP_CITED and not _sp_faults(_sp_dora)
+    and not _sp_faults(_sp_unit)
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open({_sp_old!r})\n")
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_P = {_sp_old!r}\n_X = os.path.join('.', _P)\n")
     and _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_main():\n    import _hpo_moved_module\n")
@@ -41026,8 +41049,9 @@ R.check(
     and not _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_ok():\n    import json\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open(locate({_sp_old!r}))\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = ({_sp_old!r},)\n")
-    # codeowners_gap's leg: no live carry or policy file cites it any more, so its
-    # citation source is a planted one (as dora_keys' and units' below), not a live file.
+    # codeowners_gap's and units' legs: no live carry or policy file cites them any
+    # more, so their citation sources are planted ones below, while dora_keys stays
+    # live in _SP_CITED.
     and _sp_cited([("x.md", f"run `{_sp_cog}`")]) == {_sp_cog: ["x.md"]}
     and len(_sp_cog_held) > 0 and not _sp_faults(_sp_cog)
     and _sp_faults("dev/audit/rounds/round4/D11/no_such_harness.py")
@@ -41037,6 +41061,7 @@ R.check(
     and _sp_cited([("c.json", "run the D12 instrument (dev/audit/rounds/round4/D12/units.py)")])
     == {_sp_unit: ["c.json"]}
     and _sp_check_stale(_sp_unit),
+    f"dora_keys.py in_cited={_sp_dora in _SP_CITED} faults={_sp_faults(_sp_dora)}; "
     f"units.py faults {_sp_faults(_sp_unit)}; codeowners_gap holds "
     f"{len(_sp_cog_held)} stale literal(s), opens-faults {_sp_faults(_sp_cog)}",
 )
