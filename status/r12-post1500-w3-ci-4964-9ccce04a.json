@@ -1,6 +1,10 @@
 {
   "job_id": "r12-post1500-w3-ci-4964-9ccce04a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-28T18:59:25Z"
+  "updated_at": "2026-12-28T20:03:45Z",
+  "pushed_refs": [
+    "refs/heads/probe/ci-4964-9ccce04a"
+  ],
+  "note": "PASS (probe/ci-4964-9ccce04a@168a4be6f6e4f1287795e6b4ce3536507827f358). Gate-Status: PASS, 21/21 checks passed (structure, closure selftest/no-copies/affected, mutation_table empty pool, ref_privacy, tmp_paths, rules_sync, policy_lint budgets, md_tables, env_drift_claims, n_objective_as_money, features_freeze, config_flow_steps 1302/1302, guard_pins 662/662, features_dhw/cycle/plan/features 6438/6438, doc_claims 490/490)."
 }
