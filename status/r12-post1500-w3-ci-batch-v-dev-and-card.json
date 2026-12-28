@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T18:27:23Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-v-arms-50c06f5d"
+  ],
+  "updated_at": "2026-12-28T22:43:21Z",
+  "note": "FAIL (entities.py rc=124 at 1200s both arms; doc_claims/card/comment_ratchet PASS both arms); 6bb335eabf8eb1910cb07b3055fba7c9530d2bfc"
 }
