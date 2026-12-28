@@ -1,0 +1,3 @@
+SITE: custom_components/heatpump_optimizer/dhw_charges.py:hold_steps RETURN_DEL 10e8abd9 | line=206 | in_ledger=False | old=return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+SITE: custom_components/heatpump_optimizer/mixing_valve.py:flow_needs_two_zone BOOLOP 7431f72e | line=79 | in_ledger=True | old=return kind == WRITE_TARGET_FLOW and not two_zone
+SITE: custom_components/heatpump_optimizer/mixing_valve.py:flow_needs_two_zone RETURN_DEL 7431f72e | line=79 | in_ledger=True | old=return kind == WRITE_TARGET_FLOW and not two_zone

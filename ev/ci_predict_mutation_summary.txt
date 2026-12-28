@@ -1,0 +1,7 @@
+=== tail of ci_predict --base origin/main --only mutation ===
+CI PREDICT: 727 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: no closures, fast, governance or instrument red predicted against 4b559714ef6e (a data-file read is not seen)
+ci_predict_rc=0
+=== counts ===
+added_unpinned_lines=727
+stale_pin_lines=0

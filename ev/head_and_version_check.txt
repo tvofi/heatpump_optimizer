@@ -1,0 +1,15 @@
+=== ls-remote ===
+34912ffebbe6f72f180a0c756a88a5ed23b74fe6	refs/heads/handoff/r12-pr4951-stack-r3
+0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af	refs/heads/main
+=== roles diff vs origin/main ===
+roles_diff_rc=0
+=== r3 delta files ===
+D	tests/mutation_ledger/killed_by/dhw_charges.py/hold_steps.RETURN_DEL.417f1ed9.json
+=== 417f1ed9 & 10e8abd9 ledger grep ===
+NO_417f1ed9_REFS
+NO_10e8abd9_IN_LEDGER
+=== removed file check ===
+REMOVED
+=== version files in branch vs merge-base ===
+=== ref_privacy guard on r3 delta ===
+privacy_rc=0

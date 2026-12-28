@@ -1,0 +1,60 @@
+origin_main=0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+head=34912ffebbe6f72f180a0c756a88a5ed23b74fe6
+merge_base=4b559714ef6ed1d2aa1876036241ed89a947bfb3
+--- git merge-tree --write-tree origin/main HEAD ---
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 19661 + both deltas = 19482
+  re-run the gate that owns this file before pushing
+a0b73a12fd22f26b0e45c12dffd48d8893117aa3
+100644 a07bfd904b559a30d45c2bd2a40e2882d1bc1b64 1	tests/features.py
+100644 f2111335c29ac85acbc4a701a04a3510d445e264 2	tests/features.py
+100644 eb76cad1dadeb6808c07fd81f19b131ecc9178ab 3	tests/features.py
+100644 104166b9331fb45e1631ce2daf6f7d1fcd3457b3 1	tests/features_frozen_budgets.json
+100644 de4193b2194f7672e8210ccd5b869db6fe19c96c 2	tests/features_frozen_budgets.json
+100644 8705059b14df87f45920586266e17fbe00ff7334 3	tests/features_frozen_budgets.json
+
+Auto-merging custom_components/heatpump_optimizer/duty_switch.py
+Auto-merging custom_components/heatpump_optimizer/pump_arbiter.py
+Auto-merging custom_components/heatpump_optimizer/strings.json
+Auto-merging custom_components/heatpump_optimizer/translations/da.json
+Auto-merging custom_components/heatpump_optimizer/translations/de.json
+Auto-merging custom_components/heatpump_optimizer/translations/en.json
+Auto-merging custom_components/heatpump_optimizer/translations/fi.json
+Auto-merging custom_components/heatpump_optimizer/translations/nb.json
+Auto-merging custom_components/heatpump_optimizer/translations/sv.json
+Auto-merging docs/configuration.md
+Auto-merging tests/doc_claims.py
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+CONFLICT (content): Merge conflict in tests/features.py
+Auto-merging tests/features_actuation.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+Auto-merging tests/plants.py
+Auto-merging tests/structure_budgets.json
+merge_tree_rc=1
+=== tests/features.py (rc=1) ===
+93094:                                        "restore_learned", "solve_fields", "solved_fields"]
+93095:     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
+93096: <<<<<<< origin/main
+93097:                      "drop_run", "forget_closed", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+93098:                      "record_for", "restore_learned", "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+93099: =======
+93100:                      "drop_run", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+93101:                      "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+93102: >>>>>>> HEAD
+93103:     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
+93104:     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
+93105:     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
+=== tests/features_frozen_budgets.json (rc=1) ===
+1: {
+2: <<<<<<< origin/main
+3:  "lines": 105357,
+4: =======
+5:  "lines": 105459,
+6: >>>>>>> HEAD
+7:  "seam_pins": {},
+8:  "spans": [
+9:   "Input staleness watchdog (item 12)",
+10:   "R9 N-clamp-range: the flow-lift bias reaches the plant's supply (D2-s2-02)",
+11:   "R9 N-future-instant: a persisted instant ahead of the clock (FI-sw1, FI-sw2, FI-sw3, FI-sw4, FI-rca1)",

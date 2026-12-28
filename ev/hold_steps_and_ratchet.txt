@@ -1,0 +1,10 @@
+--- LEDGER ENTRIES matching hold_steps or flow_needs_two_zone ---
+LEDGER killed_by: custom_components/heatpump_optimizer/mixing_valve.py:flow_needs_two_zone BOOLOP 7431f72e -> {'killed_by': 'tests/guard_pins.py', 'old': '    return kind == WRITE_TARGET_FLOW and not two_zone', 'reason': 'Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return kind == WRITE_TARGET_FLOW or not two_zone`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1.'}
+LEDGER killed_by: custom_components/heatpump_optimizer/mixing_valve.py:flow_needs_two_zone RETURN_DEL 7431f72e -> {'killed_by': 'tests/features_actuation.py', 'old': '    return kind == WRITE_TARGET_FLOW and not two_zone', 'reason': 'Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2.'}
+--- STALE CHECK: anchor matching for killed_by ---
+ratchet_refusal: 1
+total_cap_refusal: 1003 unpinned site(s) against max_unpinned_sites=779: pin or triage the excess
+SITE_KEYS: ['anchor', 'file', 'kind', 'line', 'new', 'old']
+len(added): 762
+len(added_keys(added)): 727
+unpinned_contains_hold_steps: []

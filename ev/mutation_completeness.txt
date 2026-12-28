@@ -1,0 +1,10 @@
+cap_problems count=0
+triage_routing_problems count=0
+ledger_form_layout_problems count=0
+completeness_problems count=0
+stale_pins_closure count=0
+=== Live inventory sites for hold_steps & flow_needs_two_zone ===
+=== Unpinned count vs budget ===
+total_sites=12456 dispositions=11067 unpinned=1003
+ratchet_base=4b559714ef6ed1d2aa1876036241ed89a947bfb3 base_unpinned=247 added_unpinned=762
+max_unpinned_sites=779
