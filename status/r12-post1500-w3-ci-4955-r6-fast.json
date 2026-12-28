@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w3-ci-4955-r6-fast",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T19:21:40Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-4955-62b51e3f"
+  ],
+  "updated_at": "2026-12-28T19:27:03Z",
+  "note": "PASS: pushed 26bec0c6acfe164d71b3a0f7c8a52985ad6d8b38 (all 6 scoped checks passed)"
 }
