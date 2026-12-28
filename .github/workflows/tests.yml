@@ -243,7 +243,7 @@ jobs:
       matrix:
         python-version: ["3.14"]
         shard: ${{ fromJSON(inputs.fast_shards || '[""]') }}
-    # Drift mode captures all 53 scenarios twice (tree + merge-base); the
+    # Drift mode captures every scenario twice (tree + merge-base); the
     # first main run proved 45 min is not enough on GitHub's runners — the
     # step was cancelled mid-suite by its own timeout.
     timeout-minutes: 100
