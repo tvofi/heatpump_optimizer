@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-rev-4972-r5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T15:04:58Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4972-36d380f3"
+  ],
+  "updated_at": "2026-12-28T15:20:32Z",
+  "note": "Fix review: merge d8fb904b53e4bcf33e60e0b6cc3f14d9cf5ecd76 (3bf3ca3d06dc)"
 }
