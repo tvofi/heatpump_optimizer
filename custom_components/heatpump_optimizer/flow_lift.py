@@ -111,7 +111,7 @@ def curve_supply_temp(
     against one curve and spent against another.
 
     It is ``ThermalModel.flow_target_for_indoor``, reused rather than
-    re-derived: that is already the conversion ``_simulate_step_two_zone``
+    re-derived: that is already the conversion ``simulate_step``
     bounds a dumb valve's delivery with, and it follows the learned heat-loss
     scale, so the curve tracks the house the model has learned rather than the
     one it was configured with.

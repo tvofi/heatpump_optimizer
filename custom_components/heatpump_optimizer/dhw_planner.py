@@ -816,7 +816,7 @@ class DhwPlanner:
         Read from ``simulate_trajectory_with_dhw`` with the DHW plan in hand
         (none before the first), the physics the published plan runs -- the
         coil drains the wood tank on the DHW tank's own draw scale, so the
-        tank's plan moves the read (R9 D2-s1-02): standby loss, ``wood_share``, the
+        tank's plan moves the read (R9 D2-s1-02): standby loss, ``_wood_share_vec``, the
         external-heat forecast and the coil's own drain, coupled step by step.
         A re-derived drain beside it drifted both ways (RCA coil-drain, R8-P3).
         Step i is the temperature the coil reads mid-step, not the trajectory's

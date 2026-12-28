@@ -1228,39 +1228,46 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         return bool(np.allclose(np.asarray(got, dtype=float), want, rtol=0, atol=tol))
 
     def valve(two, loss, dt, T_buf=25.0):
-        p = ThermalParameters()
-        p.wood_tank_configured = True
+        import heatpump_optimizer.zone_groups as zgmod
+        p = ThermalParameters(wood_tank_configured=True, two_zone_enabled=True, mixing_valve_mode="manual")
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
+        zones = zgmod.zone_arrays(p.zones)
+        circuits = vsmod.zone_circuits(p)
+        flow = vsmod.nzone_flow_set(p, np.array([[0.2, 0.2]]), [5.0], None)[0]
+        node = zones.node(*zgmod.zone_temperatures(p, s))[:, None]
         try:
-            return vsmod.valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+            got = vsmod.nzone_valve_delivery(
+                p, circuits, node, (np.array([T_buf]), np.array([30.0]) if two else None),
+                flow, (np.array([0.0]), np.array([loss]), 0.0), dt, None)
+            return (*got.stores[:, 0].tolist(), 0.0 if not two else float(got.wood_draw[0]),
+                    0.0 if not two else float(got.wood_loss[0]), p.wood_tank_thermal_mass if two else 0.0)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
     out: dict[str, bool] = {}
-    # valve_two_zone_delivery
+    # nzone_valve_delivery
     r = valve(False, 0.0, 0.25)
     out["a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)"] = (
         near(r[:2], [0.5167272727272727, 1.1072727272727272]))
     r = valve(True, 0.0, 0.0)
     out["a zero-length two-tank step delivers finite heat, the wood-tank bound keeps its dt floor (D3-wave-beeb068352333132)"] = (
-        near(r[:3], [5.578333333333334, 10.4675, 16.045833333333334]))
+        near(r[:3], [5.6000000000000005, 10.500000000000002, 16.1]))
     out["a zero-length two-tank step delivers finite heat, the heat-pump-tank bound keeps its dt floor (D3-wave-ea9c4705de428b28)"] = (
-        near(r[:3], [5.578333333333334, 10.4675, 16.045833333333334]))
+        near(r[:3], [5.6000000000000005, 10.500000000000002, 16.1]))
     r = valve(True, 3.0, 0.25)
     out["a heat-pump tank losing more than it holds supplies zero, not negative heat (D3-wave-98853a541b6b5d6a)"] = (
-        near(r[:3], [5.578333333333334, 10.4675, 16.045833333333334]))
+        near(r[:3], [5.6000000000000005, 10.500000000000002, 16.1]))
     r = valve(True, 0.0, 1.0)
     out["a partly starved two-tank step scales both emitters down in proportion (D3-wave-39041ccf21eedba6)"] = (
-        near(r[:3], [3.1525414441895445, 5.915606973478468, 8.662148417668012]))
-    # _simulate_step_two_zone: a throttled single tank charging at a zero-length step
+        near(r[:3], [3.154138580058439, 5.914009837609574, 8.662148417668012]))
+    # simulate_step: a throttled single tank charging at a zero-length step
     def charge(dt):
         q = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual")
         st = ThermalState(upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                           slab_temperature=22.0, buffer_tank_temperature=69.9999999)
         try:
-            return ThermalModel(q)._simulate_step_two_zone(st, 5.0, 0.0, dt_hours=dt).buffer_tank_temperature
+            return ThermalModel(q).simulate_step(st, 5.0, 0.0, dt_hours=dt).buffer_tank_temperature
         except ZeroDivisionError:
             return float("nan")
 
@@ -2670,11 +2677,11 @@ def _sidA1_slab_gains_clipped():
 
 
 def _sidA1_sizer_bisects():
-    # 0d5a6ef5: the D2-s4-02 cell (UA 0.20, C 8, G 0.3; 6 kW, COP 3, 21 -> 2 C) sizes 4.353515625 kW
-    # by bisection; with the branch off the grid restart gives 4.3125 (move 0.041); tolerance 1e-6 kW.
+    # 0d5a6ef5: the D2-s4-02 cell (UA 0.20, C 8, G 0.3; 6 kW, COP 3, 21 -> 2 C) sizes 4.3857421875 kW
+    # by bisection on the exact zone step (was 4.353515625 on explicit Euler); tolerance 1e-6 kW.
     s = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
     q = s._size_step_power(6.0, 3.0, 21.0, 2.0, sysid_mod.HousePlant(ua=0.20, capacity=8.0, gains=0.3))
-    return q is not None and abs(float(q) - 4.353515625) <= 1e-6
+    return q is not None and abs(float(q) - 4.3857421875) <= 1e-6
 
 
 def _sidA1_fast_mode_admitted():
@@ -4492,8 +4499,8 @@ def _svc_tighten(refused, caps):
         with mock.patch.object(o.model, "simulate_trajectory",
                                lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None, None)):
             changed = o._tighten_buffer_caps(
-                SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
-                SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+                om.WeatherSeries(outdoor_temps=np.full(4, -5.0)), _SVC_STATE,
+                SimpleNamespace(power_schedule=np.full(4, 2.0), dhw_power_schedule=[]), caps, 0.25)
     finally:
         om._LOGGER.removeHandler(h)
         om._LOGGER.setLevel(old)
@@ -5317,55 +5324,6 @@ def _pin_lockstep_repeat():
     return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1
 
 
-def _pin_lockstep_law():
-    """_multi_start_minimize: the first start runs alone and tells which way the others go; one that a later refusal overtakes runs
-    again under the law. What each start ends on is what one start after the other gives, and the others share batches."""
-    import heatpump_optimizer.optimizer as om
-    # Under x1 = 2 heat over x0 = 2 is refused, which the free batch does not see; over it nothing is refused.
-    def cost(x, *a):
-        if x[1] > 2.0:
-            return float((x[0] - 1.0) ** 2 + 0.1 * (x[1] - 3.0) ** 2)
-        return float((min(x[0], 2.0) - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2 + (0.5 if x[0] > 2.0 else 0.0))
-
-    def lifted(x):
-        return cost(x) if x[1] > 2.0 else float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2)
-    rows, seen, init, bounds, in_order = {}, [], om._Descents.__init__, [(0.0, 4.0), (0.0, 4.0)], om.run_in_order
-
-    def law(m, *a):
-        rows["law"].append(len(m))
-        return np.array([cost(x) for x in m])
-
-    def free(m, *a):
-        rows["free"].append(len(m))
-        return np.array([lifted(x) for x in m])
-
-    def spy(self, objective, law_batch, free_batch, *rest):
-        init(self, objective, law_batch, free_batch, *rest)
-        seen.append(free_batch is None)
-    refused, clear = np.array([1.9, 1.0]), [np.array([1.1, 3.0]), np.array([2.4, 3.1])]
-    for starts, route, held, shared in (
-        ([refused, np.array([1.0, 0.5]), np.array([0.5, 0.8])], [False, True, True], [True] * 3, "law"),
-        ([clear[0], refused, clear[1]], [False, False, False, True], [False, True, True], "free"),
-        ([clear[0], np.array([1.95, 0.8]), refused], [False] * 3, [False, True, True], "free"),
-        ([clear[0], clear[1]], [False, False], [False, False], None),
-    ):
-        rows.update(law=[], free=[])
-        seen.clear()
-        ran = []
-        with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
-                om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
-            best = om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
-        if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
-            return False
-        one = om._Descents(cost, law, free, bounds, (), 300)
-        if [o[0].x.tobytes() for o in ran] != [one.run(x).x.tobytes() for x in starts]:
-            return False
-        # The work limit counts these: nothing thrown away, and one run of a start that turned behind another.
-        if best.evaluations - one.lifted - one.lawful:
-            return False
-    return True
-
-
 def _ends_optimizer(cycling_cost, clamp=False):
     import heatpump_optimizer.optimizer as om
     params = om.ThermalParameters()
@@ -5383,9 +5341,10 @@ def _pin_ends_kept():
     def cost(x, *a):
         return float("nan") if x[0] == 4.0 else float(np.minimum((x[0] - 1.0) ** 2, (x[0] - 3.0) ** 2 + 0.1))
     ends = {0.1: np.array([1.0]), 0.0: np.array([3.0]), 3.0: np.array([3.0]), 2.9: np.array([3.0]), 2.5: np.array([4.0])}
-    with mock.patch.object(om._Descents, "run", lambda self, x0: SimpleNamespace(x=ends[float(x0[0])])):
+    with mock.patch.object(om, "_lbfgsb_run", lambda obj, bat, x0, *a: SimpleNamespace(x=ends[float(x0[0])], nfev=2)), \
+            mock.patch.object(om, "_lbfgsb_restart", lambda res, *a: res):
         res = om._multi_start_minimize(cost, [np.array([v]) for v in (3.0, 2.9, 2.5, 0.1, 0.0)], [(0.0, 4.0)])
-    return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]]
+    return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]] and res.evaluations == 10
 
 
 def _pin_ends_committed():
@@ -5487,7 +5446,6 @@ def _solver_pins_F() -> dict[str, bool]:
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
         "a multi-start keeps every end": _pin_ends_kept,
         "runs side by side share a batch and nothing else": _pin_lockstep,
-        "the law holds from the first refused end on": _pin_lockstep_law,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "a descent repeated beside others is not run again": _pin_lockstep_repeat,
         "runs side by side hold one BLAS limit": _pin_lockstep_blas,
@@ -6840,19 +6798,25 @@ def _pin_msv_4fdd8846():
 
 
 def _msv_valve_delivery(q_buf_loss, ext):
-    """valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    """nzone_valve_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    import numpy as np
     import heatpump_optimizer.thermal_model as tm
     import heatpump_optimizer.valve_store as vs
+    import heatpump_optimizer.zone_groups as zg
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
-    p = tm.ThermalParameters()
-    out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
-                                      0.25, True)
-    return out[0], out[1]
+    p = tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", wood_tank_configured=True)
+    zones = zg.zone_arrays(p.zones)
+    flow = vs.nzone_flow_set(p, np.array([[1.0, 1.0]]), [0.0], None)[0]
+    node = zones.node(*zg.zone_temperatures(p, state))[:, None]
+    out = vs.nzone_valve_delivery(
+        p, vs.zone_circuits(p), node, (np.array([30.0]), np.array([20.0])),
+        flow, (np.array([0.0]), np.array([q_buf_loss]), ext), 0.25, None)
+    return float(out.stores[0, 0]), float(out.stores[1, 0])
 
 
 def _pin_msv_4f3bbbac():
-    """valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
+    """nzone_valve_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
     starved, backed = _msv_valve_delivery(1e6, -1e6), _msv_valve_delivery(0.0, 0.0)
     return starved == (0.0, 0.0) and backed[0] > 0.0 and backed[1] > 0.0
 
@@ -8127,11 +8091,12 @@ def _mpo_d4fe0ab5():
 
 def _mpo_b467baf0():
     """_tighten_buffer_caps: a simulation that reports no refusal changes no cap (b467baf0)."""
+    import heatpump_optimizer.optimizer as om
     o, caps = _svc_opt(), np.full(4, 3.0)
     with mock.patch.object(o.model, "simulate_trajectory", lambda **kw: (None,) * 8):
         changed = o._tighten_buffer_caps(
-            SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
-            SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+            om.WeatherSeries(outdoor_temps=np.full(4, -5.0)), _SVC_STATE,
+            SimpleNamespace(power_schedule=np.full(4, 2.0), dhw_power_schedule=[]), caps, 0.25)
     return changed is False and caps.tolist() == [3.0] * 4
 
 

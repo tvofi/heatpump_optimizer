@@ -145,14 +145,6 @@ def audit_target(notices: Any, hass: Any, params: Any) -> None:
     notices.report(hass, "combi_store_direct_slab", True if params.dhw_store.combi and not params.combi_store_limited else None)
 
 
-def emitter_delivery(*, mix_temp: float, zone_temp: float, ua: float) -> float:
-    """Heat one emitter circuit delivers at the mixed flow temperature, in kW.
-
-    Never negative: a valve can shut, but it cannot cool a house.
-    """
-    return max(0.0, ua * (mix_temp - zone_temp))
-
-
 @dataclass(frozen=True)
 class TargetRecommendation:
     """A suggested valve target, and why."""

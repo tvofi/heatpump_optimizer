@@ -12,8 +12,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from functools import partial
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
+from functools import lru_cache, partial
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 
 import numpy as np
 
@@ -23,7 +23,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .zone_groups import (
-    ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+    ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
 
 if TYPE_CHECKING:
@@ -46,12 +46,6 @@ def buffer_loss_kw(p: ThermalParameters, tank_temp: Any) -> Any:
     ``tank_temp`` (a float for a step, an array for a batch): the one law
     every step, its batch twin and the valve's hold draw integrate."""
     return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)
-
-
-def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
-    """The two-zone room temperature: the floors weighted by area, for the
-    scalar step, its batch twin and the valve equilibrium."""
-    return upper * area_ratio + lower * (1.0 - area_ratio)
 
 
 def combi_net_floored_kw(store: DhwStore, temp: Any, net_kw: Any, dt_hours: float) -> Any:
@@ -213,7 +207,8 @@ def tank_charge_rate(
     if stop is not None:
         kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
         dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (stop - T_buf) / per_hour))
-    return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
+    kept = np.minimum(dT_buf, dT_cap)
+    return kept, (dT_buf - kept) * c_buf
 
 
 def valve_ua(p: ThermalParameters) -> float:
@@ -252,12 +247,12 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> S
     1e-9 keeps the certificate on the safe side of the law's own rounding.
 
     Not ``held``, there is no ceiling: the slope a descent takes over heat the
-    law refuses (``optimizer._Descents``)."""
+    law refuses (``optimizer._with_continuation``)."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
-    ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0
-    sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
-               p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
+    ua = valve_ua(p)
+    zones = zone_arrays(p.zones)
+    sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt_hours, 1e-6)).min()))
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
@@ -273,58 +268,6 @@ def direct_excess_kw(
     room = ceiling_c - temp
     over = heat_kw - (ua if ua * dt_hours <= mass else mass / dt_hours) * (room * (room > 0.0))
     return over * (over > 0.0)
-
-
-def valve_flow_set(
-    p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
-    heat_loss_coefficient: float, emitter_ua: float,
-    lower_heat_loss_coefficient: float = 0.0,
-    room_heat_kw: tuple[float, float] | None = None, *, direct: bool | None = None,
-) -> float:
-    """The flow temperature the valve regulates to this step. A per-step
-    ``valve_target`` (how a commanded valve holds its charge) beats the
-    configured target; an unconfigured one is the top of the comfort band.
-
-    A single-zone valve feeds every emitter into the slab, which reaches the
-    room through ``slab_heat_transfer`` in series, and the room's
-    ``internal_gains`` cover part of its loss: the curve holds its target only
-    with both in it (R11-VALVE-REFERENCE). Two zones take the upper floor's
-    loss and ``lower_heat_loss_coefficient``: a direct slab sums them; behind a
-    valve-fed slab each term weighs a zone as the steady ``_two_zone_rates``
-    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab)."""
-    target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
-    free_heat_kw = 0.0
-    if not p.two_zone_enabled:
-        k_slab = p.slab_heat_transfer_floored
-        emitter_ua = emitter_ua * k_slab / (emitter_ua + k_slab)
-        free_heat_kw = p.internal_gains
-        if room_heat_kw is not None:
-            free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
-    elif (p.slab_fed_direct if direct is None else direct):
-        heat_loss_coefficient += lower_heat_loss_coefficient
-        if room_heat_kw is not None:
-            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
-    else:
-        r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
-        ua_rad = p.radiator_power_fraction * emitter_ua
-        ua_floor = (1.0 - p.radiator_power_fraction) * emitter_ua
-        ua_slab = ua_floor * k_slab / (ua_floor + k_slab)  # the slab in series
-        w_upper = r * (ua_slab + lower_heat_loss_coefficient + c) + (1.0 - r) * c
-        w_lower = r * c + (1.0 - r) * (ua_rad + heat_loss_coefficient + c)
-        w_sum = w_upper + w_lower
-        free_heat_kw = (w_upper * r + w_lower * (1.0 - r)) * p.internal_gains / w_sum
-        if room_heat_kw is not None:
-            free_heat_kw += (w_upper * room_heat_kw[0] + w_lower * room_heat_kw[1]) / w_sum
-        emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
-        heat_loss_coefficient = (
-            w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
-    return mixing_valve.flow_setpoint(
-        target_temp=target,
-        outdoor_temp=outdoor_temp,
-        heat_loss_coefficient=heat_loss_coefficient,
-        emitter_ua=emitter_ua,
-        free_heat_kw=free_heat_kw,
-    )
 
 
 def tank_bounded_draw(
@@ -344,86 +287,22 @@ def tank_bounded_draw(
     return np.minimum(drawn, np.maximum(available, 0.0))
 
 
-def single_valve_rates(
-    p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
-    outdoor_temp: float, u_eff: float, valve_target: float | None,
-    dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
-    room_heat_kw: tuple[float, float] | None = None, pump_kw: Any = None, limits: StepLimits | None = None,
-) -> tuple[Any, Any, Any, Any]:
-    """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
-    refused kW, second-source kW), floats or batch arrays through one
-    expression. ``emitter_factor`` scales the circuit's kW at the curve
-    before the store/source split and the tank bound (:func:`metered_step`).
-
-    The two-zone throttled law with every emitter on the slab: the pump
-    charges the tank, the valve feeds the slab at the curve (or the tank
-    when colder), the draw is bounded by the energy the tank holds above
-    the slab, and the ``buffer_max_temp`` clamp books what it refuses.
-    ``pump_kw`` is the pump's part of ``thermal_power`` (all of it when not
-    given), which its own limit stops too (:func:`tank_charge_rate`).
-    """
-    ua = valve_ua(p)
-    c_buf = buffer_capacity(p)
-    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)
-    q_buf_loss = buffer_loss_kw(p, T_buf)
-    source_kw: Any = 0.0
-    lifted = source_active(source)
-    if lifted:
-        # A priced source in series on the flow (R11-OUTSIDE-HYBRID-SOURCE):
-        # the tank gives its share, the source the rest, the slab both.
-        (q_slab,), (source_kw,) = series_lift(
-            [(np.maximum(0.0, ua * (flow_set - T_slab)) * emitter_factor, T_slab)], flow_set, T_buf,
-            lambda drawn: tank_bounded_draw(
-                drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours),
-            cast(SourceStep, source), p.emitter_design_delta_t_floored,
-        )
-    else:
-        drawn = np.maximum(0.0, ua * (np.minimum(T_buf, flow_set) - T_slab)) * emitter_factor
-        q_slab = tank_bounded_draw(
-            drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours
-        )
-    dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
-    dT_buf, refused = tank_charge_rate(
-        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
-    # Off, the slab gets the store's draw exactly as before the source existed.
-    q_emitted = q_slab + source_kw if lifted else q_slab
-    return q_emitted, dT_buf, refused, source_kw
-
-
 def _valve_draw_circuits(
     model: "ThermalModel", state: ThermalState, outdoor_temp: float,
     wind_speed: float, precipitation: float,
 ) -> list[tuple[float, float, float]]:
     """Each emitter circuit behind the valve as ``(ua kW/K, the highest
     water temperature it sees, the zone it heats)``, at the configured
-    curve: the circuits ``single_valve_rates`` and
-    ``valve_two_zone_delivery`` draw through (a direct slab sees raw tank
-    water, so no curve caps it)."""
+    curve: the circuits ``nzone_valve_delivery`` draws through (a direct
+    circuit sees raw tank water, so no curve caps it)."""
     p = model.params
-    if p.nzone_active:
-        zones = zone_arrays(p.zone_groups)
-        ua_k = valve_ua(p) * zones.emitter_share
-        flow = nzone_flow_set(
-            p, zone_loss(model, [wind_speed], [precipitation]), [outdoor_temp], None)[0]
-        return list(zip(
-            ua_k.tolist(), np.where(zones.bypasses_valve, math.inf, flow).tolist(),
-            zones.node(*zone_temperatures(p, state)).tolist()))
-    if not p.two_zone_enabled:
-        ua = valve_ua(p)
-        u_eff = model.effective_heat_loss_coefficient(
-            p.heat_loss_coefficient, wind_speed, precipitation)
-        flow_set = valve_flow_set(p, None, outdoor_temp, u_eff, ua)
-        return [(ua, flow_set, state.slab_temperature)]
-    ua_rad = p.radiator_power_fraction * valve_ua(p)
-    ua_floor = (1.0 - p.radiator_power_fraction) * valve_ua(p)
-    u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
-    flow_set = valve_flow_set(
-        p, None, outdoor_temp, u_upper, ua_rad + ua_floor, u_lower)
-    return [
-        (ua_rad, flow_set, state.upper_floor_temperature),
-        (ua_floor, math.inf if p.slab_fed_direct else flow_set,
-         state.slab_temperature),
-    ]
+    zones = zone_arrays(p.zones)
+    ua_k = valve_ua(p) * zones.emitter_share
+    flow = nzone_flow_set(
+        p, zone_loss(model, [wind_speed], [precipitation]), [outdoor_temp], None)[0]
+    return list(zip(
+        ua_k.tolist(), np.where(zones.bypasses_valve, math.inf, flow).tolist(),
+        zones.node(*zone_temperatures(p, state)).tolist()))
 
 
 def _circuit_draw(circuits: list[tuple[float, float, float]], tank: float) -> float:
@@ -466,93 +345,37 @@ def valve_top_draw(
     return _circuit_draw(circuits, model.params.buffer_charge_max_c)
 
 
-
 def valve_top_equilibrium(
     model: "ThermalModel", state: ThermalState, outdoor_temp: float,
     wind_speed: float, precipitation: float, solar_radiation: float,
 ) -> ThermalState | None:
-    """The two-zone house, or the zone groups, where the plant settles with every circuit behind
-    the valve drawing at the curve's top (``valve_top_draw``): the floors
-    apart, radiators above, slab-fed floor below -- the warmest steady state
+    """The house where the plant settles with every circuit behind the valve
+    drawing at the curve's top (``valve_top_draw``): the warmest steady state
     the valve lets through. ``None`` where a circuit's top sits at or below
-    what that heats in the solution, which draws nothing there.
-
-    With each zone below its circuit's top the plant's rates
-    (``_two_zone_rates``) are affine in the three zone temperatures, so one
-    linear solve of them is the equilibrium, exact.
-    """
-    p = model.params
+    what that heats in the solution, which draws nothing there."""
     circuits = _valve_draw_circuits(model, state, outdoor_temp, wind_speed, precipitation)
-    if p.nzone_active:
-        return _nzone_top_equilibrium(
-            model, state, circuits, outdoor_temp, zone_loss(model, [wind_speed], [precipitation])[0], solar_radiation)
-    (ua_rad, top_rad, _), (ua_floor, top_floor, _) = circuits
-    t_rad, t_floor = min(top_rad, p.buffer_charge_max_c), min(top_floor, p.buffer_charge_max_c)
-    u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
-
-    def rates(x: np.ndarray) -> np.ndarray:
-        return np.array(model._two_zone_rates(
-            x[0], x[1], x[2], outdoor_temp, ua_rad * (t_rad - x[0]),
-            ua_floor * (t_floor - x[2]), (u_upper, u_lower), solar_radiation, None))
-
-    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
-    at_x0 = rates(x0)
-    upper, lower, slab = x0 + np.linalg.solve(
-        np.column_stack([rates(x0 + e) - at_x0 for e in np.eye(3)]), -at_x0)
-    if upper >= t_rad or slab >= t_floor:
-        return None
-    return replace(
-        state,
-        room_temperature=float(floor_weighted_room(upper, lower, p.upper_floor_area_ratio)),
-        upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
-        slab_temperature=float(slab),
-    )
+    return _nzone_top_equilibrium(
+        model, state, circuits, outdoor_temp, zone_loss(model, [wind_speed], [precipitation])[0], solar_radiation)
 
 
 def settled_floors(
     model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
     rated_kw: float, keeps: Callable[[ThermalState, float], bool],
 ) -> ThermalState:
-    """The warmest steady state of a two-zone house, or of zone groups, that ``keeps`` accepts (ADR-R12-052).
+    """The warmest steady state of the house's zones that ``keeps`` accepts (ADR-R12-052).
 
-    One pump and a fixed split between the emitters hold the floors
-    apart, so a steady house is one number: the tank temperature behind a
-    valve, the pump's heat without, up to ``rated_kw``. Each is an equilibrium of the plant's own
-    rates (``_two_zone_rates``), and ``keeps(held, made_kw)`` says whether the
-    thermostat still asks for, and the pump still makes, the heat that holds
-    it. Both stop once as the house warms, so a bisection finds the last.
+    One pump and a fixed split between the emitters hold the zones apart, so a
+    steady house is one number: the tank temperature behind a valve, the pump's
+    heat without, up to ``rated_kw``. Each is an equilibrium of the plant's own
+    steady balance, and ``keeps(held, made_kw)`` says whether the thermostat
+    still asks for, and the pump still makes, the heat that holds it. Both stop
+    once as the house warms, so a bisection finds the last.
     """
     p = model.params
-    outdoor, wind, rain, solar = weather0
+    outdoor, wind, rain, _solar = weather0
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
     circuits = _valve_draw_circuits(model, state, outdoor, wind, rain)
-    loss = model._zone_loss(wind, rain)
-
-    def feeds(level: float, x: np.ndarray) -> tuple[float, float]:
-        if not valved:
-            return p.radiator_power_fraction * level, (1.0 - p.radiator_power_fraction) * level
-        rad, floor = (ua * max(0.0, min(level, top) - zone)
-                      for (ua, top, _), zone in zip(circuits, (x[0], x[2])))
-        return rad, floor
-
-    def rates(level: float, x: np.ndarray) -> np.ndarray:
-        return np.array(model._two_zone_rates(x[0], x[1], x[2], outdoor, *feeds(level, x), loss, solar, None))
-
-    def floors_at(level: float) -> tuple[ThermalState, float]:
-        # Newton: the rates are affine but for the circuits that draw nothing,
-        # so each pass drops or adds one and the last is exact.
-        x = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
-        for _ in range(4):
-            here = rates(level, x)
-            x = x + np.linalg.solve(
-                np.column_stack([rates(level, x + e) - here for e in 1e-3 * np.eye(3)]), -1e-3 * here)
-        upper, lower, slab = map(float, x)
-        held = replace(
-            state, upper_floor_temperature=upper, lower_floor_temperature=lower, slab_temperature=slab,
-            room_temperature=upper * p.upper_floor_area_ratio + lower * (1.0 - p.upper_floor_area_ratio))
-        return held, sum(feeds(level, x))
-
-    steady = partial(_settled_groups, model, state, weather0, circuits if valved else None) if p.nzone_active else floors_at
+    steady = partial(_settled_groups, model, state, weather0, circuits if valved else None)
 
     def held_at(level: float) -> tuple[ThermalState, float]:
         held, fed_kw = steady(level)
@@ -702,24 +525,16 @@ def end_price(series: SecondSource | None, cost: np.ndarray | None) -> float | N
     return float(cost[-1])
 
 
-def source_active(source: SourceStep | None) -> bool:
-    """Whether a step's source delivers at all: off is ``None`` or no capacity."""
-    return source is not None and source.capacity_kw > 0.0
-
-
 def source_lifts(p: ThermalParameters, throttled: bool, two_tank: bool) -> bool:
     """Whether the plant can carry a source in series on the flow: behind a
-    valve, and on several zones with neither a wood tank nor a circuit around it.
+    valve, and with neither a wood tank nor a circuit around it.
     The mode refuses those layouts, and the kernel reads no source there."""
-    return throttled and not (
-        zone_bypasses_valve(p) or (two_tank and (p.two_zone_enabled or p.nzone_active)))
+    return throttled and not (zone_bypasses_valve(p) or two_tank)
 
 
 def zone_bypasses_valve(p: ThermalParameters) -> bool:
-    """Whether a circuit drinks raw tank water around the valve: a zone group's, or the lower floor's slab."""
-    if p.nzone_active:
-        return any(group.bypasses_valve for group in p.zone_groups)
-    return p.two_zone_enabled and p.slab_fed_direct
+    """Whether any zone circuit drinks raw tank water around the valve."""
+    return any(group.bypasses_valve for group in p.zones)
 
 
 def _circuit_total(terms: list[Any]) -> Any:
@@ -781,83 +596,12 @@ def series_lift(
     return [st * scale for st in stores], sources
 
 
-
-def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
-    """The radiator and floor circuits' conductances behind a two-zone valve,
-    kW/K, backed out of the nameplate output at the design flow-to-zone
-    difference, for the scalar step and its batch twin."""
-    design_power = p.max_electrical_power * p.cop_nominal_floored
-    design_dt = p.emitter_design_delta_t_floored
-    return (
-        p.radiator_power_fraction * design_power / design_dt,
-        (1.0 - p.radiator_power_fraction) * design_power / design_dt,
-    )
-
-
-def two_zone_lift(
-    p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: Any,
-    thermal_power: Any, q_buf_loss: Any, dt_hours: float, source: SourceStep,
-    *, emitter_factor: float = 1.0,
-) -> tuple[Any, Any, Any, Any]:
-    """The two-zone valve's circuits under a priced second source, kW.
-
-    ``temps`` is the upper floor, slab and tank. Returns the radiators and the
-    floor from the store, then the radiators and the floor from the source.
-    One expression serves the scalar step and its batch twin. The store's
-    draw is bounded above the coldest zone it feeds, as without the source."""
-    T_upper, T_slab, T_buf = temps
-    ua_rad, ua_floor = two_zone_uas(p)
-    floor_temp = np.minimum(T_upper, T_slab)
-    (st_rad, st_floor), (src_rad, src_floor) = series_lift(
-        [(np.maximum(0.0, ua_rad * (flow_set - T_upper)) * emitter_factor, T_upper),
-         (np.maximum(0.0, ua_floor * (flow_set - T_slab)) * emitter_factor, T_slab)],
-        flow_set, T_buf,
-        lambda drawn: tank_bounded_draw(
-            drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf,
-            floor_temp, dt_hours),
-        source, p.emitter_design_delta_t_floored,
-    )
-    return st_rad, st_floor, src_rad, src_floor
-
-
 def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
     """Whether a valved step models the wood tank as its own store (issue
     #40): the layout gates it on and the state carries a real wood
     temperature; either missing reduces to the single tank, the stale-probe
     fallback included."""
     return p.two_tank_modelled and state.wood_tank_temperature is not None
-
-
-def two_zone_flow_set(
-    p: ThermalParameters, valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
-    room_heat_kw: tuple[float, float] | None = None,
-) -> Any:
-    """The curve the two-zone valve holds this step, which the store law and
-    the source's lift both read. The plan lowers it between charging and the
-    price peak so the tank keeps its heat for when it is worth most, which a
-    fixed target physically cannot do."""
-    ua_rad, ua_floor = two_zone_uas(p)
-    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1], room_heat_kw)
-
-
-def lift_delivery(
-    p: ThermalParameters, state: ThermalState, delivery: tuple[float, float],
-    thermal_power: float, q_buf_loss: float, flow_set: float, dt_hours: float,
-    source: SourceStep | None, *, emitter_factor: float = 1.0,
-) -> tuple[float, float, float, float]:
-    """The scalar two-zone valve step's ``(q_rad, q_floor)`` from the store
-    and the source's kW on each circuit. Where no source lifts this step:
-    ``delivery`` (the store law's, already scaled) and no source heat. Else
-    ``two_zone_lift`` at the curve ``flow_set``, ``emitter_factor`` applied
-    there once."""
-    if not (source_active(source) and source_lifts(p, True, two_tank_active(p, state))):
-        return delivery[0], delivery[1], 0.0, 0.0
-    lift = two_zone_lift(
-        p, (state.upper_floor_temperature, state.slab_temperature,
-            state.buffer_tank_temperature),
-        flow_set, thermal_power, q_buf_loss, dt_hours, cast(SourceStep, source),
-        emitter_factor=emitter_factor)
-    return float(lift[0]), float(lift[1]), float(lift[2]), float(lift[3])
 
 
 #: The metered step's fixed point (R11-OWNER-FLOW-METER-HEAT-P2, note dr-nsub):
@@ -941,69 +685,6 @@ def cap_deferred_cost(cost: float, stored_gap: float, source_price: float | None
     return cost
 
 
-def wood_share(
-    wood_temp: float,
-    hp_temp: float,
-    flow_set: float,
-    floor_temp: float,
-    margin: float = WOOD_TANK_MIN_MARGIN,
-) -> float:
-    """Fraction of the emitter draw the 4-way valve takes from the wood tank.
-
-    The valve's priority law is **wood-while-usable** (the owner's ESBE
-    setting, recorded in issue #40): draw from the wood tank while it can
-    meet the needed flow temperature, shifting to the heat-pump tank as the
-    wood side depletes — *not* hotter-tank-first. Three regions, continuous
-    in ``w * Q_draw`` across every boundary:
-
-    * ``wood_temp >= flow_set`` — all wood, even when the HP tank is hotter.
-    * ``hp_temp > flow_set > wood_temp`` — the maximum-wood blend. The valve
-      mixes just enough HP water to reach the curve,
-      ``f_w = (hp_temp - flow_set) / (hp_temp - wood_temp)``. That is derated by
-      how much useful heat the wood side still holds above the coldest zone.
-      In this region the modelled outlet is ``flow_set``, so
-      ``(t_out - hp_temp) / (wood_temp - hp_temp) == f_w`` — the model
-      reproduces exactly the blend fraction the displacement estimator
-      *measures* at the valve outlet (external_heat.py), one law for both.
-    * both at/below the curve — a smooth switch to the hotter source over
-      ``margin`` (the same margin below which the estimator calls the mix
-      unidentifiable). The wood side's own usability ramp is scaled by the
-      HP tank's share of the two tanks' curve deficiency,
-      ``(flow_set - hp_temp) / ((flow_set - wood_temp) +
-      (flow_set - hp_temp))``. That is 1 when the wood tank sits at the
-      curve and 0 when the HP tank reaches it. So region 3 arrives at 0
-      exactly where region 2's all-HP limit meets it (round-4 D2-03, issue #927).
-
-    Pure energy-priority ("drain the wood tank first, whatever its
-    temperature") was considered and rejected. The Euler availability term
-    lets any real tank cover a whole step. So priority degenerates to
-    "wood to the floor" even at 30 °C against a 40 °C curve.
-
-    Module-level and pure: two copies of this law would drift the first time
-    one is tuned.
-    """
-    if wood_temp >= flow_set:
-        return 1.0
-    if hp_temp > flow_set:
-        f_w = (hp_temp - flow_set) / (hp_temp - wood_temp)
-        useful = max(0.0, wood_temp - floor_temp)
-        span = max(flow_set - floor_temp, 1e-6)
-        return min(1.0, max(0.0, f_w * useful / span))
-    # Region 3: two margin-wide ramps, and the usability one fades with the
-    # HP tank's share of the curve deficiency. Without that fade the ramp
-    # stayed up at hp_temp == flow_set and the law jumped by up to ~1 of
-    # the draw -- one ulp of step-0 power moved 1.110 kWh (issue #927).
-    m = max(margin, 1e-6)
-    hotter = min(1.0, max(0.0, (wood_temp - hp_temp) / m))
-    usable = min(1.0, max(0.0, (wood_temp - flow_set + margin) / m))
-    hp_deficiency = max(0.0, flow_set - hp_temp)
-    wood_deficiency = flow_set - wood_temp
-    hp_share_of_deficiency = hp_deficiency / max(
-        hp_deficiency + wood_deficiency, 1e-6
-    )
-    return max(hotter, usable * hp_share_of_deficiency)
-
-
 def _wood_share_vec(
     wood_temp: np.ndarray,
     hp_temp: np.ndarray,
@@ -1011,12 +692,14 @@ def _wood_share_vec(
     floor_temp: np.ndarray,
     margin: float = WOOD_TANK_MIN_MARGIN,
 ) -> np.ndarray:
-    """``wood_share`` element-wise for the batched trajectory (issue #97).
+    """Fraction of the emitter draw the 4-way valve takes from the wood tank.
 
-    The three regions are disjoint, so every element's value comes from
-    exactly one region's formula, on guarded denominators, selected with
-    ``np.where``. That is the scalar law bit for bit: the guard never touches
-    the region an element lands in.
+    The valve's priority law is wood-while-usable (issue #40): draw from the
+    wood tank while it meets ``flow_set``, blending in just enough HP water when
+    ``hp_temp > flow_set > wood_temp`` (derated by wood heat above
+    ``floor_temp``), and smoothly switching to the hotter source over ``margin``
+    when both sit at or below the curve (round-4 D2-03, issue #927). One
+    branchless pass over guarded denominators selected with ``np.where``.
     """
     r1 = wood_temp >= flow_set
     r2 = (~r1) & (hp_temp > flow_set)
@@ -1039,138 +722,13 @@ def _wood_share_vec(
     return np.where(r1, 1.0, np.where(r2, v2, v3))
 
 
-def valve_two_zone_delivery(
-    p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
-    q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
-    c_buf: float | None = None,
-) -> tuple[float, float, float, float, float]:
-    """What the two-zone emitters get from the store behind a valve:
-    ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
-    two-tank ledger (zero when that topology is off).
-
-    ``flow_set`` is the curve the valve holds (``two_zone_flow_set``) and
-    ``c_buf`` the tank's capacity, read here where the caller has not. The caller
-    owns the tank state; nothing here writes back.
-
-    The valve mixes return water into the flow, so the emitters see the curve,
-    or the hotter tank where that is colder, never raw tank water. A slab fed
-    around the valve is the exception: it sees the tank itself.
-
-    No tank delivers heat it does not have: what it holds above the coldest zone
-    it feeds, and its own input. The energy is bounded, never the temperature,
-    which would credit the emitters with heat from nowhere. A wood shortfall
-    shifts to the heat pump's tank first, and what neither can back starves the
-    emitters in proportion.
-
-    The two-tank branch keeps the single tank's operations in their order, so at
-    no wood share it gives the same bits; one ulp has moved a solve into another
-    basin.
-    """
-    T_upper = state.upper_floor_temperature
-    T_slab = state.slab_temperature
-    T_buf = state.buffer_tank_temperature
-    wood_temp = state.wood_tank_temperature
-    if c_buf is None:
-        c_buf = buffer_capacity(p)
-    ua_rad, ua_floor = two_zone_uas(p)
-    supply_temp = (
-        max(wood_temp, T_buf)
-        if two_tank and wood_temp is not None
-        else T_buf
-    )
-    t_mix = min(supply_temp, flow_set)
-    q_rad_from_buf = mixing_valve.emitter_delivery(
-        mix_temp=t_mix, zone_temp=T_upper, ua=ua_rad
-    ) * emitter_factor
-    q_floor_from_buf = mixing_valve.emitter_delivery(
-        mix_temp=(T_buf if p.slab_fed_direct else t_mix),
-        zone_temp=T_slab,
-        ua=ua_floor,
-    ) * emitter_factor
-
-    floor_temp = min(T_upper, T_slab)
-    drawn = q_rad_from_buf + q_floor_from_buf
-    wood_draw = q_wood_loss = C_w = 0.0
-    if two_tank:
-        T_w = T_buf if wood_temp is None else wood_temp
-        C_w = p.wood_tank_thermal_mass
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
-        w = wood_share(T_w, T_buf, flow_set, floor_temp)
-        avail_wood = ext - q_wood_loss + C_w * max(
-            0.0, T_w - floor_temp
-        ) / max(dt_hours, 1e-6)
-        avail_hp = thermal_power - q_buf_loss + c_buf * max(
-            0.0, T_buf - floor_temp
-        ) / max(dt_hours, 1e-6)
-        wood_draw = min(w * drawn, max(avail_wood, 0.0))
-        hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))
-        delivered = wood_draw + hp_draw
-        if drawn > delivered > 0.0:
-            scale = delivered / drawn
-            q_rad_from_buf *= scale
-            q_floor_from_buf *= scale
-        elif delivered <= 0.0:
-            q_rad_from_buf = 0.0
-            q_floor_from_buf = 0.0
-    else:
-        available = thermal_power - q_buf_loss + c_buf * max(
-            0.0, T_buf - floor_temp
-        ) / max(dt_hours, 1e-6)
-        if drawn > available > 0.0:
-            scale = available / drawn
-            q_rad_from_buf *= scale
-            q_floor_from_buf *= scale
-        elif available <= 0.0:
-            q_rad_from_buf = 0.0
-            q_floor_from_buf = 0.0
-    return q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss, C_w
-
-
-def valve_two_zone_batch(
-    p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
-    flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
-    dt: float, two_tank: bool, plant: tuple[float, float, float, float], *, direct: bool,
-) -> tuple[np.ndarray, np.ndarray, Any, Any]:
-    """The batch twin of ``valve_two_zone_delivery``'s store law.
-
-    ``temps`` is the upper floor, slab, tank and wood tank. ``plant`` is the
-    batch's hoisted radiator and floor conductances and tank and wood
-    capacities, and ``direct`` its ``slab_fed_direct``. Returns ``(q_rad, q_floor, wood_draw, q_wood_loss)``, the
-    last two ``None`` off the two-tank topology. Lifted
-    out of ``simulate_trajectory_batch`` unchanged (R11-OUTSIDE-HYBRID-SOURCE,
-    #4001, Markus8510), every expression in the scalar's order."""
-    T_upper, T_slab, T_buf, T_wood = temps
-    ua_rad, ua_floor, C_buf, C_w = plant
-    supply = (
-        np.maximum(T_wood, T_buf)
-        if two_tank and T_wood is not None
-        else T_buf
-    )
-    t_mix = np.minimum(supply, flow_set)
-    q_rad = np.maximum(0.0, ua_rad * (t_mix - T_upper))
-    q_floor = np.maximum(
-        0.0,
-        ua_floor
-        * ((T_buf if direct else t_mix) - T_slab),
-    )
-    floor_temp = np.minimum(T_upper, T_slab)
-    drawn = q_rad + q_floor
-    scale, zero, wood_draw, q_wood_loss = _stores_backing(
-        p, (T_buf, T_wood if two_tank else None, floor_temp), flow_set, drawn, thermal_power,
-        q_buf_loss, ext, dt, (C_buf, C_w))
-    q_rad = q_rad * scale * zero
-    q_floor = q_floor * scale * zero
-    return q_rad, q_floor, wood_draw, q_wood_loss
-
-
 def _stores_backing(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray | None, np.ndarray], flow_set: float,
     drawn: np.ndarray, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any, dt: float,
     capacities_kwh_k: tuple[float, float],
-) -> tuple[np.ndarray, np.ndarray, Any, Any]:
-    """What the stores can back of the circuits' draw, for a batch: the two
-    factors every circuit takes, ``scale`` where they fall short and ``zero``
-    where they hold nothing, then the wood tank's draw and loss, kW.
+) -> tuple[np.ndarray, Any, Any]:
+    """What the stores can back of the circuits' draw, for a batch: the part of
+    it every circuit gets, then the wood tank's draw and loss, kW.
 
     ``temps`` is the tank, the wood tank (``None`` where it is not its own
     store) and the coldest zone the circuits feed."""
@@ -1194,17 +752,10 @@ def _stores_backing(
             drawn - wood_draw, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
     else:
         delivered = tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
-    # The scalar three-way branch, as multiplicative
-    # selectors on already-computed values: bit-identical
-    # in every arm (q*scale, q*1.0, or 0.0 exactly). The
-    # division guards drawn==0 -- np.where evaluates both
-    # arms, and an unguarded 0/0 NaN would poison states
-    # through the subsequent multiplications.
-    cond_scale = (drawn > delivered) & (delivered > 0.0)
-    drawn_safe = np.where(drawn > 0.0, drawn, 1.0)
-    scale = np.where(cond_scale, delivered / drawn_safe, 1.0)
-    zero = np.where(delivered <= 0.0, 0.0, 1.0)
-    return scale, zero, wood_draw, q_wood_loss
+    # The scalar branch to the bit: what is delivered of the draw, 0 included, and the whole of it where nothing falls short.
+    # Only a row that falls short divides, so a draw of 0 never does.
+    backed = np.divide(delivered, drawn, out=np.ones_like(drawn), where=delivered < drawn)
+    return backed, wood_draw, q_wood_loss
 
 
 def two_tank_rates(
@@ -1230,43 +781,26 @@ def two_tank_rates(
     )
 
 
-def direct_two_zone_excess(
-    p: ThermalParameters, limits: StepLimits, pump_heat_kw: Any, upper_c: Any, slab_c: Any, dt_hours: float,
-) -> tuple[Any, Any]:
-    """What an unvalved two-zone plant's radiators and floor each cannot pass
-    of their share of the pump's heat, kW (``direct_excess_kw`` at ``direct_limits``)."""
-    rad, ua, ceiling_c = p.radiator_power_fraction, limits.ua, limits.ceiling_c
-    return (
-        direct_excess_kw(rad * pump_heat_kw, upper_c, rad * ua, ceiling_c, p.upper_floor_thermal_mass, dt_hours),
-        direct_excess_kw((1.0 - rad) * pump_heat_kw, slab_c, (1.0 - rad) * ua, ceiling_c, p.slab_thermal_mass, dt_hours),
-    )
-
-
-def step_two_zone_excess(
-    p: ThermalParameters, limits: StepLimits | None, metered: bool,
-    pump_heat_kw: float, upper_c: float, slab_c: float, dt_hours: float,
-) -> tuple[float, float]:
-    """:func:`direct_two_zone_excess` for one scalar step: nothing on a
-    metered one or from a pump at rest, nor where ``direct_limits`` certifies
-    the whole heat."""
-    if metered or not pump_heat_kw:
-        return 0.0, 0.0
-    limits = limits or direct_limits(p, dt_hours)
-    if pump_heat_kw <= limits.sure * (limits.ceiling_c - (upper_c if upper_c > slab_c else slab_c)):
-        return 0.0, 0.0
-    return direct_two_zone_excess(p, limits, pump_heat_kw, upper_c, slab_c, dt_hours)
-
-
 def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The groups' steady heat balance with every circuit at one flow temperature:
     ``(matrix, series)``, kW/K. ``matrix`` times the groups' air temperatures is
     ``zone_loss_kw_k`` times the outdoor one, plus ``series`` times the flow, plus
     the free heat. ``series`` is each circuit's conductance from flow to air,
     through its slab where it has one. ``zone_loss_kw_k`` is ``[..., K]``."""
-    k_slab = np.where(zones.is_slab, zones.k_slab, 1.0)
-    series = np.where(zones.is_slab, ua * k_slab / (ua + k_slab), ua)
+    series = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
     own = zone_loss_kw_k + series + zones.conductance.sum(axis=1)
     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
+
+
+@lru_cache(maxsize=4)
+def _flow_balance(zones: ZoneArrays, losses: bytes, ua: float) -> tuple[np.ndarray, tuple[float, ...], tuple[float, ...]]:
+    """Cached ``weights`` and their weighted loss/emitter sums for :func:`nzone_flow_set`."""
+    zone_loss_kw_k = np.frombuffer(losses, dtype=np.float64).reshape(-1, len(zones.c_air))
+    matrix, series = _zone_balance(zones, zone_loss_kw_k, ua * zones.emitter_share)
+    weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
+    weights = weights / sum_groups(weights)[:, None]
+    weights.setflags(write=False)
+    return weights, tuple(sum_groups(weights * zone_loss_kw_k).tolist()), tuple(sum_groups(weights * series).tolist())
 
 
 def nzone_flow_set(
@@ -1275,15 +809,14 @@ def nzone_flow_set(
 ) -> list[float]:
     """The curve the valve holds over the zone groups at each of ``n`` steps, degC.
 
-    :func:`valve_flow_set` for any number of groups: the flow whose steady state
+    For any number of zones: the flow whose steady state
     holds the groups' area-weighted mean at the target. Each group's loss,
     conductance and free heat weigh as they do in that mean, through
     :func:`_zone_balance`. A circuit around the valve is taken at the curve too.
     ``zone_loss_kw_k`` and ``room_heat_kw`` are ``[n, K]``."""
-    zones = zone_arrays(p.zone_groups)
-    matrix, series = _zone_balance(zones, zone_loss_kw_k, valve_ua(p) * zones.emitter_share)
-    weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
-    weights = weights / sum_groups(weights)[:, None]
+    zones = zone_arrays(p.zones)
+    weights, loss_sums, series_sums = _flow_balance(
+        zones, np.asarray(zone_loss_kw_k, dtype=np.float64).tobytes(), valve_ua(p))
     free_kw = zones.area_share * p.internal_gains
     if room_heat_kw is not None:
         free_kw = free_kw + room_heat_kw
@@ -1293,8 +826,8 @@ def nzone_flow_set(
             target_temp=default if target is None else float(target), outdoor_temp=out,
             heat_loss_coefficient=loss, emitter_ua=ua, free_heat_kw=free)
         for target, out, loss, ua, free in zip(
-            [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, sum_groups(weights * zone_loss_kw_k).tolist(),
-            sum_groups(weights * series).tolist(), sum_groups(weights * free_kw).tolist())
+            [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, loss_sums,
+            series_sums, sum_groups(weights * free_kw).tolist())
     ]
 
 
@@ -1305,13 +838,13 @@ def _nzone_steady(
     """The groups' air and slab where they settle with a circuit of ``ua`` to
     ``water`` each and ``fed_kw`` straight into its emitter."""
     p = model.params
-    zones = zone_arrays(p.zone_groups)
+    zones = zone_arrays(p.zones)
     matrix, series = _zone_balance(zones, zone_loss_kw_k, ua)
     air = np.linalg.solve(matrix, zone_loss_kw_k * outdoor_temp + series * water
                           + zones.solar_share * model.compute_solar_gain(solar_radiation)
                           + zones.area_share * p.internal_gains + fed_kw)
-    slab = np.where(zones.is_slab, (ua * water + zones.k_slab * air + fed_kw) / np.where(zones.is_slab, ua + zones.k_slab, 1.0),
-                    zone_temperatures(p, state)[1])
+    slab = np.divide(ua * water + zones.k_slab * air + fed_kw, ua + zones.k_slab,
+                     out=zone_temperatures(p, state)[1], where=zones.is_slab & (ua + zones.k_slab > 0.0))
     return air, slab
 
 
@@ -1323,7 +856,7 @@ def _settled_groups(
     heat their emitters get: a tank there behind ``circuits``, or that many kW shared out.
     A circuit its group is warmer than draws nothing; each pass shuts or opens at least one."""
     outdoor, wind, rain, solar = weather0
-    zones = zone_arrays(model.params.zone_groups)
+    zones = zone_arrays(model.params.zones)
     steady = partial(_nzone_steady, model, state, zone_loss(model, [wind], [rain])[0], outdoor, solar)
     if circuits is None:
         return with_zone_temperatures(model.params, state, *steady(
@@ -1344,7 +877,7 @@ def _nzone_top_equilibrium(
     """:func:`valve_top_equilibrium` for the zone groups: one linear solve of
     their steady balance with each circuit at its own top."""
     p = model.params
-    zones = zone_arrays(p.zone_groups)
+    zones = zone_arrays(p.zones)
     ua = np.array([ua_k for ua_k, _, _ in circuits])
     top = np.minimum([top_k for _, top_k, _ in circuits], p.buffer_charge_max_c)
     air, slab = _nzone_steady(model, state, zone_loss_kw_k, outdoor_temp, solar_radiation, ua, top)
@@ -1355,43 +888,61 @@ def _nzone_top_equilibrium(
 
 class ZoneDelivery(NamedTuple):
     """What the zone groups' circuits get in one step behind the valve, kW: from
-    the stores and from a second source, ``[B, K]``, and the wood tank's draw and
+    the stores and from a second source, ``[K, B]`` or ``None`` without one, and the wood tank's draw and
     standing loss, ``[B]``, 0 where it is not its own store."""
 
     stores: np.ndarray
-    source: Any = 0.0
+    source: np.ndarray | None = None
     wood_draw: Any = 0.0
     wood_loss: Any = 0.0
 
 
-def nzone_valve_delivery(
-    p: ThermalParameters, node: np.ndarray, tanks: tuple[np.ndarray, np.ndarray | None], flow_set: float,
-    thermal_power: np.ndarray, ext: float, dt_hours: float, source: SourceStep | None, *, emitter_factor: float = 1.0,
-) -> ZoneDelivery:
-    """:func:`valve_two_zone_delivery` for any number of circuits, over a batch.
+class ZoneCircuits(NamedTuple):
+    """What the zone groups' circuits and tanks are for a whole trajectory: each circuit's conductance, kW/K, and whether it
+    goes around the valve, ``[K, 1]``, whether any does, and the tank's and the wood tank's heat capacity, kWh/K."""
 
-    ``node`` is what each circuit heats, ``[B, K]``. ``tanks`` is the tank and
-    the wood tank, ``None`` where it is not its own store. The stores back the
+    ua: np.ndarray
+    bypasses_valve: np.ndarray
+    any_bypass: bool
+    c_buf: float
+    c_wood: float
+
+
+def zone_circuits(p: ThermalParameters, emitter_factor: float = 1.0) -> ZoneCircuits:
+    """:class:`ZoneCircuits` of ``p``. ``emitter_factor`` scales every circuit's draw (:func:`metered_step`)."""
+    zones = zone_arrays(p.zones)
+    return ZoneCircuits((valve_ua(p) * zones.emitter_share * emitter_factor)[:, None], zones.bypasses_valve[:, None],
+                        bool(np.any(zones.bypasses_valve)), buffer_capacity(p), p.wood_tank_thermal_mass)
+
+
+def nzone_valve_delivery(
+    p: ThermalParameters, circuits: ZoneCircuits, node: np.ndarray, tanks: tuple[np.ndarray, np.ndarray | None], flow_set: float,
+    supply_kw: tuple[np.ndarray, np.ndarray, float], dt_hours: float, source: SourceStep | None,
+) -> ZoneDelivery:
+    """What any number of circuits get from the stores behind a valve, over a batch.
+
+    ``node`` is what each circuit heats, ``[K, B]``. ``tanks`` is the tank and
+    the wood tank, ``None`` where it is not its own store. ``supply_kw`` is what charges the tank, what it loses, and
+    the free heat of the wood tank. The stores back the
     circuits' sum down to the coldest of them, and a shortfall is shared in
     proportion. ``source`` is a step's second source where the plant lifts one."""
-    zones = zone_arrays(p.zone_groups)
-    ua = valve_ua(p) * zones.emitter_share
     T_buf, T_wood = tanks
-    q_buf_loss, floor_temp = buffer_loss_kw(p, T_buf), node.min(axis=1)
+    charge, loss, ext = supply_kw
+    floor_temp = np.minimum.reduce(node)
     if source is not None:
         stores, sources = series_lift(
-            [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],
+            [(np.maximum(0.0, ua * (flow_set - zone)), zone) for ua, zone in zip(circuits.ua, node)],
             flow_set, T_buf,
-            lambda drawn: tank_bounded_draw(
-                drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf, floor_temp, dt_hours),
+            lambda drawn: tank_bounded_draw(drawn, charge, loss, circuits.c_buf, T_buf, floor_temp, dt_hours),
             source, p.emitter_design_delta_t_floored,
         )
-        return ZoneDelivery(np.stack(stores, axis=1), np.stack(sources, axis=1))
+        return ZoneDelivery(np.stack(stores), np.stack(sources))
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
-    inlet = np.where(zones.bypasses_valve, T_buf[:, None], np.minimum(supply, flow_set)[:, None])
-    q = np.maximum(0.0, ua * (inlet - node)) * emitter_factor
-    scale, zero, wood_draw, wood_loss = _stores_backing(
-        p, (T_buf, T_wood, floor_temp), flow_set, sum_groups(q), thermal_power, q_buf_loss, ext, dt_hours,
-        (buffer_capacity(p), p.wood_tank_thermal_mass))
-    q = q * scale[:, None] * zero[:, None]
-    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)
+    mixed = np.minimum(supply, flow_set)
+    inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
+    q = np.maximum(0.0, circuits.ua * (inlet - node))
+    backed, wood_draw, wood_loss = _stores_backing(
+        p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(q), charge, loss, ext, dt_hours,
+        (circuits.c_buf, circuits.c_wood))
+    q = q * backed
+    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, None, wood_draw, wood_loss)

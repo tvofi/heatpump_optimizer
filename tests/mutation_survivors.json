@@ -1402,18 +1402,5 @@
     "old": "    r2 = (~r1) & (hp_temp > flow_set)",
     "owner": "debt:D3-s3",
     "run": "47725304194"
-  },
-  "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP cbb7802c": {
-    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
-    "old": "        span = max(flow_set - floor_temp, 1e-6)",
-    "owner": "debt:D3-s3",
-    "run": "47725304194"
-  },
-  "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 5dfd3ad3": {
-    "head": "c98544d0236123eb73d1920b19c518d5f5190dc8",
-    "old": "    if hp_temp > flow_set:",
-    "owner": "debt:D3-s3",
-    "run": "50365628459",
-    "since": "2026-12-18"
   }
 }
