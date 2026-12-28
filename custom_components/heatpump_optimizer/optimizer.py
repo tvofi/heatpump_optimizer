@@ -137,7 +137,7 @@ from .tariff import (
     window_factors,
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
-from . import duty_legs, plan_breach, runs
+from . import duty_legs, plan_breach, runs, work
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -612,11 +612,11 @@ def _space_scope(
     if h.power_caps is not None:
         headroom = np.minimum(headroom, h.power_caps)
     if h.power_caps_extra is not None:
-        # power_caps bounds space heating alone, so during a DHW block
-        # space + DHW could still exceed an external *total* cap. The
-        # fuse guard's whole promise is that total draw stays under
-        # the limit, so subtract the block from the cap here too.
-        headroom = np.minimum(headroom, np.maximum(0.0, h.power_caps_extra - dhw_plan))
+        # An external cap bounds the total, so a DHW block comes off it at the level it ships at: on a
+        # clamped install the projection lifts one planned under the floor.
+        p = opt.model.params
+        shipped = project_planned_levels(dhw_plan, p.min_electrical_power, p_max) if opt.config.clamp_planned_levels else dhw_plan
+        headroom = np.minimum(headroom, np.maximum(0.0, h.power_caps_extra - shipped))
     # Manual space pins apply here just as in the DHW-free path. Forcing
     # a step on raises its lower bound, but only as far as the headroom
     # the DHW block left it — a slot the user pinned for both channels
@@ -701,7 +701,8 @@ def _best_runs(
         scoped = [(np.clip(x, *_stage_box(opt, sc[0], dhw)[:2]), sc) for x, sc in zip(plans, scopes)]
         scores = np.array([float(sc[1](x, *args)) for x, sc in scoped])
     order = np.argsort(scores, kind="stable")
-    resolved = _resolved_runs(opt, dhw, maxiter, [scoped[i] for i in order[:_RESOLVED_CANDIDATES]])
+    tried = order[:work.current().descents(_RESOLVED_CANDIDATES, len(plans[0]))[0]]
+    resolved = _resolved_runs(opt, dhw, maxiter, [scoped[i] for i in tried])
     return min([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])
 
 
@@ -1473,9 +1474,12 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
     threaded, which is precisely why the threads were pure overhead.
     """
     if _blas_threads is None:
-        return minimize(*args, **kwargs)
-    with _blas_threads.limit(limits=1):
-        return minimize(*args, **kwargs)
+        res = minimize(*args, **kwargs)
+    else:
+        with _blas_threads.limit(limits=1):
+            res = minimize(*args, **kwargs)
+    work.current().ran(int(getattr(res, "nfev", 0)), len(args[1]), (kwargs.get("options") or {}).get("maxfun"))
+    return res
 
 
 def _fused_value_and_gradient(
@@ -1523,6 +1527,7 @@ def _lbfgsb_run(
     args: tuple[Any, ...],
     maxiter: int,
     memo: dict[bytes, Any] | None = None,
+    cap: int | None = None,
 ) -> Any:
     """One L-BFGS-B run from ``x0``, on the fused batch wherever it can serve.
 
@@ -1560,7 +1565,7 @@ def _lbfgsb_run(
         jac = True
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
         _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
-        options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
+        options=work.current().options({"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS}, np.size(x0), cap),
     )
 
 
@@ -1749,16 +1754,17 @@ class _Descents:
     (#4859). With no ``law`` batch there is nothing to lift, and scipy
     differences ``objective`` itself."""
 
-    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
-        self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
+    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int, cap: int | None = None) -> None:
+        self.objective, self.law, self.scope, self.cap = objective, law, (bounds, args, maxiter), cap
         self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
         self.memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
 
     def run(self, x0: np.ndarray) -> Any:
         bounds, args, maxiter = self.scope
         while True:
-            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
-            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
+            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo, self.cap)
+            if self.cap is None or evaluations < self.cap:
+                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
             if self.batch is self.law:
                 return res
             # The memo's value, not ``res.fun``: after a failed line search that is another point's.
@@ -1871,8 +1877,10 @@ def _multi_start_minimize(
     if not scored:
         raise ValueError("no usable starting point")
     scored.sort(key=lambda item: item[0])
+    taken, cap = work.current().descents(len(scored), len(scored[0][1]))
+    scored = scored[:taken]
 
-    descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
+    descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter, cap)
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
     for solve_index, (_, guess) in enumerate(scored):
@@ -1981,8 +1989,9 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     entry, first = _arm_state(opt), list[Any]() if branch else None
     off = through(_OFF, None)
     _arm_state(opt, entry)
-    shipped = through(_BOTH, first)
-    for arm in (_OPERAND, _UNPRICED) if first else ():
+    meter = work.current()
+    shipped = meter.as_arm(lambda: through(_BOTH, first))
+    for arm in meter.affordable("arms", (_OPERAND, _UNPRICED) if first else ()):
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
     shipped = shipped if off is None or shipped.status.startswith("failed") else _better_objective(shipped, off)
@@ -1997,6 +2006,7 @@ def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incu
     def total(score: float, space: Any, dhw: Any, requirement: Any) -> float:
         p = opt.model.params
         space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
+        work.current().walked(len(space))
         tank = opt.model.simulate_trajectory_with_dhw(
             initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
             weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
@@ -2616,6 +2626,10 @@ class OptimizationResult:
     optimal_setpoints: list[float]  # recommended setpoints per step
     status: str  # optimization status
     solve_time_ms: float = 0.0
+    #: The solve's budget, what it spent, in units, and what it dropped, by stage (``work``).
+    work_budget: float | None = None
+    work_spent: float = 0.0
+    work_dropped: dict[str, int] = field(default_factory=dict)
     # Cost of restoring heat the plan left unstored at the end of the horizon.
     # Excluded from predicted_cost (which is what will actually be spent in the
     # window) but charged against the savings so borrowed heat is not counted
@@ -3135,6 +3149,8 @@ class _Horizon:
     extra_starts: tuple[np.ndarray, ...] | None = None
     #: The part of ``temp_min_bounds`` the room lift raised (#3616); the solve does not read it.
     room_lifts: np.ndarray | None = None
+    #: What the solve may spend, units (``work``); None for a full solve.
+    work_budget: float | None = None
     #: The input prices before the risk premium, what a bill pays (D2-s3-01).
     #: ``None`` means ``prices`` carries no premium.
     raw_prices: np.ndarray | None = None
@@ -4658,7 +4674,7 @@ class HeatPumpOptimizer:
         # channel left ``None`` stays fully automatic and costs nothing.
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
-        self._dhw_requirement = None
+        self._dhw_requirement, meter = None, work.begin(limits.work_budget)
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
@@ -4850,6 +4866,7 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
+        result.work_budget, result.work_spent, result.work_dropped = meter.budget, meter.spent, meter.dropped
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
         result.manual_released_space = sorted(released_space)
         result.manual_released_dhw = sorted(released_dhw)
@@ -5298,12 +5315,14 @@ class HeatPumpOptimizer:
     ) -> OptimizationResult:
         """Re-solve after lowering ceilings where the tank clamp refused heat."""
         p_max = self.model.params.max_electrical_power
-        for _ in range(_SAFETY_REPAIR_ROUNDS):
+        for round_index in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
                 weather, initial_state, result, power_caps, dt,
                 valve_targets=valve_targets,
                 step_hours=step_hours,
             ):
+                break
+            if not work.current().affords_repair(first=round_index == 0):
                 break
             extras = _cap_tighten_starts(
                 np.asarray(result.power_schedule, dtype=float),
@@ -5877,9 +5896,11 @@ class HeatPumpOptimizer:
         def played(space: np.ndarray, dhw: np.ndarray, heat: np.ndarray, whole: bool = True) -> SimpleNamespace:
             """A plan's score, and its published walk where the plan is played ``whole``."""
             end: list[ThermalState] = []
-            walk_of = partial(
-                self.model.simulate_trajectory_with_dhw, initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
-                weather=weather, step_hours=step_hours, dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets)
+            def walk_of(**more: Any) -> Any:
+                work.current().walked(h.n_steps)
+                return self.model.simulate_trajectory_with_dhw(
+                    initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
+                    weather=weather, step_hours=step_hours, dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, **more)
             walk: Any = walk_of(end_state=end) if whole else None
             # The achieved objective, ranking valve schedules and descent arms. The priced
             # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.

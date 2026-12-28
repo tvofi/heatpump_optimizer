@@ -29,10 +29,10 @@ from typing import Any, Callable, NamedTuple, Protocol
 import numpy as np
 from scipy.optimize import linprog
 
-from . import pv
+from . import pv, work
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, whole_charges)
+    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, refill_premium, run_levels, ship_charges, whole_charges)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -1206,7 +1206,7 @@ class DhwPlanner:
             max_temp=max_temp,
             forced_off=forced_off,
         ), running)
-        schedule = commit_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
+        schedule = ship_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
         # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
         # step as the clamp does, so a block placed to close a breach is never deleted by the clamp.
 
@@ -1457,6 +1457,7 @@ class DhwPlanner:
                 + [(0.0, None)] * n_extra
             )
 
+            work.current().charge(n_steps)  # about what the call takes; it is never cut short: half a program has no plan
             try:
                 result = linprog(
                     objective, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs"
@@ -1546,6 +1547,7 @@ class DhwPlanner:
         dt: float,
         humidity: np.ndarray | None = None,
     ) -> np.ndarray:
+        work.current().walked(len(plan))
         return np.asarray(
             self.model.simulate_dhw_only(
                 initial_temp=initial_temp,
@@ -1563,6 +1565,7 @@ class DhwPlanner:
         draw_rates: np.ndarray, dt: float, humidity: np.ndarray | None,
     ) -> None:
         """Refresh ``temps`` past ``from_step`` after ``plan`` changed there."""
+        work.current().walked(len(plan) - from_step)
         self.model.extend_dhw_temps(
             temps, from_step, plan, outdoor_temps, draw_rates, dt_hours=dt,
             humidity=humidity, **walk_beside(self._beside_kw),
@@ -1806,6 +1809,7 @@ class DhwPlanner:
         if plan.size == 0:
             return plan
 
+        work.current().walked(plan.size)
         ceiling = np.asarray(max_temp, dtype=float)
         params = self.model.params
         store = params.dhw_store

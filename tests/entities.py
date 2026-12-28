@@ -4143,7 +4143,10 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Call,), r"^worker\.wait\(",
                  lambda n: getattr(n.func, "attr", None) == "wait"),
-             owners=["coordinator.py::_reap_killed"], dispositions={
+             owners=["worker_pipe.py::reap_killed"], dispositions={
+                 "worker_pipe.py::broken":
+                     "asks a worker whose pipe already broke for its return code, "
+                     "for one second at most, before the owner reaps it",
                  "coordinator.py::_shutdown_process_pool":
                      "the stop's own reap, outside the lock: terminate's bounded "
                      "wait, and at interpreter exit #533's kill and timeout-less "
@@ -7113,7 +7116,7 @@ R.check(
     "S2: the status sensor before the first refresh, and one whose data lacks its counts",
     (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
     and _cf_thin.extra_state_attributes == {
-        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "solve_time_ms": 0, "plan_shortened": False, "plan_shortened_refused": None, "prices_available": 0, "weather_forecast_available": 0,
         "two_zone_enabled": False, "control_connected": False},
     f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
@@ -16058,7 +16061,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "control_connected", "prices_available", "solve_time_ms",
+        "control_connected", "plan_shortened", "plan_shortened_refused", "prices_available", "solve_time_ms",
         "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),

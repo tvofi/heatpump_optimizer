@@ -294,7 +294,7 @@ from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed
 from . import price_tiles
-from . import solve_gate, whatif
+from . import solve_gate, whatif, work
 from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
@@ -834,7 +834,7 @@ WORKER_FALLBACK_CAP = 3
 # spread measured on one install over three days was a median of 18 s and a maximum
 # of 426 s, while the hang this bounds ran for about 55 minutes with one core
 # busy. A module global read at call time, so a test can shorten it.
-PROCESS_REPLY_TIMEOUT_S = 1800.0
+PROCESS_REPLY_TIMEOUT_S = work.DEADLINE_S
 # How long the stop path waits for ``_PROCESS_LOCK`` after killing the worker,
 # and how long a timed-out reply's reap waits for the killed child. The swap
 # is only bookkeeping, and neither a read the kill did not break nor a child
@@ -1956,21 +1956,6 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _reap_killed(worker: "subprocess.Popen[bytes]") -> None:
-    """Kill a worker whose stream is in an unknown state, and reap it, bounded.
-
-    Both of ``_run_in_process``'s fault arms hold ``_PROCESS_LOCK`` here: a
-    child the kill does not end at once (one stuck in the kernel on I/O) must
-    not hold every peer's solve behind an unbounded wait (D1-s3-04). Never
-    raises, so the cause the caller re-raises is not masked.
-    """
-    try:
-        worker.kill()
-        worker.wait(timeout=_SHUTDOWN_LOCK_TIMEOUT_S)
-    except Exception:  # noqa: BLE001 - must not mask the caller's cause
-        pass
-
-
 def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None) -> Any:
     """Run ``fn(*args)`` in the process worker. ``fn`` must be picklable.
 
@@ -2010,7 +1995,7 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
                 status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
-                _reap_killed(worker)
+                worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
                 raise
             finally:
                 with _JOB_LOCK:
@@ -2024,15 +2009,7 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
             raise
         except Exception as err:  # noqa: BLE001 - transport, never the job
             _PROCESS_WORKER = None
-            if worker is None:
-                raise ProcessWorkerUnavailable(
-                    f"process worker cannot start: {err}"
-                ) from err
-            rc = worker.poll()
-            _reap_killed(worker)  # a no-op on a child poll() has already reaped
-            raise ProcessWorkerUnavailable(
-                f"process worker exited rc={rc}: {err}"
-            ) from err
+            raise worker_pipe.broken(worker, err, cancelled, _SHUTDOWN_LOCK_TIMEOUT_S) from err
         if status == "load-err":
             # The child could not unpickle the job (#511) and has ended its
             # loop, so it must not be handed the next one -- reusing it races
@@ -2219,6 +2196,8 @@ async def _await_optimize(
     try:
         result = await _await_process(hass, optimize_in_process, optimizer, inputs)
     except ProcessWorkerTimeout as err:
+        if solve_gate.worker_stopping(hass):
+            raise  # the stop killed the worker: no notice
         # Held, not per cycle: a worker that keeps timing out warns once and
         # says "Resolved" on the first solve it carries again (R10 N-log-flood).
         log_held(hass, f"process_worker_timeout:{entry_id}", True,
@@ -5452,7 +5431,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             horizon=lambda now: self._forecast_arrays(now),
             provenance=lambda: self._forecast_meta(),
             pinned=lambda: self._manual_override,
-            build_record=lambda start, horizon: self._solve_record(start, horizon),
+            build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
             optimizer=lambda record: HeatPumpOptimizer(ThermalModel(record.params), record.config),
             cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
         ), SolveEffects(
@@ -5470,6 +5449,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             experiment=lambda prices: self._run_system_identification(prices),
             tail=lambda record: self._solve_tail(record),
             failed=lambda err: _note_solve_failure(self, err),
+            keep_pace=lambda: boost.keep_pace(self.hass, self.entry.entry_id, solve_gate.gate_for(self)),
         ))
 
     async def async_run_optimization(self) -> str | None:
@@ -5500,6 +5480,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._legionella.check_mode_block(limits.dhw_blocked)
 
     def _solve_landed(self, result: OptimizationResult, solve_now: datetime) -> None:
+        issues.note_shortened(self.hass, self.entry.entry_id, solve_gate.gate_for(self).shortened)
         """A committed plan's bookkeeping: the repair, the filed promises (T5 #16)."""
         issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id)  # a restored one too
         log_held(self, "solve_failure", False)  # a later failure spell warns again
@@ -7089,9 +7070,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             data["manual_plan"] = manual_state
 
         if not result:
-            return {**data, **published_plan.unsolved_payload(self._current_action)}
+            return {**data, **published_plan.unsolved_payload(self._current_action, solve_gate.gate_for(self).refused)}
         return {**data, **published_plan.solved_payload(
-            result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params,
+            result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, refused=solve_gate.gate_for(self).refused,
             dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling,
             source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))}
 
