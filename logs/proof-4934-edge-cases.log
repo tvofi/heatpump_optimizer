@@ -1,0 +1,2 @@
+default_outdoor_temp: 5.0 forecast[0]: -8.0 anchored[0]: 5.0 anchored[4]: 3.0043
+optimize_weather[0]: 10.0 reference_day_weather[0]: 12.0
