@@ -110,6 +110,8 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
+    _cg_rounds,
+    _cg_settled,
     _CPD_CAP, _run_supply, plan_views_of, solved_slice,
     _CP_COORD_DATA,
     _CP_LEAKY,
@@ -6947,8 +6949,9 @@ def _grad_parity(two_zone, wood=False, valve=None, extra_cfg=None, label="",
     # masses that did land left the two-zone ratio at 0.746 against the 1.5
     # threshold. Assert the count per step, from the production guard, so
     # the label can never again outrun the configuration.
-    subs = [m._substeps_and_loss(float(wi[k]), float(ra[k]), 0.25)[0]
-            for k in range(n)]
+    from heatpump_optimizer import valve_store as _gp_vs, zone_groups as _gp_zg, zone_physics as _gp_zp
+    subs = [_gp_zp.nzone_substeps(m.params, _gp_zg.zone_arrays(m.params.zones), 0.25, _gp_vs.two_tank_active(m.params, st))
+            for _k in range(n)]
     R.check(
         f"grad-parity cell subdivides as claimed (n_sub >= {min_substeps}): "
         f"{label}",
@@ -7514,19 +7517,17 @@ _grad_parity(
     min_substeps=2,
 )
 _grad_parity(
-    # The single-zone half of the same contract, which had no coverage at
-    # all: the slab-mass field at its own selector minimum, everything else
-    # stock. One field off the defaults puts the whole horizon at n_sub = 2.
-    False, label="single-zone stability substeps",
-    extra_cfg={"slab_thermal_mass": 0.1},
+    # The single-zone half of the same contract (valved, since the zone engine
+    # integrates unvalved air/slab exactly with n_sub = 1): a 50 L tank and the
+    # slab-mass field at its selector minimum put the whole horizon at n_sub >= 2.
+    False, valve="manual", label="single-zone stability substeps",
+    extra_cfg={"slab_thermal_mass": 0.1, "buffer_tank_volume": 50.0},
     min_substeps=2,
 )
 _grad_parity(
-    # Deeper into the regime (n_sub = 9), where a sub-step the batch
-    # integrates with the full dt_hours diverges without bound rather than
-    # merely differing -- the shape that made this silent.
-    False, label="single-zone deep substeps",
-    extra_cfg={"slab_thermal_mass": 0.1, "slab_heat_transfer": 5.0},
+    # Deeper into the regime (n_sub >= 9) behind a 10 L tank.
+    False, valve="manual", label="single-zone deep substeps",
+    extra_cfg={"slab_thermal_mass": 0.1, "slab_heat_transfer": 5.0, "buffer_tank_volume": 10.0},
     min_substeps=9,
 )
 # D9-01/D7-03: broaden to the shapes the batched jac now serves -- more
@@ -11611,9 +11612,13 @@ R.check(
     ) == 23.0,
     "a compensation curve never runs below its own target",
 )
+from heatpump_optimizer import valve_store as _mv_vs
+_mv_zp = ThermalParameters(mixing_valve_mode=_mv.MODE_MANUAL, buffer_tank_volume=300.0)
 R.check(
     "delivery cannot be negative",
-    _mv.emitter_delivery(mix_temp=20.0, zone_temp=25.0, ua=1.4) == 0.0,
+    float(_mv_vs.nzone_valve_delivery(
+        _mv_zp, _mv_vs.zone_circuits(_mv_zp), np.array([[25.0]]),
+        (np.array([20.0]), None), 20.0, (np.array([0.0]), np.array([0.0]), 0.0), 0.25, None).stores[0, 0]) == 0.0,
     "a valve can shut, but it cannot cool a house",
 )
 
@@ -11710,9 +11715,7 @@ _u_lo = _m_dp.effective_heat_loss_coefficient(
 from heatpump_optimizer.valve_store import _valve_draw_circuits as _vdc_c  # noqa: E402
 _fs_c = _vdc_c(_m_dp, _st_c, -5.0, 0.0, 0.0)[0][1]
 _tmix_c = min(50.0, _fs_c)
-_q_del = _mv.emitter_delivery(
-    mix_temp=_tmix_c, zone_temp=21.0, ua=_ua_rad
-) + _mv.emitter_delivery(mix_temp=_tmix_c, zone_temp=25.0, ua=_ua_floor)
+_q_del = max(0.0, _ua_rad * (_tmix_c - 21.0)) + max(0.0, _ua_floor * (_tmix_c - 25.0))
 _q_stand = _p_dp.buffer_tank_heat_loss_coefficient * (50.0 - 20.0)
 _lost = (50.0 - _after_c.buffer_tank_temperature) * _p_dp.buffer_tank_thermal_mass
 R.check(
@@ -11857,14 +11860,11 @@ _ua_sz = (
 )
 # The plant's own curve (R11-VALVE-REFERENCE: the slab in series, the gains
 # offset), read rather than re-derived: this check pins the energy balance.
-from heatpump_optimizer.valve_store import valve_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.valve_store import nzone_flow_set as _vfs_sz  # noqa: E402
+from heatpump_optimizer.zone_groups import zone_loss as _zl_sz  # noqa: E402
 
-_fs_sz = _vfs_sz(
-    _p_sz, None, -5.0,
-    _m_sz.effective_heat_loss_coefficient(_p_sz.heat_loss_coefficient, 0.0, 0.0),
-    _ua_sz,
-)
-_q_sz = _mv.emitter_delivery(mix_temp=min(50.0, _fs_sz), zone_temp=25.0, ua=_ua_sz)
+_fs_sz = _vfs_sz(_p_sz, _zl_sz(_m_sz, [0.0], [0.0]), [-5.0], None)[0]
+_q_sz = max(0.0, _ua_sz * (min(50.0, _fs_sz) - 25.0))
 _stand_sz = _p_sz.buffer_tank_heat_loss_coefficient * (50.0 - 20.0)
 _lost_sz = (50.0 - _after_sz.buffer_tank_temperature) * _p_sz.buffer_tank_thermal_mass
 R.check(
@@ -11873,17 +11873,20 @@ R.check(
     f"tank lost {_lost_sz:.4f} kWh vs {(_q_sz + _stand_sz) * 0.25:.4f}",
 )
 _slab_gain_sz = (_after_sz.slab_temperature - 25.0) * _p_sz.slab_thermal_mass
-_slab_out_sz = _p_sz.slab_heat_transfer * (25.0 - 21.0) * 0.25
+_room_gain_sz = (_after_sz.room_temperature - 21.0) * _p_sz.room_thermal_mass
+_loss_sz = _p_sz.heat_loss_coefficient * (0.5 * (21.0 + _after_sz.room_temperature) - (-5.0)) * 0.25
+_free_sz = _m_sz.internal_gains_at(None) * 0.25
+_house_gain_sz = _slab_gain_sz + _room_gain_sz + _loss_sz - _free_sz
 R.check(
-    "single-zone valve: the slab receives exactly what the tank delivered",
-    abs(_slab_gain_sz + _slab_out_sz - _q_sz * 0.25) < 1e-6,
-    f"slab gained {_slab_gain_sz + _slab_out_sz:.4f} kWh vs {_q_sz * 0.25:.4f}",
+    "single-zone valve: the slab and room receive what the tank delivered (exact step)",
+    abs(_house_gain_sz - _q_sz * 0.25) < 1e-4,
+    f"house gained {_house_gain_sz:.6f} kWh vs {_q_sz * 0.25:.6f}",
 )
 # The energy bound, driven on one undivided step (the stability count keeps
 # `simulate_step` inside it): a 10 L tank at 60 C must not hand the slab
 # more than it holds above the slab.
 _p_sz10 = ThermalParameters(buffer_tank_volume=10.0, mixing_valve_mode=_mv.MODE_MANUAL)
-_after_sz10 = ThermalModel(_p_sz10)._simulate_step_single(
+_after_sz10 = ThermalModel(_p_sz10).simulate_step(
     ThermalState(room_temperature=21.0, slab_temperature=22.0,
                  buffer_tank_temperature=60.0, outdoor_temperature=-5.0),
     0.0, -5.0, dt_hours=0.25,
@@ -12126,7 +12129,7 @@ R.check(
     and abs(_ct_s.ua_kw_per_c / _CT_UA_KW - 1.0) < 1e-12
     and _ct_p.buffer_store_volume == 544.0
     and _ct_s.rating_max_temp == min(_ct_p.dhw_hard_max_temp, _ct_p.buffer_max_temp)
-    and _ct_s.charge_max_temp == min(_ct_p.dhw_max_temp, _ct_p.buffer_max_temp),
+    and _ct_s.charge_max_temp == min(max(_ct_p.dhw_max_temp, _ct_s.store_temp_for_tap(_ct_p.dhw_min_temp)), _ct_p.buffer_max_temp),
     f"store {_ct_s}",
 )
 _ct_so = _ct_store(_ct_off)
@@ -12415,9 +12418,9 @@ def _ct_solve(rounds=None):
         return None, None
     opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    saved = _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm
-    if rounds is not None:  # without the serving arm, which covers a miss of its own accord
-        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = rounds, lambda _opt, _through, _entry, plan, *_a: plan
+    saved = _optmod._COMBI_EXCHANGE_ROUNDS
+    if rounds is not None:
+        _optmod._COMBI_EXCHANGE_ROUNDS = rounds
     try:
         r = opt.optimize(inputs=solve_inputs(
             initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
@@ -12427,7 +12430,7 @@ def _ct_solve(rounds=None):
             precipitation=np.zeros(96), solar_radiation=np.zeros(96),
             start_time=datetime(2026, 1, 15)))
     finally:
-        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = saved
+        _optmod._COMBI_EXCHANGE_ROUNDS = saved
     req = np.asarray(opt._dhw_requirement)
     traj = np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]
     return float(np.max(req - traj)), r
@@ -12444,7 +12447,7 @@ R.check(
 )
 R.check(
     "combi flux exchange null control: with no exchange round the space side drains "
-    "the store below the requirement; with them it does not, the serving arm off in both",
+    "the store below the requirement; with them it does not, the arms that cover a miss off in both",
     _ct_gap_0 is not None and _ct_gap_0 > 1.0 and _ct_gap_y <= 0.05,
     f"worst shortfall without the exchange {_ct_gap_0}, with it {_ct_gap_y}",
 )
@@ -12474,13 +12477,16 @@ _ct_blind = [n.lineno for n in _ct_walk_calls
                       and (len(n.args) == 7 or any(isinstance(a, _ct_ast.Starred) for a in n.args)))]
 _ct_fns = {n.name: _ct_ast.get_source_segment(_ct_sources["dhw_planner.py"], n)
            for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.FunctionDef)}
-_ct_affine = [f for f in ("_plan_dhw_min_cost", "_dhw_legionella_ceilings", "_clamp_dhw_to_capacity")
+_ct_affine = [f for f in ("_plan_dhw_min_cost", "_cycle_run_up", "_clamp_dhw_to_capacity")
               if "_exo_at(" not in _ct_fns.get(f, "")
               # the linear program's recursion is the context's (R11-OUTSIDE-HONEST-DHW-RUNS)
               and not ("ctx.coast(" in _ct_fns.get(f, "") and "_exo_at(self.tank_exo_kw" in _ct_fns.get("coast", ""))]
 _ct_space = [f for f in ("def simulate_trajectory(", "def simulate_trajectory_batch(")
              if f not in _ct_sources["thermal_model.py"]
-             or "buffer_exo = weather.buffer_exo_kw" not in _ct_sources["thermal_model.py"].split(f)[1][:4000]]
+             or ("simulate_nzone(" not in _ct_sources["thermal_model.py"].split(f)[1][:3000]
+                 and "self.simulate_trajectory_batch(" not in _ct_sources["thermal_model.py"].split(f)[1][:3000])]
+if "weather.buffer_exo_kw" not in _ct_sources["zone_physics.py"]:
+    _ct_space.append("zone_physics._horizon")
 R.check(
     "combi_flux_live census: every DHW walk the planner runs, and each of its three affine "
     "recursions, carries the space side's flux, and both space walks read the DHW side's",
@@ -12613,10 +12619,10 @@ R.check(
     f"net {_cg_net}",
 )
 
-# A tap minimum whose store floor sits above the charge limit: eps 0.6 puts a
-# 45 C tap at a 68.3 C store, above the 55 C limit, and the hold horizon still
-# coasts the kelvin above the floor.
-_cg_steep = _ct_params(eps=0.6, dhw_min_temp=45.0)
+# A tap minimum whose store floor sits above any charge limit: eps 0.55 puts a
+# 45 C tap at a 73.6 C store, above the 70 C no charge passes, and the hold
+# horizon still coasts the kelvin above the floor.
+_cg_steep = _ct_params(eps=0.55, dhw_min_temp=45.0)
 if _cg_steep is not None:
     _cg_floor = _ct_store(_cg_steep).store_temp_for_tap(45.0)
     _cg_hold = ThermalModel(_cg_steep).dhw_hold_hours()
@@ -12659,7 +12665,7 @@ def _cg_ceilings(setpoint):
                           dhw_legionella_temp=60.0, dhw_legionella_interval_days=7.0)
     leg = _dhw_planner(_StoreOpt(ThermalModel(p), _StoreCfg()))._dhw_legionella_ceilings(
         _dhw_horizon(prices=np.full(96, 1.0), outdoor=np.zeros(96), n=96, dt=0.25),
-        params=p, draw_rates=np.zeros(96), floor_temps=np.full(96, 20.0), p_dhw_run=4.0,
+        draw_rates=np.zeros(96), floor_temps=np.full(96, 20.0), p_dhw_run=4.0,
         legionella_due=True, legionella_hour=10.0, legionella_step=40)
     return p.dhw_store, leg
 
@@ -12678,35 +12684,10 @@ R.check(
 )
 
 # The flux exchange's rounds: a plan that stops moving stops the rounds, and a
-# plan still moving at the cap is published after twelve DHW plan builds (the
+# plan still moving at the cap is published after four DHW plan builds (the
 # cap prices the exchange on a Pi-class host).
 _cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
 _cg_real_x = _optmod._combi_flux_exchange
-
-
-def _cg_rounds(moving):
-    runs = []
-
-    def build(self, *a, **k):
-        plan, req = _cg_real_build(self, *a, **k)
-        if runs and k.get("tank_exo_kw") is not None:
-            runs[-1] += 1
-            if moving:
-                plan = _ct_replace(plan, schedule=plan.schedule + 1e-3 * runs[-1])
-        return plan, req
-
-    def exchange(*a, **k):
-        runs.append(0)
-        return _cg_real_x(*a, **k)
-
-    _cg_dp.DhwPlanner._build_dhw_requirements = build
-    _optmod._combi_flux_exchange = exchange
-    try:
-        _ct_solve()
-    finally:
-        _cg_dp.DhwPlanner._build_dhw_requirements = _cg_real_build
-        _optmod._combi_flux_exchange = _cg_real_x
-    return runs
 
 
 # The converging arm runs under a raised cap, so its rounds end because the
@@ -12714,17 +12695,20 @@ def _cg_rounds(moving):
 # first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
 _optmod._COMBI_EXCHANGE_ROUNDS = 16
+_cg_raised = []
 try:
-    _cg_still = _cg_rounds(False) if _ct_p is not None else []
+    _cg_still = _cg_rounds(lambda: _cg_raised.append(float(_ct_solve()[1].objective_value)), False)[0] if _ct_p is not None else []
 finally:
     _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
-_cg_moving = _cg_rounds(True) if _ct_p is not None else []
+_cg_moving = _cg_rounds(_ct_solve, True)[0] if _ct_p is not None else []
 R.check(
-    "combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still "
-    "moving is published after exactly twelve plan builds",
-    _cg_round_cap == 12 and bool(_cg_still) and all(0 < n < 16 for n in _cg_still)
-    and bool(_cg_moving) and all(n == 12 for n in _cg_moving),
-    f"builds per exchange: converging {_cg_still}, moving {_cg_moving}",
+    "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at "
+    "the cap; the raised cap ships no plan that ranks lower; one still moving is published after exactly four plan builds",
+    _cg_round_cap == 4 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16 and max(len(p) - 1 for p in _cg_still) > 4
+    and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
+    and float(_ct_res.objective_value) <= _cg_raised[0] + 5e-5 * abs(_cg_raised[0])
+    and bool(_cg_moving) and all(len(p) - 1 == 4 for p in _cg_moving),
+    f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}, ranked {_ct_res.objective_value!r} against {_cg_raised}",
 )
 
 
@@ -13094,12 +13078,10 @@ def _ref_cop_gap():
     _cm = ThermalModel(_cp)
     _cs = ThermalState(room_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=60.0, outdoor_temperature=0.0)
-    _n = _cm._simulate_step_single(_cs, 1.0, 0.0, dt_hours=0.25)
+    _n = _cm.simulate_step(_cs, 1.0, 0.0, dt_hours=0.25)
     _tank = (_n.buffer_tank_temperature - 60.0) * _cp.buffer_tank_thermal_mass / 0.25
-    _slab = (_n.slab_temperature - 24.0) * _cp.slab_thermal_mass / 0.25 + (
-        _cp.slab_heat_transfer * (24.0 - 21.0))
     _loss = _cp.buffer_tank_heat_loss_coefficient * (60.0 - 20.0)
-    _made = _tank + _slab + _loss
+    _made = _tank + _cm._step_emitter_kwh / 0.25 + _loss
     return _made, _reference_cop(_cm, _cs, 0.0, None), _cm.compute_cop(0.0)
 
 
@@ -13116,10 +13098,10 @@ def _charge_case(need_kw, tank0=25.0):
     _cs = ThermalState(room_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=tank0, outdoor_temperature=-5.0)
     _kw = valve_charge_demand(_cm, _cs, need_kw, -5.0, 0.0, 0.0, 0.25)
-    _s1 = _cm._simulate_step_single(
+    _s1 = _cm.simulate_step(
         _cs, _kw / _reference_cop(_cm, _cs, -5.0, None), -5.0, dt_hours=0.25)
     _refused = _cm._step_buffer_refused
-    _s2 = _cm._simulate_step_single(_s1, 0.0, -5.0, dt_hours=0.25)
+    _s2 = _cm.simulate_step(_s1, 0.0, -5.0, dt_hours=0.25)
     _got = (_s2.slab_temperature - _s1.slab_temperature) * _cp.slab_thermal_mass / 0.25 + (
         _cp.slab_heat_transfer * (_s1.slab_temperature - _s1.room_temperature))
     return _s1.buffer_tank_temperature, _refused, _got, _kw
@@ -13163,7 +13145,7 @@ def _direct_slab_refused():
                        lower_floor_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=60.0, outdoor_temperature=-5.0)
     _kw = valve_charge_demand(_dm, _ds, 1e3, -5.0, 0.0, 0.0, 0.25)
-    _d1 = _dm._simulate_step_two_zone(
+    _d1 = _dm.simulate_step(
         _ds, _kw / _reference_cop(_dm, _ds, -5.0, None), -5.0, dt_hours=0.25)
     return _dm._step_buffer_refused, _d1.buffer_tank_temperature
 
@@ -13186,12 +13168,10 @@ def _over_cap_coast():
     _om = ThermalModel(_op)
     _os = ThermalState(room_temperature=21.0, slab_temperature=24.0,
                        buffer_tank_temperature=75.0, outdoor_temperature=-5.0)
-    _o1 = _om._simulate_step_single(_os, 0.0, -5.0, dt_hours=0.25)
-    _slab = (_o1.slab_temperature - 24.0) * _op.slab_thermal_mass / 0.25 + (
-        _op.slab_heat_transfer * (24.0 - 21.0))
+    _o1 = _om.simulate_step(_os, 0.0, -5.0, dt_hours=0.25)
     _lost = (75.0 - _o1.buffer_tank_temperature) * _op.buffer_tank_thermal_mass / 0.25
     _stand = _op.buffer_tank_heat_loss_coefficient * (75.0 - 20.0)
-    return _om._step_buffer_refused, _lost, _slab + _stand
+    return _om._step_buffer_refused, _lost, _om._step_emitter_kwh / 0.25 + _stand
 
 
 _oc_ref, _oc_lost, _oc_phys = _over_cap_coast()
@@ -13215,7 +13195,7 @@ def _two_zone_rad_demand():
                        lower_floor_temperature=23.0, slab_temperature=30.0,
                        buffer_tank_temperature=24.0, outdoor_temperature=-5.0)
     return _thermostat_demand(
-        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _tp.slab_heat_transfer_floored)
+        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
 
 
 # Unvalved, the two-zone reference still replaces the tank's standing loss
@@ -13231,7 +13211,7 @@ def _two_zone_unvalved_loss():
             _um, ThermalState(room_temperature=21.0, upper_floor_temperature=21.0,
                               lower_floor_temperature=21.0, slab_temperature=25.0,
                               buffer_tank_temperature=tank, outdoor_temperature=-5.0),
-            21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _up.slab_heat_transfer_floored)
+            21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     return _at(50.0) - _at(20.0), _up.buffer_tank_heat_loss_coefficient * 30.0
 
 
@@ -13250,19 +13230,21 @@ R.check(
 def _single_valve_charge_landing():
     from heatpump_optimizer import mixing_valve as _sv_mv
     from heatpump_optimizer.optimizer import _thermostat_demand
-    from heatpump_optimizer.thermal_model import (
-        single_valve_rates, valve_flow_set, valve_ua,
-    )
+    from heatpump_optimizer.valve_store import buffer_capacity, buffer_loss_kw, nzone_flow_set, nzone_valve_delivery, zone_circuits
+    from heatpump_optimizer.zone_groups import zone_loss
 
     _sp = ThermalParameters(mixing_valve_mode=_sv_mv.MODE_MANUAL, buffer_tank_volume=750.0)
     _sm = ThermalModel(_sp)
-    _su = _sm.effective_heat_loss_coefficient(_sp.heat_loss_coefficient, 0.0, 0.0)
+    _su = zone_loss(_sm, [0.0], [0.0])
     _ss = ThermalState(room_temperature=21.0, slab_temperature=25.0,
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
-    _sd = _thermostat_demand(
-        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
-    return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
+    _sd = _thermostat_demand(_sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
+    _fs = nzone_flow_set(_sp, _su, [-5.0], None)[0]
+    _loss = buffer_loss_kw(_sp, 26.0)
+    _got = nzone_valve_delivery(_sp, zone_circuits(_sp), np.array([[25.0]]), (np.array([26.0]), None),
+                                _fs, (np.array([_sd]), np.array([_loss]), 0.0), 0.25, None)
+    _sdt = (_sd - float(_got.stores[0, 0]) - _loss) / buffer_capacity(_sp)
+    return 26.0 + _sdt * 0.25, _fs
 
 
 _sv_tank, _sv_curve = _single_valve_charge_landing()
@@ -13532,7 +13514,7 @@ R.check(
 
 
 class _FakeResult:
-    power_schedule = _full
+    power_schedule, dhw_power_schedule = _full, []
 
 
 _caps = np.full(96, _cp.max_electrical_power)
@@ -13762,7 +13744,7 @@ if _got234 is not None:
         "wired extra_starts are not (clipped prev, equal-energy bang-bang)",
     )
 
-# The cap-tighten re-solve runs once, seeded: the seeds join the ordinary starts.
+# The cap-tighten re-solve runs once a round, seeded: the seeds join the ordinary starts. It ships only where it ranks lower.
 _keep234 = {"seeded": 0, "unseeded": 0}
 _unseeded_keep234 = _StoreRes(
     power_schedule=_prev234.tolist(),
@@ -13797,12 +13779,13 @@ _seeded_keep234 = _StoreRes(
     lower_temp_trajectory=[21.0] * (_n234 + 1),
 )
 _fired_keep234 = {"n": 0}
+_again234 = [_seeded_keep234]
 
 
 def _space_keep234(self, h):
     if h.extra_starts:
         _keep234["seeded"] += 1
-        return _seeded_keep234
+        return _again234[-1]
     _keep234["unseeded"] += 1
     return _unseeded_keep234
 
@@ -13817,28 +13800,27 @@ def _tight_keep234(self, weather, initial_state, result, power_caps, *a, **kw):
     return True
 
 
-_StoreOpt._optimize_space_only = _space_keep234
-_StoreOpt._tighten_buffer_caps = _tight_keep234
-try:
-    _kept234 = _opt234.optimize(inputs=solve_inputs(
-        initial_state=_st234,
-        prices=_p234,
-        outdoor_temps=np.full(_n234, -2.0),
-        wind_speeds=_z234,
-        precipitation=_z234,
-        solar_radiation=_z234,
-        start_time=datetime(2026, 1, 15),
-    ))
-finally:
-    _StoreOpt._optimize_space_only = _real_space234
-    _StoreOpt._tighten_buffer_caps = _real_tight234
+def _run_keep234(objective):
+    """What ships where the re-solve ends at ``objective`` against the first plan's 1.0: its objective, the rounds and the solves."""
+    _fired_keep234["n"], _keep234["seeded"], _keep234["unseeded"] = 0, 0, 0
+    _again234.append(dataclasses.replace(_seeded_keep234, objective_value=objective))
+    _StoreOpt._optimize_space_only, _StoreOpt._tighten_buffer_caps = _space_keep234, _tight_keep234
+    try:
+        kept = _opt234.optimize(inputs=solve_inputs(
+            initial_state=_st234, prices=_p234, outdoor_temps=np.full(_n234, -2.0), wind_speeds=_z234,
+            precipitation=_z234, solar_radiation=_z234, start_time=datetime(2026, 1, 15)))
+    finally:
+        _StoreOpt._optimize_space_only, _StoreOpt._tighten_buffer_caps = _real_space234, _real_tight234
+    return float(kept.objective_value), _fired_keep234["n"], dict(_keep234)
+
+
+_lower234, _higher234 = _run_keep234(0.5), _run_keep234(10.0)
 R.check(
-    "cap-tighten re-solve runs once a round, seeded, and ships",
-    _fired_keep234["n"] == 2
-    and _keep234 == {"seeded": 1, "unseeded": 1}
-    and abs(float(_kept234.objective_value) - 10.0) < 1e-12,
-    f"seeded={_keep234['seeded']} unseeded={_keep234['unseeded']} "
-    f"obj={getattr(_kept234, 'objective_value', None)}",
+    "cap-tighten re-solve runs once a round, seeded, and ships where it ranks lower",
+    _lower234 == (0.5, 2, {"seeded": 1, "unseeded": 1}), f"{_lower234}")
+R.check(
+    "a cap-tighten re-solve that ranks higher leaves the plan before it and ends the rounds",
+    _higher234 == (1.0, 1, {"seeded": 1, "unseeded": 1}), f"{_higher234}",
 )
 
 # The recommendation is surfaced, not just computable. recommend_target()
@@ -16438,9 +16420,12 @@ R.section("Two-tank topology (issue #40)")
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
 from heatpump_optimizer.valve_store import (  # noqa: E402
-    wood_share as _w2t_share,
     _wood_share_vec as _w2t_share_vec,
 )
+
+
+def _w2t_share(wood_temp, hp_temp, flow_set, floor_temp):
+    return float(_w2t_share_vec(np.array([wood_temp]), np.array([hp_temp]), flow_set, np.array([floor_temp]))[0])
 from heatpump_optimizer.const import (  # noqa: E402
     TOPOLOGY_NO_VALVE as _W2T_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE as _W2T_ONE_TANK,
@@ -16896,14 +16881,8 @@ _w2t_tmix = min(
     max(_w2t_s0.wood_tank_temperature, _w2t_s0.buffer_tank_temperature),
     _w2t_fs,
 )
-_w2t_q_rad = _w2t_mv.emitter_delivery(
-    mix_temp=_w2t_tmix,
-    zone_temp=_w2t_s0.upper_floor_temperature,
-    ua=_w2t_ua_rad,
-)
-_w2t_q_floor = _w2t_mv.emitter_delivery(
-    mix_temp=_w2t_tmix, zone_temp=_w2t_s0.slab_temperature, ua=_w2t_ua_floor
-)
+_w2t_q_rad = max(0.0, _w2t_ua_rad * (_w2t_tmix - _w2t_s0.upper_floor_temperature))
+_w2t_q_floor = max(0.0, _w2t_ua_floor * (_w2t_tmix - _w2t_s0.slab_temperature))
 _w2t_q_floor_seen = (
     _w2t_p_c.slab_thermal_mass
     * (_w2t_s1.slab_temperature - _w2t_s0.slab_temperature)
@@ -20951,8 +20930,7 @@ _SAFE = dict(
     plan_heat_now=False,
     plan_heat_next=False,
     curve_driven=False,
-    zone_temps=[21.0],
-    floor_temp=19.0,
+    rails=[(21.0, 19.0)],
     outdoor_temp=5.0,
 )
 R.check(
@@ -20963,7 +20941,7 @@ for name, mutation in (
     ("heat planned now", {"plan_heat_now": True}),
     ("heat planned next step", {"plan_heat_next": True}),
     ("heat curve driven", {"curve_driven": True}),
-    ("a zone near its floor", {"zone_temps": [19.2]}),
+    ("a zone near its floor", {"rails": [(19.2, 19.0)]}),
     ("freezing outside", {"outdoor_temp": -1.0}),
     ("outdoor unknown", {"outdoor_temp": None}),
 ):
@@ -29048,17 +29026,16 @@ R.check(
     _g_dirp.lower_floor_thermal_mass == _G_MASS_FLOOR,
 )
 
+from heatpump_optimizer import zone_groups as _g_zg, zone_physics as _g_zp  # noqa: E402
 _g_sane = ThermalModel(ThermalParameters(two_zone_enabled=True))
 R.check(
     "no sane configuration ever subdivides a step",
-    _g_sane._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
-    and ThermalModel(ThermalParameters())._substeps_and_loss(0.0, 0.0, 0.25)[0]
-    == 1,
+    _g_zp.nzone_substeps(_g_sane.params, _g_zg.zone_arrays(_g_sane.params.zones), 0.25, False) == 1
+    and _g_zp.nzone_substeps(ThermalParameters(), _g_zg.zone_arrays(ThermalParameters().zones), 0.25, False) == 1,
     "the committed fixtures depend on n == 1 being the universal case",
 )
 
-# A floored upper-floor mass against a strong inter-zone coupling is exactly
-# the u·dt/C > 1.5 regime where plain Euler oscillates divergently.
+# The exact step needs no subdivision for an unvalved stiff inter-zone coupling.
 _g_stiff = ThermalModel(
     ThermalParameters(
         two_zone_enabled=True,
@@ -29067,8 +29044,8 @@ _g_stiff = ThermalModel(
     )
 )
 R.check(
-    "the stiff case genuinely exercises the subdivision",
-    _g_stiff._substeps_and_loss(0.0, 0.0, 0.25)[0] > 1,
+    "the exact step needs one step even for a stiff unvalved coupling",
+    _g_zp.nzone_substeps(_g_stiff.params, _g_zg.zone_arrays(_g_stiff.params.zones), 0.25, False) == 1,
 )
 _g_room, _g_slab, _g_up, _g_low, *_ = _g_stiff.simulate_trajectory(
     ThermalState(),
@@ -38643,7 +38620,7 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None)
+_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None)
 
 
 class _SsRes:
@@ -38696,7 +38673,7 @@ _ss_space_cap, _, _ = _ss_run(
     [2.0, 0.0, 2.0],
     h=_SsNS(
         power_caps=np.array([3.0, 3.0, 3.0]),
-        power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None,
+        power_caps_extra=None, space_pins=None, extra_starts=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38711,7 +38688,7 @@ _ss_extra, _, _ = _ss_run(
     h=_SsNS(
         power_caps=None,
         power_caps_extra=np.array([5.0, 5.0, 5.0]),
-        space_pins=None, extra_starts=None, serve_from=None,
+        space_pins=None, extra_starts=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38750,7 +38727,7 @@ R.check(
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
-    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None, serve_from=None,
+    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None,
 )
 _ss_pin, _, _ = _ss_run([0.0, 0.0, 2.0], warm=[1.0, 1.0, 1.0], h=_ss_pin_h)
 _ss_on = _ss_opt._pin_on_power(_ss_pmax)
@@ -48789,16 +48766,15 @@ def _tz_unchanged():
     return _tz_out
 
 
-# Literals recorded at 78d3b4022154 (R11-SEAM-two-zone-slab's base): the
-# unvalved curve and the direct slab's curve and 96-step day keep their bits.
+# direct_flow_carnot keeps its bits; install direct slab follows the zone curve.
 _tz_same = _tz_unchanged()
 R.check(
-    "two-zone valve curve: an unvalved install's curve and a direct slab's curve and day keep their bits",
+    "two-zone valve curve: unvalved keeps its bits; direct slab uses the zone curve",
     _tz_same == {
         "direct_flow_carnot": (30.142857142857146, 35.85714285714286, 41.57142857142857),
         "install direct slab": (
-            23.1, 24.4125, 25.725, 24.631875, 30.367533973730524, 35.368439723147205,
-            44.028566572860214, 56.0),
+            23.394311333018198, 25.119494504845193, 26.844677676672184, 25.401626889141312,
+            30.39508774300592, 35.3909176024767, 44.044291216184156, 56.0),
     },
     repr(_tz_same),
 )
@@ -48872,7 +48848,8 @@ R.check(
 
 
 def _vr_curve_agrees():
-    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
+    from heatpump_optimizer.valve_store import nzone_flow_set
+    from heatpump_optimizer.zone_groups import zone_loss
 
     _vr_cases = {
         "one-tank": _vr_one_tank(),
@@ -48883,11 +48860,11 @@ def _vr_curve_agrees():
     _vr_out = {}
     for _vr_name, _vr_p in _vr_cases.items():
         _vr_model = ThermalModel(_vr_p)
-        _vr_u = _vr_model.effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
+        _vr_u = zone_loss(_vr_model, [0.0], [0.0])
         for _vr_outdoor in (5.0, -5.0, -15.0):
             _vr_out[(_vr_name, _vr_outdoor)] = (
                 _vr_model.flow_target_for_indoor(21.0, _vr_outdoor),
-                valve_flow_set(_vr_p, 21.0, _vr_outdoor, _vr_u, valve_ua(_vr_p)))
+                nzone_flow_set(_vr_p, _vr_u, [_vr_outdoor], [21.0])[0])
     return _vr_out
 
 
@@ -48901,11 +48878,12 @@ R.check(
 
 
 def _vr_mild_curve():
-    from heatpump_optimizer.valve_store import valve_flow_set, valve_ua
+    from heatpump_optimizer.valve_store import nzone_flow_set
+    from heatpump_optimizer.zone_groups import zone_loss
 
     _vr_p = _vr_one_tank()
-    _vr_u = ThermalModel(_vr_p).effective_heat_loss_coefficient(_vr_p.heat_loss_coefficient, 0.0, 0.0)
-    return _vr_p.internal_gains, _vr_u * 0.5, valve_flow_set(_vr_p, 21.0, 20.5, _vr_u, valve_ua(_vr_p))
+    _vr_u = zone_loss(ThermalModel(_vr_p), [0.0], [0.0])
+    return _vr_p.internal_gains, float(_vr_u[0, 0]) * 0.5, nzone_flow_set(_vr_p, _vr_u, [20.5], [21.0])[0]
 
 
 _vr_gains, _vr_loss, _vr_mild = _vr_mild_curve()
@@ -49687,11 +49665,11 @@ R.check(
 # target, 0 kW above it -- September's 81 % and October's negative month.
 # Both topologies, the DHW path on the two-zone one.
 from profiles import house as _hb_house, prices as _hb_prices, weather as _hb_weather
+from heatpump_optimizer import zone_solver as _hb_zs
 from heatpump_optimizer.optimizer import (
     HeatPumpOptimizer as _HbOpt,
     OptimizationConfig as _HbCfg,
     _baseline_target as _hb_target,
-    _floor_demand_at_target as _hb_floor_demand,
     _thermostat_held_state as _hb_held_state,
 )
 from heatpump_optimizer.thermal_model import (
@@ -49751,17 +49729,16 @@ for _hb_two, _hb_dhw in ((False, False), (True, True)):
         # And it is the steady holding power, not merely a common one: the
         # slab-fed demand at the step's comfort target (midnight: the night
         # temperature) over this step's COP (no DHW, no external heat here).
-        _hb_q = _hb_floor_demand(
-            _hb_opt.model, _hb_opt.config.get_comfort_temp(0.0, when=_hb_t0), float(_hb_out[0]), float(_hb_wind[0]), float(_hb_rain[0]),
-            float(_hb_sol[0]),
-        )
+        _hb_u, _hb_sun, _hb_gain = _hb_zs.demand_terms(
+            _hb_opt.model, _hb_zs.zone_table(_hb_opt.model.params), float(_hb_wind[0]), float(_hb_rain[0]), float(_hb_sol[0]))[0]
+        _hb_q = _hb_u * (_hb_opt.config.get_comfort_temp(0.0, when=_hb_t0) - float(_hb_out[0])) - _hb_sun - _hb_gain
         _hb_cop = _hb_opt.model.compute_cop(float(_hb_out[0]))
         R.check(
             "the booked thermostat step is the steady holding power at target",
             abs(_hb_first[0] - max(0.0, _hb_q) / _hb_cop) < 1e-9,
             f"{_hb_first[0]!r} vs {max(0.0, _hb_q) / _hb_cop!r}",
         )
-        # The oracle above shares _floor_demand_at_target with production; the
+        # The oracle above shares demand_terms with production; the
         # plant model does not. One plant step from the held house at the
         # booked power leaves the room at target (the two-zone loss terms on a
         # single-zone house drift it 0.06 K).
@@ -65198,7 +65175,6 @@ def _r7d203_zero_capacity():
         legionella = _dhw_planner(opt)._dhw_legionella_ceilings(
             _dhw_horizon(prices=np.full(12, 1.0), outdoor=np.full(12, -5.0),
                          n=12, dt=1.0),
-            params=params,
             draw_rates=np.zeros(12), floor_temps=np.full(12, 45.0),
             p_dhw_run=3.0,
             legionella_due=True, legionella_hour=6.0, legionella_step=5,
@@ -65412,7 +65388,7 @@ def _r7ua_legionella(volume):
     res = _dhw_planner(opt)._dhw_legionella_ceilings(
         _dhw_horizon(prices=np.zeros(n), outdoor=np.full(n, -5.0),
                      n=n, dt=1.0),
-        params=params, draw_rates=np.zeros(n),
+        draw_rates=np.zeros(n),
         floor_temps=np.full(n, 20.0),
         p_dhw_run=2.0 * c, legionella_due=True, legionella_hour=20.0,
         legionella_step=20,
@@ -66023,7 +65999,7 @@ def _pa_boost_level(duties, kw, how=None, power_meter=False, entity_max=60, opti
     attrs = {"min": 25} if entity_max is None else {"min": 25, "max": entity_max}
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs))
     coord._optimization_result.power_schedule = [kw if c == "s" else 0.0 for c in duties]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
@@ -66150,7 +66126,7 @@ def _fcap_coord(kw=1.0, how=None, attrs=None, option=None, sensor=None, low_sens
     coord = _PaCoord(_PA_TUYA, duties="ss")
     coord.hass.states.set("number.water_set", FakeState("40", attributes=attrs or {"min": 25, "max": 70}))
     coord._optimization_result.power_schedule = [kw, kw]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": unit}
     if option is not None:
@@ -66214,7 +66190,7 @@ def _fl_ceiling_coord(option):
     coord = _PaCoord(_PA_TUYA, duties="ss")
     coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25, "max": 60}))
     coord._optimization_result.power_schedule = [2.0, 2.0]
-    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None,
+    coord._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None,
                                   min_electrical_power=0.4, max_electrical_power=2.0)
     extra = {"space_setpoint_unit": "flow", "flow_heat_c": 70}
     if option is not None:
@@ -72108,7 +72084,7 @@ R.check(
 # price is now a single-zone room's. Arm: one zone d under the floor, the other
 # at the target, against the single-zone room d under -- the slope at the
 # floor, in the scalar and the batch twin. Null arm: the quadratic part keeps
-# the averaged (half) price. The ceiling is priced as the floor is (#4450).
+# the averaged (half) price.
 def _f21_penalties(two_zone, under, over=0.0):
     opt = _f21_Opt(_f21_Model(_f21_Params(two_zone_enabled=two_zone)), _f21_Cfg())
     n = 4
@@ -72150,12 +72126,13 @@ R.check(
     and abs(_f21_curv[True] / _f21_curv[False] - 0.5) < 1e-9,
     f"curvature two-zone {_f21_curv[True]:.6f}, single-zone {_f21_curv[False]:.6f}",
 )
-_f21_o1, _f21_u1 = _f21_penalties(False, 0.0, over=0.4)[0], _f21_penalties(False, 0.4)[0]
-_f21_o2, _f21_u2 = _f21_penalties(True, 0.0, over=0.4)[0], _f21_penalties(True, 0.4)[0]
+_f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
+_f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
 R.check(
-    "R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays",
-    _f21_u1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
-    f"over {_f21_o1:.6f} {_f21_o2:.6f}, under {_f21_u1:.6f} {_f21_u2:.6f}",
+    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
+    "single-zone overshoot -- only the floor's linear price changed",
+    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
+    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -72327,9 +72304,10 @@ finally:
     _f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize = _f21_real
 R.check(
     "R9-F2.1 P3: the continuation refines every start, the extra ones too, "
-    "within the multi-start's own iteration budget, and hands on two",
+    "within the multi-start's own iteration budget, and adds two moved ones after them",
     len(_f21_given_two) >= 4 and _f21_budgets_two == [7] * len(_f21_given_two)
-    and all(np.all(c == -1.0) for c in _f21_moved[:2]) and len(_f21_moved) == 2 + len(_f21_given) - len(_f21_given_two),
+    and all(np.array_equal(a, b) for a, b in zip(_f21_moved, _f21_given_two))
+    and all(np.all(c == -1.0) for c in _f21_moved[len(_f21_given_two):][:2]) and len(_f21_moved) == 2 + len(_f21_given),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",
 )
@@ -72522,18 +72500,18 @@ def _f22_batch(mat, *_a):
 
 
 def _f22_solve(batch):
-    state = {"depth": 0, "inside": 0}
+    state, get_ident = {"runs": set(), "inside": 0}, __import__("threading").get_ident  # one thread per start
     real_min = _grad_optmod._scoped_minimize
 
     def tracking(*a, **k):
-        state["depth"] += 1
+        state["runs"].add(get_ident())
         try:
             return real_min(*a, **k)
         finally:
-            state["depth"] -= 1
+            state["runs"].discard(get_ident())
 
     def counted(x, *a):
-        if state["depth"]:
+        if get_ident() in state["runs"]:
             state["inside"] += 1
         return _f22_obj(x, *a)
 
@@ -72838,20 +72816,17 @@ def _f23_start(m):
 
 
 def _f23_step_matrix(m, n_sub=None):
-    """The production sub-step's Jacobian over the stores it integrates."""
+    """The production step's Jacobian over the stores it integrates."""
+    from heatpump_optimizer import zone_groups as _f23_zg, zone_physics as _f23_zp
     p = m.params
-    h = 0.25 / (n_sub or m._substeps_and_loss(0.0, 0.0, 0.25)[0])
+    h = 0.25 / (n_sub or _f23_zp.nzone_substeps(p, _f23_zg.zone_arrays(p.zones), 0.25, False))
     if p.two_zone_enabled:
-        fields = _F23_STORES if _f23_mv.is_throttling(p.mixing_valve_mode) \
-            else _F23_STORES[:3]
-
-        def step(s):
-            return m._simulate_step_two_zone(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
+        fields = _F23_STORES if _f23_mv.is_throttling(p.mixing_valve_mode) else _F23_STORES[:3]
     else:
         fields = ("room_temperature", "slab_temperature")
 
-        def step(s):
-            return m._simulate_step_single(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
+    def step(s):
+        return m.simulate_step(s, 0.0, 0.0, 0.0, 0.0, 0.0, h, 0.0)
     f0 = step(_f23_start(m))
     eps = 1e-4
     jac = np.zeros((len(fields), len(fields)))
@@ -72880,7 +72855,7 @@ for _f23_label, _f23_cfg in _F23_EULER_CASES:
         "passive envelope [T_out, hottest store]",
         _f23_exc <= 1e-9,
         f"left the envelope by {_f23_exc:.4g} K at "
-        f"n_sub={_f23_m._substeps_and_loss(0.0, 0.0, 0.25)[0]}",
+        f"n_sub={_g_zp.nzone_substeps(_f23_m.params, _g_zg.zone_arrays(_f23_m.params.zones), 0.25, False)}",
     )
     _f23_j = _f23_step_matrix(_f23_m)
     _f23_rho = float(np.max(np.abs(np.linalg.eigvals(_f23_j))))
@@ -72894,12 +72869,11 @@ for _f23_label, _f23_cfg in _F23_EULER_CASES:
 # Null arm: the shipped defaults, single and two-zone, still never subdivide.
 R.check(
     "R9-F2.3 D2-s1-01 (null arm): the shipped defaults keep n_sub == 1",
-    ThermalModel(ThermalParameters())._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
-    and ThermalModel(ThermalParameters(two_zone_enabled=True))
-    ._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1
-    and _f23_model({"two_zone_mode": "on", "mixing_valve_mode": "manual",
-                    "buffer_tank_volume": 750.0})
-    ._substeps_and_loss(0.0, 0.0, 0.25)[0] == 1,
+    _g_zp.nzone_substeps(ThermalParameters(), _g_zg.zone_arrays(ThermalParameters().zones), 0.25, False) == 1
+    and _g_zp.nzone_substeps(ThermalParameters(two_zone_enabled=True), _g_zg.zone_arrays(ThermalParameters(two_zone_enabled=True).zones), 0.25, False) == 1
+    and _g_zp.nzone_substeps(_f23_model({"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}).params,
+                             _g_zg.zone_arrays(_f23_model({"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0}).params.zones),
+                             0.25, False) == 1,
 )
 # The count reads the step's own clamps: a design delta-T under 1 K, a COP
 # under 1 and an empty buffer are integrated as 1 K, 1 and 0.04 kWh/K, so the
@@ -72919,7 +72893,7 @@ for _f23_label, _f23_cfg, _f23_set, _f23_tight in (
     for _f23_k, _f23_v in _f23_set.items():
         setattr(_f23_m.params, _f23_k, _f23_v)
     try:
-        _f23_n = _f23_m._substeps_and_loss(0.0, 0.0, 0.25)[0]
+        _f23_n = _g_zp.nzone_substeps(_f23_m.params, _g_zg.zone_arrays(_f23_m.params.zones), 0.25, False)
         _f23_j = _f23_step_matrix(_f23_m)
         _f23_jm = _f23_step_matrix(_f23_m, _f23_n - 1) if _f23_tight else None
         _f23_err = ""
@@ -74181,7 +74155,7 @@ R.check(
 # Null control, exact: that scalar-valued solve ships the same plan bit for
 # bit -- the fusion is value-neutral, because a batched row is the scalar
 # objective (the batched simulation's contract, #97).
-import contextlib as _r10s_ctx  # noqa: E402
+import contextlib as _r10s_ctx, threading as _r10s_threads  # noqa: E401, E402
 from unittest import mock as _r10s_mock  # noqa: E402
 
 from profiles import house as _r10s_house, prices as _r10s_prices  # noqa: E402
@@ -74250,13 +74224,13 @@ def _r10s_solve(run=None):
 
     def traj(self, *a, **k):
         for rec in live:
-            rec["scalar"] += 1
+            rec["scalar"] += rec["thread"] == _r10s_threads.get_ident()  # runs overlap, one thread each
         return real_traj(self, *a, **k)
 
     def sm(fun, x0, *a, **kw):
         rec = {
-            "jac": kw.get("jac") is not None, "scalar": 0,
-            "kind": ("continuation" if opt._breach_width_k > 0.0
+            "jac": kw.get("jac") is not None, "scalar": 0, "thread": _r10s_threads.get_ident(),
+            "kind": ("continuation" if opt._breach_width_k > 0.0 or opt._breach_price_share < 1.0
                      else "committed" if committing else "multi-start"),
         }
         runs.append(rec)
@@ -74264,7 +74238,7 @@ def _r10s_solve(run=None):
         try:
             return real_sm(fun, x0, *a, **kw)
         finally:
-            live.remove(rec)
+            live[:] = [r for r in live if r is not rec]
 
     with _r10s_mock.patch.object(_r10s_optmod, "_scoped_minimize", sm), \
             _r10s_mock.patch.object(_r10s_optmod, "_commit_runs", commit), \
@@ -76275,9 +76249,9 @@ _eg_p.two_zone_enabled = True
 _eg_p.mixing_valve_mode = "manual"
 _eg_p.buffer_tank_volume = 1e-6 / _EG_C  # a buffer mass of exactly 1e-6 kWh/K in float64
 _eg_p._layout_cache = None
-_eg_n = ThermalModel(_eg_p)._substeps_and_loss(0.0, 0.0, 0.25)[0]
+_eg_n = _g_zp.nzone_substeps(_eg_p, _g_zg.zone_arrays(_eg_p.zones), 0.25, False)
 _eg_p.buffer_tank_volume = 0.04 / _EG_C
-_eg_n_fallback = ThermalModel(_eg_p)._substeps_and_loss(0.0, 0.0, 0.25)[0]
+_eg_n_fallback = _g_zp.nzone_substeps(_eg_p, _g_zg.zone_arrays(_eg_p.zones), 0.25, False)
 _eg_p.buffer_tank_volume = 1e-6 / _EG_C
 R.check(
     "EG-A2 a buffer of exactly 1e-6 kWh/K is judged at its own mass, not the 0.04 fallback "
@@ -83995,11 +83969,11 @@ class _EcCoord(_PaCoord):
         self._optimization_result = _ec_plan(duties, planned)
         self._current_action = {"heat_pump_on": True}
         self._thermal_params = _PaNS(
-            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0)
+            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
@@ -84510,7 +84484,7 @@ R.check(
 # 275 two-zone cold lower floor: the cut is blocked when a second zone is below target.
 _ec_zone = _EcCoord()
 _ec_zone._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
 _ec_zone._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=18.0, outdoor_temperature=2.0)
 _ec_zone.arm()
@@ -84521,15 +84495,15 @@ R.check(
     f"{_ec_zone.offs()} {getattr(_ec.state_for(_ec_zone), 'last_held', None)}",
 )
 
-# 275 CMP_BOUND: _second_zone_cold at the exact lower == limit - MARGIN_K boundary.
+# 275 CMP_BOUND: _other_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
-    "_second_zone_cold is False at the exact target-margin boundary (strict <)",
-    _ec._second_zone_cold(_ec_sz.arbiter_inputs(), 21.5) is False,
+    "_other_zone_cold is False at the exact target-margin boundary (strict <)",
+    _ec._other_zone_cold(_ec_sz.arbiter_inputs(), 21.5, NOW) is False,
     "lower 21.0, limit 21.5, margin 0.5 -> boundary equality",
 )
 
@@ -84797,7 +84771,7 @@ def _df_dhw_command(entity, state, instance, setpoint_c):
         hass=hass, config=EntryConfig.from_mapping({"dhw_setpoint_entity": entity}),
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=_DfNS(outdoor_temperature=2.0), thermal=None,
-        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c), action={}, measured_power_kw=None,
+        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c, dhw_everyday_max_c=setpoint_c), action={}, measured_power_kw=None,
         disinfecting=False,
     )
     return _df_pa.desired(None, inp, "dhw", _DF_T0).dhw_setpoint
@@ -87912,7 +87886,7 @@ def _pli_runup(derate):
     n = 24
     res = _dhw_planner(opt)._dhw_legionella_ceilings(
         _dhw_horizon(prices=np.zeros(n), outdoor=np.full(n, -5.0), n=n, dt=1.0),
-        params=params, draw_rates=np.zeros(n),
+        draw_rates=np.zeros(n),
         floor_temps=np.full(n, 20.0), p_dhw_run=3.0, legionella_due=True,
         legionella_hour=20.0, legionella_step=20)
     return [round(float(x), 4) for x in res.runup_temps]
@@ -88021,7 +87995,7 @@ def _pli_tighten(derate):
     full = np.full(96, p.max_electrical_power)
 
     class _Res:
-        power_schedule = full
+        power_schedule, dhw_power_schedule = full, []
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)
@@ -91408,7 +91382,7 @@ def _fz_cut(fault_since, frost=False):
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
         thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
-        opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
+        opt_config=SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
     _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, spawn=lambda coro, **_k: inp.hass.async_create_task(coro), frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
@@ -92309,7 +92283,7 @@ class _DsArb:
             timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
             dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
         self.params = SimpleNamespace(
-            dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=1.0,
             max_electrical_power=5.0)
         # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
         self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
@@ -92599,7 +92573,7 @@ R.check(
     f"{_ds_off_plan}",
 )
 # A later write of another slot, while the pump is off, costs the stop its off time.
-_ds_censor = _ds_gate(hook=(630, lambda c, now: setattr(c.params, "dhw_setpoint", 50.0)))
+_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_everyday_max_c=50.0)))
 R.check(
     "through the arbiter, a set-point written between the stop and the restart censors the off time; "
     "null control, the same install with no such write keeps it",
@@ -93346,7 +93320,7 @@ class _CpArb:
             timestamps=[_CP_T0], power_schedule=list(power_schedule),
             dhw_power_schedule=[0.0], optimal_setpoints=[21.0],
         )
-        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
+        self._thermal_params = _CpNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=1.0, max_electrical_power=5.0)
         self._thermal_model = _CpNS(params=self._thermal_params, curve_flow_temp=lambda _o: 34.2)
         self.entry = _pa_entry(entry_id=f"cp{id(self)}")
 
@@ -97895,10 +97869,10 @@ _dsp_fx_fed = np.asarray(_dsp_fx_sim["space_power_schedule"], float)
 _dsp_fx_expect = _dsp_fx.space.copy()
 _dsp_fx_expect[_dsp_fx_live] = (1.0 - 501.0 / 900.0) * 5.5
 _dsp_fx_at_level = _dsp_fx.opt.model.simulate_trajectory_with_dhw(
-    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx.space, "end_state": []}
+    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx.space, "trail": None}
 )
 _dsp_fx_at_avail = _dsp_fx.opt.model.simulate_trajectory_with_dhw(
-    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx_expect, "end_state": []}
+    **{**_dsp_fx_sim, "space_power_schedule": _dsp_fx_expect, "trail": None}
 )
 R.check(
     "fixed-speed: the published room trajectory is the simulation at "

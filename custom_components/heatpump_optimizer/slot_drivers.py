@@ -21,9 +21,12 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
+from dataclasses import replace
+
 from .drift import utc_shift
 from .payload import REASON_LATER_FLOOR, REASON_SCHEDULED
 from .thermal_model import channel_heating_steps
+from .zone_solver import zone_away_drops, zone_configs
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationResult
@@ -119,15 +122,6 @@ def scored(objective: Callable[..., float], *plan: Any) -> PlanScore:
     return terms[0]
 
 
-def _plan_score(
-    total: float, shared: Mapping[str, float], penalty: float, pull: float,
-    below: Mapping[tuple[str, str], float], held: dict[str, tuple[np.ndarray, np.ndarray]],
-) -> PlanScore:
-    return PlanScore(
-        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
-                **below, ("ceiling", ""): penalty - sum(below.values())}, held)
-
-
 def zone_scores(
     comfort: Callable[..., tuple[float, float]], temps: Mapping[str, np.ndarray], two_zone: bool,
     floors: np.ndarray, ceilings: np.ndarray, shared: Mapping[str, float], total: float,
@@ -136,33 +130,44 @@ def zone_scores(
     minimum and the rest, all of it priced by ``comfort``, the objective's own.
 
     A zone's share is the penalty with no ceiling and every other zone resting
-    on its minimum, where it owes nothing.
+    on its minimum, where it owes nothing. Two-dimensional ``floors`` carry
+    one row per zone group, so every entry in ``temps`` is scored by its own
+    row regardless of its id.
     """
-    zones = [zone for zone in temps if (zone != "house") == two_zone]
-    resting = np.concatenate([floors[:1], floors])
+    if floors.ndim == 2:
+        zones = list(temps)
+        resting = {zone: np.concatenate([f[:1], f]) for zone, f in zip(zones, floors)}
+        held = {zone: (temps[zone][1:], f) for zone, f in zip(zones, floors)}
+    else:
+        zones = [zone for zone in temps if (zone != "house") == two_zone]
+        floor_rest = np.concatenate([floors[:1], floors])
+        resting = {zone: floor_rest for zone in temps}
+        held = {zone: (temps[zone][1:], floors) for zone in zones}
     penalty, pull = comfort(*temps.values(), floors, ceilings)
     below = {
-        (FLOOR, zone): comfort(*(t if z == zone else resting for z, t in temps.items()), floors, np.full_like(floors, np.inf))[0]
+        (FLOOR, zone): comfort(*(t if z == zone else resting[z] for z, t in temps.items()), floors, np.full_like(floors, np.inf))[0]
         for zone in zones
     }
-    return _plan_score(total, shared, penalty, pull, below, {zone: (temps[zone][1:], floors) for zone in zones})
+    return PlanScore(
+        total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
+                **below, ("ceiling", ""): penalty - sum(below.values())},
+        held)
 
 
-def group_scores(
-    comfort: Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[float, float]],
-    groups: Sequence[str], air: np.ndarray, floors: np.ndarray, ceilings: np.ndarray,
+def score_groups(
+    comfort_batch: Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
+    groups: Sequence[Any], zone_air: np.ndarray, floors: np.ndarray, ceilings: np.ndarray,
     shared: Mapping[str, float], total: float,
 ) -> PlanScore:
-    """``zone_scores`` for ``[K, n + 1]`` group air and ``[K, n]`` bounds, one minimum row per ``group_id``."""
-    resting = np.concatenate([floors[:, :1], floors], axis=1)
-    penalty, pull = comfort(air[None], floors, ceilings)
-    no_ceiling = np.full_like(floors, np.inf)
-    below = {
-        (FLOOR, group): comfort(
-            np.where(np.arange(len(groups))[:, None] == k, air, resting)[None], floors, no_ceiling)[0]
-        for k, group in enumerate(groups)
-    }
-    return _plan_score(total, shared, penalty, pull, below, {group: (air[k, 1:], floors[k]) for k, group in enumerate(groups)})
+    """``zone_scores`` for zone groups whose comfort pricing takes ``[1, K, n + 1]``."""
+    def _comfort(*rows_and_bounds: np.ndarray) -> tuple[float, float]:
+        penalty, pull = comfort_batch(
+            np.stack(rows_and_bounds[:-2], axis=0)[None], rows_and_bounds[-2], rows_and_bounds[-1])
+        return float(penalty[0]), float(pull[0])
+
+    return zone_scores(
+        _comfort, {group.group_id: zone_air[k] for k, group in enumerate(groups)},
+        True, floors, ceilings, shared, total)
 
 
 class RunWhy(NamedTuple):
@@ -173,6 +178,40 @@ class RunWhy(NamedTuple):
     rises: dict[tuple[str, str], float]
     #: The minimum the run is for, where that is what rises most.
     floor: WhyNowFloor | None
+
+
+def away_floor_drops(
+    config: Any, step_hours: np.ndarray, times: list[datetime],
+    away_floor_drop_c: float | None,
+) -> np.ndarray | None:
+    """Per step, the floor the away setback and the holiday profile took off.
+
+    The setback arrives as one figure (``SolveLimits.away_floor_drop_c``),
+    owed by every step before ``away_until`` where the plan reaches a return.
+    The holiday calendar reaches the solve through ``get_temp_bounds``. It
+    keys the day/night split on the holiday profile's hours and lowers the
+    floor to a holiday target below it. Its drop is that floor against the
+    one the same instant has on a working day. None when neither applies.
+    With zone groups each has a row of its own, against its own floor.
+    """
+    if config.zones:
+        rows = [away_floor_drops(replace(own, zones=()), step_hours, times, drop)
+                for own, drop in zip(zone_configs(config), zone_away_drops(config, away_floor_drop_c))]
+        return None if rows[0] is None else np.array(rows)
+    hol = config.holiday_dates
+    on_holiday = [bool(hol) and t.date() in hol for t in times]
+    if away_floor_drop_c is None and not any(on_holiday):
+        return None
+    regular = replace(config, holiday_dates=frozenset())
+    return np.array([
+        (max(0.0, float(away_floor_drop_c or 0.0))
+         if config.away_until is None or config.in_force_at(t) is not config else 0.0) + (
+            max(0.0, regular.in_force_at(t).get_temp_bounds(hour, when=t)[0]
+                - config.in_force_at(t).get_temp_bounds(hour, when=t)[0])
+            if held else 0.0
+        )
+        for hour, t, held in zip(step_hours, times, on_holiday)
+    ])
 
 
 def _first_run(heats: list[bool]) -> range | None:

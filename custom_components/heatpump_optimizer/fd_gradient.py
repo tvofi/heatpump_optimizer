@@ -27,14 +27,15 @@ def run_once(
     The answers are stored under that function, one solve's objective closure,
     and die with it. The key holds what a partial binds, ``x0`` and every setting.
     What the closure reads besides must stay constant while it lives. A caller
-    that cannot promise that passes no ``batch``.
+    that cannot promise that passes no ``batch``. A start's own view of a batch
+    beside others (``lockstep.run_together``) counts as the batch it ``asks``.
     """
     if batch is None:
         return minimize(fun, x0, **settings)
-    func: Any = batch
+    func: Any = getattr(batch, "asks", batch)
     bound: Any = None
-    if isinstance(batch, partial):
-        func, bound = batch.func, (batch.args, batch.keywords)
+    if isinstance(func, partial):
+        func, bound = func.func, (func.args, func.keywords)
     done = _DESCENTS_RUN.setdefault(func, {})
     key = sha256(pickle.dumps((bound, x0, settings))).digest()
     if key not in done:
