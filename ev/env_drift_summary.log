@@ -1,0 +1,22 @@
+cpu: Intel(R) Xeon(R) CPU @ 2.00GHz (avx512f avx512dq avx512cd avx512bw avx512vl)
+env: OPENBLAS_CORETYPE=Haswell
+claims-only vs b1664ef07e3fa44f15db86339a46a1a063e71bfd: ok (rc=0)
+claim_version_error: None
+may_drift_error: None
+shape_claim_error: None
+may_drift_coverage_error: None
+check_claims_hygiene: None
+stamp_claims_error: None
+claimed_drift.txt: STAMP=11.3.2 UNIQUE_CLAIMS=55 TOTAL_LINES=55 DUPS={}
+branch capture: 57 scenarios in 357.8s (valve_storage_small_tank 142.4s)
+baseline capture (b1664ef0): 57 scenarios in 217.3s (valve_storage_small_tank 80.7s)
+config_flow: byte-identical to b1664ef0
+MAY-DRIFT direct_flow_carnot: 387 leaves moved, judged_diffs=[] (baseline_cost 119.921163 -> 119.921163)
+TOTAL_CLAIMED_LINES=55
+unclaimed=0
+claimed_hits=55
+stale=0
+fixture_staleness: 57 compared, 1 float-free exact, 0 structural, 56 value-only (38941 leaves), failed=0
+confidence_margins: baseline_cost 124.869053 -> 124.893586 (404 leaves)
+fuse_guard: baseline_cost 124.869053 -> 124.893586 (467 leaves), predictive_info dhw_floor_breach_c None -> 0.419, dhw_floor_breach_causes None -> ['idle_fuse']
+valve_upper_direct_slab: live baseline_cost 126.300702 -> 127.762174 (up) vs claim text down (126.301 -> 126.207)

@@ -1,0 +1,4 @@
+ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 9647 line(s) added since 4b559714ef6e judged, 0 refused (rc=0)
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 4b559714ef6e (rc=0)
+PY_COMPILE_OK (tests/stress.py, tests/env_drift.py, tests/entities.py, tests/features_model.py)
+RC4183_CHECK_OK: True

@@ -1,0 +1,4 @@
+winter: init=(22.0000,21.0000) held=(26.4769,21.0000) res_end=(21.0009,17.0860) raw=23.2800 base_same=96.1364 base_def=88.9623 cop_end=2.0319 (marg=2.0319) credit=-25.5380 net=48.8180 < 96.1364 True
+winter_extreme: init=(22.0000,21.0000) held=(26.4769,21.0000) res_end=(23.0354,17.3382) raw=41.4000 base_same=180.5603 base_def=170.3501 cop_end=2.0319 (marg=2.0319) credit=-31.7925 net=73.1925 < 180.5603 True
+shoulder: init=(22.0000,21.0000) held=(23.0325,21.0000) res_end=(23.3461,21.0000) raw=4.5726 base_same=5.0662 base_def=3.9570 cop_end=3.7414 (marg=3.7414) cop_mean=3.4125 p_end=0.8000 d_slab=+1.0458 d_room=-0.3189 dE_tot=+2.0402 credit=+0.4362 net=4.1364 < 5.0662 True (at cop_mean: net=4.0943 < 5.0662 True)
+flat: init=(22.0000,21.0000) held=(26.4769,21.0000) res_end=(26.8125,19.4816) raw=68.5991 base_same=92.5827 base_def=78.2310 cop_end=2.0319 (marg=2.0319) credit=-7.9812 net=76.5804 < 92.5827 True

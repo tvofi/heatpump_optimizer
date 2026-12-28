@@ -1,0 +1,12 @@
+origin_main=b94d5b453d8fe8f802266602f403484c6741490f
+head=c1787e589087af995bcca2d2b505d379509fe024
+merge_base=4b559714ef6ed1d2aa1876036241ed89a947bfb3
+LEDGER-MERGE: resolved tests/structure_budgets.json (module_excess_loc: 18777)
+LEDGER-MERGE: resolved tests/closures.json (closures/inert_reads sets)
+tree=691d7a5a9b92c6a044aeb34951128456c379a638
+100644 104166b9331fb45e1631ce2daf6f7d1fcd3457b3 1 tests/features_frozen_budgets.json (lines: 105525)
+100644 de4193b2194f7672e8210ccd5b869db6fe19c96c 2 tests/features_frozen_budgets.json (lines: 105357)
+100644 8705059b14df87f45920586266e17fbe00ff7334 3 tests/features_frozen_budgets.json (lines: 105459)
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+rc=1
+b1664ef07e3fa44f15db86339a46a1a063e71bfd vs head: tree=d3ec883ae14789d30673e8273e641b0814b96995 rc=0

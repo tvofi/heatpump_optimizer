@@ -1,0 +1,4 @@
+CARRY: 41 carry file(s) (dev/programme/carries/carry-<issue>.json)
+TOTAL: 0 error(s) across 42 file(s)
+self-tests: FIXTURE, COUNTS, GUARD, EXCLUDE, LOCATE, ISSUELESS, ROSTER, CARRY, CONTROL, LEGACY-CONTROL, LEGACY-LISTED-CLEAN, TREEREV, PLAYBOOK, REPIN ok
+BRIEF_LINT_RC=0
