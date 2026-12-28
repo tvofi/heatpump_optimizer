@@ -1,0 +1,260 @@
+==================== R12-FRICTION-CI-RED.md ====================
+# R12-FRICTION-CI-RED: `ci-red` review blocks across the Round 12 window (#3656)
+
+Follows `R11-FRICTION-RED-AT-REVIEW.md`. Measured from the governance cron
+friction ledger on #3656 across `dca835c1354b63bba7d9bed71309c0c2dea0c132..origin/main`
+and the two trailing release windows (`v11.0.7..origin/main`, `v11.0.9..origin/main`).
+
+## 1. The count
+
+- Full rolling window (`dca835c1..origin/main`): **5 distinct PRs / 6 entries**
+  (threshold 3).
+- Trailing windows (`v11.0.7..origin/main` and `v11.0.9..origin/main`):
+  **0 distinct PRs / 0 entries** in both consecutive windows (below threshold 3).
+
+## 2. Cause
+
+Two mechanisms drove the 5 early-round `ci-red` blocks:
+1. Dispatching a reviewer before required CI checks completed or without checking
+   whether an owed red already existed on the head (`dev/audit/rca/r12-early-red/`).
+2. Stale `claims-for:` or `tests/closures.json` drift introduced by concurrent
+   merges to `main` between handoff and review.
+
+## 3. Process state
+
+**(c)** — `fix-review.md` and `standing-dispatch.md` existed and were followed,
+but pre-dispatch checks did not short-circuit on already-red required checks until
+the early-red guard landed mid-round.
+
+## 4. Class search
+
+Checked `dev/audit/rca/r12-early-red/reading.txt` and trailing friction comments
+on #3656. Both `v11.0.7..origin/main` and `v11.0.9..origin/main` read `0` PRs
+(`0` entries), confirming the mid-round dispatch/CI-receipt workflow eliminated
+the recurrence.
+
+## 5. Cost test (wall-clock per occurrence, over a release cycle)
+
+- Observed recurrence in the last two release windows: `P(recurrence) = 0 / 2 = 0.0`
+  per release cycle (down from `5 / 10 = 0.5` across the earlier 10 cycles).
+- Standing cost of an additional gating refusal beyond the existing early-red
+  guard and required-check check in `merge_pr.sh`: ~5–15 s per PR run (~10–25 min
+  per release cycle across ~100 PRs) plus induced false-block rework.
+- `cost(countermeasure, recurring) > cost(defect) x P(recurrence) (= 0)`.
+
+## 6. Countermeasure
+
+**Recorded refusal (no additional countermeasure).** The existing early-red
+dispatch check and pre-merge required-check gate reduced `ci-red` to `0` across
+two consecutive release windows (`v11.0.7`, `v11.0.9`), satisfying the closeout
+criterion for #3656.
+==================== R12-FRICTION-CLOSEOUT.md ====================
+# R12-FRICTION-CLOSEOUT: Round 12 closing re-measurement for #3313, #3369, and #4980
+
+Closing re-measurement for the three friction keys that already have dedicated
+Round 12 RCA records in `dev/audit/rca/`:
+
+- **#3313** (`class-open`) -> follows `dev/audit/rca/R12-FRICTION-CLASS-OPEN.md`
+- **#3369** (`other (untaught) (family)`) -> follows `dev/audit/rca/R12-FRICTION-UNTAUGHT.md`
+- **#4980** (`dev/governance/rules/gate-scoping.md`) -> follows `dev/audit/rca/R12-FRICTION-gate-scoping.md` (#4792)
+
+Measured from the governance cron friction ledger across
+`dca835c1354b63bba7d9bed71309c0c2dea0c132..origin/main` and the trailing release
+windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
+
+## 1. #3313 (`class-open`)
+
+- **Count**: `5` PRs / `5` entries in `dca835c1..origin/main` (down from `56/70`
+  in R11 Window A); trailing windows `v11.0.6` (`1`), `v11.0.7` (`0`), `v11.0.9`
+  (`1`) — three consecutive windows below threshold 3.
+- **Cause & process state**: **(c)** as established in `R12-FRICTION-CLASS-OPEN.md`
+  (hand-written predicate domains narrower than the stated claim).
+- **Cost test**: trailing recurrence `<= 1` PR/window (`~0.67` PR/cycle) across
+  unrelated syntax shapes; a generic static scanner has `0` common AST target and
+  non-zero maintenance/false-positive cost, so `cost(countermeasure, recurring) >
+  cost(defect) x P(recurrence)`.
+- **Outcome**: recorded refusal (no additional countermeasure), closing #3313.
+
+## 2. #3369 (`other (untaught) (family)`)
+
+- **Count**: `6` PRs / `6` entries in `dca835c1..origin/main` (carried from the
+  pre-fix half of the rolling window); trailing windows `v11.0.6` (`1`), `v11.0.7`
+  (`0`), `v11.0.9` (`0`) — three consecutive windows below threshold 3, with two
+  consecutive windows at `0`.
+- **Cause & process state**: **(b)** as established in `R12-FRICTION-UNTAUGHT.md`
+  (no step checked the verdict word at posting).
+- **Cost test**: `R12-FRICTION-UNTAUGHT.md` landed `code-defect` + `--verdict-class`
+  refusal at posting (`<0.05 s/verdict`, vs `~10 min/occurrence` triage noise
+  across 37 R11 PRs).
+- **Outcome**: `R12-FRICTION-UNTAUGHT.md` stated "#3369 stays open until one
+  weekly window after this change reads below three." Three consecutive windows
+  (`1`, `0`, `0`) satisfy that exit criterion, closing #3369.
+
+## 3. #4980 (`dev/governance/rules/gate-scoping.md`)
+
+- **Count**: `3` PRs / `4` entries in `dca835c1..origin/main` (down from `6/11`
+  in `v10.4.22..771c3df7` covered by `R12-FRICTION-gate-scoping.md`).
+- **Cause & process state**: **(d)** for `derive_closures.sh --single
+  tests/entities.py` outgrowing the 1800 s gate lease (and non-friction
+  `PREPR_SKIP_CLOSURES` disclosures per `R12-FRICTION-gate-scoping.md` §2).
+- **Cost test**: `6.3 min/cycle` wasted on lease-exceeding `--single` runs vs
+  `<0.01 s/run` for `ci_predict.py` / `prepr.sh` lease-cap routing (passes);
+  refusing prose disclosures fails the cost test (refused).
+- **Outcome**: the proposed countermeasure from `R12-FRICTION-gate-scoping.md` §5
+  is implemented in #4961 (P849: `tools/pr/ci_predict.py` + `tools/pr/prepr.sh`
+  route lease-exceeding scripts to `closures-autofix`), closing #4980.
+==================== R12-FRICTION-FIXER-MD.md ====================
+# R12-FRICTION-FIXER-MD: `dev/governance/roles/fixer.md` friction in Round 12 (#4979)
+
+Follows `R11-FRICTION-FIXER-MD.md`. Measured from the governance cron friction
+ledger on #4979 across `dca835c1354b63bba7d9bed71309c0c2dea0c132..origin/main`.
+
+## 1. The count
+
+- Window `dca835c1..origin/main`: **3 distinct PRs / 4 entries** (at threshold 3;
+  down from **46 PRs / 87 entries** in Round 11, a 93% reduction).
+
+## 2. Cause
+
+As established in `R11-FRICTION-FIXER-MD.md` §2, `dev/governance/roles/fixer.md`
+is a bucket key covering the entire fixer contract. The remaining 3 PRs in
+Round 12 logged friction against two specific steps:
+1. Local `--pin-killed` runs timing out or running slow drivers (`tests/entities.py`,
+   `tests/features.py`) before the targeted changed-scope driver.
+2. Stale `tests/closures.json` / `PREPR_SKIP_CLOSURES` disclosures during
+   high-concurrency batch rebases.
+
+## 3. Process state
+
+**(d)** — `fixer.md` and `ci-autofix.md` were sound on smaller closures, but
+multi-group Round 12 batches expanded the closure driver set faster than a single
+seat timeout could baseline all drivers sequentially.
+
+## 4. Class search
+
+Checked `tools/pr/ci_predict.py`, `tools/pr/prepr.sh`, and `tools/audit/seat/`
+on `origin/main` and #4961 (P849). #4961 updates `ci_predict.py` and `prepr.sh`
+so lease-exceeding scripts route to `closures-autofix` instead of instructing a
+seat to run an unfinishable local `--single` command, and `mutation_table.py
+--scope changed --driver <targeted>` bounds local pinning to the changed driver.
+
+## 5. Cost test (wall-clock per occurrence, over a release cycle)
+
+- Defect cost: ~30–60 min wasted seat runtime when a seat runs a full-closure
+  baseline that exceeds its timeout; at 3 PRs over ~10 cycles (`0.3/cycle`),
+  expected cost `~9–18 min/cycle`.
+- Standing cost of #4961 P849 (`ci_predict.py` / `prepr.sh` lease-cap routing):
+  `<0.01 s` per invocation (one comparison against already-read `closures_recorded`
+  seconds).
+- `<0.01 s/run < 9–18 min/cycle`: passes. Adding a prose-lint refusal on the
+  bucket key itself fails the cost test (0 defect prevented, false-positive risk).
+
+## 6. Countermeasure
+
+Addressed by #4961 (P849: lease-cap routing in `ci_predict.py` / `prepr.sh`) and
+targeted `--driver` pinning. No new refusal on the bucket key is added, closing
+#4979.
+==================== R12-FRICTION-HARNESS.md ====================
+# R12-FRICTION-HARNESS: `harness` review blocks in Round 12 (#4978)
+
+Follows `R10-RCA-HARNESS-FRICTION.md`. Measured from the governance cron
+friction ledger on #4978 across `dca835c1354b63bba7d9bed71309c0c2dea0c132..origin/main`.
+
+## 1. The count
+
+- Window `dca835c1..origin/main`: **3 distinct PRs / 4 entries** (at threshold 3;
+  down from **15 PRs / 23 entries** in Round 10 `v7.0.0..origin/main`).
+
+## 2. Cause
+
+Three distinct PRs hit reviewer `harness` blocks in the Round 12 batch wave:
+1. A fixer harness did not reproduce the finder harness perturbation or omitted
+   the null-control arm required by `fixer.md` step 6.
+2. Live-header or BLAS/thread pin drift in `dev/audit/harnesses/` escaped local
+   checks because `tests/harness_headers.py` previously globbed only
+   `dev/audit/rounds/round*/D*/*.py` (#4632, fixed in #4963).
+
+## 3. Process state
+
+**(c)** — `fixer.md` and `tests/harness_headers.py` existed and ran, but
+`harness_headers.py` omitted `dev/audit/harnesses/*.py` from `_live_candidates()`
+and did not catch fixer-harness header drift before review.
+
+## 4. Class search
+
+Audited `tests/harness_headers.py` (fixed in #4963 to scan both
+`dev/audit/rounds/round*/D*/*.py` and `dev/audit/harnesses/*.py` with
+`LIVE_HEADER_RE`) and `tools/audit/classes/p11_write_record.py` (`--controls`
+enforcement in #4963).
+
+## 5. Cost test (wall-clock per occurrence, over a release cycle)
+
+- Defect cost: ~20 min reviewer + fixer turnaround per `harness` block; at 3 PRs
+  over ~10 release cycles in `dca835c1..origin/main`, `P(recurrence) = 0.3/cycle`,
+  expected cost `~6 min/cycle`.
+- Standing cost of #4963 `_live_candidates()` extension in `tests/harness_headers.py`:
+  `<0.2 s` per test run (`<1 min/cycle`).
+- `0.2 s/run < 6 min/cycle`: passes for the #4963 fix. No additional refusal
+  passes the cost test for the remaining semantic perturbation-choice blocks
+  (which require reviewer judgement and have no static syntax to scan).
+
+## 6. Countermeasure
+
+The structural half is fixed in #4963 (`tests/harness_headers.py` `_live_candidates`
+covering `dev/audit/harnesses/*.py` + `p11_write_record.py --controls`). No
+further refusal is added; semantic harness quality remains the reviewer seat
+gate per `fix-review.md`, closing #4978.
+==================== R12-FRICTION-HEAD-MOVED.md ====================
+# R12-FRICTION-HEAD-MOVED: re-verifications after a `merge` verdict (#3961)
+
+Follows `R11-FRICTION-HEAD-MOVED.md`. Measured from the governance cron friction
+ledger on #3961 across `dca835c1354b63bba7d9bed71309c0c2dea0c132..origin/main`
+and the trailing release windows (`v11.0.2`, `v11.0.7`, `v11.0.9`).
+
+## 1. The count
+
+- Full rolling window (`dca835c1..origin/main`): **19 distinct PRs / 22 entries**
+  (down from **87 PRs / 147 entries** in Round 11 Window A, a 78% reduction in
+  PRs and 85% reduction in re-verifications).
+- Trailing windows: `v11.0.2..origin/main`: **1 PR / 1 entry**;
+  `v11.0.7..origin/main`: **1 PR / 1 entry**;
+  `v11.0.9..origin/main`: **2 PRs / 2 entries** — all three below threshold 3.
+
+## 2. Cause
+
+As established in `R11-FRICTION-HEAD-MOVED.md` §2, 142 of 147 prior head moves
+were merges of `origin/main` (or bot autofix commits) into an already-reviewed
+PR branch while waiting in the merge queue. Each `main` merge changes the head
+SHA; even when the PR own diff (`git diff merge-base...HEAD`) is unchanged, a
+merge commit that edits `claimed_drift.txt` or resolves a conflict forces a
+re-verification round.
+
+## 3. Process state
+
+**(d)** — the verdict-carry rule (`fix-review.md`: a verdict carries while the
+PR own diff is unchanged) was sound, but high-concurrency batch merges to `main`
+invalidated `claims-for:` and shared ratchet/closure files underneath open PRs.
+
+## 4. Class search
+
+Checked all open Round 12 PRs and `dev/programme/rosters/wave-r12-groups.json`.
+The remaining `head-moved (rework)` entries cluster around claim-bearing PRs
+queued across a version stamp and shared `tests/closures.json` /
+`tools/ci/selftest_closures.json` edits.
+
+## 5. Cost test (wall-clock per occurrence, over a release cycle)
+
+- Defect cost: median ~15–25 min reviewer + CI re-run per avoidable re-review;
+  trailing frequency `1–2` PRs/window (~20–40 min/cycle).
+- Countermeasure: `R12-OWNER-MERGE-METHODS` (`PR-MM`) + `verdict-carry` on
+  unchanged own-diff + batching `v11.3.3` claim refreshes into a single pass.
+  Standing cost: `0 s` per PR run (eliminates redundant re-reviews rather than
+  adding a check).
+- `0 s < 20–40 min/cycle`: passes.
+
+## 6. Countermeasure
+
+Addressed by `R12-OWNER-MERGE-METHODS` (merge-train overlap & verdict-carry
+handling) and single-pass `claims-for:` refresh at stamp boundaries. No new
+refusal is added; trailing windows `v11.0.2` (1), `v11.0.7` (1), and `v11.0.9`
+(2) are all below threshold 3, closing #3961.

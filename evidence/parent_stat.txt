@@ -1,0 +1,12 @@
+commit 117aa5a0236fa8b03bb17b2216ee42305707b340
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 16:57:23 2026 +0000
+
+    docs(rca): add Round 12 closeout friction RCAs (#3313, #3369, #3656, #3961, #4978, #4979, #4980)
+
+ dev/audit/rca/R12-FRICTION-CI-RED.md     | 49 +++++++++++++++++++++++++++++
+ dev/audit/rca/R12-FRICTION-CLOSEOUT.md   | 54 ++++++++++++++++++++++++++++++++
+ dev/audit/rca/R12-FRICTION-FIXER-MD.md   | 50 +++++++++++++++++++++++++++++
+ dev/audit/rca/R12-FRICTION-HARNESS.md    | 49 +++++++++++++++++++++++++++++
+ dev/audit/rca/R12-FRICTION-HEAD-MOVED.md | 53 +++++++++++++++++++++++++++++++
+ 5 files changed, 255 insertions(+)

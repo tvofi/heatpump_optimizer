@@ -1,0 +1,6 @@
+usage: fold_ledger.py [-h] [--root ROOT] [--round ROUND] [--dry-run]
+                      [--ledger LEDGER] [--judge JUDGE] [--ref REF]
+                      [--instances] [--self-test]
+                      [{fold,check,refresh,sync,yield}]
+fold_ledger.py: error: a mode (fold --round N, check, refresh, sync or yield) or --self-test
+EXIT=2

@@ -1,0 +1,9 @@
+commit 603d84b4a04dea31826129d2213e567568f854ad
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 17:11:47 2026 +0000
+
+    docs(rca): add R12-OWNER-BUG-CAUSE census and link R12-OWNER-PROCESS-FLOW-OVERHAUL
+
+ dev/audit/rca/R12-OWNER-BUG-CAUSE.md             | 54 ++++++++++++++++++++++++
+ dev/audit/rca/r11-process-flow-shipped-defect.md |  1 -
+ 2 files changed, 54 insertions(+), 1 deletion(-)
