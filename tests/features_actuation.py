@@ -9142,4 +9142,25 @@ R.check(
     f"{_af_ps!r}",
 )
 
+
+# 12. Boundary killers for exact heating floor (>= vs >) and negative FEEDBACK_DOWN_K clamp
+def _af_chk_floor_and_neg_clamp():
+    c_probe = _af_coord(water=25.0, entity_min=15.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    floor_eq = _ca_pa._heating_floor_c(c_probe.arbiter_inputs(2.0))[0]
+    c_eqf = _af_coord(water=floor_eq, entity_min=15.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
+    h_eqf = _ca_pa.ArbiterState()
+    _ca_pa._feedback(h_eqf, c_eqf.arbiter_inputs(2.0), _AF_T0, 40.0, True)
+    hneg = _ca_pa.ArbiterState()
+    recn = hneg.feedback = _ca_pa.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
+    _ca_pa._learn_offset(hneg, recn, _AF_T0 + timedelta(minutes=3), 2.5)
+    return h_eqf.feedback.ask_k, round(hneg.offset_k, 4)
+
+
+_af_fn = _af_try(_af_chk_floor_and_neg_clamp)
+R.check(
+    "boundary killers: ask_k kept at exact heating floor (level == floor) and negative ask clamped to -FEEDBACK_DOWN_K",
+    _af_fn == (1.0, -0.18),
+    f"{_af_fn!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
