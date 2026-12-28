@@ -1,0 +1,11 @@
+{
+  "id": "r12-post1500-w2-ci-pr-mm-v2",
+  "kind": "ciproxy",
+  "role": "ciproxy",
+  "pr": "pr-mm",
+  "ref": "refs/heads/handoff/r12-owner-merge-methods",
+  "head": "b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt": "Stand-in CI receipt for PR-MM at b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce: run tests/structure.py, tests/closure.py no-copies, node tools/policy/policy_lint.mjs, node tools/policy/policy_lint.mjs --budgets, node tools/policy/brief_lint.mjs, node tools/policy/rules_sync.mjs --check, python3 -I tools/audit/seat/selftest_wiring.py --check, python3 -I tools/audit/seat/batch_build.py --self-test, python3 -I tools/audit/seat/roster_sync.py --self-test, python3 -I tools/audit/seat/postmerge.py --self-test, python3 -I tools/audit/seat/plan_page.py --self-test, python3 -I tools/audit/seat/merge_train.py --self-test, and push a fresh ORPHAN commit (git checkout --orphan) containing ONLY ciproxy.json (\"head\": \"b3f00d856d76548f0a6dd31e9e88a9f12c26e7ce\") to refs/heads/probe/ci-pr-mm-v2-b3f00d85 (--force).",
+  "created_at": "2026-12-28T16:33:17Z"
+}

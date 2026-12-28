@@ -1,0 +1,11 @@
+{
+  "id": "r12-post1500-w2-rev-4951-r3",
+  "kind": "fix-review",
+  "role": "fix-review",
+  "pr": "4951",
+  "ref": "refs/heads/handoff/r12-pr4951-stack-r3",
+  "head": "34912ffebbe6f72f180a0c756a88a5ed23b74fe6",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt": "Delta fix-review over 67de17c30c6f..34912ffebbe6f72f180a0c756a88a5ed23b74fe6 against origin/probe/rev-4951-r2-7e8b83d1 verifying dhw_charges.py/hold_steps.RETURN_DEL.417f1ed9.json removal and mutation_table.py clean (0 stale pins). Publish verdict.md (lowercase verdict.md!) on an orphan commit to refs/heads/probe/rev-4951-<nonce8>.",
+  "created_at": "2026-12-28T16:33:17Z"
+}
