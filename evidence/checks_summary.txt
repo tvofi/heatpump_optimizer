@@ -1,0 +1,24 @@
+head: 67de17c30c6f16f5ea4b4a11bca1f28918845335
+parent_r1: e4261c786f00a360a6ae8411ae711f7bcc11da11
+origin_main: 0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af
+merge_base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+prior_verdict: probe/rev-4951-64cbc82b (03617df8c39391ed418ac5d01239442279f05c2a)
+VERSION / manifest.json / RELEASE_NOTES.md: untouched vs merge-base (11.3.2 / ## v11.3.2)
+git diff --check e4261c786f00..67de17c30c6f: clean (0 lines)
+dev/governance/roles/ diff (merge-base...origin/main): empty
+tests/features_frozen_budgets.json: lines=105459, tests/features.py=105457
+tests/typing_ruler.py --mypy (mypy 2.4.1, homeassistant-stubs 2026.9.3): ALL 9 typing-ruler checks PASSED (rc=0, errors=0, type_ignores=0)
+tests/structure.py: STRUCTURE RATCHET PASSED (25/25; class_excess_loc 15207, max_class_loc 6517, module_excess_loc 19503, coordinator_multiassigned_attrs 87, seam_cut_total 397; rc=0)
+tests/guard_pins.py (PYTHONPATH=tests/hastub): ALL 670 GUARD PIN CHECKS PASSED (rc=0)
+tests/closure.py no-copies: closure: no test file defines a symbol production also defines (rc=0)
+tests/env_drift.py --claims-only: claims hygiene: origin/main ok (rc=0)
+mutation_ledger staleness scan (killed_by/**/*.json): coordinator.py 0/920, mixing_valve.py 0/20, dhw_charges.py 1/96, total 1 stale across repo: tests/mutation_ledger/killed_by/dhw_charges.py/hold_steps.RETURN_DEL.417f1ed9.json
+mutation_table.completeness_problems: count=1 (dhw_charges.py:hold_steps RETURN_DEL 417f1ed9; tests/mutation_table.py:4573-4579 refuses with rc=1)
+tools/pr/ci_predict.py --base origin/main --only mutants: no red predicted against 4b559714ef6e (rc=0)
+tools/pr/ci_predict.py --base origin/main --only under-scoped: no red predicted against 4b559714ef6e (rc=0)
+tools/pr/ci_predict.py --base origin/main --only orphans: no red predicted against 4b559714ef6e (rc=0)
+tools/pr/ci_predict.py --base origin/main --only layout: no red predicted against 4b559714ef6e (rc=0)
+tools/pr/ci_predict.py --base origin/main --only mutation: 1 predicted red(s) on ledger (STALE PIN dhw_charges.py:hold_steps RETURN_DEL 417f1ed9); 727 ADDED UNPINNED warning sites across stack (total unpinned=1003, max_unpinned_sites=779)
+tools/pr/ci_predict.py --base origin/main --only privacy: cancelled after hanging >4m; ref_privacy.py guard on delta e4261c786f00..67de17c30c6f passed (rc=0)
+git merge-tree --write-tree origin/main HEAD: rc=1 (LEDGER-MERGE resolved tests/structure_budgets.json module_excess_loc=19482; CONTENT CONFLICTS in tests/features.py and tests/features_frozen_budgets.json)
+Not re-run in delta review: full GATE_SCOPE=auto tests/run.sh, tests/entities.py, tests/features*.py, tests/card.mjs, visual PNG re-capture, ci_predict.py wiring/agreement/no-recording/left-inert/inert-siblings

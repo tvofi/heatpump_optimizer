@@ -1,0 +1,58 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 19661 + both deltas = 19482
+  re-run the gate that owns this file before pushing
+eeeeb6eb54a5b57f7910f13e2965aa19343a31f1
+100644 a07bfd904b559a30d45c2bd2a40e2882d1bc1b64 1	tests/features.py
+100644 f2111335c29ac85acbc4a701a04a3510d445e264 2	tests/features.py
+100644 eb76cad1dadeb6808c07fd81f19b131ecc9178ab 3	tests/features.py
+100644 104166b9331fb45e1631ce2daf6f7d1fcd3457b3 1	tests/features_frozen_budgets.json
+100644 de4193b2194f7672e8210ccd5b869db6fe19c96c 2	tests/features_frozen_budgets.json
+100644 8705059b14df87f45920586266e17fbe00ff7334 3	tests/features_frozen_budgets.json
+
+Auto-merging custom_components/heatpump_optimizer/duty_switch.py
+Auto-merging custom_components/heatpump_optimizer/pump_arbiter.py
+Auto-merging custom_components/heatpump_optimizer/strings.json
+Auto-merging custom_components/heatpump_optimizer/translations/da.json
+Auto-merging custom_components/heatpump_optimizer/translations/de.json
+Auto-merging custom_components/heatpump_optimizer/translations/en.json
+Auto-merging custom_components/heatpump_optimizer/translations/fi.json
+Auto-merging custom_components/heatpump_optimizer/translations/nb.json
+Auto-merging custom_components/heatpump_optimizer/translations/sv.json
+Auto-merging docs/configuration.md
+Auto-merging tests/doc_claims.py
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+CONFLICT (content): Merge conflict in tests/features.py
+Auto-merging tests/features_actuation.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+Auto-merging tests/plants.py
+Auto-merging tests/structure_budgets.json
+
+=== conflict hunks ===
+--- changed in both
++<<<<<<< .our
+                      "drop_run", "forget_closed", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                      "record_for", "restore_learned", "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
++=======
++                     "drop_run", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
++                     "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
++>>>>>>> .their
+     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
+     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
+     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
+@@ -93389,7 +93327,7 @@
+             timestamps=[_CP_T0], power_schedule=list(power_schedule),
+--- changed in both
++<<<<<<< .our
+  "lines": 105357,
++=======
++ "lines": 105459,
++>>>>>>> .their
+  "seam_pins": {},
+  "spans": [
+   "Input staleness watchdog (item 12)",
+merged
+  result 100644 3480a4d5f1d8a1b82cb2c3cbbe3f01f10255a3f7 tests/features_inputs.py
+  our    100644 1b263421b9aff2c56713b2d0829572a940c52c49 tests/features_inputs.py
+@@ -89,7 +89,7 @@

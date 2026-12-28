@@ -1,0 +1,5 @@
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/dhw_charges.py:hold_steps RETURN_DEL 417f1ed9: disposition names no site the inventory generates (old pin '    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0')
+... (727 ADDED UNPINNED lines omitted; see mutation_completeness.txt for counts) ...
+CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
+CI PREDICT: 727 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: 1 predicted red(s) on ledger against 4b559714ef6e -- repair before the handoff; the lines above name each arm's repair

@@ -1,0 +1,11 @@
+completeness_problems count=1
+  custom_components/heatpump_optimizer/dhw_charges.py:hold_steps RETURN_DEL 417f1ed9: disposition names no site the inventory generates (old pin '    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0')
+
+=== Live inventory sites for hold_steps & flow_needs_two_zone ===
+  custom_components/heatpump_optimizer/dhw_charges.py:hold_steps RETURN_DEL 10e8abd9 | return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+  custom_components/heatpump_optimizer/mixing_valve.py:flow_needs_two_zone BOOLOP 7431f72e | return kind == WRITE_TARGET_FLOW and not two_zone
+  custom_components/heatpump_optimizer/mixing_valve.py:flow_needs_two_zone RETURN_DEL 7431f72e | return kind == WRITE_TARGET_FLOW and not two_zone
+
+=== Unpinned count vs budget ===
+total_sites=12456 dispositions=11068 unpinned=1003
+max_unpinned_sites=779

@@ -1,0 +1,59 @@
+commit 67de17c30c6f16f5ea4b4a11bca1f28918845335
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 15:45:42 2026 +0000
+
+    test(mutation): drop stale _command_valve_target pin moved to flow_needs_two_zone
+
+diff --git a/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_valve_target.BOOLOP.ebd49933.json b/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_valve_target.BOOLOP.ebd49933.json
+deleted file mode 100644
+index 191bf7e176..0000000000
+--- a/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._command_valve_target.BOOLOP.ebd49933.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._command_valve_target BOOLOP ebd49933",
+-  "killed_by": "tests/features_cycle.py",
+-  "old": "                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.several_zones,",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kind == mixing_valve.WRITE_TARGET_FLOW or not params.several_zones,`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3."
+-}
+
+commit 00855fd15224c01adb2b8c4b8da214cb57ec4475
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 15:36:51 2026 +0000
+
+    fix(coordinator,dhw_charges): restore _live_reader fallback and drop duplicate hold_steps
+
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 0d31528806..d68e8a2324 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -4487,9 +4487,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Fold this interval's observation into the external-heat detector."""
+         ctx = getattr(self, "_ctx", self)
+         self._external_heat.config = self._external_heat_config()
+-        # The wood-furnace sensors go through the stale-aware reader: a
+-        # stalled hot probe would look like an indefinite free fire, which is
+-        # the expensive failure direction, so staleness maps to absence.
++        # The wood-furnace sensors go through the stale-aware reader: a stalled hot probe would look
++        # like an indefinite free fire, which is the expensive failure direction, so staleness maps to absence.
++        reader = reader if reader is not None else _live_reader(self)
+         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
+         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
+         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index a6bf9cd7f9..c80d38e112 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -652,12 +652,6 @@ def combi_shortfall_steps(
+     return space, dhw, status, space_of
+ 
+ 
+-def hold_steps(store: DhwStore, dt: float) -> int:
+-    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
+-    which the heating draws down within the hour."""
+-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0
+-
+-
+ def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
+     """Whether a plan's own tank reaches the disinfection temperature and holds it as the credit asks. A tank of its own
+     is held by the pump once there; a combi store has the heating's draw in the plan, so the plan must show the hold."""

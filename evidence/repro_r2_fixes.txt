@@ -1,0 +1,33 @@
+=== Defect 1: coordinator.py:4486 _update_external_heat_detection ===
+Signature: (self, reader: 'InputReader | None' = None) -> 'None'
+_live_reader count in method: 1
+_live_reader line: ['reader = reader if reader is not None else _live_reader(self)']
+Call with default reader=None: reached _live_reader (live_reader_called); invoked=True
+Call with explicit reader: reached reader.read (read_called(dhw_temp_entity)); _live_reader invoked=False
+_live_reader signature: (coord: 'Any') -> 'InputReader'
+
+=== Defect 2: dhw_charges.py hold_steps ===
+Top-level def hold_steps lines: [203]
+hold_steps source:
+def hold_steps(store: DhwStore, dt: float) -> int:
+    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
+    which the heating draws down within the hour."""
+    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+DHW_LEGIONELLA_HOLD_MINUTES: 20.0
+hold_steps(limited=False, combi=True, dt=0.25): 0
+hold_steps(limited=True, combi=False, dt=0.25): 2
+hold_steps(limited=True, combi=True, dt=0.25): 2
+hold_steps(limited=False, combi=False, dt=0.25): 0
+shows_a_cycle([50, 61, 50, 50], 60, limited=False/combi=True, dt=0.25): True
+shows_a_cycle([50, 61, 50, 50], 60, limited=True/combi=False, dt=0.25): False
+shows_a_cycle([50, 61, 61, 61], 60, limited=True/combi=False, dt=0.25): True
+
+=== AST duplicate top-level def/class scan across custom_components/heatpump_optimizer/ ===
+Non-overload duplicates: []
+Overload-only groups: [('custom_components/heatpump_optimizer/const.py', 'finite_float', [1601, 1603, 1605, 1606]), ('custom_components/heatpump_optimizer/pv.py', 'covered_share', [142, 144, 145]), ('custom_components/heatpump_optimizer/pv.py', 'paid_price', [160, 162, 165])]
+
+=== Mixing valve flow_needs_two_zone ===
+flow_needs_two_zone('flow', False): True
+flow_needs_two_zone('flow', True): False
+flow_needs_two_zone('indoor', False): False
+flow_needs_two_zone('indoor', True): False
