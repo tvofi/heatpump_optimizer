@@ -171,7 +171,7 @@ def play(name, w, rule, four_way, real_em, seed, tank, extra=(), hours=24, step_
         lo, out = float(first[1][1][i]), float(wx[0][i]); hi, goal = away.delivered_band(cfg, None, now, frozenset()); hour_goal = float(first[1][0][i])
         hp += int(q_el + q_d > .05 and not was); was = q_el + q_d > .05
         for m in range(15):
-            a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, zone_temps=list(s.T), floor_temp=lo, outdoor_temp=out)[0]
+            a = PS.space_pump_should_run(plan_heat_now=bool(heats[k]), plan_heat_next=bool(heats[min(k + 1, 95)]), curve_driven=was or abs(curve[k]) > 0.01, rails=[(t, lo) for t in s.T], outdoor_temp=out)[0]
             want = a and not (i >= i0 and stopper.holds(s, out, lo, hi, hour_goal, goal, now + timedelta(minutes=m)))
             starts += int(want and not on); on = want; stand = 0 if on else stand + 1; longest = max(longest, stand)
             s.step(on, q_el, q_d, out, float(wx[3][i]), i / 4 % 24 + m / 60, float(vt[k]) if vt is not None else set_t, 1 / 60); still += (not on) / 60

@@ -2852,7 +2852,8 @@ for _wf_name, _wf_row, _wf_want in (
 ):
     R.check(f"the coil-wood pairing, {_wf_name}", _wf_row[:2] == _wf_want, str(_wf_row))
 
-# ====================================================================R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
+# ====================================================================
+R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
 # Item (d): simulate_step's house_heat_kw drives the valve laws' emitter factor
 # (valve_store.metered_step); item (f): the slots; item (g): sysid's heat input.
 from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
@@ -4679,7 +4680,8 @@ R.check(
     "",
 )
 
-# ====================================================================R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")
+# ====================================================================
+R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")
 from heatpump_optimizer import accuracy as _nc_acc  # noqa: E402
 from heatpump_optimizer import heat_energy as _nc_he  # noqa: E402
 from heatpump_optimizer import hybrid_source as _nc_hs  # noqa: E402
