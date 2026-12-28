@@ -65,6 +65,7 @@ import argparse
 import contextlib
 import fcntl
 import json
+import math
 import os
 import shutil
 import signal
@@ -602,15 +603,38 @@ def _mark_held(lock_dir: Path, label: str) -> None:
     _held_path(lock_dir, label).touch()
 
 
+_FALLBACK_PROBE_REF_S = 22.40
+
+
 def _speed_scale() -> float:
-    """Runner-speed multiplier from HPO_PROBE_S via host_probe.py, or 1.0 when unset."""
-    if not os.environ.get("HPO_PROBE_S", "").strip():
+    """Runner-speed multiplier from HPO_PROBE_S via host_probe.py, or 1.0 when unset.
+
+    Falls back to an inline [1.0, 2.0] clamp when gate_lock.py runs standalone
+    without sibling host_probe.py / ci_ratchet.py (e.g. entities.py _gl_stub_tree).
+    """
+    raw = os.environ.get("HPO_PROBE_S", "").strip()
+    if not raw:
         return 1.0
     here = str(Path(__file__).resolve().parent)
     if here not in sys.path:
         sys.path.insert(0, here)
-    import host_probe
-    return host_probe.runner_speed_factor(host_probe.env_probe_s())
+    py = f"{sys.version_info.major}.{sys.version_info.minor}"
+    try:
+        import ci_ratchet
+        import host_probe
+    except ImportError:
+        try:
+            val = float(raw)
+        except ValueError:
+            return 1.0
+        if not math.isfinite(val) or val <= 0.0:
+            return 1.0
+        return min(max(val / _FALLBACK_PROBE_REF_S, 1.0), 2.0)
+    probe_s = host_probe.env_probe_s()
+    refs = dict(ci_ratchet.PROBE_REFERENCE_S)
+    if py not in refs:
+        refs[py] = _FALLBACK_PROBE_REF_S
+    return host_probe.runner_speed_factor(probe_s, py_version=py, reference_s=refs)
 
 
 def wait_bound_for(scope_run: str) -> float:
@@ -1439,16 +1463,20 @@ def _wait_cases(g) -> list[tuple[str, bool, str]]:
             recorded = _recorded_seconds("tests/stress.py")
             unnamed = root / "scope.unnamed"
             unnamed.write_text("tests/not_a_recorded_script.py\n")
-            out.append(("the bound is the recorded duration, else LEASE_SECONDS",
-                        recorded is not None and wait_bound_for(str(stress)) == recorded
-                        and wait_bound_for(str(unnamed)) == LEASE_SECONDS,
-                        f"recorded={recorded}"))
             saved_probe = os.environ.get("HPO_PROBE_S")
             try:
+                os.environ.pop("HPO_PROBE_S", None)
+                bound_stress = wait_bound_for(str(stress))
+                bound_unnamed = wait_bound_for(str(unnamed))
                 import ci_ratchet as _cr
-                _ref = _cr.PROBE_REFERENCE_S[f"{sys.version_info.major}.{sys.version_info.minor}"]
+                _ref = _cr.PROBE_REFERENCE_S.get(
+                    f"{sys.version_info.major}.{sys.version_info.minor}",
+                    _FALLBACK_PROBE_REF_S,
+                )
                 os.environ["HPO_PROBE_S"] = f"{_ref * 2.0:.2f}"
                 scaled = wait_bound_for(str(stress))
+                os.environ["HPO_PROBE_S"] = "40.0"
+                scaled_40 = wait_bound_for(str(stress))
                 os.environ.pop("HPO_PROBE_S", None)
                 unscaled = wait_bound_for(str(stress))
             finally:
@@ -1456,10 +1484,56 @@ def _wait_cases(g) -> list[tuple[str, bool, str]]:
                     os.environ.pop("HPO_PROBE_S", None)
                 else:
                     os.environ["HPO_PROBE_S"] = saved_probe
+            out.append(("the bound is the recorded duration, else LEASE_SECONDS",
+                        recorded is not None and bound_stress == recorded
+                        and bound_unnamed == LEASE_SECONDS,
+                        f"recorded={recorded} bound={bound_stress} unnamed={bound_unnamed}"))
             out.append(("wait_bound_for scales with HPO_PROBE_S and stays 1x when unset",
                         recorded is not None and abs(scaled - recorded * 2.0) < 1e-3
+                        and abs(scaled_40 - recorded * (40.0 / _ref)) < 1e-3
                         and unscaled == recorded,
-                        f"scaled={scaled} unscaled={unscaled} recorded={recorded}"))
+                        f"scaled={scaled} scaled_40={scaled_40} unscaled={unscaled} recorded={recorded}"))
+            stub_dir = root / "standalone_stub"
+            (stub_dir / "tests").mkdir(parents=True)
+            (stub_dir / "tests" / "gate_lock.py").write_text(Path(__file__).read_text())
+            (stub_dir / "tests" / "closure.py").write_text(
+                (Path(__file__).resolve().parent / "closure.py").read_text()
+            )
+            stub_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+            stub_env["HPO_PROBE_S"] = "40.0"
+            stub_env["HPO_GATE_LOCK_DIR"] = str(root / "standalone_lock")
+            stub_proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(stub_dir / "tests" / "gate_lock.py"),
+                    "auto-lease",
+                    "--label",
+                    "stub",
+                    "--script",
+                    str(stress),
+                    "--",
+                    sys.executable,
+                    "-c",
+                    "import sys; sys.path.insert(0, 'tests'); import gate_lock; print(gate_lock._speed_scale())",
+                ],
+                cwd=stub_dir,
+                env=stub_env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            stub_scale = None
+            try:
+                stub_scale = float(stub_proc.stdout.strip())
+            except ValueError:
+                pass
+            exp_stub_scale = min(max(40.0 / _FALLBACK_PROBE_REF_S, 1.0), 2.0)
+            out.append(("standalone _gl_stub_tree runs with HPO_PROBE_S=40.0 without host_probe",
+                        stub_proc.returncode == 0
+                        and "ModuleNotFoundError" not in stub_proc.stderr
+                        and stub_scale is not None
+                        and abs(stub_scale - exp_stub_scale) < 1e-6,
+                        f"rc={stub_proc.returncode} scale={stub_scale} err={stub_proc.stderr!r}"))
 
             # P211: the lease lapsed between two commands of a label that held it.
             ran = root / "ran"

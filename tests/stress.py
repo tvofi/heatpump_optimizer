@@ -1607,15 +1607,25 @@ def budget_table_problems(table: dict) -> list[str]:
                         f"(sits in import-floor noise, P807)")
         if "blas_ratios" in entry:
             br = entry["blas_ratios"]
-            if not isinstance(br, dict):
+            if not isinstance(br, dict) or not br:
                 out.append(f"{BUDGET_TABLE_PATH}: {label} blas_ratios={br!r} "
-                           f"is not a mapping")
+                           f"is not a non-empty mapping")
             else:
-                for arch_name, val in sorted(br.items()):
+                seen_arches: dict[str, str] = {}
+                for arch_name, val in sorted(br.items(), key=lambda kv: str(kv[0])):
                     if not isinstance(arch_name, str) or not arch_name.strip():
                         out.append(f"{BUDGET_TABLE_PATH}: {label} blas_ratios "
                                    f"key {arch_name!r} is not a non-empty string")
                         continue
+                    norm_arch = arch_name.strip().lower()
+                    if norm_arch in seen_arches:
+                        out.append(
+                            f"{BUDGET_TABLE_PATH}: {label} blas_ratios has "
+                            f"duplicate arch key {arch_name!r} "
+                            f"(collides with {seen_arches[norm_arch]!r})"
+                        )
+                    else:
+                        seen_arches[norm_arch] = arch_name
                     problem = cap_problem(BUDGET_TABLE_PATH, br, arch_name,
                                           low_open=True)
                     if problem:
@@ -1839,12 +1849,17 @@ def _scenario_ratio_entry(
         arch_key = arch.strip().lower()
         for name, val in br.items():
             if isinstance(name, str) and name.strip().lower() == arch_key:
+                if isinstance(val, bool):
+                    return None
                 try:
                     recorded = float(val)
                 except (TypeError, ValueError):
                     return None
                 return (recorded, name) if np.isfinite(recorded) and recorded > 0.0 else None
-    recorded = float(entry.get("ratio", 0.0))
+    raw_ratio = entry.get("ratio", 0.0)
+    if isinstance(raw_ratio, bool):
+        return None
+    recorded = float(raw_ratio)
     if not np.isfinite(recorded) or recorded <= 0.0:
         return None
     return recorded, None
@@ -4774,11 +4789,16 @@ if __name__ == "__main__":
     _br_tab = {"winter/tariff+cycle": _br_row}
     _br_bad = [
         budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": "Haswell"}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {}}}),
         budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"": 1.0}}}),
+        budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": 1.0, "haswell": 2.0}}}),
         budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": float("nan")}}}),
         budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": 0.0}}}),
         budget_table_problems({"p": {"ratio": 1.0, "blas_ratios": {"Haswell": True}}}),
     ]
+    _br_bool_none = scenario_verdict(
+        "p", 1.0, {"p": {"ratio": 1.0, "blas_ratios": {"Haswell": True}}}, blas_arch="Haswell"
+    ) is None
     _br_sk_ok = scenario_verdict("winter/tariff+cycle", 148.73, _br_tab, blas_arch="SkylakeX")
     _br_sk_red = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="SkylakeX")
     _br_hw_ok = scenario_verdict("winter/tariff+cycle", 229.15, _br_tab, blas_arch="Haswell")
@@ -4792,6 +4812,7 @@ if __name__ == "__main__":
         "per-row blas_ratios selects Haswell without weakening SkylakeX and "
         "refuses malformed entries",
         all(_br_bad)
+        and _br_bool_none
         and _br_sk_ok == (None, None)
         and _br_sk_red is not None and _br_sk_red[0] is not None and "BLAS" not in _br_sk_red[0]
         and _br_hw_ok == (None, None)
