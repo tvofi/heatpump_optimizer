@@ -1,13 +1,15 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T19:03:52Z",
+  "updated_at": "2026-12-28T19:04:04Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 0,
   "active_jobs": [
-    "r12-post1500-w2-ci-4955-head"
+    "r12-post1500-w2-ci-4955-head",
+    "r12-post1500-w3-ci-carry-actuation-p3",
+    "r12-post1500-w3-ci-hotfix-runner-calibrated"
   ],
-  "load_avg": 2.58,
-  "mem_free_mb": 15050,
-  "note": "completed w3-fix-install-replay-carries; 1 active"
+  "load_avg": 2.49,
+  "mem_free_mb": 15058,
+  "note": "claimed 2 w3 ci jobs; 3 active"
 }
