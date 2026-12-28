@@ -1,0 +1,306 @@
+
+=== setup check ===
+  ok   right entries are never questioned over 55 set-ups
+  ok   every kind of wrong entry is found
+  ok   a pump return in the loop slot is not questioned where it may be one water
+  ok   and is behind a valve and a probed tank, hot-water sensor True
+  ok   and is behind a valve and a probed tank, hot-water sensor False
+  ok   the part taken holds every piping
+  ok   the part taken holds every emitter
+  ok   the part taken holds every season
+  ok   the part taken holds every schedule
+  ok   the part taken holds every mode
+  ok   the part taken holds every house slots
+  ok   crossed set-ups: 0 of 109 right houses questioned
+  ok   as designed: every hour, no question
+  ok   mutant: every hour is held against the minimum, right houses are questioned
+  ok   as designed: a status word, no question
+  ok   mutant: a status word is taken for a mode, right houses are questioned
+  ok   as designed: a tank by volume, no question
+  ok   mutant: a tank by volume counts as between, right houses are questioned
+  ok   as designed: the slab beside the valve, no question
+  ok   mutant: the slab beside the valve is one circuit, right houses are questioned
+  ok   a right radiator loop at 38 °C over a 21 °C room raises nothing
+  ok   a floor loop 17 K over its room is questioned
+  ok   loop 12 K over the room: fits
+  ok   loop 12.1 K over the room: question
+  ok   a pump return during a known hot-water run on a direct floor raises nothing
+  ok   meter at 1.15 times the entered highest: fits
+  ok   meter at 1.16 times the entered highest: question
+  ok   a heater without a signal, answer None: ask_heater
+  ok   a heater without a signal, answer True: heater_on_meter
+  ok   a heater without a signal, answer False: judged
+  ok   tank at 30 °C, minimum 45.0: fits
+  ok   tank at 30 °C, minimum 45.1: question
+  ok   too few hours, entry unchanged
+  ok   too few hours since a thermostat change is said as such
+  ok   a sensor given a new job is judged on its newest 20 hours
+  ok   the entry's change inside the history is seen
+  ok   learned factor 0.300: question, and the figure is shown
+  ok   learned factor 3.000: question, and the figure is shown
+  ok   learned factor 0.309: unchecked, and the figure is shown
+  ok   learned factor 2.910: unchecked, and the figure is shown
+  ok   learned factor 0.318: fits, and the figure is shown
+  ok   learned factor 2.820: fits, and the figure is shown
+  ok   learned factor 1.000: fits, and the figure is shown
+  ok   a typed heat loss is not judged
+  ok   an unsettled one is not judged
+  ok   right answers with other heat: 0 of 48 houses questioned
+  ok   the probe reaches the bound and leaves it
+  ok   noise at the bound raises the question once and never clears it
+  ok   null control: without the learner's own step it comes and goes
+  ok   no hot water, radiators: the pump's return in the loop slot is named, 10 of 10; the right sensor in none
+  ok   no hot water, floor: the pump's return in the loop slot is named, 10 of 10; the right sensor in none
+  ok   hot water, radiators, tank without a valve: the pump's return in the loop slot is named, 10 of 10; the right sensor in none
+  ok   without a tank between the two are one water: not named
+  ok   charges that end under the set-point at the pump's hottest water are named, with that temperature
+  ok   a second sensor 0.5 K off in the pump's return: question
+  ok   a second sensor 1.5 K off in the pump's return: fits
+  ok   with 47 °C entered: fits
+  ok   with 48 °C entered: fits
+  ok   with 55 °C entered: question
+  ok   charges that reach the set-point are not
+  ok   without the pump's set-point nothing is said
+  ok   a set-point is read by its unit; one that states none reads nothing
+  ok   a duty dropout mid-charge does not count as a stop below the set-point
+  ok   one sensor in two slots raises one question
+  ok   no tank and no valve is answered: cleared
+  ok   the slot is emptied: cleared
+  ok   nothing changed: the same question stands
+  ok   the entered highest power at half is questioned
+  ok   the figure is corrected: cleared
+  ok   a heater on the meter is reported: cleared
+  ok   the meter is not recorded for a while: kept, not raised again
+  ok   an entry the rule does not read changes: same id
+  ok   the hot-water schedule is changed: another id
+  ok   one repair per sensor, though several rules question it
+  ok   every temperature slot has a rule or a reason
+  ok   and never both
+  ok   each rule's id names every entry it reads
+  ok   every setting a question is about has an options page
+  ok   en: a phrase for every rule and every reason, and no other
+  ok   en: a repair for every rule
+  ok   en: the repairs name what English names
+  ok   en: the page has its lists and suggestions, the quick page its proposals
+  ok   en: apply step and notes match English keys
+  ok   en: today's floor-return notice is gone
+  ok   sv: a phrase for every rule and every reason, and no other
+  ok   sv: a repair for every rule
+  ok   sv: the repairs name what English names
+  ok   sv: the page has its lists and suggestions, the quick page its proposals
+  ok   sv: apply step and notes match English keys
+  ok   sv: suggestion notes translated, not copied
+  ok   sv: today's floor-return notice is gone
+  ok   sv: translated, not copied
+  ok   da: a phrase for every rule and every reason, and no other
+  ok   da: a repair for every rule
+  ok   da: the repairs name what English names
+  ok   da: the page has its lists and suggestions, the quick page its proposals
+  ok   da: apply step and notes match English keys
+  ok   da: suggestion notes translated, not copied
+  ok   da: today's floor-return notice is gone
+  ok   da: translated, not copied
+  ok   nb: a phrase for every rule and every reason, and no other
+  ok   nb: a repair for every rule
+  ok   nb: the repairs name what English names
+  ok   nb: the page has its lists and suggestions, the quick page its proposals
+  ok   nb: apply step and notes match English keys
+  ok   nb: suggestion notes translated, not copied
+  ok   nb: today's floor-return notice is gone
+  ok   nb: translated, not copied
+  ok   de: a phrase for every rule and every reason, and no other
+  ok   de: a repair for every rule
+  ok   de: the repairs name what English names
+  ok   de: the page has its lists and suggestions, the quick page its proposals
+  ok   de: apply step and notes match English keys
+  ok   de: suggestion notes translated, not copied
+  ok   de: today's floor-return notice is gone
+  ok   de: translated, not copied
+  ok   fi: a phrase for every rule and every reason, and no other
+  ok   fi: a repair for every rule
+  ok   fi: the repairs name what English names
+  ok   fi: the page has its lists and suggestions, the quick page its proposals
+  ok   fi: apply step and notes match English keys
+  ok   fi: suggestion notes translated, not copied
+  ok   fi: today's floor-return notice is gone
+  ok   fi: translated, not copied
+  ok   the building question names a renovation, a stove and people beside the four answers
+  ok   no sensor: the device page comes first, then the questions
+  ok   no sensor: exactly its answers are switched on
+  ok   no sensor: the page names the sensor
+  ok   no sensor: nothing is written before the submit
+  ok   no sensor: the untouched submit stores what was shown
+  ok   two_zone: the device page comes first, then the questions
+  ok   two_zone: exactly its answers are switched on
+  ok   two_zone: the page names the sensor
+  ok   two_zone: nothing is written before the submit
+  ok   two_zone: the untouched submit stores what was shown
+  ok   buffer_tank: the device page comes first, then the questions
+  ok   buffer_tank: exactly its answers are switched on
+  ok   buffer_tank: the page names the sensor
+  ok   buffer_tank: nothing is written before the submit
+  ok   buffer_tank: the untouched submit stores what was shown
+  ok   dhw_tank: the device page comes first, then the questions
+  ok   dhw_tank: exactly its answers are switched on
+  ok   dhw_tank: the page names the sensor
+  ok   dhw_tank: nothing is written before the submit
+  ok   dhw_tank: the untouched submit stores what was shown
+  ok   two_zone+buffer_tank: the device page comes first, then the questions
+  ok   two_zone+buffer_tank: exactly its answers are switched on
+  ok   two_zone+buffer_tank: the page names the sensor
+  ok   two_zone+buffer_tank: nothing is written before the submit
+  ok   two_zone+buffer_tank: the untouched submit stores what was shown
+  ok   two_zone+dhw_tank: the device page comes first, then the questions
+  ok   two_zone+dhw_tank: exactly its answers are switched on
+  ok   two_zone+dhw_tank: the page names the sensor
+  ok   two_zone+dhw_tank: nothing is written before the submit
+  ok   two_zone+dhw_tank: the untouched submit stores what was shown
+  ok   buffer_tank+dhw_tank: the device page comes first, then the questions
+  ok   buffer_tank+dhw_tank: exactly its answers are switched on
+  ok   buffer_tank+dhw_tank: the page names the sensor
+  ok   buffer_tank+dhw_tank: nothing is written before the submit
+  ok   buffer_tank+dhw_tank: the untouched submit stores what was shown
+  ok   two_zone+buffer_tank+dhw_tank: the device page comes first, then the questions
+  ok   two_zone+buffer_tank+dhw_tank: exactly its answers are switched on
+  ok   two_zone+buffer_tank+dhw_tank: the page names the sensor
+  ok   two_zone+buffer_tank+dhw_tank: nothing is written before the submit
+  ok   two_zone+buffer_tank+dhw_tank: the untouched submit stores what was shown
+  ok   null control: no sensor chosen, the shipped answers
+  ok   a wood probe over two noes: the page returns once with both on
+  ok   the probe picked is still in the form
+  ok   the same submit again is taken as it is
+  ok   a wood probe beside two yeses: no second page
+  ok   a proposal switched off is the user's word
+  ok   and stays off when the page returns for another reason
+  ok   two zones True: the questions follow the device's suggestions
+  ok   the late suggestion is shown, not written
+  ok   and written once kept
+  ok   two zones True: the same proposals as questions first
+  ok   two zones True: a second page only where an answer made one fit
+  ok   two zones True: the path ends at the menu
+  ok   two zones False: the questions follow the device's suggestions
+  ok   two zones False: the same proposals as questions first
+  ok   two zones False: a second page only where an answer made one fit
+  ok   two zones False: the path ends at the menu
+  ok   a suggestion the user dropped is not offered again
+  ok   off the quick path the device page still leads to the menu
+  ok   windows kept from the device propose the hot-water answer
+  ok   and the untouched submit plans hot water
+  ok   building, question: leads to ['building_preset']
+  ok   loop_level, question: leads to ['building_preset', 'entities']
+  ok   power, ask_heater: leads to ['entities_pump']
+  ok   power, fits: leads to no page
+  ok   building, near_the_end: leads to no page
+  ok   the highest power and the hot-water minimum have their pages
+  ok   the page is a form with no field, and its submit a menu with the same text
+  ok   the page is a menu with the page of the questioned sensor and the way back
+  ok   the question is in the user's words and names the sensor
+  ok   a slot no rule reads is shown with its reason
+  ok   the page writes nothing
+  ok   every page it can lead to is a step
+  ok   the heater question has nothing chosen and no default
+  ok   the page saved untouched stores no answer
+  ok   unanswered, the reader says so
+  ok   answered yes
+  ok   answered no
+  ok   a wrong entry raises a repair of its rule's text, held by no reload
+  ok   which names its sensor
+  ok   the next start raises the same ids, so an ignored one stays ignored
+  ok   deleting an entry clears its repairs and no other's
+  ok   the right entry clears it, and another entry's repair stays
+  ok   ten reads of a day each
+  ok   watts read as kilowatts
+  ok   Fahrenheit read as Celsius
+  ok   an entity with no history reads nothing
+  ok   a duty word nobody knows is not a duty
+  ok   an unreadable recorder gives no question
+  ok   no recorder: nothing is read and nothing questioned
+  ok   one probe in both tank slots, one shared tank True: nothing
+  ok   one probe in both tank slots, one shared tank False: a question
+  ok   nothing between: supply and return apart (False, False)
+  ok   a probed tank: supply and return apart (True, True)
+  ok   a tank by volume: supply and return apart (False, False)
+  ok   a valve: supply and return apart (True, False)
+  ok   a slab beside the valve: supply and return apart (False, False)
+  ok   a valve and a probed tank: supply and return apart (True, True)
+  ok   same_sensor: a mixing valve without a probed tank raises no false notice
+  ok   same_sensor: a volume-only tank without a probe raises no false notice
+  ok   same_sensor: a probed tank flags a shared return
+  ok   same_sensor: a valve and a probed tank flag a shared return
+  ok   same_sensor: distinct sensors with a probed tank fit
+  ok   mutant: old return_sensor_shared predicate falsely flags valve without probe and volume-only tank
+  ok   hot_water_answer -0.04 is shown as 0.0 °C
+  ok   power 3.26 is shown as 3.3 kW
+  ok   building 0.3 is shown as 0.30×
+  ok   order None is shown as -
+  ok   spec heat_pump_max_power matches OptionsFlow widget
+  ok   spec heat_pump_min_power matches OptionsFlow widget
+  ok   spec heat_pump_max_outlet_temp matches OptionsFlow widget
+  ok   spec house_heat_loss_coefficient matches OptionsFlow widget
+  ok   max_power up: offered when raw p99 exceeds +15%
+  ok   max_power up: right pump noise (+2.1%) suppressed
+  ok   max_power up: mild weather low p99 suppressed
+  ok   max_power up: unseen heater blocks take-over
+  ok   max_power up: heater_metered=False opens
+  ok   max_power up: clamped no-op at 20 kW suppressed
+  ok   max_power up: 25 kW clamped to 20.0 kW
+  ok   max_power down: learned_max_kw 4.52 on 6.0 is status-only transient_ceiling_cap
+  ok   max_power down: immersion_level_kw stays 6.9 kW
+  ok   max_power down: small ceiling dip inside tolerance silent
+  ok   min_power: 0.5 -> 1.15 offered as 1.0
+  ok   min_power: 1.0 -> 1.15 suppressed when rounded equals entered
+  ok   min_power: 0.0 allows 0.5 kW
+  ok   min_power: high entered 2.5 vs 1.2 silent
+  ok   min_power: plan_writes_power silent
+  ok   min_power: min_reason=cycled still active
+  ok   min_power: entered None uses default 1.0
+  ok   outlet_temp: 55.1 vs 60 offered (not suppressed by 15%)
+  ok   outlet_temp: 55.9 vs 57 -> 56 clears QUESTION
+  ok   outlet_temp: off-step corner 55.6 vs 56.7 stays suppressed
+  ok   outlet_temp: 38.0 vs 45 clamped to 40 refused out_of_widget_range
+  ok   outlet_temp: entered None offered without TypeError
+  ok   outlet_temp: FITS verdict silent
+  ok   ua: n=200 heat_metered open
+  ok   ua: n=199 blocked still_learning
+  ok   ua: two-zone silent
+  ok   ua: entered None or zero silent
+  ok   ua: scale pinned 0.3 or 3.0 blocked scale_at_limit
+  ok   ua: exact 15% boundary suppressed
+  ok   ua cop=heat_metered basis=True counter=False earned=False -> open=True
+  ok   ua cop=sensor basis=False counter=False earned=False -> open=True
+  ok   ua cop=no_electric_meter basis=True counter=False earned=False -> open=True
+  ok   ua cop=no_electric_meter basis=False counter=False earned=False -> open=False
+  ok   ua cop=no_electric_meter basis=True counter=True earned=False -> open=False
+  ok   ua cop=no_electric_meter basis=True counter=True earned=True -> open=True
+  ok   ua cop=estimated_inputs basis=True counter=False earned=True -> open=False
+  ok   ua cop=sensor_estimate basis=True counter=False earned=True -> open=False
+  ok   ua cop=not_measurable basis=False counter=False earned=False -> open=False
+  ok   no refused setting is emitted
+  ok   null control: zero actionable rows
+  ok   mutant: MIN_LOSS_SAMPLES=50 would wrongly open n=100
+  ok   mutant: AGREE_TOLERANCE=0.5 would wrongly suppress 7.5 on 6.0
+  ok   mutant: SENSORS_DIFFER_K=9.0 would wrongly suppress 55 vs 60
+  ok   live_figures reads both ends from pump_max_power
+  ok   live_figures reads UA and COP observability from coordinator.data
+  ok   live_figures reads heat_counter, metered_heat_basis, heat_basis_earned
+  ok   setup_page never reads runtime_data.data directly
+  ok   OptionsFlow binds async_step_setup_check_apply
+  ok   OptionsFlow binds async_step_take_over_heat_pump_max_power
+  ok   OptionsFlow binds async_step_take_over_heat_pump_min_power
+  ok   OptionsFlow binds async_step_take_over_heat_pump_max_outlet_temp
+  ok   OptionsFlow binds async_step_take_over_house_heat_loss_coefficient
+  ok   min_power_above_max: suppresses take_over_heat_pump_min_power
+  ok   partload_derate_above_limit: suppresses take_over_heat_pump_min_power
+  ok   silent_mode_under_floor: suppresses take_over_heat_pump_min_power
+  ok   learned_max_kw downward: no menu entry, status text only, nothing written
+  ok   actionable UA with no QUESTION still opens menu
+  ok   confirm form shows preset disarm note
+  ok   confirm=False writes nothing
+  ok   confirm=True saves UA and disarms building_preset_enabled
+  ok   concurrent edit triggers min_power_above_max and writes nothing
+  ok   concurrent edit raising setting past candidate writes nothing
+  ok   reanchored preserves effective UA (0.20*0.7 == 0.14*1.0)
+  ok   draw.ceiling persists across config change
+  ok   async_check_inputs flips heat_basis_earned with meter.earned
+
+ALL 302 SETUP CHECK CHECKS PASSED
