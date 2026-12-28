@@ -456,11 +456,13 @@ The floor was then chosen by the Python range, which reverses the inference.
 declared Python 3.13, and it is comfortably above the 2024.6.0 that
 `runtime_data` needs.
 
-**The floor is now 2025.6.0, set by an API again.** The actions that change an
-installation's configuration or learned state are registered admin-only, through
+**The floor is now 2025.6.0, set by an API again.** The eight actions that change an
+installation's configuration or learned state, plus the two read-only AI setup
+assistant actions (`export_tuning_brief` and `suggest_settings`), are registered
+admin-only, through
 Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
-`supports_response` and drops the handler's return value, so seven of those
-eight actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` and drops the handler's return value, so nine of those
+ten actions would lose the response an automation reads; at 2025.6.0 it passes
 `supports_response` through and returns the response. 2025.6.0's own metadata
 says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 

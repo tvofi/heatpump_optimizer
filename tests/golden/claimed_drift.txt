@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.3.1
+# claims-for: 11.3.2
 #
-# v11.3.1: Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed. The stamp empties the list; the
+# v11.3.2: Faster planning on slower machines. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit

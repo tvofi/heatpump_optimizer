@@ -294,7 +294,7 @@ shard_of() {
 # The script a `run` line is actually running, for the scope lookup: the
 # first argument that names a file under tests/. Not the last argument --
 # env_drift.py takes a ref after its script path. tests/case_select.py is the
-# span runner a sampled script runs under (run_cases), never the script.
+# span runner a sampled script runs under (cases_sampled), never the script.
 scope_script() {
   local a
   for a in "$@"; do
@@ -565,8 +565,8 @@ for f in tests/*.py tests/*.mjs; do
     # network and no token for, and its verdict is about CI's history rather
     # than about this tree. tests/entities.py drives its classifier instead.
     nightly_status.py) continue ;;
-    # The delivery ledger (#678's CM-2, re-predicated): the `delivery-status`
-    # job runs it on every pull request. It walks `<last tag>..origin/main`,
+    # The delivery ledger (#678's CM-2, re-predicated): no workflow defines a
+    # `delivery-status` job. It walks `<last tag>..origin/main`,
     # which this suite has no remote for, and its verdict is about the record
     # rather than about this tree. tests/entities.py drives its classifier
     # instead, from fixtures, on both sides of its threshold.
@@ -574,10 +574,10 @@ for f in tests/*.py tests/*.mjs; do
     # The two instruments beside the gate rather than in it (#195). Each has
     # its own CI job, which is never scoped and runs on every pull request.
     # coverage_ratchet.py needs a coverage payload from
-    # tools/audit/w5-partition/coverage_tree.sh -- an instrumented re-run of
+    # tools/coverage/coverage_tree.sh -- an instrumented re-run of
     # this whole suite -- and mutation_table.py re-runs suite scripts against
     # a mutated copy of the tree. Wiring either in would make the suite run
-    # itself, which is the closure.py argument four entries up.
+    # itself, which is the closure.py entry above.
     coverage_ratchet.py|mutation_table.py) continue ;;
     # On-demand all-pairs generality matrix runner (R12-OWNER-GENERALITY-MATRIX):
     # invoked directly for decision 0018 witness ledgers and --self-test.
@@ -688,7 +688,7 @@ lane_units() {
   run "$PYTHON" tests/manual_plan.py
   run "$PYTHON" tests/open_meteo.py
   run "$PYTHON" tests/solar_alignment.py
-  # Four #805 survivors that are not in coordinator.py or optimizer.py.
+  # #805 survivors plus pins covering optimizer.py, coordinator.py, and thermal_model.py.
   run "$PYTHON" tests/guard_pins.py
   # The debug collector's guards (#1939). Own script so the pin drive can
   # kill them without tests/features.py, whose recorded cost with the rest
@@ -842,9 +842,9 @@ lane_stress() {
   # #817: a harness header's EXPECTED RESULT lines must match what it prints.
   # Still run_always after R9-F10.3's strace saw its children (R9-F10.9b
   # re-measured, #1812): dev/audit/rounds/round4/D6/claims.py opens INERT docs
-  # (docs/backlog.md, docs/audit-2026-09.md) and DISCLAIMER.md under this script,
-  # and an INERT path is in no closure, so a docs-only diff that moves one of
-  # its RESULT lines would select nothing that runs it.
+  # (audit-2026-09.md -> dev/programme/register/audit-2026-09.md; backlog.md
+  # -> dev/archive/) and DISCLAIMER.md under this script; an INERT path is in
+  # no closure, so a docs-only diff moving its RESULT lines selects nothing.
   # Here, after stress.py and with no lane beside it (R10-CI-LAYOUT PR 0): its
   # CPU bounds are sized from the serial cost (harness_headers.py's
   # CPU_LIMIT_S comment), and a CPU second is billed more under a co-runner.
