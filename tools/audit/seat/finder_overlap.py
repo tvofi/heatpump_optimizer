@@ -235,10 +235,10 @@ def _finding_num(fid: str, seat_prefix: str | None = None) -> int | None:
     if not isinstance(fid, str):
         return None
     if seat_prefix is not None:
-        m = re.fullmatch(rf"{re.escape(seat_prefix)}-(\d{{2}})", fid)
+        m = re.fullmatch(rf"{re.escape(seat_prefix)}-([0-9]{{2}})", fid)
         return int(m.group(1)) if m else None
     tail = fid.rsplit("-", 1)[-1]
-    return int(tail) if re.fullmatch(r"\d{2}", tail) else None
+    return int(tail) if re.fullmatch(r"[0-9]{2}", tail) else None
 
 
 def join_reports(scopes: dict, doc: dict | None, reports_by_seat: dict[str, dict]) -> tuple[dict | None, str]:
@@ -424,7 +424,9 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
         if raw_seat not in ("", "-") and not m:
             return out + [f"tokens without/with pairing: unread (malformed seat {raw_seat!r} in finder row)"]
         raw_dim = r.get("dimension") or ""
-        if ADMITTED_DIM_RE.fullmatch(raw_dim) or raw_dim == "DX0":
+        if raw_dim not in ("", "-"):
+            if not (ADMITTED_DIM_RE.fullmatch(raw_dim) or raw_dim == "DX0"):
+                return out + [f"tokens without/with pairing: unread (unadmitted dimension {raw_dim!r} in finder row)"]
             if m and m.group(1) != raw_dim:
                 return out + [f"tokens without/with pairing: unread (seat {raw_seat!r} mismatches dimension {raw_dim!r})"]
             dim = raw_dim
@@ -434,6 +436,8 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
             tok = int(r["tokens"])
         except (KeyError, TypeError, ValueError):
             return out + ["tokens without/with pairing: unread (non-integer token field in finder row)"]
+        if tok < 0:
+            return out + [f"tokens without/with pairing: unread (negative token count {tok} in finder row)"]
         seat_name = raw_seat or "-"
         finder_rows.append((dim or "-", seat_name, tok))
     if not finder_rows:
@@ -449,6 +453,10 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
     for dim, seat_name, tok in finder_rows:
         if dim not in scopes:
             return out + ["tokens without/with pairing: unread (finder row missing valid dimension)"]
+        sm = SEAT_FULL_RE.fullmatch(seat_name)
+        dim_seats = (scopes.get(dim) or {}).get("seats") or {}
+        if sm and sm.group(2) not in dim_seats:
+            return out + [f"tokens without/with pairing: unread (unknown seat {seat_name!r} for dimension {dim})"]
         base = seat_name[:-5] if seat_name.endswith("-twin") else seat_name
         by_dim_seat.setdefault(dim, {})[base] = by_dim_seat.get(dim, {}).get(base, 0) + tok
     by_dim_single: dict[str, int] = {}
@@ -774,11 +782,12 @@ def cases(m) -> dict[str, bool]:
     j_intra_dup, why_intra = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s1-01", "D0-s1-01")})
     j_cross_pair, why_cross = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s2-01"), "D0-s2": rep("D0-s2-01")})
     j_3digit, _ = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s1-001")})
+    j_unicode_digit, _ = m.join_reports(mini, mini_round, {**mini_reps, "D0-s1": rep("D0-s1-\u0660\u0661")})
     j_single_oor, _ = m.join_reports(mini, {"round": 13, "pairs": [], "single_finder": ["D5-s1"]}, {"D5-s1": rep("D5-s1-99")})
-    r["join null: refuses wrong prefix, intra-report dup, cross-pair collision, 3-digit tail, single out-of-range"] = \
+    r["join null: refuses wrong prefix, intra-report dup, cross-pair collision, 3-digit tail, unicode digits, single out-of-range"] = \
         j_wrong_pfx is None and j_intra_dup is None and "duplicate" in why_intra \
         and j_cross_pair is None and "colliding" in why_cross \
-        and j_3digit is None and j_single_oor is None
+        and j_3digit is None and j_unicode_digit is None and j_single_oor is None
     bad_own_j, _ = m.join_reports(mini, {"round": 13, "pairs": [], "single_finder": ["DX0-s1"]}, {})
     r["join: refuses owner-only dimension before reading reports"] = bad_own_j is None
     j_multi = {"verdicts": [
@@ -873,6 +882,21 @@ def cases(m) -> dict[str, bool]:
     ])
     r["ledger null: mismatched dimension/seat and malformed seat suffix print unread"] = \
         "unread" in l_dim_mismatch[2] and "unread" in l_seat_suffix[2]
+    l_unadmitted_dim = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "1000", "role": "finder", "dimension": "D99", "seat": "D0-s1"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    r["ledger null: unadmitted dimension D99 prints unread"] = "unread" in l_unadmitted_dim[2]
+    l_unknown_seat = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "1000", "role": "finder", "dimension": "D0", "seat": "D0-s99"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    r["ledger null: unknown seat key D0-s99 prints unread"] = "unread" in l_unknown_seat[2]
+    l_neg_tok = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "-100", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    r["ledger null: negative token count prints unread"] = "unread" in l_neg_tok[2]
     l_dup_seat = m.ledger_summary(mini, [
         {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "400", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
         {"t": "2026-12-23T00:00:00Z", "seat_class": "cloud", "tokens": "600", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
@@ -1100,6 +1124,18 @@ MUTANTS = {
     "ask-pair refuse unknown": ('if tok not in singles:',
                                 'if False:',
                                 "refuses unknown, product, and owner-only tokens"),
+    "finding_num ascii digits": ('m = re.fullmatch(rf"{re.escape(seat_prefix)}-([0-9]{{2}})", fid)',
+                                 'm = re.fullmatch(rf"{re.escape(seat_prefix)}-(\\d{{2}})", fid)',
+                                 "unicode digits"),
+    "ledger unadmitted dim": ('if raw_dim not in ("", "-"):',
+                              'if ADMITTED_DIM_RE.fullmatch(raw_dim) or raw_dim == "DX0":',
+                              "unadmitted dimension D99"),
+    "ledger unknown seat key": ('if sm and sm.group(2) not in dim_seats:',
+                                'if False:',
+                                "unknown seat key D0-s99"),
+    "ledger negative tokens": ('if tok < 0:',
+                               'if False:',
+                               "negative token count"),
 }
 
 
