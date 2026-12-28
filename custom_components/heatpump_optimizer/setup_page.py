@@ -21,7 +21,7 @@ APPLY_STEP = "setup_check_apply"
 _BUILDING, _METER = "building_preset", "entities_pump"
 _STATES = (setup_check.QUESTION, setup_check.FITS, setup_check.UNCHECKED)
 _CONFIRM_SCHEMA = vol.Schema({vol.Required("confirm", default=False): selector.BooleanSelector()})
-_Validate = Callable[[Any, str, dict[str, Any], dict[str, Any]], Awaitable[tuple[dict[str, str], dict[str, Any]]]]
+_Validate = Callable[[dict[str, Any], dict[str, Any]], tuple[dict[str, str], dict[str, Any]]]
 _NOTE_REFUSALS = frozenset({"transient_ceiling_cap", "out_of_widget_range", "still_learning", "cop_unmeasured", "scale_at_limit"})
 
 
@@ -70,7 +70,7 @@ def _leads_to(verdicts: Collection[setup_check.Verdict], page_of: Mapping[str, s
     return pages
 
 
-async def _filter_suggestions(
+def _filter_suggestions(
     suggestions: Sequence[setup_check.Suggestion], current: Mapping[str, Any], validate: _Validate,
 ) -> tuple[setup_check.Suggestion, ...]:
     """Run every actionable suggestion through OptionsFlow's sequence (b) validator."""
@@ -79,7 +79,7 @@ async def _filter_suggestions(
         if item.why_refused:
             out.append(item)
             continue
-        errors, _saved = await validate(None, "", {item.key: setup_check.snap(item.key, item.measured)}, dict(current))
+        errors, _saved = validate({item.key: setup_check.snap(item.key, item.measured)}, dict(current))
         out.append(replace(item, why_refused=next(iter(errors.values()))) if errors else item)
     return tuple(out)
 
@@ -137,7 +137,7 @@ def check_step(
             evidence, live_rows = await setup_history.async_check_inputs(flow.hass, flow._entry)
             verdicts = await flow.hass.async_add_executor_job(setup_check.review, evidence)
             raw_suggestions = setup_check.suggested_figures(evidence, verdicts, live_rows, flow._current)
-            suggestions = await _filter_suggestions(raw_suggestions, flow._current, validate)
+            suggestions = _filter_suggestions(raw_suggestions, flow._current, validate)
             shown, actions = await _shown(flow, evidence, verdicts, suggestions)
             flow._setup_check = (_leads_to(verdicts, page_of), shown, actions, evidence, verdicts, live_rows)
             return flow.async_show_form(
@@ -191,7 +191,7 @@ async def _confirm_apply(
         if refused is None:
             return await settings_index.parent_menu(flow, nodes, STEP)
         return await _refusal_form(flow, refused, fresh, refused.why_refused)
-    errors, saved = await validate(None, "", {item.key: setup_check.snap(item.key, item.measured)}, dict(fresh))
+    errors, saved = validate({item.key: setup_check.snap(item.key, item.measured)}, dict(fresh))
     if errors:
         return await _refusal_form(flow, item, fresh, next(iter(errors.values())))
     flow.hass.config_entries.async_update_entry(flow._entry, options={**flow._entry.options, **saved})
@@ -212,7 +212,7 @@ def apply_step(
             return await settings_index.parent_menu(flow, nodes, STEP)
         _wanted, _shown_map, _actions, evidence, verdicts, live_rows = state
         fresh = {**flow._entry.data, **flow._entry.options}
-        suggestions = await _filter_suggestions(setup_check.suggested_figures(evidence, verdicts, live_rows, fresh), fresh, validate)
+        suggestions = _filter_suggestions(setup_check.suggested_figures(evidence, verdicts, live_rows, fresh), fresh, validate)
         if user_input is None:
             item = next((s for s in suggestions if s.key == key and not s.why_refused), None)
             if item is None:

@@ -2664,20 +2664,20 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
     return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
 
 
-async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
-                        ) -> tuple[dict[str, str], dict[str, Any]]:
-    """Sequence (b), the two thermal pages': power, part-load, COP-map and
-    silent-floor refusals and the on/off compressor's, then a hand-edited
-    derived value disarms the questionnaire."""
-    if errors := (
-            _power_errors(flat, stored) or _partload_errors(flat, stored)
-            or freq_control.modulation_errors(flat, stored)
-            or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
-            or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)
-    ):
+def _thermal_check(flat: dict[str, Any], stored: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (b), pure: power, part-load, COP-map, silent-floor checks and preset disarm."""
+    if errors := (_power_errors(flat, stored) or _partload_errors(flat, stored)
+                  or freq_control.modulation_errors(flat, stored)
+                  or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
+                  or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)):
         return errors, flat
     saved = dict(flat)
     _disarm_preset_on_derived_edit(saved, stored)
+    return {}, saved
+
+async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
+    errors, saved = _thermal_check(flat, stored)
+    if errors: return errors, saved
     return {}, saved
 
 
@@ -3968,7 +3968,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         return await self._save_or_menu(saved)
 
 
-setup_page.bind_steps(HeatPumpOptimizerOptionsFlow, _MENU_NODES, _OPTION_FIELDS, _thermal_save)
+setup_page.bind_steps(HeatPumpOptimizerOptionsFlow, _MENU_NODES, _OPTION_FIELDS, _thermal_check)
 
 def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
     """Warn on legionella ceiling and enable DHW when windows change (#4433)."""
