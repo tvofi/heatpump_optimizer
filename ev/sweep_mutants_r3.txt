@@ -1,0 +1,6 @@
+baseline: 170/170 passed, failed=[]
+drop_clean_allowlist_back_to_failure_only: 169/170 passed, failed=['SLOW_RUNNER null: unrelated startup_failure, action_required, or timed_out blocks SLOW_RUNNER retry']
+allow_startup_failure: 169/170 passed, failed=['SLOW_RUNNER null: unrelated startup_failure, action_required, or timed_out blocks SLOW_RUNNER retry']
+allow_timed_out: 169/170 passed, failed=['SLOW_RUNNER null: unrelated startup_failure, action_required, or timed_out blocks SLOW_RUNNER retry']
+allow_action_required: 169/170 passed, failed=['SLOW_RUNNER null: unrelated startup_failure, action_required, or timed_out blocks SLOW_RUNNER retry']
+MUTANTS KILLED: 4/4

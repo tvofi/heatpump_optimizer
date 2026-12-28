@@ -1,0 +1,30 @@
+  ok   dd8248c8: a star import reads as nothing undefined; a text that does not compile is None
+  ok   dd8248c8: a merge that stops compiling while both sides compile is `<syntax>`
+  ok   dd8248c8: Train.undefined_collisions reads only .py files both sides changed, at the merge and each side
+  ok   dd8248c8: the merge-tree grade runs the detector and reads its finding red, beside a green policy_lint
+  ok   dd8248c8 null: the same grade over a merge text with no collision is green
+  ok   BLAST: #1 (lines 2 and 8) breaks #2 and #3, each breaks #1, #4 none; the ledgermerge driver resolves #5 x #6, so that pair is soft, never hard
+  ok   BLAST order: inside one tier #4 (blast 0), #2, #3 (1 each, arrival), #1 (2) last
+  ok   BLAST tier fence: a priority #1 and a critical-path #1 drain first, whatever their blast
+  ok   BLAST batch tip: #1 conflicts with the tip #4+#2+#3 and is the next batch; a priority #1 first leaves #2 and #3 out instead
+  ok   BLAST queue_take: a spool drained between batches lands as the blast batches, after the batch still to run (null: no blast read is the one batch of arrival order)
+  ok   BLAST null: heads sharing no file drain in the order and the one batch of no blast read
+  ok   BLAST unread: a failed read is None and logged, arrival order inside each tier
+  ok   BLAST states: #1's first key term counts #2/#3 ready or near (`merge` at the live head), never open or `blocked` (0, 1, 2 over three verdict sets)
+  ok   BLAST near carry: a `merge` verdict at an older head is near only when review_carry.classify answers CARRY; REVIEW, a raise or no verdict ref is open
+  ok   BLAST base: a head conflicting with the base is no candidate and soft to #7, never hard; a record PR is no candidate; both keep (inf,)
+  ok   BLAST base batch: a priority entry conflicting with the base stays first in the first batch
+  ok   BLAST key: hard over ready/near, then hard, then soft, then more dependents first
+  ok   BLAST onto: a failing merge-tree exit raises, whatever it prints; exit 1 is the conflict
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r12-roster has not merged; merge main into it
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r12-roster has not merged; merge main into it
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r12-roster has not merged; merge main into it
+  ok   BLAST replay: #1 re-merges the watched #3 once, its verdict lost, in either order; the blast order lands #2 first
+  ok   BLAST replay null: no PR shares a file, so the blast order is the realized one, counts equal
+  ok   BLAST replay subject: blast_replay reads topic_grammar's merge-subject grammar, shared with round_metrics; a variant owner pattern matching no subject leaves no PR move (null: the replay cases)
+  ok     mutant blast-fence (fence): the fence case goes red
+  ok     mutant blast-fence (drop): the order case goes red
+  ok     mutant blast-base (walk_all): the base-batch case goes red
+  ok     mutant blast-hard (put): the blast case goes red
+  ok     mutant blast-tip (put): the batch case goes red
+merge_train self-test: 1002 checks, 0 failed

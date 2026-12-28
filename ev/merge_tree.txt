@@ -1,0 +1,8 @@
+1edb18a799662ff479e6313316ddf4fb0d337fb6
+100644 64aff64bcb938f1078093d9beba88d81977fb0d3 1	dev/governance/roles/standing-dispatch.md
+100644 d28c4e50772addb8311f244ebd5091ab1bb20cc0 2	dev/governance/roles/standing-dispatch.md
+100644 41900ee672511f2e7f9a18cbd4dbd72d00d76e2a 3	dev/governance/roles/standing-dispatch.md
+
+Auto-merging dev/governance/roles/orchestrator.md
+Auto-merging dev/governance/roles/standing-dispatch.md
+CONFLICT (content): Merge conflict in dev/governance/roles/standing-dispatch.md
