@@ -1,8 +1,7 @@
 {
   "job_id": "r12-post1500-w2-ci-4955-head",
-  "state": "failed",
-  "requeue": true,
+  "state": "claimed",
   "worker": "cloud-6",
-  "updated_at": "2026-12-28T21:55:48Z",
-  "note": "individual quota reached; requeued"
+  "updated_at": "2026-12-28T22:16:01Z",
+  "note": "claimed"
 }

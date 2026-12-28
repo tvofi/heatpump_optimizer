@@ -1,11 +1,7 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-shard4",
-  "state": "failed",
-  "requeue": true,
-  "worker": "cloud-7",
-  "pushed_refs": [
-    "refs/heads/probe/pin-4952-r9g-s4-6f3018d5"
-  ],
-  "updated_at": "2026-12-28T22:08:44Z",
-  "note": "timed out (rc=-1, 0 pins); report at 4bd983a57be8 (env_drift.py timed out)"
+  "state": "claimed",
+  "worker": "cloud-6",
+  "updated_at": "2026-12-28T22:16:01Z",
+  "note": "claimed"
 }

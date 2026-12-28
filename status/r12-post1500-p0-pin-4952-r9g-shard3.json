@@ -1,11 +1,7 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-shard3",
-  "state": "failed",
-  "requeue": true,
-  "worker": "cloud-7",
-  "pushed_refs": [
-    "refs/heads/probe/pin-4952-r9g-s3-84edbae6"
-  ],
-  "updated_at": "2026-12-28T20:27:02Z",
-  "note": "INCONCLUSIVE: baseline env_drift.py failed (dhw_cold_tank unclaimed + start_below_band stale on this CPU); report at 22d3766308c2"
+  "state": "claimed",
+  "worker": "cloud-6",
+  "updated_at": "2026-12-28T22:16:01Z",
+  "note": "claimed"
 }
