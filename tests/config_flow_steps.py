@@ -12102,6 +12102,42 @@ async def switched_slots_keep_what_the_form_did_not_show():
     check("opt_slots", "happy", "a slot emptied on a refused form stays emptied when its switch comes back on",
           refused and form.get("type") == "menu" and entry.options.get(top) is None,
           f"refused={refused} type={form.get('type')} top={entry.options.get(top)!r}")
+    # The same refusal when the switch stays off: the cleared slot is absent from both
+    # held and shown on the second submit, so _store_emptied must keep slot=None from rendered.
+    off_cases = (
+        ("wood", {wood: True, top: "sensor.stored"}, wood, False, top, "sensor.stored",
+         {**_room_kind("a", "masonry"), "room_source_a_surface_entity": None, "room_source_a_flag_entity": None},
+         {"room_source_a_kind": "none"}),
+        ("hybrid", {**_HYBRID_ON, const.CONF_HYBRID_SOURCE_COST: 1.0,
+                    const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.hy"},
+         const.CONF_HYBRID_SOURCE_ENABLED, False, const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "binary_sensor.hy",
+         {**_room_kind("a", "masonry"), "room_source_a_surface_entity": None, "room_source_a_flag_entity": None},
+         {"room_source_a_kind": "none"}),
+        ("room_source_a", {**_room_kind("a", "masonry"), "room_source_a_surface_entity": "sensor.surf"},
+         "room_source_a_kind", "none", "room_source_a_surface_entity", "sensor.surf",
+         {**_room_kind("b", "masonry"), "room_source_b_surface_entity": None, "room_source_b_flag_entity": None},
+         {"room_source_b_kind": "none"}),
+    )
+    for label, pre, switch, off_val, slot, orig, bad, fix in off_cases:
+        flow, entry, _ = fresh_options(pre_options=pre)
+        form = await flow.async_step_building(None)
+        first = _browser_post(form["data_schema"], {switch: off_val, slot: None, **bad})
+        form = await submit(flow, "building", first)
+        refused = bool(form.get("errors"))
+        form = await submit(flow, "building", _browser_post(form["data_schema"], {switch: off_val, **fix}))
+        check("opt_slots", "happy", f"{label}: a slot emptied on a refused form stays emptied when its switch stays off",
+              refused and form.get("type") == "menu" and slot in entry.options and entry.options[slot] is None,
+              f"refused={refused} type={form.get('type')} {slot}={entry.options.get(slot)!r}")
+        # Null control: leaving the slot untouched on the refused form preserves it.
+        flow, entry, _ = fresh_options(pre_options=pre)
+        form = await flow.async_step_building(None)
+        first = _browser_post(form["data_schema"], {switch: off_val, **bad})
+        form = await submit(flow, "building", first)
+        refused = bool(form.get("errors"))
+        form = await submit(flow, "building", _browser_post(form["data_schema"], {switch: off_val, **fix}))
+        check("opt_slots", "happy", f"{label}: a slot left alone on a refused form keeps its value when its switch stays off",
+              refused and form.get("type") == "menu" and entry.options.get(slot) == orig,
+              f"refused={refused} type={form.get('type')} {slot}={entry.options.get(slot)!r}")
 
 
 #: The number rows that are fractions, counts, hours of the day, weights or factors, so show no unit.

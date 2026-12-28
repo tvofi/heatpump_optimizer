@@ -2624,18 +2624,18 @@ def _store_emptied(
     """``flat`` with each field the user emptied at the value its row declares.
 
     Emptied: it had a value, the last form, drawn from ``rendered``, held it, and
-    this submit still shows its row. An entity slot whose switch this submit flips
-    is judged by that form alone: one it held and the submit lacks is cleared, one
-    it did not hold keeps its value. The other slots are ``_clear_absent``'s.
+    this submit still shows its row. A slot whose switch flips is judged by that
+    form; one already cleared in ``rendered`` stays ``None`` while hidden.
     """
     held = {row.key for row in _page_rows(step, rendered)}
     shown = _page_rows(step, {**stored, **flat})
-    flipped = held ^ {row.key for row in shown}
-    slots = {row.key: None if row.key in held else rendered.get(row.key) for row in _OPTION_FIELDS
-             if row.step == step and row.default is _STORED and row.key in flipped}
-    return {**slots, **{row.key: row.default.emptied for row in shown
-                        if row.key in held and isinstance(row.default, _Suggested)
-                        and row.default.emptied not in (_STORED, stored.get(row.key, row.default.fallback))}, **flat}
+    shown_keys = {row.key for row in shown}
+    page_slots = {row.key for row in _OPTION_FIELDS if row.step == step and row.default is _STORED}
+    slots = {k: None if k in held else rendered.get(k) for k in page_slots & (held ^ shown_keys)}
+    cleared = {k: None for k in page_slots - held - shown_keys if rendered.get(k, False) is None and stored.get(k)}
+    emptied = {row.key: row.default.emptied for row in shown if row.key in held and isinstance(row.default, _Suggested)
+               and row.default.emptied not in (_STORED, stored.get(row.key, row.default.fallback))}
+    return {**cleared, **slots, **emptied, **flat}
 
 
 async def _fault_text_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
