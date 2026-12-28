@@ -57,6 +57,7 @@ from homeassistant.util import dt as dt_util
 
 from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
 from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
+from .plan_step import PLAN_STEP_MINUTES
 from .inputs import read_dhw_running, reads_back, source_polls
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, load_mapping, save_held
