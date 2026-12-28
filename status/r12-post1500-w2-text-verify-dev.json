@@ -1,6 +1,11 @@
 {
   "job_id": "r12-post1500-w2-text-verify-dev",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-28T16:53:45Z"
+  "updated_at": "2026-12-28T17:28:05Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-v-dev",
+    "refs/heads/probe/text-verify-dev-354713b6"
+  ],
+  "note": "code d6ea9fadad, summary 0c1588bc71 (8 dev/test doc files, 0 prod edits, 0 budget raises; policy_lint/brief_lint/fragments_sync/rules_sync/comment_ratchet/structure/ref_privacy passed)"
 }
