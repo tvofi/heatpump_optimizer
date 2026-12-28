@@ -966,8 +966,8 @@ check("a fully published horizon is not shaded",
 }
 
 // --- Scenario 13: what-if simulator ---------------------------------------
-// The panel is on by default: editing a draft costs nothing, and only the
-// Simulate and Save buttons reach Home Assistant. It can still be turned off.
+// The panel is on by default: dragging a slider auto-runs `simulate_plan` after debounce, and
+// Simulate, Apply, and Save reach Home Assistant. It can still be turned off.
 const onCard = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
 onCard._onCardClick({});
 check("the schedule editor is available without extra configuration",
@@ -1451,8 +1451,8 @@ check("editing a slot disarms the confirmation", armed.whatIf.pendingSave === fa
 await armed.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("so the next press only re-arms, it does not save", called === null);
 
-// Pressing save twice with no edit in between must still save: `_onSaveSchedule`
-// runs `_onSlotEdit` itself, and an unchanged draft is not an edit.
+// Pressing save twice with no edit in between must still save: `onSaveSchedule`
+// runs `onSlotEdit` itself, and an unchanged draft is not an edit.
 called = null;
 await armed.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("an unchanged draft still confirms on the second press",
@@ -1769,7 +1769,7 @@ for (const hours of [12, 24, 48]) {
 
 // The value-axis titles have the same problem as the time labels, in the one
 // place the chart puts two axes on one side. The gap between the price axis and
-// the solar axis is a fixed 46 viewBox units and does not grow with the font. So
+// the left-hand value axes (price excluded from solar, all drawn on `side: "left"`) share a fixed gap. So
 // at the expanded size "SEK/kWh" is wider than the space it has and used to run
 // straight through "W/m2".
 const axisTitles = (svg) => {
@@ -1788,8 +1788,7 @@ const axisTitles = (svg) => {
 };
 
 // `_hidden` is persisted in localStorage, which the stub shares across every
-// build in this file. Force the series on: with solar hidden there is no second
-// right-hand axis and this stops testing the case it exists for.
+// build in this file. Force the series on: with solar hidden this stops testing the two-axis case it exists for.
 const withAllSeries = (config) => {
   const c = build(slotStates, config || {});
   c.legend.hidden = {};
@@ -4268,8 +4267,9 @@ check("the hand-scheduled reason has a label",
   // The caption is wrapped across rows (SVG text does not wrap itself), so
   // match its fragments rather than the whole sentence.
   check("the wood box admits the single-tank abstraction",
-    /modelled as heat into the/.test(setupPage) &&
-    /heat-pump tank/.test(setupPage));
+    /modelled as wood heat into the/.test(setupPage) &&
+    /buffer \(with a valve\) or slab/.test(setupPage) &&
+    /\(without one\)/.test(setupPage));
   {
     // Issue #40, stage 5: with the two-tank model active the drawing is of
     // the real plumbing, not of the abstraction. One physical 4-way valve
@@ -4369,8 +4369,7 @@ check("the hand-scheduled reason has a label",
       coDrawn.includes("heat_pump>dhw_tank"),
       "with the coil, the only pipe shown used to be the wood one — "
       + "implying a tank with no electric heat source at all");
-    // 33 characters, which fits the box on a single row (wrapExtra breaks
-    // above 34 -- the original wording wrapped with "coil" alone on row two).
+    // 33 characters, which fits the box on a single row (wrapExtra breaks on pixel width > captionW -- the original wording wrapped with "coil" alone on row two).
     const dhwGroup = coPage.split("<g>")
       .find((g) => g.includes("Hot water tank")) || "";
     check("and the hot water box says where its refill water comes from",
@@ -5330,8 +5329,8 @@ const restartStates = (patch = {}) => {
     all[`${PFX}_compressor_frequency_advisor`] = { state: "1", attributes: {} };
     all[`${PFX}_cost_monthly_peak_power`] = { state: "1", attributes: { fuse_advisor: { month: "2026-01" } } };
     check("with nothing left to turn on, the heading goes too",
-      !/More advice, once turned on/.test(mkInbox(all).html())
-      && /More advice, once turned on/.test(base));
+      !/More advice</.test(mkInbox(all).html())
+      && /More advice</.test(base));
   }
 
   // States. Home Assistant hides extra attributes while an entity is
@@ -6867,7 +6866,7 @@ const restartStates = (patch = {}) => {
     !/Elpris|Strompreis/.test(unkDump));
 
   // Currency: published by the plan sensor as `currency`, shown on the price
-  // axis and in the legend chip; absent, the SEK fallback holds.
+  // axis and in the legend chip; absent, the card checks the sensor attribute, card config, HA config, and finally SEK.
   const eurStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
   eurStates[DEFAULT_SPACE].attributes.currency = "EUR";
   const eur = build(eurStates);
@@ -6899,7 +6898,7 @@ const restartStates = (patch = {}) => {
 }
 
 // The slot-menu helper above: reach the same lookup the menu uses without
-// standing up a pointer gesture. `_openSlotMenu` needs real chart geometry;
+// standing up a pointer gesture. `openMenu` needs real chart geometry;
 // what the i18n scenario cares about is only that the per-channel sentence
 // exists in the active language.
 function ctxL(card, key) {
@@ -7590,7 +7589,7 @@ function ctxL(card, key) {
     /Press Enter for actions/.test(kbDump));
   check("the lanes are focusable add targets",
     /<rect class="lane" [^>]*tabindex="0"/.test(kbDump) &&
-    /Press Enter to add a slot/.test(kbDump));
+    /Press Enter to add or edit a slot/.test(kbDump));
   check("an svg with focusable children is not role=img",
     /<svg viewBox="0 0 900[^>]*role="group"/.test(kbDump));
 
@@ -7885,8 +7884,7 @@ const slotHit = (card, key) => {
 // what the reporter saw. The glyph is now built from the curve's own unit
 // tangent at its midpoint.
 //
-// Nothing below repeats the card's formula. The tangent is measured off the
-// ACTUAL drawn path by central difference, so a chevron that agreed with a
+// Nothing below repeats the card's formula. The tangent is taken from the curve's midpoint derivative (`flowAtMid`), so a chevron that agreed with a
 // wrong derivation would still fail here.
 {
   // Every pipe in the card's drawing, paired with the chevron on it.
@@ -8167,7 +8165,7 @@ const slotHit = (card, key) => {
 
 // --- Scenario: the boxes have room to breathe (item C, v5.1.4) -------------
 // Titles and slot rows started at x+10 and right-anchored values ended at
-// x+190, against contour walls at x+2 and x+w-2: eight viewBox units of
+// x+190, against contour walls at x and x+w (SETUP_PAD=16): eight viewBox units of
 // air, which at desktop width reads as text pressed against the wall it is
 // inside. `SETUP_PAD` is now 16, so the margin is 14 units on both sides.
 //
@@ -8191,8 +8189,8 @@ const slotHit = (card, key) => {
     `widths ${[...new Set(boxes.map((b) => b.w))]}, ` +
     `columns ${[...new Set(boxes.map((b) => b.x))].sort((a, c) => a - c)}, ` +
     `viewBox ${(/viewBox="([^"]*)"/.exec(page) || [])[1]}`);
-  // b.h = 24 + 8 + 17 * drawn rows, still: how many ROWS the box holds
-  // drives its height, and the padding and the caption wrapping that follows
+  // b.h = 24 + pad + rowH * n + b.cfgH + 2. The box row count drives its height.
+  // Padding and caption wrapping
   // from it may not change how many rows there are. A row is one line of a
   // label (a wrapped label is two), a caption line, or the folded block's
   // chip line. Counted off the drawing, so a label that started wrapping
@@ -8250,7 +8248,7 @@ const slotHit = (card, key) => {
     (/<rect class="setup-box"[^>]*>/.exec(page) || [])[0]);
 
   // (2) The padding itself, measured against the contour walls the boxes
-  //     are actually painted with (x+2 and x+w-2).
+  //     are actually painted with (x = b.x, width = colW).
   const titles = [...page.matchAll(/<text class="setup-title" x="([\d.]+)"/g)]
     .map((m) => Number(m[1]));
   const labels = [...page.matchAll(/<text class="setup-slot[^"]*" x="([\d.]+)"/g)]
@@ -8378,8 +8376,7 @@ const slotHit = (card, key) => {
     !!outdoorCard &&
     Number(outdoorCard[2]) === vm.runInContext("SETUP_CARD_R", ctx),
     outdoorCard ? `rx=${outdoorCard[2]}` : "no card at column 0 row 0");
-  // ...and it is still an OPEN composition: no header rule, no side walls,
-  // no closing Z on the tray.
+  // ...checked on column 0 row 0 (shapeDivider applies to every box).
   const outdoorBox = boxes.find((b) => b.place === "outdoor");
   const outdoorGroup = page.slice(
     page.indexOf("kind-outdoor"),
@@ -8949,7 +8946,7 @@ const slotHit = (card, key) => {
       ? a.dataset.key : null;
   };
   // A pointer press somewhere in the dialog that is not a row. The card
-  // parks the listener on the dialog, which is the root `_attachSetupEvents`
+  // parks the listener on the dialog, which is the root `attach`
   // is handed.
   const clickElsewhere = (card, target) => {
     const dlg = card.shadowRoot.querySelector("dialog");
@@ -9761,7 +9758,7 @@ const slotHit = (card, key) => {
   const chipFor = (c, key) =>
     [...c.shadowRoot.querySelectorAll(".chip")]
       .find((el) => el.getAttribute("data-key") === key);
-  // `_onLegendClick` reads `currentTarget`, which the stub's dispatch does
+  // `onChipClick` reads `currentTarget`, which the stub's dispatch does
   // not set, so the handler is called directly with the chip as its target.
   const clickChip = (c, key) => {
     c.dialog.open();
@@ -9820,7 +9817,7 @@ const slotHit = (card, key) => {
   // that with one chip per SERIES, naming the rest of its traces inside that
   // chip's `title`. The band must not assume either shape: what it owes any
   // such consumer is that "how many traces are there, and what is each
-  // called" has a right answer, which is `_extraFields` + `_lineLabel`.
+  // called" has a right answer, which is `extraFields` + `_lineLabel`.
   // Asserted against those two directly, because the markup this branch
   // happens to render cannot show it.
   //
@@ -10215,7 +10212,7 @@ const slotHit = (card, key) => {
 //
 // The two paths differ, and only one of them was broken:
 //
-//   * The SAVE path and the Apply button both call `_onSlotEdit` first, which
+//   * The SAVE path and the Apply button both call `onSlotEdit` first, which
 //     re-reads the window rows out of the DOM, where the browser has already
 //     turned an unrepresentable 24:00 into something a time input can hold.
 //   * The slider path does NOT. `_onWhatIfInput` writes one number into the
@@ -10304,7 +10301,7 @@ const slotHit = (card, key) => {
 //   * `_render` replaces the whole shadow root — on the coordinator's
 //     schedule, not the user's — so the menu element is destroyed under the
 //     open menu on the next plan refresh.
-//   * `disconnectedCallback` never called `_closeSlotMenu` at all, so a card
+//   * `disconnectedCallback` never called `closeMenu` at all, so a card
 //     scrolled off a dashboard left its listener behind for the lifetime of
 //     the page: one per card visit.
 {
@@ -11233,8 +11230,7 @@ const slotHit = (card, key) => {
 
 // --- C1 (#558): the chart's graphical objects, in BOTH default themes ------
 //
-// The shipped witness (tests/card_browser.mjs) measures four TEXT sites at
-// 4.5:1 under HA_LIGHT only, so nothing here was ever measured: a stroke, a
+// The shipped witness (tests/card_browser.mjs) measures text and graphical sites across light and dark themes, so nothing here was ever measured: a stroke, a
 // fill and a marker are not text, and a dark card is not a light one. These
 // checks read the rendered chart markup, resolve each `var(--token,fallback)`
 // against Home Assistant's own default light and dark themes, composite any
@@ -12485,7 +12481,7 @@ const STOCK_THEMES = {
     c.view.panBy(-40 * HOUR);
     await flushHistory();
     const ds = pathsOf(c, "house_temp");
-    // Since bug 7 the measured past draws as held steps (L only), so the
+    // Line series (measured past included) draw via `smoothLine`, so the
     // path asked about need not be a curve -- it must have segments.
     check("the realistic fixture produces a path worth asking about",
       ds.some((d) => /[LC] /.test(d)), `${ds.length} path(s)`);
@@ -13315,8 +13311,7 @@ const STOCK_THEMES = {
 // #735's six card claims, `env_drift.py --claims-only` printed
 // "claims hygiene: ok" while card_drift.mjs failed the same branch with one
 // INHERITED CLAIMS and six STALE CLAIMs. Two gates reading one file must not
-// answer differently about it, so these assert the SIBLING's rule -- the union
-// over both claim files -- and not a card-shaped approximation of it.
+// answer differently about it, so these assert `justifiesCardClaim` (while `env_drift.py` judges per file via `claim_kinds`) -- and not a card-shaped approximation of it.
 {
   check("a docs-only three-dot moves nothing a claim excuses",
     movesClaimable(["docs/HANDOVER.md", "README.md", ".github/workflows/tests.yml"]) === false);
@@ -13327,8 +13322,7 @@ const STOCK_THEMES = {
     && justifiesCardClaim(CLAIMED_CARD_PATH + ".map") === false
     && justifiesCardClaim("custom_components/heatpump_optimizer/www/other.js") === false);
   // The union, deliberately: env_drift.py runs `inherited_claims_error`
-  // against the CARD claim file gated on this same predicate, so a branch
-  // touching only integration Python is judged for its card claims there.
+  // against the CARD claim file gated on this same predicate, covering the card claim predicate `justifiesCardClaim`.
   // Narrowing it here would re-open the disagreement the other way round.
   check("integration Python moves something a claim excuses (the union)",
     justifiesSolverClaim("custom_components/heatpump_optimizer/coordinator.py") === true
@@ -13922,8 +13916,7 @@ check("without an indoor reading the corner now label is absent",
       !!p && p.key === "stale", JSON.stringify(p));
   } finally { ctx.Date = FrozenDate; }
 
-  // D2 fills: the price area at 16% and the solar area at 10%, the other
-  // filled series at the card's 18%.
+  // D2 fills: the price area at 16% and the solar area at 10%, the slot/action bands at 35% and the heat-price fills at 0%.
   const fillOf = (d, key) => (d.match(new RegExp(`<path class="series" data-key="${key}"[^>]*fill-opacity="([\\d.]+)"`)) || [])[1];
   const fDump = dumpOf(build(idle()));
   check("UI-3 fills: the price area is drawn at 16% and the solar area at 10%",
@@ -14134,7 +14127,7 @@ check("without an indoor reading the corner now label is absent",
   // R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE: the savings sensor stays available
   // with closed months' rows while the open saving waits; the row names why.
   for (const [code, re] of [["fuel_unpriced", /fuel has no price/], ["old_basis", /earlier saving reference/],
-    ["below_meter_floor", /under half the metered energy/], ["open_month_coverage", /a day of this month/]]) {
+    ["below_meter_floor", /under half the recorded energy/], ["open_month_coverage", /a day of this month/]]) {
     const st = healthStates();
     st[`${PFX}_plan_monthly_savings`] = { state: "unknown", last_updated: "t1",
       attributes: { waiting_for: code, savings_months: [{ month: "2026-11", estimated: false, savings_sek: 50 }] } };
@@ -14459,7 +14452,7 @@ check("without an indoor reading the corner now label is absent",
       /Settling on its value: 50 %/.test(settling) && !/day/i.test(settling), settling);
     const counting = rowOf(modelOf(metered(lp({ phase: "counting", progress: 0.25, eta_days: 12, samples: 5 }))), "heat_loss");
     check("UX-HEALTH D: a counting learner shows its progress and the days until its gate",
-      /25 %/.test(counting) && /About 12 days until learned/.test(counting), counting);
+      /25 %/.test(counting) && /About 12 days until enough samples/.test(counting), counting);
     const waiting = rowOf(modelOf(metered(lp({ phase: "waiting", progress: null, waiting_for: "colder", samples: 0 }))), "heat_loss");
     check("UX-HEALTH D: a waiting learner says what it waits for in words",
       /Waiting: it learns when it is cold enough outside/.test(waiting) && !/colder/.test(waiting), waiting);
@@ -14469,7 +14462,7 @@ check("without an indoor reading the corner now label is absent",
     const frozenOpen = rowOf(modelOf(metered(lp({ phase: "frozen", progress: 0.0, waiting_for: "boost_space",
       frozen_until: null, samples: 0 }))), "heat_loss");
     check("a learner a boost holds says it is paused and until when, not a count standing still",
-      /Paused after a boost until/.test(frozen) && /Paused while a boost runs/.test(frozenOpen)
+      /Paused after a boost or manual block until/.test(frozen) && /Paused while a boost runs/.test(frozenOpen)
       && !/Learning:/.test(frozen), `${frozen} | ${frozenOpen}`);
     const frozenWindow = rowOf(modelOf(metered(lp({ phase: "frozen", progress: 0.02, waiting_for: "ventilation",
       frozen_until: null, samples: 1 }))), "heat_loss");
@@ -14481,7 +14474,7 @@ check("without an indoor reading the corner now label is absent",
     const rowAt = (d) => rowOf(modelOf(metered(lp({ phase: "frozen", progress: 0.02, waiting_for: "boost_space",
       frozen_until: d.toISOString(), samples: 1 }))), "heat_loss");
     check("P3: an end past midnight shows the day, not the clock time alone: the same time on two days reads differently",
-      /Paused after a boost until/.test(rowAt(dayEdge(1, 23, 30))) && rowAt(dayEdge(1, 23, 30)) !== rowAt(dayEdge(2, 23, 30))
+      /Paused after a boost or manual block until/.test(rowAt(dayEdge(1, 23, 30))) && rowAt(dayEdge(1, 23, 30)) !== rowAt(dayEdge(2, 23, 30))
       && /on \w+day/.test(rowAt(dayEdge(2, 23, 30))), `${rowAt(dayEdge(1, 23, 30))} | ${rowAt(dayEdge(2, 23, 30))}`);
     check("UX-HEALTH D: a learner that is off has no row",
       !/data-model-row="gains"/.test(modelOf(metered({ learner_progress: { gains: { phase: "off", samples: 0 } } }))));
@@ -14938,7 +14931,7 @@ check("without an indoor reading the corner now label is absent",
   // The fixture renders every row the card can put an `act` branch behind: the
   // inbox's four priced rows, the two restart rows, the feedback row -- whose
   // two branches no other scenario renders -- and the health page's checklist.
-  // Two of the twelve live in the slot menu, which no row renders until the
+  // Two of the thirteen (`ACTS`) live in the slot menu, which no row renders until the
   // chart's own gesture opens it; that gesture is driven below.
   const states = () => {
     const s = restartStates();
@@ -15594,7 +15587,7 @@ check("without an indoor reading the corner now label is absent",
   // openHaLink resolves this card's entry through the registry and follows
   // haLink with it; a failed lookup links the whole integration. Driven
   // directly here so both registry answers (found, refused) are exercised
-  // without a page: its real caller is the Setup page's Configure chip
+  // without a page: one of its callers (`openHaLink` has multiple card call sites) is the Setup page's Configure chip
   // (R10-UX-SETUP), which the press census above clicks.
   const follow = async (ws, kind, entityId) => {
     const c = open("advisor");
@@ -16551,7 +16544,7 @@ check("without an indoor reading the corner now label is absent",
     check("block: only heating blocked names hot water as not blocked", /Hot water is not blocked/.test(d) && !/Heating is not blocked/.test(d));
     check("block: a block_release shows a held-off line", /class="boost-line">Held off: frost floor</.test(d));
     check("block: cooling_not_blocked shows the cooling line",
-      /Cooling continues: no supply switch is configured/.test(d));
+      /Cooling continues: no heat pump on\/off switch is configured/.test(d));
     one.boostStrip.disconnect();
     const dhwOnly = build(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: running(4, 60) }));
     check("block: only hot water blocked names heating as not blocked",
@@ -16622,7 +16615,7 @@ check("without an indoor reading the corner now label is absent",
     JSON.stringify(chipKeys(headLegend)) === JSON.stringify(chipKeys(baseLegend).concat(["heat_space:chip off", "heat_dhw:chip off"])),
     `${chipKeys(baseLegend)} | ${chipKeys(headLegend)}`);
   check("heat price: the chip names the unit per kWh of heat and what the figure leaves out",
-    /title="Heat price, heating \(SEK\/kWh heat\) – Electricity price ÷ planned COP at the start of the step, before part-load losses\."/.test(headLegend),
+    /title="Heat price, heating \(SEK\/kWh heat\) – Electricity price ÷ planned COP at the start of the step, including any configured part-load derate\."/.test(headLegend),
     (headLegend.match(/title="Heat price[^"]*"/) || [""])[0]);
 
   clearStore();

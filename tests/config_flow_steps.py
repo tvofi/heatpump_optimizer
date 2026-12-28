@@ -43,7 +43,7 @@ responses, so the branches pinned are the production ones, not a stub's.
 
 Tranche 2 (this file's second half) drives the other two flows:
 
-* the fifteen-step OPTIONS flow (``init``/``advanced`` menus,
+* the 29-page OPTIONS flow (``init``/``advanced`` menus,
   ``setup_overview``, ``entities``, ``comfort``, ``hot_water``,
   ``building``, ``thermal_model``, ``tuning``, ``heat_curve``,
   ``building_preset``, ``grid``, ``solar_pv``, ``away``, ``learning``).
@@ -149,8 +149,7 @@ import nightly_ha as _nightly  # noqa: E402
 
 R = Results("Initial config flow, walked end to end")
 
-# The first-screen answers both walks start from. Three required fields and
-# one identity-bearing optional one, so the duplicate section has a real
+# The first-screen answers both walks start from. The three `FIRST_SCREEN` answers (two required plus optional identity-bearing field), so the duplicate section has a real
 # plant identity to collide on.
 FIRST_SCREEN = {
     "name": "Heat Pump Optimizer",
@@ -251,7 +250,7 @@ WEATHER_ANSWERS = {
     const.CONF_RAIN_HEAT_LOSS_MULTIPLIER: 1.15,
 }
 
-# Valid answers for the fifteen options pages, at the shape each handler
+# Valid answers for the 29 options pages, at the shape each handler
 # reads. One dict per page: a page probe overrides one field and submits
 # an otherwise-valid page, the same discipline as the initial-flow walks.
 COMFORT_PAGE_ANSWERS = {
@@ -273,7 +272,7 @@ TUNING_ANSWERS = {
     const.CONF_PRICE_TILES_ENABLED: True,
 }
 # The peak-hours field is validated and consumed through ONE grammar. The
-# options page checks it with ``is_valid_spec`` (config_flow.py:2658), bound
+# options page checks it with ``is_valid_spec`` (in ``config_flow.py``), bound
 # from ``.dhw_schedule`` and not from ``grid_fee``; that function is
 # ``parse_windows`` succeeding, which is exactly the predicate the
 # coordinator's ``_tariff_hours`` applies to the stored value. So the
@@ -634,7 +633,7 @@ class Ledger:
             happy = f"{row['happy_ok']}/{len(row['happy'])}"
             errors = f"{row['error_ok']}/{len(row['error'])}"
             print(f"RESULT step_{step} happy={happy} error_branches={errors}")
-        # Tranche 2 (#194): the fifteen options-flow steps. Each row is one
+        # Tranche 2 (#194): the 25 options-flow steps. Each row is one
         # of HeatPumpOptimizerOptionsFlow's step methods; the opt_ prefix
         # keeps them apart from the initial-flow steps of the same name.
         options_steps = (
@@ -3779,7 +3778,7 @@ async def section_nesting_is_captured():
     R.section("golden capture: section() nesting, added and removed fields")
 
     # The stub against upstream's contract -- homeassistant/data_entry_flow.py
-    # ``class section`` at the declared 2025.2.0 floor. The third clause is
+    # ``class section`` at the declared 2025.6.0 floor (`hacs.json`). The third clause is
     # the one the capture turned on: selectors carry ``config``, a section
     # carries ``options``, and reading only the former is what made the
     # nested fields invisible.
@@ -5183,8 +5182,7 @@ async def residual_statement_branches():
 # ---------------------------------------------------------------------------
 # #304: the pages re-rendered over configuration that is already stored.
 #
-# Every options page builds its entity fields through a local ``_entity``
-# helper whose two arms differ only in whether a default is attached. Every
+# Every options page builds its entity fields via the options registry whose two arms differ only in whether a default is attached. Every
 # walk above starts from an entry with no options, so only the empty arm had
 # ever run -- and the arm that never ran is the one that carries the user's
 # saved sensor back onto the form. When it fails the field renders blank
@@ -5199,8 +5197,7 @@ _NO_DEFAULT = object()
 # location was kept" cannot be satisfied by the fallback.
 SEEDED_LOCATION = {"latitude": 55.605, "longitude": 13.003}
 
-# One stored value per entity field reached through a page's ``_entity``
-# helper. Keyed by the page that renders it, because the assertion is
+# One stored value per entity field registered on each options page. Keyed by the page that renders it, because the assertion is
 # per-page: each of these is a different closure in a different method.
 SEEDED_ENTITIES = {
     "entities_metering": {
@@ -5523,7 +5520,7 @@ async def registry_drives_every_page():
     rows = getattr(config_flow, "_OPTION_FIELDS", ())
     dynamic_rule = getattr(config_flow, "_DYNAMIC", None)
 
-    # The table against the code. Deriving the two menus from one column made
+    # The table against the code. Deriving the root menu and submenus from one column made
     # "the menus partition the pages" true by construction. The invariant with
     # teeth is now this one: a page in the table with no handler, or a handler
     # no menu offers, is unreachable either way.
@@ -5542,8 +5539,8 @@ async def registry_drives_every_page():
         f"handled but unlisted {sorted(handlers - set(pages))}",
     )
 
-    # The one control a page renders that is NOT a registry row: the pre-fill
-    # page's device pick (#1067 W1067-G7b-1). It is read once, to decide where
+    # Transient controls a page renders that are NOT registry rows (including the pre-fill
+    # page's device pick and assistant/factory_reset/find_setting/quick_setup): (#1067 W1067-G7b-1). It is read once, to decide where
     # that visit's suggestions come from, and never stored -- so it has no
     # ``_F`` row, no default and no entry in ``_ABSENT_FALLBACKS``. The check
     # below would otherwise refuse it. This is a design choice stated rather
@@ -6062,8 +6059,7 @@ async def widening_refusals():
     )
 
     # The whole-schema entry point: nothing to walk is not an error. The
-    # mixin applies it to every form result, including the menus and aborts
-    # that carry no schema at all.
+    # mixin overrides `async_show_form` only.
     for label, schema in (("None", None), ("a non-schema", object())):
         fitted, widened_fields = config_flow._fit_stored_values(schema)
         check(
@@ -10247,7 +10243,7 @@ def stored_options_of_the_wrong_type() -> None:
     (``entry_config.number_repairs``) only when it stamps the version, so a value
     written past it -- a hand edit, a restored backup -- still reaches the raw
     readers. Each reader below is driven through its own production symbol with
-    the spellings ``float()`` refuses; each must return what it returns for the
+    non-number spellings (including ones ``float()`` accepts like ``True``/``nan``); each must return what it returns for the
     absent key, and a well-typed value (the null control) must still be read.
     """
     from heatpump_optimizer import quiet_windows
@@ -10678,7 +10674,7 @@ async def options_settings_index_generic():
           not find_off and not raised, str(find_off))
 
 
-#: One install pair per ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
+#: Install pairs flipping every ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
 _PREDICATE_PAIRS = {
     "wood": ({const.CONF_WOOD_FURNACE_ENABLED: True}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
     "zones": ({const.CONF_TWO_ZONE_MODE: "off"},

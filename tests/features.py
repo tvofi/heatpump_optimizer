@@ -7493,7 +7493,7 @@ _grad_parity(False, valve="manual", label="single-zone with valve")
 _grad_parity(True, wood=True, valve="manual", label="two-tank")
 # D2-01: the Euler sub-step regime, in both zonings, asserted rather than
 # named. `_substeps_and_loss` subdivides a step whose worst u*dt/C exceeds
-# EULER_STABILITY_MAX_RATIO, and the batch has to subdivide it the way the
+# EULER_MONOTONE_MAX_RATIO, and the batch has to subdivide it the way the
 # scalar path does -- same dt = dt_hours / n_sub, same carried state across
 # sub-steps. Every configuration below sits inside the config flow's own
 # selector ranges: RANGE_SLAB_THERMAL_MASS = (0.1, 60.0),
@@ -11046,7 +11046,7 @@ _m_valve, _cfg, _opt_valve = _optimizer_for("manual")
 _m_none, _, _opt_none = _optimizer_for("none")
 
 # 1. The tank borrowed the *slab's* settlement ceiling, which sits near the
-#    temperature that sustains the comfort target -- around 28 C. Every degree
+#    temperature that sustains the comfort target -- around 23.1 C. Every degree
 #    of tank above that counted for nothing, so charging 45 -> 70 C was credited
 #    with 0.0 kWh of the 21.8 kWh actually stored.
 _caps_valve = _opt_valve._settlement_caps(_outdoor)
@@ -17307,7 +17307,7 @@ R.check(
 # `None` means calm, dry and dark. Every call site in this file passes an
 # explicit array, so the default branch has no driver here -- and the CI
 # mutation table reports exactly one of its guards as a survivor:
-# `thermal_model.py:2716 GUARD_OFF` (`if wind_speeds is None:` -> `if False:`)
+# the `wind_speeds is None` default-branch guard (formerly reported at `thermal_model.py:2716`)
 # runs `None` into the per-step read. These legs pin the default on all three
 # simulators, then show each array is live at these parameters, so a green arm
 # is not three dead ones agreeing.
@@ -17701,7 +17701,7 @@ R.check(
 # dear COP runs the plan close to the floor, where the planner's credited coil
 # draws undershooting the physics' breached it by up to 0.115 K (R8-P3 hand-back).
 # The bar is _repair_dhw_floor's own 0.05 K trigger, a design choice: with the
-# draws exact, cop_scale 0.6 sits 0.017 K under the floor, a breach the planner
+# draws exact, cop_scale 0.6 sits +0.091 K above the floor, a breach the planner
 # sees and its tolerance accepts. Closing that is a planner-wide price, not this.
 for _cs in (0.5, 0.6, 0.7, 0.8, 0.9, 1.2, 1.4, 1.6):
     _cs_res, _cs_p = _coil_plan(enabled=True, wood=85.0, cop_scale=_cs)
@@ -55967,7 +55967,7 @@ R.check(
 # the interval it bounds must also carry the uncertainty the intercept prior
 # ITSELF contributes -- |d log UA / d prior_g| times the prior's own stated
 # width (SLAB_INTERCEPT_PRIOR_SD_KW). On the harness window that term is
-# 2.34 % per kW of prior, i.e. 4.6 % at the 95 % level, two orders of magnitude
+# ~27.6 % per kW of prior (2.76 % per 0.1 kW, ~5.4 % at the 95 % level), two orders of magnitude
 # above the profile term the gate read alone.
 #
 # Null control: a result whose intercept-prior term is absent (the fabricated
@@ -58544,7 +58544,7 @@ R.check(
 
 # ---------------------------------------------------------------------------
 # W5-G8 (#195): the residual — every below-bar module that is not
-# coordinator.py, enumerated by tools/audit/w5-partition/partition.py at this
+# coordinator.py, enumerated by tools/coverage/partition.py at this
 # branch's merge base rather than read off a list (#505 is what a name list
 # costs).
 #
@@ -65334,8 +65334,7 @@ R.check(
 # [DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX]. So `ua / C_tank` -- the
 # fraction of stored heat lost per hour -- does not depend on the tank's
 # volume, and neither does any temperature the planner derives from it. The
-# simulator reads `ua` raw. Three planner methods read it as
-# `max(ua, 1e-6)`, a floor that binds below about 0.43 L at the minimum rate,
+# simulator reads `ua` raw. The planner reads `ua` directly (no `max(ua, 1e-6)` floor remains), a floor that binds below about 0.43 L at the minimum rate,
 # a volume the service's POSITIVE_PARAM_FLOOR (0.01 L) admits.
 #
 # The property each arm checks: with power scaled by the tank's capacity,
@@ -69985,8 +69984,8 @@ R.check(
 )
 
 # D1-s3-06: a stored bucket outside the domain observe() can fold -- a decile
-# index outside [0, FREQ_DECILES), a ratio above FREQ_MAX_KW_PER_HZ (1.5
-# kW/Hz: a 60 kW draw at 40 Hz) -- does not load, and observe() does not fold
+# index outside [0, FREQ_DECILES), a ratio above FREQ_MAX_KW_PER_HZ (1.0
+# kW/Hz: above 40 kW at 40 Hz) -- does not load, and observe() does not fold
 # one, so no phantom bucket pins recommend() at the range's floor.
 _f32_map = _f32_fc.FrequencyMap.from_dict({
     "-1": [5.0, 50], "10": [0.04, 50], "3": [1e6, 50], "2": [1.5, 50],
@@ -80679,8 +80678,8 @@ R.check(
 )
 # A read cycle that admits no row (a floor refusal) keeps the pair in flight:
 # the slot it missed is handed out again and held until a row is read under
-# it (BLOCKED.md departure A, approved on inbox/r11-outside-self-setting-pump
-# line 2). Every pair completes in the coin's order, from rows that were read
+# it (departure A; inbox/r11-outside-self-setting-pump line 2; BLOCKED.md out of tree).
+# Every pair completes in the coin's order, from rows that were read
 # under the level the slot names; the follower latches follows.
 _ss_b_fl, _ss_b_fl_out = _ss_floor_gap(300)
 _ss_b_fl4, _ss_b_fl4_out = _ss_floor_gap(300, every=4)
@@ -80984,8 +80983,8 @@ R.check(
     _ss_stale_admit() == (None, None, None),
     f"{_ss_stale_admit()}",
 )
-# Carry 6 (BLOCKED.md departure B1, approved on inbox/r11-outside-self-setting-pump
-# line 2): under that plan the dither spans the window by its own step, the
+# Carry 6 (departure B1; inbox/r11-outside-self-setting-pump line 2; BLOCKED.md out of tree).
+# Under that plan the dither spans the window by its own step. The
 # evidence turns obtainable and resets the probe, and a new one starts, without
 # end. PROBE_VOID_CAP probes in a row that a reset ends with no pair read park
 # the next on its first row, for COP_HOLD_HORIZON_S.
@@ -83608,8 +83607,8 @@ for _frs_file in ("strings.json", *SHIPPED_CATALOGUES):
 # measurement instead. Pinned below, in order: the model's substitution on both
 # zone paths, the value that reaches each learner's replay, what the
 # substitution then moves in the prediction the residual is taken from, and
-# every arm that must refuse one -- a power or frequency signal outranking the
-# meter, a stale reading, a negative one, an unreadable one, an unknown unit,
+# every arm that must refuse one -- a power or frequency signal beside the
+# meter (which no longer outranks it), a stale reading, a negative one, an unreadable one, an unknown unit,
 # an unset key, and an interval the plan gave partly to hot water.
 #
 # 15 L/min (0.25 L/s) over the planted 5 K drop at 0.00116 kWh per litre per K
@@ -83708,9 +83707,8 @@ def _fm_plant(coord, flow="15.0", unit="L/min", age_min=1):
         "sensor.ret",
         FakeState("40.0", last_updated=minutes_ago(1, NOW), unit="°C"),
     )
-    # The outranked arm configures the pump's power meter, and its learner has
-    # to reach the replay for that arm's refusal to mean something other than
-    # "the learner never ran": the fixture builds no cycle, so the meter's
+    # The power-meter arm configures the pump's power meter. Its learner must reach
+    # replay so refusal is meaningful. Because the fixture builds no cycle, the meter's
     # value is planted the way `_update_current_state` would have left it.
     coord.hass.states.set(
         "sensor.hp_power",
@@ -83801,7 +83799,7 @@ R.check(
 # input rather than at the reader's: what R9-UX-9 pinned was that
 # ``read_heat_output_kw`` answers None, and a learner that read the holder
 # directly instead of through that gate would leave every one of those checks
-# green while spending a stale, negative or outranked reading. Each arm also
+# green while spending a stale or negative reading. Each arm also
 # asserts the learner still folded its sample, so a refusal cannot be had by
 # breaking the replay.
 _FM_ARMS = (
@@ -92417,7 +92415,7 @@ _DS_AT_INSTALL = {
     "electric_heat (backup heater)": _ds_reads("binary_sensor.backup", "on"),
     "electric_heat (hot-water booster)": _ds_reads("binary_sensor.booster", "on"),
     "fault": _ds_reads("binary_sensor.fault", "on"),
-    # The loop's own record, as ``_feedback_sent`` leaves it once it moved the target.
+    # The loop's own record, as the feedback loop records it once it moved the target.
     "feedback_loop": lambda c, now: setattr(_sa_pa.state_for(c), "feedback", _sa_pa.FeedbackRun(now, 30.0, now, sent_c=31.0)),
 }
 _ds_at_install = {name: _ds_episode(_DS_STOP, _DS_FLAGS, hook=(510, do))[0] for name, do in _DS_AT_INSTALL.items()}
@@ -93286,8 +93284,7 @@ R.check(
 # ceiling probe: it commands the configured maximum, the arbiter writes the
 # ceiling for it, and the metered draws of those intervals go to a separate
 # store on ``DrawRange`` whose raw median is the learned top. Every check
-# drives the production symbol; the design is dev/programme/designs/
-# R10-CEILING-PROBE.md as amended by its review (items 7-34).
+# drives the production symbol; the design was R10-CEILING-PROBE.md (no longer in tree under dev/programme/designs/) as amended by its review (items 7-34).
 import asyncio as _cp_aio  # noqa: E402
 from types import SimpleNamespace as _CpNS  # noqa: E402
 

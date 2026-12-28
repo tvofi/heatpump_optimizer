@@ -7686,20 +7686,20 @@ def _topology_pins() -> dict[str, bool]:
 
     pulse = {"name": "Tibber Pulse", "device_class": "power", "domain": "sensor"}
     return {
-        # _slot_lines: `if slot["place"] != place` (766)
+        # _slot_lines: `if slot["place"] != place`
         "each heading lists only the slots at its own place":
             full_sec["Outside"] == labels(full, "outdoor")
             and full_sec["Heat pump"] == labels(full, "heat_pump"),
-        # _slot_lines: the manual-setpoint arm (769)
+        # _slot_lines: the manual-setpoint arm
         "a valve target with no entity shows its manual setpoint":
             f"  - {valve_row['label']}: 21 °C" in full_text.split("\n"),
-        # render_text_summary: `if setup["two_zone"]` (812)
+        # render_text_summary: `if setup["two_zone"]`
         "a two-zone house lists the lower zone and floor loop, one zone does not":
             full_sec["House: two zones"]
             == labels(full, "upper_zone") + labels(full, "lower_zone")
             + labels(full, "floor_loop")
             and one_sec["House: one zone"] == labels(one, "upper_zone"),
-        # render_text_summary: `if valve` (833)
+        # render_text_summary: `if valve`
         "a throttling valve is named with its mode and its slots":
             "  * Mixing valve: manual" in full_text.split("\n")
             and "none (delivery is not throttled)" not in full_text
@@ -7711,17 +7711,17 @@ def _topology_pins() -> dict[str, bool]:
             and tank_rows(one_sec, "Buffer tank") is None
             and "Mixing valve" in (tank_rows(store_sec, "Buffer tank") or [])
             and tank_rows(store_sec, "System water") is None,
-        # render_text_summary: `if gap_lines` (873)
+        # render_text_summary: `if gap_lines`
         "a priced sensor gap adds the gap panel; an unpriced one does not":
             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
             and "  - Whole-house power: 60" in priced_text.split("\n")
             and "Sensor-gap cost" not in full_text,
-        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0` (915)
+        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0`
         "a zero or negative COP prices no miss instead of dividing by it":
             cop_miss(0.0, 2.6) == 0.0 and cop_miss(3.2, 0.0) == 0.0
             and cop_miss(-1.0, 2.6) == 0.0 and cop_miss(3.2, -1.0) == 0.0
             and cop_miss(3.2, 2.6) > 0.0,
-        # suggest_house_power_entity: `if not entity_id` (1037)
+        # suggest_house_power_entity: `if not entity_id`
         "a Pulse-shaped candidate with no entity id is skipped, not proposed":
             topology.suggest_house_power_entity(
                 None, ({**pulse, "entity_id": ""},
@@ -8248,8 +8248,7 @@ def _mpo_8d062eb9():
 
 def _mpo_dhw_floor_level():
     """Two plans from 02:00, ahead of the 06:00 window. One is on a 0.125 kW nameplate, so its
-    blocks sit at the planner's 0.1 kW floor, which dhw_planner.py calls an infeasibility, not a
-    plan. The other is the default pump, and its block is real heating."""
+    blocks sit at the planner's 0.1 kW floor, below the planner's minimum power floor. The other is the default pump, and its block is real heating."""
     return _mpo_dhw_plan(0.125, hour=2), _mpo_dhw_plan(hour=2)
 
 

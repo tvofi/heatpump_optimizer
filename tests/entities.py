@@ -231,7 +231,7 @@ for name in ("binary_sensor", "button"):
 # outbound exists to throttle. The buttons declare 0 too (#1644,
 # D10-s1-02): the optimize-now press awaits its solve to answer the tap,
 # and under a held slot that wait queues the other presses behind it -- the
-# v6.6.12 bug-5 shape. The coordinator's own _optimization_running guard
+# v6.6.12 bug-5 shape. The coordinator's own `optimization_running` property (`solve_gate.gate_for(self).solving`)
 # is what serialises two racing taps, not the semaphore. The two that act
 # (the mode switch, the thermostat's setpoint and mode) declare 1: every
 # action lands on the coordinator, which commands one heat pump, and two
@@ -276,8 +276,8 @@ def collect(module, data=None, coordinator=None):
 
     if coordinator is None:
         coordinator = FakeCoordinator(DATA if data is None else data)
-        # The month figures and the counting-since date the accumulators
-        # publish (#4): set here so every entity test sees a coordinator
+        # The month figures the accumulators publish (#4): set here
+        # (the counting-since date is in `DATA`) so every entity test sees a coordinator
         # that has been running, not one booted this minute.
         coordinator._month_totals = {"dhw": (41.5, 62.25), "space": (120.0, 180.0)}
     # Where a platform finds its coordinator: on the entry, as runtime_data
@@ -1534,8 +1534,7 @@ R.check(
 #
 # Three scope choices, stated so the next seat does not read them as bugs. The
 # population is the image's OWN src, not the link target: the
-# `[![License: MIT](https://img.shields.io/...)](LICENSE)` badge is a real and
-# still-unfixed defect -- a relative link target mangles the img src -- but its
+# `[![License: MIT](https://img.shields.io/...)](LICENSE)` badge used to be a defect (it now uses an absolute GitHub URL) -- but its
 # src is absolute, so it falls outside this check rather than being allowlisted
 # through it. A reference-style image is refused even though one with an
 # absolute target does render (measured), because every image here is inline
@@ -1668,8 +1667,7 @@ R.check(
 # docs-removal-instructions (Bronze, #183): the README says how to remove the
 # integration and what removal leaves behind, in the Installation section
 # next to how to install it. Two of its claims are checked against the code
-# rather than trusted: the store files it lists under `.storage/` are the
-# coordinator's own Store keys (the stub Store records its key), and the
+# rather than trusted: the store files it lists under `.storage/` are compared against `store.DOMAINS` (less `scenario_offer`; the coordinator walk is a subset control), and the
 # Home Assistant floor it states is the one hacs.json declares -- both are
 # numbers a user acts on, and both drift silently otherwise.
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _Coord
@@ -1799,7 +1797,7 @@ R.check(
 #
 # TWO derivations, because the README makes two different claims and they
 # stopped being the same fact when `fast`'s 3.13 leg was retired. "Python X
-# or newer" is the FLOOR, and every job in this workflow still runs on it.
+# or newer" is the FLOOR (though `fast`, `arch-instrument`, and `typing` run on 3.14).
 # "The suite is tested on ..." is a claim about the SUITE, which only `fast`
 # runs -- so it derives from `fast`'s matrix alone. Read off the whole file,
 # as it was, the sentence would have kept passing while saying the suite ran
@@ -1882,8 +1880,7 @@ R.check(
 # integration's constraints, with no exceptions. Round-4 D10-02 measured the
 # section absent everywhere -- 0 headings matching the rule across README
 # and the six user docs -- while `quality_scale.yaml` declared the row
-# `done`, and nothing could notice: the register is INERT by measurement
-# (#357, see the widening check above) and no gate script read the docs for
+# `done`, and nothing could notice: the register is in `closure.NEVER_WIDENED` (not `INERT`) and no gate script read the docs for
 # this property at all. The finding's substance was placement, not
 # knowledge: the constraint content existed, filed under headings a user
 # asking "what will this not do?" would not open.
@@ -2810,8 +2807,7 @@ def _honest_coordinator(extra_config=None, states=None, dhw=True):
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
     }
     if dhw:
-        # Presence of a tank volume is what makes `dhw_enabled` true, so hot
-        # water is on here without a tank thermometer being configured --
+        # With `dhw=True`, hot water is on here (untouched config flow stores `dhw_enabled` False) without a tank thermometer being configured --
         # which is the ordinary install, not a corner case.
         config[const.CONF_DHW_TANK_VOLUME] = 180.0
     config.update(extra_config or {})
@@ -3197,8 +3193,7 @@ R.check(
 )
 
 # The premise, stated in production's own terms: with nothing sensing the
-# tank, the buffer or the lower floor, what gets published IS the dataclass
-# default. No magic numbers here -- they are read off `ThermalState()`.
+# tank, the buffer or the lower floor, what gets published matches the dataclass default (tank 55.0; lower floor falls back to indoor 21.4). No magic numbers here -- they are read off `ThermalState()`.
 R.check(
     "with no tank sensor the published tank temperature is the model default",
     _blind["dhw_temperature"] == _DEFAULTS.dhw_temperature,
@@ -3378,9 +3373,7 @@ R.check(
 
 # Round-2 audit, D8-01. The gate above protects the temperature sensor and
 # stops there. Mixed Hot Water is the SAME number in shower clothes --
-# V*(T_tank - T_inlet)/(40 - T_inlet) litres -- and it was ungated, so on the
-# install the config flow produces with every form left untouched (no tank
-# thermometer; hot water on with a 200 L tank) it published 270 litres and
+# V*(T_tank - T_inlet)/(40 - T_inlet) litres -- and it was ungated, so when hot water is enabled without a tank thermometer (200 L tank; untouched config flow now stores `dhw_enabled` False) it published 270 litres and
 # 33.8 shower minutes, rock-steady across cycles, while DHW Temperature beside
 # it was correctly unavailable and the input-problem binary sensor read "ok".
 #
@@ -3927,7 +3920,7 @@ _P2_CYCLE = {
     "_async_update_data", "_solve_tail", "_apply_action",
     "_actuate_plan", "_async_step_tail",
 }
-#: Every step the cycle fences at this tree (#1644, F1.3's carry, #4566): a step
+#: Steps pinned in `_P2_FENCED` (subset of the cycle's fenced calls; #1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
     "_async_hand_back", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
@@ -4914,7 +4907,7 @@ def _p2_file(name, text, registry):
 
 def _p2_scan(sources, registry=None):
     """One row per fact: (fact, hits, stray, owners missing, stale
-    dispositions, dead). Clean is all four empty and dead False."""
+    dispositions, dead). Clean is stray/owners-missing/stale-dispositions empty and dead False (`hits` is not checked)."""
     registry = registry or _p2_registry(sources)
     defined, hits = set(), {e["fact"]: [] for e in registry}
     for name, text in sorted(sources.items()):
@@ -4978,7 +4971,7 @@ R.check(
     f"CENSUS-MISSING {_p2_census_gone}",
 )
 
-# NULL CONTROLS: each fact handed a new sibling outside its owner must fail,
+# NULL CONTROLS: covered registry facts (`_P2_PLANTS`, 17 of 32) handed a new sibling outside their owner must fail,
 # and each refusal must fire on its own planted skip. Plants go into a copy
 # of one module's source; the rest of the tree is the scan above, cached.
 _p2_px = _p2_proxies(_P2_SOURCES)
@@ -5767,8 +5760,8 @@ _EC_RESIDUAL = {
     # in presets.py is inside preset_from_config: it takes the questionnaire's
     # answers and the settings flow's current options (both config_flow's
     # form), and house_grade hands it the coordinator's merged mapping to build
-    # the typical house the grade is measured against. EntryConfig declares no
-    # building structure, era, foundation, area or emitter key, so a parsed
+    # the typical house the grade is measured against. EntryConfig declares `heated_area_m2` and `upper_floor_area_ratio`, but no
+    # building structure, era, foundation, or emitter key, so a parsed
     # field cannot serve either call. The entry is module-wide because this
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
@@ -5787,8 +5780,7 @@ _EC_RESIDUAL = {
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
-#: Modules that read form answers, service data or the options being built,
-#: not a loaded entry's configuration.
+#: Modules that read form answers, service data, or options (note `services.py` also merges loaded entry data/options).
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
@@ -6552,7 +6544,7 @@ _d801_stale_hass.states.set("sensor.ret", FakeState("27.5"))
 dt_util.freeze(_D801_START)
 try:
     asyncio.run(_d801_stale_coord._update_current_state())
-    # Older than every INPUT_MAX_AGE_MINUTES limit, relative to the FROZEN
+    # Older than the temperature/quiet `INPUT_MAX_AGE_MINUTES` limits (pv_forecast and hybrid_source_cost allow longer), relative to the FROZEN
     # clock: `_STALE_WHEN` is anchored to the wall clock and would read as
     # the future here, which is fresh.
     _d801_stale_hass.states.set(
@@ -6687,7 +6679,7 @@ R.check(
 # P11: every Home Assistant name production reaches exists at the floor
 # ===========================================================================
 # Class P11 -- the only oracle for Home Assistant is a test double -- shipped
-# twice as a name the 2025.2.0 floor hacs.json declares does not have: v6.3.1
+# twice as a name the 2025.6.0 floor hacs.json declares does not have: v6.3.1
 # forwarded ``Platform.DIAGNOSTICS`` (#210) and #1869 imported
 # ``UnsupportedStorageVersionError`` (2026.3+). tests/hastub defined both, so
 # every PR-gate lane was green; only the nightly floor container could fail
@@ -8792,7 +8784,7 @@ _SIGNAL_KEYS = (
 )
 # #1067: three more, on the same page and just as optional -- the pump's own
 # electric backup heater, its hot-water tank booster, and night (silent) mode.
-# They have no row in ``topology._SLOTS``: the unpublished register below
+# Originally had no row in ``topology._SLOTS`` (all three now do): the unpublished register below
 # names why, so their pickers read the shared flag domains directly.
 _PUMP_ONLY_KEYS = (
     const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
@@ -8864,7 +8856,7 @@ for _key in _PUMP_ONLY_KEYS:
         f"{_pump_domains(_key)} against {list(setup_slots.FLAG_DOMAINS)} -- one "
         "tuple, not a second spelling of it",
     )
-# The two water slots owe the same "not a card slot", plus the one thing a
+# The two water slots are now in `_SLOTS` / `ASSIGNABLE_KEYS`. They also owe one thing a
 # temperature picker owes that a flag picker does not: a device class, so the
 # list a user scrolls is thermometers rather than every sensor in the house.
 for _key in _PUMP_TEMP_KEYS:
@@ -10418,8 +10410,8 @@ R.check(
 )
 
 # --- #1269 sensor advisor: value of ADDING an unconfigured sensor -----------
-# The inverse of the #699 lane above: rank_sensor_gaps prices what the
-# CONFIGURED sensors' absence costs; rank_sensor_advisor prices how much the
+# The inverse of the #699 lane above: rank_sensor_gaps prices what
+# UNCONFIGURED optional sensors' absence costs (configured ones rank 0.0); rank_sensor_advisor prices how much the
 # thermal model's own predictions would tighten if each UNCONFIGURED optional
 # temperature sensor were added. The proxy is structural -- the clamp band
 # of each learned scalar whose learner cannot run without the sensor, swept
@@ -11562,7 +11554,7 @@ R.check(
 # ===========================================================================
 R.section("Derived values and the questionnaire")
 
-# The questionnaire owns ten of the expert page's fields. The page has to
+# The questionnaire owns ten derived fields (4 on `thermal_model`, 6 on `thermal_model_zones`). The page has to
 # know which ten: an edit to one of them means the user is overriding the
 # derivation, and derivation left armed would take it back on the next save
 # of the questionnaire page.
@@ -11756,7 +11748,7 @@ for _name, _data in _CATALOGUES.items():
         )
 
 # The same page names a page that does not exist: all ten derived keys live
-# on the expert page, none on "Heating system and heat storage".
+# on `thermal_model` (4) and `thermal_model_zones` (6), none on "Heating system and heat storage".
 for _name, _data in _CATALOGUES.items():
     _caption = dict(
         _step_texts(_data["options"]["step"]["building_preset"], "data_description")
@@ -11985,7 +11977,7 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
     )
 
 # R11-SEAM-product-text: the shipped copy follows one convention per language
-# and carries what the code fills in. Each rule reads every shipped surface:
+# and carries what the code fills in. Rules read shipped surfaces (placeholder drift and title case read catalogues only):
 # the catalogues, the card's STRINGS and, for English, services.yaml and the
 # blueprints. Each is shown to fire on a planted defect, so an empty finding
 # list is a reading and not a detector that cannot see.
@@ -13064,7 +13056,7 @@ R.check("the probe a field-set read does not name: set_thermal_parameters' schem
 # r11-service-schema: simulate_plan's number fields bound what their selectors offer, and each field takes the range
 # of the path that saves the setting: apply_schedule's validator for a field that service writes (the card's what-if
 # save), the options flow's selector for one only that flow writes. A design choice: the what-if prices only a value
-# a save would store. The three fields outside it are dispositioned by name, so a new number field must be too.
+# a save would store. The three fields outside it are dispositioned by name.
 from heatpump_optimizer import config_flow as _ss_config_flow
 
 _SS_SAVED_BY_SCHEDULE = {"target_temp": _ut_const.CONF_TARGET_TEMP, "comfort_temp_day": "comfort_temp_day",
@@ -13654,8 +13646,7 @@ R.check(
     not _slider_refused,
     f"refused: {_slider_refused}",
 )
-# A refused setpoint must not reach the comfort learner. The override is the
-# only evidence the learner ever gets about `comfort_weight`, and it used to
+# A refused setpoint must not reach the comfort learner. Overrides and `record_quiet_period` feed `comfort_weight`. Overrides used to
 # be recorded BEFORE the write that can now refuse -- so a rejected slider
 # move trained the weight from a temperature the house was never asked to
 # hold, while the stored target did not move at all.
@@ -16806,8 +16797,7 @@ R.check(
 
 # CRITICAL id stability: pre-assigning ``entity_id`` is the integration
 # suggested-object-id mechanism, used verbatim at first registration only.
-# It must reproduce exactly the object ids v4.x generated from the English
-# names, or new installs diverge from every doc, automation example and the
+# It checks the `<platform>.heat_pump_optimizer_*_<translation_key>` id shape (plan ids moved deliberately), or new installs diverge from every doc, automation example and the
 # card's id-suffix fallback. Existing installs keep their ids via unique_id.
 # The climate entity is exempt: its id predates the scheme and is pinned
 # literally above ("the climate entity pins the corrected object id"), and
@@ -20686,7 +20676,7 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             after = _gate_lock.take("successor", lock_dir=d, wait=False).label == "successor"
         except BlockingIOError:
             after = False
-        # run.sh leases stress.py alone: with the lease held elsewhere, a FULL
+        # run.sh leases `MACHINE_MEASURING` (`stress.py` and `harness_headers.py`): with the lease held elsewhere, a FULL
         # run starts its lanes at once instead of waiting for it.
         d, out = Path(td) / "runsh", Path(td) / "runsh.log"
         _gate_lock.take("other", lock_dir=d, lease_seconds=60, wait=False)
@@ -21651,7 +21641,7 @@ import release_speed as _release_speed  # noqa: E402
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
 # quietly making gates full: renaming one identifier in setup_qa_render.mjs, a
 # script people run by hand, ran all sixteen scripts including stress.py.
-# Every tracked file must therefore sit in at least one of four places: a
+# Every tracked file must therefore sit in at least one of four places (overlap is allowed, e.g. closure + `GATE_FILES`): a
 # measured closure, INERT, GATE_FILES, or SLOW_GATED. This is the check that
 # says so, and it is the reason a new file cannot silently cost every future
 # pull request a full suite.
@@ -21665,11 +21655,10 @@ R.check(
 # One living handover (#518). A dated series accumulates, and every file in it
 # but the newest hands the next session confident, wrong instructions -- the
 # resumability audit this repository's CLAUDE.md opens with is the same finding
-# one level up. The policy is in CLAUDE.md under "One living handover"; this is
-# what refuses a second copy.
+# one level up. This refuses a second copy.
 #
-# Reading it here is what keeps `docs/HANDOVER.md` out of INERT, and that is
-# deliberate rather than incidental: the pull requests that touch a handover are
+# Reading it here keeps `dev/programme/HANDOVER.md` out of INERT.
+# That is deliberate: the pull requests that touch a handover are
 # usually record pull requests carrying nothing but docs and roster JSON, which
 # are otherwise INERT to a man and scope to zero scripts. Left inert, this check
 # would run only on the push to main -- the late-gate shape that produced #354
@@ -24297,7 +24286,7 @@ R.check(
 #
 # The container run stays NOT_A_TEST. These pins demand the check by name and
 # prove the begin/end split: the probe report must not fail the pin, a
-# leading-phrase reword after the window must fail the control, and a report
+# leading-phrase reword inside the window keeps matching, and a report
 # after END stays in the pin (shutdown, #525's second offender).
 R.check(
     "the nightly demands the blocking positive control by name",
@@ -25148,8 +25137,7 @@ R.check(
 # `GATE_FILES` used to carry the directory prefix `.github/workflows/`, so a
 # comment-only edit to `governance.yml` printed "changes the gate itself, so
 # every closure is suspect" and ran the unscoped suite -- `tests/stress.py`
-# with it -- on the pull request and again on the push to main. Only
-# `tests.yml` can do what a gate file means: it sets the job matrix, the
+# with it -- on the pull request and again on the push to main. Gate workflows (`tests.yml`, `ci.yml`, `gate-sweep.yml`, `nightly.yml`) define the gate: it sets the job matrix, the
 # interpreter versions, the installed dependencies and `GATE_SCOPE`. These
 # checks pin that split so the prefix cannot come back by accident.
 
@@ -25171,9 +25159,7 @@ R.check(
 # could not simply gain a member.
 #
 # The last three inert workflows made the same move for decision 0009 step 3b
-# (#954), and the reason outlived it: the scan after the loop below requires
-# `SEAT_AUTHOR_TOKEN` in NO workflow file (#1086 removed its one use), so an
-# edit to any of these three must select this script. So none is inert any more; each is read by this script and
+# (#954), and the reason outlived it: historically #1086 removed `SEAT_AUTHOR_TOKEN` from workflows; these three remain non-inert as read by this script. So none is inert any more; each is read by this script and
 # classified the way `governance.yml` and `release.yml` are below.
 _NON_GATE_WORKFLOWS = [
     ".github/workflows/hassfest.yml",
@@ -26078,7 +26064,7 @@ R.check(
 # rather than skipped, and its own case is checked above. The PROPERTY this
 # check was written for is unchanged and is the one that matters -- a non-gate
 # workflow must never print `full`, which is what ran `tests/stress.py` on a
-# comment edit. So the property is asserted over EVERY non-gate workflow
+# comment edit. So the property is asserted over the listed non-gate workflows (8 newer workflows are outside that list)
 # rather than over the one that happened to be the example. The `skip` arm
 # lost its last inert instance with 0009 step 3b, which moved every non-gate
 # workflow into this script's closure; what a change to one now costs is
@@ -26829,8 +26815,8 @@ R.check(
 # green on the quiet `skip-not-under-scoped` beside a red `closures` that had
 # printed one (#1846 at e42b1cdd, run 37019499517; #1851). The closures job
 # now tees its check to check.txt beside the recordings; a disagreement is
-# red. The two logs are the real check-step lines of those runs, timestamps
-# stripped: the defect, and a46a91c's by-design INERT READS failure, which
+# red. The two logs model those check-step outputs, timestamps
+# stripped: the defect, and the INERT READS failure (`skip-manual-repair-owed`), which
 # printed no UNDER-SCOPED and must stay quiet. DISCLAIMER.md is held INERT
 # for the case, as the base held it: #1846 itself moved it out of main's list.
 _AF8_DEFECT_LOG = (
@@ -27310,8 +27296,7 @@ for _job in ("closures-autofix", "claims-autofix", "mutation-autofix"):
     )
 # A GITHUB_TOKEN push's `pull_request` runs are held `action_required` with
 # zero jobs until a maintainer approves them (5511f23 on #1068, dac077e on
-# #1090), so each required context needs another route. Tests, Hassfest,
-# Validate and CodeQL are dispatched from the push step; dispatch run
+# #1090), so each required context needs another route. The push step dispatches `ci.yml` (and `nightly.yml` separately); dispatch run
 # 35187949244 put all three `Analyze (…)` check runs on 9eab006. Whether a
 # merge accepts a dispatch-produced context is NOT measured.
 #
@@ -27481,7 +27466,7 @@ R.check(
     f"d5 steps={len(_D5)}",
 )
 _REPO_ROOT_CQ = pathlib.Path(__file__).resolve().parents[1]
-# codeql.yml's one paths-ignore entry is admitted because the files it matches
+# codeql.yml's paths-ignore entries include workflow scripts (unparseable as JS) and `tests/features.py` because the files
 # cannot be parsed as JavaScript at all (Claude Code workflow scripts: a
 # top-level `return`), so ignoring them narrows no finding set. Pinned on the
 # registered artifact: every ignore pattern must match at least one tracked
@@ -27493,7 +27478,7 @@ _REPO_ROOT_CQ = pathlib.Path(__file__).resolve().parents[1]
 _CODEQL_INIT = [st for st in _CODEQL_STEPS
                 if str(st.get("uses", "")).startswith("github/codeql-action/init@")]
 # The config is one expression choosing between two JSON lists: the full-run list
-# (workflow scripts only) and the pull-request python list, which adds tests/ and
+# (workflow scripts and `tests/features.py`) and the pull-request python list, which adds tests/ and
 # dev/. Both are read out of the registered text, not a constant.
 _CODEQL_CONFIG = str((_CODEQL_INIT[0].get("with") or {}).get("config") or "") if _CODEQL_INIT else ""
 _CODEQL_LISTS = [json.loads(m) for m in re.findall(r"'(\[[^']*\])'", _CODEQL_CONFIG)]
@@ -27641,8 +27626,7 @@ R.check(
 # consecutive nights before anything ran inside Home Assistant. This pins the
 # WIRING, not the general class: it says that the one job whose driver imports
 # production on the host installs the dependency set that makes that possible,
-# and it would not notice a DIFFERENT job acquiring the same shape. `typing`,
-# `closure-scope` and every autofix job run Python here and install nothing,
+# and it would not notice a DIFFERENT job acquiring the same shape. `closure-scope` and every autofix job run Python here and install nothing (`typing` installs its pinned toolchain),
 # legitimately, because the scripts they run import neither the package nor the
 # stub -- which is why the derived form of this check ("every job that runs a
 # tests/ script installs the requirements") was measured, over-fired on four
@@ -28012,8 +27996,7 @@ R.check(
 )
 
 # Same rule env_drift.py enforces, asserted here so it holds in every
-# GOLDEN_MODE -- including the strict runs where run.sh skips env_drift
-# entirely because the comparison ref is unreachable.
+# GOLDEN_MODE -- including the strict runs where run.sh still runs `env_drift.py --claims-only` via `run_always`.
 _claim_problem = _env_drift.claim_version_error(".")
 R.check(
     "the drift claim file is stamped for this release",
@@ -28158,8 +28141,7 @@ R.check(
 # ten v4.0.0 T* merges at 3.16.0), so a merge at an unchanged version
 # inherits a matching stamp and the stamp alone waves it through. The
 # invariant that actually holds is that a claim list must differ from the
-# baseline's; env_drift.py checks it in --all mode, once the baseline
-# worktree exists and before it captures anything.
+# baseline's; env_drift.py checks it in both `--claims-only` and `--all` modes.
 R.check(
     "a claim list identical to the baseline's is refused as inherited",
     (_env_drift.inherited_claims_error(
@@ -28768,7 +28750,7 @@ R.check(
 )
 # ...and the parent count answers "not a pull request" only on the
 # `pull_request` run. A dispatch on the pull request's BRANCH -- the one
-# closures-autofix fires, with tests.yml's recheck arm -- checks out a
+# closures-autofix fires (`gh workflow run ci.yml -f pr=... -f base=...`) -- checks out a
 # one-parent tip, so the stamp facts are asked for only on `main`'s ref.
 R.check(
     "a stamp is recognised only on main's ref inside Actions, and outside "
@@ -32116,7 +32098,7 @@ _multi_run_payload = {
         {"dhw_power": 0.0},
         {"dhw_power": 1.0},
     ]),
-    # What the coordinator itself builds for this schedule: a three-step
+    # What the coordinator itself builds for this schedule: a two-step
     # run collapses to one slot, the trailing step is a second
     # (plan_slots.plan_slots, merged on thermal_model.channel_heating_steps).
     "dhw_plan": {"slots": [{"start": "t0"}, {"start": "t1"}]},
@@ -32684,8 +32666,7 @@ R.check(
 # OptimizationStatusSensor publishes _solver_status's
 # "suboptimal ({result.message})" and the solve path's "failed ({e})" --
 # SciPy's message and an arbitrary exception string. Neither is enumerable,
-# and _solver_status's own docstring says its suboptimal branch "fires
-# routinely" on a flat price curve, so ENUM here would raise in ordinary
+# and _solver_status's docstring notes ABNORMAL line-search aborts fire routinely on a flat price curve (returned as "optimal" unless worse), so ENUM here would raise in ordinary
 # operation. It wants a bounded companion sensor and a deprecation -- the
 # reshaped D6 treatment -- never a mutated state.
 for _bare, _why in (
@@ -32717,7 +32698,7 @@ R.check(
 R.check(
     "and the unbounded status strings really are unbounded",
     # A failed solve whose point is WORSE than the start: that is the only
-    # path that formats the message in, and it is the routine one.
+    # path that formats the message in, returning `"suboptimal (ABNORMAL)"` (benign ABNORMAL returns `"optimal"`).
     "(" in optimizer_mod._solver_status(
         type("_R", (), {"success": False, "message": "ABNORMAL", "x": 1.0})(),
         float,
@@ -33724,7 +33705,7 @@ def _ns_job(name: str, conclusion: str | None) -> dict:
 # Every lane in REQUIRED_LANES has to appear here, or the ordinary nightly
 # reads ABSENT and all four states collapse -- which is how adding
 # `mutation-nightly` to the reporter announced itself, four checks at once.
-# `fast` is skipped on a schedule by design and is in the fixture for that.
+# `fast` is not in `nightly.yml` (only `tests.yml` via `workflow_call`) and is in the fixture for that.
 _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
             _ns_job("nightly-ha (floor)", "success"),
             _ns_job("slow", "success"),
@@ -34456,7 +34437,7 @@ R.check(
     f"self_disposing={'self_disposing' in _DS_GATHER}; a sha git cannot "
     "resolve is not record-class and keeps owing its row (fail-closed)",
 )
-# One file per pull request: `docs/delivery/<N>.md` rows <N> through a line
+# One file per pull request: `dev/programme/delivery/<N>.md` rows <N> through a line
 # anchoring <N> itself, and nothing else -- a misnamed file, or another number in
 # its prose, rows nobody. The same predicate `policy_lint.mjs --record` pins.
 import tempfile as _ds_tf  # noqa: E402
@@ -34921,7 +34902,7 @@ R.check(
 # than dropped each time the publishing lane moves, because the set is the
 # argument: the ledger's #201 splice is back in the publishing lane, whose
 # `issues: write` the deleted `delivery-status-splice` job had held, so the
-# set is three. #956's `pr-contract` adds no write at all: it reads the head's
+# set is two (`record` and `pr-contract`). #956's `pr-contract` adds no write at all: it reads the head's
 # check runs through `/commits/<sha>/check-runs`, which the token refuses
 # without `checks: read`, and the body off `/pulls/<number>` at run time
 # rather than out of the event payload, which a re-run replays (the pin below).
@@ -35520,7 +35501,7 @@ for _ba_ok, _ba_name in _ba_rows:
 # `record` reddens on main after every rowless merge, and the beat that clears
 # it was fully manual: a seat wrote `docs/delivery/<N>.md` from API facts and
 # opened the record pull request by hand. The generator the `record-autofix`
-# job (tests.yml) runs is `tools/audit/seat/record_row.py`, over the
+# job (`nightly.yml`) runs is `tools/audit/seat/record_row.py`, over the
 # branch-to-group lookup `roster_lib.py` carries. What is pinned here is the
 # behaviour the issue's traps name -- rows the tree's own reader reads, a write
 # set that can never touch the plan's table, a body that passes the very
@@ -35683,8 +35664,8 @@ R.check(
 # surface a row must never be appended to: a row at the table's end conflicts
 # every open branch, and past the freeze `policy_lint` refuses it
 # (delivery-status-tracking.md). The generator's entire write surface is
-# `docs/delivery/<N>.md` -- the guard refuses the plan, the handover, and any
-# path that is not a row file, and each generated file is exactly one line so
+# `dev/programme/delivery/<N>.md`. The guard refuses plans, handovers, and non-row
+# paths. Each generated file is one line so
 # it can neither split nor trail a table.
 with _ds_tf.TemporaryDirectory() as _raf_tmp2:
     _raf_guard = []
@@ -35828,7 +35809,7 @@ R.check(
 # comment lines, the `_IST_JOB` shape: a pin that cannot tell a comment from
 # a grant would accept the sentence that explains the grant. Pinned: main
 # only, its own environment, the `ci:` commit subject the loop guard keys on,
-# the guarded `git add docs/delivery` write set (the rows commit, and the
+# the guarded `git add dev/programme/delivery` write set (the rows commit, and the
 # self-row commit after NUM exists), the re-derive loop, the
 # #201 comment, and the report step that reddens a beat owed and not landed.
 # The record push's one force is a LEASE anchored on the tip the same try
@@ -37235,8 +37216,7 @@ R.check(
 # on b1afbcf with "`## Head` does not name b1afbcf". `checkPrBody` now accepts a
 # chain of such commits directly on top of the commit `## Head` names, and only
 # if EVERY commit in it carries the bot identity, exactly one autofix message,
-# one parent, and only modifications to that message's own files (a claims
-# commit may also add no line). Driven over a purpose-built repository, because
+# and allowed bot edits (including merge commits and `mayAdd` files). Driven over a purpose-built repository, because
 # the check walks real commits and this checkout's history is whatever the
 # runner fetched. Each refusal arm below is the input that goes green when its
 # one condition is deleted from `autofixCommit`.
@@ -37597,8 +37577,7 @@ R.check(
 # lanes keep their `|| true`. A `|| true` pasted onto the filing step would turn
 # a mechanism that stopped filing into a green tick, which is the #959 defect
 # one lane later, so the suppression is keyed per step here rather than left to
-# the YAML's reader. The disposition refusal is the third path that reddens: its
-# `continue-on-error` is dropped (#1194, D11-04) and pinned by name below.
+# the YAML's reader. The disposition refusal step keeps `continue-on-error: true` (pinned below).
 _REC_RUNS = dict.fromkeys(
     _re.findall(r"run: (.+)", _REC_JOB), None)
 _REC_FILE_LINE = next(
@@ -37622,7 +37601,7 @@ R.check(
 # --- D11-01 (#1467) / D13-03 (#1473): the record job's tail is REACHED, and its
 # summary says what it could not measure. GitHub skips a step with no `if:`
 # once an earlier step of the same job has failed, and the disposition refusal
-# above fails on a merge that has no row -- the protocol's steady state, since
+# above uses `continue-on-error: true` (later steps use `always()`) -- the protocol's steady state, since
 # the row is promised in a batch. So an unguarded step after it never runs, and
 # the pair that separates the guard from the failure is measured by
 # `dev/audit/rounds/round7-fix/governance/skipped_step_seams.py`: the filer steps are
@@ -37779,7 +37758,7 @@ R.check(
 # check runs at an unchanged head, the latest run of each required context
 # superseding the real verdict before it. The property is keyed on the
 # TRIGGER, not on any guard: every workflow file that lists `edited` for
-# `pull_request` defines exactly one job, `pr-contract`. Read over every file
+# `pull_request` defines `pr-contract` (currently `ci.yml`, which has 13 jobs). Read over every file
 # in `.github/workflows/`, so a new workflow that lists `edited` beside a
 # second job reddens here whatever its guards say. The null control drives the
 # same predicate over #1484's shape -- `edited` listed, a guarded second job.
@@ -37944,7 +37923,7 @@ R.check(
 # or a long-job pair whose two SHAs are equal, is a problem.
 def _cc_value(expr, event: "dict[str, object]"):
     """A `${{ }}`-bearing string under `event`, each expression replaced by its
-    value; None when one cannot be decided (literals, `==`, `&&`, `||` only)."""
+    value; None when one cannot be decided (literals, ints, `==`, `!=`, `&&`, `||`, `not`, `format()`)."""
     def _one(m):
         e = m.group(1)
         e = re.sub(r"\b(?:github|needs|inputs|env|vars)(?:\.[\w-]+)+",
@@ -37979,7 +37958,7 @@ def _cc_pr_event(doc, run_id, sha, *, who="hpo-author[bot]", ev="pull_request"):
 # How each workflow that lists `pull_request: edited` keeps its same-SHA
 # twin from being cancelled. A design choice per file, not a derived fact.
 _CC_TWIN_ROUTE = {
-                  # The umbrella (U0c): every run in a run-id group (rev2, N1).
+                  # The umbrella (U0c): synchronize runs share `CI-pr-<N>` and cancel superseded runs.
                   "ci.yml": "per-run"}
 # The (file, event) pairs whose first attempts share one group that cancels
 # nothing in progress, so GitHub replaces a pending run with the newest: CI-5's
@@ -38286,8 +38265,7 @@ R.check(
     f"{_mq_problems(_MQ_NULL)}",
 )
 # B9 (R10-CI-LAYOUT PR 1's design review): the same producer check on the
-# recheck event. An autofix push retriggers Tests by `workflow_dispatch` with no
-# inputs, and the merge train's batch proof dispatches it with
+# recheck event. An autofix push retriggers `ci.yml` by `workflow_dispatch` with `pr` and `base` inputs, and the merge train's batch proof dispatches it with
 # `-f recheck=true`; every required context tests.yml produces must then run,
 # or that head waits on a context nobody writes. Until PR 1 the arm read
 # `needs.recheck-gate.outputs.recheck`, a job output this reader cannot know;
@@ -38703,8 +38681,8 @@ R.check(
     f"refused jobs on the undone copy: {_PRW_SUBJECTS}",
 )
 # The D-5 step's program is now also covered by the job's pull-request restore
-# (r10-codeql-dependabot's stand-in), so the control undoes both: without the
-# restore AND the push-only `if:`, the step runs the pull request's copy.
+# (r10-codeql-dependabot's stand-in), so the control attempts both. The `if:` replacement is a no-op because the step
+# also checks `steps.standin.outputs.ok != 'true'`. The restore replacement drives it.
 _PRW_D5 = _PRW_TEXTS["codeql.yml"].replace("if: github.event_name == 'push'\n", "if: success()\n").replace(
     'git checkout "$PINNED" -- tools/pr/codeql_scope.py', 'true "$PINNED" -- tools/pr/codeql_scope.py')
 R.check(
@@ -40188,8 +40166,7 @@ try:
     _CFR_ARTIFACT = _closure.ROOT / "dev/governance/config/cfr_exclusions.json"
     _CFR = json.loads(_CFR_ARTIFACT.read_text())
     _CFR_EXCL = _CFR.get("excluded_jobs") or {}
-    # The quote the record entry's citation has to carry, read out of the
-    # workflow rather than typed twice: whatever the `record` job's own report
+    # The quote the record entry's citation has to carry, checked in both the workflow and citation (`_CFR_QUOTE`). Whatever the `record` job's report
     # step says about why its red is by design, the citation has to be quoting.
     _CFR_QUOTE = ("REFUSED fails this job (D11-04): a rowless merge is the "
                   "batch interval")
@@ -41182,7 +41159,7 @@ R.check(
     f"suite: {_sp_unselected[:6]} of {len(_sp_sources)}",
 )
 
-# --- D11-04 (#1194): the disposition refusal can set the record job's status --
+# --- D11-04 (#1194): the disposition refusal uses continue-on-error --
 #
 # The refusing step carried `continue-on-error: true`, which is exactly what
 # #958's split added and exactly what made an undispositioned merge stay green:
@@ -41333,7 +41310,7 @@ R.check(
 # and the reason a wiring pin is written per step rather than per job.
 #
 # WHAT IT READS: the ref the restore comes from and the pathspec that names the
-# graders, so a step that dropped either token fails here -- a `git checkout`
+# graders, pinning the ref and `.claude/workflows/*.mjs` pathspec (newer `tools/policy/` pathspecs are not pinned here) -- a `git checkout`
 # with no ref restores the pull request's own copy and reads exactly like the
 # fix -- and every tracked program a later step runs must match a quoted
 # pathspec. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
@@ -42559,8 +42536,7 @@ R.check(
 )
 # The null control: the drift verdict and a crash still are kills, so the rule
 # did not simply go blind to env_drift. The summary lines are the ones main()
-# and print_staleness print; the entities check below refuses a driver whose
-# source stops printing every form `failing_count` reads.
+# and print_staleness print; the entities check below runs `verdict_form_problems` over synthetic driver names.
 _MUT_ED_RED = {
     "drift": "  DRIFT x: 3 leaves moved vs HEAD^1\n\n"
              "1 UNCLAIMED DRIFT(S) vs HEAD^1\n",
@@ -44385,7 +44361,7 @@ R.check(
 
 
 # Reach (#1848 B1): the drain and its push run on main alone, under a schedule
-# or a dispatch (every dispatch of nightly.yml; the recheck arm that once
+# or a dispatch (dispatches of nightly.yml where `inputs.lanes != 'beat'`; the recheck arm that once
 # excluded one was tests.yml's, R10-CI-LAYOUT PR 1). Each job's own `if:` is
 # EVALUATED over every event the workflow's `on:` admits and every ref, so a
 # guard that only appears in the text -- or sits inside an `||` -- fails. A
@@ -44510,8 +44486,7 @@ sys.addaudithook(_nha_audit)
 _nha_tmp = Path(tempfile.mkdtemp(prefix="hpo-nha-stage-"))
 # The package's own files are not copied here: they are not triggers, and
 # opening all of them would put the whole package in this script's measured
-# closure, which the deployment-shape lane's selection-cost note (#1218)
-# pins to that lane alone.
+# closure, while `_D308_ADMITTED` admits three scripts (and entities.py's closure already covers the package).
 _nha_copy2 = _nightly.shutil.copy2
 
 
@@ -44562,8 +44537,7 @@ R.check(
 
 # What is pushed (#1848 B3): the job checks out and resets to main, and before
 # the push the COMMITS it would send -- not the working tree -- are checked:
-# exactly one, on main's tip, under the writer's subject, adding killed_by rows
-# only. Driven on a real repository: a branch commit under the row commit, a
+# exactly one, on main's tip, under the writer's subject, adding `killed_by` rows and modifying `tests/mutation_survivors.json`. Driven on a real repository: a branch commit under the row commit, a
 # wrong subject and a rewritten row are each refused. An unreadable diff of
 # the measured head is None (applies nothing), never an empty change list.
 _PP_DIR = Path(tempfile.mkdtemp(prefix="hpo-drain-push-"))
@@ -45119,7 +45093,7 @@ R.check(
 # measured against its own guarded input -- which no check could ever kill,
 # so a survivor count that mixes them with real gaps reads worse than the
 # suite is. The triage marks live under tests/mutation_ledger/survivor_triage/,
-# one file per mark, keyed exactly like the recorded survivor table and
+# one file per mark, keyed as `FILE:SCOPE KIND DIGEST` and
 # PINNED to the line text they were triaged on; the fraction the cap reads
 # counts only survivors no triage has called equivalent. Absence of a triage
 # is not a finding of equivalence -- an unmarked survivor stays a gap.
@@ -45184,7 +45158,7 @@ R.check(
 )
 # The validator is a predicate, so the refusal shape is driven rather than
 # trusted: a good entry passes; an unknown verdict, a missing reason, a
-# missing pin and a key that is not `FILE:LINE KIND` are four problems.
+# missing pin and a key that is not `FILE:SCOPE KIND DIGEST` are four problems.
 _MUT_TRIAGE_BAD = {
     _EQ_KEY: {"verdict": "sure", "old": "", "reason": ""},
     "junk": {"verdict": "equivalent", "old": "x", "reason": "r"},
@@ -46373,8 +46347,7 @@ _MUT_X_SPANS.clear()
 # billed beside the pool is not one billed alone: the frontier harness costs
 # 96.8 CPU-s serially on the runner (slow, run 37130986490) and was SIGXCPU'd
 # at 240 inside the --jobs 3 pool (mutation-ledger, run 37108891698). So it
-# shares the runner with no other driver; the gate lease stays stress.py's
-# alone (gate-scoping.md: "every other script runs unleased").
+# shares the runner with no other driver; the gate lease covers `MACHINE_MEASURING` (`tests/stress.py` and `tests/harness_headers.py`).
 if _mut_baselines is not None:
     _mut_baselines(["tests/a.py", "tests/b.py", "tests/harness_headers.py",
                     "tests/c.py"], 3,
@@ -47767,8 +47740,8 @@ R.check(
     f"wiring={'whole = list(pool' in _MUT_MAIN_DEFER}",
 )
 _mut_shutil.rmtree(_MSN_DIR, ignore_errors=True)
-# The shard count scales with the sites the diff added: six a shard, at most
-# ten, one when the table names none -- read off the refusal line the lane
+# The shard count scales with the sites the diff added: five a shard (`SITES_PER_SHARD=5`), at most twelve (`MAX_SHARDS=12`), one when none.
+# Read off the refusal line the lane
 # prints, and wired into the matrix the pin job runs.
 _MUT_SC = [_mut.pin_shard_count(f"MUTATION TABLE REFUSED -- 9 unpinned site(s) "
                                 f"against 3 at the ratchet base x, {n} of them "
@@ -47911,8 +47884,7 @@ R.check(
 # R9-F10.13 arm A: a mutant on a line a survivor_triage mark names makes that
 # mark stale in the mutated tree, so the staleness check above failed the
 # driver and the mutant read KILLED by it (#1867's review: the payload.py mark,
-# 1 of 2086 checks). The sampled pool now leaves triaged sites out
-# (`triaged_site`), judged by the same key and `old` pin as every
+# 1 of 2086 checks). The sampled pool keeps triaged sites except `TRIAGE_JUDGE` (`triaged_site`), judged by the same key and `old` pin as every
 # disposition. Driven on the real payload.py mark, with a moved-text and an
 # unmarked site as the null controls.
 _MUT_PAYLOAD = "custom_components/heatpump_optimizer/payload.py:<module> GUARD_OFF e1433e05"
@@ -48104,8 +48076,7 @@ R.check(
     f"out={_MUT_OP_OUT!r}",
 )
 # Through `--anchor`, the real main(): inventory, anchor lookup, pool, driver
-# order, drive, kill rule, pin report. Only the two things that cost disk and
-# processes are stubbed -- the worktree builder and the driver runner -- so the
+# order, drive, kill rule, pin report. The disk/process and ledger-loading hooks (`load_budgets`, `load_closures`, `clone_tree`, `drop_tree`, `run_script`) are stubbed -- so the
 # check builds no checkout and runs no subprocess (a full disk once turned the
 # whole run into a traceback). Two stub drivers stand in for the scripts: one
 # that fails on a mutated file and one that never does. topology.py's `_tr`
@@ -48602,8 +48573,7 @@ R.check(
 # #1536: a comment abbreviated a real identifier to a shorthand that occurs
 # nowhere in code (const.py's bare ``MIN_POWER``, optimizer.py's bare
 # ``min_power``) -- checked against the real, importable production symbols
-# so a rename of either symbol re-breaks this rather than a hand-typed
-# string silently going stale.
+# (note a comment mentioning the shorthand still matches text scans).
 _const_src = (ROOT / "const.py").read_text()
 _optimizer_src = (ROOT / "optimizer.py").read_text()
 R.check(
@@ -49229,8 +49199,7 @@ R.check(
 # through one rule in entity.py. The scan is the rule that enumerates the
 # class's seams: any ``<coordinator>._x`` attribute read, any
 # ``getattr(<coordinator>, "_x")`` and any ``{**entry.data, **entry.options}``
-# in a surface module. ``diagnostics.py`` is not a surface: its six remaining
-# reaches are R9-EG-B6's (#1739, collaborators).
+# in a surface module. ``diagnostics.py`` is not a surface: it now has no private coordinator reads (it remains in `_EGB6_COLLABORATORS`).
 _EGB2_SURFACES = (
     "entity.py", "sensor.py", "binary_sensor.py", "button.py",
     "switch.py", "climate.py", "datetime.py",
@@ -49411,7 +49380,7 @@ R.check(
 )
 # The scan's own null control, keyed to the collaborator spellings the fix
 # removed: the arbiter's snapshot reads, the getattr fallbacks and the
-# three in-place writes each plant a hit, and the public twin of each line
+# two in-place writes each plant a hit, and the public twin of each line
 # plants none.
 _egb6_planted = ast.parse(
     "x = coord._config\n"
@@ -50930,7 +50899,7 @@ _r11_aliases_planted = {(m, b) for m, _l, b in _r11_logger_aliases({
     # R11 #3729 round 4, the class: code run from text has three doors, each
     # shut in every static spelling. The builtins that compile text, by name,
     # attribute, text or import; the builtins namespace they live in; and an
-    # imported module, refused unless vetted (marshal, code, runpy are not).
+    # imported module (marshal, code, runpy are not vetted; `door.py` has no expected-refusal tuple here).
     "bltn.py": "import builtins\ndef f():\n    builtins.exec(\"_LOGGER.error('x')\")\n",
     "bgetattr.py": "def f(b):\n    getattr(b, 'exec')(\"_LOGGER.error('x')\")\n",
     "bfrom.py": "from builtins import exec as run\nfrom os import compile as c\n"
@@ -50944,7 +50913,7 @@ _r11_aliases_planted = {(m, b) for m, _l, b in _r11_logger_aliases({
                "import types\nfrom types import FunctionType\nT = types.CodeType\n"
                "B = (b'', b'\\n')\n",
     # re.compile is read only through an ``import re`` nothing rebinds: a
-    # parameter, a rebinding or another module named re is refused
+    # parameter or another module named re is refused (`rebound.py` has no expected-refusal tuple here)
     "bimp.py": "import builtins as bi\nimport importlib as il\n",
     "rebound.py": "import re\ndef f(re):\n    return re.compile('x')\n"
                   "def g(o):\n    return o.compile('x')\n",
@@ -50973,8 +50942,7 @@ _r11_aliases_planted = {(m, b) for m, _l, b in _r11_logger_aliases({
                  "def f(logger):\n    globals()[next(iter(dict(_LOGGER=0)))].error('x')\n"
                  "class MyLogger:\n    pass\n",
     # Declared out of scope, pinned as no finding: text derived at run time,
-    # and an evaluator handed no text naming a logger (bfrom.py, bbytes.py,
-    # door.py, bimp.py and rebound.py above refuse nothing either)
+    # and an evaluator handed no text naming a logger (bbytes.py, door.py, bimp.py and rebound.py above have no expected-refusal tuples; `bfrom.py` is refused)
     "derived.py": "import base64\ndef f(x):\n    exec('_LOG' + 'GER.error(1)')\n"
                   "    exec(base64.b64decode('X0xPR0dFUi5lcnJvcigxKQ=='))\n"
                   "    exec(f'{x}GER.error(1)')\n    exec(''.join(map(chr, (95, 76))))\n",
@@ -52721,7 +52689,7 @@ R.check(
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
-# >>> R11-CL-CENSUS: pure definitions; dev/audit/harnesses/r11_confounded_learner_census.py execs this block.
+# >>> R11-CL-CENSUS: pure definitions (formerly exec'd by r11_confounded_learner_census.py, now out of tree).
 from collections import defaultdict  # noqa: E402
 
 _R11_CL_SEED_MODULE = "heat_energy.py"

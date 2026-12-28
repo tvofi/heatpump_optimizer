@@ -36,8 +36,8 @@ const BAND_TRACE_KEY = Symbol("band");
 
 // ---- i18n ------------------------------------------------------------------
 //
-// Every user-visible string lives here, keyed, with an English source text and
-// a Swedish and a German translation, each key-for-key with `en`.
+// User-visible card strings live here, keyed, with an English source text and
+// translations for sv, de, fi, nb, and da, each key-for-key with `en`.
 // `L(key, vars)` looks the key up in the active language, falls back to
 // English for anything untranslated, and interpolates `{name}` placeholders.
 // The active language follows `hass.language` ("sv-SE" -> "sv", "de-DE" ->
@@ -237,7 +237,7 @@ const STRINGS = {
     "health.learn_savings_why": "Waiting for the first month with a booked saving",
     "health.savings_wait_open_month_coverage": "Waiting for a day of this month to settle",
     "health.savings_wait_old_basis": "This month began on an earlier saving reference; next month states its saving",
-    "health.savings_wait_below_meter_floor": "This month's reference is under half the metered energy, so no saving is stated",
+    "health.savings_wait_below_meter_floor": "This month's reference is under half the recorded energy, so no saving is stated",
     "health.savings_wait_fuel_unpriced": "A heat source's fuel has no price this month, so no saving is stated",
     "health.learn_cop": "Heat pump COP",
     "health.learn_accuracy": "Prediction accuracy",
@@ -287,12 +287,12 @@ const STRINGS = {
     "health.learner_wait_colder": "it learns when it is cold enough outside",
     "health.learner_wait_darker": "it learns in the dark hours",
     "health.learner_wait_sunnier": "it learns in sunshine",
-    "health.learner_frozen": "Paused after a boost until {time}.",
+    "health.learner_frozen": "Paused after a boost or manual block until {time}.",
     "health.learner_frozen_any": "Paused while a boost runs.",
     "health.learner_frozen_other": "Paused until its inputs are usable again.",
     "health.learner_waiting_any": "Waiting for conditions it can learn in.",
     "health.learner_counting": "Learning: {pct} % of the samples it needs.",
-    "health.learner_eta": "About {d} days until learned.",
+    "health.learner_eta": "About {d} days until enough samples.",
     "health.learner_settling": "Settling on its value: {pct} %.",
     "health.learner_settling_any": "Settling on its value.",
     "health.metric_zone": "One zone of the house: how its own heat loss is learned next to the settings, and whether its heating can be told apart from the other zones'. The figure is how much of the time its rooms call for heat.",
@@ -319,14 +319,14 @@ const STRINGS = {
     "health.cop_reason_estimated_inputs": "COP cannot be measured on this install: its power or heat reading is the pump's own estimate, so heat over power is the vendor model's COP. A real heat meter and power meter, the hot-water circuit included, would measure it.",
     "health.cop_reason_no_heat_reading": "The heat meter gave no usable reading in the interval.",
     "health.cop_reason_sensor": "Measured by the COP sensor.",
-    "health.cop_reason_sensor_estimate": "COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction. A COP computed from a real heat meter and power meter would measure it.",
+    "health.cop_reason_sensor_estimate": "COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction when COP learning is enabled. A COP computed from a real heat meter and power meter would measure it.",
     "health.cop_reason_no_cop_reading": "The COP sensor gave no usable reading in the interval.",
     "health.cop_reason_cop_learning_off": "Learning the COP correction is turned off in the options.",
     "health.model_cop_map": "Your map (COP scale {v})",
-    "health.cop_map_learns": "A performance map is in force: what is learned is one correction factor on it, the COP scale.",
-    "health.cop_map_fixed": "Learning is turned off: the plan reads the COP from your performance map at the configured COP scale, and nothing is learned.",
+    "health.cop_map_learns": "A performance map is in force: what is learned is the COP scale correction factor (and a defrost factor when the map omits defrost).",
+    "health.cop_map_fixed": "Learning is turned off: the plan reads the COP from your performance map at the configured COP scale, and the COP scale is not learned.",
     "health.cop_reason_awaiting_draw_evidence": "Waiting to see whether the power draw follows the plan.",
-    "health.cop_reason_no_electric_meter": "Needs a power or energy meter on the heat pump.",
+    "health.cop_reason_no_electric_meter": "Needs a matching electrical power or energy meter on the heat pump (power with a thermal power meter, energy with a heat energy meter).",
     "health.cop_reason_no_measured_power": "Waiting for a power reading from the heat pump.",
     "health.cop_reason_learners_frozen": "Learning is paused.",
     "health.cop_reason_duty_floor": "The heat pump ran too little in the interval to judge.",
@@ -379,7 +379,7 @@ const STRINGS = {
     "advisor.inbox_heading": "Worth doing",
     "advisor.inbox_empty":
       "Nothing to do: the plan is already as cheap as your settings allow.",
-    "advisor.optin_heading": "More advice, once turned on",
+    "advisor.optin_heading": "More advice",
     "advisor.value_month": "≈ {value} {currency}/month",
     "advisor.no_value": "no estimate",
     "advisor.waiting": "Still learning: {reason}",
@@ -534,7 +534,7 @@ const STRINGS = {
     "series.heat_space": "Heat price, heating",
     "series.heat_dhw": "Heat price, hot water",
     "series.heat_source": "Heat price, second source",
-    "series.heat_note": "Electricity price ÷ planned COP at the start of the step, before part-load losses.",
+    "series.heat_note": "Electricity price ÷ planned COP at the start of the step, including any configured part-load derate.",
     "series.heat_source_note": "Second heat source's fuel cost per kWh of heat delivered.",
     "series.heat_unit": "/kWh heat",
     "wood.alert":
@@ -563,7 +563,7 @@ const STRINGS = {
     "boost.free_dhw": "Hot water is not blocked",
     "boost.free_space": "Heating is not blocked",
     "boost.held": "Held off: {reason}",
-    "boost.cooling_continues": "Cooling continues: no supply switch is configured",
+    "boost.cooling_continues": "Cooling continues: no heat pump on/off switch is configured",
     "boost.no_entry": "This card cannot tell which heat pump it belongs to, so it sent no boost; reload the page and try again",
     "setup.tanks": "Tanks",
     "setup.tank_dhw": "DHW tank",
@@ -627,11 +627,11 @@ const STRINGS = {
       "or the past was never recorded.",
     "plan.price_estimated": "Price is estimated, not published yet",
     "plan.shared_step_tooltip":
-      "Shared step: the pump alternates circuits — hot water first. " +
+      "Shared step: the pump alternates circuits (hot water first by default, or space first under the plant rule). " +
       "Combined {kw} kW stays under the pump's maximum.",
     "plan.shared_band_title":
       "Space heating and hot water share these quarter hours: the pump " +
-      "alternates circuits within each step, hot water first. Their " +
+      "alternates circuits within each step (hot water first by default, or space first under the plant rule). Their " +
       "combined power never exceeds the heat pump's maximum — this is " +
       "time-sharing, not double-booking.",
 
@@ -651,8 +651,8 @@ const STRINGS = {
     "reasons.manual_plan": "You scheduled this",
     // The generic fallback; the channel-aware variants below are what a
     // user actually sees. The mode is the setting on the physical unit
-    // (heat / hot-water-only / cool), not anything this integration
-    // controls -- which is the whole point of the label: the optimizer
+    // (heat / hot-water-only / cool), which pump_arbiter/pump_mode can write
+    // when configured -- the label reports that unit state: the optimizer
     // is not choosing to skip the channel, the pump cannot serve it.
     "reasons.pump_mode":
       "Paused by the pump's operating mode (set on the unit itself)",
@@ -913,7 +913,7 @@ const STRINGS = {
     "setup.box_outside": "Outside",
     "setup.box_heat_pump": "Heat pump",
     "setup.box_wood_tank": "Wood furnace tank ({v} L)",
-    "setup.wood_caption": "modelled as heat into the heat-pump tank",
+    "setup.wood_caption": "modelled as wood heat into the buffer (with a valve) or slab (without one)",
     "setup.buffer_stores": "stores up to {t} °C",
     "setup.buffer_too_small": "too small to store",
     "setup.no_valve_caption": "no mixing valve: delivery is not throttled",
@@ -1065,7 +1065,7 @@ const STRINGS = {
     "headline.savings_caveat": "vs. unoptimized heating",
     "headline.score": "Optimization score",
     "headline.score_title":
-      "How well the whole installation is set up and running, 0–100.",
+      "How well the heat pump and operation are running, 0–100 (the house grade is shown separately).",
     "headline.score_click_hint": "Click for what makes up the score.",
     // The per-score explanations: one line each of what it measures and
     // what a low value points at. Written for an owner staring at a 5/100
@@ -1189,14 +1189,14 @@ const STRINGS = {
     "status.comfort_unplanned": "Comfort: running without a plan",
     "status.boost_unplanned": "Boost: running without a plan",
     "status.fallback_title":
-      "The integration has no plan yet, so the pump runs on its own curve.",
+      "The integration has no active plan, so the pump runs on its own curve.",
     "status.manual": "Manual plan until {time}",
     "status.manual_open": "Manual plan",
 
     // keyboard access (aria labels)
     "slots.slot_aria":
       "{lane} {start}–{end}. Press Enter for actions, Delete to remove.",
-    "slots.lane_aria": "{lane} lane. Press Enter to add a slot.",
+    "slots.lane_aria": "{lane} lane. Press Enter to add or edit a slot.",
     "slots.group_aria":
       "{lane} {times}. Press Enter or Delete to choose a slot.",
 
@@ -1215,9 +1215,9 @@ const STRINGS = {
     "editor.solar_entity_help": "Plan sensor that publishes the solar irradiance forecast (W/m²).",
     "editor.hours_help": "Horizon shown on the chart, from 1 to 168 h.",
     "editor.currency_help": "Fallback currency code used only when the plan sensors publish none.",
-    "editor.price_help": "Electricity spot price series per kWh on the price panel.",
+    "editor.price_help": "Electricity price series per kWh on the price panel, including any configured grid fee.",
     "editor.dhw_slots_help": "Planned domestic hot water (DHW) heating power in kW.",
-    "editor.actioned_help": "Band marking when the heat pump actually ran heating.",
+    "editor.actioned_help": "Band marking when the integration commanded heating.",
     "editor.outdoor_help": "Forecast and measured outdoor air temperature.",
     "editor.dhw_temp_help": "Planned and measured domestic hot water (DHW) tank temperature.",
     "editor.house_temp_help": "Planned and measured indoor room temperature.",
@@ -1414,7 +1414,7 @@ const STRINGS = {
     "health.learn_savings_why": "Väntar på den första månaden med bokfört sparande",
     "health.savings_wait_open_month_coverage": "Väntar på att ett dygn av månaden avräknas",
     "health.savings_wait_old_basis": "Månaden började på en tidigare sparreferens; nästa månad anger sitt sparande",
-    "health.savings_wait_below_meter_floor": "Månadens referens är under halva den uppmätta energin, så inget sparande anges",
+    "health.savings_wait_below_meter_floor": "Månadens referens är under halva den registrerade energin, så inget sparande anges",
     "health.savings_wait_fuel_unpriced": "En värmekällas bränsle saknar pris denna månad, så inget sparande anges",
     "health.learn_cop": "Värmepumpens COP",
     "health.learn_accuracy": "Prognosträffsäkerhet",
@@ -1464,12 +1464,12 @@ const STRINGS = {
     "health.learner_wait_colder": "den lär sig när det är tillräckligt kallt ute",
     "health.learner_wait_darker": "den lär sig under mörka timmar",
     "health.learner_wait_sunnier": "den lär sig i solsken",
-    "health.learner_frozen": "Pausad efter en boost till {time}.",
+    "health.learner_frozen": "Pausad efter en boost eller manuell spärr till {time}.",
     "health.learner_frozen_any": "Pausad medan en boost pågår.",
     "health.learner_frozen_other": "Pausad tills dess indata är användbara igen.",
     "health.learner_waiting_any": "Väntar på förhållanden den kan lära sig i.",
     "health.learner_counting": "Lär sig: {pct} % av mätningarna den behöver.",
-    "health.learner_eta": "Ungefär {d} dagar tills den är inlärd.",
+    "health.learner_eta": "Ungefär {d} dagar till tillräckligt med mätvärden.",
     "health.learner_settling": "Stabiliserar sitt värde: {pct} %.",
     "health.learner_settling_any": "Stabiliserar sitt värde.",
     "health.metric_zone": "En zon i huset: hur dess egen värmeförlust lärs in jämfört med inställningarna, och om dess uppvärmning går att skilja från de andra zonernas. Siffran är hur stor del av tiden dess rum kallar på värme.",
@@ -1496,14 +1496,14 @@ const STRINGS = {
     "health.cop_reason_estimated_inputs": "COP går inte att mäta i den här installationen: dess effekt- eller värmeavläsning är pumpens egen uppskattning, så värme genom effekt är tillverkarmodellens COP. En verklig värmemätare och effektmätare, varmvattenkretsen inräknad, skulle mäta den.",
     "health.cop_reason_no_heat_reading": "Värmemätaren gav ingen användbar avläsning under intervallet.",
     "health.cop_reason_sensor": "Mätt med COP-givaren.",
-    "health.cop_reason_sensor_estimate": "COP går inte att mäta i den här installationen: COP-givaren är markerad som pumpens egen uppskattning. Den tränar ändå verkningsgradskorrigeringen. En COP beräknad från en verklig värmemätare och effektmätare skulle mäta den.",
+    "health.cop_reason_sensor_estimate": "COP går inte att mäta i den här installationen: COP-givaren är markerad som pumpens egen uppskattning. Den tränar ändå verkningsgradskorrigeringen när COP-inlärningen är aktiverad. En COP beräknad från en verklig värmemätare och effektmätare skulle mäta den.",
     "health.cop_reason_no_cop_reading": "COP-givaren gav ingen användbar avläsning under intervallet.",
     "health.cop_reason_cop_learning_off": "Inlärningen av COP-korrigeringen är avstängd i inställningarna.",
     "health.model_cop_map": "Din karta (COP-skala {v})",
-    "health.cop_map_learns": "En prestandakarta gäller: det som lärs är en enda korrektionsfaktor på den, COP-skalan.",
-    "health.cop_map_fixed": "Inlärningen är avstängd: planen läser COP från din prestandakarta vid den inställda COP-skalan, och ingenting lärs.",
+    "health.cop_map_learns": "En prestandakarta gäller: det som lärs är korrektionsfaktorn för COP-skalan (samt en avfrostningsfaktor om kurvan saknar avfrostning).",
+    "health.cop_map_fixed": "Inlärningen är avstängd: planen läser COP från din prestandakarta vid den inställda COP-skalan, och COP-skalan lärs inte in.",
     "health.cop_reason_awaiting_draw_evidence": "Väntar på att se om effektuttaget följer planen.",
-    "health.cop_reason_no_electric_meter": "Behöver en effekt- eller energimätare på värmepumpen.",
+    "health.cop_reason_no_electric_meter": "Behöver en matchande eleffekt- eller elenergimätare på värmepumpen (effekt med värmeeffektmätare, energi med värmemängdsmätare).",
     "health.cop_reason_no_measured_power": "Väntar på en effektavläsning från värmepumpen.",
     "health.cop_reason_learners_frozen": "Inlärningen är pausad.",
     "health.cop_reason_duty_floor": "Värmepumpen gick för lite under intervallet för att bedömas.",
@@ -1553,7 +1553,7 @@ const STRINGS = {
     "advisor.inbox_heading": "Värt att göra",
     "advisor.inbox_empty":
       "Inget att göra: planen är redan så billig som dina inställningar tillåter.",
-    "advisor.optin_heading": "Fler råd, när de slås på",
+    "advisor.optin_heading": "Fler råd",
     "advisor.value_month": "≈ {value} {currency}/månad",
     "advisor.no_value": "ingen uppskattning",
     "advisor.waiting": "Lär sig fortfarande: {reason}",
@@ -1703,9 +1703,9 @@ const STRINGS = {
     "series.solar": "Solinstrålning",
     "series.heat_space": "Värmepris, uppvärmning",
     "series.heat_dhw": "Värmepris, varmvatten",
-    "series.heat_source": "Värmepris, extern källa",
-    "series.heat_note": "Elpris ÷ planerad COP vid stegets början, före dellastförluster.",
-    "series.heat_source_note": "Externa värmekällans kostnad per producerad kWh värme.",
+    "series.heat_source": "Värmepris, extra värmekälla",
+    "series.heat_note": "Elpris ÷ planerad COP vid stegets början, inklusive eventuell konfigurerad dellastnedsättning.",
+    "series.heat_source_note": "Den extra värmekällans bränslekostnad per producerad kWh värme.",
     "series.heat_unit": "/kWh värme",
     "wood.alert":
       "Vedeldning är billigare än minst en återstående värmepumpstimme.",
@@ -1733,7 +1733,7 @@ const STRINGS = {
     "boost.free_dhw": "Varmvattnet är inte blockerat",
     "boost.free_space": "Värmen är inte blockerad",
     "boost.held": "Hålls av: {reason}",
-    "boost.cooling_continues": "Kylan fortsätter: ingen tilloppsbrytare är konfigurerad",
+    "boost.cooling_continues": "Kylan fortsätter: ingen strömbrytare för värmepumpen är konfigurerad",
     "boost.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så ingen boost skickades; ladda om sidan och försök igen",
     "setup.tanks": "Tankar",
     "setup.tank_dhw": "Varmvattentank",
@@ -1779,11 +1779,11 @@ const STRINGS = {
       "avstängd, eller sparades det förflutna aldrig.",
     "plan.price_estimated": "Priset är uppskattat, ännu inte publicerat",
     "plan.shared_step_tooltip":
-      "Delat steg: pumpen växlar mellan kretsarna — varmvatten först. " +
+      "Delat steg: pumpen växlar mellan kretsarna (varmvatten först som standard, eller uppvärmning först enligt anläggningsregeln). " +
       "Sammanlagt håller sig {kw} kW under pumpens maxeffekt.",
     "plan.shared_band_title":
       "Uppvärmning och varmvatten delar de här kvartarna: pumpen växlar " +
-      "mellan kretsarna inom varje steg, varmvatten först. Deras " +
+      "mellan kretsarna inom varje steg (varmvatten först som standard, eller uppvärmning först enligt anläggningsregeln). Deras " +
       "sammanlagda effekt överstiger aldrig värmepumpens maxeffekt — " +
       "tiden delas, inget dubbelbokas.",
 
@@ -2056,7 +2056,7 @@ const STRINGS = {
     "setup.box_outside": "Ute",
     "setup.box_heat_pump": "Värmepump",
     "setup.box_wood_tank": "Vedpannetank ({v} L)",
-    "setup.wood_caption": "modelleras som värme in i värmepumpstanken",
+    "setup.wood_caption": "modelleras som vedvärme in i bufferten (med ventil) eller plattan (utan)",
     "setup.buffer_stores": "lagrar upp till {t} °C",
     "setup.buffer_too_small": "för liten för att lagra",
     "setup.no_valve_caption": "ingen shuntventil: leveransen stryps inte",
@@ -2205,7 +2205,7 @@ const STRINGS = {
     "headline.savings_caveat": "jämfört med ooptimerad drift",
     "headline.score": "Optimeringsbetyg",
     "headline.score_title":
-      "Hur väl hela anläggningen är inställd och fungerar, 0–100.",
+      "Hur väl värmepumpen och driften fungerar, 0–100 (husets betyg visas separat).",
     "headline.score_click_hint": "Klicka för att se vad betyget består av.",
     "score.part_overall": "Genomsnittet av värmepumpens och körningens betyg, de som har underlag. Husets betyg visas men ingår inte i genomsnittet. Intet eget betyg.",
     "score.part_envelope":
@@ -2315,14 +2315,14 @@ const STRINGS = {
     "status.comfort_unplanned": "Komfort: körs utan plan",
     "status.boost_unplanned": "Forcering: körs utan plan",
     "status.fallback_title":
-      "Integrationen har ingen plan än, så pumpen går på sin egen kurva.",
+      "Integrationen har ingen aktiv plan, så pumpen går på sin egen kurva.",
     "status.manual": "Manuell plan till {time}",
     "status.manual_open": "Manuell plan",
 
     "slots.slot_aria":
       "{lane} {start}–{end}. Tryck Enter för åtgärder, Delete för att " +
       "ta bort.",
-    "slots.lane_aria": "Raden {lane}. Tryck Enter för att lägga till ett pass.",
+    "slots.lane_aria": "Raden {lane}. Tryck Enter för att lägga till eller redigera ett pass.",
     "slots.group_aria":
       "{lane} {times}. Tryck Enter eller Delete för att välja ett pass.",
 
@@ -2340,16 +2340,16 @@ const STRINGS = {
     "editor.solar_entity_help": "Plansensor som publicerar prognosen för solinstrålning (W/m²).",
     "editor.hours_help": "Tidshorisont som visas i diagrammet, från 1 till 168 h.",
     "editor.currency_help": "Reservvaluta som bara används om plansensorerna saknar egen valuta.",
-    "editor.price_help": "Elpris per kWh i prispanelen.",
+    "editor.price_help": "Elpris per kWh i prispanelen, inklusive eventuell konfigurerad nätavgift.",
     "editor.dhw_slots_help": "Planerad effekt för varmvattenberedning (DHW) i kW.",
-    "editor.actioned_help": "Band som markerar när värmepumpen faktiskt körde värme.",
+    "editor.actioned_help": "Band som markerar när integrationen beordrade värme.",
     "editor.outdoor_help": "Prognostiserad och uppmätt utomhustemperatur.",
     "editor.dhw_temp_help": "Planerad och uppmätt temperatur i varmvattenberedaren.",
     "editor.house_temp_help": "Planerad och uppmätt inomhustemperatur.",
     "editor.solar_help": "Prognostiserad solinstrålning i W/m² i prispanelen.",
     "editor.heat_space_help": "Elpris delat med planerad COP för uppvärmning (per kWh värme).",
     "editor.heat_dhw_help": "Elpris delat med planerad COP för varmvatten (per kWh värme).",
-    "editor.heat_source_help": "Bränslekostnad för den externa värmekällan per levererad kWh värme.",
+    "editor.heat_source_help": "Bränslekostnad för den extra värmekällan per levererad kWh värme.",
   },
 
   de: {
@@ -2539,7 +2539,7 @@ const STRINGS = {
     "health.learn_savings_why": "Wartet auf den ersten Monat mit verbuchter Einsparung",
     "health.savings_wait_open_month_coverage": "Wartet, bis ein Tag dieses Monats abgerechnet ist",
     "health.savings_wait_old_basis": "Der Monat begann mit einer früheren Spar-Referenz; der nächste Monat nennt seine Einsparung",
-    "health.savings_wait_below_meter_floor": "Die Referenz des Monats liegt unter der Hälfte der gemessenen Energie, daher keine Einsparung",
+    "health.savings_wait_below_meter_floor": "Die Referenz des Monats liegt unter der Hälfte der erfassten Energie, daher keine Einsparung",
     "health.savings_wait_fuel_unpriced": "Der Brennstoff einer Wärmequelle hat diesen Monat keinen Preis, daher keine Einsparung",
     "health.learn_cop": "COP der Wärmepumpe",
     "health.learn_accuracy": "Prognosegenauigkeit",
@@ -2586,12 +2586,12 @@ const STRINGS = {
     "health.learner_wait_colder": "es lernt, wenn es draußen kalt genug ist",
     "health.learner_wait_darker": "es lernt in den dunklen Stunden",
     "health.learner_wait_sunnier": "es lernt bei Sonnenschein",
-    "health.learner_frozen": "Nach einem Boost pausiert bis {time}.",
+    "health.learner_frozen": "Nach einem Boost oder einer manuellen Sperre pausiert bis {time}.",
     "health.learner_frozen_any": "Pausiert, solange ein Boost läuft.",
     "health.learner_frozen_other": "Pausiert, bis die Eingaben wieder brauchbar sind.",
     "health.learner_waiting_any": "Wartet auf Bedingungen, unter denen es lernen kann.",
     "health.learner_counting": "Lernt: {pct} % der benötigten Messwerte.",
-    "health.learner_eta": "Noch etwa {d} Tage bis zum Abschluss des Lernens.",
+    "health.learner_eta": "Noch etwa {d} Tage bis genügend Messwerte.",
     "health.learner_settling": "Pendelt sich auf seinen Wert ein: {pct} %.",
     "health.learner_settling_any": "Pendelt sich auf seinen Wert ein.",
     "health.metric_zone": "Eine Zone des Hauses: wie ihr eigener Wärmeverlust gegenüber den Einstellungen gelernt wird und ob sich ihre Beheizung von der der anderen Zonen unterscheiden lässt. Die Zahl ist der Anteil der Zeit, in der ihre Räume Wärme anfordern.",
@@ -2618,14 +2618,14 @@ const STRINGS = {
     "health.cop_reason_estimated_inputs": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Der Leistungs- oder Wärmewert ist die eigene Schätzung der Wärmepumpe, Wärme geteilt durch Leistung ist also die COP des Herstellermodells. Ein echter Wärmemengenzähler und Leistungszähler, Warmwasserkreis eingeschlossen, würde sie messen.",
     "health.cop_reason_no_heat_reading": "Der Wärmemengenzähler lieferte im Intervall keinen brauchbaren Wert.",
     "health.cop_reason_sensor": "Vom COP-Sensor gemessen.",
-    "health.cop_reason_sensor_estimate": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Der COP-Sensor ist als eigene Schätzung der Wärmepumpe markiert. Er trainiert die Effizienzkorrektur trotzdem. Eine COP aus einem echten Wärmemengenzähler und Leistungszähler würde sie messen.",
+    "health.cop_reason_sensor_estimate": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Der COP-Sensor ist als eigene Schätzung der Wärmepumpe markiert. Er trainiert die Effizienzkorrektur trotzdem, solange die COP-Lernfunktion aktiviert ist. Eine COP aus einem echten Wärmemengenzähler und Leistungszähler würde sie messen.",
     "health.cop_reason_no_cop_reading": "Der COP-Sensor lieferte im Intervall keinen brauchbaren Wert.",
     "health.cop_reason_cop_learning_off": "Das Lernen der COP-Korrektur ist in den Optionen ausgeschaltet.",
     "health.model_cop_map": "Ihr Kennfeld (COP-Faktor {v})",
-    "health.cop_map_learns": "Ein Leistungskennfeld ist aktiv: Gelernt wird nur ein Korrekturfaktor darauf, der COP-Faktor.",
-    "health.cop_map_fixed": "Das Lernen ist ausgeschaltet: Der Plan liest die COP aus Ihrem Leistungskennfeld mit dem eingestellten COP-Faktor, und es wird nichts gelernt.",
+    "health.cop_map_learns": "Ein Leistungskennfeld ist aktiv: Gelernt wird der Korrekturfaktor für die COP-Skala (sowie ein Abtaufaktor, falls das Kennfeld kein Abtauen enthält).",
+    "health.cop_map_fixed": "Das Lernen ist ausgeschaltet: Der Plan liest die COP aus Ihrem Leistungskennfeld mit dem eingestellten COP-Faktor, und der COP-Faktor wird nicht gelernt.",
     "health.cop_reason_awaiting_draw_evidence": "Wartet darauf, ob die Leistungsaufnahme dem Plan folgt.",
-    "health.cop_reason_no_electric_meter": "Benötigt einen Leistungs- oder Energiezähler an der Wärmepumpe.",
+    "health.cop_reason_no_electric_meter": "Benötigt einen passenden elektrischen Leistungs- oder Energiezähler an der Wärmepumpe (Leistung mit Wärmeleistungszähler, Energie mit Wärmemengenzähler).",
     "health.cop_reason_no_measured_power": "Wartet auf einen Leistungswert der Wärmepumpe.",
     "health.cop_reason_learners_frozen": "Das Lernen ist pausiert.",
     "health.cop_reason_duty_floor": "Die Wärmepumpe lief im Intervall zu wenig für eine Beurteilung.",
@@ -2667,7 +2667,7 @@ const STRINGS = {
     "advisor.act_hint": "Wähle einen Sensor, um ihn auf der Seite „Anlage“ zuzuweisen.",
     "advisor.inbox_heading": "Lohnt sich",
     "advisor.inbox_empty": "Nichts zu tun: Der Plan ist bereits so günstig, wie deine Einstellungen es erlauben.",
-    "advisor.optin_heading": "Mehr Ratschläge, sobald aktiviert",
+    "advisor.optin_heading": "Mehr Ratschläge",
     "advisor.value_month": "≈ {value} {currency}/Monat",
     "advisor.no_value": "keine Schätzung",
     "advisor.waiting": "Lernt noch: {reason}",
@@ -2814,9 +2814,9 @@ const STRINGS = {
     "series.solar": "Sonneneinstrahlung",
     "series.heat_space": "Wärmepreis, Heizung",
     "series.heat_dhw": "Wärmepreis, Warmwasser",
-    "series.heat_source": "Wärmepreis, externe Quelle",
-    "series.heat_note": "Strompreis ÷ geplanter COP zu Beginn des Schritts, vor Teillastverlusten.",
-    "series.heat_source_note": "Kosten pro gelieferter kWh Wärme der externen Quelle.",
+    "series.heat_source": "Wärmepreis, zweiter Wärmeerzeuger",
+    "series.heat_note": "Strompreis ÷ geplanter COP zu Beginn des Schritts, einschließlich einer konfigurierten Teillastminderung.",
+    "series.heat_source_note": "Brennstoffkosten pro gelieferter kWh Wärme des zweiten Wärmeerzeugers.",
     "series.heat_unit": "/kWh Wärme",
     "wood.alert": "Holz zu verbrennen ist günstiger als mindestens eine verbleibende Wärmepumpenstunde.",
     "away.toggle": "Abwesend",
@@ -2843,7 +2843,7 @@ const STRINGS = {
     "boost.free_dhw": "Warmwasser ist nicht gesperrt",
     "boost.free_space": "Die Heizung ist nicht gesperrt",
     "boost.held": "Ausgesetzt: {reason}",
-    "boost.cooling_continues": "Kühlung läuft weiter: kein Vorlaufschalter konfiguriert",
+    "boost.cooling_continues": "Kühlung läuft weiter: kein Ein/Aus-Schalter der Wärmepumpe konfiguriert",
     "boost.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde kein Boost gesendet; lade die Seite neu und versuche es erneut",
     "setup.tanks": "Speicher",
     "setup.tank_dhw": "Warmwasserspeicher",
@@ -2878,8 +2878,8 @@ const STRINGS = {
     "plan.history_loading": "Verlauf wird geladen …",
     "plan.history_unavailable": "Kein aufgezeichneter Verlauf für diese Sensoren – der Recorder ist möglicherweise aus, oder die Vergangenheit wurde nie aufgezeichnet.",
     "plan.price_estimated": "Preis ist geschätzt, noch nicht veröffentlicht",
-    "plan.shared_step_tooltip": "Gemeinsamer Schritt: Die Pumpe wechselt zwischen den Kreisen – zuerst Warmwasser. Zusammen {kw} kW bleiben unter dem Maximum der Pumpe.",
-    "plan.shared_band_title": "Raumheizung und Warmwasser teilen sich diese Viertelstunden: Die Pumpe wechselt innerhalb jedes Schritts zwischen den Kreisen, zuerst Warmwasser. Deine gemeinsame Leistung überschreitet nie das Maximum der Wärmepumpe – das ist Zeitteilung, keine Doppelbelegung.",
+    "plan.shared_step_tooltip": "Gemeinsamer Schritt: Die Pumpe wechselt zwischen den Kreisen (standardmäßig zuerst Warmwasser, je nach Anlagenregel auch zuerst Raumheizung). Zusammen {kw} kW bleiben unter dem Maximum der Pumpe.",
+    "plan.shared_band_title": "Raumheizung und Warmwasser teilen sich diese Viertelstunden: Die Pumpe wechselt innerhalb jedes Schritts zwischen den Kreisen (standardmäßig zuerst Warmwasser, je nach Anlagenregel auch zuerst Raumheizung). Ihre gemeinsame Leistung überschreitet nie das Maximum der Wärmepumpe – das ist Zeitteilung, keine Doppelbelegung.",
     "reasons.comfort_floor": "Mindesttemperatur halten",
     "reasons.room_floor": "Untergrenze für einen Raum unter seiner Zieltemperatur anheben",
     "reasons.cheap_price": "Günstigste Stunden",
@@ -3073,7 +3073,7 @@ const STRINGS = {
     "setup.box_outside": "Außen",
     "setup.box_heat_pump": "Wärmepumpe",
     "setup.box_wood_tank": "Holzkesselspeicher ({v} L)",
-    "setup.wood_caption": "modelliert als Wärmeeintrag in den Wärmepumpenspeicher",
+    "setup.wood_caption": "modelliert als Holzwärme in den Puffer (mit Ventil) oder die Platte (ohne)",
     "setup.buffer_stores": "speichert bis zu {t} °C",
     "setup.buffer_too_small": "zu klein zum Speichern",
     "setup.no_valve_caption": "kein Mischventil: Abgabe wird nicht gedrosselt",
@@ -3181,7 +3181,7 @@ const STRINGS = {
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
     "headline.savings_caveat": "ggü. unoptimiertem Heizen",
     "headline.score": "Optimierungswert",
-    "headline.score_title": "Wie gut die gesamte Anlage eingerichtet ist und läuft, 0–100.",
+    "headline.score_title": "Wie gut Wärmepumpe und Betrieb laufen, 0–100 (die Hausnote wird separat angezeigt).",
     "headline.score_click_hint": "Klicken, um zu sehen, woraus sich der Wert zusammensetzt.",
     "score.part_overall": "Der Durchschnitt aus den Werten von Wärmepumpe und Betrieb, soweit Belege vorliegen. Der Hauswert wird angezeigt, geht aber nicht in den Durchschnitt ein. Kein eigener Wert.",
     "score.part_envelope": "Haus: der Wärmeverlust der Gebäudehülle in W/K, um die thermische Masse korrigiert, im Vergleich zu dem, was für den konfigurierten Haustyp und das Baujahr typisch ist. 50 ist typisch für diesen Typ und dieses Baujahr; darüber ist dichter, darunter undichter. Nie 0 – das gibt es nur bei fehlenden Daten.",
@@ -3265,11 +3265,11 @@ const STRINGS = {
     "status.fallback": "Rückfall: eigene Kurve der Wärmepumpe",
     "status.comfort_unplanned": "Komfort: läuft ohne Plan",
     "status.boost_unplanned": "Schnellheizen: läuft ohne Plan",
-    "status.fallback_title": "Die Integration hat noch keinen Plan, daher läuft die Wärmepumpe auf ihrer eigenen Kurve.",
+    "status.fallback_title": "Die Integration hat keinen aktiven Plan, daher läuft die Wärmepumpe auf ihrer eigenen Kurve.",
     "status.manual": "Manueller Plan bis {time}",
     "status.manual_open": "Manueller Plan",
     "slots.slot_aria": "{lane} {start}–{end}. Eingabe für Aktionen, Entf zum Entfernen.",
-    "slots.lane_aria": "Spur {lane}. Eingabe drücken, um einen Slot hinzuzufügen.",
+    "slots.lane_aria": "Spur {lane}. Eingabe drücken, um einen Slot hinzuzufügen oder zu bearbeiten.",
     "slots.group_aria": "{lane} {times}. Eingabe oder Entf, um einen Slot zu wählen.",
     "editor.title": "Titel",
     "editor.space_entity": "Plan-Sensor Raumheizung",
@@ -3285,16 +3285,16 @@ const STRINGS = {
     "editor.solar_entity_help": "Plan-Sensor, der die Prognose der Sonneneinstrahlung (W/m²) veröffentlicht.",
     "editor.hours_help": "Im Diagramm angezeigter Zeitraum, von 1 bis 168 h.",
     "editor.currency_help": "Ausweichwährung, nur verwendet wenn die Plan-Sensoren keine veröffentlichen.",
-    "editor.price_help": "Strompreis pro kWh im Preisbereich.",
+    "editor.price_help": "Strompreis pro kWh im Preisbereich, einschließlich einer konfigurierten Netznutzungsgebühr.",
     "editor.dhw_slots_help": "Geplante Leistung für die Warmwasserbereitung (DHW) in kW.",
-    "editor.actioned_help": "Band, das zeigt, wann die Wärmepumpe tatsächlich geheizt hat.",
+    "editor.actioned_help": "Band, das zeigt, wann die Integration das Heizen befohlen hat.",
     "editor.outdoor_help": "Prognostizierte und gemessene Außentemperatur.",
     "editor.dhw_temp_help": "Geplante und gemessene Temperatur im Warmwasserspeicher.",
     "editor.house_temp_help": "Geplante und gemessene Raumtemperatur.",
     "editor.solar_help": "Prognostizierte Sonneneinstrahlung in W/m² im Preisbereich.",
     "editor.heat_space_help": "Strompreis geteilt durch den geplanten COP für Heizung (pro kWh Wärme).",
     "editor.heat_dhw_help": "Strompreis geteilt durch den geplanten COP für Warmwasser (pro kWh Wärme).",
-    "editor.heat_source_help": "Brennstoffkosten der externen Wärmequelle pro gelieferter kWh Wärme.",
+    "editor.heat_source_help": "Brennstoffkosten des zweiten Wärmeerzeugers pro gelieferter kWh Wärme.",
   },
 
   fi: {
@@ -3484,7 +3484,7 @@ const STRINGS = {
     "health.learn_savings_why": "Odotetaan ensimmäistä kuukautta, jolle on kirjattu säästöä",
     "health.savings_wait_open_month_coverage": "Odotetaan, että kuukaudesta on tilitetty yksi vuorokausi",
     "health.savings_wait_old_basis": "Kuukausi alkoi aiemmalla säästöviitteellä; seuraava kuukausi ilmoittaa säästönsä",
-    "health.savings_wait_below_meter_floor": "Kuukauden viite on alle puolet mitatusta energiasta, joten säästöä ei ilmoiteta",
+    "health.savings_wait_below_meter_floor": "Kuukauden viite on alle puolet kirjatusta energiasta, joten säästöä ei ilmoiteta",
     "health.savings_wait_fuel_unpriced": "Lämmönlähteen polttoaineella ei ole hintaa tässä kuussa, joten säästöä ei ilmoiteta",
     "health.learn_cop": "Lämpöpumpun COP",
     "health.learn_accuracy": "Ennusteen tarkkuus",
@@ -3531,12 +3531,12 @@ const STRINGS = {
     "health.learner_wait_colder": "se oppii, kun ulkona on riittävän kylmä",
     "health.learner_wait_darker": "se oppii pimeinä tunteina",
     "health.learner_wait_sunnier": "se oppii auringonpaisteessa",
-    "health.learner_frozen": "Tauolla tehostuksen jälkeen kunnes {time}.",
+    "health.learner_frozen": "Tauolla tehostuksen tai manuaalisen eston jälkeen kunnes {time}.",
     "health.learner_frozen_any": "Tauolla tehostuksen ajan.",
     "health.learner_frozen_other": "Tauolla, kunnes sen syötteet ovat taas käyttökelpoisia.",
     "health.learner_waiting_any": "Odottaa olosuhteita, joissa se voi oppia.",
     "health.learner_counting": "Oppii: {pct} % tarvittavista näytteistä.",
-    "health.learner_eta": "Noin {d} päivää, kunnes se on oppinut.",
+    "health.learner_eta": "Noin {d} päivää, kunnes näytteitä on tarpeeksi.",
     "health.learner_settling": "Arvo asettuu: {pct} %.",
     "health.learner_settling_any": "Arvo asettuu.",
     "health.metric_zone": "Yksi talon vyöhyke: miten sen oma lämpöhäviö opitaan asetuksiin verrattuna ja erottuuko sen lämmitys muista vyöhykkeistä. Luku kertoo, kuinka suuren osan ajasta sen huoneet pyytävät lämpöä.",
@@ -3558,19 +3558,19 @@ const STRINGS = {
     "health.zone_why_calling_unknown": "Tauolla: ei tiedetä, milloin tämä vyöhyke pyytää lämpöä: {zone}.",
     "health.model_unobservable": "Ei havaittavissa ilman teho- tai lämpömittaria.",
     "health.cop_measured": "Mitattu {age} sitten.",
-    "health.cop_reason_heat_metered": "Mitattu lämpömittarilla.",
+    "health.cop_reason_heat_metered": "Mitattu lämpöenergiamittarilla.",
     "health.cop_reason_not_measurable": "COP:ia ei voi mitata tässä asennuksessa: lämpölukemaa ei ole, ja ilman sitä näytetty hyötysuhde on mallin oma. Lämpöenergiamittari tai lämpötehomittari, joka kattaa lämmityspiirin käyttövesi mukaan lukien, mittaisi sen.",
-    "health.cop_reason_estimated_inputs": "COP:ia ei voi mitata tässä asennuksessa: teho- tai lämpölukema on pumpun oma arvio, joten lämpö jaettuna teholla on valmistajan mallin COP. Todellinen lämpömittari ja tehomittari käyttövesipiiri mukaan lukien mittaisivat sen.",
-    "health.cop_reason_no_heat_reading": "Lämpömittari ei antanut käyttökelpoista lukemaa jaksolla.",
+    "health.cop_reason_estimated_inputs": "COP:ia ei voi mitata tässä asennuksessa: teho- tai lämpölukema on pumpun oma arvio, joten lämpö jaettuna teholla on valmistajan mallin COP. Todellinen lämpöenergiamittari ja tehomittari käyttövesipiiri mukaan lukien mittaisivat sen.",
+    "health.cop_reason_no_heat_reading": "Lämpöenergiamittari ei antanut käyttökelpoista lukemaa jaksolla.",
     "health.cop_reason_sensor": "Mitattu COP-anturilla.",
-    "health.cop_reason_sensor_estimate": "COP:ia ei voi mitata tässä asennuksessa: COP-anturi on merkitty pumpun omaksi arvioksi. Se opettaa silti hyötysuhteen korjausta. Todellisesta lämpömittarista ja tehomittarista laskettu COP mittaisi sen.",
+    "health.cop_reason_sensor_estimate": "COP:ia ei voi mitata tässä asennuksessa: COP-anturi on merkitty pumpun omaksi arvioksi. Se opettaa silti hyötysuhteen korjausta, kun COP-oppiminen on käytössä. Todellisesta lämpöenergiamittarista ja tehomittarista laskettu COP mittaisi sen.",
     "health.cop_reason_no_cop_reading": "COP-anturi ei antanut käyttökelpoista lukemaa jaksolla.",
     "health.cop_reason_cop_learning_off": "COP-korjauksen oppiminen on kytketty pois asetuksista.",
     "health.model_cop_map": "Oma kartta (COP-kerroin {v})",
-    "health.cop_map_learns": "Suorituskykykartta on käytössä: opittava on yksi sen korjauskerroin, COP-kerroin.",
-    "health.cop_map_fixed": "Oppiminen on kytketty pois: suunnitelma lukee COP:n suorituskykykartastasi määritetyllä COP-kertoimella, eikä mitään opita.",
+    "health.cop_map_learns": "Suorituskykykartta on käytössä: opittava on COP-kertoimen korjaus (sekä sulatuskerroin, jos kartta ei sisällä sulatusta).",
+    "health.cop_map_fixed": "Oppiminen on kytketty pois: suunnitelma lukee COP:n suorituskykykartastasi määritetyllä COP-kertoimella, eikä COP-kerrointa opita.",
     "health.cop_reason_awaiting_draw_evidence": "Odotetaan, seuraako tehonotto suunnitelmaa.",
-    "health.cop_reason_no_electric_meter": "Tarvitaan teho- tai energiamittari lämpöpumppuun.",
+    "health.cop_reason_no_electric_meter": "Tarvitsee vastaavan sähköteho- tai energiamittarin lämpöpumpulle (teho lämpötehomittarin kanssa, energia lämpöenergiamittarin kanssa).",
     "health.cop_reason_no_measured_power": "Odotetaan teholukemaa lämpöpumpulta.",
     "health.cop_reason_learners_frozen": "Oppiminen on tauolla.",
     "health.cop_reason_duty_floor": "Lämpöpumppu kävi liian vähän jaksolla arvioitavaksi.",
@@ -3582,10 +3582,10 @@ const STRINGS = {
     "health.cop_reason_modelled_cop": "Mallin oma hyötysuhde jaksolle oli käyttökelvoton (0,1 tai alle), joten vertailukohtaa ei ollut.",
     "health.cop_reason_observed_cop": "Mitattu hyötysuhde oli uskottavan alueen ulkopuolella.",
     "health.cop_reason_span_open": "Odotetaan mittarin jakson päättymistä.",
-    "health.cop_reason_unaligned_meters": "Lämpö- ja tehomittareita ei luettu samoilla hetkillä.",
-    "health.cop_reason_counter_reset": "Lämpömittarin laskuri nollattiin.",
-    "health.cop_reason_counter_rollover": "Lämpömittarin laskuri pyörähti ympäri.",
-    "health.cop_reason_counter_resolution": "Lämpömittarin laskuri on liian karkea jaksolle.",
+    "health.cop_reason_unaligned_meters": "Lämpöenergia- ja tehomittareita ei luettu samoilla hetkillä.",
+    "health.cop_reason_counter_reset": "Lämpöenergiamittarin laskuri nollattiin.",
+    "health.cop_reason_counter_rollover": "Lämpöenergiamittarin laskuri pyörähti ympäri.",
+    "health.cop_reason_counter_resolution": "Lämpöenergiamittarin laskuri on liian karkea jaksolle.",
     "health.cop_reason_span_too_long": "Mittarin jakso venyi liian pitkäksi käytettäväksi.",
     "health.metric_heat_loss": "Kuinka nopeasti talo menettää lämpöä, watteina sisä- ja ulkolämpötilan erotuksen astetta kohti. Suurempi arvo tarkoittaa vuotavampaa taloa; ilman näytteitä se on asetusten arvio.",
     "health.metric_solar": "Kuinka suuren osan auringon lämmöstä ikkunat päästävät sisään asetuksiin verrattuna. Yli 1 päästää enemmän; ilman näytteitä se on asetusten arvo.",
@@ -3612,7 +3612,7 @@ const STRINGS = {
     "advisor.act_hint": "Valitse anturi liittääksesi sen Asennus-sivulla.",
     "advisor.inbox_heading": "Kannattaa tehdä",
     "advisor.inbox_empty": "Ei tehtävää: suunnitelma on jo niin edullinen kuin asetuksesi sallivat.",
-    "advisor.optin_heading": "Lisää neuvoja, kun otat käyttöön",
+    "advisor.optin_heading": "Lisää neuvoja",
     "advisor.value_month": "≈ {value} {currency}/kk",
     "advisor.no_value": "ei arviota",
     "advisor.waiting": "Oppii vielä: {reason}",
@@ -3757,9 +3757,9 @@ const STRINGS = {
     "series.solar": "Auringon säteily",
     "series.heat_space": "Lämmön hinta, tilalämmitys",
     "series.heat_dhw": "Lämmön hinta, lämmin vesi",
-    "series.heat_source": "Lämmön hinta, ulkoinen lähde",
-    "series.heat_note": "Sähkön hinta ÷ suunniteltu COP askeleen alussa, ennen osakuormahäviöitä.",
-    "series.heat_source_note": "Ulkoisen lämmönlähteen kustannus tuotettua kWh lämpöä kohti.",
+    "series.heat_source": "Lämmön hinta, toinen lämmönlähde",
+    "series.heat_note": "Sähkön hinta ÷ suunniteltu COP askeleen alussa, mahdollinen osakuormaalennus mukaan lukien.",
+    "series.heat_source_note": "Toisen lämmönlähteen polttoainekustannus tuotettua kWh lämpöä kohti.",
     "series.heat_unit": "/kWh lämpöä",
     "wood.alert": "Puun poltto on edullisempaa kuin vähintään yksi jäljellä oleva lämpöpumpputunti.",
     "away.toggle": "Poissa",
@@ -3786,7 +3786,7 @@ const STRINGS = {
     "boost.free_dhw": "Käyttövettä ei ole estetty",
     "boost.free_space": "Lämmitystä ei ole estetty",
     "boost.held": "Pidätetty: {reason}",
-    "boost.cooling_continues": "Jäähdytys jatkuu: menokytkintä ei ole määritetty",
+    "boost.cooling_continues": "Jäähdytys jatkuu: lämpöpumpun on/off-kytkintä ei ole määritetty",
     "boost.no_entry": "Kortti ei voi päätellä, mihin lämpöpumppuun se kuuluu, joten tehostusta ei lähetetty; lataa sivu uudelleen ja yritä uudelleen",
     "setup.tanks": "Varaajat",
     "setup.tank_dhw": "Käyttövesivaraaja",
@@ -3821,10 +3821,10 @@ const STRINGS = {
     "plan.history_loading": "Ladataan historiaa…",
     "plan.history_unavailable": "Näille antureille ei ole tallennettua historiaa — tallennus voi olla pois päältä, tai menneisyyttä ei koskaan tallennettu.",
     "plan.price_estimated": "Hinta on arvio, ei vielä julkaistu",
-    "plan.shared_step_tooltip": "Jaettu vaihe: pumppu vuorottelee piirien välillä — käyttövesi ensin. Yhdistetty {kw} kW pysyy pumpun enimmäistehon alla.",
-    "plan.shared_band_title": "Tilojen lämmitys ja käyttövesi jakavat nämä varttitunnit: pumppu vuorottelee piirien välillä jokaisen vaiheen sisällä, käyttövesi ensin. Niiden yhteenlaskettu teho ei koskaan ylitä lämpöpumpun enimmäistehoa — tämä on ajan jakamista, ei päällekkäistä varausta.",
+    "plan.shared_step_tooltip": "Jaettu vaihe: pumppu vuorottelee piirien välillä (oletuksena käyttövesi ensin tai laitteistosäännön mukaan lämmitys ensin). Yhdistetty {kw} kW pysyy pumpun enimmäistehon alla.",
+    "plan.shared_band_title": "Tilojen lämmitys ja käyttövesi jakavat nämä varttitunnit: pumppu vuorottelee piirien välillä jokaisen vaiheen sisällä (oletuksena käyttövesi ensin tai laitteistosäännön mukaan lämmitys ensin). Niiden yhteenlaskettu teho ei koskaan ylitä lämpöpumpun enimmäistehoa — tämä on ajan jakamista, ei päällekkäistä varausta.",
     "reasons.comfort_floor": "Pidetään vähimmäislämpötila",
-    "reasons.room_floor": "Nostetaan lattiaa huoneelle, joka on tavoitteensa alapuolella",
+    "reasons.room_floor": "Nostetaan alarajaa huoneelle, joka on tavoitteensa alapuolella",
     "reasons.cheap_price": "Halvimmat tunnit",
     "reasons.preheat_weather": "Esilämmitys ennen kylmenevää säätä",
     "reasons.later_floor": "Lämmitetään ennakkoon myöhempää vähimmäislämpötilaa varten",
@@ -4016,7 +4016,7 @@ const STRINGS = {
     "setup.box_outside": "Ulkoilma",
     "setup.box_heat_pump": "Lämpöpumppu",
     "setup.box_wood_tank": "Puukattilan varaaja ({v} L)",
-    "setup.wood_caption": "mallinnetaan lämpönä lämpöpumppuvaraajaan",
+    "setup.wood_caption": "mallinnetaan puulämpönä puskuriin (venttiilillä) tai laattaan (ilman)",
     "setup.buffer_stores": "varastoi enintään {t} °C",
     "setup.buffer_too_small": "liian pieni varastoimaan",
     "setup.no_valve_caption": "ei sekoitusventtiiliä: syöttöä ei kuristeta",
@@ -4118,17 +4118,17 @@ const STRINGS = {
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' on oltava true tai false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' on oltava true tai false",
     "errors.cfg_currency": "heatpump-optimizer-card: 'currency' on oltava 3-kirjaiminen valuuttakoodi (esim. 'SEK')",
-    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole kelvollinen suunnitelmasensori.",
-    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole kelvollinen suunnitelmasensori; käytetään sen sijaan <code>{found}</code>.",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (määritetty asetuksena <code>{key}</code>) ei ole kelvollinen suunnitelmasensori.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (määritetty asetuksena <code>{key}</code>) ei ole kelvollinen suunnitelmasensori; käytetään sen sijaan <code>{found}</code>.",
     "headline.savings": "Ennakoidut säästöt",
     "headline.savings_title": "Nykyisen suunnitelman arvioitu säästö optimoimattomaan lämmitykseen verrattuna.",
     "headline.savings_caveat": "optimoimattomaan lämmitykseen verrattuna",
     "headline.score": "Optimointipisteet",
-    "headline.score_title": "Kuinka hyvin koko asennus on säädetty ja toimii, 0–100.",
+    "headline.score_title": "Kuinka hyvin lämpöpumppu ja käyttö toimivat, 0–100 (talon arvosana näytetään erikseen).",
     "headline.score_click_hint": "Napsauta nähdäksesi, mistä pisteet koostuvat.",
     "score.part_overall": "Lämpöpumpun ja ajon pisteiden keskiarvo, kummastakin sen mukaan, onko näyttöä. Talon pisteet näytetään, mutta niitä ei keskiarvoteta. Ei oma pistemääränsä.",
     "score.part_envelope": "Talo: vaipan lämpöhäviö W/K, korjattuna lämpömassalla, verrattuna määritetyn talotyypin ja rakennusajan tyypilliseen arvoon. 50 on tyypillinen sille tyypille ja ajalle; yli on tiiviimpi, alle vuotavampi. Ei koskaan 0 — se tarkoittaa vain, ettei dataa ole.",
-    "score.part_machine": "Lämpöpumppu: mitattu COP — tuotettu lämpö kilowattituntia sähköä kohti, lämpömittarista jaettuna tehomittarilla, kumpikaan ei arvio — kullakin 3 °C:n ulkolämpötilakaistalla, pumpun oman historian mukaan siinä kaistassa. 100 vastaa sen historiaa; jokainen piste alle on pysyvä COP-vaje (katso COP-kunnon diagnostiikka). Kaistaa seurataan, kun siinä on 20 näytettä; ei vielä pisteitä tarkoittaa, ettei yhdelläkään kaistalla ole — ei nollaa. Ilman mitattua lämpölukemaa pisteitä ei ole lainkaan.",
+    "score.part_machine": "Lämpöpumppu: mitattu COP — tuotettu lämpö kilowattituntia sähköä kohti, lämpöenergiamittarista jaettuna tehomittarilla, kumpikaan ei arvio — kullakin 3 °C:n ulkolämpötilakaistalla, pumpun oman historian mukaan siinä kaistassa. 100 vastaa sen historiaa; jokainen piste alle on pysyvä COP-vaje (katso COP-kunnon diagnostiikka). Kaistaa seurataan, kun siinä on 20 näytettä; ei vielä pisteitä tarkoittaa, ettei yhdelläkään kaistalla ole — ei nollaa. Ilman mitattua lämpölukemaa pisteitä ei ole lainkaan.",
     "score.part_operation": "Ajo: ostaako suunnitelma halpoina tunteina. Kunkin päivän energia hinnoitellaan sen päivän tasaista keskipörssihintaa vastaan — 20 % tasaista halvemmalla ostaminen antaa 100, tasaisella tai sen yli ostaminen antaa 0 — ja pisteet ovat viimeaikaisten päivien keskiarvo. Ei pisteitä tarkoittaa, ettei yhtään hinnoiteltua päivää ole vielä pisteytetty — ei nollaa.",
     "score.no_evidence": "Ei vielä näyttöä — ei nolla.",
     "score.reason_no_house_model": "Ei talomallia: lämpömassaa tai lämpöhäviötä ei ole määritetty.",
@@ -4208,11 +4208,11 @@ const STRINGS = {
     "status.fallback": "Varatila: pumpun oma käyrä",
     "status.comfort_unplanned": "Mukavuus: käy ilman suunnitelmaa",
     "status.boost_unplanned": "Tehostus: käy ilman suunnitelmaa",
-    "status.fallback_title": "Integraatiolla ei ole vielä suunnitelmaa, joten pumppu käy omalla käyrällään.",
+    "status.fallback_title": "Integraatiolla ei ole aktiivista suunnitelmaa, joten pumppu käy omalla käyrällään.",
     "status.manual": "Manuaalinen suunnitelma asti {time}",
     "status.manual_open": "Manuaalinen suunnitelma",
     "slots.slot_aria": "{lane} {start}–{end}. Toiminnot: Enter, poisto: Delete.",
-    "slots.lane_aria": "Kaista {lane}. Lisää jakso painamalla Enter.",
+    "slots.lane_aria": "Kaista {lane}. Lisää tai muokkaa jaksoa painamalla Enter.",
     "slots.group_aria": "{lane} {times}. Valitse jakso painamalla Enter tai Delete.",
     "editor.title": "Otsikko",
     "editor.space_entity": "Tilojen lämmityksen suunnitelma-anturi",
@@ -4228,16 +4228,16 @@ const STRINGS = {
     "editor.solar_entity_help": "Suunnitelma-anturi, joka julkaisee auringon säteilyennusteen (W/m²).",
     "editor.hours_help": "Kaaviossa näytettävä aikajakso, 1–168 h.",
     "editor.currency_help": "Varavaluutta, jota käytetään vain jos suunnitelma-anturit eivät julkaise valuuttaa.",
-    "editor.price_help": "Sähkön hinta per kWh hintapaneelissa.",
+    "editor.price_help": "Sähkön hinta per kWh hintapaneelissa mahdollinen verkkomaksu mukaan lukien.",
     "editor.dhw_slots_help": "Suunniteltu käyttöveden lämmitysteho (DHW) yksikössä kW.",
-    "editor.actioned_help": "Nauha, joka näyttää milloin lämpöpumppu todella lämmitti.",
+    "editor.actioned_help": "Nauha, joka näyttää milloin integraatio käski lämmittää.",
     "editor.outdoor_help": "Ennustettu ja mitattu ulkolämpötila.",
     "editor.dhw_temp_help": "Suunniteltu ja mitattu käyttövesivaraajan lämpötila.",
     "editor.house_temp_help": "Suunniteltu ja mitattu sisälämpötila.",
     "editor.solar_help": "Ennustettu auringon säteily (W/m²) hintapaneelissa.",
     "editor.heat_space_help": "Sähkön hinta jaettuna tilalämmityksen suunnitellulla COP-arvolla (per kWh lämpöä).",
     "editor.heat_dhw_help": "Sähkön hinta jaettuna käyttöveden suunnitellulla COP-arvolla (per kWh lämpöä).",
-    "editor.heat_source_help": "Ulkoisen lämmönlähteen polttoainekustannus toimitettua lämmön kWh kohti.",
+    "editor.heat_source_help": "Toisen lämmönlähteen polttoainekustannus toimitettua lämmön kWh kohti.",
   },
 
   nb: {
@@ -4427,7 +4427,7 @@ const STRINGS = {
     "health.learn_savings_why": "Venter på første måned med bokført besparelse",
     "health.savings_wait_open_month_coverage": "Venter på at et døgn av måneden er avregnet",
     "health.savings_wait_old_basis": "Måneden begynte på en tidligere sparereferanse; neste måned oppgir sin besparelse",
-    "health.savings_wait_below_meter_floor": "Månedens referanse er under halvparten av målt energi, så ingen besparelse oppgis",
+    "health.savings_wait_below_meter_floor": "Månedens referanse er under halvparten av registrert energi, så ingen besparelse oppgis",
     "health.savings_wait_fuel_unpriced": "En varmekildes brensel har ingen pris denne måneden, så ingen besparelse oppgis",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Prognosenøyaktighet",
@@ -4474,12 +4474,12 @@ const STRINGS = {
     "health.learner_wait_colder": "den lærer når det er kaldt nok ute",
     "health.learner_wait_darker": "den lærer i mørke timer",
     "health.learner_wait_sunnier": "den lærer i sol",
-    "health.learner_frozen": "Satt på pause etter en boost til {time}.",
+    "health.learner_frozen": "Satt på pause etter en boost eller manuell sperre til {time}.",
     "health.learner_frozen_any": "Satt på pause mens en boost pågår.",
     "health.learner_frozen_other": "Satt på pause til inndataene er brukbare igjen.",
     "health.learner_waiting_any": "Venter på forhold den kan lære i.",
     "health.learner_counting": "Lærer: {pct} % av målingene den trenger.",
-    "health.learner_eta": "Omtrent {d} dager til den er ferdig lært.",
+    "health.learner_eta": "Omtrent {d} dager til nok målinger.",
     "health.learner_settling": "Stabiliserer verdien: {pct} %.",
     "health.learner_settling_any": "Stabiliserer verdien.",
     "health.metric_zone": "Én sone i huset: hvordan dens eget varmetap læres sammenlignet med innstillingene, og om oppvarmingen kan skilles fra de andre sonenes. Tallet er hvor stor del av tiden rommene ber om varme.",
@@ -4506,14 +4506,14 @@ const STRINGS = {
     "health.cop_reason_estimated_inputs": "COP kan ikke måles i denne installasjonen: effekt- eller varmeavlesningen er pumpens egen anslåtte verdi, så varme delt på effekt er produsentmodellens COP. En ekte varmemåler og effektmåler, varmtvannskretsen inkludert, ville målt den.",
     "health.cop_reason_no_heat_reading": "Varmemåleren ga ingen brukbar avlesning i intervallet.",
     "health.cop_reason_sensor": "Målt med COP-sensoren.",
-    "health.cop_reason_sensor_estimate": "COP kan ikke måles i denne installasjonen: COP-sensoren er merket som pumpens egen anslåtte verdi. Den trener likevel virkningsgradskorreksjonen. En COP beregnet fra en ekte varmemåler og effektmåler ville målt den.",
+    "health.cop_reason_sensor_estimate": "COP kan ikke måles i denne installasjonen: COP-sensoren er merket som pumpens egen anslåtte verdi. Den trener likevel virkningsgradskorreksjonen når COP-læring er aktivert. En COP beregnet fra en ekte varmemåler og effektmåler ville målt den.",
     "health.cop_reason_no_cop_reading": "COP-sensoren ga ingen brukbar avlesning i intervallet.",
     "health.cop_reason_cop_learning_off": "Læring av COP-korreksjonen er slått av i innstillingene.",
     "health.model_cop_map": "Kartet ditt (COP-skala {v})",
-    "health.cop_map_learns": "Et ytelseskart er i bruk: det som læres, er én korreksjonsfaktor på det, COP-skalaen.",
-    "health.cop_map_fixed": "Læring er slått av: planen leser COP fra ytelseskartet ditt ved den konfigurerte COP-skalaen, og ingenting læres.",
+    "health.cop_map_learns": "Et ytelseskart er i bruk: det som læres, er korreksjonsfaktoren for COP-skalaen (samt en avrimingsfaktor når kurven mangler avriming).",
+    "health.cop_map_fixed": "Læring er slått av: planen leser COP fra ytelseskartet ditt ved den konfigurerte COP-skalaen, og COP-skalaen læres ikke.",
     "health.cop_reason_awaiting_draw_evidence": "Venter på å se om effektuttaket følger planen.",
-    "health.cop_reason_no_electric_meter": "Trenger en effekt- eller energimåler på varmepumpen.",
+    "health.cop_reason_no_electric_meter": "Trenger en matchende elektrisk effekt- eller energimåler på varmepumpen (effekt med varmeeffektmåler, energi med varmeenergimåler).",
     "health.cop_reason_no_measured_power": "Venter på en effektavlesning fra varmepumpen.",
     "health.cop_reason_learners_frozen": "Læringen er satt på pause.",
     "health.cop_reason_duty_floor": "Varmepumpen gikk for lite i intervallet til at den kan vurderes.",
@@ -4555,7 +4555,7 @@ const STRINGS = {
     "advisor.act_hint": "Velg en sensor for å tildele den på Anlegg-siden.",
     "advisor.inbox_heading": "Verdt å gjøre",
     "advisor.inbox_empty": "Ingenting å gjøre: planen er allerede så billig som innstillingene dine tillater.",
-    "advisor.optin_heading": "Mer råd, når de slås på",
+    "advisor.optin_heading": "Mer råd",
     "advisor.value_month": "≈ {value} {currency}/måned",
     "advisor.no_value": "ingen estimat",
     "advisor.waiting": "Lærer fortsatt: {reason}",
@@ -4700,9 +4700,9 @@ const STRINGS = {
     "series.solar": "Solinnstråling",
     "series.heat_space": "Varmepris, romoppvarming",
     "series.heat_dhw": "Varmepris, varmtvann",
-    "series.heat_source": "Varmepris, ekstern kilde",
-    "series.heat_note": "Strømpris ÷ planlagt COP ved stegets start, før dellasttap.",
-    "series.heat_source_note": "Ekstern varmekildes kostnad per levert kWh varme.",
+    "series.heat_source": "Varmepris, ekstra varmekilde",
+    "series.heat_note": "Strømpris ÷ planlagt COP ved stegets start, inkludert eventuell konfigurert dellastreduksjon.",
+    "series.heat_source_note": "Den ekstra varmekildens brenselkostnad per levert kWh varme.",
     "series.heat_unit": "/kWh varme",
     "wood.alert": "Vedfyring er billigere enn minst én gjenstående varmepumpetime.",
     "away.toggle": "Borte",
@@ -4729,7 +4729,7 @@ const STRINGS = {
     "boost.free_dhw": "Varmtvann er ikke blokkert",
     "boost.free_space": "Oppvarming er ikke blokkert",
     "boost.held": "Holdes igjen: {reason}",
-    "boost.cooling_continues": "Kjøling fortsetter: ingen tilførselsbryter er konfigurert",
+    "boost.cooling_continues": "Kjøling fortsetter: ingen av/på-bryter for varmepumpen er konfigurert",
     "boost.no_entry": "Kortet kan ikke avgjøre hvilken varmepumpe det tilhører, så ingen boost ble sendt; last siden på nytt og prøv igjen",
     "setup.tanks": "Tanker",
     "setup.tank_dhw": "Varmtvannsbereder",
@@ -4764,8 +4764,8 @@ const STRINGS = {
     "plan.history_loading": "Laster historikk…",
     "plan.history_unavailable": "Ingen lagret historikk for disse sensorene — opptakeren kan være av, eller fortiden ble aldri lagret.",
     "plan.price_estimated": "Prisen er anslått, ikke publisert ennå",
-    "plan.shared_step_tooltip": "Delt steg: pumpen veksler mellom kretsene — varmtvann først. Samlet {kw} kW holder seg under pumpens maksimum.",
-    "plan.shared_band_title": "Romoppvarming og varmtvann deler disse kvartene: pumpen veksler mellom kretsene innenfor hvert steg, varmtvann først. Samlet effekt overstiger aldri varmepumpens maksimum — tiden deles, ingenting dobbeltbookes.",
+    "plan.shared_step_tooltip": "Delt steg: pumpen veksler mellom kretsene (varmtvann først som standard, eller romoppvarming først etter anleggsregelen). Samlet {kw} kW holder seg under pumpens maksimum.",
+    "plan.shared_band_title": "Romoppvarming og varmtvann deler disse kvartene: pumpen veksler mellom kretsene innenfor hvert steg (varmtvann først som standard, eller romoppvarming først etter anleggsregelen). Samlet effekt overstiger aldri varmepumpens maksimum — tiden deles, ingenting dobbeltbookes.",
     "reasons.comfort_floor": "Holder minimumstemperaturen",
     "reasons.room_floor": "Løfter gulvet for et rom under sin måltemperatur",
     "reasons.cheap_price": "Billigste timer",
@@ -4959,7 +4959,7 @@ const STRINGS = {
     "setup.box_outside": "Ute",
     "setup.box_heat_pump": "Varmepumpe",
     "setup.box_wood_tank": "Vedkjeltank ({v} L)",
-    "setup.wood_caption": "modellert som varme inn i varmepumpetanken",
+    "setup.wood_caption": "modellert som vedvarme inn i bufferen (med ventil) eller gulvet (uten)",
     "setup.buffer_stores": "lagrer opptil {t} °C",
     "setup.buffer_too_small": "for liten til å lagre",
     "setup.no_valve_caption": "ingen shuntventil: leveransen strupes ikke",
@@ -5067,7 +5067,7 @@ const STRINGS = {
     "headline.savings_title": "Anslått besparelse for gjeldende plan sammenlignet med uoptimalisert oppvarming.",
     "headline.savings_caveat": "mot uoptimalisert oppvarming",
     "headline.score": "Optimaliseringsscore",
-    "headline.score_title": "Hvor godt hele installasjonen er satt opp og fungerer, 0–100.",
+    "headline.score_title": "Hvor godt varmepumpen og driften fungerer, 0–100 (husets vurdering vises separat).",
     "headline.score_click_hint": "Klikk for å se hva scoren består av.",
     "score.part_overall": "Gjennomsnittet av varmepumpens og driftens score, de som har grunnlag. Husets score vises, men inngår ikke i gjennomsnittet. Ikke en egen score.",
     "score.part_envelope": "Huset: klimaskallets varmetap i W/K, korrigert for termisk masse, mot det som er typisk for den konfigurerte hustypen og byggeperioden. 50 er typisk for den typen og perioden; over er tettere, under utettere. Aldri 0 — det betyr bare ingen data.",
@@ -5151,11 +5151,11 @@ const STRINGS = {
     "status.fallback": "Reserve: pumpens egen kurve",
     "status.comfort_unplanned": "Komfort: går uten plan",
     "status.boost_unplanned": "Forsterkning: går uten plan",
-    "status.fallback_title": "Integrasjonen har ingen plan ennå, så pumpen går på sin egen kurve.",
+    "status.fallback_title": "Integrasjonen har ingen aktiv plan, så pumpen går på sin egen kurve.",
     "status.manual": "Manuell plan til {time}",
     "status.manual_open": "Manuell plan",
     "slots.slot_aria": "{lane} {start}–{end}. Trykk Enter for handlinger, Delete for å fjerne.",
-    "slots.lane_aria": "Banen {lane}. Trykk Enter for å legge til en periode.",
+    "slots.lane_aria": "Banen {lane}. Trykk Enter for å legge til eller redigere en periode.",
     "slots.group_aria": "{lane} {times}. Trykk Enter eller Delete for å velge en periode.",
     "editor.title": "Tittel",
     "editor.space_entity": "Sensor for oppvarmingsplan",
@@ -5171,16 +5171,16 @@ const STRINGS = {
     "editor.solar_entity_help": "Plansensor som publiserer prognosen for solinnstråling (W/m²).",
     "editor.hours_help": "Tidshorisont vist i diagrammet, fra 1 til 168 h.",
     "editor.currency_help": "Reservevaluta som bare brukes når plansensorene ikke publiserer noen.",
-    "editor.price_help": "Strømpris per kWh i prispanelet.",
+    "editor.price_help": "Strømpris per kWh i prispanelet, inkludert eventuell konfigurert nettleie.",
     "editor.dhw_slots_help": "Planlagt effekt for varmtvannsproduksjon (DHW) i kW.",
-    "editor.actioned_help": "Bånd som markerer når varmepumpen faktisk kjørte varme.",
+    "editor.actioned_help": "Bånd som markerer når integrasjonen beordret varme.",
     "editor.outdoor_help": "Prognostisert og målt utetemperatur.",
     "editor.dhw_temp_help": "Planlagt og målt temperatur i varmtvannstanken.",
     "editor.house_temp_help": "Planlagt og målt innetemperatur.",
     "editor.solar_help": "Prognostisert solinnstråling i W/m² i prispanelet.",
     "editor.heat_space_help": "Strømpris delt på planlagt COP for romoppvarming (per kWh varme).",
     "editor.heat_dhw_help": "Strømpris delt på planlagt COP for varmtvann (per kWh varme).",
-    "editor.heat_source_help": "Brenselkostnad for den eksterne varmekilden per levert kWh varme.",
+    "editor.heat_source_help": "Brenselkostnad for den ekstra varmekilden per levert kWh varme.",
   },
 
   da: {
@@ -5370,7 +5370,7 @@ const STRINGS = {
     "health.learn_savings_why": "Venter på den første måned med bogført besparelse",
     "health.savings_wait_open_month_coverage": "Venter på at et døgn af måneden er afregnet",
     "health.savings_wait_old_basis": "Måneden begyndte på en tidligere sparereference; næste måned oplyser sin besparelse",
-    "health.savings_wait_below_meter_floor": "Månedens reference er under halvdelen af den målte energi, så ingen besparelse oplyses",
+    "health.savings_wait_below_meter_floor": "Månedens reference er under halvdelen af den registrerede energi, så ingen besparelse oplyses",
     "health.savings_wait_fuel_unpriced": "En varmekildes brændsel har ingen pris denne måned, så ingen besparelse oplyses",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Forudsigelsesnøjagtighed",
@@ -5417,12 +5417,12 @@ const STRINGS = {
     "health.learner_wait_colder": "den lærer, når det er koldt nok udenfor",
     "health.learner_wait_darker": "den lærer i de mørke timer",
     "health.learner_wait_sunnier": "den lærer i solskin",
-    "health.learner_frozen": "Sat på pause efter en boost indtil {time}.",
+    "health.learner_frozen": "Sat på pause efter en boost eller manuel blokering indtil {time}.",
     "health.learner_frozen_any": "Sat på pause, mens en boost kører.",
     "health.learner_frozen_other": "Sat på pause, indtil dens input kan bruges igen.",
     "health.learner_waiting_any": "Venter på forhold, den kan lære i.",
     "health.learner_counting": "Lærer: {pct} % af de målinger, den har brug for.",
-    "health.learner_eta": "Omkring {d} dage, til den er lært.",
+    "health.learner_eta": "Omkring {d} dage til nok målinger.",
     "health.learner_settling": "Lander på sin værdi: {pct} %.",
     "health.learner_settling_any": "Lander på sin værdi.",
     "health.metric_zone": "Én zone i huset: hvordan dens eget varmetab læres sammenlignet med indstillingerne, og om dens opvarmning kan skelnes fra de andre zoners. Tallet er, hvor stor en del af tiden dens rum kalder på varme.",
@@ -5449,14 +5449,14 @@ const STRINGS = {
     "health.cop_reason_estimated_inputs": "COP kan ikke måles på denne installation: dens effekt- eller varmeaflæsning er pumpens eget estimat, så varme i forhold til effekt er producentmodellens COP. En ægte varmemåler og effektmåler, inklusive kredsen til varmt brugsvand, ville kunne måle den.",
     "health.cop_reason_no_heat_reading": "Varmemåleren gav ingen brugbar aflæsning i intervallet.",
     "health.cop_reason_sensor": "Målt med COP-sensoren.",
-    "health.cop_reason_sensor_estimate": "COP kan ikke måles på denne installation: COP-sensoren er markeret som pumpens eget estimat. Den træner stadig effektivitetskorrektionen. En COP beregnet ud fra en ægte varmemåler og effektmåler ville kunne måle den.",
+    "health.cop_reason_sensor_estimate": "COP kan ikke måles på denne installation: COP-sensoren er markeret som pumpens eget estimat. Den træner stadig effektivitetskorrektionen, når COP-indlæring er aktiveret. En COP beregnet ud fra en ægte varmemåler og effektmåler ville kunne måle den.",
     "health.cop_reason_no_cop_reading": "COP-sensoren gav ingen brugbar aflæsning i intervallet.",
     "health.cop_reason_cop_learning_off": "Læring af COP-korrektionen er slået fra i indstillingerne.",
     "health.model_cop_map": "Dit kort (COP-skala {v})",
-    "health.cop_map_learns": "Et ydelseskort er i brug: det, der læres, er én korrektionsfaktor på det, COP-skalaen.",
-    "health.cop_map_fixed": "Læring er slået fra: planen læser COP fra dit ydelseskort ved den konfigurerede COP-skala, og intet læres.",
+    "health.cop_map_learns": "Et ydelseskort er i brug: det, der læres, er korrektionsfaktoren for COP-skalaen (samt en afrimningsfaktor, hvis kurven mangler afrimning).",
+    "health.cop_map_fixed": "Læring er slået fra: planen læser COP fra dit ydelseskort ved den konfigurerede COP-skala, og COP-skalaen læres ikke.",
     "health.cop_reason_awaiting_draw_evidence": "Venter på at se, om effektforbruget følger planen.",
-    "health.cop_reason_no_electric_meter": "Kræver en effekt- eller energimåler på varmepumpen.",
+    "health.cop_reason_no_electric_meter": "Kræver en matchende elektrisk effekt- eller energimåler på varmepumpen (effekt med varmeeffektmåler, energi med varmeenergimåler).",
     "health.cop_reason_no_measured_power": "Venter på en effektaflæsning fra varmepumpen.",
     "health.cop_reason_learners_frozen": "Indlæringen er sat på pause.",
     "health.cop_reason_duty_floor": "Varmepumpen kørte for lidt i intervallet til at kunne bedømmes.",
@@ -5498,7 +5498,7 @@ const STRINGS = {
     "advisor.act_hint": "Vælg en sensor for at tildele den på siden Opsætning.",
     "advisor.inbox_heading": "Værd at gøre",
     "advisor.inbox_empty": "Intet at gøre: planen er allerede så billig, som dine indstillinger tillader.",
-    "advisor.optin_heading": "Flere råd, når de slås til",
+    "advisor.optin_heading": "Flere råd",
     "advisor.value_month": "≈ {value} {currency}/måned",
     "advisor.no_value": "intet estimat",
     "advisor.waiting": "Lærer stadig: {reason}",
@@ -5529,7 +5529,7 @@ const STRINGS = {
     "advisor.refit_wait_title": "Gentilpasning af varmetab afventer",
     "advisor.refit_wait_detail": "Prognoserne driver. En gentilpasning kræver {need} rolige dage med grundlag; {days} indtil nu.",
     "advisor.restore_title": "Gendan modellen fra {when}",
-    "advisor.restore_detail": "Den seneste kendte gode indlærte tilstand, gemt før driften begyndte.",
+    "advisor.restore_detail": "Den seneste kendte gode indlærte tilstand, gemt før afvigelsen begyndte.",
     "advisor.act_adopt": "Accepter gentilpasning",
     "advisor.act_restore": "Gendan",
     "advisor.restarted": "Den indlærte model blev genstartet.",
@@ -5643,9 +5643,9 @@ const STRINGS = {
     "series.solar": "Solindstråling",
     "series.heat_space": "Varmepris, rumopvarmning",
     "series.heat_dhw": "Varmepris, varmt vand",
-    "series.heat_source": "Varmepris, ekstern kilde",
-    "series.heat_note": "Elpris ÷ planlagt COP ved trinnets start, før dellasttab.",
-    "series.heat_source_note": "Ekstern varmekildes omkostning pr. leveret kWh varme.",
+    "series.heat_source": "Varmepris, ekstra varmekilde",
+    "series.heat_note": "Elpris ÷ planlagt COP ved trinnets start, inklusive en eventuel konfigureret dellastreduktion.",
+    "series.heat_source_note": "Den ekstra varmekildes brændselsomkostning pr. leveret kWh varme.",
     "series.heat_unit": "/kWh varme",
     "wood.alert": "Det er billigere at fyre med brænde end i mindst én resterende varmepumpetime.",
     "away.toggle": "Ude",
@@ -5672,7 +5672,7 @@ const STRINGS = {
     "boost.free_dhw": "Varmt brugsvand er ikke blokeret",
     "boost.free_space": "Opvarmning er ikke blokeret",
     "boost.held": "Holdt tilbage: {reason}",
-    "boost.cooling_continues": "Køling fortsætter: der er ikke konfigureret nogen forsyningskontakt",
+    "boost.cooling_continues": "Køling fortsætter: der er ikke konfigureret nogen til/fra-kontakt til varmepumpen",
     "boost.no_entry": "Dette kort kan ikke se, hvilken varmepumpe det hører til, så det sendte intet boost; genindlæs siden og prøv igen",
     "setup.tanks": "Beholdere",
     "setup.tank_dhw": "Varmtvandsbeholder",
@@ -5707,8 +5707,8 @@ const STRINGS = {
     "plan.history_loading": "Indlæser historik…",
     "plan.history_unavailable": "Ingen registreret historik for disse sensorer — recorderen er måske slukket, eller fortiden blev aldrig registreret.",
     "plan.price_estimated": "Prisen er estimeret, endnu ikke offentliggjort",
-    "plan.shared_step_tooltip": "Delt trin: pumpen skifter mellem kredse — varmt brugsvand først. Samlet {kw} kW holder sig under pumpens maksimum.",
-    "plan.shared_band_title": "Rumopvarmning og varmt brugsvand deler disse kvarterer: pumpen skifter mellem kredse inden for hvert trin, varmt brugsvand først. Deres samlede effekt overstiger aldrig varmepumpens maksimum — det er tidsdeling, ikke dobbeltbooking.",
+    "plan.shared_step_tooltip": "Delt trin: pumpen skifter mellem kredse (varmt brugsvand først som standard, eller rumopvarming først efter anlægsreglen). Samlet {kw} kW holder sig under pumpens maksimum.",
+    "plan.shared_band_title": "Rumopvarmning og varmt brugsvand deler disse kvarterer: pumpen skifter mellem kredse inden for hvert trin (varmt brugsvand først som standard, eller rumopvarming først efter anlægsreglen). Deres samlede effekt overstiger aldrig varmepumpens maksimum — det er tidsdeling, ikke dobbeltbooking.",
     "reasons.comfort_floor": "Holder minimumstemperaturen",
     "reasons.room_floor": "Hæver bunden for et rum under sit mål",
     "reasons.cheap_price": "Billigste timer",
@@ -5902,7 +5902,7 @@ const STRINGS = {
     "setup.box_outside": "Ude",
     "setup.box_heat_pump": "Varmepumpe",
     "setup.box_wood_tank": "Brændekedeltank ({v} L)",
-    "setup.wood_caption": "modelleret som varme ind i varmepumpetanken",
+    "setup.wood_caption": "modelleret som brændevarme ind i bufferen (med ventil) eller gulvet (uden)",
     "setup.buffer_stores": "lagrer op til {t} °C",
     "setup.buffer_too_small": "for lille til at lagre",
     "setup.no_valve_caption": "ingen blandeventil: afgivelsen drosles ikke",
@@ -6010,7 +6010,7 @@ const STRINGS = {
     "headline.savings_title": "Estimeret besparelse ved den nuværende plan i forhold til uoptimeret opvarmning.",
     "headline.savings_caveat": "i forhold til uoptimeret opvarmning",
     "headline.score": "Optimeringsscore",
-    "headline.score_title": "Hvor godt hele anlægget er sat op og kører, 0–100.",
+    "headline.score_title": "Hvor godt varmepumpen og driften kører, 0–100 (husets karakter vises separat).",
     "headline.score_click_hint": "Klik for at se, hvad scoren består af.",
     "score.part_overall": "Gennemsnittet af varmepumpens og kørslens scorer, de af dem der har grundlag. Husets score vises, men indgår ikke i gennemsnittet. Ikke en score i sig selv.",
     "score.part_envelope": "Hus: klimaskærmens varmetab i W/K, korrigeret for termisk masse, i forhold til det typiske for den konfigurerede hustype og byggeperiode. 50 er typisk for den type og periode; over er tættere, under er mere utæt. Aldrig 0 — det er kun, når der ingen data er.",
@@ -6094,11 +6094,11 @@ const STRINGS = {
     "status.fallback": "Reserve: pumpens egen kurve",
     "status.comfort_unplanned": "Komfort: kører uden plan",
     "status.boost_unplanned": "Forstærkning: kører uden plan",
-    "status.fallback_title": "Integrationen har endnu ingen plan, så pumpen kører efter sin egen kurve.",
+    "status.fallback_title": "Integrationen har ingen aktiv plan, så pumpen kører efter sin egen kurve.",
     "status.manual": "Manuel plan indtil {time}",
     "status.manual_open": "Manuel plan",
     "slots.slot_aria": "{lane} {start}–{end}. Tryk på Enter for handlinger, Delete for at fjerne.",
-    "slots.lane_aria": "Banen {lane}. Tryk på Enter for at tilføje et tidsrum.",
+    "slots.lane_aria": "Banen {lane}. Tryk på Enter for at tilføje eller redigere et tidsrum.",
     "slots.group_aria": "{lane} {times}. Tryk på Enter eller Delete for at vælge et tidsrum.",
     "editor.title": "Titel",
     "editor.space_entity": "Plansensor til rumopvarmning",
@@ -6114,16 +6114,16 @@ const STRINGS = {
     "editor.solar_entity_help": "Plansensor, der udgiver prognosen for solindstråling (W/m²).",
     "editor.hours_help": "Tidshorisont vist i diagrammet, fra 1 til 168 h.",
     "editor.currency_help": "Reservevaluta, der kun bruges, når plansensorerne ikke udgiver nogen.",
-    "editor.price_help": "Elpris pr. kWh i prispanelet.",
+    "editor.price_help": "Elpris pr. kWh i prispanelet, inklusive en eventuel konfigureret nettarif.",
     "editor.dhw_slots_help": "Planlagt effekt til opvarmning af brugsvand (DHW) i kW.",
-    "editor.actioned_help": "Bånd, der markerer, hvornår varmepumpen faktisk kørte varme.",
+    "editor.actioned_help": "Bånd, der markerer, hvornår integrationen beordrede varme.",
     "editor.outdoor_help": "Prognosticeret og målt udetemperatur.",
     "editor.dhw_temp_help": "Planlagt og målt temperatur i varmtvandsbeholderen.",
     "editor.house_temp_help": "Planlagt og målt indendørstemperatur.",
     "editor.solar_help": "Prognosticeret solindstråling i W/m² i prispanelet.",
     "editor.heat_space_help": "Elpris divideret med planlagt COP for rumopvarmning (pr. kWh varme).",
     "editor.heat_dhw_help": "Elpris divideret med planlagt COP for varmt brugsvand (pr. kWh varme).",
-    "editor.heat_source_help": "Brændselsomkostning for den eksterne varmekilde pr. leveret kWh varme.",
+    "editor.heat_source_help": "Brændselsomkostning for den ekstra varmekilde pr. leveret kWh varme.",
   },
 };
 
@@ -6285,9 +6285,8 @@ const DEFAULTS = {
   solar_entity: "sensor.heat_pump_optimizer_solar_irradiance",
   hours: 24,
   // The schedule editor lives in the expanded view. On by default: opening it
-  // and editing costs nothing, because the draft is held in the card. Only the
-  // "Simulate" button runs a solve on the Home Assistant host, and only "Save"
-  // changes any configuration. Set `what_if: false` to hide the panel entirely.
+  // and editing costs nothing, because the draft is held in the card. The "Simulate" button and the draft auto-run timer run a solve on the
+  // Home Assistant host; "Save" changes configuration and "Apply" writes a plan. Set `what_if: false` to hide the panel entirely.
   what_if: true,
   // The stat tiles under the title (price now, planned heating, plan cost,
   // indoor temperature) and the headline row (projected savings, optimization
@@ -6442,8 +6441,8 @@ const SERIES_DEFS = [
       dhw_temp_hi: "series.dhw_band",
     },
     // ... but named as ONE thing, because it is one thing. The room's two
-    // extras are two real predicted temperatures and get a row and a chip
-    // each; these two are the edges of a single symmetric envelope, and
+    // extras are two real predicted temperatures (legend rows; chips are one per SERIES_DEFS entry, extras in the title).
+    // These two are the edges of a single symmetric envelope, and
     // reporting them as two absolute temperatures would say something
     // nobody asked and imply a second zone that does not exist. `band`
     // is what tells the legend and the tooltip to collapse the pair.
@@ -6494,7 +6493,7 @@ const SERIES_DEFS = [
     areaOpacity: 0.1,
     // The dash is the second channel that survives monochrome and every
     // form of colour blindness, and it says "relative, not a second price":
-    // price and solar are the only pair drawn by the same `stepArea` branch
+    // price, solar, and the heat-price series share the `stepArea` branch
     // of seriesPath, so shape alone does not tell them apart (#558 C1).
     dash: "6 3",
     style: "stepArea",
@@ -6603,7 +6602,7 @@ const SPACE_BLOCKED_OPACITY = 0.35;
 
 // The chart is drawn in a fixed 900x380 coordinate system and stretched to
 // whatever width it is given, so text sized in these units already grows with
-// the chart: the same label renders around 6px in a dashboard column and around
+// the chart: the same label renders around the 8 px floor in a dashboard column and around
 // 20px once the chart fills a dialog. That scaling is wanted and is not what
 // these constants control.
 //
@@ -6856,7 +6855,7 @@ function mediaMatches(query) {
   }
 }
 const _coarsePointer = () => mediaMatches("(pointer: coarse)");
-// The card's only animation is a decorative fade on the zoom controls; a user
+// The card's decorative fades and animations (including zoom controls); a user
 // who asked the OS for reduced motion gets none of it. Read at render time
 // (the style block is rebuilt on every render), with a CSS media query as the
 // belt to this suspender for changes between renders.
@@ -8352,8 +8351,9 @@ function setupSvgHtml(topo, ctx) {
   const editing = ctx.editing;
   const W = SETUP_W;
   // ViewBox units per CSS pixel at the width this drawing lands in, 0 until
-  // the canvas has been laid out once (the chart's #256 contract). Every
-  // target in here converts its pixel floor through this one value.
+  // the canvas has been laid out once (the chart's #256 contract). Most
+  // targets in here convert their pixel floor through this one value
+  // (editor port hits use a fixed radius).
   const unitsPerPx = drawnWidth > 0 ? W / drawnWidth : 0;
   // A target no smaller than a finger or a pointer needs; as drawn until the width is known.
   const hitSize = (size) => (unitsPerPx > 0 ? Math.max(size, _targetMinPx() * unitsPerPx) : size);
@@ -8872,7 +8872,7 @@ function setupSvgHtml(topo, ctx) {
   // entry, whose own Configure starts the flow).
   //
   // The button is a control, so it owes the same pointer minimum every other
-  // target on the page does (SC 2.5.8, D4-01). Its own height is 30 units --
+  // target on the page does (SC 2.5.8, D4-01). Its own height is SETUP_CHIP_H (34 units) --
   // 23.3 CSS px at a phone width -- so an invisible twin takes the pointer at
   // `_targetMinPx()`, exactly as the row hit rects and the editor's ports do.
   // The paint sits OVER the twin with `pointer-events: none`, so the twin is
@@ -9115,8 +9115,8 @@ function setupSvgHtml(topo, ctx) {
 // round-9 alt tag, the status pairs from ux/DESIGN-UX.md); tests/card.mjs measures
 // the text, pill and tile pairs on these literals, and tests/card_browser.mjs's
 // P9 grid what Chromium paints. Each entry holds its light and dark literal,
-// plus the Home Assistant variable it stands for where there is one. The stylesheet is written with the LIGHT literal as
-// every fallback, so the source reads as plain CSS; `themeFallbacks` swaps
+// plus the Home Assistant variable it stands for where there is one. Where a token read carries a fallback, the stylesheet writes the LIGHT
+// literal; so the source reads as plain CSS; `themeFallbacks` swaps
 // each `var(--hpo-x, <light>)` for the dark literal when the card is dark.
 const CARD_TOKENS = {
   "--hpo-primary": { ha: "--primary-color", light: "#03a9f4", dark: "#03a9f4" },
@@ -9246,7 +9246,7 @@ function cardStyleBlock(darkMode) {
      a mouse as it was before this finding.
      D4-02 (#262) still applies beneath it: legend chips in dialog.expanded
      beat this block's .chip padding via (0,2,0) specificity; at the
-     dialog's 12 px font floor 0.32em vertical padding + normal line-height
+     dialog's 14 px font floor (DIALOG_FONT_PX_MIN) 0.32em vertical padding + normal line-height
      lands at 23 px while min-height never engages on inline-flex buttons
      without an explicit line-height. */
   // The HTML target surface's selector list, and the rule set it floors,
@@ -9258,9 +9258,8 @@ function cardStyleBlock(darkMode) {
   // now picks between them with the SAME predicate _targetMinPx() uses --
   // _coarsePointer() -- re-read on every render, so a pointer change lands
   // with the next hass update the way the drawn geometry's own floor does.
-  // A control added to this surface joins the selector list below; the
-  // comments on the last two groups say why each joined (#1269 the advisor
-  // rows, round-5 D4-02 #1220 the picker's own field and list).
+  // A control added to this surface joins the selector list below (including
+  // advisor rows, picker controls, slot menu, and away-strip inputs).
   const targetFloorPx = _coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX;
   const htmlTargetFloor = `
         .expand, .close, .viewctl button, .chip, .dlg-tab,
@@ -10787,7 +10786,7 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
         : (def.extraLabels || {})[field] || def.labelKey;
       // A hole BREAKS the trace into a new segment rather than being
       // skipped over. One field can therefore own several lines; every
-      // consumer reaches them through `fieldPoints()`, and the per-field
+      // consumer reaches them via `fieldPoints()` (except `seriesPath`, which reads `.lines`), and the per-field
       // identity (`field`, `primary`, `labelKey`) is carried on each.
       let seg = [];
       const flush = () => {
@@ -11190,7 +11189,7 @@ class PlanSource {
   // Resolve which entity to read for a plan kind ("space" | "dhw").
   //
   // Entity ids are not a stable contract: they are derived from the device
-  // name and the user can rename them. So the configured id wins if it exists,
+  // name and the user can rename them. So the configured id wins if it exists and passes `isPlanEntityForKind`,
   // otherwise fall back to discovering the sensor that advertises the matching
   // `plan_kind` attribute, and finally to a naming-convention match for
   // integration versions predating that attribute.
@@ -11560,8 +11559,8 @@ class PlanSource {
 class HistorySource {
   constructor(host) {
     this.host = host;
-    // Epoch-aligned 12 h chunk index -> "loading" | "loaded". A chunk is
-    // fetched at most once per session; "loading" is what dedups the render
+    // Epoch-aligned 12 h chunk index -> "loading" | "loaded". A chunk is fetched once until `ensure()` drops a stale live-edge chunk;
+    // "loading" is what dedups the render
     // storm a mid-drag pan would otherwise cause.
     this.chunks = new Map();
     // Every chunk that has ever landed: the grid is drawn over these only,
@@ -11591,8 +11590,8 @@ class HistorySource {
     // bars (the power fields, `absorb`) are what installs without the
     // power attribute must be able to live without.
     this.actionLog = [];
-    // The live edge the newest chunk was fetched through, so a
-    // long-lived dashboard can notice the seam going stale.
+    // The live edge the newest chunk was fetched through (`ensure()` checks
+    // `askedThrough` to notice the live edge going stale).
     this.fetchedThrough = null;
     this.askedThrough = 0;
     this.seen = new Set();
@@ -12181,7 +12180,7 @@ class ViewWindow {
     this.host = host;
     // The user's window, {start, span}; `null` means "the default window".
     this.range = null;
-    // What the last `apply` recorded: floor, defaultEnd, rightBound,
+    // What the last `apply` recorded: floor, leftBound, defaultEnd, rightBound,
     // minSpan, maxSpan. Null until the first build.
     this.limits = null;
     // The animation frame a redraw is waiting on (`renderView`).
@@ -12474,8 +12473,8 @@ class ViewWindow {
 
   /** Zoom and reset buttons: the keyboard- and touch-reachable path.
    *
-   * Wheel and drag cover a trackpad, but neither is available to someone on a
-   * phone or tabbing through the card, and a zoom that only exists as a gesture
+   * Wheel and drag cover pointer devices (touch can drag too), not keyboard
+   * users tabbing through the card, and a zoom that only exists as a gesture
    * is a zoom half the users never find.
    */
   controlsHtml(ownRow) {
@@ -12506,7 +12505,8 @@ class ViewWindow {
 }
 
 // ---- The chart: pure functions from a frame to SVG ------------------------
-// `renderChart(frame, opts)` draws one copy of the plan chart -- the axes,
+// `renderChart(frame, opts)` draws one copy of the plan chart and optional overlays (`laneCount`, `overlayLabels`, `spaceBlocked`, `nowTemp`,
+// `actionRuns`, `quietRuns`). It renders the axes,
 // the series paths, the now marker, the estimated-price shading, the
 // shared-step bands and, when editing, the lanes -- and returns the markup
 // with the geometry the hover (`plot`) and the lane editor (`geom`) hit-test
@@ -12620,7 +12620,7 @@ function renderChart(frame, opts) {
   // dialog, which is where the editing happens -- so the tile keeps drawing
   // them at the size the layout gives them, and the dialog sizes them in
   // real pixels instead. Where that strip would eat the plot (a phone, where
-  // 24 px is a third of the whole chart) it moves BELOW the axis into
+  // 44 px coarse / 24 px fine eats the plot) it moves BELOW the axis into
   // viewBox height added for it, so the chart keeps its shape and the room
   // is found rather than taken -- on a phone the dialog spends about 200 px
   // of an 812 px screen, so there is room to find.
@@ -12765,7 +12765,7 @@ function renderChart(frame, opts) {
   // would have traded a light-theme failure for a dark-theme one. No fixed
   // colour can clear 4.5:1 against both #ffffff and #1c1c1c -- the two
   // constraints have no overlap -- so the label needs a theme token rather
-  // than a constant, and `--primary-text-color` is the token Home Assistant
+  // than a constant (it reads `--hpo-ink`, and `--primary-text-color` is Home Assistant's
   // guarantees reads on the card in every theme (16.10:1 light, 13.03:1
   // dark). The dash is what keeps it reading as chrome rather than data,
   // and neutral also stops it colliding with the blue `space_slots` series.
@@ -12851,7 +12851,7 @@ function renderChart(frame, opts) {
     // both happen to be visible together" was false -- the RCA grid found
     // it sharing ink with the "now" label at a second x, both anchored to
     // the same row. `--secondary-text-color`'s literal FALLBACK (#888) also
-    // measured 3.94:1 (P9-rca2), under the 4.5:1 this text needs; the "now"
+    // measures 3.54:1 (#888 on white), under the 4.5:1 this text needs; the "now"
     // label's own token, `--primary-text-color`, is what HA guarantees reads
     // on the card in every theme (16.10:1 light, 13.03:1 dark -- see the
     // "now" marker's own note above), so this label uses it too.
@@ -12989,7 +12989,7 @@ function renderChart(frame, opts) {
   return { svg, plot, geom, viewH, top };
 }
 
-/** Hourly gridlines, labelled as often as the width actually allows.
+/** Gridlines at labelled ticks, labelled as often as the width actually allows.
  *
  * Label density cannot be a fixed choice. The horizon is configurable, the
  * chart is drawn in a fixed coordinate system, and the labels are formatted
@@ -13117,7 +13117,7 @@ function timeAxis(scaleX, plotT, plotB, windowStart, windowEnd, font, plotL, plo
   return out.join("");
 }
 
-/** Horizontal gridlines at one value axis's ticks (#558 C1).
+/** Horizontal gridlines and non-overlapping tick labels at one value axis's ticks (#558 C1).
  *
  * What a reader actually does with a chart like this is compare two values,
  * and until now there was nothing to sight along: the grid was hourly
@@ -13178,7 +13178,7 @@ function valueAxis(
     );
   }
   // The title sits on the strip above the plot frame, normally running away
-  // from the chart like the tick labels do. When that would run it into the
+  // from the chart like the tick labels do unless the caller passes `titleAnchor="start"`. When that would run it into the
   // next axis out, the caller flips it to the other side of its own axis
   // line, where the strip above the plot is empty. The gap scales with the
   // font (D4-01) so a boosted compact font does not sit on the frame.
@@ -13424,7 +13424,7 @@ function sharedSpanBands(
     const x1 = Math.max(plotL, scaleX(span.start));
     const x2 = Math.min(plotR, scaleX(span.end));
     if (x2 <= x1) continue;
-    // pointer-events none is load-bearing: the band spans the full plot
+    // pointer-events none is load-bearing: the band spans the power panel (from `power.top`)
     // and paints after the what-if lanes, so without it a low-power
     // shared span would swallow the slot editor's drags and clicks.
     out.push(`<rect class="shared-band" pointer-events="none" x="${x1}" y="${plotT}" width="${
@@ -13636,8 +13636,8 @@ function sharedTooltipHtml(rows) {
 // step's price rank within the horizon, the run it coasts on, the next run,
 // the tank against the published hot-water minimum, and the solar surplus
 // ahead. The room floor and the fuse cap are not published per step, so they
-// are never claimed; the backend's exact sub-codes (R9-UX-5) are what will
-// turn "likely because" into "because".
+// are never claimed; the backend's exact sub-codes (R9-UX-5) already turn
+// "likely because" into "because".
 
 /** A time of day as hours and minutes, as the card's language writes them. */
 function whyClock(ms) {
@@ -13757,8 +13757,8 @@ function idleWhyHtml(rows, ctx) {
  * too tall, the step's reason line goes next. On the phone-width dialog's chart, at the 12 px
  * floor, a shared step's value rows and sentence alone nearly fill it.
  * Text is omitted, never clipped: the box cannot scroll, so a clipped line
- * is one nobody can read. The value rows and the shared-step sentence are
- * left alone. `offsetHeight` is 0 or absent before layout, and then there
+ * is one nobody can read. The value rows are left alone; `.tt-reason` and `.tt-shared` are dropped
+ * if needed to fit. `offsetHeight` is 0 or absent before layout, and then there
  * is nothing to measure against. */
 function fitWhy(tt, cap) {
   const tall = () => Number(tt.offsetHeight) > cap;
@@ -13904,8 +13904,8 @@ class Legend {
       // times, in the title written to stop saying it twice.
       const extras = extraFields(s);
       const unit = this.host.plan.seriesUnit(def);
-      // ... and any sentence a trace needs beyond its name rides along
-      // after them. Only the expected-error band has one: "Upper floor"
+      // ... and any sentence a series needs beyond its name renders in
+      // `<p class="legend-note">` via `noteKey` (e.g. the expected-error band). "Upper floor"
       // explains itself, a dashed pair hugging the tank curve does not, and
       // this title is now the one place a puzzled reader can look.
       const notes = extras
@@ -13952,8 +13952,8 @@ class Legend {
 
 // ---- The headline row: pure functions of the plan source ------------------
 // The compact stats row under the header -- projected savings, the
-// optimization score with its click-opened breakdown, the first line of the
-// plan narrative -- and its part of the render signature. Everything here is
+// optimization score with its click-opened breakdown, the plan narrative lines
+// plus the why-now fold -- and its part of the render signature. Everything here is
 // a function of `PlanSource` and the config; the one piece of state, whether
 // the breakdown is open, stays on the card (`_scoreOpen`) with the click
 // handlers that flip it. PR 4a of #136.
@@ -15283,9 +15283,8 @@ async function downloadDiagnostics(host) {
 //
 // Reads the Input Problem binary sensor (the failing inputs and every input's
 // age), the last/next optimization sensors, the status sensor's counts and
-// solve time, and the sensors that wait for evidence. Three of those go
-// unavailable while they wait, and Home Assistant hides an unavailable
-// entity's attributes, so their reason is keyed by sensor; the score stays
+// solve time, and the sensors that wait for evidence. Some publish `waiting_for` or go unavailable while waiting. Because Home Assistant
+// hides unavailable attributes, their reason is keyed by sensor; the score stays
 // `unknown` with its attributes and says so in `waiting_for` (#2258), the
 // rule `advisorRow` reads. Only sensors that are on by default are read.
 // Not published, so not shown: which fallback the plan uses for a stale
@@ -15972,7 +15971,7 @@ function advisorPageHtml(host) {
   const inbox = advisorInboxHtml(host);
   if (!rows.length) {
     // The backend publishes no ranking when every optional temperature sensor
-    // is configured, so the copy names that as the case that leaves it out
+    // is configured (or if ranking raises), so the copy names that as the case that leaves it out
     // rather than claiming it. Same shape as the savings page's empty copy
     // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
@@ -16305,7 +16304,7 @@ function editorHasScenarioSavings(hass, cfg) {
   });
 }
 
-/** The inbox's actions, each through a lane the card already owns: the
+/** The inbox's actions, calling the card's service routes: the
  * setup picker, the plan page's schedule editor, the `assign_entity`
  * service, or Home Assistant's own settings page. */
 function attachAdvisorInbox(host, root) {
@@ -16379,8 +16378,8 @@ function attachAdvisorInbox(host, root) {
 }
 
 // ---- ExpandedDialog -------------------------------------------------------
-// The enlarged view: a native <dialog> shown with showModal(), its Plan and
-// Setup tabs, the scroll offset carried across the rebuild every plan
+// The enlarged view: a native <dialog> shown with showModal(), its Plan,
+// Setup, Savings, Advisor and Health tabs, the scroll offset carried across the rebuild every plan
 // refresh performs, and the font size its chrome derives from its measured
 // width. Owns whether the card is expanded and which page shows; the host
 // composes the page's body and wires it through `sync`'s hooks. Uses
@@ -16535,8 +16534,8 @@ class ExpandedDialog {
   }
 
   onDialogClose() {
-    // Fires for Escape and for close() alike, so this is the single place the
-    // flag is cleared and the two cannot drift apart.
+    // Fires for Escape and for close() alike, clearing the flag so the two
+    // cannot drift apart.
     this.expanded = false;
     // Reopening should start at the top rather than resuming a scroll position
     // from a session the user has already dismissed.
@@ -17000,7 +16999,7 @@ class ManualPlan {
 // `teardown` must remove because a rebuild destroys the menu but not the
 // listener -- the keyboard form of all of it, and where focus goes after a
 // render destroyed the element that had it. Edits go to `host.manual`;
-// gestures read `host.geom` and `host.view`; a drag redraws through
+// gestures read `host.geomAt` and `host.view`; a drag redraws through
 // `host.render()`. PR 5b of #136. The gesture closures inside `attach` are
 // as they were: promoting them to methods is a later cleanup, not a move.
 
@@ -17063,8 +17062,7 @@ class LaneEditor {
     this.menuEscapeTarget = null;
   }
 
-  /** Everything this editor attached OUTSIDE the card's shadow root: the
-   * menu's document-level Escape listener. Called before every rebuild and
+  /** Removes the menu's document-level Escape listener via `closeMenu()`. Called before every rebuild and
    * when the card leaves the document. */
   teardown() {
     this.closeMenu();
@@ -18373,8 +18371,8 @@ class WhatIfPanel {
     const panel = root.querySelector(".whatif");
     if (!panel) return;
 
-    // Every control stops propagation: without it, a click inside the panel
-    // reaches the card handler and toggles the expanded view underneath.
+    // Every control stops propagation so clicks stay local inside the panel
+    // (the dialog itself is a sibling of `ha-card`).
     // Both temperature sliders share this handler, and therefore share the
     // single debounce timer it sets. Giving each its own timer would let two
     // solves race on one service call, and the delta would end up reporting the
@@ -18695,8 +18693,8 @@ class WhatIfPanel {
    * never the plan's own spend, which carries a one-off coast or heat-up.
    *
    * A schedule change carries the figure twice, at the day's average price
-   * and at the plan's own average purchase price: where the two round apart
-   * the money is the range between them, never one of them alone.
+   * and at the plan's own average purchase price. When |delta| >= 0.5 and the two round apart,
+   * the money is the range between them.
    */
   summary(result) {
     // The answer's figures are numbers or absent; Number(null) would be a 0.
@@ -21233,8 +21231,8 @@ class SetupPage {
    *
    * Three rules this had wrong before v5.1.4, each of them destructive:
    *
-   *  - The entity the slot ALREADY holds is always an option, and always the
-   *    selected one. It used to be offered only if it happened to fall
+   *  - The entity the slot holds on open (or the picked choice after a change)
+   *    is always an option, and always the selected one. It used to be offered only if it happened to fall
    *    inside the candidate list; when it did not -- a renamed entity, one
    *    past the cap, one whose domain the slot no longer lists -- the
    *    `<select>` fell back to "(not configured)", and pressing Assign
@@ -21367,7 +21365,7 @@ class SetupPage {
     // A slot with no reading is inside its box's folded block, so the row
     // the picker belongs to is not on the diagram yet -- and both a deep
     // link (openSetupSlot, from the Advisor ranking and the Health
-    // checklist) and a click on the folded line can name one. Opening the
+    // checklist) and a click on the folded line carries `data-fold` (all keys in that box). Opening the
     // block first means the row is there to go back to when the picker
     // closes, which is what `restoreFocus` needs.
     this.unsetOpen.add(key);
@@ -21461,8 +21459,8 @@ class SetupPage {
     return setupSvgHtml(topo, {
       editing,
       edit,
-      // Which folded blocks are open, and what the deep link a folded block
-      // carries is for: the options page each place's inputs live on.
+      // Which folded blocks are open; the Configure chip links to the options
+      // page each place's inputs live on.
       unsetOpen: this.unsetOpen,
       picking: this.openSlot() !== null,
       // Recorded as it is read, so `_refitCharts` can compare what this
@@ -21546,7 +21544,7 @@ class SetupPage {
     return (setupTopology(this.host.plan) || {}).layout;
   }
 
-  /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
+  /** Writes `apply_topology` with `data` (the tab also writes `assign_entity`), the outcome on the status line. */
   async applyTopology(data, label, onSaved = () => {}) {
     const hass = this.host.hass;
     if (!canCall(hass)) return;
@@ -21604,7 +21602,7 @@ class SetupPage {
     onButton(root, ".plumbing-save", () => this.persistPlumbing());
     // The diagram's own controls first: the folded unset-inputs block, whose
     // line opens that box's unset rows in place, and its Configure chip,
-    // which is the ONE route out of the card to the options flow that owns
+    // which routes out of the card to the options flow that owns
     // them (`openHaLink`, R10-DEEPLINK's builder), so the copy that points
     // at a step has to name it -- the chip's aria-label does.
     for (const fold of root.querySelectorAll(".setup-fold-hit")) {
@@ -21777,7 +21775,7 @@ class SetupPage {
         this.showNote();
         // Success closed the picker (and the render destroyed the control
         // that had focus): return focus to the row that was assigned. A
-        // failure keeps the picker open and focuses its list.
+        // failure re-renders with the picker still open and skips `restoreFocus`.
         if (this.pickerKey === null) this.restoreFocus(key);
       };
       onButton(picker, ".sp-save", assign);
@@ -22076,7 +22074,7 @@ class LayoutEditor {
     return out;
   }
 
-  /** The editor's own controls: the toggle, Save, and the verdict line.
+  /** The editor's own controls: the toggle, Save, Undo, Tidy, and the verdict line.
    *
    * Offered only when the coordinator publishes a catalog. Without one there
    * is nothing to validate a drawing against, and an editor that could not
@@ -22530,8 +22528,8 @@ class LayoutEditor {
       if (!pending) {
         ed.kbConnectFrom = place;
       } else if (pending === place) {
-        // Arming the same box again is how a keyboard user cancels: there
-        // is no second gesture, unlike a drag, that a release over empty
+        // Arming the same box again (or pressing Escape) is how a keyboard user
+        // cancels, unlike a drag, that a release over empty
         // space already gives for free.
         ed.kbConnectFrom = null;
       } else {
@@ -22819,16 +22817,15 @@ class PlanCard extends HTMLElement {
 //
 // A collaborator never reaches into a sibling except through the ones
 // named in its own header comment, and the graph is acyclic: plan → view →
-// legend → dialog → manual → lanes → whatIf → setup → layout, each using
-// only earlier ones. What is left on the element is the Lovelace contract,
+// legend → dialog → manual → lanes → whatIf → setup → layout (with
+// `PlanSource` reading `host.dialog` and `LaneEditor` reading `host.whatIf`). What is left on the element is the Lovelace contract,
 // the render cycle and its composition; the test suite drives the
 // collaborators directly, and a ratchet in tests/card.mjs keeps it so.
 // ===========================================================================
 class HeatpumpOptimizerCard extends PlanCard {
   constructor() {
     super();
-    // The collaborators (dev/archive/plans/plan-card-decomposition.md), in dependency
-    // order after `plan`. Each is handed this element and uses only the host contract.
+    // The collaborators (dev/archive/plans/plan-card-decomposition.md), built after `plan`. Each is handed this element and uses only the host contract.
     this.view = new ViewWindow(this);
     this.legend = new Legend(this);
     this.dialog = new ExpandedDialog(this);
@@ -23009,7 +23006,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     }
   }
 
-  /** Everything attached OUTSIDE this card's own shadow root.
+  /** Calls `this.lanes.teardown()` (while `disconnectedCallback` also clears `_startupTimer` and calls collaborator `disconnect()` hooks).
    *
    * `_render` replaces the shadow root wholesale, so anything inside it dies
    * with the rebuild and needs no help. The slot menu's Escape handler does
@@ -23452,7 +23449,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       <div class="tooltip" hidden></div></div>`;
   }
 
-  /** Item 33: the configured system as a picture, with live values in place.
+  /** Monthly savings page: renders the savings breakdown from `_plan_monthly_savings`.
    *
    * Drawn from the `setup_topology` attribute the plan sensors publish --
    * the same description the options flow's overview renders, emitted by the
@@ -23630,8 +23627,8 @@ class HeatpumpOptimizerCard extends PlanCard {
 
   // ---- The layout editor (v3.16.0, issue #40) ----------------------------
   //
-  // Free-form graphs are never stored. The editor is a drawing surface whose
-  // only output is a catalog KEY: after every change the working edge set is
+  // Free-form graphs are never stored. The editor saves a catalog KEY and box positions.
+  // After every change the working edge set is
   // matched against the catalog the coordinator published for THIS
   // configuration, and Save is enabled only when it equals an entry the
   // configuration could actually run. Anything else is drawn as a rejection

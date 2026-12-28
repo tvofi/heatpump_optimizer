@@ -5,7 +5,7 @@ The round-6 stale-prose class (CONDENSED.md section 6): a reader doc asserts a
 fact about shipped code that the code no longer makes, and the only
 doc-vs-code machinery is keyed to claims someone hand-enumerated. A newly
 written sentence thus escapes until a later round names it. This check derives BOTH
-sides for seven claim shapes, and fails closed on a contradiction:
+sides for nine claim shapes, and fails closed on a contradiction:
 
   * generated-figure freshness    -- D5-01 #1389 (marginal-cop.svg predates the
     #928 resistive clamp)
@@ -74,8 +74,8 @@ PKG = ROOT / "custom_components" / "heatpump_optimizer"
 BLUEPRINTS_DIR = ROOT / "blueprints" / "automation"
 
 README = (ROOT / "README.md").read_text()
-# Reader-facing prose only: the audit-* pages and backlog.md are measurement
-# RECORDS that may legitimately quote a stale claim, and plan-* / HANDOVER.md
+# Reader-facing prose only. Historical measurement records under docs/ may quote
+# stale claims, and plan-* / HANDOVER.md
 # are internal programme state -- a record stays as written (fixer.md step 10),
 # so they are not scanned.
 DOCS = {
@@ -1320,9 +1320,7 @@ def _module_level(body):
 
     An import inside a top-level ``try`` or ``if`` still runs when the module
     is imported, so the module cannot be imported without ``homeassistant``
-    -- which is what the boundary sentence claims. ``inputs.py``'s
-    function-level import is the deliberate exception and is not module
-    level.
+    -- which is what the boundary sentence claims. ``inputs.py`` holds no ``homeassistant`` import at any depth.
 
     This predicate is the one entities.py's #939 derived figures use, and the
     copy is deliberate: entities.py runs its 2000-plus checks at import, so
@@ -1913,7 +1911,7 @@ def _fixture(src: str) -> dict[str, ast.Module]:
 
 
 def check_census_self_test() -> None:
-    """Hold both censuses to exact results on the synthetic fixtures above."""
+    """Hold all three censuses to exact results on the synthetic fixtures above."""
     R.section("quality_scale census self-test (#1545, #1546)")
     hits = bare_entry_annotations(_fixture(_TYPING_BAD))
     R.check(
@@ -2718,7 +2716,7 @@ SITE_PAGE = ROOT / "docs" / "index.html"
 _SITE_REPO = "https://github.com/tvofi/heatpump_optimizer/blob/main/"
 # The Pages URL the deploy serves the product page at, derived from the owner/repo
 # _SITE_REPO already names: pages.yml stages docs/index.html at the site root
-# (`cp docs/index.html _site/` -- the step tests/entities.py runs by name). GitHub
+# (pages.yml copies tracked `docs/` files in a loop -- the step tests/entities.py checks). GitHub
 # Pages serves a project site at https://<owner>.github.io/<repo>/.
 # A README link must use this form: repo-relative docs/index.html opens the raw
 # file on github.com. The published URL also works from the site itself,
@@ -4936,7 +4934,7 @@ def print_surfaces(argv: list[str]) -> int:
     """`--surfaces`: one sorted line per surface, `class id label home-page home-found default`, tab-separated;
     exit 1 while a non-exempt surface has no home. `--surfaces --against FILE`: the keyed delta from an earlier
     `--surfaces` output (FILE) to this tree; exit 1 while any of its three sections is non-empty. Run each with cwd
-    at its own worktree's root: tests/harness.py puts the relative package first on sys.path."""
+    at its own worktree's root: tests/harness.py puts `<root>/custom_components` first on sys.path."""
     rows = surface_rows()
     if "--against" in argv:
         path = pathlib.Path(argv[argv.index("--against") + 1])
@@ -5154,7 +5152,7 @@ def check_power_feedback_claims() -> None:
 # R10-DOCS-STRINGS-RESIDUE carries 5 to 13: reader sentences and option texts
 # that described behaviour the code does not have. Each arm takes its fact
 # from the producing code, refuses the old wording in the reader corpus and in
-# all four string files, and requires the corrected sentence to state the fact.
+# the four checked string files (de.json, en.json, strings.json, sv.json), and requires the corrected sentence to state the fact.
 # ---------------------------------------------------------------------------
 _STRING_FILES = {
     name: json.loads((PKG / rel).read_text())
@@ -5864,7 +5862,7 @@ def check_comment_length() -> None:
 # Each pair is (document, regex with one number group, production reference, what). The document's number is read
 # from its text and the production one from the live object, so an edit on either side moves the pair. Ported from
 # dev/audit/rounds/round11/D5/s2/defaults.py to the names the tree now holds. A reference is `params:<field>` (a fresh
-# ThermalParameters), `age:<slot>` (const.INPUT_MAX_AGE_MINUTES), `const:<NAME>`, or `<kind>:<module>.<NAME>` where kind
+# ThermalParameters), `hours:<field>`, `age:<slot>` (const.INPUT_MAX_AGE_MINUTES), `const:<NAME>`, or `<kind>:<module>.<NAME>` where kind
 # converts the value: mod as is, td a timedelta in minutes, pct a share in percent, s2m seconds in minutes.
 _WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10}
 MECHANISM_DEFAULTS: tuple[tuple[str, str, str, str], ...] = (
