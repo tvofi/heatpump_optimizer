@@ -1,12 +1,8 @@
 {
   "worker": "cloud-2",
-  "state": "busy",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "fix-r12-text-comments-tooling-r2",
-    "fix-r12-text-verify-strings-pre",
-    "fix-pr4958-rebase"
-  ],
-  "updated_at": "2026-12-28T14:58:49Z"
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-28T15:01:47Z"
 }
