@@ -1872,7 +1872,7 @@ def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float
     if control and served and planned_draw_runs(split[0] + split[1]) and step_duty(inp.plan, now) == "both":
         i = _covering_step(inp, now)
         kw = None if i is None else duty_switch.heating_level_kw(inp.plan, i, rec, EntryConfig.from_mapping(inp.config))
-        s = finite_float(inp.plan.power_schedule[i]) if i is not None and i < len(inp.plan.power_schedule or ()) else None
+        s = None if i is None else finite_float(inp.plan.power_schedule[i])
         if kw is not None and s is not None and kw > s:
             return kw
     return split[0] + (split[1] if served else 0.0)
