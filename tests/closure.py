@@ -6,7 +6,7 @@ and most changes cannot reach most of it. This module lets ``tests/run.sh``
 run only the scripts a change can affect -- without anyone ever writing down,
 by hand, what a script depends on. Measured on the real suite: a
 release-notes change reaches one script, a change to the card's JavaScript
-reaches six, a change to the optimizer reaches fourteen of sixteen.
+reaches ten, a change to the optimizer reaches 38 of 44.
 
 The closures are MEASURED, never declared. ``closure.py record`` runs a test
 script for real under two instruments at once, and a third where it exists:
@@ -87,8 +87,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLOSURES = ROOT / "tests" / "closures.json"
 
-# Issue #934 (D3-INST): this file is the tree's only per-script timing table.
-# The two differential guards record with cheap arguments (derive_closures.sh:
+# Issue #934 (D3-INST): tests/closures_recorded/ holds per-script timing files.
+# Two differential guards record with cheap arguments (derive_closures.sh:
 # golden.py --only __no_such_scenario__, env_drift.py --cache-key <ref> --all)
 # taking sub-second wall time. Standalone runs sized from this table cost
 # minutes (the judge measured golden.py at 160.9 s vs 0.4 s recorded).
@@ -171,7 +171,7 @@ NOT_A_TEST = {
     # The delivery ledger replaced `record_status.py` and its `record-status`
     # job. That job reported main's `record` CONCLUSION, which failed on 28 of
     # 40 commits because it required a row RIGHT NOW while the protocol writes
-    # batches SOON. Job `delivery-status` runs this on every pull request over
+    # batches SOON. No workflow defines a `delivery-status` job; it walks
     # `<last tag>..origin/main`. This suite lacks that remote and asks about
     # the record, not this tree. NOT_A_TEST and NOT inert: `tests/entities.py` imports it
     # and drives both sides of its threshold, so a change to how it classifies
@@ -181,7 +181,7 @@ NOT_A_TEST = {
     # its own CI job, which is never scoped and runs on every pull request
     # regardless of what this gate selects -- the `card_browser.mjs` argument,
     # one directory over. `coverage_ratchet.py` needs a coverage payload from
-    # tools/audit/w5-partition/coverage_tree.sh, an instrumented re-run of the
+    # tools/coverage/coverage_tree.sh, an instrumented re-run of the
     # whole gate, and `mutation_table.py` re-runs gate scripts against a
     # mutated copy of the tree; run.sh running either would have the suite run
     # itself. NOT_A_TEST and NOT inert: `tests/entities.py` imports both and
@@ -213,11 +213,11 @@ NOT_A_TEST = {
     # inert: `tests/entities.py` imports it and checks production against the
     # snapshot it reads, so a change to either selects that script.
     "ha_floor.py",
-    # The shared DOM stub (#101) and its rig, imported by the three Node
-    # harnesses (card.mjs, setup_qa_render.mjs, card_drift.mjs), are libraries
-    # and never run. File dom_stub.mjs was missing from v6.1.2 to v6.2.7. Since
-    # a selectable script with no closure forces FULL, every scoped PR gate
-    # between quietly ran everything.
+    # The shared DOM stub (#101) and its rig, imported by the four Node
+    # harnesses (card.mjs, card_browser.mjs, setup_qa_render.mjs, card_drift.mjs),
+    # are libraries and never run. File dom_stub.mjs was missing from v6.1.2 to
+    # v6.2.7. Since a selectable script with no closure forces FULL, every
+    # scoped PR gate between quietly ran everything.
     "dom_stub.mjs", "card_rig.mjs",
     # Preload for `_record_node` when strace is missing. Not a test.
     "node_fs_trace.mjs",
@@ -257,8 +257,7 @@ DRIVEN_BY_OTHERS = {"dst_checks.py": "features.py"}
 # Safety: excluding a script from selection cannot cause it to be skipped
 # when it would otherwise have run, because scoping never reaches it. If
 # scoping is ever extended to the slow job, this set must shrink first --
-# hence the assertion in tests/entities.py that every name here is in fact
-# SLOW-gated in run.sh.
+# tests/entities.py excludes SLOW_GATED from its full-plan script list.
 SLOW_GATED = {"rolling.py"}
 
 # A dependency of another kind: not "what changes this script's answer" but
@@ -334,12 +333,6 @@ INERT = (
     # roles and dimensions contracts and a carry's JSON back out of the prefix.
     "dev/governance/",
     "dev/programme/",
-    # File tests/README.md sat here until #938. Script entities.py now reads
-    # the manual's per-script size annotations and pins them against the code's
-    # counts. Any file a gate script reads is a dependency, not inert, matching
-    # governance.yml (#607 follow-up) and nightly_ha.py (#533) before it. It moves to entities.py's
-    # recorded closure, so an edit to the manual selects that script
-    # instead of skipping.
     ".gitignore",
     # Write-once audit EVIDENCE: reports people run by hand, outside the
     # gate. Nothing under tests/ imports or opens the prose, the .out runs,
@@ -389,7 +382,8 @@ INERT = (
     "tools/devices/",
     # The plan model (`tools/plan/replan.py` and the measured durations it
     # reads) is run by hand at a wave edge and read by the page renderer
-    # `tools/audit/seat/plan_page.py`; no gate script opens it. An inert home of
+    # `tools/audit/seat/plan_page.py`. Gate scripts listed in INERT_EXCEPT open
+    # specific files under it (class_ratchet.py, entities.py). An inert home of
     # the same kind as the four above, and `tests/entities.py`'s
     # must-classify check names it too -- a new file there still has to be
     # classified, it is just classified as unread.
@@ -441,7 +435,7 @@ INERT = (
     ".github/CODEOWNERS",
     # Home Assistant blueprint YAMLs, linked from README.md and
     # docs/automations.md and imported by users through HA's blueprint
-    # importer -- shipped, read by users, read by no gate script.
+    # importer -- shipped, read by users, and read by gate scripts in closures.json.
     "blueprints/",
     # tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/throwaway_git.sh
     # left this list (R11-SEAM-comments-tests): doc_claims.py's comment ratchet
@@ -450,41 +444,7 @@ INERT = (
     # package-lock.json for `npm ci`. The lock is NOT listed: tests/entities.py
     # reads every tracked package-lock.json for its integrity fields.
     "tests/pwlane/package.json",
-    # The workflows that are not the gate were listed here, individually
-    # rather than as a `.github/workflows/` prefix, because that prefix would
-    # also swallow `tests.yml` and silently undo the forced-full rule that is
-    # this gate's safety argument. Each defines its own jobs, which run on
-    # every pull request regardless of what this gate selects -- the same
-    # argument as `tests/card_browser.mjs` above, one directory over. None is
-    # left: every one is now read by `tests/entities.py`.
-    # Workflow `.github/workflows/governance.yml` sat here claiming no gate
-    # script read it. That ended when `tests/entities.py` began reading it to
-    # pin the `record-status` job's wiring and permission widening. Like
-    # `nightly_ha.py` below, unreadable by the gate and unread by the gate
-    # differ, and only the first was true. It
-    # is now in `tests/entities.py`'s recorded closure, so an edit to it
-    # selects that script instead of skipping. A file cannot be both INERT
-    # and inside a recorded closure; `closure.py` refuses that pair, which is
-    # what turned this from a judgement into a check.
-    # Workflow `.github/workflows/release.yml` made the same move for #960
-    # (D11-07): an owner-approved `id-token: write` landed on its release job.
-    # Script `tests/entities.py` pins that grant like the governance ones,
-    # since any file a gate script reads is a dependency, not inert.
-    # Workflows `hassfest.yml`, `validate.yml`, and `codeql.yml` (the last added
-    # for ledger finding (e), #201) made the same move for decision 0009 step
-    # 3b (#954). Script `tests/entities.py` counts `secrets.SEAT_AUTHOR_TOKEN`
-    # across EVERY workflow file, because the seat author's token must reach no
-    # `pull_request` path, and all three run on `pull_request`.
-    # File tests/nightly_ha.py was here, on the argument that a lane needing Docker
-    # is one "no gate script reads and none ever will". The first half held and
-    # still does -- it stays on NOT_A_TEST above, and nothing in this gate runs
-    # it. The second half was the mistake (#533): its REPORTING is text, and
-    # `tests/entities.py` now reads it, so a stale pin or a check renamed out
-    # of it fails on the pull request rather than nowhere. Its two offenders
-    # from #525 stayed pinned through the #540 that removed them, every nightly
-    # green, precisely because no check could see the file. Unreadable by the
-    # gate and unread by the gate are different claims, and only the first was
-    # ever true here.
+    # No workflow is INERT: tests/entities.py reads every workflow file.
 )
 
 # Directories whose files are ONE dependency (design/ledger-layout). Keeping
@@ -531,10 +491,10 @@ GATE_FILES = (
     # File `tests.yml` ALONE, not the whole directory. It defines the job matrix,
     # interpreter versions, installed dependencies, and the GATE_SCOPE the gate
     # runs under. A change to it can alter how every script behaves beyond any
-    # recorded closure, which defines a gate file. Other workflows cannot: none
-    # sets a gate variable or runs a gate script. Because `tests/entities.py`
-    # reads all of them, an edit selects that script through its closure
-    # instead of forcing every closure. Previously a doc-only change to
+    # recorded closure, which defines a gate file. Other non-listed workflows
+    # are read by `tests/entities.py` (while `nightly.yml`, listed below, runs
+    # gate scripts directly). An edit selects `tests/entities.py` through its
+    # closure instead of forcing every closure. Previously a doc-only change to
     # `governance.yml` forced the full suite, including `tests/stress.py`,
     # taking 23 minutes on the pull request AND on the push to main.
     ".github/workflows/tests.yml",
@@ -657,7 +617,7 @@ INERT_EXCEPT = (
     # R10-CI-PRIORITY-PAUSE: that self-test reads the tier setting (owed-line ranks);
     # dev/audit/ is INERT by prefix, so the file moves to the recorded closure.
     "dev/audit/config/ci_priority.json",
-    # R11-PRE-SECURITY-PRIVACY: tests/entities.py runs check-wave-script.mjs,
+    # R11-PRE-SECURITY-PRIVACY: governance.yml and prepr.sh run check-wave-script.mjs,
     # which reads each dimension's owner_only flag here; CI's closures job said
     # INERT READS UNDER-APPROXIMATED, and inert_reads alone leaves it UNDER-SCOPED.
     # It moves to the recorded closure, so a scopes edit selects tests/entities.py.
@@ -1009,9 +969,9 @@ INERT_EXCEPT = (
     # REGISTERED artifact rather than a copy beside itself (step 11: a check
     # pins the artifact it READS). Both routes are the web-fix-wave.js one --
     # the file a gate script opens is a dependency, not inert prose. The
-    # harness path is six parts (round5/D13/seat-a/dora_cfr.py), so the
-    # `tools/audit/` prefix still keeps it INERT and `_is_header_corpus`
-    # (five parts) does not reach it: one exact line, by name, as before. The
+    # harness path is seven parts (dev/audit/rounds/round5/D13/seat-a/dora_cfr.py),
+    # so the `dev/audit/` prefix keeps it INERT and `_is_header_corpus`
+    # (six parts) does not reach it: one exact line, by name, as before. The
     # `.json` artifact is under the `.claude/` prefix and never matches
     # `_is_header_corpus` at all. An edit to either now selects
     # tests/entities.py instead of skipping it.
@@ -1023,8 +983,8 @@ INERT_EXCEPT = (
     # `checkruns_<sha>.json` per merge head, so those 9 opens always happen. A
     # malformed or missing `window_merges.json` reddens the #1303 check before
     # `load_exclusions` runs. Because a read is a dependency, these leave the
-    # `tools/audit/` prefix like dora_cfr.py and cfr_exclusions.json. Six path
-    # parts exceed `_is_header_corpus` (five), so each needs an exact line. The
+    # `dev/audit/` prefix like dora_cfr.py and cfr_exclusions.json. Eight path
+    # parts exceed `_is_header_corpus` (six), so each needs an exact line. The
     # other three fixtures in that directory (`prs_graphql.json`, read only
     # after `main()`'s first git call, and the two `pulls_*.json`, which
     # nothing in this route opens) stay INERT.
@@ -1117,10 +1077,10 @@ INERT_EXCEPT = (
     "tools/audit/seat/roster_edit.py",
     "tools/audit/carry_audit.py",
     # R9-RO-2b: tests/entities.py opens codeowners_gap.py, the pathspec that
-    # the governance restore passes to git on the arm's planted diff. Six path
-    # parts put it outside `_is_header_corpus`, while `tools/audit/` kept it
-    # INERT. Closures run 37395017010 was UNDER-SCOPED on that read because an
-    # INERT entry omits it from closures, which merge refuses. It
+    # the governance restore passes to git on the arm's planted diff. Seven path
+    # parts put it outside `_is_header_corpus` (six), while `dev/audit/` kept it
+    # INERT. Closures run 37395017010 was UNDER-SCOPED on that read. Filing it
+    # under inert_reads left it out of the closure, and merge refuses that pair. It
     # leaves the prefix the way roster_lib.py did, so an edit selects
     # tests/entities.py.
     "dev/audit/rounds/round6/D11/fix/codeowners_gap.py",
@@ -1199,12 +1159,13 @@ def _is_header_corpus(rel: str) -> bool:
     """The live-header harness corpus tests/harness_headers.py DISCOVERY opens.
 
     Function ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and
-    reads each match's head for the ``live-header`` marker. Every matching file
-    is a read the recorder sees, whether executed or marked or not. A change
-    to any of them can flip the executed set itself. Issue #817 moved the first
-    three out of the ``tools/audit/`` INERT prefix one exact-match line at a
-    time. Issue #951 moved a fourth, and #995's dynamic discovery turned the
-    class into the whole corpus (212 files at landing, one more per harness). The
+    reads each match's full file for the ``live-header`` marker. Every matching
+    file is a read the recorder sees, whether executed or marked or not. A
+    change to any of them can flip the executed set itself. Issue #817 moved
+    the first three out of the ``tools/audit/`` INERT prefix one exact-match
+    line at a time. Issue #951 moved a fourth, and #995's dynamic discovery
+    turned the class into the whole corpus (212 files at landing, one more per
+    harness). The
     claim is the SHAPE of the read set, stated once, mirroring the glob --
     including the ``__init__.py`` guard, which the discovery check applies
     before the read, so such a file stays unopened and inside the prefix.
@@ -1989,7 +1950,7 @@ def _keep_committed_files(name: str, old: set[str], fresh: set[str]) -> list[str
     direction: `select` reads the dead entry as a measurement. Thus a diff
     that re-creates that path is scoped to a script that never read it
     instead of running FULL for the unmeasured file (#1310). Drop phantoms,
-    loudly; keep every real shrink, quietly, as before.
+    loudly; keep every real shrink and print each kept path to stderr.
     """
     phantom = sorted(f for f in old if not _is_real_file(f))
     if phantom:
@@ -2049,9 +2010,10 @@ def prune(out: Path = CLOSURES) -> int:
 #: committed value (R9-CI-2b, tvofi 2026-10-08). Recordings of one script vary
 #: 0.3x-3.4x run to run, and every rewrite inside that noise made two branches
 #: that re-recorded the same script conflict on GitHub, which runs no merge
-#: driver. In practice, 60 of 72 rewrites over 21 merges were inside 2x. The one
-#: reader, mutation_table.recorded_seconds(), seeds three things: the sweep
-#: order, the budget estimate (budget_seconds) and a lazy driver's timeout,
+#: driver. In practice, 60 of 72 rewrites over 21 merges were inside 2x.
+#: Files gate_lock.py and tools/pr/ci_predict.py read these timings too.
+#: Function mutation_table.recorded_seconds() seeds three things: the sweep order, the
+#: budget estimate (budget_seconds) and a lazy driver's timeout,
 #: max(floor, TIMEOUT_SCALE x seconds) with TIMEOUT_SCALE 3. A run up to 2x the
 #: kept value thus still fits its timeout. Keep SECONDS_BAND below
 #: TIMEOUT_SCALE. Constant tools/merge/ledger_merge.py's SECONDS_BAND is the driver's twin.
@@ -3080,10 +3042,10 @@ def _autofix_cmd(in_dir: Path, out: Path, partial: bool) -> int:
 # It re-checks recordings that a proof run made on a BYTE-IDENTICAL tree with
 # the same committed tests/closures.json, and fails closed. A miss, mismatch,
 # or unhealthy record re-records, which keeps the pre-study's safety property
-# and CLAUDE.md rule 1 ("a wrong closure survives longer than one merge" must
-# be impossible). The only silent case of a mislabeled artifact is guarded by
-# the tree-hash key checked against a manifest written by the recording
-# checkout. The check that consumes recordings runs unchanged either way.
+# and CLAUDE.md rule 1 (a wrong closure reddens main at the next full push).
+# The only silent case of a mislabeled artifact is guarded by the tree-hash
+# key checked against a manifest written by the recording checkout. The check
+# that consumes recordings runs unchanged either way.
 
 
 def _manifest_tree(in_dir: Path) -> str | None:
@@ -3394,7 +3356,7 @@ def select(files: list[str], base: dict | None = None) -> dict:
     # Thus only the scripts whose entry moved (grown, shrunk or new; a shrink
     # is how a dependency would be hidden) run on its account, plus every
     # script that reads the table (its closure lists it, see `_rel`). The
-    # FULL run on every push to main still re-checks every skip (R9-F10.9).
+    # Pushes to main touching production or .github/ run full (tools/ci/prelude.py).
     for f in files:
         if is_gate_file(f) and not (f == CLOSURES_REL and base is not None):
             return {"mode": "full",
@@ -3506,7 +3468,7 @@ def coverage_split(plan: dict, stage: list[str],
     """(measure, reuse): which coverage-stage scripts a pull request re-runs.
 
     The coverage job's scoping (R9-F10.9b, #1812). ``stage`` is
-    tools/audit/w5-partition/coverage_tree.sh's script list, as
+    tools/coverage/coverage_tree.sh's script list, as
     ``tests/<name>.py``; ``reusable`` the ones whose per-script coverage data
     the push run at the diff's base left behind. A script is reused only when
     the plan is SCOPED and skips it -- no changed file is in its measured
@@ -3556,7 +3518,7 @@ def measured_by_trusted(reuse_dir: Path, expect: str) -> bool:
     same key, a non-push run, an entry measured at another commit, a
     marker that cannot be read. Reuse never engages from a non-push run
     (R9-F10.9b, #1812); the V1 lever extends the same check to the push
-    arm itself, whose expected base is HEAD^1.
+    arm itself, whose expected base is the push range base (falling back to HEAD^1).
     """
     try:
         return (reuse_dir / MEASURED_BY).read_text().strip() == expect
@@ -4260,8 +4222,8 @@ def _selftest_coverage_reuse(pin) -> None:
             coverage_summary(t).startswith("reused 0 of 1 script measurements"),
             repr(coverage_summary(t)))
 
-    # The wiring, pinned where it runs: the push arm restores the parent
-    # push's entry through the same key formula, trusts it only through
+    # The wiring, pinned where it runs: the push arm restores the range
+    # base's entry through the same key formula, trusts it only through
     # closure.py's marker check, and writes the summary into the job summary.
     # Meanwhile, the instrument provenances every entry it leaves in per/.
     # The two Actions expressions are pinned piecewise: the line is located by

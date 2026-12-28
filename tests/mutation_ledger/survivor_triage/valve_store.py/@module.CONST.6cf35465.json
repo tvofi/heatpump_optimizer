@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:<module> CONST 6cf35465",
+  "old": "HELD_BISECTIONS = 40",
+  "reason": "Equivalent to every reader's resolution (CONST, 40 -> 80). Both readers, `optimizer._held_bisected` and `settled_floors`, halve a bracket this many times: at 40 it is 2**-40 of the span, under 4e-11 K for a 46 K span and under 3e-11 kW for 30 kW, and 80 only narrows it. Measured: `tests/physics_metamorphic.py`, the R12-SEAM-solver-tank-credit block of `tests/features_plan.py` and `tests/guard_pins.py` stay green under the mutant. No reader of a held state resolves a change that size.",
+  "verdict": "equivalent"
+}

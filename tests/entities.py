@@ -4555,7 +4555,7 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
-                 "optimizer.py::_dhw_resolved_publish":
+                 "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
         # D7-s3-04 (R11-SEAM-kernel-step): the heat that warms a litre of
@@ -5302,7 +5302,7 @@ _FW_DISPOSITIONS = {
         "publishes the per-window stats; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
-    "optimizer.py::_dhw_resolved_publish -> format_resolved_day_spec":
+    "published_plan.py::_resolved_windows -> format_resolved_day_spec":
         "formats the resolved day spec for the card; no instant",
 }
 
@@ -5873,6 +5873,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -11112,7 +11114,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive(coro):
+def _drive_coro(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11276,8 +11278,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive(
+    _thermal_schema = _drive_coro(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _drive_coro(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -12091,6 +12093,201 @@ R.check(
     len(_pt_english_left("de", _pt_planted)) == 1 and set(_PT_QUOTED) <= set(SHIPPED_LANGS),
     f"{_pt_english_left('de', _pt_planted)}",
 )
+
+# R12-TEXT-product-strings (p1): catalogue truth and copy consistency across
+# strings.json and every shipped translation (all languages, no subset).
+_R12_SINGLE_QUOTE = re.compile(
+    r"(?<![A-Za-zÅÄÖØÆÜßåäöøæü])'([^'\n]{2,80})'(?![A-Za-zÅÄÖØÆÜßåäöøæü])"
+)
+_R12_FOREIGN_SCRIPT = re.compile(r"[\u3000-\u9fff\u0400-\u04ff\u0600-\u06ff\uac00-\ud7af]+")
+_R12_CONSTRAINED_LEAVES = (
+    "services.apply_topology.fields.tank_coupling.description",
+    "services.apply_topology.fields.pump_inlet.description",
+    "services.set_thermal_parameters.fields.house_thermal_mass.description",
+    "services.set_thermal_parameters.fields.house_heat_loss_coefficient.description",
+    "options.step.thermal_model.data_description.house_thermal_mass",
+    "options.step.assistant.data_description.house_thermal_mass",
+)
+_R12_EQUAL_PRICE_BAD = re.compile(
+    r"Priced the same way|Prissat på samme måde|Prissatt på samma sätt"
+    r"|Prissatt på samme måte|Gleich bepreist|Wird wie das Minimum bepreist"
+    r"|Hinnoiteltu samalla tavalla",
+    re.IGNORECASE,
+)
+_R12_THIRD_BAD = re.compile(r"\b(?:a third|en tredjedel|einem Drittel|kolmanneksen)\b", re.IGNORECASE)
+_R12_TWENTY_MORE_BAD = re.compile(
+    r"\b20 (?:or more|eller mere|oder mehr|tai enemmän|eller mer)\b", re.IGNORECASE
+)
+_R12_WINDOW_EX_RE = re.compile(r"\((?:for example|for eksempel|zum Beispiel|esimerkiksi|till exempel)\s+([^)]+)\)")
+
+
+def _r12_single_quote_hits(catalogue):
+    return sorted(
+        f"{p}: {m}" for p, t in _pt_leaves(catalogue) for m in _R12_SINGLE_QUOTE.findall(t)
+    )
+
+
+def _r12_foreign_hits(catalogue):
+    return sorted(
+        f"{p}: {m.group(0)}"
+        for p, t in _pt_leaves(catalogue)
+        if (m := _R12_FOREIGN_SCRIPT.search(t)) is not None
+    )
+
+
+from heatpump_optimizer import dhw_schedule as _r12_dhw_sched  # noqa: E402
+
+for _lang, _texts in (("strings", strings), *files.items()):
+    _r12_sq = _r12_single_quote_hits(_texts)
+    R.check(
+        f"{_lang}: no straight single-quoted example spans (#4547, D14-s1-04)",
+        not _r12_sq,
+        f"{len(_r12_sq)}: {_r12_sq[:4]}",
+    )
+    _r12_fg = _r12_foreign_hits(_texts)
+    R.check(
+        f"{_lang}: no stray non-Latin garbled script (D6-s8-01)",
+        not _r12_fg,
+        f"{len(_r12_fg)}: {_r12_fg[:4]}",
+    )
+    _r12_rsa = _aw_leaf(_texts, "options.step.building.sections.room_source.data_description.room_source_a_factor")
+    R.check(
+        f"{_lang}: room_source_a_factor keeps 1.0 and ~3.0 reference values (#4425)",
+        bool(re.search(r"\b1[.,]0\b", _r12_rsa) and re.search(r"\b3[.,]0\b", _r12_rsa)),
+        _r12_rsa[:120],
+    )
+    _r12_max_bad = [
+        _p for _p in (
+            "config.step.temperature.data_description.max_temperature",
+            "options.step.comfort.sections.band.data_description.max_temperature",
+        )
+        if _R12_EQUAL_PRICE_BAD.search(_aw_leaf(_texts, _p))
+        or not re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
+    ]
+    R.check(
+        f"{_lang}: max_temperature states asymmetric pricing and 0.18 K (#4450)",
+        not _r12_max_bad,
+        ", ".join(_r12_max_bad),
+    )
+    _r12_pdm = _aw_leaf(_texts, "options.step.entities_pump.data_description.pump_duty_mode")
+    R.check(
+        f"{_lang}: pump_duty_mode states idle-step hot-water mode under space block (#4914)",
+        bool(re.search(
+            r"idle steps \([^;)]*(?:hot-water mode|hot water mode)[^;)]*\)"
+            r"|hviletrin \([^;)]*varmtvand[^;)]*\)"
+            r"|Leerlaufschritten \([^;)]*Warmwasser[^;)]*\)"
+            r"|joutoaskelilla \([^;)]*lämpimän veden[^;)]*\)"
+            r"|ledige trinn \([^;)]*varmtvann[^;)]*\)"
+            r"|vilande steg \([^;)]*varmvatten[^;)]*\)",
+            _r12_pdm, re.IGNORECASE,
+        )),
+        _r12_pdm[250:550],
+    )
+    _r12_ap_bad = [
+        _p for _p in (
+            "options.step.learning_features.sections.model.data_description.solar_aperture_learning_enabled",
+            "options.step.assistant.data_description.solar_aperture_learning_enabled",
+        )
+        if _R12_THIRD_BAD.search(_aw_leaf(_texts, _p))
+        or not re.search(r"\b0[.,]3\b", _aw_leaf(_texts, _p))
+        or not re.search(r"\b2[.,]0\b", _aw_leaf(_texts, _p))
+    ]
+    R.check(
+        f"{_lang}: solar_aperture_learning_enabled states 0.3..2.0 (D6-k3-1, D6-k2-36)",
+        not _r12_ap_bad,
+        ", ".join(_r12_ap_bad),
+    )
+    _r12_pl = _aw_leaf(_texts, "options.error.partload_derate_above_limit")
+    R.check(
+        f"{_lang}: partload_derate_above_limit quotes <= 1/6 (0.16, not 0.17) (D4-s2-03)",
+        not re.search(r"\b0[.,]17\b", _r12_pl) and bool(re.search(r"\b0[.,]16\b", _r12_pl)),
+        _r12_pl[-80:],
+    )
+    _r12_wp = _aw_leaf(_texts, "services.simulate_plan.fields.wood_price_sek_m3.description")
+    R.check(
+        f"{_lang}: simulate_plan wood_price_sek_m3 names the price feed currency, not SEK (D6-k2-9, D4-s2-06)",
+        "SEK" not in _r12_wp,
+        _r12_wp,
+    )
+    _r12_cw_bad = [
+        _p for _p in (
+            "config.step.thermal.data_description.comfort_weight",
+            "options.step.tuning.sections.weights.data_description.comfort_weight",
+            "options.step.assistant.data_description.comfort_weight",
+        )
+        if _R12_TWENTY_MORE_BAD.search(_aw_leaf(_texts, _p))
+    ]
+    R.check(
+        f"{_lang}: comfort_weight does not promise values above 20 (D6-k3-1)",
+        not _r12_cw_bad,
+        ", ".join(_r12_cw_bad),
+    )
+    _r12_wmsg = _aw_leaf(_texts, "exceptions.windows_selector_without_range.message")
+    _r12_wex = _R12_WINDOW_EX_RE.search(_r12_wmsg)
+    _r12_wok = False
+    if _r12_wex:
+        try:
+            _r12_dhw_sched.parse_windows(_r12_wex.group(1))
+            _r12_wok = True
+        except _r12_dhw_sched.DHWWindowError:
+            _r12_wok = False
+    R.check(
+        f"{_lang}: windows_selector_without_range example parses with dhw_schedule (D6-k1-23)",
+        _r12_wok,
+        _r12_wmsg,
+    )
+    _r12_c_bad = [
+        _p for _p in _R12_CONSTRAINED_LEAVES
+        if _aw_leaf(_texts, _p).count(". ") < _aw_leaf(strings, _p).count(". ")
+    ]
+    R.check(
+        f"{_lang}: constrained field descriptions keep every sentence of strings.json (D6-s6-83)",
+        not _r12_c_bad,
+        ", ".join(_r12_c_bad),
+    )
+
+R.check(
+    "da: lower_floor_modelled quotes the Danish card trace label (D6-k3-3)",
+    f'"{_PT_CARD["da"]["series.lower_floor_modelled"]}"'
+    in _aw_leaf(files["da"], "issues.lower_floor_modelled.description"),
+    _aw_leaf(files["da"], "issues.lower_floor_modelled.description")[:180],
+)
+R.check(
+    "de: referenced UI items use rendered de.json labels (D6-k3-2, D6-s6-10, D6-s6-83)",
+    all(
+        _tok not in json.dumps(files["de"], ensure_ascii=False)
+        for _tok in (
+            "Steuerung der Pumpenaufgabe",
+            "Wärmepumpen-Betriebssteuerung",
+            "Raumtemperatur-Spreizung",
+            "Model Restart Advisor",
+        )
+    ),
+)
+R.check(
+    "sv: referenced UI items use rendered sv.json labels (D6-k2-37, D6-s6-83)",
+    _aw_leaf(files["sv"], "services.simulate_plan.fields.comfort_weight.name") != "Inlärning komfortvikt"
+    and "DHW Mixed Water" not in _aw_leaf(files["sv"], "options.step.assistant.data_description.shower_flow_lpm")
+    and "DHW Mixed Water" not in _aw_leaf(files["sv"], "options.step.hot_water_tank.sections.tank.data_description.shower_flow_lpm")
+    and "rumstemperaturspridning" not in _aw_leaf(files["sv"], "options.step.rooms.data_description.room_lift_enabled")
+    and "Prognosträffsäkerhet" not in _aw_leaf(files["sv"], "services.diagnose_interval.description"),
+)
+R.check(
+    "fi: assistant_answer names the rendered quick-setup title (D6-s6-83)",
+    "pika-asetuksen" not in _aw_leaf(files["fi"], "config.step.assistant_setup.data_description.assistant_answer"),
+)
+R.check(
+    "nb: apply_schedule comfort_temp_day says oppvarmingsdagen, not døgnet (D6-k2-33)",
+    "oppvarmingsdøgnet" not in _aw_leaf(files["nb"], "services.apply_schedule.fields.comfort_temp_day.description"),
+)
+R.check(
+    "null control: single-quote and foreign-script rules fire on planted defects and pass possessives",
+    _r12_single_quote_hits({"a": "The pump's 'weekdays' example."}) == ["a: weekdays"]
+    and _r12_single_quote_hits({"a": "The pump's own setting."}) == []
+    and _r12_foreign_hits({"a": "inte真的värmer"}) == ["a: 真的"]
+    and _r12_foreign_hits({"a": "inte verkligen värmer"}) == [],
+)
+
 
 # Titles are sentence case in English, Swedish, Finnish, Norwegian and Danish
 # (Home Assistant's style guide, and each language's own rule): after the first
@@ -53082,14 +53279,10 @@ _R11_CL_REGISTRY = {
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', '_combi_flux_exchange.build'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
