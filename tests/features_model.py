@@ -12427,5 +12427,92 @@ _le_owner = _le_dl.StandbyCooling(lambda: _le_ns(dhw_cooling_rate=0.5), lambda *
 R.check("a record with no sample count and no setting is not called superseded",
         not _le_owner.superseded({"cooling_rate": 2.5}))
 
+
+# R12-MOVE-M8-LEARNER-STATE: direct boundary checks for thermal_learning methods.
+from heatpump_optimizer import heat_energy as _m8_he  # noqa: E402
+from heatpump_optimizer import thermal_learning as _m8_tl  # noqa: E402
+
+# _cop_reference (DHW duty branch)
+_m8_ref_c = _cm_coord(False, "m8_ref", dhw_temp_entity="sensor.dhw", heat_pump_mode_entity="sensor.mode")
+_m8_ref_c._ctx._current_state.outdoor_temperature = 2.0
+_m8_ref_c._ctx._current_state.dhw_temperature = 50.0
+_m8_ref_l = learners_of(_m8_ref_c)
+_m8_dhw_at = _m8_tl.dhw_reference_temp(_m8_ref_c._thermal_model.params, 50.0, False, None)
+with mock.patch.object(_m8_ref_l, "_ports", replace(_m8_ref_l._ports, signals=lambda: SimpleNamespace(mode_observed=True))):
+    _m8_got_ref = _m8_ref_l._cop_reference(span=(None, _m8_he.Attribution(0.0, 1.0, True)))
+R.check(
+    "m8: _cop_reference returns the DHW curve COP and tank temperature on a DHW span",
+    _m8_got_ref == (_m8_ref_c._thermal_model.compute_cop_dhw(2.0, _m8_dhw_at), True, _m8_dhw_at),
+    repr(_m8_got_ref),
+)
+
+# fold_flow_lift (COP_CURVE_SHARE exact boundary and above-boundary guard)
+def _m8_fold_share(split):
+    c = _cm_coord(False, f"m8_fl_{split[0]}_{split[1]}", heat_pump_supply_temp_entity="sensor.supply")
+    lr = learners_of(c)
+    lr.flow_bias.observe_temps(45.0, 38.0)
+    c._ctx._current_state.outdoor_temperature = -5.0
+    ports = replace(
+        lr._ports,
+        measured_power=lambda: 3.0,
+        draw_distorted=lambda: False,
+        frozen=lambda *a, **k: None,
+        commanded_power=lambda: 3.0,
+        target_c=lambda: 21.0,
+    )
+    with mock.patch.object(lr, "_ports", ports), \
+         mock.patch.object(_m8_tl.draw_range, "power_floor_kw", lambda draw, params: 0.0):
+        lr.fold_flow_lift(split)
+    return lr.flow_bias.samples
+
+_m8_s_at = _m8_fold_share((1.0 - _m8_tl.COP_CURVE_SHARE, _m8_tl.COP_CURVE_SHARE))
+_m8_s_over = _m8_fold_share((1.0 - _m8_tl.COP_CURVE_SHARE - 0.01, _m8_tl.COP_CURVE_SHARE + 0.01))
+R.check(
+    "m8: fold_flow_lift folds at exact COP_CURVE_SHARE and skips above it",
+    (_m8_s_at, _m8_s_over) == (1, 0),
+    repr((_m8_s_at, _m8_s_over)),
+)
+
+# _space_interval (missing opening returns None)
+_m8_si_c = _cm_coord(False, "m8_si")
+_m8_si_l = learners_of(_m8_si_c)
+with mock.patch.object(_m8_si_l, "_ports", replace(_m8_si_l._ports, commanded_split=lambda: (2.0, 0.0))):
+    _m8_si_none = _m8_si_l._space_interval(None, datetime.now(UTC) - timedelta(minutes=15), planned=True)
+R.check("m8: _space_interval returns None when opening is missing", _m8_si_none is None, repr(_m8_si_none))
+
+# _async_earn_basis (heat_kw=None does not earn; positive heat_kw earns)
+_m8_eb_no = _cm_coord(False, "m8_eb_no", **{_tr_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+_m8_eb_yes = _cm_coord(False, "m8_eb_yes", **{_tr_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+asyncio.run(learners_of(_m8_eb_no)._async_earn_basis(None))
+asyncio.run(learners_of(_m8_eb_yes)._async_earn_basis(2.0))
+R.check(
+    "m8: _async_earn_basis ignores None heat_kw and earns on a reading",
+    (learners_of(_m8_eb_no)._anchors()["house_heat_loss_basis"],
+     learners_of(_m8_eb_yes)._anchors()["house_heat_loss_basis"]) == ("commanded", "measured_heat"),
+    repr((learners_of(_m8_eb_no)._anchors()["house_heat_loss_basis"],
+          learners_of(_m8_eb_yes)._anchors()["house_heat_loss_basis"])),
+)
+
+# _watch_lift (dhw_curve=True, flow_curve_cop=False, missing supply entity)
+_m8_wl_on = _cm_coord(True, "m8_wl_on", heat_pump_supply_temp_entity="sensor.supply")
+_cm_publish(_m8_wl_on, flow_curve_cop=True)
+learners_of(_m8_wl_on).flow_bias.last_supply_c = 55.0
+_m8_wl_off = _cm_coord(True, "m8_wl_off", heat_pump_supply_temp_entity="sensor.supply")
+_cm_publish(_m8_wl_off, flow_curve_cop=False)
+learners_of(_m8_wl_off).flow_bias.last_supply_c = 55.0
+_m8_wl_nosup = _cm_coord(True, "m8_wl_nosup")
+_cm_publish(_m8_wl_nosup, flow_curve_cop=True)
+learners_of(_m8_wl_nosup).flow_bias.last_supply_c = 55.0
+_m8_wl_got = (
+    learners_of(_m8_wl_on)._watch_lift(True),
+    learners_of(_m8_wl_off)._watch_lift(False),
+    learners_of(_m8_wl_nosup)._watch_lift(False),
+)
+R.check(
+    "m8: _watch_lift bypasses lift normalisation for DHW, disabled option, and unconfigured supply",
+    _m8_wl_got == ((1.0, True), (1.0, False), (1.0, False)),
+    repr(_m8_wl_got),
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

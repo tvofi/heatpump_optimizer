@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._watch_lift GUARD_OFF 14ee3e8f",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not ctx_config.heat_pump_supply_temp_entity:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
