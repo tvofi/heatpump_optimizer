@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "32f0de4a7595ef23f385e308a6cb8bd8",
-  "updated_at": "2026-12-28T19:53:13Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-28T20:17:50Z",
+  "note": "done merge 8c39f61090 rev=4de5b90768 ci=d42404134e (stack base mutation pass; gate fails only on unmerged #4952 sites)"
 }
