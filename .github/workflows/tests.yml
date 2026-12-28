@@ -1563,6 +1563,11 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/replay.py
 
+      - name: Refuse the install replay's planted faults
+        env:
+          PYTHONPATH: tests/hastub
+        run: python3 tools/replay/install_replay.py --self-test
+
   # The telling. `nightly-ha` and `slow` run on nightly.yml's `schedule` (and
   # dispatch), never on a pull request but for nightly-ha's driver arm above,
   # and are not required contexts -- so a
