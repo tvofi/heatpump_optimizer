@@ -134,7 +134,7 @@ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
                 valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
     base.update(kw)
     try:
-        return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
+        return ThermalParameters(one_store=combi, dhw_effectiveness=eps if combi else 1.0,
                                  combi_potable_volume_l=potable, **base)
     except TypeError:
         return None
@@ -249,7 +249,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -570,7 +570,7 @@ class _FbCoord:
         self._thermal_model = _PaNS(
             params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
         self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
+            dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
         self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
         # Weak-referenceable, as a real entry is: a space write arms off_restore.
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
@@ -675,7 +675,7 @@ _mr_now = _MR_T0 + timedelta(hours=1)
 
 def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
              min_run_power=0.1, max_lead_steps=24, humidity=None,
-             import_prices=None, tank_exo_kw=None):
+             import_prices=None):
     """The DHW planners' shared record for direct calls (#1776). The floor
     repair ranks at ``import_prices``, defaulting to the same series. The
     store is ``params``' own (its UA and limits) at capacity ``c_dhw``."""
@@ -685,7 +685,7 @@ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
         outdoor_temps=outdoor, humidity=humidity,
         n_steps=n, dt=dt, store=_dhw_store_with(params.dhw_store, capacity_kwh_per_c=c_dhw),
         p_dhw_max=p_dhw_max, min_run_power=min_run_power,
-        max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
+        max_lead_steps=max_lead_steps)
 
 
 def _pa_unload(coord, final=True):

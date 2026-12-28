@@ -340,6 +340,7 @@ class EntryConfig(Mapping[str, Any]):
     buffer_max_temperature: float = _key(const.DEFAULT_BUFFER_MAX_TEMP, finite_float)
     buffer_tank_heat_loss: float = _key(const.DEFAULT_BUFFER_TANK_LOSS, finite_float)
     buffer_tank_volume: float = _key(const.DEFAULT_BUFFER_TANK_VOLUME, finite_float)
+    combi_charge_below: float = _key(0.0, finite_float)
     combi_dhw_effectiveness: float = _key(const.DEFAULT_COMBI_DHW_EFFECTIVENESS, finite_float)
     combi_potable_volume_l: float = _key(const.DEFAULT_COMBI_POTABLE_VOLUME_L, finite_float)
     dhw_cooling_rate: float = _key(const.DEFAULT_DHW_COOLING_RATE, finite_float)
@@ -458,6 +459,7 @@ class EntryConfig(Mapping[str, Any]):
     room_source_b_zone: str = _rs_zone_slot()
     scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _OneOf(frozenset(const.SCENARIO_SOURCES)))
     scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _OneOf(frozenset(const.SCENARIO_TEMPLATES)))
+    combi_store: str = _key(const.COMBI_STORE_SEPARATE, _OneOf(frozenset((const.COMBI_STORE_SEPARATE, *const.COMBI_STORE_VALUES))))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.
@@ -573,7 +575,8 @@ _WIRING: dict[str, str] = {
     const.CONF_UPPER_EMITTER: "emitter topology",
     const.CONF_LOWER_EMITTER: "emitter topology",
     const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
-    const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
+    const.CONF_COMBI_STORE: "tank plumbing: whether the two tanks are zones of one combi store",
+    const.CONF_COMBI_CHARGE_BELOW: "tank plumbing: share of a combi hot-water charge warming the lower zone",
     const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
     const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
     const.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",

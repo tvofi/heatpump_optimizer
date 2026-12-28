@@ -1135,7 +1135,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Tanken oplades aldrig over dette, hvor billig elektriciteten end er.",
-              "buffer_tank_volume": "Liter. Tanken mellem varmepumpen og varmekredsene. Optimeringen planlægger omkring den som et lager af billig varme først, når en drosslende blandeventil er sat op under Indstillinger, og tanken rummer mindst 100 liter; ellers bruges volumen kun til at dimensionere tanken i modellen."
+              "buffer_tank_volume": "Liter. Tanken mellem varmepumpen og varmekredsene. Optimeringen planlægger omkring den som et lager af billig varme først, når en drosslende blandeventil er sat op under Indstillinger, og tanken rummer mindst 100 liter; ellers bruges volumen kun til at dimensionere tanken i modellen. På en kombitank: tilsammen er de hele tanken. Halvdelen hver, hvis du ikke ved det. Indtast ikke hele tanken som buffer."
             }
           },
           "plant_room": {
@@ -1152,14 +1152,14 @@
           "combi": {
             "name": "Kombitank (varmt vand fra bufferen)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmt vand laves ud fra buffertanken",
+              "combi_store": "Kombitank (fælles tank til varme og varmt vand)",
               "dhw_combi_tank_type": "Hvordan tanken laver varmt vand",
               "combi_dhw_effectiveness": "Vekslerens effektivitet",
               "combi_potable_volume_l": "Drikkevand i tanken",
               "dhw_combi_legionella_force": "Kør alligevel legionella-cyklussen"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå til, når én tank med varmtvand til opvarmning forsyner både opvarmningen og det varme brugsvand uden en separat varmtvandsbeholder: en multifunktions- eller hygiejnebeholder, en tank-i-tank eller en friskvandsstation på bufferen. Kræver en drosslende blandeventil, en buffer på mindst 100 L, varmt vand slået til og ingen brændespiral. Indtast tankens volumen af opvarmningsvand som buffertankens størrelse. For bufferens afkølingshastighed foretrækkes databladets ErP-stilstandstab S i watt ved 65 °C: tabet pr. kelvin er S / 45 K (et rum på 20 °C antaget). Peg buffertemperatursensoren mod tankens midterste følerlomme: én føler læses som hele tankens middelværdi. Dette valg er til en blandet kombitank, hvor toppen ikke er tydeligt varmere end bunden. En opdelt kombitank, hvor toppen er tydeligt varmere end bunden (som regel mere end 10 grader), eller en med en bufferdel under en varmtvandsdel, sættes i stedet op som to tanke med dette slået fra: den øverste del som varmtvandsbeholder og den nederste som buffertank, hver med sit eget volumen og sin egen temperatursensor.",
+              "combi_store": "Vælg hvordan din kombitank opfører sig, når én tank dækker både varme og varmt vand. Er vandet i toppen af tanken tydeligt varmere end i bunden, normalt mere end 10 grader? To separate tanke lader dette stå som separate tanke. Lagdelt planlægger varmt vand øverst og varmevand nederst (andel 0); Ingen tydelig forskel varmer også den nederste zone (andel 0,7); Tank-i-tank modellerer en mindre brugsvandstank i den store tank (andel 0).",
               "dhw_combi_tank_type": "Når du vælger en type, udfyldes de to tal nedenfor; redigér dem bagefter, eller vælg Brugerdefineret for at indtaste dine egne. Eksempel: en multifunktionsbeholder med en spiral på 40 L er Indvendig spiral med 40 L.",
               "combi_dhw_effectiveness": "Hvor tæt hanevandet kommer på tanktemperaturen ved dit sædvanlige tapningsflow, fra 0,1 til 1: (hane − koldt indløb) / (tank − koldt indløb). Cirka 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en friskvandsstation. En stations effektivitet falder, når flowet stiger, så læs dens tabel ved dit typiske flow; producenter anbefaler højst 60 °C på primærsiden mod kalkaflejring. Sådan måler du din: lad det varme vand løbe ved fuldt flow i nogle minutter med et termometer i strålen, mens du aflæser den samme tanksensor, som optimeringen bruger; gør det med en fuldt opladet tank, da en tank, der er varmere i toppen end ved sensoren, giver en højere aflæsning; gør derefter det samme med koldtvandshanen, og indtast den kolde værdi under Varmtvandsbeholder og indløb → Temperatur på koldtvandsindløb.",
               "combi_potable_volume_l": "Liter drikkevand, der står i tanken: spiralens indhold eller den indre tank (cirka 100–250 L). 0 for en friskvandsstation.",
@@ -1758,7 +1758,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hvor hurtigt tanken køler af, når ingen bruger varmt vand, målt ved 45 °C i et rum på 20 °C. Det er kun et udgangspunkt: integrationen måler din tanks faktiske afkøling og finjusterer den automatisk. En tank, der holder godt på varmen, kan oplades længere tid i forvejen, så mere af opvarmningen lander i billige timer. Hvis du ændrer værdien, starter indlæringen forfra med den nye værdi.",
               "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
-              "dhw_tank_volume": "Liter. En større tank lagrer mere billig el og kan springe flere dyre timer over.",
+              "dhw_tank_volume": "Liter. En større tank lagrer mere billig el og kan springe flere dyre timer over. På en kombitank: tilsammen er de hele tanken. Halvdelen hver, hvis du ikke ved det. Indtast ikke hele tanken som buffer.",
               "shower_flow_lpm": "Din brusers flow. Bruges kun til at omsætte tankens indhold til brugsminutter i bruseren på sensoren Varmt vand: blandet."
             }
           },
@@ -2248,7 +2248,8 @@
       "assistant_one_source": "Udfyld enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter."
+      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter.",
+      "combi_store_max_below_dhw": "Buffertankens maksimale temperatur kan ikke være lavere end varmtvands-setpunktet på en kombitank."
     },
     "abort": {
       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
@@ -2457,6 +2458,21 @@
       "options": {
         "connect": "Forbind ha-nuclear-whatif",
         "decline": "Afvis (vis ikke igen)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "To separate tanke (ikke en kombitank)",
+        "layered": "Ja, varmt vand øverst og varmevand nederst",
+        "uniform": "Ingen tydelig forskel",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmt vand øverst og varmevand nederst",
+        "uniform": "Ingen tydelig forskel",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
       }
     }
   },
@@ -2788,6 +2804,27 @@
           "scenario_invalid_number": "Angiv en valutaomregningsfaktor mellem 0.001 og 1000.",
           "price_entity_empty": "Den prissensor mangler eller er utilgængelig lige nu. Vælg en prissensor, der har en værdi, eller tjek dens integration.",
           "price_entity_no_series": "Den sensor udgiver ingen prisserie. Vælg en prissensor fra en prisintegration som Nord Pool, med dagens og morgendagens priser."
+        }
+      }
+    },
+    "combi_store_layered": {
+      "title": "Fortæl os hvordan din kombitank opfører sig",
+      "fix_flow": {
+        "flow_title": "Lagdeling i kombitank",
+        "step": {
+          "confirm": {
+            "title": "Er vandet i toppen af tanken tydeligt varmere end i bunden, normalt mere end 10 grader?",
+            "description": "Kombitanke planlægges nu som varmt vand øverst og varmevand nederst. Indtil du svarer, planlægger optimeringen tanken som lagdelt (andel 0). Svar én gang på hvordan din tank opfører sig; når du gemmer, genindlæses integrationen og denne besked forsvinder.",
+            "data": {
+              "combi_store": "Hvordan opfører din kombitank sig?"
+            },
+            "data_description": {
+              "combi_store": "Vælg 'Ja, varmt vand øverst og varmevand nederst' for en lagdelt tank (andel 0), 'Ingen tydelig forskel' for en blandet tank (andel 0,7) eller 'Tank-i-tank' (andel 0)."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Vælg en af de tre tanktyper."
         }
       }
     }

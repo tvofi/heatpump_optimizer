@@ -332,7 +332,7 @@ class _DsArb:
             timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[1.0, 1.5],
             dhw_power_schedule=[1.0, 0.0], optimal_setpoints=[21.0, 21.0])
         self.params = SimpleNamespace(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+            dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
             max_electrical_power=5.0)
         # A FakeEntry, weak-referenceable as a real entry is: off_restore keys its record on it.
         self.entry = _DsFakeEntry(entry_id=entry_id or f"ds{id(self)}")
@@ -2354,90 +2354,6 @@ R.check(
 )
 
 
-# 6. Combi (R10-COMBI-TANK's exchange). The rounds exchange uncommitted
-# plans; one committed build follows on the settled flux and ships only
-# where the store, under the flux that plan itself leaves, falls no further
-# under the requirement than the last round's.
-class _HdrSettled(BaseException):
-    """Ends ``_hdr_combi``'s solve at the exchange it reads; no ``except Exception`` of the solve takes it."""
-
-
-def _hdr_combi(cost, slack=None, plans=None):
-    """The first exchange of a solve whose rounds settle. This cold house's settle on the sixth to eighth, so the cap is
-    raised to 16: a committed build on a flux that still moves may rightly be refused beside the round taken."""
-    opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
-        horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))
-    real, saved, calls = _hdr_om._combi_flux_exchange, (_hdr_om._COMBI_COMMIT_SLACK_K, _hdr_om._COMBI_EXCHANGE_ROUNDS), []
-    dhw_build = _hdr_om._dhw_build
-
-    def exchange(o, h, planner, *rest):
-        build, charge = DhwPlanner._build_dhw_requirements, planner.charge_runs
-
-        def run(runs_planned):
-            builds = []
-
-            def counted(self, *a, **k):
-                got = build(self, *a, **k)
-                builds.append((self.charge_runs is not None, np.array(got[0].schedule)))
-                return got
-
-            def handed(by, *a, **k):
-                got, req = dhw_build(by, *a, **k)
-                return SimpleNamespace(schedule=plans(len(builds), np.asarray(got.schedule))), req
-
-            DhwPlanner._build_dhw_requirements, planner.charge_runs = counted, runs_planned
-            if plans is not None:
-                _hdr_om._dhw_build = handed
-            try:
-                out = real(o, h, planner, *rest)
-            finally:
-                DhwPlanner._build_dhw_requirements, planner.charge_runs = build, charge
-                _hdr_om._dhw_build = dhw_build
-            return SimpleNamespace(rounds=[s for c, s in builds if not c], commits=[s for c, s in builds if c], out=out)
-
-        # The same exchange with the planner handed no ChargeRuns, then as the solve runs it.
-        calls.append((run(None), run(charge)))
-        if 0 < len(calls[-1][1].rounds) < _hdr_om._COMBI_EXCHANGE_ROUNDS:
-            raise _HdrSettled
-        return calls[-1][1].out
-
-    _hdr_om._combi_flux_exchange, _hdr_om._COMBI_EXCHANGE_ROUNDS = exchange, 16
-    if slack is not None:
-        _hdr_om._COMBI_COMMIT_SLACK_K = slack
-    try:
-        opt.optimize(inputs=solve_inputs(
-            initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, buffer_tank_temperature=50.0,
-                                       dhw_temperature=50.0, outdoor_temperature=0.0),
-            prices=_CT_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
-            precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15)))
-    except _HdrSettled:
-        pass
-    finally:
-        _hdr_om._combi_flux_exchange, (_hdr_om._COMBI_COMMIT_SLACK_K, _hdr_om._COMBI_EXCHANGE_ROUNDS) = real, saved
-    return calls[-1]
-
-
-(_hdr_x_none, _hdr_x), (_hdr_xr_none, _hdr_x_refused), (_, _hdr_x_free) = _hdr_combi(0.5), _hdr_combi(0.5, slack=-np.inf), _hdr_combi(0.0)
-R.check(
-    "combi: the exchange's rounds build with a planner handed no runs to commit, the same number and "
-    "the same last plan as the same exchange with no ChargeRuns at all; that one and an unengaged solve "
-    "make no committed build, an engaged one makes one, after the rounds",
-    0 < len(_hdr_x.rounds) == len(_hdr_x_none.rounds) < 16
-    and np.array_equal(_hdr_x.rounds[-1], _hdr_x_none.rounds[-1])
-    and not _hdr_x_none.commits and not _hdr_x_free.commits and len(_hdr_x.commits) == 1,
-    f"rounds {len(_hdr_x.rounds)} and {len(_hdr_x_none.rounds)}, committed builds {len(_hdr_x.commits)}",
-)
-R.check(
-    "combi: the committed build ships where the store under its own flux holds what the last round's "
-    "plan held, with no step under the floor but a charge's last; refused (the slack taken away), the "
-    "last round's plan ships, as it does with no ChargeRuns",
-    np.array_equal(_hdr_x.out, _hdr_x.commits[0]) and _hdr_under(_hdr_x.out, 1.0) == 0
-    and not np.array_equal(_hdr_x.out, _hdr_x_none.out)
-    and np.array_equal(_hdr_x_refused.out, _hdr_xr_none.out)
-    and not np.array_equal(_hdr_x_refused.out, _hdr_x_refused.commits[0]),
-    f"under the floor: committed {_hdr_under(_hdr_x.out, 1.0)}, last round {_hdr_under(_hdr_x_none.out, 1.0)}",
-)
-
 # The external-heat and peak-guard suppression runs after the commit point
 # (design verdict item r3): on a solve that plans runs it takes a committed
 # charge whole or leaves it whole.
@@ -2463,11 +2379,11 @@ R.check(
 # contributor's spike on one install): pinned by value, so a change is a
 # decision and not a drift. The two tolerances are the planners' 0.05 K.
 R.check(
-    "the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's and "
-    "the combi exchange's tolerances are the planners' 0.05 K (design choices, pinned by value)",
+    "the store program's grid is 0.25 K, its COP table 1 K and its margin 0.02 K, and the commit's "
+    "tolerance is the planner's 0.05 K (design choices, pinned by value)",
     (_hdr_dc._STORE_GRID_K, _hdr_dc._COP_KNOT_K, _hdr_dc._STORE_MARGIN_K) == (0.25, 1.0, 0.02)
-    and _hdr_dc.SHORTFALL_K == _hdr_om._COMBI_COMMIT_SLACK_K == 0.05,
-    f"{_hdr_dc._STORE_GRID_K} {_hdr_dc._COP_KNOT_K} {_hdr_dc._STORE_MARGIN_K} {_hdr_om._COMBI_COMMIT_SLACK_K}",
+    and _hdr_dc.SHORTFALL_K == 0.05,
+    f"{_hdr_dc._STORE_GRID_K} {_hdr_dc._COP_KNOT_K} {_hdr_dc._STORE_MARGIN_K} {_hdr_dc.SHORTFALL_K}",
 )
 _hdr_e_held = np.full(8, 50.05)
 _hdr_e_edge = _hdr_e_held - _hdr_dc.SHORTFALL_K
@@ -2532,21 +2448,6 @@ R.check(
     and bool(_hdr_h_prog._to_ceiling(0, _hdr_h_mark - 1.0)[1][0]),
     f"{np.flatnonzero(_hdr_h_out > 0).tolist()}",
 )
-# Whether a real solve's exchange settles before the cap is the solver's
-# arithmetic: the unengaged solve above stops short of it on one BLAS build
-# and oscillates to it on another (round-to-round moves of 4.0, 4.0 and
-# 0.6 kW). The exit is pinned on builds the check hands the rounds instead:
-# one plan built again and again repeats from the second round, and a plan
-# that alternates never repeats, so only the exit tells the two apart.
-_hdr_x_same = _hdr_combi(0.0, plans=lambda n, built: np.full(built.shape, 1.0))[0]
-_hdr_x_flip = _hdr_combi(0.0, plans=lambda n, built: np.full(built.shape, 1.0 + n % 2))[0]
-R.check(
-    "combi: the exchange leaves its rounds when a round's plan repeats the one before: a build that "
-    "repeats stops short of the cap, one that alternates runs to it",
-    0 < len(_hdr_x_same.rounds) <= 2 < len(_hdr_x_flip.rounds) == 16,
-    f"repeating {len(_hdr_x_same.rounds)}, alternating {len(_hdr_x_flip.rounds)} of the fixture's 16",
-)
-
 # The kernel hands an action whether the cells it leaves were running, and
 # the cell rule whether the arrival is in a run: one step from a pause.
 _hdr_g_cost = np.array([[np.inf], [0.0]])
@@ -2714,10 +2615,10 @@ _hdr_y_coast = float(_hdr_y_rig.ctx.coast(_hdr_y_rig.tank[1], 0, np.array([50.0]
 
 
 def _hdr_y_plan(top):
-    flux = np.zeros(_HDR_N)
-    flux[0] = (top - _hdr_y_coast) * _hdr_y_rig.ctx.c_dhw / _hdr_y_rig.ctx.dt
+    draws = np.zeros(_HDR_N)
+    draws[0] = -(top - _hdr_y_coast) * _hdr_y_rig.ctx.c_dhw / _hdr_y_rig.ctx.dt
     prog = _hdr_dc._StoreProgram(
-        _hdr_y_rig.planner, dataclasses.replace(_hdr_y_rig.ctx, tank_exo_kw=flux), _hdr_l_plan, _hdr_y_rig.tank,
+        _hdr_y_rig.planner, _hdr_y_rig.ctx, _hdr_l_plan, (_hdr_y_rig.tank[0], draws),
         (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None, np.zeros(_HDR_N))
     return float(prog.knots[-1]), prog.plan(np.ones(_HDR_N, dtype=bool))
 
@@ -2749,75 +2650,6 @@ R.check(
     and _hdr_dc.charge_refusal(
         _hdr_z_early, None, _hdr_z_rig.temps, np.minimum(_hdr_l_req, _hdr_z_rig.temps(_hdr_l_plan)[1:])) is None,
     f"{np.flatnonzero(_hdr_z_none).tolist()} {np.flatnonzero(_hdr_z_under).tolist()}",
-)
-
-
-# The combi commit's tolerance, met exactly: the committed plan ships where
-# its store falls exactly the slack further under the requirement than the
-# plan the rounds settled on, and that plan where the slack is a float
-# short. Both plans are the ones the exchange's comparison reads. The
-# slack is set inside the solve, from the two worst gaps the exchange has
-# just read and before its comparison reads the slack, because one solve's
-# gaps need not be the next solve's to the float.
-def _hdr_k_combi(short):
-    real, exchange, saved, worst, inside, slacks, plans = (
-        DhwPlanner._dhw_shortfall, _hdr_om._combi_flux_exchange, _hdr_om._COMBI_COMMIT_SLACK_K, [], [], [], [])
-
-    def slack_for(committed, last):
-        slack = committed - last
-        for _ in range(64):
-            if last + slack == committed:
-                break
-            slack = np.nextafter(slack, np.inf if last + slack < committed else -np.inf)
-        if short:
-            slack = float(np.nextafter(committed, -np.inf)) - last
-            for _ in range(64):
-                if last + slack < committed:
-                    break
-                # Step the sum; where the sum is far under ``last`` its own
-                # step rounds away in ``- last``, so step the slack instead.
-                stepped = float(np.nextafter(last + slack, -np.inf)) - last
-                slack = stepped if stepped != slack else float(np.nextafter(slack, -np.inf))
-        return slack
-
-    def spy(self, *a, **k):
-        out = real(self, *a, **k)
-        if inside:
-            worst.append(float(np.max(out[1])))
-            plans.append(np.array(a[1]))
-            if len(worst) >= 2:
-                _hdr_om._COMBI_COMMIT_SLACK_K = slack_for(worst[-2], worst[-1])
-                slacks.append(_hdr_om._COMBI_COMMIT_SLACK_K)
-        return out
-
-    def within(*a, **k):
-        inside.append(True)
-        try:
-            return exchange(*a, **k)
-        finally:
-            inside.pop()
-
-    DhwPlanner._dhw_shortfall, _hdr_om._combi_flux_exchange = spy, within
-    try:
-        got = _hdr_combi(0.5)[1]
-        return got, worst[-2], worst[-1], float(slacks[-1]), plans[-2], plans[-1]
-    finally:
-        DhwPlanner._dhw_shortfall, _hdr_om._combi_flux_exchange = real, exchange
-        _hdr_om._COMBI_COMMIT_SLACK_K = saved
-
-
-_hdr_k_at, _hdr_k_c1, _hdr_k_r1, _hdr_k_s1, _hdr_k_pc1, _hdr_k_pr1 = _hdr_k_combi(False)
-_hdr_k_under, _hdr_k_c2, _hdr_k_r2, _hdr_k_s2, _hdr_k_pc2, _hdr_k_pr2 = _hdr_k_combi(True)
-_hdr_k_parts = (
-    _hdr_k_r1 + _hdr_k_s1 == _hdr_k_c1, _hdr_k_r2 + _hdr_k_s2 < _hdr_k_c2,
-    not np.array_equal(_hdr_k_pc1, _hdr_k_pr1), np.array_equal(_hdr_k_at.out, _hdr_k_pc1),
-    not np.array_equal(_hdr_k_pc2, _hdr_k_pr2), np.array_equal(_hdr_k_under.out, _hdr_k_pr2))
-R.check(
-    "combi: the committed build ships where its store falls exactly the slack further under the "
-    "requirement than the plan the rounds settled on, and that plan ships where the slack is a float short",
-    all(_hdr_k_parts),
-    f"{_hdr_k_parts}; committed {_hdr_k_c1!r} round {_hdr_k_r1!r} slack {_hdr_k_s1!r}; "
-    f"committed {_hdr_k_c2!r} round {_hdr_k_r2!r} slack {_hdr_k_s2!r}",
 )
 
 
@@ -3428,8 +3260,8 @@ _SA_ROWS = [
     ("space-only solve", _SA_TP(dhw_enabled=False, **_SA_MOD), {}),
     ("hot-water solve", _SA_TP(dhw_enabled=True, **_SA_MOD), {}),
     ("combi hot-water store", _SA_TP(
-        dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
+        one_store=True, dhw_effectiveness=0.85, combi_potable_volume_l=40.0, buffer_tank_volume=272.0,
+        mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=272.0, **_SA_MOD), {}),
     ("buffer tank behind a valve", _SA_TP(buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {"out_c": 0.0}),
     ("two zones behind a mixing valve", _SA_TP(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {}),
@@ -3462,10 +3294,9 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"published {None if _sa_s1.published is None else np.round(_sa_s1.published[:8], 3)} shipped "
         f"{np.round(_sa_s1.space[:8], 3)} arms {_sa_s1.arms}",
     )
-# On the combi store's row the all-off arm scores lower than every descended arm, and its walk falls short of
-# its hot-water requirement. Priced beside the score (R11-D0-COMBI-DHW-BREACH-PRICE), that shortfall ranks a
-# descended arm first, so every row draws (D0-s3-02, D12). Null: unpriced, in the ranking and in the descents, the all-off lower bound ships there,
-# with the flux exchange cut at four rounds; settled, the all-off arm buys its hot water and is no longer cheap.
+# Under R12 two-ordinary-tanks combi (dhw_charge_below=0), space draws do not drain the upper
+# hot-water tank, so every row draws whether or not hot_water_breach_cost is patched to zero
+# (_better_objective breach ranking itself is tested under R11-D0-COMBI-DHW-BREACH-PRICE).
 _sa_off_rows = sorted(name for name, (*_, s1, s0) in _sa_plants.items() if not np.any(s1.space))
 _sa_cb = _sa_plants["combi hot-water store"]
 _sa_exo = _sa_om._at_exo
@@ -3474,10 +3305,10 @@ with _sa_mk.patch.object(_sa_om, "hot_water_breach_cost", lambda *_a: 0.0), \
         _sa_mk.patch.object(_sa_om, "_COMBI_EXCHANGE_ROUNDS", 4):
     _sa_cb_unpriced = _sa_solve(_sa_cb[3], _sa_cb[0])
 R.check(
-    "every row draws once the all-off arm's hot-water shortfall is priced; null: unpriced, the all-off plan ships on "
-    "the combi store's row at its lower bound (D0-s3-02)",
-    _sa_off_rows == [] and not np.any(_sa_cb_unpriced.space),
-    f"priced {_sa_off_rows}; unpriced combi draw {np.round(_sa_cb_unpriced.space[:8], 3)}",
+    "every row draws, and on the decoupled R12 combi store zeroing hot_water_breach_cost leaves the "
+    "space plan unchanged (D0-s3-02)",
+    _sa_off_rows == [] and np.allclose(_sa_cb_unpriced.space, _sa_cb[4].space),
+    f"off {_sa_off_rows}; unpriced delta {float(np.max(np.abs(_sa_cb_unpriced.space - _sa_cb[4].space)))}",
 )
 
 # Unengaged (no start price, levels unclamped) the multi-start descends on the
@@ -4271,66 +4102,6 @@ R.check(
     _sco_lo_off == [("off", "avail off", "off"), ("operand", "avail operand", "off"), ("off", "avail off", "off")],
     f"{_sco_lo_off}",
 )
-# The published share of a combi store's heat, and the baseline it prices, are the shipped plan's: its
-# own flux over its own store walk, whichever arm ships. No combi store branches in
-# production (its store needs a throttling valve, whose cap repair keeps the first
-# solve unbranched), so the branch is forced at ``_optimize_with_dhw``.
-_sco_cb_real_lo, _sco_cb_real_wl, _sco_cb_seen, _sco_cb_day = _sco_om._lowest_arm, _sco_om._within_limits, [], []
-
-
-def _sco_cb_wl(opt, h, limits, draws, *plan):
-    _sco_cb_day[:] = h, draws
-    return _sco_cb_real_wl(opt, h, limits, draws, *plan)
-
-
-def _sco_cb_lo(opt, through, branch):
-    arms = []
-
-    def share(arm):
-        """The hot-water share of ``arm``'s own flux over its own walk."""
-        h, draws = _sco_cb_day
-        return _sco_om.heat_energy.combi_dhw_fraction(
-            draws, _sco_om.combi_space_net_kw(opt.model.params.dhw_store, arm.walk[5], arm.flux, h.dt), h.dt)
-
-    def spy(*a, **k):
-        arms.append(through(*a, **k))
-        return arms[-1]
-
-    shipped = _sco_cb_real_lo(opt, spy, branch)
-    _sco_cb_seen.append((branch, np.array(shipped.walk[4]), share(shipped), [share(arm) for arm in arms]))
-    return shipped
-
-
-def _sco_cb_branched(self, h, planner):
-    return _sco_real_owd(self, _hdr_with(h, branch_descents=True), planner)
-
-
-_sco_cb_params = _sco_om.ThermalParameters(
-    dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0,
-    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0,
-    min_electrical_power=1.5, max_electrical_power=5.5)
-_sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
-_sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
-_sco_cb_out = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
-_sco_om._lowest_arm, _sco_om._within_limits, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_lo, _sco_cb_wl, _sco_cb_branched
-try:
-    _sco_cb = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_cb_params), _sco_cb_cfg).optimize(
-        inputs=solve_inputs(
-            initial_state=_sco_om.ThermalState(
-                room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
-                slab_temperature=21.0, outdoor_temperature=float(_sco_cb_out[0]), buffer_tank_temperature=45.0,
-                dhw_temperature=45.0, dhw_hours_since_legionella=20.0),
-            prices=1.3 + 0.9 * np.sin(2 * np.pi * (_SCO_STEPS - 30) / 96.0), outdoor_temps=_sco_cb_out,
-            start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
-finally:
-    _sco_om._lowest_arm, _sco_om._within_limits, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_real_lo, _sco_cb_real_wl, _sco_real_owd
-R.check(
-    "a branched combi solve publishes the hot-water share of the plan that ships, read on its own flux and walk, "
-    "where its arms' shares differ (R11-SEAM-combi-split)",
-    bool(_sco_cb_seen) and all(branch for branch, *_ in _sco_cb_seen) and len(set(_sco_cb_seen[-1][3])) > 1
-    and [_sco_cb.combi_dhw_fraction] == [share for _, tank, share, _ in _sco_cb_seen if np.array_equal(tank, _sco_cb.dhw_temp_trajectory)],
-    f"{[(share, arms) for _, _, share, arms in _sco_cb_seen]} published {_sco_cb.combi_dhw_fraction}",
-)
 _sco_flags = []
 
 
@@ -4700,7 +4471,7 @@ _cc_holds(_cc_solve(cfg={
     _cc_c.CONF_BUILDING_PRESET_ENABLED: True, _cc_c.CONF_BUILDING_STRUCTURE: "concrete_slab",
     _cc_c.CONF_BUILDING_ERA: "1980_2005", _cc_c.CONF_BUILDING_FOUNDATION: "none",
     _cc_c.CONF_UPPER_EMITTER: "floor", _cc_c.CONF_LOWER_EMITTER: "floor"}), "E1 (floor emitters, slab preset)")
-_cc_holds(_cc_solve(cfg={_cc_c.CONF_DHW_COMBI_TANK_ENABLED: True}), "K1 (combi DHW store)")
+_cc_holds(_cc_solve(cfg={_cc_c.CONF_COMBI_STORE: _cc_c.COMBI_STORE_LAYERED}), "K1 (combi DHW store)")
 
 # V3: the throttled-buffer repair lowers a cap under p_min after the Off door
 # has read the caps; with no external cap at all, such a step is off too.
@@ -6145,7 +5916,7 @@ R.check(
 _hs_rows5 = {
     "on/off compressor": ({}, {"clamp_planned_levels": True}),
     "capacity tariff": ({}, {"peak_price_per_kw": 5.0, "peak_threshold_kw": 1.0}),
-    "combi store": ({"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_combi_tank_enabled": True}, {}),
+    "combi store": ({"dhw_enabled": True, "dhw_tank_volume": 200.0, "one_store": True}, {}),
     "tank 10 L": ({"buffer_tank_volume": 10.0}, {}),
     "tank 35 L": ({"buffer_tank_volume": 35.0}, {}),
     "smart_read valve": ({"mixing_valve_mode": "smart_read"}, {}),
@@ -6170,7 +5941,7 @@ for _hs_name, (_hs_pf, _hs_cf) in _hs_rows5.items():
         _hs_z5.power_schedule == _hs_o5.power_schedule and _hs_z5.objective_value == _hs_o5.objective_value
         and _hs_z5.source_kw_schedule is None,
         _hs_name == "no valve" or sum(_hs_f5.power_schedule) <= sum(_hs_o5.power_schedule) + 1e-9,
-        _hs_p5.combi_tank_active if _hs_name == "combi store" else True,
+        _hs_p5.one_store if _hs_name == "combi store" else True,
     )
 R.check(
     "part 3b D12 rows (carry 17e604f4): on an on/off compressor, under the capacity tariff, with a combi "
@@ -6777,14 +6548,13 @@ def _ap_inputs(supply, tank, params=None):
     hass = FakeHass({"sensor.sup": FakeState(supply[0], attributes={"unit_of_measurement": supply[1]}),
                      "sensor.tank": FakeState(tank[0], attributes={"unit_of_measurement": tank[1]})})
     reader = _ApReader(hass, {"heat_pump_supply_temp_entity": "sensor.sup", "dhw_temp_entity": "sensor.tank"})
-    return _ds_mod.approach_inputs(reader, params or SimpleNamespace(combi_tank_active=False))
+    return _ds_mod.approach_inputs(reader)
 
 
 _ap_hass = FakeHass({"sensor.sup": FakeState("30.0", attributes={"unit_of_measurement": "°C"})})
 _ap_hass.states.get("sensor.sup").last_updated = _DS_T0
 _ap_hass.states.get("sensor.sup").last_reported = _DS_T0 + timedelta(minutes=1)
-_ap_seen = _ds_mod.approach_inputs(_ApReader(_ap_hass, {"heat_pump_supply_temp_entity": "sensor.sup"}),
-                                   SimpleNamespace(combi_tank_active=False))
+_ap_seen = _ds_mod.approach_inputs(_ApReader(_ap_hass, {"heat_pump_supply_temp_entity": "sensor.sup"}))
 _ap_quiet = _ap_inputs(("30.0", "°C"), ("45.0", "°C"))
 R.check(
     "a source seen re-reporting reads as polling and one that reports on change does not; an unconfigured DHW probe "
@@ -6803,18 +6573,10 @@ R.check(
 )
 
 
-def _ap_params(volume, preset):
-    return _DspTP(dhw_combi_tank_enabled=True, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=volume,
-                  combi_dhw_effectiveness=preset.effectiveness, combi_potable_volume_l=preset.potable_volume_l)
-
-
-_ap_combi = {key: (_ap_inputs(("30.0", "°C"), ("45.0", "°C"), _ap_params(750.0, p))["combi"],
-                   _ap_inputs(("30.0", "°C"), ("45.0", "°C"), _ap_params(35.0, p))["combi"])
-             for key, p in _AP_PRESETS.items()}
 R.check(
-    "each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset "
-    "with no buffer store reads as the reference",
-    _ap_combi == dict.fromkeys(_AP_PRESETS, (True, False)), str(_ap_combi),
+    "R12-OWNER-COMBI-LAYERED: approach_inputs reads supply and tank directly without a combi bypass",
+    set(_ap_quiet) == {"supply_c", "supply_age_min", "supply_polls", "tank_c", "tank_age_min", "tank_polls"},
+    str(_ap_quiet),
 )
 
 
@@ -6892,14 +6654,13 @@ R.check(
     len(_hp_dr.dhw_cop) == 96 and _hp_dr.dhw_cop == [float(c) for c in _hp_prof],
     f"{_hp_dr.dhw_cop[:3]} vs {list(_hp_prof[:3])}",
 )
-_hp_combi = _hp_solve(dhw_enabled=True, dhw_combi_tank_enabled=True, combi_potable_volume_l=2.0, mixing_valve_mode="manual", buffer_tank_volume=300.0)[1]
+_hp_combi = _hp_solve(dhw_enabled=True, one_store=True, combi_potable_volume_l=2.0, mixing_valve_mode="manual", buffer_tank_volume=151.0, dhw_tank_volume=151.0)[1]
 R.check(
-    "no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)",
+    "no hot-water channel publishes no hot-water COP; a two-tank combi store publishes its own (#4167, R12-OWNER-COMBI-LAYERED)",
     _hp_np and _hp_cases["nameplate law"][1].dhw_cop == []
-    and _hp.dhw_cops(None, np.zeros(4), None, np.full(5, 50.0), 0.3) == []
-    and _hp.dhw_cops(None, np.zeros(4), None, None, None) == []
-    and _hp_combi.combi_dhw_fraction is not None and _hp_combi.dhw_cop == [] and len(_hp_combi.space_cop) == 96,
-    f"{_hp_cases['nameplate law'][1].dhw_cop[:2]} combi={_hp_combi.combi_dhw_fraction} {_hp_combi.dhw_cop[:2]}",
+    and _hp.dhw_cops(None, np.zeros(4), None, None) == []
+    and len(_hp_combi.dhw_cop) == 96 and len(_hp_combi.space_cop) == 96,
+    f"{_hp_cases['nameplate law'][1].dhw_cop[:2]} combi={len(_hp_combi.dhw_cop)} {len(_hp_combi.space_cop)}",
 )
 R.check(
     "a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)",
@@ -6912,7 +6673,7 @@ _hp_dplan = _HpDhwPlanner(_hp_dm, _DspCfg(horizon_hours=24, time_step_minutes=15
 R.check(
     "a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)",
     len(_hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(4), [None] * 4, np.full(4, 40.0))) == 4
-    and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0), None)) == 4,
+    and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0))) == 4,
     "",
 )
 
@@ -7083,7 +6844,7 @@ for _hpx_bits in _hpx_it.product((0, 1), repeat=len(_hpx_reach)):
                 if not _seen or _seen[0] != (_f, _hpx_sp[_i]):
                     _hpx_disagree.append((_hpx_bits, _hpx_s, _hpx_d, _hpx_h, _i))
             _hpx_dh = _hp.dhw_cops(_HpDhwPlanner(_hpx_m, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None),
-                                   _hpx_out, _hpx_fc, _hpx_dhw_t, None) if _hpx_m.params.dhw_enabled else []
+                                   _hpx_out, _hpx_fc, _hpx_dhw_t) if _hpx_m.params.dhw_enabled else []
             _hpx_cells[(_hpx_bits, _hpx_s, _hpx_d, _hpx_h)] = (
                 _hpx_sp, _hp.space_cops(_hpx_m, _hpx_out, _hpx_hs, _hpx_buf + 5.0), _hpx_dh)
 _hpx_ax = {a["id"]: j for j, a in enumerate(_hpx_reach)}
@@ -7377,10 +7138,16 @@ R.check(
 
 def _bp_solve(plant, priced=True, serve=True):
     """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
-    its hot-water shortfall as priced, and the published tank trajectory. ``priced=False`` zeroes the price,
-    ``serve=False`` leaves the miss out of the space solves' own price."""
-    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
-        min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
+    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
+    _bp_fields = {f.name for f in _sa_dc.fields(_dsp_om.ThermalParameters)}
+    if set(plant) <= _bp_fields:
+        params = _dsp_om.ThermalParameters(
+            min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)
+    else:
+        params = _sa_dc.replace(
+            _dsp_om.ThermalParameters.from_config({"dhw_enabled": True, "dhw_tank_volume": 200.0, **plant}),
+            min_electrical_power=0.53, max_electrical_power=3.0, dhw_windows=[], cop_flow_carnot=False)
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(params),
         _dsp_om.OptimizationConfig(clamp_planned_levels=True))
     n, real_lo, real_owd, calls = opt.config.n_steps, _dsp_om._lowest_arm, opt._optimize_with_dhw, []
     prices, cost_of = 0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n), _dsp_om.hot_water_breach_cost
@@ -7404,50 +7171,20 @@ def _bp_solve(plant, priced=True, serve=True):
     return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
 
 
-_bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
-             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
-_bp_cr1 = _bp_solve(_bp_combi, serve=False)[2]
-_bp_sv = _bp_solve(_bp_combi)[2]
-R.check("the same house is served in full once the space solve prices the miss", _bp_sv.dhw_breach_cost == 0.0, repr(_bp_sv.dhw_breach_cost))
-
-
-def _bp_hold(serve=True, better=None, combi=True):
-    """#4183 on two floors at -10 C with two price peaks, using a 750 l combi store or separate tank.
-    Returns ``(objective, priced hot-water miss)`` for the fixed-valve and hold plans, plus whether the hold plan ships.
-    ``serve=False`` leaves the miss unpriced; ``better`` replaces plan ranking."""
-    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
-        two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
-        cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0, dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=0.85)),
-        _dsp_om.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
-    hours, sides, real, at_exo = np.arange(96) / 4, [], _dsp_om._better_objective, _dsp_om._at_exo
-
-    def ranked(left, right):
-        if isinstance(right, _dsp_om.OptimizationResult):
-            sides.extend((r.objective_value, r.dhw_breach_cost) for r in (left, right))
-            return (better or real)(left, right)
-        return real(left, right)
-    prices = np.select([hours < 5, (hours >= 7) & (hours < 10), (hours >= 16) & (hours < 20)], [0.9, 4.8, 7.4], 1.8)
-    state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
-                                 buffer_tank_temperature=35.0, dhw_temperature=45.0, outdoor_temperature=-10.0)
-    with _sa_mk.patch.object(_dsp_om, "_better_objective", ranked), \
-            _sa_mk.patch.object(_dsp_om, "_at_exo", at_exo if serve else lambda exo, _price, *rest: at_exo(exo, None, *rest)):
-        plan = opt.optimize(inputs=solve_inputs(initial_state=state, prices=prices, outdoor_temps=np.full(96, -10.0), start_time=datetime(2026, 1, 15)))
-    return sides, bool(plan.valve_target_schedule)
-
-
-_bp_wins, _bp_missing = _bp_hold(), _bp_hold(serve=False)
-_bp_cheap = _bp_hold(serve=False, better=lambda left, right: right if right.objective_value < left.objective_value - 1e-9 else left)
+# R12 two-tank layered combi decouples space valve holds from upper hot water: both arms match and stay held.
+_bp_combi = {"combi_store": "layered", "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+_bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
+_bp_c0, _bp_s0, _bp_cr0 = _bp_solve(_bp_combi, priced=False)
 R.check(
-    "a valve the plan may write holds a combi store for the peak where that is cheaper, no hot water missed either way",
-    _bp_wins[1] and len(_bp_wins[0]) == 2 and _bp_wins[0][1][0] < 0.95 * _bp_wins[0][0][0] and [miss for _, miss in _bp_wins[0]] == [0.0, 0.0], repr(_bp_wins))
-_bp_own = _bp_hold(combi=False)
-R.check(
-    "and the buffer of a house with a hot-water tank of its own, for the same hot water",
-    _bp_own[1] and len(_bp_own[0]) == 2 and _bp_own[0][1][0] < _bp_own[0][0][0] and abs(_bp_own[0][1][1] - _bp_own[0][0][1]) < 1e-6, repr(_bp_own))
-R.check(
-    "the cheaper of the two that misses more hot water does not ship (null: ranked on cost alone it does)",
-    not _bp_missing[1] and _bp_cheap[1] and len(_bp_missing[0]) == 2 and _bp_missing[0][1][0] < _bp_missing[0][0][0]
-    and _bp_missing[0][1][1] > 1.01 * _bp_missing[0][0][1], repr((_bp_missing, _bp_cheap)))
+    "combi store at 0 C: R12 two-tank arms hold hot water and stay byte-identical priced and unpriced",
+    len(_bp_c1) >= 2 and all(s <= 0.05 for _, s in _bp_c1)
+    and bool(_bp_s1) and bool(_bp_s0)
+    and np.asarray(_bp_cr1.power_schedule).tobytes() == np.asarray(_bp_cr0.power_schedule).tobytes()
+    and np.asarray(_bp_cr1.dhw_power_schedule).tobytes() == np.asarray(_bp_cr0.dhw_power_schedule).tobytes()
+    and _bp_cr1.objective_value == _bp_cr0.objective_value,
+    f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
+)
 
 # The D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement. There the
 # price adds 0.0, and the plan is byte-identical priced and unpriced. The rows: a separate store with and
@@ -7534,13 +7271,21 @@ R.check(
     and _dsp_om._better_objective(_bp_holds, _bp_cheap) is _bp_holds,
 )
 
-# The result publishes the shipped walk's priced shortfall beside its objective: the combi plan's, which
-# falls 14.988 K under, and 0.0 on each row whose walk holds and on a space-only solve.
+# Result publishes the walk's priced shortfall: positive on a cold under-powered tank, 0.0 where every row holds.
+_bp_short_o = _dsp_om.HeatPumpOptimizer(
+    _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        min_electrical_power=0.4, max_electrical_power=0.55, dhw_enabled=True, dhw_tank_volume=200.0)),
+    _dsp_om.OptimizationConfig(clamp_planned_levels=True))
+_bp_short_n = _bp_short_o.config.n_steps
+_bp_short_r = _bp_short_o.optimize(inputs=solve_inputs(
+    initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0, dhw_temperature=30.0),
+    prices=0.2 + 0.1 * np.sin(np.arange(_bp_short_n) * 4 * np.pi / _bp_short_n),
+    outdoor_temps=np.full(_bp_short_n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc)))
 R.check(
-    "the result carries its walk's priced hot-water shortfall: positive on the breaching combi plan, 0.0 where "
+    "the result carries its walk's priced hot-water shortfall: positive on a breaching hot-water plan, 0.0 where "
     "every step holds and off a hot-water solve",
-    _bp_cr1.dhw_breach_cost > 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0, 0.0],
-    f"combi {_bp_cr1.dhw_breach_cost} held {_bp_held}",
+    _bp_short_r.dhw_breach_cost > 0.0 and _bp_cr1.dhw_breach_cost == 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0, 0.0],
+    f"breaching {_bp_short_r.dhw_breach_cost} combi {_bp_cr1.dhw_breach_cost} held {_bp_held}",
 )
 
 
@@ -9142,7 +8887,7 @@ _rsp_cb_rows = []
 for _rsp_cb_mode in (_rsp_mv.MODE_MANUAL, _rsp_mv.MODE_SMART_READ, _rsp_mv.MODE_SMART_WRITE):
     _rsp_cb_1z_p = _DspTP.from_config({
         "mixing_valve_mode": _rsp_cb_mode, "buffer_tank_volume": 200.0,
-        "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+        "dhw_enabled": True, "combi_store": "layered",
     })
     _rsp_cb_2z_p = _rsp_replace(_rsp_cb_1z_p, two_zone_enabled=True)
     _rsp_cb_1z_opt = _DspOpt(_DspTM(_rsp_cb_1z_p), _rsp_cfg)
@@ -9163,12 +8908,13 @@ for _rsp_cb_mode in (_rsp_mv.MODE_MANUAL, _rsp_mv.MODE_SMART_READ, _rsp_mv.MODE_
     )
     _rsp_cb_rows.append((
         _rsp_cb_mode, _rsp_cb_1z_p.two_zone_enabled, _rsp_cb_2z_p.two_zone_enabled,
-        _rsp_cb_1z_p.dhw_store.combi, _rsp_cb_2z_p.dhw_store.combi,
-        _rsp_cb_gap_1z, _rsp_cb_gap_2z, 10.0 * _rsp_cb_1z_p.buffer_tank_thermal_mass,
+        _rsp_cb_1z_p.one_store, _rsp_cb_2z_p.one_store,
+        _rsp_cb_gap_1z, _rsp_cb_gap_2z,
+        10.0 * (_rsp_cb_1z_p.buffer_tank_thermal_mass + _rsp_cb_1z_p.dhw_store.capacity_kwh_per_c),
         _rsp_cb_dc_1z, _rsp_cb_dc_2z,
     ))
 R.check(
-    "#4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count",
+    "#4660: single-zone valved combi store matches two-zone stored gap and deferred cost (two disjoint tanks)",
     all(
         tz1 is False and tz2 is True and c1 is True and c2 is True
         and abs(g1 - g2) < 1e-9 and abs(g1 - want) < 1e-9 and abs(d1 - d2) < 1e-9
@@ -10330,7 +10076,7 @@ def _mx_config(cell, flat):
         cfg.update(_MX_TWO, two_zone_mode="on")
     cfg["dhw_enabled"] = cell["water"] != "none"
     if cell["water"] == "combi":
-        cfg.update(dhw_combi_tank_enabled=True, dhw_combi_tank_type="custom")
+        cfg.update(combi_store="layered", dhw_combi_tank_type="custom")
     if cell["second"] == "wood":
         cfg.update(wood_furnace_enabled=True, wood_price_sek_m3=900.0, external_heat_detection_enabled=True)
     elif cell["second"] == "hybrid":

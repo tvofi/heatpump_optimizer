@@ -15,7 +15,13 @@ from weakref import WeakKeyDictionary
 from homeassistant.helpers import issue_registry as ir
 
 from . import plan_breach
-from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from .const import (
+    COMBI_STORE_UNASKED,
+    DOMAIN,
+    ISSUE_COMBI_STORE_LAYERED,
+    MODE_AUTO,
+    MODE_ECONOMY,
+)
 from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
@@ -197,3 +203,20 @@ def log_price_recovered(cycles: int | None, bridged: bool) -> None:
         _LOGGER.info("Tibber prices recovered after %d failed cycle(s)", cycles)
     else:
         _LOGGER.debug("Tibber prices recovered after %d failed cycle(s)", cycles)
+
+
+def sync_combi_store_issue(
+    hass: Any, entry: HeatPumpOptimizerConfigEntry | None, one_store: bool, combi_store: Any
+) -> None:
+    """Raise or clear the persistent combi-store migration notice for ``entry``."""
+    entry_id = getattr(entry, "entry_id", None)
+    set_issue(
+        hass,
+        ISSUE_COMBI_STORE_LAYERED,
+        bool(one_store and combi_store == COMBI_STORE_UNASKED),
+        fixable=True,
+        persistent=True,
+        data={"entry_id": entry_id} if entry_id is not None else None,
+        entry_id=entry_id,
+    )
+

@@ -103,7 +103,7 @@ OPTION_AXIS_KEYS: dict[str, tuple[str, ...]] = {
     "heat_curve_target_kind": (const.CONF_HEAT_CURVE_TARGET_KIND,),
     "mixing_valve_mode": (const.CONF_MIXING_VALVE_MODE,),
     "valve_write_target": (const.CONF_MIXING_VALVE_WRITE_TARGET_KIND,),
-    "combi_tank": (const.CONF_DHW_COMBI_TANK_TYPE,),
+    "combi_tank": (const.CONF_COMBI_STORE, const.CONF_DHW_COMBI_TANK_TYPE),
     "two_zone_mode": (const.CONF_TWO_ZONE_MODE,),
     "space_setpoint_unit": (const.CONF_SPACE_SETPOINT_UNIT,),
     "wood_type": (const.CONF_WOOD_TYPE,),
@@ -394,8 +394,8 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
     ):
         want[const.CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
 
-    if cfg.get(const.CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
-        want[const.CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+    if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
+        want[const.CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
 
     layout = cfg.get(const.CONF_TOPOLOGY_LAYOUT)
     if layout is not None:

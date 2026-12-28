@@ -19,11 +19,18 @@ from homeassistant.helpers import selector
 
 from . import scenario_offer
 from .const import (
+    COMBI_CHARGE_BELOW_UNIFORM,
+    COMBI_STORE_LAYERED,
+    COMBI_STORE_MODES,
+    COMBI_STORE_UNIFORM,
+    CONF_COMBI_CHARGE_BELOW,
+    CONF_COMBI_STORE,
     CONF_SCENARIO_CURRENCY_FACTOR,
     CONF_SCENARIO_ENTITY,
     CONF_SCENARIO_SAVINGS_ENABLED,
     CONF_SCENARIO_SOURCE,
     DEFAULT_SCENARIO_CURRENCY_FACTOR,
+    ISSUE_COMBI_STORE_LAYERED,
     SCENARIO_SOURCE_EXTERNAL,
     finite_float,
 )
@@ -88,15 +95,12 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
         if errors:
             return errors
         if entry is not None:
-            new_opts = {
-                **(getattr(entry, "options", {}) or {}),
+            await _save_and_reload(self.hass, entry, {
                 CONF_SCENARIO_SAVINGS_ENABLED: True,
                 CONF_SCENARIO_SOURCE: SCENARIO_SOURCE_EXTERNAL,
                 CONF_SCENARIO_ENTITY: entity_id,
                 CONF_SCENARIO_CURRENCY_FACTOR: float(factor),
-            }
-            self.hass.config_entries.async_update_entry(entry, options=new_opts)
-            await self.hass.config_entries.async_reload(entry.entry_id)
+            })
         await scenario_offer.async_mark_accepted(self.hass, connect=True)
         clear_issue(self.hass, scenario_offer.ISSUE_EXTERNAL_OFFER)
         return {}
@@ -152,6 +156,59 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
         )
 
 
+async def _save_and_reload(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, updates: dict[str, Any]
+) -> None:
+    """Merge ``updates`` into ``entry.options`` and reload the config entry."""
+    new_opts = {**(getattr(entry, "options", {}) or {}), **updates}
+    hass.config_entries.async_update_entry(entry, options=new_opts)
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+class CombiStoreRepairFlow(RepairsFlow):
+    """Ask the owner of a migrated combi store whether its top is clearly warmer than its bottom."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        return await self.async_step_confirm(user_input)
+
+    async def async_step_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        entry = scenario_offer.target_hpo_entry(self.hass, self.data)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            choice = user_input.get(CONF_COMBI_STORE)
+            if choice not in COMBI_STORE_MODES:
+                errors[CONF_COMBI_STORE] = "combi_store_invalid"
+            else:
+                charge_below = COMBI_CHARGE_BELOW_UNIFORM if choice == COMBI_STORE_UNIFORM else 0.0
+                if entry is not None:
+                    await _save_and_reload(self.hass, entry, {
+                        CONF_COMBI_STORE: choice,
+                        CONF_COMBI_CHARGE_BELOW: charge_below,
+                    })
+                clear_issue(self.hass, ISSUE_COMBI_STORE_LAYERED, entry.entry_id if entry is not None else None)
+                return self.async_create_entry(data={})
+        default = (user_input or {}).get(CONF_COMBI_STORE, COMBI_STORE_LAYERED)
+        return self.async_show_form(
+            step_id="confirm",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_COMBI_STORE, default=default): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=list(COMBI_STORE_MODES),
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                            translation_key="combi_store_answer",
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
+
 async def async_create_fix_flow(
     hass: HomeAssistant,
     issue_id: str,
@@ -159,6 +216,8 @@ async def async_create_fix_flow(
 ) -> RepairsFlow:
     if issue_id == ISSUE_DHW:
         return DhwSetpointRepairFlow()
+    if issue_id == ISSUE_COMBI_STORE_LAYERED:
+        return CombiStoreRepairFlow()
     if issue_id == "scenario_external_offer":
         return ScenarioExternalOfferRepairFlow()
     if issue_id == ISSUE_SPACE:
