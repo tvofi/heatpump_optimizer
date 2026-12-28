@@ -1,0 +1,33 @@
+=== Defect 1: coordinator.py:4486 _update_external_heat_detection ===
+Signature: (self, reader: 'InputReader | None' = None) -> 'None'
+Provenance (_live_reader count in _update_external_heat_detection):
+  origin/main: 1
+  4415064ab4: 1
+  bd8a6dacd5: 1
+  90823840bc: 1
+  ee96147bce: 0
+  HEAD: 0
+Runtime repro (calling c._update_external_heat_detection() with default reader=None):
+  REPRODUCED: AttributeError: 'NoneType' object has no attribute 'read'
+
+=== Defect 2: dhw_charges.py:203 & 655 duplicate hold_steps ===
+Provenance (def hold_steps count in dhw_charges.py):
+  origin/main: 0
+  4415064ab4: 1
+  bd8a6dacd5: 1
+  90823840bc: 2
+  ee96147bce: 0
+  HEAD: 2
+Line 203 (from 4415064ab4): return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+Line 655 (from bd8a6dacd5): return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.combi else 0
+Runtime repro:
+  hold_steps(limited=False, combi=True): 2
+  hold_steps(limited=True, combi=False): 0
+
+=== Note: emitter_evidence.py:293 load() position bounds ===
+  loaded position=99.0 -> 1.0 index= 10
+  loaded position=-5.0 -> 0.0 index= 0
+
+=== AST duplicate top-level def/class scan across custom_components/heatpump_optimizer/ ===
+  Non-overload duplicate: custom_components/heatpump_optimizer/dhw_charges.py: hold_steps lines 203 and 655
+  (@overload pairs only: const.py finite_float, pv.py covered_share, pv.py paid_price)

@@ -1,0 +1,24 @@
+head: e4261c786f00a360a6ae8411ae711f7bcc11da11
+base: b1664ef07e3fa44f15db86339a46a1a063e71bfd
+merge_base: 4b559714ef6ed1d2aa1876036241ed89a947bfb3
+merge-tree --write-tree origin/main HEAD: 861d130ba8ef841f2e6a03d3b63752a6fa9d4714 (rc=0)
+VERSION / manifest.json / RELEASE_NOTES.md heading (## v11.3.2): untouched vs origin/main
+git diff --check ba7b69f92e^1..e4261c786f00a360a6ae8411ae711f7bcc11da11: clean (0 lines)
+dev/governance/roles/ diff (merge-base...origin/main): empty
+tests/features_frozen_budgets.json: lines=105459, tests/features.py=105457
+tests/structure.py: STRUCTURE RATCHET PASSED (25/25 metrics ok; class_excess_loc 15207, max_class_loc 6517, module_excess_loc 19503, coordinator_multiassigned_attrs 87, seam_cut_total 397)
+tests/guard_pins.py: ALL 670 GUARD PIN CHECKS PASSED (rc=0)
+tests/plan_view.py: plan reason codes, price provenance and slot energy OK (rc=0)
+tests/card_drift.mjs: card_drift: 49 state(s) moved and claimed, 1 identical (rc=0)
+tests/closure.py no-copies: closure: no test file defines a symbol production also defines (rc=0)
+tests/env_drift.py --claims-only: claims hygiene: origin/main ok (rc=0)
+dev/audit/harnesses/r12_emitter_coverage.py: RESULT levels=236 unplaced=0 unit=count (rc=0)
+tools/audit/archscore/metrics/card.py: card_dead_definitions=0 card_clone_copies=38 card_rule_copies=12
+tools/pr/ci_predict.py --base origin/main --only mutants: no red predicted against 4b559714ef6e
+tools/pr/ci_predict.py --base origin/main --only under-scoped: no red predicted against 4b559714ef6e
+tools/pr/ci_predict.py --base origin/main --only orphans: no red predicted against 4b559714ef6e
+tools/pr/ci_predict.py --base origin/main --only layout: no red predicted against 4b559714ef6e
+tools/pr/ci_predict.py --base origin/main --only privacy: no red predicted against 4b559714ef6e
+tests/typing_ruler.py --mypy (mypy 2.4.1, homeassistant-stubs 2026.9.3): 4 of 12 typing-ruler checks FAILED (errors 0->9: coordinator.py 8, dhw_charges.py 1; arg-type +2, no-redef +1, union-attr +6; type_ignores 0)
+Not run to completion: tests/card.mjs (timed out under concurrent host load), ci_predict.py wiring/agreement/no-recording/left-inert/inert-siblings (cancelled after privacy passed), GATE_SCOPE=auto tests/run.sh (not run in full under concurrent host load), r12_charge_flag.py, r12_emitter_null.py, r12_emitter_rows.py, tests/entities.py, tests/features*.py
+Visual check (committed P17 PNGs + docs/img/card/process-card-light.png): inspected process-card-light.png, two-tank-joined-buffer-bottom.png, circulation-every-part.png, every-part-dark.png, every-part-phone.png; .pv-laddomat frame and delta text removed, circulation pump pipe connects vertically, dark/mobile match baseline.

@@ -1,0 +1,111 @@
+commit ba7b69f92ef524468937d3bd5febb9bc5264544f
+Merge: 90823840bc ee96147bce
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 13:15:08 2026 +0000
+
+    Merge commit 'refs/tmp/pr4951-live' into HEAD
+    
+    # Conflicts:
+    #       custom_components/heatpump_optimizer/coordinator.py
+    #       custom_components/heatpump_optimizer/thermal_model.py
+    #       dev/audit/harnesses/features_freeze.py
+    #       tests/features.py
+    #       tests/features_frozen_budgets.json
+    #       tests/features_model.py
+    #       tests/guard_pins.py
+    #       tests/plants.py
+    #       tests/structure_budgets.json
+
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/coordinator.py
+index ad67e98b93..0d31528806 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -3762,14 +3762,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         if self._mode != MODE_OFF and (override := self._manual_override) is not None:
+             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+             row = apply_fixed_pin(row, override.judge_now(
+-<<<<<<< 90823840bc (Merge commit 'refs/tmp/pr4970-r8' into HEAD)
+                 plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
+-                state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,
+-=======
+-                plan_step_start(now), ctx._opt_config.dt_hours, self._delivered_floor(now),
+-                pump_schedule.zone_temps(state, params.two_zone_enabled),
+                 store_short_of_tap(params, state.dhw_temperature) if params.dhw_enabled else None,
+->>>>>>> ee96147bce (Merge commit 'd76960286e82520899d79aaf98c87ce7e51b7624' into fix/r12-batch-h-v1131)
+             ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
+         p_max = self._thermal_model.params.max_electrical_power
+         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
+@@ -4488,17 +4482,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx = getattr(self, "_ctx", self)
+         params = ctx._thermal_params
+         state = ctx._current_state
+-<<<<<<< 90823840bc (Merge commit 'refs/tmp/pr4970-r8' into HEAD)
+         return max(0.0, float(params.house_heat_loss_base * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))
+     def _update_external_heat_detection(self, reader: InputReader | None = None) -> None:
+-=======
+-        if params.two_zone_enabled:
+-            u = float(params.upper_floor_heat_loss + params.lower_floor_heat_loss_learned)
+-        else:
+-            u = float(params.heat_loss_coefficient)
+-        return max(0.0, float(u * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))
+-    def _update_external_heat_detection(self, reader: InputReader) -> None:
+->>>>>>> ee96147bce (Merge commit 'd76960286e82520899d79aaf98c87ce7e51b7624' into fix/r12-batch-h-v1131)
+         """Fold this interval's observation into the external-heat detector."""
+         ctx = getattr(self, "_ctx", self)
+         self._external_heat.config = self._external_heat_config()
+@@ -6553,11 +6538,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)
+         kind = ctx._config.mixing_valve_write_target_kind
+         if log_held(self, "valve_flow_needs_two_zone",
+-<<<<<<< 90823840bc (Merge commit 'refs/tmp/pr4970-r8' into HEAD)
+-                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.several_zones,
+-=======
+-                    mixing_valve.flow_needs_two_zone(kind, params.two_zone_enabled),
+->>>>>>> ee96147bce (Merge commit 'd76960286e82520899d79aaf98c87ce7e51b7624' into fix/r12-batch-h-v1131)
++                    mixing_valve.flow_needs_two_zone(kind, params.several_zones),
+                     "mixing_valve_write_target_kind=flow needs two-zone"):
+             return False
+         if kind == mixing_valve.WRITE_TARGET_FLOW:
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/thermal_model.py
+index f1eeb52d86..2df81dc0bc 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -1143,14 +1143,10 @@ class ThermalParameters:
+         # an unknown string would silently fall through to the unthrottled
+         # branch and the user would see no valve behaviour with no explanation.
+         mode = config.get(const.CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE)
+-<<<<<<< 90823840bc (Merge commit 'refs/tmp/pr4970-r8' into HEAD)
+         values["mixing_valve_mode"] = (
+             mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
+         )
+         values["valve_write_configured"] = bool(config.get(const.CONF_MIXING_VALVE_WRITE_ENTITY))
+-=======
+-        values["mixing_valve_mode"] = mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
+->>>>>>> ee96147bce (Merge commit 'd76960286e82520899d79aaf98c87ce7e51b7624' into fix/r12-batch-h-v1131)
+         values["mixing_valve_target"] = parsed.mixing_valve_target
+         values["buffer_max_temp"] = parsed.buffer_max_temperature
+         values["comfort_ceiling"] = parsed.max_temperature
+@@ -2201,7 +2197,6 @@ class DhwStore:
+         return space_net_kw if self.combi else None
+ 
+ 
+-<<<<<<< 90823840bc (Merge commit 'refs/tmp/pr4970-r8' into HEAD)
+ class StepEnd(NamedTuple):
+     """Where a store that also feeds the rooms ends a step: at ``bare_c`` without the hot-water charge, ``k_per_kw`` higher for each kW
+     of it. The rooms can take several K within a step, so a limit read at the start refused heat the store had room for."""
+@@ -2242,11 +2237,11 @@ def _combi_net_kw(store: DhwStore, temp: float, draw_nominal_kw: float, dt_hours
+     """A hot-water charge less the draw debited at the tap, held to what the store has over ``dt_hours`` (``combi_net_floored_kw``)."""
+     draw = draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
+     return float(combi_net_floored_kw(store, temp, charge_kw - draw, dt_hours))
+-=======
++
++
+ def store_short_of_tap(params: Any, store_c: float, tap_c: float | None = None) -> bool:
+     """Whether the hot-water store at ``store_c`` is too cold to deliver ``tap_c``, the configured minimum when omitted; never with no hot water."""
+     return bool(params.dhw_enabled and store_c < params.dhw_store.store_temp_for_tap(params.dhw_min_temp if tap_c is None else tap_c))
+->>>>>>> ee96147bce (Merge commit 'd76960286e82520899d79aaf98c87ce7e51b7624' into fix/r12-batch-h-v1131)
+ 
+ 
+ def combi_store_of(p: ThermalParameters) -> DhwStore | None:

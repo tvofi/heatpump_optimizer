@@ -1,0 +1,86 @@
+commit 90823840bc8fd1baa63f81e7f1e7ecf107ef19ca
+Merge: 4415064ab4 bd8a6dacd5
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 28 13:14:41 2026 +0000
+
+    Merge commit 'refs/tmp/pr4970-r8' into HEAD
+    
+    # Conflicts:
+    #       custom_components/heatpump_optimizer/coordinator.py
+    #       custom_components/heatpump_optimizer/dhw_charges.py
+    #       custom_components/heatpump_optimizer/strings.json
+    #       custom_components/heatpump_optimizer/thermal_model.py
+    #       custom_components/heatpump_optimizer/translations/da.json
+    #       custom_components/heatpump_optimizer/translations/de.json
+    #       custom_components/heatpump_optimizer/translations/en.json
+    #       custom_components/heatpump_optimizer/translations/fi.json
+    #       custom_components/heatpump_optimizer/translations/nb.json
+    #       custom_components/heatpump_optimizer/translations/sv.json
+    #       tests/closures.json
+    #       tests/golden/claimed_drift.txt
+    #       tests/structure_budgets.json
+
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/dhw_charges.py
+index 0454076f6d..a6bf9cd7f9 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -19,12 +19,8 @@ from __future__ import annotations
+ import math
+ import pickle
+ import time
+-<<<<<<< 4415064ab4 (test(features_model): read buffer_loss_kw from valve_store after re-export drop (#4952))
+-from dataclasses import dataclass, replace
+-=======
+ from collections.abc import Sequence
+-from dataclasses import replace
+->>>>>>> bd8a6dacd5 (test(mutation): pin 20 killed mutants for Batch M (#4970))
++from dataclasses import dataclass, replace
+ from functools import partial
+ from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+ from weakref import WeakKeyDictionary
+@@ -32,21 +28,13 @@ from weakref import WeakKeyDictionary
+ import numpy as np
+ 
+ from . import runs
+-<<<<<<< 4415064ab4 (test(features_model): read buffer_loss_kw from valve_store after re-export drop (#4952))
+-from .const import DHW_LEGIONELLA_HOLD_MINUTES
+-=======
+ from .const import CREDIT_HOLD_MARGIN_K, DHW_LEGIONELLA_HOLD_MINUTES
+->>>>>>> bd8a6dacd5 (test(mutation): pin 20 killed mutants for Batch M (#4970))
+ from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
+ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
+ 
+ if TYPE_CHECKING:
+     from .dhw_planner import DhwPlanner, _DhwPlanContext
+-<<<<<<< 4415064ab4 (test(features_model): read buffer_loss_kw from valve_store after re-export drop (#4952))
+     from .thermal_model import DhwStore, ThermalModel, ThermalParameters, WeatherSeries
+-=======
+-    from .thermal_model import DhwStore, ThermalModel, WeatherSeries
+->>>>>>> bd8a6dacd5 (test(mutation): pin 20 killed mutants for Batch M (#4970))
+ 
+ 
+ #: How far under a floor a tank may read and still hold it, K: the planners'
+@@ -605,7 +593,6 @@ def planned_tank(
+     return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)
+ 
+ 
+-<<<<<<< 4415064ab4 (test(features_model): read buffer_loss_kw from valve_store after re-export drop (#4952))
+ def combi_initial_state(params: ThermalParameters, state: Any) -> Any:
+     """Unify a combi store's two initial temperature fields onto the buffer node."""
+     if params.combi_tank_active and state.dhw_temperature != state.buffer_tank_temperature:
+@@ -663,7 +650,8 @@ def combi_shortfall_steps(
+             break
+         space, status, _ = space_of(dhw, space)
+     return space, dhw, status, space_of
+-=======
++
++
+ def hold_steps(store: DhwStore, dt: float) -> int:
+     """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
+     which the heating draws down within the hour."""
+@@ -679,4 +667,3 @@ def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt:
+         if run >= wanted:
+             return True
+     return False
+->>>>>>> bd8a6dacd5 (test(mutation): pin 20 killed mutants for Batch M (#4970))
