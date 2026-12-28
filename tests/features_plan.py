@@ -7171,7 +7171,8 @@ def _bp_solve(plant, priced=True, serve=True):
 
 # R12 two-tank layered combi decouples space valve holds from upper hot water: both arms match and stay held.
 _bp_combi = {"combi_store": "layered", "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
-             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write",
+             "mixing_valve_write_entity": "number.valve", "mixing_valve_write_target_kind": "flow"}
 _bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
 _bp_c0, _bp_s0, _bp_cr0 = _bp_solve(_bp_combi, priced=False)
 R.check(

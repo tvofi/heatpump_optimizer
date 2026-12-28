@@ -392,7 +392,7 @@ def shortened_solves(R, make_coord):
 
     def _fresh(flat=False):
         fresh = _quiet(make_coord(flat))
-        fresh._optimization_result = plan
+        fresh._pipeline.hub.result = plan
         return fresh
 
     kills5 = ["kill"] * 5
@@ -409,7 +409,7 @@ def shortened_solves(R, make_coord):
     slow = _slow_cycles(_fresh(), mod, ["ok", "kill", "ok", "kill", "ok"], seconds=5000.0)
     R.check("a shortened solve that is killed too is followed by the minimum, never by its own size", slow == [None, None, 32768.0, 32768.0, least], f"{slow}")
     asked_now = _fresh()
-    asked_now._optimization_result, asked_now.last_update_success = None, True
+    asked_now._pipeline.hub.result, asked_now.last_update_success = None, True
 
     async def _pressed(outcomes):
         async def _refresh():
@@ -444,7 +444,7 @@ def shortened_solves(R, make_coord):
         f"refused {flat_asked}; admitted {free_asked}",
     )
     lost = _quiet(make_coord(True))
-    lost._optimization_result = None
+    lost._pipeline.hub.result = None
 
     async def _dies(_hass, _optimizer, inputs):
         lost_asked.append(inputs.limits.work_budget)
@@ -458,7 +458,7 @@ def shortened_solves(R, make_coord):
     R.check(
         "a refused house without a plan is not solved again at once: one full solve a cycle, as today", lost_asked == [None], f"{lost_asked}")
     flat, free = _fresh(True), _fresh()
-    flat._optimization_result = free._optimization_result = replace(plan, work_budget=None, work_dropped={})
+    flat._pipeline.hub.result = free._pipeline.hub.result = replace(plan, work_budget=None, work_dropped={})
     _slow_cycles(flat, mod, ["kill", "kill"])
     _slow_cycles(free, mod, ["kill", "ok"])
     published = (flat._build_data_dict(), free._build_data_dict())
@@ -575,7 +575,7 @@ def pace_kept(R, make_coord, plan) -> None:
     wired.hass.async_add_executor_job = coord.hass.async_add_executor_job
     for name in ("_maybe_run_fuse_advisor", "_maybe_refresh_price_tile", "_run_system_identification"):
         setattr(wired, name, _nothing)
-    wired._optimization_result = plan
+    wired._pipeline.hub.result = plan
     kept = (_boost._pace_store, mod.issues.note_shortened, _boost.away_mode.restore_override, _boost.restore, _boost.restore_room_source)
     try:
         _boost._pace_store = lambda _hass, _entry_id: _Store(slow._asdict())

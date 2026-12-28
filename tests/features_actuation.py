@@ -2720,7 +2720,7 @@ def _nh_tank_demand(tank, **house):
     return seen
 
 
-_nh_tank = [_nh_tank_demand(t, dhw_combi_tank_enabled=c) for c, t in ((True, 50.5), (True, 51.5), (False, 49.5), (False, 50.5))]
+_nh_tank = [_nh_tank_demand(t, one_store=c, dhw_effectiveness=0.85 if c else 1.0) for c, t in ((True, 55.0), (True, 56.5), (False, 49.5), (False, 50.5))]
 R.check("a hot-water write is demand while the tank reads under the target written: 51.2 C in a combi store with a limit of 50 C; null: a tank of its own is judged by its limit",
         _nh_tank == [[True], [False], [True], [False]], repr(_nh_tank))
 
@@ -9327,7 +9327,7 @@ def _ts_fault(coord):
 
 _TS_SAME = {
     "volume not entered": dict(buffer_tank_volume=None), "no throttling valve": dict(mixing_valve_mode="none"), "95 L": dict(buffer_tank_volume=95.0),
-    "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True),
+    "combi store": dict(combi_store="layered", dhw_enabled=True),
     "a wood tank the plan lacks": dict(wood_furnace_enabled=True, wood_tank_top_entity="sensor.w", states={"sensor.w": FakeState("60", unit="°C")}),
     "0.1 K under the top": dict(states={"sensor.indoor": FakeState("23.9", unit="°C")}),
     "freezing": dict(states={"sensor.outdoor": FakeState("-1.0", unit="°C")}), "outdoor lost": dict(states={"sensor.outdoor": FakeState("unavailable")}),
@@ -9497,7 +9497,7 @@ R.check("the learners hear nothing while the pump ran all through, still where i
         _ts_told == ["mixed", None, "mixed", "still", "mixed", "mixed", None, "mixed", "mixed", "mixed", "mixed", None], f"{_ts_told}")
 _ts_asis = {k: _ts_flows(f"flows_{i}", _TS_READS, **v) for i, (k, v) in enumerate({
     "no pump entity": dict(space_circulation_pump_entity=None), "no throttling valve": dict(mixing_valve_mode="none"), "volume not entered": dict(buffer_tank_volume=None),
-    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True)}.items())}
+    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(combi_store="layered", dhw_enabled=True)}.items())}
 R.check("null control: in every row that stays as today they hear nothing, whatever the pump does",
         set(map(str, _ts_asis.values())) == {str([None] * len(_TS_READS))} and _ts_circ.flow_of(_ts_coord) is None, f"{_ts_asis}")
 

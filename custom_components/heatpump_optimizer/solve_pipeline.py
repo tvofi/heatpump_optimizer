@@ -125,24 +125,27 @@ class SolvePipeline:
         if not solve_gate.begin_solve(self.reads.gate(), self.reads.mode()):
             _LOGGER.debug("An optimization is already in flight; one refresh follows it")  # #1754
             return None
+        reason: str | None = None
         try:
             self.effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
-            return await self._plan_and_commit()
+            reason = await self._plan_and_commit()
         except Exception as err:
             if self.reads.stopping():
-                return "shutdown"  # the stop killed the worker; not a solve failure
-            solve_gate.solve_failed(self.reads.gate(), err, self.hub.result)
-            self.effects.failed(err)
-            return "solve_failed"
+                reason = "shutdown"  # the stop killed the worker; not a solve failure
+            else:
+                solve_gate.solve_failed(self.reads.gate(), err, self.hub.result)
+                self.effects.failed(err)
+                reason = "solve_failed"
         finally:
             gate = self.reads.gate()
             rerun = solve_gate.end_solve(gate, self.reads.mode())
             if not self.reads.released():
                 self.effects.announce()
                 if rerun and not solve_gate.mode_superseded(gate, self.reads.mode()):
-                    await self.run_solve()
+                    reason = await self.run_solve()
                 if self.effects.keep_pace is not None:
                     await self.effects.keep_pace()
+        return reason
 
     async def _plan_and_commit(self) -> str | None:
         # One clock reading: the anchor and the forecast grid derive from the same instant.
