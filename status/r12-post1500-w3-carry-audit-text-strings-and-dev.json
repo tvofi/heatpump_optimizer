@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-28T18:27:17Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-carry-text-strings-dev"
+  ],
+  "updated_at": "2026-12-28T18:29:34Z",
+  "note": "done; 19231fa2a1de84c7519858b3dbbeeac0c42f66db; summary=refs/heads/probe/carry-text-strings-dev-ae91a48e"
 }
