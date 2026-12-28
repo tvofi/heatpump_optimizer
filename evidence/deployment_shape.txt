@@ -1,0 +1,30 @@
+  ok   every worker call site resolved to an object
+  ok   coordinator.py:2097 step_detached -> the child imports custom_components
+  ok   coordinator.py:2097 step_detached -> and resolved it from the deployment tree
+  ok   coordinator.py:2139 topology.rank_sensor_advisor -> the child imports custom_components
+  ok   coordinator.py:2139 topology.rank_sensor_advisor -> and resolved it from the deployment tree
+  ok   coordinator.py:2214 optimize_in_process -> the child imports custom_components
+  ok   coordinator.py:2214 optimize_in_process -> and resolved it from the deployment tree
+  ok   coordinator.py:9201 diagnosis.diagnose_record -> the child imports custom_components
+  ok   coordinator.py:9201 diagnosis.diagnose_record -> and resolved it from the deployment tree
+  ok   coordinator.py:1133 _replay_step -> the child imports custom_components
+  ok   coordinator.py:1133 _replay_step -> and resolved it from the deployment tree
+  ok   coordinator.py:2115 away_mode.estimate_recovery_hours -> the child imports custom_components
+  ok   coordinator.py:2115 away_mode.estimate_recovery_hours -> and resolved it from the deployment tree
+  ok   coordinator.py:1087 _hybrid_replay -> the child imports custom_components
+  ok   coordinator.py:1087 _hybrid_replay -> and resolved it from the deployment tree
+  ok   coordinator.py:9694 whatif.reference_cost -> the child imports custom_components
+  ok   coordinator.py:9694 whatif.reference_cost -> and resolved it from the deployment tree
+  ok   coordinator.py:9706 optimize_in_process -> the child imports custom_components
+  ok   coordinator.py:9706 optimize_in_process -> and resolved it from the deployment tree
+  ok   coordinator.py:5181 zone_learning.group_identifiability_report -> the child imports custom_components
+  ok   coordinator.py:5181 zone_learning.group_identifiability_report -> and resolved it from the deployment tree
+  ok   coordinator.py:9700 whatif.reference_days -> the child imports custom_components
+  ok   coordinator.py:9700 whatif.reference_days -> and resolved it from the deployment tree
+
+-- nothing runs only in a child interpreter unwatched
+  ok   the package names at least one script it runs by path
+  ok   every module the package runs by path is exercised here
+
+ALL DEPLOYMENT SHAPE CHECKS PASSED
+EXIT=0

@@ -1,0 +1,8 @@
+closure_keys_added: []
+closure_keys_removed: []
+CLOSURE tests/arch_score_head.py: +['custom_components/heatpump_optimizer/setup_check.py', 'custom_components/heatpump_optimizer/setup_history.py', 'custom_components/heatpump_optimizer/setup_page.py'] -[] missing=[] sorted=True dups=0
+CLOSURE tests/class_ratchet.py: +['custom_components/heatpump_optimizer/setup_check.py', 'custom_components/heatpump_optimizer/setup_history.py', 'custom_components/heatpump_optimizer/setup_page.py', 'tests/setup_check.py'] -[] missing=[] sorted=True dups=0
+CLOSURE tests/deployment_shape.py: +['custom_components/heatpump_optimizer/setup_check.py', 'custom_components/heatpump_optimizer/setup_history.py', 'custom_components/heatpump_optimizer/setup_page.py'] -[] missing=[] sorted=True dups=0
+CLOSURE tests/entities.py: +['custom_components/heatpump_optimizer/setup_check.py', 'custom_components/heatpump_optimizer/setup_history.py', 'custom_components/heatpump_optimizer/setup_page.py', 'tests/setup_check.py'] -[] missing=[] sorted=True dups=0
+CLOSURE tests/env_drift.py: +['custom_components/heatpump_optimizer/setup_check.py', 'custom_components/heatpump_optimizer/setup_history.py', 'custom_components/heatpump_optimizer/setup_page.py'] -[] missing=[] sorted=True dups=0
+CLOSURE tests/golden.py: +['custom_components/heatpump_optimizer/setup_check.py', 'custom_components/heatpump_optimizer/setup_history.py', 'custom_components/heatpump_optimizer/setup_page.py'] -[] missing=[] sorted=True dups=0
