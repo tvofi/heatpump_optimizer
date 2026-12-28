@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-ci-batch-r-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T15:17:25Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-r-b2bc601a"
+  ],
+  "updated_at": "2026-12-28T19:11:32Z",
+  "note": "FAIL receipt pushed: 5beea5051b6c0d6e1b3611fc5d28a4beffcda792 (standalone 3/3 passed; run.sh 29/43 passed)"
 }
