@@ -1,7 +1,10 @@
 {
   "job_id": "r12-post1500-w2-rev-4981-d52c3838",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-28T16:51:34Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4981-7da2c69c"
+  ],
+  "updated_at": "2026-12-28T16:55:22Z",
+  "note": "APPROVE: pushed 476152dbed8d858229e8aa269761da6f0809c9b7 (selftest_closures.json verified byte-identical, 0 dropped reads)"
 }
