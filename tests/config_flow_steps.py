@@ -20,7 +20,7 @@ firing, the accumulated ``_data`` losing a page's answers on the way to
 This driver walks both paths through the flow, questionnaire and expert,
 
     user -> user_sensors -> finish_setup (menu)
-      -> quick_setup -> device_prefill -> finish_setup (menu)
+      -> device_prefill -> quick_setup -> finish_setup (menu)
       -> finish_now -> setup_overview -> create_entry
       -> temperature -> building (menu)
         -> building_describe -> building_extras -> dhw -> weather_sensitivity
@@ -2115,7 +2115,8 @@ async def page_save_table():
     writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
     R.section("options: every page's save is one row of the save table")
     saves = config_flow._SAVES
-    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
+    # zone_groups has no registry rows; its save row is the assistant's.
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"} | {"zone_groups"}
     R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
             set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
     calls = []
@@ -5495,10 +5496,10 @@ def offered_entity_fields(result):
 
 
 def offered_clearable_fields(result):
-    """:func:`offered_entity_fields` and every number field too: the one
-    offered undefaulted (``space_setpoint_high_limit_c``) is a ``_STORED`` row
-    and clears the same way; a number with a default is never ``NO_DEFAULT``."""
-    return entity_field_defaults(result, ("EntitySelector", "NumberSelector"))
+    """:func:`offered_entity_fields` and every number and choice too: those
+    offered undefaulted (``space_setpoint_high_limit_c``, ``heater_on_power_meter``)
+    are ``_STORED`` rows and clear the same way; one with a default is never ``NO_DEFAULT``."""
+    return entity_field_defaults(result, ("EntitySelector", "NumberSelector", "SelectSelector"))
 
 
 def rendered_keys(result):
@@ -5531,7 +5532,9 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "back", *(n.step for n in config_flow._MENU_NODES
+    } - {"init", "back", "zone_group", config_flow.setup_page.APPLY_STEP,
+         *(f"take_over_{k}" for k in config_flow.setup_page.setup_check.SUGGESTED_SPECS),
+         *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
         "registry",
@@ -5566,6 +5569,9 @@ async def registry_drives_every_page():
     # #4244: the find page's one field picks a page to open; it is flow control
     # and never saved (``options_find_setting`` asserts the entry is unchanged).
     transient["find_setting"] = {settings_index.FIND_FIELD}
+    # The zone list's pick opens a zone or finishes; the groups it saves are
+    # the editor's draft, never a posted field.
+    transient["zone_groups"] = {"zone_pick"}
     from heatpump_optimizer import assistant as _assistant_mod
     transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
@@ -5664,7 +5670,8 @@ async def registry_drives_every_page():
     # named ``away_return_entity`` -- a key no option page has ever offered --
     # and nothing failed, because its only reader is a seven-key hand list
     # that does not mention it.
-    # The one number on the roster (``space_setpoint_high_limit_c``) is read
+    # The one number on the roster (``space_setpoint_high_limit_c``) and its one
+    # choice (``heater_on_power_meter``, nothing chosen until answered) are read
     # with the pickers; the other undefaulted numbers are model parameters a
     # page suggests from the learned model, not ``_STORED`` rows.
     _RS_SWAP_SEED = {**REGISTRY_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
@@ -5675,7 +5682,7 @@ async def registry_drives_every_page():
             shown = await getattr(flow, f"async_step_{page}")(None)
             pickers = offered_entity_fields(shown)
             for key, default in offered_clearable_fields(shown).items():
-                if default is NO_DEFAULT and (key in pickers or key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C):
+                if default is NO_DEFAULT and (key in pickers or key in (const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, const.CONF_HEATER_ON_POWER_METER)):
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
@@ -6896,7 +6903,8 @@ _NOOP_ALT = {
 # by construction; config_flow.py is the writer under test; const.py names.
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
+# The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7331,15 +7339,23 @@ async def ordered_pairs_refuse_inversion():
                 seen.add((tag, step, low, high))
                 flow = fresh_flow() if tag == "config" else fresh_options()[0]
                 shown = await getattr(flow, f"async_step_{step}")(None)
-                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                # A new zone has no name to suggest, so the census types one.
+                posted = shown["data_schema"](_post_with(
+                    shown["data_schema"], {"zone_label": "Zone", low: top, high: bottom}))
                 result = await getattr(flow, f"async_step_{step}")(posted)
                 if not (shows(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif (tag, step) == ("config", "zone_group"):
+                    # The wizard goes on from the zone list to hot water and the end.
+                    await recover(flow, step, {"zone_label": "Zone", "zone_emitter": "direct"},
+                                  (("zone_groups", {"zone_pick": "done"}), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
                 elif tag == "options":
                     # One submit finishes an options page; the config pages'
                     # codes are recovered by the walks that reach them.
-                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
-                                               **SAVE_CLOSE})
+                    # A zone is one page of its editor: the list's "done" finishes it.
+                    rest = (("zone_groups", {"zone_pick": "done", **SAVE_CLOSE}),) if step == "zone_group" else ()
+                    untouched = shown["data_schema"](_post_with(shown["data_schema"], {"zone_label": "Zone"}))
+                    await recover(flow, step, {**untouched, **SAVE_CLOSE}, rest)
     check(
         "_census",
         "happy",
@@ -8353,7 +8369,14 @@ async def config_flow_quick_setup():
 
     flow = fresh_flow()
     await submit_first_screen(flow, FIRST_SCREEN)
-    form = await flow.async_step_quick_setup(None)
+    opened = await flow.async_step_quick_setup(None)
+    check(
+        "quick_setup", "happy",
+        "the quick path opens on the entity pre-fill, so a found sensor can answer",
+        shows(opened, "device_prefill"),
+        f"{opened.get('type')}/{opened.get('step_id')}",
+    )
+    form = await submit(flow, "device_prefill", {})
     check(
         "quick_setup", "happy",
         "the quick path asks the five house questions plus the building questionnaire",
@@ -8395,8 +8418,8 @@ async def config_flow_quick_setup():
     result = await submit(flow, "quick_setup", answers)
     check(
         "quick_setup", "happy",
-        "submitting the house questions hands off to the entity pre-fill",
-        shows(result, "device_prefill"),
+        "submitting the house questions returns to the menu",
+        result.get("type") == "menu" and result.get("step_id") == "finish_setup",
         f"{result.get('type')}/{result.get('step_id')}",
     )
     check(
@@ -8488,7 +8511,8 @@ async def options_quick_setup():
     # (Looked up by name so the whole section reports on a tree without the
     # step, rather than stopping at the first AttributeError.)
     initial = fresh_flow()
-    initial_form = await initial.async_step_quick_setup(None)
+    await initial.async_step_quick_setup(None)
+    initial_form = await initial.async_step_device_prefill({})
     quick = getattr(flow, "async_step_quick_setup", None)
     form = await quick(None) if quick else {}
     after_save_offered = any(
@@ -9910,6 +9934,9 @@ def _stored_seed(row, tag):
     )
     if isinstance(widget, selector.NumberSelector):
         return float(widget.config["min"]) + 1.0
+    if isinstance(widget, selector.SelectSelector):
+        first = widget.config["options"][0]
+        return first["value"] if isinstance(first, dict) else first
     # A list slot (a selector taking several entities) stores a list: a
     # string seeded there is a value no save writes, and the page's own
     # cap check refuses every submit carrying it.
@@ -10646,9 +10673,9 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
-          pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
-                                        "find_setting", "all_settings"]), str(pages_without_rows))
+          "the pages with no registry row are the overview, the set-up check, Quick setup, assistant, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "assistant", "factory_reset",
+                                        "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
@@ -11523,6 +11550,7 @@ _ENTRY_WRITERS = {
     ("repairs.py", "_apply_connect"): "writes the scenario keys alone",
     ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
     ("services.py", "handle_apply_schedule"): "writes schedule keys",
+    ("setup_page.py", "_confirm_apply"): "writes one of four thermal/loss numbers and preset disarm; never an entity",
 }
 
 
@@ -11660,7 +11688,7 @@ async def wizard_pages_keep_held_answers():
     for step in _HELD_PAGES:
         empty = await getattr(fresh_flow(), f"async_step_{step}")(None)
         widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(empty["data_schema"])}
-        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", const.CONF_DHW_ENABLED)}
+        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", "zone_editor", const.CONF_DHW_ENABLED)}
         held = {k: _another_value(k, v, widgets[k]) for k, v in shipped.items()}
         flow = fresh_flow(data=held)
         page = await getattr(flow, f"async_step_{step}")(None)

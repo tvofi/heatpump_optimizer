@@ -38,7 +38,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
-from .zone_solver import own_figures, widened_floor, zone_configs
+from .zone_solver import ZoneComfort, own_figures, widened_floor, with_house_band, zone_configs
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -50,7 +50,6 @@ from .const import (
     CONF_AWAY_RETURN_ENTITY,
     DEFAULT_AWAY_DHW_MIN_TEMP,
     DEFAULT_AWAY_ENABLED,
-    DEFAULT_AWAY_TEMPERATURE,
     DOMAIN,
 )
 
@@ -364,7 +363,7 @@ def _setback_target(opt_config: _SetbackConfig, state: AwayState | None) -> floa
         return None
     if state.recovery_active and _planned_end(opt_config, state) is None:
         return None
-    return state.setback_temperature or state.target_temperature or DEFAULT_AWAY_TEMPERATURE
+    return state.setback_temperature
 
 
 def setback_floor_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
@@ -433,12 +432,14 @@ def _widened(config: dict[str, float], widen_by: tuple[float, ...]) -> dict[str,
     return {**config, "unwidened_min_temp": floor, "min_temp": widened_floor(floor, widen_by)}
 
 
-def _solve_fields(opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...]) -> dict[str, Any]:
+def _solve_fields(
+    opt_config: OptimizationConfig, zones: tuple[ZoneComfort, ...], state: AwayState | None, widen_by: tuple[float, ...],
+) -> dict[str, Any]:
     """``solve_bands``' comfort fields under ``state``: the house's, and with zone
     groups ``zone_bands``, per group the fields its own figures decide under the
     same rules (``zone_solver.own_figures``)."""
     config: dict[str, Any] = _widened(_setback_fields(opt_config, state), widen_by)
-    if zones := getattr(opt_config, "zones", ()):
+    if zones:
         target = _setback_target(opt_config, state)
         config["zone_bands"] = tuple(own_figures(opt_config, zone, target, widen_by) for zone in zones)
     return config
@@ -470,17 +471,20 @@ def solve_bands(
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    config = _solve_fields(opt_config, state, widen_by)
+    zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
+    config = _solve_fields(opt_config, zones, state, widen_by)
     floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:
         return config, dhw
     if (until := _planned_end(opt_config, state)) is not None:
-        config = {**_solve_fields(opt_config, None, widen_by), "away_until": until, "away_band": config}
+        config = {**_solve_fields(opt_config, zones, None, widen_by), "away_until": until, "away_band": config}
     if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {**{n: min(v, floor) for n, v in floors.items()},
                "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
+    if zones:
+        config["zones"] = zones  # their bands at home, which the set-back figures no longer give (``zone_away_drops``)
     return config, dhw
 
 
@@ -606,16 +610,15 @@ async def _apply_return(
     state: AwayState,
     return_time: datetime | None,
     now: datetime,
-    comfort_temp: float,
     estimate_recovery: RecoveryEstimate,
-    comfort_at: Callable[[datetime], float] | None = None,
+    comfort_at: Callable[[datetime], float],
 ) -> None:
     if return_time is None:
         return
     if return_time.tzinfo is None and now.tzinfo is not None:
         return_time = return_time.replace(tzinfo=now.tzinfo)
     state.return_time = return_time
-    target = comfort_temp if comfort_at is None else comfort_at(return_time)
+    target = comfort_at(return_time)
     hours_left = utc_elapsed_seconds(return_time, now) / 3600.0
     state.hours_until_return = hours_left
     recovery_hours = await estimate_recovery(target)
@@ -632,11 +635,10 @@ async def resolve(
     presence_raw: str | None,
     presence_attributes: dict[str, Any] | None,
     return_raw: str | None,
-    comfort_temp: float,
     estimate_recovery: RecoveryEstimate,
     override_active: bool = False,
     override_return_time: datetime | None = None,
-    comfort_at: Callable[[datetime], float] | None = None,
+    comfort_at: Callable[[datetime], float],
 ) -> AwayState:
     """Work out whether we are away, and whether recovery should start."""
     state = AwayState(
@@ -651,7 +653,7 @@ async def resolve(
         state.target_temperature = state.setback_temperature = config.away_temperature
         state.dhw_min_temperature = config.away_dhw_min_temperature
         await _apply_return(
-            state, override_return_time, now, comfort_temp, estimate_recovery, comfort_at
+            state, override_return_time, now, estimate_recovery, comfort_at
         )
         return state
 
@@ -679,7 +681,7 @@ async def resolve(
     if return_time is None:
         return_time = override_return_time
     await _apply_return(
-        state, return_time, now, comfort_temp, estimate_recovery, comfort_at
+        state, return_time, now, estimate_recovery, comfort_at
     )
     return state
 

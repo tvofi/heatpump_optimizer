@@ -1444,3 +1444,10 @@ def _bottom_fields(
         "configured_min_kw": cfg_min, "learned_min_kw": floor, "min_samples": pairs,
         "min_source": "metered" if reason == "measured" else "configured", "min_reason": reason,
     }
+
+
+#: Shared COP observability labels, kept in this HA-free module so
+#: setup_check stays outside the Home Assistant import closure (ADR-002).
+COP_HEAT_METERED = "heat_metered"
+COP_NO_ELECTRIC = "no_electric_meter"
+COP_SENSOR = "sensor"

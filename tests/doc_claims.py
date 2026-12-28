@@ -1466,10 +1466,10 @@ def check_prose_tree_counts() -> None:
         repr({key: facts[key] for key in tree_wide}),
     )
     R.check(
-        "exactly two options pages render no field, the overview and the "
-        "settings text (#4244), so 'two read-only pages' still holds "
+        "exactly three options pages render no field, the overview, the set-up "
+        "check and the settings text (#4244), so 'plus three read-only pages' still holds "
         "(anchor for the editable-page count)",
-        facts["options_pages"] - facts["editable_options_pages"] == 2,
+        facts["options_pages"] - facts["editable_options_pages"] == 3,
         f"{facts['options_pages']} pages, {facts['editable_options_pages']} editable",
     )
     R.check(
@@ -4728,6 +4728,8 @@ def surface_sources(services: dict | None = None) -> list[dict]:
         flow = config_flow.HeatPumpOptimizerConfigFlow()
         flow.hass = FakeHass()
         form = await getattr(flow, f"async_step_{step}")(None)
+        if step == "quick_setup":  # opens on the device page; left empty, its own form follows
+            form = await flow.async_step_device_prefill({})
         found: dict[str, object] = {}
         stack = [form.get("data_schema")]
         while stack:
@@ -4866,7 +4868,7 @@ def _user_pages(root: pathlib.Path = ROOT) -> dict[str, str]:
     return {p: (root / p).read_text() for p in USER_PAGES if (root / p).is_file()}
 
 
-def _shown(cls: str, value: object) -> str:
+def _shown_default(cls: str, value: object) -> str:
     if cls == "entity":
         return str(value)
     if cls not in ("option", "setup_field", "card_option"):
@@ -4882,7 +4884,7 @@ def surface_rows(pages: dict[str, str] | None = None, sources: list[dict] | None
     for src in surface_sources() if sources is None else sources:
         found, why = _home(src, pages)
         rows.append({**src, "page": _HOMES[src["class"]][0], "home": int(found), "why": why,
-                     "default": _shown(src["class"], src["value"]),
+                     "default": _shown_default(src["class"], src["value"]),
                      "exempt": SURFACE_EXEMPT.get((src["class"], src["id"]))})
     return sorted(rows, key=lambda r: (r["class"], r["id"]))
 

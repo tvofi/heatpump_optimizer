@@ -538,9 +538,9 @@ DATA = {
 # ===========================================================================
 R.section("Sensors")
 
-sensors = collect(sensor)
-by_name = {display_name("sensor", s): s for s in sensors}
-R.check("all sensors are constructible", len(sensors) > 30, str(len(sensors)))
+sensor_entities = collect(sensor)
+by_name = {display_name("sensor", s): s for s in sensor_entities}
+R.check("all sensor_entities are constructible", len(sensor_entities) > 30, str(len(sensor_entities)))
 
 # #3616: the room list's two sensors exist only where a list is configured,
 # so the default roster above (no list) is their null control. Driven through
@@ -562,9 +562,9 @@ _room_by_key = {e._attr_translation_key: e for e in room_sensors}
 R.check(
     "a configured room list adds exactly the room average, spread and separability sensors; null "
     "control, the default roster with no list holds none of them",
-    len(_room_all) == len(sensors) + 3 and set(_room_by_key) == set(_room_keys)
-    and not any(e._attr_translation_key in _room_keys for e in sensors),
-    f"{len(_room_all)} vs {len(sensors)}: {sorted(_room_by_key)}",
+    len(_room_all) == len(sensor_entities) + 3 and set(_room_by_key) == set(_room_keys)
+    and not any(e._attr_translation_key in _room_keys for e in sensor_entities),
+    f"{len(_room_all)} vs {len(sensor_entities)}: {sorted(_room_by_key)}",
 )
 R.check(
     "the room sensors read the payload's rooms block: average in degC, spread in K, the dropped "
@@ -587,10 +587,10 @@ duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
 R.check(
     "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
     "step closes; null control, the default roster with the option off holds none",
-    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    len(_duty_all) == len(sensor_entities) + 1 and len(duty_sensors) == 1
     and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
-    and not any(e._attr_translation_key == "duty_step" for e in sensors),
-    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+    and not any(e._attr_translation_key == "duty_step" for e in sensor_entities),
+    f"{len(_duty_all)} vs {len(sensor_entities)}: {[e._attr_translation_key for e in duty_sensors]}",
 )
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): the second heat source diagnostic sensor exists only when
 # hybrid_source_enabled is on (null control leaves default 62 sensors untouched). Registered even
@@ -617,14 +617,14 @@ _hy_ref_fc._config = {"hybrid_source_enabled": True, "mixing_valve_mode": "none"
 _hy_ref_sensors = [e for e in collect(sensor, coordinator=_hy_ref_fc) if e._attr_translation_key == "hybrid_source"]
 R.check(
     "hybrid_source_enabled adds HybridSourceSensor on modelled and refused layouts; null control holds none",
-    len(_hy_sensor_all) == len(sensors) + 1 and len(hybrid_sensors) == 1
+    len(_hy_sensor_all) == len(sensor_entities) + 1 and len(hybrid_sensors) == 1
     and hybrid_sensors[0].entity_category == "diagnostic"
     and hybrid_sensors[0].native_value == "active"
     and hybrid_sensors[0].extra_state_attributes.get("freeze_reason") == "delivering"
     and len(_hy_ref_sensors) == 1 and _hy_ref_sensors[0].native_value == "refused"
     and _hy_ref_sensors[0].extra_state_attributes.get("refusal") == "hybrid_needs_valve"
-    and not any(e._attr_translation_key == "hybrid_source" for e in sensors),
-    f"{len(_hy_sensor_all)} vs {len(sensors)}: {[e._attr_translation_key for e in hybrid_sensors]}",
+    and not any(e._attr_translation_key == "hybrid_source" for e in sensor_entities),
+    f"{len(_hy_sensor_all)} vs {len(sensor_entities)}: {[e._attr_translation_key for e in hybrid_sensors]}",
 )
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
@@ -1638,7 +1638,7 @@ _documented = [
     and not _re.fullmatch(r"\|[\s|:-]+\|", line.strip())
     and line.split("|")[1].strip() != "Sensor"  # each group's own header row
 ]
-_expected_names = {display_name("sensor", s) for s in sensors}
+_expected_names = {display_name("sensor", s) for s in sensor_entities}
 R.check(
     "every sensor the platform builds has a row in the README, and every row "
     "is a sensor it builds",
@@ -1662,7 +1662,7 @@ R.check(
 
 R.check(
     "unique ids are unique",
-    len({s._attr_unique_id for s in sensors}) == len(sensors),
+    len({s._attr_unique_id for s in sensor_entities}) == len(sensor_entities),
 )
 
 # docs-removal-instructions (Bronze, #183): the README says how to remove the
@@ -4169,6 +4169,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R12-OWNER-ASSISTANT-GUIDE: recorded states on a grid, no age.
+                 "setup_history.py::_steps":
+                     "places a recorded state at the instant the recorder stamped it, on the setup check's "
+                     "15-minute grid; no age is taken, and a recorded row carries no last_reported",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -4528,6 +4532,10 @@ def _p2_registry(sources):
                  # The flat set itself, and whether a schedule is in force.
                  "thermal_model.py::ThermalParameters.dhw_demand_windows":
                      "defines the flat every-day set windows_in_force's chain ends in",
+                 "setup_history.py::_hours_known":
+                     "whether the windows are learned (none entered); the hours themselves are windows_in_force's",
+                 "setup_history.py::_evidence":
+                     "names the schedule as entered in a finding's id; no instant",
                  "thermal_model.py::ThermalParameters.dhw_windows_active":
                      "whether a schedule is configured at all; no instant",
                  # The 24-hour draw profile, a day-agnostic mask.
@@ -5300,6 +5308,10 @@ _FW_DISPOSITIONS = {
         "publishes the spec text; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> labels_for":
         "publishes the per-window stats; no instant",
+    "setup_history.py::_hours_known -> <UnaryOp>":
+        "whether the windows are learned (none entered); no instant",
+    "setup_history.py::_evidence -> <Tuple>":
+        "names the entered schedule in a finding's id; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
     "published_plan.py::_resolved_windows -> format_resolved_day_spec":
@@ -5756,6 +5768,10 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "setup_history.py": "the setup check reads whole tables of slots by key (setup_check.ROLES), and what the user "
+                        "typed rather than what the parse makes of it: whether a heat loss is entered",
+    "setup_page.py": "reads building_preset_enabled off the merged mapping to show the preset disarm note; "
+                     "EntryConfig does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -5792,7 +5808,7 @@ _EC_RESIDUAL = {
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
-    "assistant.py", "assistant_flow.py",
+    "assistant.py", "assistant_flow.py", "zone_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -7664,7 +7680,7 @@ for _display, _expected in (
 # the trap MONETARY + TOTAL_INCREASING already sprang here once. The table is
 # Home Assistant's own, mirrored in the stub.
 _impossible = []
-for _entity in sensors:
+for _entity in sensor_entities:
     _dc = getattr(_entity, "_attr_device_class", None)
     _sc = getattr(_entity, "_attr_state_class", None)
     if _dc is None or _sc is None:
@@ -10017,7 +10033,7 @@ R.check(
     and all(not row["empty"] for row in _gap_filled),
     repr(_gap_filled),
 )
-_gap_sensor = next(s for s in sensors if s._key == "sensor_gap_advisor")
+_gap_sensor = next(s for s in sensor_entities if s._key == "sensor_gap_advisor")
 R.check(
     "the sensor-gap advisor is a diagnostic sensor",
     _gap_sensor._key == "sensor_gap_advisor"
@@ -10843,7 +10859,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if _step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings", "assistant"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -10851,7 +10867,8 @@ for _step in _leaf_steps:
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
-    if _step == "quick_setup":
+    if _step in ("quick_setup", "zone_groups"):
+        # zone_groups: "done" on a list with no zone stores nothing either.
         # #1258 round 2 (#1273): the questions page's untouched submit writes
         # NOTHING. It suggests the entry's stored answers (never defaults,
         # which voluptuous would refill into a bare post), and a submission
@@ -12746,6 +12763,11 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
+# The zone editor's one-zone form is a sub-step of its page, not a page of its own.
+_zone_flow_walk = config_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="labels-zone"))
+_zone_flow_walk.hass = FakeHass()
+_collect_flow_form("options", asyncio.run(_zone_flow_walk.async_step_zone_group(None)))
+_collect_flow_form("options", {"step_id": config_flow.setup_page.APPLY_STEP, "data_schema": config_flow.setup_page._CONFIRM_SCHEMA})
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
@@ -12768,7 +12790,10 @@ for _name, _handler in sorted(_setup_steps.items()):
     _lflow = config_flow.HeatPumpOptimizerConfigFlow()
     _lflow.hass = FakeHass()
     try:
-        _collect_flow_form("config", asyncio.run(_handler(_lflow, None)))
+        _form = asyncio.run(_handler(_lflow, None))
+        if _name == "async_step_quick_setup":  # opens on the device page; left empty, its own form follows
+            _form = asyncio.run(_lflow.async_step_device_prefill({}))
+        _collect_flow_form("config", _form)
     except Exception as err:  # noqa: BLE001 - reported below, never swallowed
         _setup_render_errors.append(f"{_name}: {type(err).__name__}: {err}")
 _lrc_hass = FakeHass()
@@ -14506,7 +14531,7 @@ _expected_disabled = {
 }
 _actually_disabled = {
     s._key
-    for s in sensors
+    for s in sensor_entities
     if not registry_default(s)
 }
 R.check(
@@ -14710,7 +14735,7 @@ R.check(
 # the card's ``plan_`` run alongside the five other card-addressed sensors --
 # a card-resolved family whose object ids have to sort together, which a
 # ``dhw_`` object id cannot do.
-_dhw_keyed = [s for s in sensors if s._key.startswith("dhw")]
+_dhw_keyed = [s for s in sensor_entities if s._key.startswith("dhw")]
 R.check(
     "the hot-water domain is the nine dhw-keyed sensors",
     len(_dhw_keyed) == 9,
@@ -14747,7 +14772,7 @@ for _display, _new_id, _uid in (
 # --- D8-04 (#175): the headline family shares one category -----------------
 _stat_family = {
     s._key: getattr(s, "_attr_entity_category", None)
-    for s in sensors
+    for s in sensor_entities
     if (getattr(s, "extra_state_attributes", None) or {}).get("stat_kind")
 }
 R.check(
@@ -14839,7 +14864,7 @@ _expected_diagnostic = {
 }
 _actually_diagnostic = {
     s._key
-    for s in sensors
+    for s in sensor_entities
     if getattr(s, "_attr_entity_category", None) == EntityCategory.DIAGNOSTIC
 }
 R.check(
@@ -16423,7 +16448,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
+    [("sensor", s) for s in (*sensor_entities, *room_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -16694,7 +16719,7 @@ R.check(
 # drifting away from it.
 _FAM_ACC_OUTSIDE = sorted(
     s._attr_translation_key
-    for s in sensors
+    for s in sensor_entities
     if isinstance(s, sensor._AccumulatingSensor)
     and s._attr_translation_key
     not in {k for _m in _FAM_FAMILIES.values() for _p, k in _m}
@@ -16943,7 +16968,7 @@ for _stat_suffix in (
     _derived = _plan_id.replace("_plan_space_heating", _stat_suffix)
     R.check(
         f"the card's suffix derivation for {_stat_suffix} stays valid",
-        _derived in {s.entity_id for s in sensors},
+        _derived in {s.entity_id for s in sensor_entities},
         _derived,
     )
 
@@ -17110,7 +17135,7 @@ for _kind, _current in (
     ("dhw", "_plan_dhw_heating"),
 ):
     _derived_live = [
-        s.entity_id for s in sensors
+        s.entity_id for s in sensor_entities
         if s.entity_id.endswith(_current)
     ]
     R.check(
@@ -17197,12 +17222,12 @@ R.check(
 )
 R.check(
     "no sensor claims the retired solar_radiation unique id",
-    not [s for s in sensors if s._attr_unique_id.endswith("_solar_radiation")],
+    not [s for s in sensor_entities if s._attr_unique_id.endswith("_solar_radiation")],
 )
 R.check(
     "the sensor platform builds 62 entities, the model status and the predicted indoor temperature included",
-    len(sensors) == 62,
-    str(len(sensors)),
+    len(sensor_entities) == 62,
+    str(len(sensor_entities)),
 )
 R.check(
     "the survivor still publishes the shared irradiance value",
@@ -17319,7 +17344,7 @@ R.check(
 )
 _missing_precision = sorted(
     s._key
-    for s in sensors
+    for s in sensor_entities
     if getattr(s, "_attr_native_unit_of_measurement", None)
     and getattr(s, "_attr_suggested_display_precision", None) is None
     and s._attr_native_unit_of_measurement not in ("Hz",)
@@ -17953,15 +17978,15 @@ R.check(
 # instead of dead-ending a user's setup. The slider spans below are the
 # schema's own (target 15-28, min 14-25, max 18-28, day 16-26, night
 # 15-24, all at 0.5 °C steps).
-def _steps(lo, hi):
+def _temp_steps(lo, hi):
     return [round(lo + 0.5 * i, 2) for i in range(int(round((hi - lo) / 0.5)) + 1)]
 
 
-_target_pos = _steps(15, 28)
-_min_pos = _steps(14, 25)
-_max_pos = _steps(18, 28)
-_day_pos = _steps(16, 26)
-_night_pos = _steps(15, 24)
+_target_pos = _temp_steps(15, 28)
+_min_pos = _temp_steps(14, 25)
+_max_pos = _temp_steps(18, 28)
+_day_pos = _temp_steps(16, 26)
+_night_pos = _temp_steps(15, 24)
 _unsatisfiable = []
 for _mn in _min_pos:
     for _mx in _max_pos:
@@ -19001,9 +19026,9 @@ R.check(
     isinstance(getattr(_reg_entry, "runtime_data", None), HeatPumpOptimizerCoordinator),
 )
 R.check(
-    "an entry's setup defers the first solve to one entry background task, "
-    "which Home Assistant cancels at unload",
-    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
+    "an entry's setup defers the first solve to one entry background task, and runs the "
+    "set-up check in another, which Home Assistant cancels at unload",
+    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve", "heatpump_optimizer_setup_check"],
     str(_reg_entry.background_tasks),
 )
 class _StartupHass(FakeHass):
@@ -19054,7 +19079,8 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    light = entry.runtime_data.data is not None and not hass.background[1:]
+    # The set-up check reads the recorder and solves nothing.
+    light = entry.runtime_data.data is not None and [n for n in hass.background[1:] if n != "async_repairs"] == []
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)
@@ -50769,7 +50795,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
-        ("entry_config.py", "warn_refused_zone_groups"): 1,
+        # A second site: once per setup, a stored zone under the id "both".
+        ("entry_config.py", "warn_refused_zone_groups"): 2,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -53068,7 +53095,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', '_space_evidence'), 'features.py', '_fold_measured_cop'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', 'learning_freeze.space_evidence'), 'features.py', '_fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_score_sample'): ('non_parameter', 'operation cost/savings ledger accumulator; learns no plant parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_solar_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._forecast_arrays'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -53116,7 +53143,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('learning_freeze.space_evidence(heat_energy.meter_of(coord), split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
@@ -53134,7 +53161,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_publish_uncycled'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
-    ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('learning_freeze.py', 'space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
     ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
@@ -53297,6 +53324,15 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads heat_energy.meter_of(coord).earned for the set-up check page; learns no parameter'),
+    ('setup_history.py', 'async_evidence'): ('non_parameter', 'reads ten days of recorded states for the set-up check; learns no parameter'),
+    ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes or clears set-up check repair issues; learns no parameter'),
+    ('setup_history.py', 'async_report'): ('non_parameter', 'runs the pure set-up check over recorded evidence for the page; learns no parameter'),
+    ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -53576,7 +53612,7 @@ R.check(
 # #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
 _r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 _r12_all_sensors = {
-    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+    type(_e): _e for _e in (*sensor_entities, *_room_all, *duty_sensors, *hybrid_sensors)
 }.values()
 
 

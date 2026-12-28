@@ -164,6 +164,7 @@
         "description": "Optional: Configure two-zone heating (upper floor radiators + lower floor slab) and solar heat gain parameters. Leave defaults if you don't need the two-zone model.",
         "data": {
           "upper_floor_thermal_mass": "Upper floor thermal mass (kWh/°C)",
+          "zone_editor": "Set up more than two zones",
           "lower_floor_thermal_mass": "Lower floor thermal mass (kWh/°C)",
           "upper_floor_heat_loss": "Upper floor heat loss (kW/°C)",
           "lower_floor_heat_loss": "Lower floor heat loss (kW/°C)",
@@ -186,7 +187,44 @@
           "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating.",
           "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
           "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
-          "two_zone": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say."
+          "two_zone": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say.",
+          "zone_editor": "Opens the zone editor after this page."
+        }
+      },
+      "zone_groups": {
+        "title": "Zone groups",
+        "description": "Split the house into zones when one or two are not enough: each zone has its own rooms, emitter, floor area and, if you like, its own target temperature.\n\n{zones}\n\nWhile zones are saved here they replace the one-zone or two-zone choice. Remove them all to go back to it.",
+        "data": {
+          "room_temperature_entities": "Room thermometers",
+          "zone_pick": "What next?"
+        },
+        "data_description": {
+          "room_temperature_entities": "The thermometers you can then place in zones.",
+          "zone_pick": "Pick a zone to change it. Nothing is saved until you choose to save the zones."
+        }
+      },
+      "zone_group": {
+        "title": "One zone",
+        "description": "Only the proportions between the zones matter for floor area and heat loss, so estimates are fine.",
+        "data": {
+          "zone_label": "Name",
+          "zone_rooms": "Room thermometers in this zone",
+          "zone_emitter": "What heats it",
+          "zone_area_m2": "Floor area",
+          "zone_loss_factor": "Heat loss compared with the rest of the house",
+          "zone_day_c": "Target by day",
+          "zone_night_c": "Target at night",
+          "zone_remove": "Remove this zone"
+        },
+        "data_description": {
+          "zone_rooms": "A thermometer can be in one zone only.",
+          "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
+          "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
+          "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
+          "zone_night_c": "Leave empty to keep the day target around the clock.",
+          "zone_label": "A name of your own for the zone.",
+          "zone_area_m2": "Only the proportions between the zones count.",
+          "zone_remove": "Leaves the zone out when you save the zones."
         }
       },
       "dhw": {
@@ -466,7 +504,18 @@
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
       "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
-      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
+      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
+      "zone_label_needed": "Give the zone a name.",
+      "zone_label_taken": "Another zone already has this name.",
+      "zone_label_too_long": "Use a name of at most 40 characters.",
+      "zone_room_taken": "One of these thermometers is already in another zone.",
+      "zone_target_needed": "A zone with no emitter needs its own day target.",
+      "zone_night_needs_day": "Set the day target too, or clear the night target.",
+      "zone_no_emitter": "At least one zone needs an emitter.",
+      "zone_groups_refused": "These zones cannot be saved together. Check each zone's rooms, floor area and targets.",
+      "assistant_all_refused": "The reply was read, but every suggestion in it was refused: it names settings this page does not ask about, or values they do not accept. Ask the assistant to answer only the questions in the prompt, with the options listed there.",
+      "zone_night_above_day": "Set the night target no higher than the day target.",
+      "too_many_rooms": "At most 32 room thermometers can be listed."
     },
     "abort": {
       "already_configured": "This integration is already set up.",
@@ -823,6 +872,7 @@
         "menu_options": {
           "thermal_model": "Thermal model (expert)",
           "thermal_model_zones": "Two-zone model",
+          "zone_groups": "Zone groups",
           "back": "Back"
         }
       },
@@ -1727,7 +1777,8 @@
           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
           "heat_pump_return_temp_entity": "Return water temperature",
-          "after_save": "After saving"
+          "after_save": "After saving",
+          "heater_on_power_meter": "Electric heater on the power meter"
         },
         "data_description": {
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
@@ -1748,7 +1799,8 @@
           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
           "heat_pump_supply_temp_entity": "Optional. The water temperature the pump is sending out to the heating system. The optimizer reads it and learns how far your system runs from its own weather curve, for example a curve set steeper than the model's. Assigning the sensor also changes the planned hot water efficiency and cost, because the plan then counts on the pump's water being hotter than the tank it charges. On its own the learned offset is recorded only. It changes plans and costs only when \"Price the supply temperature lift\" on the heating system page is on; otherwise the learned efficiency still absorbs the extra work of pushing hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly.",
           "heat_pump_return_temp_entity": "Optional. The water temperature coming back to the pump. Note which pipe this is: it is the pump's own return. On a system where the pump feeds the floor loops directly, that is also the floor's return and may be the same sensor you already chose for the floor return temperature. Behind a buffer tank or a mixing valve it is different water entirely, and putting the pump's return into the floor return field will give a wrong estimate of the slab temperature.",
-          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
+          "heater_on_power_meter": "Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. Leave empty if you do not know."
         }
       },
       "hot_water_tank": {
@@ -2014,6 +2066,42 @@
           }
         }
       },
+      "zone_groups": {
+        "title": "Zone groups",
+        "description": "Split the house into zones when one or two are not enough: each zone has its own rooms, emitter, floor area and, if you like, its own target temperature.\n\n{zones}\n\nWhile zones are saved here they replace the one-zone or two-zone choice. Remove them all to go back to it.",
+        "data": {
+          "zone_pick": "What next?",
+          "after_save": "After saving"
+        },
+        "data_description": {
+          "zone_pick": "Pick a zone to change it. Nothing is saved until you choose to save the zones.",
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+        }
+      },
+      "zone_group": {
+        "title": "One zone",
+        "description": "Only the proportions between the zones matter for floor area and heat loss, so estimates are fine.",
+        "data": {
+          "zone_label": "Name",
+          "zone_rooms": "Room thermometers in this zone",
+          "zone_emitter": "What heats it",
+          "zone_area_m2": "Floor area",
+          "zone_loss_factor": "Heat loss compared with the rest of the house",
+          "zone_day_c": "Target by day",
+          "zone_night_c": "Target at night",
+          "zone_remove": "Remove this zone"
+        },
+        "data_description": {
+          "zone_rooms": "A thermometer can be in one zone only.",
+          "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
+          "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
+          "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
+          "zone_night_c": "Leave empty to keep the day target around the clock.",
+          "zone_label": "A name of your own for the zone.",
+          "zone_area_m2": "Only the proportions between the zones count.",
+          "zone_remove": "Leaves the zone out when you save the zones."
+        }
+      },
       "modbus_prefill": {
         "title": "Pre-fill from a heat pump device",
         "description": "Reads only what this page has a mapping for: a GCHV-built heat pump (a Rotenso Windmi, for example) through the tuya_heat_pump project's Modbus package, or a heat pump's own Home Assistant device, through its integration's published definitions where one is mapped here and otherwise by its entities' names. Pick the device, or leave it empty and name the package's entity prefix, and submit: the next form suggests values read from the pump - the hot water set-points and schedule, the anti-legionella days, the night mode schedule, the pump's maximum electrical power (from its unit capacity), whether the pump steers on water temperature, and the pump's own sensors for sensor slots that are still empty. Edit or clear any of them; only what you keep is saved, and a field you clear is left as it was. Nothing about the house or its heating system can be read this way.\n\nEntities read: {found}. Backup heater type register: {backup_heater_type} - any value but 7 means the pump has electric heat of its own, which the heater slots on Heat pump telemetry are there to watch.\n\nRoles read from an entity's NAME rather than from a published definition - the page cannot verify those, so check each before saving: {name_matched}. Roles read from published definitions, by source: {matched_sources}.",
@@ -2134,7 +2222,8 @@
           "capacity_curve_enabled": "Plan within measured heat pump capacity",
           "solar_aperture_learning_enabled": "Learn how much sun the windows really admit",
           "internal_gains_learning_enabled": "Learn the household's daily heat rhythm",
-          "curve_learning_enabled": "Learn a correction to the heat curve"
+          "curve_learning_enabled": "Learn a correction to the heat curve",
+          "zone_groups": "Use the proposed zones"
         },
         "data_description": {
           "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change.",
@@ -2189,7 +2278,8 @@
           "capacity_curve_enabled": "The nameplate maximum is a laboratory number. This learns how much heat the pump has actually delivered at each outdoor temperature and plans within it, so a cold-snap plan stops promising output the machine has never produced. It can only trim optimism — at least 60% of nameplate always stays available.",
           "solar_aperture_learning_enabled": "Window area and shading are configured guesses. This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between 0.3 and 2.0 times the configured value.",
           "internal_gains_learning_enabled": "People, cooking and appliances heat the house on a daily rhythm the flat constant cannot see. This learns a per-hour profile from dark-hour prediction errors, bounded between 0 and 3 times the configured value with no pull back toward it.",
-          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat."
+          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat.",
+          "zone_groups": "Saves the whole proposed list of zones; untick to keep your zones as they are."
         }
       }
     },
@@ -2269,7 +2359,16 @@
       "assistant_one_source": "Fill either the reply field or the AI Task entity, not both.",
       "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
       "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
-      "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit."
+      "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit.",
+      "zone_label_needed": "Give the zone a name.",
+      "zone_label_taken": "Another zone already has this name.",
+      "zone_label_too_long": "Use a name of at most 40 characters.",
+      "zone_room_taken": "One of these thermometers is already in another zone.",
+      "zone_target_needed": "A zone with no emitter needs its own day target.",
+      "zone_night_needs_day": "Set the day target too, or clear the night target.",
+      "zone_no_emitter": "At least one zone needs an emitter.",
+      "zone_groups_refused": "These zones cannot be saved together. Check each zone's rooms, floor area and targets.",
+      "zone_night_above_day": "Set the night target no higher than the day target."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2478,6 +2577,26 @@
       "options": {
         "connect": "Connect ha-nuclear-whatif",
         "decline": "Decline (do not show again)"
+      }
+    },
+    "zone_pick": {
+      "options": {
+        "add": "Add a zone",
+        "done": "Save the zones",
+        "clear": "Remove all zones"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiators or fan coils",
+        "slab": "Underfloor heating",
+        "none": "No emitter"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Yes",
+        "no": "No"
       }
     }
   },

@@ -935,6 +935,12 @@
     "default": "10.0",
     "required": "Optional",
     "selector": "NumberSelector"
+   },
+   "zone_editor": {
+    "config": null,
+    "default": "False",
+    "required": "Optional",
+    "selector": "BooleanSelector"
    }
   }
  },
@@ -1141,6 +1147,10 @@
    [
     "thermal_model_zones",
     "Two-zone model"
+   ],
+   [
+    "zone_groups",
+    "Zone groups"
    ],
    [
     "back",
@@ -4576,6 +4586,28 @@
     "required": "str",
     "selector": "section"
    }
+  },
+  "zone_groups": {
+   "after_save": {
+    "config": {
+     "mode": "'dropdown'",
+     "options": "['menu', 'close']",
+     "translation_key": "'after_save'"
+    },
+    "default": "'menu'",
+    "required": "Optional",
+    "selector": "SelectSelector"
+   },
+   "zone_pick": {
+    "config": {
+     "mode": "'dropdown'",
+     "options": "[{'value': 'add', 'label': 'Add a zone'}, {'value': 'done', 'label': 'Done'}]",
+     "translation_key": "'zone_pick'"
+    },
+    "default": "'done'",
+    "required": "Required",
+    "selector": "SelectSelector"
+   }
   }
  },
  "all_settings": {},
@@ -7541,6 +7573,28 @@
    },
    "required": "str",
    "selector": "section"
+  }
+ },
+ "zone_groups": {
+  "after_save": {
+   "config": {
+    "mode": "'dropdown'",
+    "options": "['menu', 'close']",
+    "translation_key": "'after_save'"
+   },
+   "default": "'menu'",
+   "required": "Optional",
+   "selector": "SelectSelector"
+  },
+  "zone_pick": {
+   "config": {
+    "mode": "'dropdown'",
+    "options": "[{'value': 'add', 'label': 'Add a zone'}, {'value': 'done', 'label': 'Done'}]",
+    "translation_key": "'zone_pick'"
+   },
+   "default": "'done'",
+   "required": "Required",
+   "selector": "SelectSelector"
   }
  }
 }
