@@ -23655,7 +23655,8 @@
    "resume": {
     "stage": "carries-open",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row.",
-    "commit": "267af13547f9ff708e93c209b5fc5abacd93abd5"
+    "commit": "267af13547f9ff708e93c209b5fc5abacd93abd5",
+    "pr": 4997
    },
    "carry": [
     "Moved from R12-CLASS-CLOSE-PRODUCT (plan revision 21): points (a), (b), (c) of its 25 December carry on the released learned-setting defects in v11.2.0, issues #4926, #4927, #4928. (a) an edited tank cooling rate is never read again once the hot-water store is saved; (b) an edited house, upper or lower floor heat loss is taken back by the learning; (c) an edit of window area, solar gain or orientation is multiplied onto the learned share. The heat loss law is deliberate since #86 (_reanchor_heat_loss): keep that regression test green and make the options page and set_thermal_parameters give the same result. Part 1 (#4926) starts now; #4927 and #4928 wait on R12-MOVE-M8-LEARNER-STATE and R12-OWNER-EMITTER-CONDUCTANCE (coordinator)."
