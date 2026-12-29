@@ -14996,14 +14996,28 @@ function advisorInboxHtml(host) {
 }
 
 /** The card's one way out: open `path` through Home Assistant's own router,
- * or, given a file name, save `path` (an object URL) as that file. */
+ * or, given a file name, save `path` through a DOM-attached anchor (iOS
+ * WKWebView ignores `.click()` on detached anchors). */
 function navigateTo(path, download) {
   try {
     if (download) {
       const a = document.createElement("a");
       a.href = path;
       a.download = download;
-      a.click();
+      a.target = "_blank";
+      a.rel = "noopener";
+      if (a.style) a.style.display = "none";
+      const parent = document.body || document.documentElement;
+      const attached = parent && typeof parent.appendChild === "function";
+      if (attached) parent.appendChild(a);
+      try {
+        a.click();
+      } finally {
+        if (attached) {
+          if (typeof a.remove === "function") a.remove();
+          else if (typeof parent.removeChild === "function") parent.removeChild(a);
+        }
+      }
       return;
     }
     globalThis.history.pushState(null, "", path);
@@ -15059,18 +15073,32 @@ async function configEntryId(host) {
   } catch (_err) { return null; }
 }
 
-/** Save this entry's diagnostics through Home Assistant's authenticated
- * per-entry endpoint (the file its own menu downloads). A refused or failed
- * fetch, or no entry id, opens the entry's page, whose menu has the same. */
+/** Save this entry's diagnostics through Home Assistant's signed-path
+ * download flow (`auth/sign_path` + `hassUrl`, which iOS WKWebView handles
+ * natively; `blob:` links are ignored there). Falls back to `fetchWithAuth`
+ * + `blob:` when `auth/sign_path` is unavailable, and to the entry's page
+ * when no entry id exists or both paths fail. */
 async function downloadDiagnostics(host) {
   const entryId = await configEntryId(host);
+  const endpoint = entryId ? `/api/diagnostics/config_entry/${encodeURIComponent(entryId)}` : null;
+  const filename = entryId ? `heatpump_optimizer-${entryId}.json` : undefined;
   let url = null;
-  try {
-    const res = entryId ? await host.hass.fetchWithAuth(`/api/diagnostics/config_entry/${encodeURIComponent(entryId)}`) : null;
-    if (res && res.ok) url = URL.createObjectURL(await res.blob());
-  } catch (_err) { url = null; }
-  if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
-  navigateTo(url || haLink("options", entryId), url ? `heatpump_optimizer-${entryId}.json` : undefined);
+  if (endpoint && host.hass && typeof host.hass.callWS === "function") {
+    try {
+      const signed = await host.hass.callWS({ type: "auth/sign_path", path: endpoint });
+      if (signed && typeof signed.path === "string" && signed.path) {
+        url = typeof host.hass.hassUrl === "function" ? host.hass.hassUrl(signed.path) : signed.path;
+      }
+    } catch (_err) { url = null; }
+  }
+  if (!url && endpoint) {
+    try {
+      const res = await host.hass.fetchWithAuth(endpoint);
+      if (res && res.ok) url = URL.createObjectURL(await res.blob());
+    } catch (_err) { url = null; }
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  navigateTo(url || haLink("options", entryId), url ? filename : undefined);
 }
 
 // ---- The Health page (R9-UX-3) ---------------------------------------------
