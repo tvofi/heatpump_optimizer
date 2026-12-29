@@ -70702,7 +70702,6 @@ _P5_DISPOSED = {
     "_inert_folds": "construction, and what a rollback clears first",
     "reset_cop": "the nominal COP edit resets the COP scale and its count",
     "reset_solar_aperture": "the solar aperture edit resets the solar factor and its count",
-    "_sync_learned_settings": "aligns learned state with edited settings using _reanchor and the reset helpers",
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
