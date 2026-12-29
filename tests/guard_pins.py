@@ -8994,6 +8994,8 @@ def main() -> int:
         R.check(f"BRC-Z19 {name}", ok)
     for name, ok in _brc_last12_pins().items():
         R.check(f"BRC-L12 {name}", ok)
+    for name, ok in _brc_55c2_vs_pins().items():
+        R.check(f"BRC-55C2 {name}", ok)
 
     for name, ok in _r12_pr4951_r9_duty_pins().items():
         R.check(name, ok)
@@ -12160,6 +12162,39 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         "hacs-14201 _worker_env preserves caller PYTHONPATH (null control)": preserves_ok,
     }
 
+
+
+def _brc_55c2_vs_pins() -> dict[str, bool]:
+    import numpy as np
+    from heatpump_optimizer import thermal_model as tm, valve_store as vs
+    out: dict[str, bool] = {}
+
+    # valve_store:596, 597 (series_lift return & drawn>bounded / drawn>0)
+    st_b, src_b = vs.series_lift([(4.0, 20.0)], 35.0, 30.0, lambda d: 0.0, vs.SourceStep(10.0, 50.0, 5.0), 10.0)
+    st_u, src_u = vs.series_lift([(4.0, 20.0)], 35.0, 30.0, lambda d: d, vs.SourceStep(10.0, 50.0, 5.0), 10.0)
+    st_z, _ = vs.series_lift([(0.0, 20.0)], 35.0, 30.0, lambda d: -1.0, vs.SourceStep(10.0, 50.0, 5.0), 10.0)
+    out["valve_store:596-597 series_lift bound"] = (
+        isinstance(st_b, list) and float(st_b[0]) == 0.0
+        and np.all(np.isfinite(st_z))
+        and abs(float(st_u[0]) + float(src_u[0]) - 4.0) < 1e-6
+    )
+
+    # valve_store:833, 835, 837 (nzone_flow_set emitter_evidence & valve_flow_written & FLOOR_FLOW_MAX_C)
+    zl = np.array([[0.2]])
+    p_base = tm.ThermalParameters(emitter_evidence=0.0, valve_flow_written=True, pump_max_outlet_c=40.0)
+    p_ev_nw = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=False, pump_max_outlet_c=40.0)
+    p_ev_w = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=40.0)
+    p_ev_hi = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=60.0)
+    f_base = vs.nzone_flow_set(p_base, zl, [-15.0], [21.0])[0]
+    f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
+    f_w = vs.nzone_flow_set(p_ev_w, zl, [-15.0], [21.0])[0]
+    f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
+    out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
+        np.isfinite(f_base) and np.isfinite(f_nw) and np.isfinite(f_w) and np.isfinite(f_hi)
+        and f_w <= max(40.0, f_base) + 1e-9
+        and f_hi <= max(vs.FLOOR_FLOW_MAX_C, f_base) + 1e-9
+    )
+    return out
 
 if __name__ == "__main__":
     raise SystemExit(main())
