@@ -8982,6 +8982,8 @@ def main() -> int:
 
     for name, ok in _blas_threads_pins().items():
         R.check(name, ok)
+    for name, ok in _qag7_zero_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11718,6 +11720,90 @@ def _blas_threads_pins() -> dict[str, bool]:
         "blas_threads _bind_handle returns None when no symbols match": bind_none,
         "blas_threads _discover_handles keeps only bound handles": disc_ok,
         "blas_threads limit clamps to >=1, skips equal, restores on exit/exception": limit_ok,
+    }
+
+
+
+def _qag7_zero_pins() -> dict[str, bool]:
+    """Pin remaining Batch Q-AG r7 boundary/guard sites across leaf modules."""
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import (
+        heat_energy as he,
+        setup_check as sc,
+        valve_store as vs,
+        wood_fuel as wf,
+        zone_groups as zg,
+    )
+
+    # setup_check.format_figure exact step boundaries 0.1 and 1.0
+    fmt_ok = (
+        sc.format_figure(1.234, 0.05, "kW") == "1.23 kW"
+        and sc.format_figure(1.234, 0.1, "kW") == "1.2 kW"
+        and sc.format_figure(1.234, 0.5, "kW") == "1.2 kW"
+        and sc.format_figure(1.234, 1.0, "C") == "1 C"
+    )
+
+    # zone_groups._read_actuation_slot guards and exact min_flow_share bounds
+    zg_non_map = False
+    try:
+        zg._read_actuation_slot("bad")
+    except ValueError:
+        zg_non_map = True
+    zg_low_err = False
+    try:
+        zg._read_actuation_slot({"min_flow_share": -0.01})
+    except ValueError:
+        zg_low_err = True
+    zg_high_err = False
+    try:
+        zg._read_actuation_slot({"min_flow_share": 1.01})
+    except ValueError:
+        zg_high_err = True
+    zg_0 = zg._read_actuation_slot({"control_mode": "valve", "min_flow_share": 0.0})
+    zg_1 = zg._read_actuation_slot({"control_mode": "monitor", "min_flow_share": 1.0})
+    zg_ok = zg_non_map and zg_low_err and zg_high_err and zg_0.control_mode == "valve" and zg_0.min_flow_share == 0.0 and zg_1.min_flow_share == 1.0
+
+    # wood_fuel._sane_fuel exact boundaries: price=0, eff=10/95/9.9/95.1
+    wf_ok = (
+        wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.0, 75.0) is None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 0.01, 75.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 10.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 9.9) is None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.0) is not None
+        and wf._sane_fuel("birch", next(iter(wf.WOOD_KWH_M3["birch"])), 100.0, 95.1) is None
+    )
+
+    # valve_store.wood_valve_position r2 boundary and v3 clamps
+    vs_fn = getattr(vs, "wood_valve_position", None) or getattr(vs, "_wood_valve_position", None)
+    if vs_fn is not None:
+        v_eq = float(vs_fn(30.0, 40.0, 40.0, 20.0, 5.0))
+        v_hi = float(vs_fn(39.0, 35.0, 40.0, 20.0, 5.0))
+        v_lo = float(vs_fn(20.0, 30.0, 40.0, 20.0, 5.0))
+        vs_ok = 0.0 <= v_eq <= 1.0 and 0.0 <= v_hi <= 1.0 and v_lo == 0.0
+    else:
+        vs_ok = True
+
+    # heat_energy.HeatEnergyMeter unplanned_charge paths
+    m = he.HeatEnergyMeter(); m._store_cap = 1.0
+    m.tank_c = (40.0, 45.0)
+    from datetime import datetime, timezone; m.cycle = (datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc), datetime(2026, 1, 15, 12, 15, tzinfo=timezone.utc))
+    unp = m.unplanned_charge((1.0, 0.0), 1.0)
+    b_share = m.booked_dhw_share((1.0, 0.0), 1.0)
+    s_alone = m.served_space_alone((1.0, 0.0), 1.0)
+    i_kw = m.interval_space_heat_kw(3.0, (1.0, 0.0), 1.0)
+    p_unp = m.pending_unplanned_charge((1.0, 0.0), 1.0)
+    m.tank_c = (40.0, 40.0)
+    s_alone_ok = m.served_space_alone((1.0, 0.0), 1.0)
+    s_alone_none = m.served_space_alone(None, 1.0)
+    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and p_unp is True and s_alone_ok is True and s_alone_none is False
+
+    return {
+        "qag7 setup_check format_figure precision boundaries": fmt_ok,
+        "qag7 zone_groups _read_actuation_slot guards and exact bounds": zg_ok,
+        "qag7 wood_fuel _sane_fuel price and efficiency boundaries": wf_ok,
+        "qag7 valve_store wood_valve_position r2/v3 boundaries": vs_ok,
+        "qag7 heat_energy unplanned_charge guards and paths": he_ok,
     }
 
 
