@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "4d9d6c3a51319df92edf0cb05063d4e6",
-  "updated_at": "2026-12-28T23:04:33Z",
-  "note": "dispatched"
+  "worker_conv": "6e47152b74e63dc548fa163b631f4b96",
+  "updated_at": "2026-12-29T09:20:27Z",
+  "note": "re-dispatched after daily reset"
 }
