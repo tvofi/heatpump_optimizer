@@ -15749,12 +15749,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-nzone-config-flow-r3",
-    "commit": "3c0fa55666cd8d087458a947e388cb49fca6c7be",
+    "commit": "d2536ff8611e9476d17f7c43b0638d6e48bc66eb",
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
-    "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Reviewed, merge (985e967933): lands whole and only after D2; mutation sites pinned before opening."
+    "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Reviewed, merge (985e967933): lands whole and only after D2; mutation sites pinned before opening.",
+    "pr": 5017
    }
   },
   {
@@ -21050,12 +21051,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-move-m4-options-schema-r3",
-    "commit": "d802c2075ef75e6b29db94c840bf29dded2b6eac",
+    "commit": "d2536ff8611e9476d17f7c43b0638d6e48bc66eb",
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): d802c207 goes behind the zone setup flow 3c0fa556, after D2 and combi part 0.",
-    "pr": null,
+    "pr": 5017,
     "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-entry-config-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: refresh onto config-flow 8ddde99a handed off, handoff/r12-move-m4-options-schema-r2 3fa3a388d7; no review yet, it is refreshed once more on config-flow r3. 2026-12-25: delta review merge at d802c2075e (probe/pre-m4-options-schema-d802c207-local 1fa65edd); joins the batch its queue order names. | set-bugs 2 row(s)"
    },
    "prework": {
@@ -23574,7 +23575,9 @@
    "resume": {
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
-    "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms"
+    "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms",
+    "pr": 5017,
+    "commit": "d2536ff8611e9476d17f7c43b0638d6e48bc66eb"
    },
    "carry": [
     "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives.",
@@ -23933,12 +23936,12 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "review",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "d2536ff8611e9476d17f7c43b0638d6e48bc66eb",
     "last_step": null,
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 5017,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
    "carry": [
