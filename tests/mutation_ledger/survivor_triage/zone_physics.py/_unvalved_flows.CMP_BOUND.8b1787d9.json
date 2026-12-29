@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows CMP_BOUND 8b1787d9",
+  "old": "    if pump_kw.max() > limits.sure * (ceiling - node.max()):",
+  "reason": "Equivalent (CMP_BOUND). Fast-path guard around direct_excess_kw using the certified lower bound limits.sure; at exact equality excess is 0.0, leaving q and refused unchanged.",
+  "verdict": "equivalent"
+}
