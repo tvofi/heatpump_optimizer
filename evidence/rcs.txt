@@ -1,0 +1,11 @@
+platinum_rules=2
+typing_ruler=0
+doc_claims=0
+harness_headers=1
+no_copies=0
+orphans=0
+policy_lint=0
+structure=0
+mutation_table=0
+guard_pins=0
+entities=1
