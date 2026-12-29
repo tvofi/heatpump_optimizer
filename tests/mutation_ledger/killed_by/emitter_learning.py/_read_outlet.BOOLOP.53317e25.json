@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_read_outlet BOOLOP 53317e25",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return outlet, outlet.problem != \"not_configured\" and outlet.ok_value is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return outlet, outlet.problem != \"not_configured\" or outlet.ok_value is not None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

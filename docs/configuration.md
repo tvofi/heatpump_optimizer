@@ -1319,6 +1319,8 @@ catalog below keys off.
 | Furnace efficiency | 75 % | 10–95 | Share of the wood's energy that reaches the tank. |
 | Light the furnace this long before a cheaper window | 60 min | 0–240, 15 steps | How far ahead of today's first cheaper window the recommended lighting window opens: a batch boiler spends roughly half an hour to an hour going from kindling to a full burn with its water hot enough for the load valve to charge the tank. The window closes as the cheaper window opens, and never opens before now. |
 | Heating circulation pump switch | none | `switch` / `input_boolean` | Paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more, whose volume you have entered and which does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until any room is back at the day's highest target, so the heat stays in the tank. A tank that a fire or another outside source heats ends that pause within 3 °C of its maximum (above 67 °C by default). It always runs when it is freezing outside, or when any room is within 0.3 °C of the floor the plan currently holds (your minimum, or a lower away or holiday setback while one applies). With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut. |
+| Upper floor fan convectors: running | none | on/off entity | Shown once that floor lists fan convectors. While it reads off, the heat of those emitters is not used for learning; the plan still counts on the fans, since many start only on warm water. Unread or not picked, the fans count as running. |
+| Lower floor fan convectors: running | none | on/off entity | As above, for the lower floor and a one-zone house. |
 
 The wood probes, tank volume, wood coil toggle, external-heat detection group
 and four fuel-price fields render only while **Wood furnace** is on. The
@@ -1394,6 +1396,14 @@ turning the preset on.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
+| Upper floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | For a floor with more than one kind of emitter, or with fan convectors. With none picked, the floor's one answer applies. Floor heating is in both this list and that answer, or in neither. Every floor uses the emitters picked here; the per-zone emitter learner adapts each floor's strength from the store balance and daily zone use. |
+| Lower floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | The same for the lower floor, and for a one-zone house. |
+| Upper floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | The sum of the radiators' rated output. Their heat grows faster than the water's temperature (the power 1.3), which the plan counts on once the house's own tank has shown how strong the emitters are. Empty: worked out from the heat loss. |
+| Lower floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | As above, for the lower floor. |
+| Upper floor: heated floor area | none | 0–1000 m² | The area with heating pipes in it, counted at 0.010 kW/K per m². Empty: worked out from the heat loss. |
+| Lower floor: heated floor area | none | 0–1000 m² | As above, for the lower floor. |
+| Upper floor fan convectors: total output at 75/65/20 °C | none | 0–1000 kW | The sum of the fan convectors' rated output. A fan that stands still is read as running unless its entity is picked under *Heating system and heat storage*. |
+| Lower floor fan convectors: total output at 75/65/20 °C | none | 0–1000 kW | As above, for the lower floor. |
 | Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on *Thermal model (expert)* switches this back off, so your own number stays; re-saving *Thermal model (expert)* unchanged does not. |
 | The six questionnaire fields | as setup | see setup step 5 | Identical questions and choices; one field list serves both flows. |
 | Window area facing the sun | 10 m² | 0.01–50 | Glazing that gets direct sun. Not derived by the preset. When solar aperture learning is on, changing it restarts the learned solar factor. |

@@ -274,6 +274,9 @@
       "slab_temperature_estimated": {
         "default": "mdi:floor-plan"
       },
+      "slab_temperature_upper_estimated": {
+        "default": "mdi:floor-plan"
+      },
       "solar_heat_gain": {
         "default": "mdi:solar-power"
       },

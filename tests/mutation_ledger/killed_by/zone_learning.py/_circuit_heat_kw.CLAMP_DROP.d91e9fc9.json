@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:_circuit_heat_kw CLAMP_DROP d91e9fc9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    excess = max(0.0, (state.buffer_tank_temperature if params.slab_fed_direct and c.slab is not None else water_c) - node)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`excess = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

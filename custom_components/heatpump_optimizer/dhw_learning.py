@@ -926,6 +926,15 @@ def setpoint_sweep(
     }
 
 
+def quantile_window_targets(draw_stats: Any, labels: Any) -> dict[str, tuple[float, int]] | None:
+    """Per-window learned p90 draw targets and sample counts for configured DHW windows."""
+    table: dict[str, tuple[float, int]] = {}
+    for label in labels:
+        count = draw_stats.count(label)
+        p90 = draw_stats.quantile(label, 0.9)
+        if count > 0 and p90 is not None:
+            table[label] = (p90, count)
+    return table or None
 async def async_wait_for_dhw_keys(learner: DhwProfileLearner, keys: Collection[str]) -> None:
     """Wait for startup profile read when ``keys`` touches DHW cooling or tank volume."""
     if CONF_DHW_COOLING_RATE in keys or "dhw_tank_volume" in keys:
