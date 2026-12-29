@@ -1,3 +1,15 @@
+PR: #4970
+Head: 82bc47388a4cc66cddfed2597981e9ad93dd46fa
+Main: e7bc0a3cdcd09798b184ea86501bf619993652b8
+Status: PASS
+Gate-Status: PASS
+Gate-Checks: gate, governance / instrument-self-tests, tests / mutation
+Selftest-Status: PASS
+Selftest-Checks: closure-selftest, closure-no-copies, guard-pins, structure, features-dhw
+Mutation-Check: mutation_table.py --base e7bc0a3cdcd09798b184ea86501bf619993652b8 PASS
+Golden-Ref: e7bc0a3cdcd09798b184ea86501bf619993652b8
+Carried-From: f332cfe6657fb1bcddbd766fd586f84bda569a8a (59a3a3fa1d7fd9ec1565bdae2236200105b37252; mutation_table.py PASS from origin/probe/ci-4970-e760bbdd)
+
 # CI Receipt: `59a3a3fa1d7fd9ec1565bdae2236200105b37252`
 
 - Ref: `origin/handoff/r12-pr4970-r10` (`59a3a3fa1d7fd9ec1565bdae2236200105b37252`)
