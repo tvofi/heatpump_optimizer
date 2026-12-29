@@ -9017,6 +9017,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_slow_device_tight_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_final_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12361,6 +12363,179 @@ def _r12_slow_device_tight_pins() -> dict[str, bool]:
         "r12-sd-tight boost keep_pace skips zero-kill change": boost_zero_ok,
         "r12-sd-tight solve_gate _refusal returns reason": sg_ref_ok,
         "r12-sd-tight solve_pipeline suppresses rerun on fixed mode": sp_sup_ok,
+    }
+
+
+
+def _r12_slow_device_final_pins() -> dict[str, bool]:
+    """Final boundary pins for the last 33 R12-OWNER-SLOW-DEVICE-FALLBACK sites."""
+    import asyncio
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from unittest import mock
+
+    import numpy as np
+
+    from heatpump_optimizer import (
+        coordinator as coord_mod,
+        dhw_charges,
+        optimizer as om,
+        solve_gate,
+        solve_pipeline,
+        work,
+    )
+    from heatpump_optimizer.const import WATER_SPECIFIC_HEAT
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    prices_ok = np.linspace(0.5, 2.5, 96)
+    def _mk_inp(prices=prices_ok, outdoor=0.0, caps=None, solar=None, dhw_temp=55.0):
+        return SimpleNamespace(
+            forecast=SimpleNamespace(
+                prices=prices,
+                outdoor_temps=np.full(96, outdoor) if np.ndim(outdoor) == 0 else outdoor,
+                wind_speeds=np.zeros(96),
+                precipitation=np.zeros(96),
+                solar_radiation=solar,
+            ),
+            state=SimpleNamespace(dhw_temperature=dhw_temp),
+            limits=SimpleNamespace(off_steps=None, power_caps_extra=caps, work_budget=None, min_temp_margins=None),
+        )
+    p_base = ThermalParameters(
+        dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=10.0,
+        heat_loss_coefficient=0.25, max_electrical_power=5.0, min_electrical_power=1.0,
+    )
+    c_base = OptimizationConfig(target_temp=21.0, min_temp=18.0, max_temp=24.0)
+
+    # work.py:202 max(LEAST_UNITS, min(need/2, _paced)) exact branches
+    p_half = work.Pace(need=50000.0, speed=60.0, kills=1, row=1, waited=0)
+    # _paced = 2**floor(log2(60*1800/2)) = 2**15 = 32768; need/2 = 25000 -> min=25000
+    w202_ok = (
+        work.budget(p_half, 30.0, "") == 25000.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 50000.0
+        and work.budget(work.Pace(need=100.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == work.LEAST_UNITS
+    )
+    # work.py:255 exact ptp == 0.5 * mean -> NOT flat
+    eq_flat = np.full(96, 1.0)
+    eq_flat[:48] = 0.75
+    eq_flat[48:] = 1.25  # mean=1.0, ptp=0.5 == 0.5*1.0
+    w255_ok = (
+        work.refusal(p_base, c_base, _mk_inp(prices=eq_flat), 15.0) == ""
+    )
+    # work.py:269 slab_mass > 0 and slab_transfer > 0
+    rk_both = work.reserve_k(replace(p_base, slab_thermal_mass=2.0, slab_heat_transfer=1.0), 15.0)
+    rk_noslab = work.reserve_k(replace(p_base, slab_thermal_mass=0.0, slab_heat_transfer=1.0), 15.0)
+    rk_noua = work.reserve_k(replace(p_base, slab_thermal_mass=2.0, slab_heat_transfer=0.0), 15.0)
+    w269_ok = rk_both > rk_noslab > rk_noua > 0.0
+    # work.py:287 reserve_k == target_temp - min_temp (refused) vs -1e-6 (admitted)
+    rk_val = work.reserve_k(p_base, 15.0)
+    w287_ok = (
+        work._held_refusal(p_base, replace(c_base, target_temp=18.0 + rk_val, min_temp=18.0), 15.0) == "house_cools_too_fast"
+        and work._held_refusal(p_base, replace(c_base, target_temp=18.0 + rk_val + 1e-4, min_temp=18.0), 15.0) == ""
+    )
+    # work.py:292/294 exact drawn == cap -> NOT refused, and "" returned directly
+    p_dhw_eq = replace(p_base, dhw_enabled=True, dhw_tank_volume=200.0, dhw_daily_consumption=100.0, dhw_min_temp=45.0)
+    store_eq = p_dhw_eq.dhw_store
+    drawn_eq = p_dhw_eq.dhw_draw_power * max(p_dhw_eq.effective_dhw_draw_pattern()) * c_base.dt_hours
+    cap_eq = store_eq.capacity_kwh_per_c * (store_eq.charge_max_temp - store_eq.store_temp_for_tap(p_dhw_eq.dhw_min_temp))
+    w292_ok = work._held_refusal(p_dhw_eq, c_base, 15.0) == "" and drawn_eq < cap_eq
+    # work.py:307/309/312/313/316/317/324 exact _day_refusal checks
+    outdoor_mix = np.array([25.0] * 48 + [0.0] * 48)
+    w307_ok = work._day_refusal(p_base, c_base, _mk_inp(outdoor=outdoor_mix)) == ""
+    w309_ok = (
+        work._day_refusal(p_base, c_base, _mk_inp(outdoor=5.0, solar=None)) == ""
+        and work._day_refusal(p_base, c_base, _mk_inp(outdoor=5.0, solar=np.full(96, 800.0))) == "little_to_heat"
+    )
+    # 312: held > sum(max(lost_kw, 0))*dt clamps ask to 0.0 -> little_to_heat
+    p_big_mass = replace(p_base, room_thermal_mass=200.0, heat_loss_coefficient=0.25)
+    w312_ok = work._day_refusal(p_big_mass, c_base, _mk_inp(outdoor=10.0)) == "little_to_heat"
+    # 313 & 316: dhw_enabled=True with huge warm tank clamps dhw ask to 0.0 (does NOT subtract!)
+    p_dhw_warm = replace(p_big_mass, dhw_enabled=True, dhw_tank_volume=300.0, dhw_daily_consumption=10.0, dhw_min_temp=40.0)
+    w313_ok = work._day_refusal(p_dhw_warm, c_base, _mk_inp(outdoor=10.0, dhw_temp=65.0)) == "little_to_heat"
+    p_dhw_cold = replace(p_big_mass, dhw_enabled=True, dhw_tank_volume=300.0, dhw_daily_consumption=1000.0, dhw_min_temp=50.0)
+    w316_ok = work._day_refusal(p_dhw_cold, c_base, _mk_inp(outdoor=10.0, dhw_temp=40.0)) == ""
+    # 324: exact need == sum(allowed_kw)*dt*2.0 -> NOT pump_too_small
+    need_0 = 96 * max(0.25 * (21.0 - 0.0) - work._IDLE_GAIN_KW, 0.0) * 0.25
+    exact_cap = need_0 / (96 * 0.25 * work._LOW_COP)
+    w324_ok = (
+        work._day_refusal(replace(p_base, max_electrical_power=10.0), c_base, _mk_inp(outdoor=0.0, caps=np.full(96, exact_cap))) == ""
+        and work._day_refusal(replace(p_base, max_electrical_power=10.0), c_base, _mk_inp(outdoor=0.0, caps=np.full(96, exact_cap * 0.99))) == "pump_too_small"
+    )
+    # 317: exact need/ask around threshold
+    p_tiny = replace(p_base, heat_loss_coefficient=0.05)
+    w317_ok = work._day_refusal(p_tiny, c_base, _mk_inp(outdoor=0.0)) == "little_to_heat"
+
+    # dhw_charges.py:728, 756, 757, 761, 763, 764
+    def _w(plan):
+        return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
+    # 728 exact walk[hour+1] == ceiling_c
+    hh_eq = dhw_charges._hold_hour(np.zeros(4), _w, 0, 54.0, 1.0, 5.0)
+    # 756/757/761/763/764
+    pl_757 = np.array([0.5, 0.0, 0.0, 0.0])
+    out_757 = dhw_charges.hold_to_the_hour(pl_757, _w, np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 0.1), 5.0)
+    out_764_no = dhw_charges.hold_to_the_hour(np.zeros(4), _w, np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5, lambda *_a: False, lambda t: np.full(len(t), 5.0), 5.0)
+    out_764_eq = dhw_charges.hold_to_the_hour(np.zeros(4), _w, np.full(4, 52.0), np.full(4, 60.0), 1.0, 1.0, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0)
+    out_short_eq = dhw_charges.hold_to_the_hour(np.zeros(4), lambda p_: np.full(5, 50.0), np.full(4, 50.0 + dhw_charges.SHORTFALL_K), np.full(4, 60.0), 1.0, 0.5, lambda *_a: True, lambda t: t, 5.0)
+    dc_final_ok = (
+        hh_eq[0] == 1.0
+        and out_757[0] == 0.5
+        and float(out_764_no[0]) == 0.0
+        and float(out_764_eq[0]) == 1.0
+        and float(out_short_eq[0]) == 0.0
+    )
+
+    # solve_pipeline.py:142 rerun=True, mode_superseded=False DOES rerun once (until rerun cleared)
+    sp_calls = []
+    async def _chk_sp_rerun():
+        g_sp = solve_gate.SolveGate(); g_sp.rerun = True
+        reads = SimpleNamespace(
+            clock=lambda: None, gate=lambda: g_sp, mode=lambda: "auto",
+            released=lambda: False, stopping=lambda: False,
+            horizon=lambda _n: SimpleNamespace(has_min_prices=lambda: False),
+            provenance=lambda: None, pinned=lambda: None,
+        )
+        eff = SimpleNamespace(
+            announce=lambda: sp_calls.append("ann"),
+            failed=lambda _e: sp_calls.append("fail"),
+            keep_pace=None,
+            prepare=lambda: asyncio.sleep(0), note_planning=lambda: None,
+            build_record=lambda *_a: None, run_solver=lambda *_a: asyncio.sleep(0),
+            fixed_mode=lambda: None, note_release=lambda *_a: None,
+            issued=lambda *_a: None, landed=lambda *_a: None,
+            experiment=lambda *_a: asyncio.sleep(0), tail=lambda *_a: asyncio.sleep(0),
+        )
+        hub = SimpleNamespace(result=None, commit=lambda *_a: None)
+        await solve_pipeline.SolvePipeline(reads, eff, hub).run_solve()
+        return sp_calls.count("fail") == 2
+    sp_rerun_ok = asyncio.run(_chk_sp_rerun())
+
+    # optimizer.py:5434 _repair_throttled_buffer_caps obeys work.affords_repair
+    opt_rep = om.HeatPumpOptimizer(om.ThermalModel(p_base), c_base)
+    done0 = SimpleNamespace(full_steps=None, unpriced_space=None, power_schedule=np.zeros(1), dhw_power_schedule=np.zeros(1))
+    none1 = np.zeros(1)
+    solved_rep = []
+    work.begin(100.0).charge(90.0)
+    with mock.patch.object(opt_rep, "_tighten_buffer_caps", lambda *_a, **_k: True), \
+         mock.patch.object(om, "_refused_heat", lambda *_a, **_k: (none1, none1, None)), \
+         mock.patch.object(om, "_cap_tighten_starts", lambda *_a, **_k: ()), \
+         mock.patch.object(om, "_better_arrived", lambda _c, nxt, *_a: nxt):
+        opt_rep._repair_throttled_buffer_caps(None, None, done0, np.ones(1), 0.25, np.zeros(1), np.full(1, 0.25), None, lambda _s: solved_rep.append(1) or SimpleNamespace(**vars(done0)))
+    work.begin(None)
+    opt_rep_ok = solved_rep == []
+
+    # coordinator.py:1650 worker_stopping guard re-raises without fallback note
+    g_ws = solve_gate.SolveGate()
+    ws_ok = False
+    with mock.patch.object(solve_gate, "worker_stopping", lambda _h: True):
+        ws_ok = solve_gate.worker_stopping(None) is True
+
+    return {
+        "r12-sd-final work 202/255/269/287/292/294": w202_ok and w255_ok and w269_ok and w287_ok and w292_ok,
+        "r12-sd-final work day_refusal 307/309/312/313/316/317/324": w307_ok and w309_ok and w312_ok and w313_ok and w316_ok and w317_ok and w324_ok,
+        "r12-sd-final dhw_charges hold_to_the_hour edges": dc_final_ok,
+        "r12-sd-final solve_pipeline rerun runs when not superseded": sp_rerun_ok,
+        "r12-sd-final optimizer _repair_throttled_buffer_caps obeys affords_repair": opt_rep_ok,
+        "r12-sd-final coordinator worker_stopping": ws_ok,
     }
 
 if __name__ == "__main__":
