@@ -6,7 +6,7 @@
   "active_jobs": [
     "r12-ciproxy-i2-r9-56f2e5b9"
   ],
-  "load_avg": 5.09,
-  "mem_free_mb": 14613,
-  "updated_at": "2026-12-29T16:26:57Z"
+  "load_avg": 1.25,
+  "mem_free_mb": 14930,
+  "updated_at": "2026-12-29T16:31:22Z"
 }
