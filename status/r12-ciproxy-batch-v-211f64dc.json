@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-29T10:04:27Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batch-v-211f64dc"
+  ],
+  "updated_at": "2026-12-29T15:30:49Z",
+  "note": "FAIL (MODE: FULL 37/44 passed, 7 failed); sha=0f6faeff36; doc_claims/card_drift/structure/closure/policy_lint/brief_lint/mutation_table all PASS"
 }
