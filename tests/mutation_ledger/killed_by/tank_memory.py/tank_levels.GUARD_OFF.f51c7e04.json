@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:tank_levels GUARD_OFF f51c7e04",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    if combi and (not read_lower or dhw.entity_id is None or buffer.entity_id is None or dhw.entity_id == buffer.entity_id):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
