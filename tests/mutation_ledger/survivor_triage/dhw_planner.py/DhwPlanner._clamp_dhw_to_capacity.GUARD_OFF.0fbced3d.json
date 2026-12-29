@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._clamp_dhw_to_capacity GUARD_OFF 0fbced3d",
+  "old": "        if plan.size == 0:",
+  "reason": "Equivalent (GUARD_OFF): when `plan.size == 0`, lines 1832-1836 only read attributes and cast `initial_temp`, the `for i in range(0):` loop runs zero iterations without indexing `plan` or any series, and line 1894 returns `plan` unchanged.",
+  "verdict": "equivalent"
+}

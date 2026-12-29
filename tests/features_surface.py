@@ -3792,7 +3792,8 @@ R.check(
 _fh_root = _fh_Path(_fh_cf.__file__).parent
 _fh_missing = []
 for _fh_file in ("strings.json", "translations/en.json", "translations/sv.json", "translations/de.json"):
-    _fh_sec = _fh_json.loads((_fh_root / _fh_file).read_text())["options"]["step"]["entities"]["sections"]["indoor"]
+    _fh_sec = _fh_json.loads((_fh_root / _fh_file).read_text())["options"]["step"]["entities"]["sections"][
+        _fh_rows[_fh_const.CONF_FROST_HOLD].group]
     _fh_missing += [f"{_fh_file}:{part}.{key}" for part in ("data", "data_description")
                     for key in _fh_rows if not _fh_sec[part].get(key)]
 R.check(
@@ -8037,7 +8038,7 @@ def _r11_scen_surface_lifecycle() -> None:
     _rflow.hass = _hass_lc
     _rflow.issue_id = _so.ISSUE_EXTERNAL_OFFER
     _rflow.data = {"entry_id": "e_lc"}
-    _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
+    _rflow_res = _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
     _stored_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
     _stored_offer_d = _stored_offer.get("data", _stored_offer)
     _issues_after = [i[:2] for i in getattr(_hass_lc, "issues", [])]
@@ -8047,8 +8048,9 @@ def _r11_scen_surface_lifecycle() -> None:
         and _stored_offer_d.get("install_declined") is True
         and _stored_offer_d.get("connect_offered") is True
         and _stored_offer_d.get("connect_declined") is True
+        and _rflow_res.get("type") == "create_entry"
         and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after,
-        f"has_offer={_has_offer} offer={_stored_offer!r}",
+        f"has_offer={_has_offer} res={_rflow_res!r} offer={_stored_offer!r}",
     )
 
     _ha_storage._DISK.clear()
@@ -13521,7 +13523,7 @@ def _wp_takes(value):
 
 
 # The options page's own maximum in the currency whose units are smallest.
-_wp_top = max(_wp_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
+_wp_top = max(_wp_cf._money(10000, 10, "/m³").of(SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
               for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
 _wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
 R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
@@ -13816,6 +13818,86 @@ R.check("the penalty is split into each zone's own minimum and what is over the 
         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
         == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
 
+
+R.section("R12-NZONE-CARD-DOCS: the card's zone fixture keeps the shape the plan sensor declares")
+import types as _zr_types  # noqa: E402
+import typing as _zr_typing  # noqa: E402
+
+import zone_rows as _zr  # noqa: E402
+
+from heatpump_optimizer import payload as _zr_payload  # noqa: E402
+from heatpump_optimizer import sensor as _zr_sensor  # noqa: E402
+
+_ZR_T = [f"2026-01-15T00:{m:02d}:00" for m in (0, 15, 30, 45)]
+
+
+def _zr_shown(sensor=_zr_sensor):
+    """What the plan sensor publishes over four steps for a horizon whose groups have a series, and its row count."""
+    groups = _zr.groups(3)
+    series = _zr.attributes(groups, len(_ZR_T))
+    columns = {key: [1.0] * len(_ZR_T) for key in ("price", "outdoor", "space_power", "dhw_power", "room", "upper", "lower", "pv_surplus", "space_heat_price")}
+    data = {"zones": series["zones"], "space_plan": {"slots": []},
+            "horizon": {"t": _ZR_T, **columns, "price_known": [True] * len(_ZR_T), "space_reason": [None] * len(_ZR_T), "zone_temps": series["zone_forecast"], "schedule_steps": len(_ZR_T)}}
+    coord = Coord(FakeHass(), FakeEntry(data={}))
+    coord.data = data
+    shown = sensor.SpaceHeatingPlanSensor(coord, FakeEntry(data={})).extra_state_attributes
+    return shown, len(shown["forecast"])
+
+
+def _zr_contract(row=None, held=None, series=dict[str, list[float]], **more):
+    """A payload module that declares ``zones`` and the groups' series as the design does, but for what is asked."""
+    view = _zr_typing.TypedDict("ZoneView", {**_zr.ROW, **(row or {})})
+    holder = _zr_typing.TypedDict("ZonesView", {"zones": held or list[view]}, total=False)
+    horizon = _zr_typing.TypedDict("PlanHorizon", {"t": list[str], "zone_temps": series}, total=False)
+    return _zr_types.SimpleNamespace(**{"ZoneView": view, "ZonesView": holder, "PlanHorizon": horizon, **more})
+
+
+_zr_attrs, _zr_rows = _zr_shown()
+R.check("the producer declares nothing of the zones yet, or the shape the card is tested with",
+        not (_zr_faults := _zr.shape_faults(_zr_payload, _zr_attrs, _zr_rows)), f"{_zr_faults}")
+_zr_landed = hasattr(_zr_payload, "ZoneView")
+R.check("the plan sensor shows both attributes from the release that declares them, and neither before",
+        all((name in _zr_attrs) is _zr_landed for name in _zr.ATTRIBUTES), f"landed={_zr_landed}: {sorted(_zr_attrs)}")
+_zr_good = _zr.attributes(_zr.groups(3), 4)
+_zr_series = _zr_good["zone_forecast"]
+_zr_planted = {
+    "a renamed field": (_zr_contract({"target": float}), {}),
+    "a field of another type": (_zr_contract({"temperature": str}), {}),
+    "rows by id": (_zr_contract(held=dict[str, dict]), {}),
+    "the rows under another name": (_zr_types.SimpleNamespace(ZonesView=_zr_contract().ZonesView), {}),
+    "a series that is no list": (_zr_contract(series=dict[str, dict[str, float]]), {}),
+    **{name: (_zr_contract(), {**_zr_good, **shown}) for name, shown in {
+        "a series of rows": {"zone_forecast": [{"id": "g0", "values": [1.0] * 4}]},
+        "a series of steps as rows": {"zone_forecast": {key: [{"t": t, "v": v} for t, v in enumerate(values)] for key, values in _zr_series.items()}},
+        "a series of words": {"zone_forecast": {key: [str(v) for v in values] for key, values in _zr_series.items()}},
+        "a series with one word": {"zone_forecast": {key: [*values[:3], "20.9"] for key, values in _zr_series.items()}},
+        "a series that maps its steps": {"zone_forecast": {key: dict(enumerate(values)) for key, values in _zr_series.items()}},
+        "a series one step short": {"zone_forecast": {key: values[:3] for key, values in _zr_series.items()}},
+        "series by label": {"zone_forecast": {row["label"]: _zr_series[row["group_id"]] for row in _zr_good["zones"]}},
+        "series by place": {"zone_forecast": {f"zone_{key}": values for key, values in _zr_series.items()}},
+        "a series for some of the groups": {"zone_forecast": {"g0": _zr_series["g0"]}},
+        "shown rows by id": {"zones": {row["group_id"]: row for row in _zr_good["zones"]}},
+        "no rows shown": {"zones": []},
+        "rows that say id": {"zones": [{"id" if key == "group_id" else key: value for key, value in row.items()} for row in _zr_good["zones"]]},
+        "rows without a temperature": {"zones": [{key: value for key, value in row.items() if key != "temperature"} for row in _zr_good["zones"]]},
+        "rows with a field more": {"zones": [{**row, "ratio": 1.0} for row in _zr_good["zones"]]},
+        "a row without a reading": {"zones": [*_zr_good["zones"][:2], {**_zr_good["zones"][2], "temperature": None}]},
+        "a flag that is a word": {"zones": [{**row, "measured": "yes"} for row in _zr_good["zones"]]},
+        "a figure that is a flag": {"zones": [{**row, "target_c": True} for row in _zr_good["zones"]]},
+    }.items()},
+    "rows alone": (_zr_contract(), {"zones": _zr_good["zones"]}),
+    "series alone": (_zr_contract(), {"zone_forecast": _zr_series}),
+}
+_zr_red = {name: _zr.shape_faults(contract, shown, 4) for name, (contract, shown) in _zr_planted.items()}
+R.check("... red case: each planted difference is a fault, and the design's own shape is none (null control)",
+        all(_zr_red.values()) and not _zr.shape_faults(_zr_contract(), _zr_good, 4),
+        f"passed: {[name for name, faults in _zr_red.items() if not faults]}; {_zr.shape_faults(_zr_contract(), _zr_good, 4)}")
+_zr_whole = {"zones": [{**row, "temperature": 21, "verdict": None} for row in _zr_good["zones"]],
+             "zone_forecast": {key: [21, None, *values[2:]] for key, values in _zr_series.items()}}
+R.check("... null control: a whole number of degrees, a step without a value and a verdict not reached yet are no fault", not _zr.shape_faults(_zr_contract(), _zr_whole, 4))
+R.check("the fixture's rows hold every declared field with a value of its type, and its learner rows LearnerProgress's",
+        all(set(row) == set(_zr.ROW) and all(_zr._is_a(row[key], kind) for key, kind in _zr.ROW.items()) for row in _zr_good["zones"])
+        and all(set(p) <= set(_zr_payload.LearnerProgress.__annotations__) >= {"phase", "waiting_for"} for p in _zr.progress(_zr.groups(4)).values()))
 # -- #4931 widened: every worker caller stays silent at WARNING under WORKER_STOPPING
 import ast as _w4931_ast  # noqa: E402
 import asyncio as _w4931_aio  # noqa: E402
@@ -13918,6 +14000,32 @@ R.check("#4931 AST countermeasure: every worker caller in coordinator.py is audi
         and _w4931_sim_guarded and not _w4931_sim_warns_raw,
         f"callers={sorted(_w4931_callers)} diff={_w4931_callers ^ _w4931_audited} rw={_w4931_run_wi_ok} be={_w4931_be_ok} sim={(_w4931_sim_guarded, _w4931_sim_warns_raw)}")
 
+
+
+R.section("R12 survivor checks: surface seam (ledger, valve_store)")
+from heatpump_optimizer import ledger as _r12s_ledger  # noqa: E402
+from heatpump_optimizer import valve_store as _r12s_vs  # noqa: E402
+
+_r12s_ml = _r12s_ledger.MonthlyLedger()
+_r12s_when = datetime(2026, 3, 1, tzinfo=UTC)
+_r12s_ml.add(_r12s_when, "spot", kwh=10.0, sek=10.0)
+_r12s_ml.add(_r12s_when, "reason:floor", kwh=2.0, sek=2.0)
+_r12s_ml.add(_r12s_when, _r12s_ledger.SCENARIO_LINE_PREFIX + "alt", kwh=1.0, sek=1.0)
+_r12s_rep = _r12s_ledger.freeze_month_report(_r12s_ml, "2026-03", compressor_starts=0, contract_comparison={})
+R.check(
+    "freeze_month_report excludes both reason and scenario lines from billed lines",
+    sorted(_r12s_rep["lines"]) == ["spot"],
+    f"lines={sorted(_r12s_rep['lines'])}",
+)
+_r12s_vec_span0 = _r12s_vs._wood_share_vec(np.array([20.0]), np.array([30.0]), 25.0, np.array([25.0]))
+_r12s_vec_m0 = _r12s_vs._wood_share_vec(np.array([20.0]), np.array([20.0]), 25.0, np.array([19.0]), margin=0.0)
+R.check(
+    "wood_share and _wood_share_vec stay finite when flow_set == floor_temp or margin == 0",
+    _r12s_vs.wood_share(20.0, 30.0, 25.0, 25.0) == 0.0
+    and bool(np.isfinite(_r12s_vec_span0[0])) and float(_r12s_vec_span0[0]) == 0.0
+    and bool(np.isfinite(_r12s_vec_m0[0])) and float(_r12s_vec_m0[0]) == 0.0,
+    f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 
