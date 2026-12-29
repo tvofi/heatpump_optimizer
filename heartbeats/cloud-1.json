@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T10:53:56Z",
+  "updated_at": "2026-12-29T10:54:12Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r12-pins-batche-c487dd0e",
     "r12-ciproxy-batch-qag-2179f8a7"
   ],
-  "load_avg": "7.53",
-  "mem_free_mb": 12862,
-  "note": "2 active subagent(s); last r13-nzone-proto-p5 -> done"
+  "load_avg": "7.18",
+  "mem_free_mb": 12858,
+  "note": "polling fresh queue (>= 09:50Z)"
 }
