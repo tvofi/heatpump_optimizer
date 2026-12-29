@@ -9013,6 +9013,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_pr4951_r9_duty_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11899,6 +11901,315 @@ def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
             hold_kept and hold_stale and hold_closed and norm_opened and norm_stayed_closed
         ),
         "r12-4951-r9 pump_arbiter _effective override returns inp": eff_same,
+    }
+
+
+
+def _r12_slow_device_pins() -> dict[str, bool]:
+    """Behavioral guard pins for R12-OWNER-SLOW-DEVICE-FALLBACK (work, boost, issues, solve_gate, solve_pipeline, worker_pipe, dhw_charges)."""
+    import asyncio
+    import math
+    import signal
+    import threading
+    from dataclasses import dataclass as _dc, replace
+    from types import SimpleNamespace
+    from unittest import mock
+
+    import numpy as np
+
+    from heatpump_optimizer import (
+        boost,
+        dhw_charges,
+        issues,
+        runs,
+        solve_gate,
+        solve_pipeline,
+        work,
+        worker_pipe,
+    )
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    # --- work.py constants & Work meter ---
+    m_open = work.Work(None)
+    m_lim = work.Work(100.0)
+    m_lim.charge(60.0)
+    unspent_ok = (
+        math.isinf(m_open.unspent)
+        and m_lim.unspent == 40.0
+        and work.Work(10.0).charge(25.0) is None
+    )
+    m_over = work.Work(10.0)
+    m_over.charge(25.0)
+    unspent_clamp_ok = m_over.unspent == 0.0
+    m_ran = work.Work(100.0)
+    m_ran.ran(4, 2, 5)
+    ran_no_drop = m_ran.dropped == {} and m_ran.spent == 8.0
+    m_ran.ran(5, 2, 5)
+    ran_dropped = m_ran.dropped == {"evaluations": 1} and m_ran.spent == 18.0
+    m_ran.ran(10, 2, None)
+    ran_uncapped = m_ran.dropped == {"evaluations": 1}
+    affords_ok = (
+        m_lim.affords("s", 40.0) is True
+        and m_lim.affords("s", 40.1) is False
+        and m_lim.dropped == {"s": 1}
+    )
+    repair_ok = (
+        m_open.affords_repair(True) is True
+        and work.Work(100.0).affords_repair(True) is True
+        and (lambda m: (m.charge(80.1), m.affords_repair(True))[1])(work.Work(100.0)) is False
+        and (lambda m: (m.as_arm(lambda: m.charge(55.0)), m.affords_repair(False), m.affords_repair(True))[1:])(work.Work(100.0)) == (False, True)
+    )
+    cap_ok = (
+        m_open.cap(4) is None
+        and work.Work(100.0).cap(1) == 25
+        and work.Work(0.0).cap(10) == work._LEAST_EVALUATIONS
+    )
+    desc_ok = (
+        m_open.descents(5, 2) == (5, None)
+        and work.Work(100.0).descents(5, 1) == (1, 50)
+        and work.Work(1000.0).descents(3, 1) == (3, 166)
+        and work.Work(2.0).descents(3, 1) == (1, work._LEAST_EVALUATIONS)
+    )
+    m_drop_st = work.Work(100.0)
+    _ = m_drop_st.descents(4, 1)
+    desc_drop_ok = m_drop_st.dropped == {"starts": 3}
+    opt_ok = (
+        m_open.options({"maxiter": 10}, 1, None) == {"maxiter": 10}
+        and work.Work(100.0).options({"maxiter": 10}, 1, None) == {"maxiter": 10, "maxfun": 25}
+        and work.Work(100.0).options({"maxiter": 10}, 1, 5) == {"maxiter": 10, "maxfun": 5}
+    )
+    m_aff = work.Work(100.0)
+    m_aff.as_arm(lambda: m_aff.charge(40.0))
+    aff_list = list(m_aff.affordable("arm", [1, 2, 3]))
+    aff_ok = aff_list == [1, 2, 3] and m_aff.dropped == {}
+    m_aff.charge(70.0)
+    aff_skip_ok = list(m_aff.affordable("arm", [1])) == [] and m_aff.dropped == {"arm": 1}
+    m_set = work.begin(42.0)
+    cur_ok = work.current() is m_set and m_set.budget == 42.0
+    work.begin(None)
+    consts_ok = (
+        work.EVALUATIONS_PER_START == 40
+        and work.TANK_STEP_UNITS == 0.25
+        and work.PROGRAM_STEP_UNITS == 14.0
+        and work._LEAST_EVALUATIONS == 2
+        and work.DEADLINE_S == 1800.0
+        and work._TRUSTED_KILLS == 4
+        and work.PACE_STORE_VERSION == 1
+        and runs.LEAST_HOT_WATER_KW == 0.15
+    )
+
+    # --- work.py Pace / stored_pace / budget / after_solve / after_timeout ---
+    sp_ok = (
+        work.stored_pace({"need": -5.0, "speed": float("nan"), "kills": 2, "row": -1, "waited": 3})
+        == work.Pace(0.0, 0.0, 2, 0, 3)
+        and work.stored_pace(None) == work.Pace()
+    )
+    p_fits = work.Pace(need=1000.0, speed=1.0, kills=1, row=0, waited=0)
+    p_nofit = work.Pace(need=2000.0, speed=1.0, kills=1, row=0, waited=0)
+    bud_exact_ok = (
+        work.budget(work.Pace(), 30.0, "") is None
+        and work.budget(p_fits, 30.0, "") is None
+        and work.budget(p_nofit, 30.0, "") == work.LEAST_UNITS
+        and work.budget(work.Pace(need=0.0, speed=0.0, kills=1, row=1, waited=0), 30.0, "") == work.FIRST_UNITS
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 50000.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=2, waited=0), 30.0, "") == work.LEAST_UNITS
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=0, waited=0), 30.0, "quiet_hours") is None
+        and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=4), 30.0, "") is None
+        and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=3), 30.0, "") == 65536.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=5, row=0, waited=0), 30.0, "") == 65536.0
+        and work.budget(work.Pace(need=1000.0, speed=1.0, kills=4, row=0, waited=0), 30.0, "") is None
+    )
+    as_ok = (
+        work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), None, 600.0, 0.0) == work.Pace(600.0, 600000.0)
+        and work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == work.Pace(1.0, 60.0, 3, 0, 10)
+        and work.after_timeout(work.Pace(kills=1, row=1, waited=3), None) == work.Pace(kills=2, row=2)
+        and work.after_timeout(work.Pace(kills=1, row=1, waited=3), 65536.0) == work.Pace(kills=1, row=3, waited=3)
+    )
+
+    # --- work.py refusal / reserve_k / shortened ---
+    prices_ok = np.linspace(0.5, 2.5, 96)
+    def _mk_inp(prices=prices_ok, off_steps=None, caps=None, margins=None, solar=None):
+        return SimpleNamespace(
+            forecast=SimpleNamespace(
+                prices=prices,
+                outdoor_temps=np.full(96, 0.0),
+                wind_speeds=np.zeros(96),
+                precipitation=np.zeros(96),
+                solar_radiation=solar,
+            ),
+            limits=SimpleNamespace(off_steps=off_steps, power_caps_extra=caps, work_budget=None, min_temp_margins=margins),
+        )
+    p_base = ThermalParameters(dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=10.0, heat_loss_coefficient=0.25, max_electrical_power=5.0, min_electrical_power=1.0)
+    c_base = OptimizationConfig(target_temp=21.0, min_temp=18.0, max_temp=24.0)
+    ref_ok = (
+        work.refusal(replace(p_base, dhw_wood_coil_enabled=True), c_base, _mk_inp(), 15.0) == "store_makes_hot_water"
+        and work.refusal(SimpleNamespace(combi_tank_active=False, dhw_wood_coil_enabled=False, topology_layout="two_tank_4way"), c_base, _mk_inp(), 15.0) == "four_way_valve"
+        and work.refusal(replace(p_base, two_zone_enabled=True), c_base, _mk_inp(), 15.0) == "zones_without_store"
+        and work.refusal(p_base, c_base, _mk_inp(off_steps=np.array([True] + [False] * 95)), 15.0) == "quiet_hours"
+        and work.refusal(p_base, c_base, _mk_inp(caps=np.full(96, 0.99)), 15.0) == "power_cap_under_lowest_level"
+        and work.refusal(p_base, c_base, _mk_inp(prices=np.full(96, 1.0)), 15.0) == "flat_prices"
+        and work.refusal(p_base, c_base, _mk_inp(prices=np.concatenate([np.array([-0.1]), np.linspace(0.5, 2.5, 95)])), 15.0) == "negative_prices"
+        and work.refusal(p_base, c_base, _mk_inp(), 15.0) == ""
+        and work.refusal(p_base, c_base, _mk_inp(solar=np.full(96, 100.0)), 15.0) == ""
+        and work.refusal(replace(p_base, heat_loss_coefficient=0.01), c_base, _mk_inp(), 15.0) == "little_to_heat"
+        and work.refusal(replace(p_base, max_electrical_power=0.2), c_base, _mk_inp(caps=np.full(96, 1.5)), 15.0) == "pump_too_small"
+        and work.refusal(replace(p_base, heat_loss_coefficient=2.0, room_thermal_mass=1.0), replace(c_base, target_temp=18.5, min_temp=18.0), _mk_inp(), 60.0) == "house_cools_too_fast"
+        and work.refusal(replace(p_base, dhw_enabled=True, dhw_tank_volume=20.0, dhw_daily_consumption=2000.0, dhw_min_temp=50.0), c_base, _mk_inp(), 60.0) == "tank_empties_in_a_step"
+    )
+    rk_ok = work.reserve_k(p_base, 15.0) > 0.0 and work.reserve_k(replace(p_base, slab_thermal_mass=0.0, slab_heat_transfer=0.0), 15.0) > 0.0
+    @_dc(frozen=True)
+    class _Lim:
+        off_steps: object = None
+        power_caps_extra: object = None
+        work_budget: float | None = None
+        min_temp_margins: object = None
+    @_dc(frozen=True)
+    class _Inp:
+        forecast: object = None
+        limits: _Lim = _Lim()
+    inp0 = _Inp(forecast=SimpleNamespace(prices=prices_ok), limits=_Lim())
+    inp1 = _Inp(forecast=SimpleNamespace(prices=prices_ok), limits=_Lim(min_temp_margins=np.full(96, 0.5)))
+    sh0 = work.shortened(p_base, inp0, 18750.0, 15.0)
+    sh1 = work.shortened(p_base, inp1, 18750.0, 15.0)
+    sh_ok = (
+        sh0.limits.work_budget == 18750.0
+        and float(sh0.limits.min_temp_margins[0]) == work.reserve_k(p_base, 15.0)
+        and float(sh1.limits.min_temp_margins[0]) == work.reserve_k(p_base, 15.0) + 0.5
+    )
+
+    # --- issues.py ---
+    seen_iss: list[tuple] = []
+    with mock.patch.object(issues, "set_issue", lambda *a, **k: seen_iss.append(("set", a[1], k.get("entry_id")))), \
+         mock.patch.object(issues, "clear_issue", lambda *a, **k: seen_iss.append(("clr", a[1], a[2]))):
+        issues.note_shortened(None, "e1", issues.SHORTENED_NOTICE_AFTER - 1)
+        issues.note_shortened(None, "e1", issues.SHORTENED_NOTICE_AFTER)
+        issues.note_shortened(None, "e1", 0)
+    iss_ok = (
+        issues.SHORTENED_NOTICE_AFTER == 48
+        and seen_iss == [("set", "solve_shortened", "e1"), ("clr", "solve_shortened", "e1")]
+    )
+
+    # --- boost.py keep_pace / restore_pace ---
+    fake_store = SimpleNamespace(async_save=lambda d: asyncio.sleep(0))
+    async def _chk_boost():
+        g = solve_gate.SolveGate()
+        with mock.patch.object(boost, "_pace_store", lambda *_a: fake_store), \
+             mock.patch.object(boost, "save_held", lambda *_a: asyncio.sleep(0, result=True)), \
+             mock.patch.object(boost, "load_mapping", lambda *_a: asyncio.sleep(0, result={"kills": 2, "row": 1})):
+            await boost.keep_pace(None, "e1", g)
+            noop_ok = g.pace_saved == work.Pace()
+            g.pace = work.Pace(kills=2, row=1)
+            await boost.keep_pace(None, "e1", g)
+            saved_ok = g.pace_saved == work.Pace(kills=2, row=1)
+            g2 = solve_gate.SolveGate()
+            await boost.restore_pace(None, "e1", g2)
+            rest_ok = g2.pace == work.Pace(kills=2, row=1)
+            g3 = solve_gate.SolveGate()
+            g3.pace = work.Pace(kills=5, row=0)
+            await boost.restore_pace(None, "e1", g3)
+            keep_ok = g3.pace == work.Pace(kills=5, row=0)
+            return noop_ok and saved_ok and rest_ok and keep_ok
+    boost_ok = asyncio.run(_chk_boost())
+
+    # --- worker_pipe.py ---
+    class _DeadProc:
+        def __init__(self, code): self._code = code
+        def wait(self, timeout=0.0): return self._code
+    ev_set = threading.Event(); ev_set.set()
+    ev_clr = threading.Event()
+    wp_ok = (
+        worker_pipe._ENDING_S == 1.0
+        and isinstance(worker_pipe.broken(None, OSError("boom"), None, 0.1), worker_pipe.ProcessWorkerUnavailable)
+        and isinstance(worker_pipe.broken(_DeadProc(-signal.SIGKILL), OSError("eof"), ev_clr, 0.1), worker_pipe.ProcessWorkerTimeout)
+        and not isinstance(worker_pipe.broken(_DeadProc(-signal.SIGKILL), OSError("eof"), ev_set, 0.1), worker_pipe.ProcessWorkerTimeout)
+        and isinstance(worker_pipe.broken(_DeadProc(1), OSError("eof"), ev_clr, 0.1), worker_pipe.ProcessWorkerUnavailable)
+    )
+
+    # --- solve_gate.py ---
+    g_sg = solve_gate.SolveGate()
+    g_sg.rerun = True
+    rerun_val = solve_gate.end_solve(g_sg, "optimize")
+    @_dc(frozen=True)
+    class _Rec:
+        params: object
+        config: object
+        inputs: object
+    rec_sg = _Rec(params=p_base, config=c_base, inputs=_Inp(forecast=SimpleNamespace(prices=prices_ok, outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=None), limits=_Lim()))
+    g_sg.pace = work.Pace(kills=1, row=1)
+    paced_rec = solve_gate.paced(g_sg, rec_sg, 15.0)
+    err_dl = RuntimeError("dl"); err_dl.__cause__ = solve_gate.SolveDeadline("t")
+    g_sg.record = rec_sg
+    solve_gate.solve_failed(g_sg, RuntimeError("other"), None)
+    no_rerun_other = not g_sg.rerun
+    solve_gate.solve_failed(g_sg, err_dl, None)
+    did_rerun = g_sg.rerun
+    sg_ok = (
+        rerun_val is True
+        and paced_rec.inputs.limits.work_budget == work.FIRST_UNITS
+        and no_rerun_other
+        and did_rerun
+    )
+
+    # --- dhw_charges.py hold_to_the_hour constants & boundaries ---
+    def _walk(plan):
+        t = [50.0]
+        for kw in plan:
+            t.append(t[-1] + float(kw) * 4.0 - 0.5)
+        return np.array(t)
+    res_hh = dhw_charges.hold_to_the_hour(np.zeros(4), _walk, np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5, lambda *_a: True, lambda trial: np.full(len(trial), 5.0), 5.0)
+    dc_ok = (
+        dhw_charges._HELD_HOURS == 8
+        and dhw_charges._ROOM_HALVINGS == 13
+        and res_hh[0] == 1.0
+    )
+
+    # --- solve_pipeline.py rerun & keep_pace hook ---
+    calls_sp: list[str] = []
+    async def _chk_sp():
+        g_sp = solve_gate.SolveGate()
+        g_sp.rerun = True
+        reads = SimpleNamespace(
+            clock=lambda: None, gate=lambda: g_sp, mode=lambda: "auto",
+            released=lambda: False, stopping=lambda: False,
+            horizon=lambda _n: SimpleNamespace(has_min_prices=lambda: False),
+            provenance=lambda: None, pinned=lambda: None,
+        )
+        eff = SimpleNamespace(
+            announce=lambda: calls_sp.append("ann"),
+            failed=lambda _e: calls_sp.append("fail"),
+            keep_pace=lambda: asyncio.sleep(0, result=calls_sp.append("kp")),
+            prepare=lambda: asyncio.sleep(0),
+            note_planning=lambda: None,
+            build_record=lambda *_a: None,
+            run_solver=lambda *_a: asyncio.sleep(0),
+            fixed_mode=lambda: None,
+            note_release=lambda *_a: None,
+            issued=lambda *_a: None,
+            landed=lambda *_a: None,
+            experiment=lambda *_a: asyncio.sleep(0),
+            tail=lambda *_a: asyncio.sleep(0),
+        )
+        hub = SimpleNamespace(result=None, commit=lambda *_a: None)
+        pipe = solve_pipeline.SolvePipeline(reads, eff, hub)
+        await pipe.run_solve()
+        return calls_sp.count("kp") >= 1 and calls_sp.count("ann") >= 2
+    sp_pipe_ok = asyncio.run(_chk_sp())
+
+    return {
+        "r12-sd work.py meter/unspent/ran/affords/repair/cap/descents/options/cur": (
+            unspent_ok and unspent_clamp_ok and ran_no_drop and ran_dropped and ran_uncapped
+            and affords_ok and repair_ok and cap_ok and desc_ok and desc_drop_ok
+            and opt_ok and aff_ok and aff_skip_ok and cur_ok and consts_ok
+        ),
+        "r12-sd work.py Pace/stored_pace/budget/after_solve/after_timeout": sp_ok and bud_exact_ok and as_ok,
+        "r12-sd work.py refusal/reserve_k/shortened": ref_ok and rk_ok and sh_ok,
+        "r12-sd issues.py note_shortened": iss_ok,
+        "r12-sd boost.py keep_pace/restore_pace": boost_ok,
+        "r12-sd worker_pipe.py broken": wp_ok,
+        "r12-sd solve_gate.py end_solve/paced/solve_failed": sg_ok,
+        "r12-sd dhw_charges.py hold_to_the_hour constants": dc_ok,
+        "r12-sd solve_pipeline.py rerun & keep_pace": sp_pipe_ok,
     }
 
 if __name__ == "__main__":
