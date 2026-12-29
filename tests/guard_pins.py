@@ -9019,6 +9019,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_slow_device_final_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_zero_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12536,6 +12538,138 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
         "r12-sd-final solve_pipeline rerun runs when not superseded": sp_rerun_ok,
         "r12-sd-final optimizer _repair_throttled_buffer_caps obeys affords_repair": opt_rep_ok,
         "r12-sd-final coordinator worker_stopping": ws_ok,
+    }
+
+
+
+def _r12_slow_device_zero_pins() -> dict[str, bool]:
+    """Zero-site killer pins for the last 22 R12-OWNER-SLOW-DEVICE-FALLBACK sites."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from unittest import mock
+
+    import numpy as np
+
+    from heatpump_optimizer import dhw_charges, work
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalParameters
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    p_base = ThermalParameters(
+        dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=10.0,
+        heat_loss_coefficient=0.25, max_electrical_power=5.0, min_electrical_power=1.0,
+    )
+    c_base = OptimizationConfig(target_temp=21.0, min_temp=18.0, max_temp=24.0)
+    def _mk_inp(outdoor=0.0, caps=None, solar=None, dhw_temp=55.0):
+        return SimpleNamespace(
+            forecast=SimpleNamespace(
+                prices=np.linspace(0.5, 2.5, 96),
+                outdoor_temps=np.full(96, outdoor) if np.ndim(outdoor) == 0 else outdoor,
+                wind_speeds=np.zeros(96),
+                precipitation=np.zeros(96),
+                solar_radiation=solar,
+            ),
+            state=SimpleNamespace(dhw_temperature=dhw_temp),
+            limits=SimpleNamespace(off_steps=None, power_caps_extra=caps, work_budget=None, min_temp_margins=None),
+        )
+
+    # work.py:202 min(need/2, _paced) when need/2 > _paced (100000 > 65536)
+    w202_ok = work.budget(work.Pace(need=200000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 65536.0
+
+    # work.py:269 slab_mass > 0 and slab_transfer > 0 with a second real slab zone
+    g_zero_m = ZoneGroupSpec("a", "a", ("r1",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=0.0, slab_transfer_kw_per_k=1.0)
+    g_real = ZoneGroupSpec("b", "b", ("r2",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=1.0)
+    g_zero_u = ZoneGroupSpec("c", "c", ("r3",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.0)
+    p_mix1 = replace(p_base, zone_groups=(g_zero_m, g_real))
+    p_mix2 = replace(p_base, zone_groups=(g_zero_u, g_real))
+    rk_mix1 = work.reserve_k(p_mix1, 15.0)
+    rk_mix2 = work.reserve_k(p_mix2, 15.0)
+    w269_ok = rk_mix1 > 0.0 and rk_mix2 > 0.0
+
+    # work.py:287 bit-exact reserve_k == target_temp - min_temp (min_temp=0.0)
+    rk_exact = work.reserve_k(p_base, 15.0)
+    w287_ok = (
+        work._held_refusal(p_base, replace(c_base, target_temp=rk_exact, min_temp=0.0), 15.0) == "house_cools_too_fast"
+        and work._held_refusal(p_base, replace(c_base, target_temp=rk_exact + 1e-6, min_temp=0.0), 15.0) == ""
+    )
+
+    # work.py:292 bit-exact drawn == cap -> NOT refused (kills > vs >=)
+    p_dhw = replace(p_base, dhw_enabled=True, dhw_tank_volume=200.0, dhw_daily_consumption=100.0, dhw_min_temp=45.0)
+    st = p_dhw.dhw_store
+    cap_val = st.capacity_kwh_per_c * (st.charge_max_temp - st.store_temp_for_tap(p_dhw.dhw_min_temp))
+    p_eq_draw = SimpleNamespace(
+        combi_tank_active=False, dhw_wood_coil_enabled=False, topology_layout="no_valve",
+        several_zones=False, buffer_is_store=False, dhw_enabled=True,
+        dhw_draw_power=cap_val / 0.25, effective_dhw_draw_pattern=lambda: [1.0],
+        dhw_store=st, dhw_min_temp=45.0,
+        zone_groups=p_base.zone_groups, house_heat_loss_base=p_base.house_heat_loss_base,
+        house_heat_loss_scale=p_base.house_heat_loss_scale, envelope_thermal_mass=p_base.envelope_thermal_mass,
+        slab_thermal_mass=p_base.slab_thermal_mass, slab_heat_transfer=p_base.slab_heat_transfer,
+        two_zone_enabled=False, heat_loss_coefficient=0.25, room_thermal_mass=10.0,
+    )
+    w292_ok = work._held_refusal(p_eq_draw, c_base, 15.0) == ""
+
+    # work.py:307 strongly negative lost_kw on 48 steps must clamp to 0.0 (not cancel positive steps)
+    out_hot_cold = np.array([100.0] * 48 + [0.0] * 48)
+    w307_ok = work._day_refusal(p_base, c_base, _mk_inp(outdoor=out_hot_cold)) == ""
+
+    # work.py:317 exact need == _LEAST_NEED_KWH -> NOT refused; ask == _LEAST_ASK_KWH -> NOT refused
+    # need_per_step = loss*(21-0) - 0.3; total = 24 * (loss*21 - 0.3) == _LEAST_NEED_KWH
+    loss_eq = (work._LEAST_NEED_KWH / 24.0 + work._IDLE_GAIN_KW) / 21.0
+    p_need_eq = replace(p_base, heat_loss_coefficient=loss_eq, room_thermal_mass=0.1, slab_thermal_mass=0.0)
+    # held = 0.1 * 3 = 0.3; ask = need - 0.3; use loss slightly higher for ask_eq
+    loss_ask_eq = ((work._LEAST_ASK_KWH + 0.3) / 24.0 + work._IDLE_GAIN_KW) / 21.0
+    p_ask_eq = replace(p_base, heat_loss_coefficient=loss_ask_eq, room_thermal_mass=0.1, slab_thermal_mass=0.0)
+    p_held3 = replace(p_base, heat_loss_coefficient=loss_eq, room_thermal_mass=1.0, slab_thermal_mass=0.0)
+    p_ask_exact = replace(p_base, heat_loss_coefficient=0.04, room_thermal_mass=1.0, slab_thermal_mass=0.0)
+    w317_ok = (
+        work._day_refusal(p_need_eq, c_base, _mk_inp(outdoor=0.0)) == ""
+        and work._day_refusal(p_ask_exact, c_base, _mk_inp(outdoor=0.0)) == ""
+        and work._day_refusal(replace(p_ask_exact, room_thermal_mass=2.5), c_base, _mk_inp(outdoor=0.0)) == ""
+        and work._day_refusal(replace(p_ask_exact, room_thermal_mass=2.68), c_base, _mk_inp(outdoor=0.0)) == "little_to_heat"
+    )
+
+    # dhw_charges.py:756, 757, 761, 763, 764
+    def _w(plan):
+        return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
+    # 756 exact short == SHORTFALL_K must NOT be held
+    s_eq = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([50.0, 50.0, 55.0, 55.0, 55.0]),
+        np.full(4, 50.0 + dhw_charges.SHORTFALL_K), np.full(4, 60.0), 1.0, 0.5,
+        lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
+    )
+    # 757 plan[0] > 0.0 must be skipped even when short[0] > SHORTFALL_K
+    s_pos = dhw_charges.hold_to_the_hour(
+        np.array([0.5, 0.0, 0.0, 0.0]), lambda p_: np.array([50.0, 50.0, 55.0, 55.0, 55.0]),
+        np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5,
+        lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
+    )
+    # 761 room < trial[hour+1:] and room < least_kw - 1e-9 zeroes it; room == least_kw keeps it
+    s_z = dhw_charges.hold_to_the_hour(
+        np.array([0.0, 0.8, 0.8, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.4, 0.5, 5.0]), 5.0,
+    )
+    # 763 temps[1:] above need must clamp left to 0.0 (not become negative and fake sum reduction)
+    s_c = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([50.0, 50.0 + p_[0] * 1.0, 50.0 + p_[0] * 50.0, 50.0, 50.0]),
+        np.full(4, 52.0), np.full(4, 120.0), 1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
+    )
+    dc_ok = (
+        float(s_eq[0]) == 0.0
+        and float(s_pos[0]) == 0.5
+        and float(s_z[1]) == 0.0
+        and float(s_z[2]) == 0.5
+        and float(s_c[0]) == 1.0
+    )
+
+    return {
+        "r12-sd-zero work 202 min(_paced)": w202_ok,
+        "r12-sd-zero work 269 slab_mass/transfer > 0": w269_ok,
+        "r12-sd-zero work 287 exact reserve_k == band": w287_ok,
+        "r12-sd-zero work 292 exact drawn == cap": w292_ok,
+        "r12-sd-zero work 307 negative lost_kw clamped": w307_ok,
+        "r12-sd-zero work 317 exact need/ask threshold": w317_ok,
+        "r12-sd-zero dhw_charges 756/757/761/763/764": dc_ok,
     }
 
 if __name__ == "__main__":
