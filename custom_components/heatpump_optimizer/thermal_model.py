@@ -1296,7 +1296,7 @@ def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any
 #: -- is half the rating: a shoulder day plan trickling 1.0 kW against a 6 kW
 #: rating had 67 % of its booked heat switched off, and the actuated house
 #: ended 17.2 K*h below the trajectory the same plan was priced on.
-MIN_RUNNING_DRAW_KW = 0.1
+from .const import MIN_RUNNING_DRAW_KW  # noqa: E402,F401  (re-exported)
 
 def planned_draws_run(space_kw: Any, dhw_kw: Any = None) -> list[bool]:
     """Which steps of a plan run the pump: the plan's own on schedule.

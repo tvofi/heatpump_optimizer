@@ -92,6 +92,7 @@ class SolveEffects:
     experiment: Callable[[np.ndarray], Awaitable[None]]
     tail: Callable[[SolveRecord], Awaitable[None]]
     failed: Callable[[Exception], None]
+    keep_pace: Callable[[], Awaitable[None]] | None = None
 
 
 @dataclass
@@ -130,12 +131,18 @@ class SolvePipeline:
         except Exception as err:
             if self.reads.stopping():
                 return "shutdown"  # the stop killed the worker; not a solve failure
+            solve_gate.solve_failed(self.reads.gate(), err, self.hub.result)
             self.effects.failed(err)
             return "solve_failed"
         finally:
-            solve_gate.end_solve(self.reads.gate(), self.reads.mode())
+            gate = self.reads.gate()
+            rerun = solve_gate.end_solve(gate, self.reads.mode())
             if not self.reads.released():
                 self.effects.announce()
+                if rerun and not solve_gate.mode_superseded(gate, self.reads.mode()):
+                    await self.run_solve()
+                if self.effects.keep_pace is not None:
+                    await self.effects.keep_pace()
 
     async def _plan_and_commit(self) -> str | None:
         # One clock reading: the anchor and the forecast grid derive from the same instant.
@@ -164,6 +171,7 @@ class SolvePipeline:
         if str(result.status).startswith("failed"):  # #1644: a blown solve comes back as a plan
             raise RuntimeError(f"solver returned a failed plan: {result.status}")
         self.effects.note_release(result, pinned)  # before the commit: if it raises, the old plan stands
+        solve_gate.solve_finished(self.reads.gate(), result)
         self.hub.commit(result, record.band, self.reads.clock())
         self.effects.issued(solve_now, horizon, provenance)
         self.effects.landed(result, solve_now)
