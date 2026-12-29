@@ -2305,7 +2305,7 @@ def _a6_enrich(coord, t0) -> None:
     # The emitters' evidence, scored between this coordinator's own end points:
     # an empty record is refused whole on load, leaving its leaves unprobed.
     from heatpump_optimizer import emitter_evidence, emitters
-    record = emitter_evidence.record_of(coord)
+    record = emitter_evidence.record_of(coord._learned)
     record.ends = tuple(x for end in emitters.emitter_ends(coord._ctx._thermal_params) for x in end)
     record.scores, record.windows, record.index = -0.5 - abs(emitter_evidence.GRID * 10.0 - 5.0), 5, 5
 
