@@ -1,13 +1,6 @@
 {
-<<<<<<<< HEAD:tests/mutation_ledger/killed_by/coordinator.py/_note_cop_watch.GUARD_OFF.7c53d37f.json
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_note_cop_watch GUARD_OFF 7c53d37f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if baseline is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-========
   "anchor": "custom_components/heatpump_optimizer/lockstep.py:ranked_starts GUARD_OFF 7a338c91",
   "killed_by": "tests/guard_pins.py",
   "old": "            if np.isfinite(score):",
   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
->>>>>>>> b1df7c66a228:tests/mutation_ledger/killed_by/lockstep.py/ranked_starts.GUARD_OFF.7a338c91.json
 }

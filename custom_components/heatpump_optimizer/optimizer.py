@@ -3808,7 +3808,7 @@ class _Solved:
     space_power: np.ndarray
     status: str
     objective_value: float
-    trajectories: tuple[Any, ...]
+    trajectories: Tracks | DhwTracks
     buffer_temps: np.ndarray | None
     wood_temps: np.ndarray | None
     source_kw: np.ndarray | None
@@ -3822,7 +3822,6 @@ class _Solved:
     log: tuple[str, tuple[Any, ...], tuple[Any, ...]]
     dhw_power: np.ndarray | None = None
     end_caps: dict[str, float] | None = None
-    upper_slab: np.ndarray | None = None
     #: ``_build_result``'s hot-water arguments, and the result fields stamped after it.
     reported: Mapping[str, Any] = field(default_factory=dict)
     stamped: Mapping[str, Any] = field(default_factory=dict)
@@ -4315,7 +4314,7 @@ class HeatPumpOptimizer:
         A step is judged on the group with the least margin over its own floor.
         """
 
-        room_temps, slab_temps, upper_temps, lower_temps = plan.trajectories
+        room_temps, slab_temps, upper_temps, lower_temps = plan.trajectories.room, plan.trajectories.slab, plan.trajectories.upper, plan.trajectories.lower
         total_power = _plus_term(plan.space_power, plan.dhw_power)
         # The published grid figures are folded at ``h.start_time``
         # (``_grid_report``); only the baseline load array is wanted here.
@@ -4333,7 +4332,7 @@ class HeatPumpOptimizer:
             power_schedule=plan.space_power.tolist(),
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
-            upper_slab_temp_trajectory=_float_list(plan.upper_slab),
+            upper_slab_temp_trajectory=_float_list(plan.trajectories.upper_slab),
             buffer_temp_trajectory=_float_list(
                 plan.buffer_temps, mixing_valve.buffer_modelled(params.several_zones, params.mixing_valve_mode)),
             valve_target_schedule=_float_list(h.valve_targets),
@@ -5804,11 +5803,10 @@ class HeatPumpOptimizer:
             space_power=optimal_power,
             status=status,
             objective_value=float(achieved.total),
-            trajectories=(walk.room, walk.slab, walk.upper, walk.lower),
+            trajectories=walk,
             buffer_temps=walk.buffer,
             wood_temps=walk.wood,
             source_kw=walk.source,
-            upper_slab=walk.upper_slab,
             zone_walk=self._zone_walk(h, heat_space),
             end=self._replay_end_state(h.initial_state, optimal_power, ref.weather, h.dt, valve_targets=h.valve_targets),
             reference_end=ref.baseline_end,
@@ -5977,10 +5975,9 @@ class HeatPumpOptimizer:
             space_power=optimal_space,
             status=status,
             objective_value=shipped.objective_value,
-            trajectories=(room_temps, slab_temps, upper_temps, lower_temps),
+            trajectories=shipped.walk,
             buffer_temps=buffer_temps,
             wood_temps=wood_temps,
-            upper_slab=shipped.walk.upper_slab,
             source_kw=source_kw,
             zone_walk=self._zone_walk(h, heat_space, shipped.flux, optimal_dhw),
             end=shipped.end,
