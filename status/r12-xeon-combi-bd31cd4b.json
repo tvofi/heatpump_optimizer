@@ -1,7 +1,10 @@
 {
   "job_id": "r12-xeon-combi-bd31cd4b",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T09:59:33Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-combi-xeon-bd31cd4b"
+  ],
+  "updated_at": "2026-12-29T10:17:58Z",
+  "note": "PASS: Xeon AVX-512 env_drift.py rc=0 (5/5 matched claimed drift), features_surface.py rc=0, features_dhw.py rc=0"
 }
