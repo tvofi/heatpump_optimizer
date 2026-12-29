@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv.py:forecast_production_kw GUARD_OFF 6e3ed97d",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if not config.enabled or config.peak_kw <= 0:",
+  "reason": "GUARD_OFF (`if False:`) killed by enabled=False, peak_kw=8.0 in tests/features_plan.py (verified in isolated copy: produced non-zero output instead of zeros, rc=1)."
+}

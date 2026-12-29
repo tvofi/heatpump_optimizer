@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CMP_BOUND 2035e51b",
+  "old": "    return 0.0 if f_eff <= _PROFILE_CHI2_95 else abs(float(x4[0]) - float(best_x[0]))",
+  "reason": "Equivalent on a continuous statistical threshold (CMP_BOUND, `f_eff <= _PROFILE_CHI2_95` -> `<`): the branches differ only when the continuous AR(1)-adjusted F-statistic equals `_PROFILE_CHI2_95` (3.8414588) to the last IEEE-754 bit, a measure-zero boundary; both sides (clean 0.0 and drifting > bar) are verified in tests/features_model.py (#4666).",
+  "verdict": "equivalent"
+}

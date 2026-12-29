@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:metering_windows CMP_BOUND c58ef9ab",
+  "old": "    if per_window <= 1:",
+  "reason": "Equivalent (CMP_BOUND, `per_window <= 1` -> `< 1`): `_window_partition` returns `per_window >= 1` and `head_steps = int(offset_steps) % per_window`. When `per_window == 1`, `head_steps == 0`, `full == house.size`, `tail.size == 0`, and `rest.reshape(full, 1).mean(axis=1)` yields `house` identically (float64 `x / 1.0 == x`).",
+  "verdict": "equivalent"
+}

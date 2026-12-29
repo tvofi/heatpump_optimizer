@@ -933,7 +933,6 @@ everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
 horizon_48h  # R12-PR4952: 48h solver objective / schedule move
 mild_windy_rain  # R12-PR4952: solver objective / schedule move
 shoulder_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
-start_below_band  # R12-PR4952: solver objective / recovery schedule move from below-band start
 tariff_plus_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
 valve_storage  # R12-PR4952: valved store tank-credit baseline_cost and plan move
 valve_storage_flat_prices  # R12-PR4952: valved store tank-credit baseline_cost and plan move

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:_holiday_span CMP_BOUND db3d0dd6",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if end.time() == datetime.min.time() and end > start:",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `>=` on tz-tied midnight end check exited rc=1."
+}

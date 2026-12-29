@@ -1289,10 +1289,6 @@ def _worker_env() -> dict[str, str]:
     # here.parent is <config>/custom_components; here.parent.parent is
     # <config> under Home Assistant, and the repository root under test.
     extra = [str(here.parent), str(here.parent.parent)]
-    tests_dir = here.parent.parent / "tests"
-    if tests_dir.is_dir():
-        extra.append(str(tests_dir))
-        extra.append(str(tests_dir / "hastub"))
     old = env.get("PYTHONPATH")
     env["PYTHONPATH"] = os.pathsep.join(extra + ([old] if old else []))
     return env

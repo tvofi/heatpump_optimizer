@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF 7dc71536",
+  "old": "    if not pieces:",
+  "reason": "Equivalent (GUARD_OFF, `if not pieces:` -> `if False:`): past lines 599 (`house.size >= 1`) and 602 (`per_window >= 2`), `head` and `rest` partition the non-empty `house`, so at least one of `head.size`, `full = rest.size // per_window`, or `tail.size` is nonzero; `pieces` is never empty at line 617.",
+  "verdict": "equivalent"
+}
