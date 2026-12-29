@@ -1,6 +1,10 @@
 {
   "job_id": "r12-pins-combi-bd31cd4b",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-29T10:07:48Z"
+  "updated_at": "2026-12-29T14:08:40Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-r-combi-pins-bd31cd4b@a31ca20ee5adf97f62e1c9c3bdedafd6cc696e3f"
+  ],
+  "note": "pinned 60/105 sites (58 ledger files: guard_pins 41, features_surface 15, features_dhw 3, block_duty 1); 45 survived all 4 selected drivers; verify --max 0 reported 383 vs 354 base"
 }
