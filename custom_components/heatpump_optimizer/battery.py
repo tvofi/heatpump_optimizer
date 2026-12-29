@@ -32,6 +32,7 @@ from typing import Any
 
 from .const import WOOD_TANK_MAX_TEMP
 from .emitters import held_slabs
+from .zone_groups import zone_temperatures
 from .zone_solver import zone_table
 from .payload import Battery, BatteryComponent
 from .thermal_model import heat_per_cop_kw
@@ -286,10 +287,9 @@ def build(
         )
 
     if params.nzone_active:
-        zones, temps = zone_table(params), state.zone_slab_temperatures
+        zones, temps = zone_table(params), zone_temperatures(params, state)[1]
         entries = [
-            (zone.slab, zone.slab_mass,
-             temps[k] if temps is not None and len(temps) == len(zones) else state.slab_temperature)
+            (zone.slab, zone.slab_mass, float(temps[k]))
             for k, zone in enumerate(zones) if zone.slab is not None
         ]
     else:
