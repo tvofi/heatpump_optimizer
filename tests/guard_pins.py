@@ -8618,6 +8618,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _blas_threads_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -8928,6 +8930,108 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
         "breach cost sums positive gaps only and empty is zero": (
             dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
+    }
+
+
+
+def _blas_threads_pins() -> dict[str, bool]:
+    """Pin fd_gradient's in-package ctypes BLAS thread controller and discovery."""
+    from unittest import mock
+    import io
+    import types
+    from heatpump_optimizer import fd_gradient as fg
+
+    # _matches_target
+    match_ok = fg._matches_target("/usr/lib/libscipy_openblas64_.so") and not fg._matches_target("/usr/lib/libc.so.6")
+
+    # _linux_loaded_libraries: <6 columns, non-.so, non-matching, valid matching
+    fake_maps = (
+        "short line\n"
+        "0-1 r-xp 0 0:0 /usr/lib/libopenblas.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas.txt\n"
+        "0-1 r-xp 0 0:0 0 relative/libopenblas.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libc.so.6\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas_b.so\n"
+        "0-1 r-xp 0 0:0 0 /usr/lib/libopenblas_a.so\n"
+    )
+    with mock.patch("builtins.open", return_value=io.StringIO(fake_maps)):
+        linux_libs = fg._linux_loaded_libraries()
+    linux_ok = linux_libs == ["/usr/lib/libopenblas_a.so", "/usr/lib/libopenblas_b.so"]
+
+    # _darwin_loaded_libraries: None entry, non-matching, matching (sorted)
+    class _FakeSym:
+        argtypes = []
+        restype = None
+        def __init__(self, fn): self._fn = fn
+        def __call__(self, *a): return self._fn(*a)
+    names = [None, b"/usr/lib/libSystem.dylib", b"/opt/libomp_b.dylib", b"/opt/libomp_a.dylib"]
+    fake_proc = types.SimpleNamespace(
+        _dyld_image_count=_FakeSym(lambda: len(names)),
+        _dyld_get_image_name=_FakeSym(lambda i: names[i]),
+    )
+    with mock.patch.object(fg.ctypes, "CDLL", return_value=fake_proc):
+        darwin_libs = fg._darwin_loaded_libraries()
+    darwin_ok = darwin_libs == ["/opt/libomp_a.dylib", "/opt/libomp_b.dylib"]
+
+    # _loaded_libraries dispatch
+    with mock.patch.object(fg.sys, "platform", "linux"), mock.patch.object(fg, "_linux_loaded_libraries", return_value=["L"]):
+        disp_l = fg._loaded_libraries()
+    with mock.patch.object(fg.sys, "platform", "darwin"), mock.patch.object(fg, "_darwin_loaded_libraries", return_value=["D"]):
+        disp_d = fg._loaded_libraries()
+    with mock.patch.object(fg.sys, "platform", "win32"):
+        disp_w = fg._loaded_libraries()
+    disp_ok = disp_l == ["L"] and disp_d == ["D"] and disp_w == []
+
+    # _bind_handle missing symbols returns None
+    with mock.patch.object(fg.ctypes, "CDLL", return_value=object()):
+        bind_none = fg._bind_handle("/fake/empty.so") is None
+
+    # _discover_handles skips None and returns tuple
+    sentinel = fg._ThreadHandle("a.so", mock.Mock(), mock.Mock())
+    with mock.patch.object(fg, "_loaded_libraries", return_value=["none.so", "ok.so"]), mock.patch.object(
+        fg, "_bind_handle", side_effect=[None, sentinel]
+    ):
+        disc = fg._discover_handles()
+    disc_ok = disc == (sentinel,)
+
+    # limit(): clamp limits=0 -> 1, skip set when prev == cap, restore on exit/exception
+    state = {"n": 4, "sets": []}
+    class _G:
+        argtypes = []; restype = None
+        def __call__(self): return state["n"]
+    class _S:
+        argtypes = []; restype = None
+        def __call__(self, v): state["n"] = v; state["sets"].append(v)
+    ctrl = fg.BlasThreadController((fg._ThreadHandle("f.so", _G(), _S()),))
+    with ctrl.limit(limits=0):
+        during_zero = state["n"]
+    after_zero = state["n"]
+    with ctrl.limit(limits=2):
+        during_two = state["n"]
+    state["n"] = 1
+    state["sets"].clear()
+    with ctrl.limit(limits=1):
+        during_eq = state["n"]
+    eq_sets = list(state["sets"])
+    state["n"] = 2
+    state["sets"].clear()
+    try:
+        with ctrl.limit(limits=1):
+            during_exc = state["n"]
+            raise RuntimeError("boom")
+    except RuntimeError:
+        pass
+    exc_ok = during_exc == 1 and state["n"] == 2
+    limit_ok = during_zero == 1 and after_zero == 4 and during_two == 2 and during_eq == 1 and eq_sets == [] and exc_ok
+
+    return {
+        "blas_threads _matches_target filters target libraries": match_ok,
+        "blas_threads _linux_loaded_libraries parses /proc/self/maps strictly": linux_ok,
+        "blas_threads _darwin_loaded_libraries parses dyld image names strictly": darwin_ok,
+        "blas_threads _loaded_libraries dispatches by platform": disp_ok,
+        "blas_threads _bind_handle returns None when no symbols match": bind_none,
+        "blas_threads _discover_handles keeps only bound handles": disc_ok,
+        "blas_threads limit clamps to >=1, skips equal, restores on exit/exception": limit_ok,
     }
 
 
