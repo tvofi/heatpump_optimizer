@@ -244,7 +244,7 @@ from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as Proce
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
-from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+from . import room_record, rooms, slab_keep, slab_seed, tank_memory, zone_actuation
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif
@@ -2808,6 +2808,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._async_setup_defrost_watch,
             self._async_load_manual_plan,
             functools.partial(duty_switch.async_load, duty_switch.record_for(self)),
+            functools.partial(zone_actuation.async_load, self),
         ):
             self._spawn(load())
         boost.spawn_restore_session(
@@ -3269,6 +3270,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
             or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
+            shift_in_force_k=zone_actuation.shift_in_force(self),
         )
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
@@ -4177,7 +4179,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
                     rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
-                    config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
+                    config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures,
+                    ignored_entities=zone_actuation.controlled_setpoint_entities(self))), self._confidence_margins(n), config, solve_now, n),
                 min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
                 # v5.3.0: never promise heat the pump's current mode cannot
                 # deliver — symmetrically. Both default False, so an install
@@ -5289,13 +5292,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._ecl110_last_payload = legacy_payload
             self._ecl110_current_displace = float(displace_int)
 
-    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
+    async def async_publish_current_action(
+        self, reason: str = "optimizer", *, boundary: bool = False,
+        still: Callable[[], bool] = lambda: True, apply_zone_shift: bool = False,
+    ) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
         if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
             return
         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
-        await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+        shift = zone_actuation.shift_in_force(self) if (
+            apply_zone_shift and not boost.space_boost_active(self) and not self._manual_override
+        ) else 0.0
+        await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge + shift,
                                                 heat_pump_on=self._cycle_on(), reason=reason, boundary=boundary, still=still)
 
     def _cycle_on(self) -> bool:
@@ -5313,7 +5322,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [
             lambda: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
             lambda: _best_effort_cycle_step(functools.partial(
-                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),
+                zone_actuation.async_write_all, self, cooling=bool(self._pump_signals.mode.cooling), in_step=self._in_step), "Zone actuation skipped: %s"),
+            lambda: _best_effort_cycle_step(functools.partial(
+                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step, apply_zone_shift=True), "ECL110 publish skipped: %s"),
             lambda: _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s"),
             lambda: _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s"),
             lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])
@@ -5715,41 +5726,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
 
     def _mixing_valve_view(self) -> MixingValveView:
-        """The valve mode in force, and what a dumb valve should be set to.
-
-        ``recommend_target`` has existed since v3.7.0 and nothing called it —
-        the integration could recommend a setting and told nobody. The price
-        ratio feeding it is cheapest over dearest of the currently published
-        prices, so the reason can say when storing is not worth much today.
-        """
         ctx = _ctx_of(self)
-        params = ctx._thermal_params
-        mode = params.mixing_valve_mode
-        if not mixing_valve.is_throttling(mode):
-            # No keys at all without a valve, so every existing capture of the
-            # coordinator's data stays byte-for-byte identical.
-            return {}
-        totals = [
-            finite_float(entry.get("total"), 0.0) for entry in self._prices
-        ]
-        positives = [t for t in totals if t > 0.0]
-        ratio = (
-            min(positives) / max(positives) if len(positives) >= 2 else None
-        )
-        rec = mixing_valve.recommend_target(
-            comfort_min=ctx._opt_config.min_temp,
-            comfort_max=ctx._opt_config.max_temp,
-            price_ratio=ratio,
-        )
-        return {
-            "mixing_valve_mode": mode,
-            "valve_target_recommendation": {
-                "target": rec.target,
-                "reason": rec.reason,
-                "configured_target": params.mixing_valve_target or None,
-                "price_ratio": round(ratio, 3) if ratio is not None else None,
-            },
-        }
+        return mixing_valve.view(ctx._thermal_params, ctx._opt_config, self._prices, finite_float)
+
     def _build_data_dict(self) -> Payload:
         """Everything the entities read, assembled from the domain views."""
         result = self._optimization_result
@@ -5785,7 +5764,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self), zone_actuation.zone_control_view(self)), **_fold_away(self._away_state, ctx._opt_config),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
@@ -7147,7 +7126,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             pending = None
         if pending is not None and pending.get("split") is not None:
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
-            self._learned.fold_flow_lift(pending["split"], opened)  # #1067: the closing interval's supply residual, on its split
+            self._learned.fold_flow_lift(pending["split"], opened, shift_in_force_k=float(pending.get("shift_in_force") or 0.0))  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=opened,
                                                  evidence=self._learned.space_evidence(pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
@@ -7227,6 +7206,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "power": draw_range.expect(self._accuracy.draw, self._commanded_split(), ctx._thermal_params, now.timestamp(), interval_h),
             "split": self._commanded_split(),
             "flow_command": pump_arbiter.flow_command(self),
+            "shift_in_force": zone_actuation.shift_in_force(self),
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),
             "dhw_power": float(self._current_action.get("dhw_power", 0.0)),

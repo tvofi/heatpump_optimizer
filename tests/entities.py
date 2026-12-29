@@ -3935,6 +3935,7 @@ _P2_FENCED = {
     "self._legionella.follower.async_follow_missed",
     "self._record_accuracy", "self._record_quiet_comfort_period",
     "self._track_realised_peak", "self.async_publish_current_action",
+    "zone_actuation.async_write_all",
     "run",  # _run_what_if's one background what-if, whichever the extras hold
 }
 #: (function, step) whose bare call is the design, where the function keeps the

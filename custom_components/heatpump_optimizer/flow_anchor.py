@@ -124,13 +124,15 @@ class Served:
 def note(
     prev: Served | None, duty: str | None, now: datetime, settle: timedelta,
     inlet_c: float | None, power_kw: float | None, ran_kw: float,
+    *, shift_in_force_k: float = 0.0,
 ) -> Served:
     """The record after a pass that serves ``duty`` at ``now``.
 
     A swap is a pass serving space (:data:`SPACE_DUTIES`) whose previous pass
     served hot water less than ``settle`` before. A space-only pass outside a
     settle span, its metered ``power_kw`` at or above ``ran_kw`` (the
-    compressor running), remembers ``inlet_c`` as the space loop's water.
+    compressor running), remembers ``inlet_c`` less ``shift_in_force_k`` (C14)
+    as the space loop's water.
     """
     running = power_kw is not None and power_kw >= ran_kw
     swap_at = prev.swap_at if prev is not None else None
@@ -138,7 +140,8 @@ def note(
         swap_at = now
     space = prev.space_inlet if prev is not None else None
     if duty == "space" and running and inlet_c is not None and not _within(swap_at, now, settle):
-        space = (float(inlet_c), now)
+        shift = float(shift_in_force_k) if shift_in_force_k > 0.0 else 0.0
+        space = (float(inlet_c) - shift, now)
     return Served(duty, now, swap_at, space)
 
 

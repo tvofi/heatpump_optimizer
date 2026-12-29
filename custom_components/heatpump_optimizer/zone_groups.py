@@ -254,11 +254,9 @@ def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
     """The keys of ``stored`` that ``back``, its own parse written out again, does not hold alike."""
     lost: list[str] = []
     for key, value in stored.items():
-        parsed = back.get(key)
-        if isinstance(value, Mapping) and isinstance(parsed, Mapping):
-            if nested := _lost_keys(value, parsed):
-                lost.append(f"{key}.{nested[0]}")
-        elif _stored(value) != parsed:
+        if isinstance(value, Mapping) and isinstance(back.get(key), Mapping):
+            lost.extend(f"{key}.{sub}" for sub in _lost_keys(value, back[key]))
+        elif _stored(value) != back.get(key):
             lost.append(str(key))
     return lost
 
@@ -292,6 +290,18 @@ def build_inter_zone_matrix(groups: Sequence[ZoneGroupSpec]) -> np.ndarray:
     return matrix
 
 
+def _check_unique_actuators(groups: Sequence[ZoneGroupSpec]) -> None:
+    actuators = [
+        entity
+        for group in groups
+        if group.actuation_slot is not None
+        for entity in (group.actuation_slot.climate_entity, group.actuation_slot.valve_entity)
+        if entity is not None
+    ]
+    if len(set(actuators)) != len(actuators):
+        raise ValueError("an actuator entity is bound to more than one group")
+
+
 def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
     """The rules between groups: one id, one place per room, shares of something."""
     if len({group.group_id for group in groups}) != len(groups):
@@ -309,6 +319,7 @@ def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
     ):
         if not 0.0 < total < math.inf:
             raise ValueError(f"the groups' {key} do not add up to a share of anything")
+    _check_unique_actuators(groups)
     build_inter_zone_matrix(groups)
 
 

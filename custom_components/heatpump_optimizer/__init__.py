@@ -318,6 +318,7 @@ async def async_setup_entry(
     except Exception:  # noqa: BLE001 - version is cosmetic, never block setup
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
+    await (await _async_lazy(hass, "zone_actuation")).async_load(coordinator)
     await coordinator.async_config_entry_first_refresh()
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):
@@ -447,6 +448,7 @@ async def async_unload_entry(
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
+        (await _async_lazy(hass, "zone_actuation")).clear(coordinator)
         (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
 
     return unload_ok
@@ -461,6 +463,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
     await _async_lazy(hass, "pump_arbiter")  # its import registers the switch's restore, where no setup has
+    await _async_lazy(hass, "zone_actuation")
     restore_mod = await _async_lazy(hass, "off_restore")
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")

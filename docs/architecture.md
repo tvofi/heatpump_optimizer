@@ -235,6 +235,7 @@ custom_components/heatpump_optimizer/
 ├── sysid.py              # Active step-response identification
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
+├── zone_actuation.py     # Stage B per-zone TRV/valve actuation, C9 hydraulic floor, C14 shift and off_restore teardown
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step

@@ -488,6 +488,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(_save_slab_state(coord))
     run(_save_tank_memory(coord))
     run(_save_room_source(coord))
+    run(_save_zone_actuation(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     from heatpump_optimizer import scenario_offer
@@ -784,6 +785,20 @@ async def _save_room_source(coord):
     await boost.persist_room_source(coord, {**coord._config, **_ROOM_SOURCE_CFG}, throttle=False)
 
 
+async def _save_zone_actuation(coord):
+    """Seed zone_actuation store with all persisted fields."""
+    from heatpump_optimizer import zone_actuation
+    t0 = _dt_util.now()
+    st = zone_actuation.state_for(coord)
+    st.entities["climate.bed"] = zone_actuation.EntityRecord(
+        pre_opt_baseline_c=21.5, last_commanded_c=20.0, prior_value_c=21.5,
+        last_drop_block=81840, last_write_at=(t0 - _dt.timedelta(hours=1)).isoformat(),
+        override_until=(t0 + _dt.timedelta(hours=2)).isoformat(),
+        bias_k=1.2, shadow_days=8, shadow_gain_days=7,
+    )
+    await zone_actuation._async_save(coord)
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -831,6 +846,7 @@ LOADERS = {
     "slab_state": _load_slab_state,
     "tank_memory": _load_tank_memory,
     "room_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}),
+    "zone_actuation": lambda c: __import__("heatpump_optimizer.zone_actuation", fromlist=["x"]).async_load(c, now=_dt_util.now()),
     "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
 }
 
@@ -1645,6 +1661,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(_save_slab_state(coord))
     run(_save_tank_memory(coord))
     run(_save_room_source(coord))
+    run(_save_zone_actuation(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     run(importlib.import_module("heatpump_optimizer.scenario_offer").async_mark_declined(coord.hass))
@@ -2334,6 +2351,7 @@ def _a6_savers():
         "slab_state": _save_slab_state,
         "tank_memory": _save_tank_memory,
         "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
+        "zone_actuation": lambda c: mod("zone_actuation")._async_save(c),
         "scenario_offer": lambda c: mod("scenario_offer").async_save_offer_state(
             c.hass, c.hass.data.get(mod("scenario_offer")._CACHE_KEY)
         ),

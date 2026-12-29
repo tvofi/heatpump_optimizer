@@ -448,10 +448,11 @@ because deleting them is your call:
   hot-water and buffer tanks),
   `heatpump_optimizer_<entry id>_room_history` (14 days of room temperatures,
   written only with room sensors configured),
-  `heatpump_optimizer_<entry id>_zone_actuation` (per-room TRV actuation
-  baselines, overrides and shadow-gate progress),
   `heatpump_optimizer_<entry id>_room_source` (written only when a stored room
   heat source is configured),
+  `heatpump_optimizer_<entry id>_zone_actuation` (per-room TRV/valve baseline,
+  cadence, override, offset and shadow-gate state, written only with Stage B
+  zone actuation enabled),
   `heatpump_optimizer_<entry id>_fault_log` (the heat pump's faults, written
   only with a fault sensor configured) and
   `heatpump_optimizer_<entry id>_debug` (the debug collector's week of records,

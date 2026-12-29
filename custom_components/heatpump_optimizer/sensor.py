@@ -745,11 +745,15 @@ class RoomAverageTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     _payload_path = ("rooms", "average")
     _key, _attr_translation_key = "room_average_temp", "room_average_temperature"
+    _unrecorded_attributes = frozenset({"zone_control"})
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         block = _mapping(self._data().get("rooms"))
-        return {key: block.get(key) for key in ("valid_count", "configured_count", "per_room", "dropped")}
+        attrs = {key: block.get(key) for key in ("valid_count", "configured_count", "per_room", "dropped")}
+        if (control := block.get("zone_control")) is not None:
+            attrs["zone_control"] = control
+        return attrs
 
 
 class RoomSeparabilitySensor(HeatPumpOptimizerSensorBase):
