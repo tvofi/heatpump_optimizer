@@ -1,6 +1,8 @@
 {
   "job_id": "r12-pins-slowdev-503fab53",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-29T10:07:48Z"
+  "updated_at": "2026-12-29T14:39:42Z",
+  "pushed_refs": [],
+  "note": "MUTATION TABLE INCONCLUSIVE: baseline tests/features_model.py:8291 red at 503fab53 (_Descents(..., 9, 5) binds memos=5 instead of cap=5, TypeError: cannot unpack non-iterable int object); also 103/163 added sites in work.py have no recorded closure in tests/closures.json"
 }
