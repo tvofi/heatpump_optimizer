@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:reserve_k BOOLOP 87bf26d5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    slabs = [zone for zone in zones if zone.slab_mass_kwh_per_k > 0.0 and zone.slab_transfer_kw_per_k > 0.0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`slabs = [zone for zone in zones if zone.slab_mass_kwh_per_k > 0.0 or zone.slab_transfer_kw_per_k > 0.0]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
