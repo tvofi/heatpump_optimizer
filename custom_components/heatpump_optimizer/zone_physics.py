@@ -601,7 +601,7 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     tracks, which open at ``start``'s, beside the groups' ``zone_air`` and
     ``zone_slab``. ``source`` is ``None`` where the plant has no second source.
     When ``run.slab`` holds only the final step, the house summaries do too."""
-    end_only = run.slab.shape[2] == 1 and run.air.shape[2] > 1
+    end_only = run.slab.shape[2] == 1 and run.air.shape[2] >= 1
     air_view = run.air[:, :, -1:] if end_only else run.air
     room, upper, lower, slab = house_temperatures(
         zone_arrays(p.zones), np.moveaxis(air_view, 1, 2), np.moveaxis(run.slab, 1, 2))
