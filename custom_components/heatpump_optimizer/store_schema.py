@@ -714,6 +714,19 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "connect_offered": _FLAG,
         "connect_declined": _FLAG,
     },
+    # zone_actuation.py: per-entity Stage B TRV/valve baseline, cadence, override, offset & shadow state.
+    "zone_actuation": {
+        "entities/~": _TEXT,
+        "entities/*/pre_opt_baseline_c": Domain("real", 5.0, 45.0, null=True),
+        "entities/*/last_commanded_c": Domain("real", 5.0, 45.0, null=True),
+        "entities/*/prior_value_c": Domain("real", 5.0, 45.0, null=True),
+        "entities/*/last_drop_block": Domain("int", 0, 10**9, null=True),
+        "entities/*/last_write_at": _AT0,
+        "entities/*/override_until": Domain("instant", null=True, ahead_h=48.0),
+        "entities/*/bias_k": Domain("real", -1.0, 4.0),
+        "entities/*/shadow_days": Domain("int", 0, 10),
+        "entities/*/shadow_gain_days": Domain("int", 0, 10),
+    },
 }
 
 

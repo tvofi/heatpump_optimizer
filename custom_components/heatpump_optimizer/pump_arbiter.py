@@ -375,6 +375,7 @@ class ArbiterInputs:
     house_measured: bool = True
     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
+    shift_in_force_k: float = 0.0  # C14 Stage B zone-throttling shift, K
 
     @property
     def entry_id(self) -> str | None:
@@ -792,10 +793,11 @@ def _flow_target(
         duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)
     if duty in ("space", "both"):
         m = _map_inputs(inp, now, boosted, sweep_floor_c, settle, rec)
+        shift = 0.0 if boosted or inp.shift_in_force_k <= 0.0 else float(inp.shift_in_force_k)
         return _bounded(
             inp,
             "space_setpoint",
-            flow_setpoint_for_level(m.level_kw, m.low_kw, m.high_kw, m.heat_c, m.floor_c),
+            flow_setpoint_for_level(m.level_kw, m.low_kw, m.high_kw, m.heat_c, m.floor_c) + shift,
             _gate_floor_c(inp.config),
             lo=min(m.floor_c, m.heat_c),
             hi=m.heat_c,
@@ -827,6 +829,12 @@ class MapInputs(NamedTuple):
     boost: bool
 
 
+def _debiased_inlet_c(inp: ArbiterInputs, keys: tuple[str, ...] = flow_anchor.FLOW_INLET_KEYS) -> float | None:
+    """Inlet temperature less C14 ``shift_in_force_k`` (0 when unshifted)."""
+    raw = _flow_inlet_c(inp, keys)
+    return None if raw is None else raw - (float(inp.shift_in_force_k) if inp.shift_in_force_k > 0.0 else 0.0)
+
+
 def _map_inputs(
     inp: ArbiterInputs, now: datetime, boosted: bool, sweep_floor_c: float | None = None,
     settle: flow_anchor.Served | None = None, rec: Any = None,
@@ -840,9 +848,9 @@ def _map_inputs(
     boost_c = _boost_ceiling_c(inp) if boosted else None
     # The level map's top is one the pump takes: under the high limit.
     heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf)
-    live = _flow_inlet_c(inp)
+    live = _debiased_inlet_c(inp)
     anchor = live if settle is None else settle.anchor_c(
-        live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
+        live, _debiased_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
     floor_c = min(_floor_on_c(inp, c) for c in (live, anchor)) if sweep_floor_c is None else sweep_floor_c
     return MapInputs(_level_kw(inp, now, boost_c is not None, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
 
@@ -1224,7 +1232,7 @@ def _hold_sweep(held: ArbiterState, inp: ArbiterInputs) -> None:
     if _experiment_kind(inp) != KIND_SWEEP:
         held.sweep_floor_c = None
     elif held.sweep_floor_c is None:
-        held.sweep_floor_c = _floor_on_c(inp, _flow_inlet_c(inp))
+        held.sweep_floor_c = _floor_on_c(inp, _debiased_inlet_c(inp))
 
 
 def sweep_band_k(inp: ArbiterInputs) -> float | None:
@@ -1232,13 +1240,14 @@ def sweep_band_k(inp: ArbiterInputs) -> float | None:
     ``None`` where no flow set-point is driven. What ``sysid`` gates a sweep on."""
     if not flow_setpoint_driven(inp.config):
         return None
-    return _heat_ceiling_c(inp.config) - _floor_on_c(inp, _flow_inlet_c(inp))
+    return _heat_ceiling_c(inp.config) - _floor_on_c(inp, _debiased_inlet_c(inp))
 
 
 def _note_served(held: ArbiterState, inp: ArbiterInputs, served: str | None, now: datetime) -> None:
     """Hand :func:`flow_anchor.note` this commanding pass: its duty, its inlet and its metered power."""
     held.served = flow_anchor.note(
-        held.served, served, now, FEEDBACK_START_HOLD, _flow_inlet_c(inp), finite_float(inp.measured_power_kw), ran_kw(inp))
+        held.served, served, now, FEEDBACK_START_HOLD, _flow_inlet_c(inp), finite_float(inp.measured_power_kw), ran_kw(inp),
+        shift_in_force_k=inp.shift_in_force_k)
 
 
 def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served | None:

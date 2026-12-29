@@ -414,7 +414,7 @@ because deleting them is your call:
   mixing valve, disinfection switch, heat-curve entity (0 for an offset, or
   the stored baseline for a persistent parameter), and MQTT displace (0). Any
   value that cannot be restored is logged as a warning to reset by hand.
-- **The learned state.** Every entry keeps its learners and ledgers in 23 files under `.storage/`
+- **The learned state.** Every entry keeps its learners and ledgers in 24 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -450,6 +450,9 @@ because deleting them is your call:
   written only with room sensors configured),
   `heatpump_optimizer_<entry id>_room_source` (written only when a stored room
   heat source is configured),
+  `heatpump_optimizer_<entry id>_zone_actuation` (per-room TRV/valve baseline,
+  cadence, override and offset state, written only with Stage B zone actuation
+  enabled),
   `heatpump_optimizer_<entry id>_fault_log` (the heat pump's faults, written
   only with a fault sensor configured) and
   `heatpump_optimizer_<entry id>_debug` (the debug collector's week of records,

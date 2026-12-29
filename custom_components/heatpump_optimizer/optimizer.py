@@ -2482,6 +2482,7 @@ class OptimizationResult:
     lower_temp_trajectory: list[float] = field(default_factory=list)
     #: Each zone group's air by its id, in the groups' order; empty without groups.
     zone_temps: dict[str, list[float]] = field(default_factory=dict)
+    zone_valve_schedule: dict[str, list[float]] = field(default_factory=dict)
     #: The priced second source (#4001): its planned kW per step and the fuel
     #: it costs over the horizon, money, never in ``predicted_cost``; both
     #: ``None`` without a source.

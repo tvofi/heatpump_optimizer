@@ -1133,6 +1133,7 @@ class Rooms(TypedDict, total=False):
     per_room: dict[str, Room]
     dropped: dict[str, str]
     lift: RoomLift | None
+    zone_control: dict[str, dict[str, Any]]
 
 
 class RoomsView(TypedDict, total=False):

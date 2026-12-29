@@ -158,7 +158,11 @@ def whole_since(owner: Any, two_zone: bool) -> bool | None:
     return whole_c(readings, two_zone) is not None and _WHOLE.get(owner, (True, True))[0]
 
 
-def published(readings: Sequence[RoomReading], lift: HeldLift | None = None) -> RoomsView:
+def published(
+    readings: Sequence[RoomReading],
+    lift: HeldLift | None = None,
+    zone_control: dict[str, dict[str, Any]] | None = None,
+) -> RoomsView:
     """The payload's ``rooms`` block; no key at all with no list, so an
     install that configures none publishes exactly what it did before.
     ``lift`` is the last solve's (:func:`lift_of`), None before the first."""
@@ -176,6 +180,8 @@ def published(readings: Sequence[RoomReading], lift: HeldLift | None = None) -> 
         "dropped": {r.entity_id: str(r.problem) for r in readings if usable_c(r) is None},
         "lift": None if lift is None else _lift(lift),
     }
+    if zone_control:
+        block["zone_control"] = zone_control
     return {"rooms": block}
 
 
@@ -276,14 +282,25 @@ def gate(
     return next((name for name, on in fired.items() if on), None)
 
 
-def largest_shortfall(readings: Sequence[RoomReading]) -> tuple[float, str] | None:
+def largest_shortfall(
+    readings: Sequence[RoomReading],
+    ignored_entities: Sequence[str] | frozenset[str] = (),
+    configured_targets: dict[str, float] | None = None,
+) -> tuple[float, str] | None:
     """The readable room furthest under its own target, K, and its entity;
-    None where no room has a target that counts (:data:`TARGET_COUNTS_IN`)."""
-    short = [
-        (r.target_c - t, r.entity_id) for r in readings
-        if (t := usable_c(r)) is not None and r.target_c is not None
-        and r.hvac_mode in TARGET_COUNTS_IN
-    ]
+    None where no room has a target that counts (:data:`TARGET_COUNTS_IN`).
+
+    Entities in ``ignored_entities`` are currently commanded by ``zone_actuation``;
+    their reported setpoint is skipped (or replaced by ``configured_targets``) so
+    the optimizer never chases its own written ceiling.
+    """
+    short = []
+    for r in readings:
+        if (t := usable_c(r)) is None or r.hvac_mode not in TARGET_COUNTS_IN:
+            continue
+        target = (None if configured_targets is None else configured_targets.get(r.entity_id)) if r.entity_id in ignored_entities else r.target_c
+        if target is not None:
+            short.append((target - t, r.entity_id))
     return max(short) if short else None
 
 
@@ -316,6 +333,7 @@ def resolve(
     readings: Sequence[RoomReading], previous: HeldLift | None, gated: str | None,
     config: OptimizationConfig, house_c: float, start_time: datetime,
     zone_temps: Sequence[float] | None = None,
+    ignored_entities: Sequence[str] | frozenset[str] = (),
 ) -> HeldLift:
     """The lift a scheduled solve starting at ``start_time`` is given.
 
@@ -331,10 +349,11 @@ def resolve(
     group lifts nothing. Without ``zone_temps`` no group's margin is known.
     """
     if config.zones:
-        groups = _resolve_groups(readings, previous, gated, config, start_time, zone_temps)
+        groups = _resolve_groups(readings, previous, gated, config, start_time, zone_temps, ignored_entities)
         return replace(max(groups, key=lambda held: (held.lift_c, held.gate is None)), groups=groups)
     holiday, target_c, floor_c = _comfort_at(config, start_time)
-    worst = largest_shortfall(readings)
+    targets = {eid: target_c for eid in ignored_entities} if ignored_entities else None
+    worst = largest_shortfall(readings, ignored_entities=ignored_entities, configured_targets=targets)
     if gated is None:
         gated = (
             "holiday" if holiday
@@ -354,12 +373,13 @@ def resolve(
 def _resolve_groups(
     readings: Sequence[RoomReading], previous: HeldLift | None, gated: str | None,
     config: OptimizationConfig, start_time: datetime, zone_temps: Sequence[float] | None,
+    ignored_entities: Sequence[str] | frozenset[str] = (),
 ) -> tuple[HeldLift, ...]:
     k = len(config.zones)
     temps = [math.nan] * k if zone_temps is None else zone_temps
     before = previous.groups if previous is not None and previous.groups else [None] * k
     return tuple(
-        resolve([r for r in readings if r.entity_id in zone.rooms], held, gated, replace(own, zones=()), temp, start_time)
+        resolve([r for r in readings if r.entity_id in zone.rooms], held, gated, replace(own, zones=()), temp, start_time, ignored_entities=ignored_entities)
         for zone, own, held, temp in zip(config.zones, zone_configs(config), before, temps))
 
 

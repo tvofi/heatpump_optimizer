@@ -697,6 +697,8 @@ lane_units() {
   # tree and drives a non-finite leaf through each one -- the property check
   # that makes the fifth-seam escape of #1296/#1345 unreachable.
   run "$PYTHON" tests/finite_boundary.py
+  # R13-NZONE-P6a: pure zone actuation, C3-C9, C14 joint invariant, E7/E8 gates, reload hydration & off_restore.
+  run "$PYTHON" tests/room_plant.py
   # The class ratchet (R11-CLASS-RATCHET): each audit class's seam count, as
   # its enumerator under tools/audit/classes/ reads the tree, held at or below
   # dev/audit/config/class_ratchet.json, with the cheap classes' null control

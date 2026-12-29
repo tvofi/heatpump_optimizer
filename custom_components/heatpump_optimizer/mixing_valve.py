@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .inputs import SetpointGrid
+    from .payload import MixingValveView
 
 # --- Modes -----------------------------------------------------------------
 #
@@ -257,3 +258,22 @@ def can_schedule_store(params: Any) -> bool:
         and params.valve_write_configured
         and params.buffer_is_store
     )
+
+
+def view(params: Any, opt_config: Any, prices: Any, finite: Callable[[Any, float], float]) -> MixingValveView:
+    """The valve mode in force and dumb-valve target recommendation payload slice."""
+    mode = params.mixing_valve_mode
+    if not is_throttling(mode):
+        return {}
+    positives = [t for entry in prices if (t := finite(entry.get("total"), 0.0)) > 0.0]
+    ratio = min(positives) / max(positives) if len(positives) >= 2 else None
+    rec = recommend_target(comfort_min=opt_config.min_temp, comfort_max=opt_config.max_temp, price_ratio=ratio)
+    return {
+        "mixing_valve_mode": mode,
+        "valve_target_recommendation": {
+            "target": rec.target,
+            "reason": rec.reason,
+            "configured_target": params.mixing_valve_target or None,
+            "price_ratio": round(ratio, 3) if ratio is not None else None,
+        },
+    }
