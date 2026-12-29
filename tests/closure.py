@@ -306,6 +306,8 @@ INERT = (
     # temporary files. An unreadable record draws as no record. INERT_EXCEPT
     # overrides this entry: tests/entities.py grades the record's routing.
     "tests/mutation_survivors.json",
+    # Standalone R13-NZONE-P4 prototype test script; not yet wired into tests/run.sh.
+    "tests/r13_nzone_p4.py",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
