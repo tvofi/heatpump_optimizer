@@ -10214,13 +10214,13 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
     # _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner
     lr = el.EmitterLearner()
     el._sync_specs(lr, sp_2z, prior_override={"upper": 99.0})
-    lr.A = np.eye(2) * 100.0
+    lr.A_data = np.eye(2) * 100.0
     el._fade(lr, 10.0)
-    a_first = float(lr.A[0, 0])
+    a_first = float(lr.A_data[0, 0])
     el._fade(lr, 10.0)
-    a_same = float(lr.A[0, 0])
+    a_same = float(lr.A_data[0, 0])
     el._fade(lr, 1000.0)
-    a_faded = float(lr.A[0, 0])
+    a_faded = float(lr.A_data[0, 0])
     # fingerprint change resets zone
     lr.zone_counts = [5, 5]
     el._sync_specs(lr, (sp_2z[0]._replace( first_values=((EMITTER_RADIATORS, 0.99, 0.3),)), sp_2z[1]))
@@ -10470,7 +10470,7 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
     # covariance singular fallback & rel_uncertainties clamps
     lr_sg = el.EmitterLearner()
     lr_sg.ensure_specs(p_2z)
-    lr_sg.A = np.zeros((2, 2))
+    lr_sg.A_data = -el._prior_mats(lr_sg._prior_scales)[0]
     cov_sg = lr_sg.covariance()
     lr_sg.scales = np.array([0.0, 1.0])
     with mock.patch.object(lr_sg, "covariance", return_value=np.array([[-5.0, 0.0], [0.0, 0.04]])):
@@ -10958,7 +10958,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     el._load_learner(lr_716, {
         "zones": {"upper": {"count": -3, "fingerprint": list(sp_2z[0].ua_fingerprint)},
                   "lower": {"count": -4, "fingerprint": list(sp_2z[1].ua_fingerprint)}},
-        "precision": [[1.0, 0.0], [0.0, 1.0]], "rhs": [1.0, 1.0], "prior_scales": [1.0, 1.0],
+        "A_data": [[1.0, 0.0], [0.0, 1.0]], "B_data": [1.0, 1.0], "prior_scales": [1.0, 1.0],
         "count": -5, "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
         "seeded_from_evidence": True,
     }, p_2z)
@@ -11816,8 +11816,8 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_cd = _el.EmitterLearner()
     lr_cd.ensure_specs(p_el)
     lr_cd.scales = np.array([1.23] * len(lr_cd._specs))
-    lr_cd.A = np.eye(len(lr_cd._specs)) * 10.0
-    lr_cd.B = np.ones(len(lr_cd._specs)) * 10.0
+    lr_cd.A_data = np.eye(len(lr_cd._specs)) * 10.0
+    lr_cd.B_data = np.ones(len(lr_cd._specs)) * 10.0
     w_skip = _el._new_day_win(lr_cd._specs, s_warm, [20.0] * len(lr_cd._specs))
     _el._commit_day(lr_cd, lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
     checks["emitter_learning._commit_day no-op when no zone updated"] = float(lr_cd.scales[0]) == 1.23
@@ -11840,15 +11840,16 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
         and lr_ld.excess_sum == 0.0 and lr_ld.excess_weight == 0.0 and lr_ld.excess_max == 0.0
     )
     lr_empty = _el.EmitterLearner()
-    lr_empty.A = np.zeros((0, 0))
+    lr_empty.A_data = np.zeros((0, 0))
     checks["emitter_learning.covariance empty A returns (0,0)"] = lr_empty.covariance().shape == (0, 0)
     lr_oa = _el.EmitterLearner()
     lr_oa._specs = (sp_rad,)
+    lr_oa._prior_scales = np.array([1.0])
     lr_oa.scales = np.array([1.0])
-    lr_oa.A = np.array([[-1.0]])
+    lr_oa.A_data = np.array([[-1.0 - 1.0 / (_el.PRIOR_REL_SD ** 2)]])
     lr_oa.excess_weight = 0.0
     tot_oa, rel_oa = lr_oa.output_at(45.0, 20.0)
-    lr_oa.A = np.array([[4.0]])
+    lr_oa.A_data = np.array([[4.0]])
     lr_oa.excess_weight = 0.0
     _, rel_no_ex = lr_oa.output_at(45.0, 20.0)
     lr_oa.excess_weight = 10.0
@@ -12722,7 +12723,7 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
     # covariance singular fallback & rel_uncertainties clamps
     lr_sg = el.EmitterLearner()
     lr_sg.ensure_specs(p_2z)
-    lr_sg.A = np.zeros((2, 2))
+    lr_sg.A_data = -el._prior_mats(lr_sg._prior_scales)[0]
     cov_sg = lr_sg.covariance()
     lr_sg.scales = np.array([0.0, 1.0])
     with mock.patch.object(lr_sg, "covariance", return_value=np.array([[-5.0, 0.0], [0.0, 0.04]])):
@@ -13210,7 +13211,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     el._load_learner(lr_716, {
         "zones": {"upper": {"count": -3, "fingerprint": list(sp_2z[0].ua_fingerprint)},
                   "lower": {"count": -4, "fingerprint": list(sp_2z[1].ua_fingerprint)}},
-        "precision": [[1.0, 0.0], [0.0, 1.0]], "rhs": [1.0, 1.0], "prior_scales": [1.0, 1.0],
+        "A_data": [[1.0, 0.0], [0.0, 1.0]], "B_data": [1.0, 1.0], "prior_scales": [1.0, 1.0],
         "count": -5, "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
         "seeded_from_evidence": True,
     }, p_2z)
@@ -14068,8 +14069,8 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     lr_cd = _el.EmitterLearner()
     lr_cd.ensure_specs(p_el)
     lr_cd.scales = np.array([1.23] * len(lr_cd._specs))
-    lr_cd.A = np.eye(len(lr_cd._specs)) * 10.0
-    lr_cd.B = np.ones(len(lr_cd._specs)) * 10.0
+    lr_cd.A_data = np.eye(len(lr_cd._specs)) * 10.0
+    lr_cd.B_data = np.ones(len(lr_cd._specs)) * 10.0
     w_skip = _el._new_day_win(lr_cd._specs, s_warm, [20.0] * len(lr_cd._specs))
     _el._commit_day(lr_cd, lr_cd._specs, s_warm, w_skip, [20.0] * len(lr_cd._specs))
     checks["emitter_learning._commit_day no-op when no zone updated"] = float(lr_cd.scales[0]) == 1.23
@@ -14092,15 +14093,16 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
         and lr_ld.excess_sum == 0.0 and lr_ld.excess_weight == 0.0 and lr_ld.excess_max == 0.0
     )
     lr_empty = _el.EmitterLearner()
-    lr_empty.A = np.zeros((0, 0))
+    lr_empty.A_data = np.zeros((0, 0))
     checks["emitter_learning.covariance empty A returns (0,0)"] = lr_empty.covariance().shape == (0, 0)
     lr_oa = _el.EmitterLearner()
     lr_oa._specs = (sp_rad,)
+    lr_oa._prior_scales = np.array([1.0])
     lr_oa.scales = np.array([1.0])
-    lr_oa.A = np.array([[-1.0]])
+    lr_oa.A_data = np.array([[-1.0 - 1.0 / (_el.PRIOR_REL_SD ** 2)]])
     lr_oa.excess_weight = 0.0
     tot_oa, rel_oa = lr_oa.output_at(45.0, 20.0)
-    lr_oa.A = np.array([[4.0]])
+    lr_oa.A_data = np.array([[4.0]])
     lr_oa.excess_weight = 0.0
     _, rel_no_ex = lr_oa.output_at(45.0, 20.0)
     lr_oa.excess_weight = 10.0

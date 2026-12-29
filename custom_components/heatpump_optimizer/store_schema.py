@@ -27,6 +27,7 @@ from .const import (
 )
 from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
 from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
+from .emitter_learning import EMITTER_SCHEMA_VERSION
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
@@ -390,9 +391,14 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
         "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
             "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
-        # Per-zone emitter learner (EmitterLearner.load): additive payload.
+        # Per-zone emitter learner (EmitterLearner.load): additive v2 data-only payload.
+        "emitter_output/schema_version": Domain("int", 1, EMITTER_SCHEMA_VERSION, whole=_EMITTERS),
+        "emitter_output/prior_split": Domain("choice", choices=(True, False), whole=_EMITTERS),
         "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
         "emitter_output/prior_scales/#": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+        "emitter_output/A_data/#/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/B_data/#": Domain("real", whole=_EMITTERS),
+        # Legacy v1 keys retained so pre-migration snapshots stay admitted.
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
         "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
@@ -402,6 +408,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
         "emitter_output/off_residuals/#": Domain("real", whole=_EMITTERS),
         "emitter_output/seeded_from_evidence": Domain("choice", choices=(True, False), whole=_EMITTERS),
+        "emitter_output/zones/~": Domain("slug", whole=_EMITTERS),
         "emitter_output/zones/*/value": Domain("real", 0.1, 5.0, whole=_EMITTERS),
         "emitter_output/zones/*/first_value": Domain("real", 0.0, whole=_EMITTERS),
         "emitter_output/zones/*/count": _COUNT._replace(whole=_EMITTERS),

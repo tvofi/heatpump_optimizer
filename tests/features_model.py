@@ -13989,8 +13989,8 @@ R.check("high-uncertainty unread zone reports total_only with help=no_sensor",
 # Water-temperature extrapolation widens uncertainty away from average excess.
 _p3_ext = _p3_el.EmitterLearner()
 _p3_ext.ensure_specs(_p3_p)
-_p3_ext.A = np.diag([400.0, 400.0])
-_p3_ext.B = np.array([400.0, 400.0])
+_p3_ext.A_data = np.diag([400.0, 400.0])
+_p3_ext.B_data = np.array([400.0, 400.0])
 _p3_ext.excess_sum, _p3_ext.excess_weight, _p3_ext.excess_max = 10.0, 1.0, 12.0
 _, _sd_near = _p3_ext.output_at(31.0, 21.0)
 _, _sd_far = _p3_ext.output_at(55.0, 21.0)
@@ -14142,6 +14142,172 @@ R.check("emitter_output honors evidence_stay and cooling voids emitter_learning"
         and learners_of(_p3_heat_coord).emitter_learner.count > 0,
         f"stay_bad={_p3_stay_bad} cool={_p3_cool_refused} heat={_p3_heat_refused} "
         f"cool_cnt={learners_of(_p3_cool_coord).emitter_learner.count} heat_cnt={learners_of(_p3_heat_coord).emitter_learner.count}")
+
+
+R.section("R13-NZONE-P5: hierarchical partial-pooling prior, data-only persistence, v1->v2 migration, Huber guard, telemetry validation")
+from heatpump_optimizer import store_schema as _p5_ss  # noqa: E402
+from heatpump_optimizer import zone_groups as _p5_zg  # noqa: E402
+
+# 1. Exact K=1 parity with Batch E and K=0 empty boundary.
+_p5_a0_0, _p5_b0_0 = _p3_el._prior_mats(np.zeros(0, dtype=float))
+_p5_a0_1, _p5_b0_1 = _p3_el._prior_mats(np.array([1.25], dtype=float))
+_p5_inv1 = 1.0 / (_p3_el.PRIOR_REL_SD ** 2)
+R.check("P5 hierarchical prior keeps exact K=1 parity with Batch E (1 / 0.70**2) and handles K=0",
+        _p5_a0_0.shape == (0, 0) and _p5_b0_0.shape == (0,)
+        and _p5_a0_1.shape == (1, 1)
+        and abs(float(_p5_a0_1[0, 0]) - _p5_inv1) == 0.0
+        and abs(float(_p5_b0_1[0]) - _p5_inv1 * 1.25) < 1e-12,
+        f"a0={_p5_a0_1} b0={_p5_b0_1} inv1={_p5_inv1}")
+
+# 2. 8-zone house with 5 sensed / 3 unsensed rooms: unsensed inherit house scale via A_0 without pulling sensed off-target.
+_p5_8p = _oe_P(
+    mixing_valve_mode="manual", heat_loss_coefficient=0.32,
+    zone_groups=tuple(
+        _p5_zg.ZoneGroupSpec(
+            f"z{i}", f"Room {i}", thermal_mass_kwh_per_k=2.0, ua_share=1.0 / 8.0,
+            emitter_share=1.0 / 8.0, emitter_kind="radiator",
+        )
+        for i in range(8)
+    ),
+)
+_p5_lr8 = _p3_el.EmitterLearner()
+_p5_lr8.ensure_specs(_p5_8p)
+_p5_diag8_prior = _p5_lr8.diagnostics_view(_p5_8p)
+for _i in range(5):
+    _p5_lr8.A_data[_i, _i] = 400.0
+    _p5_lr8.B_data[_i] = 400.0 * 1.4
+    _p5_lr8.zone_counts[_i] = 5
+_p5_lr8.scales = _p3_el.solve_bounded(*_p3_el._posterior_mats(_p5_lr8))
+_p5_diag8 = _p5_lr8.diagnostics_view(_p5_8p)
+R.check("P5 8-zone pooling: 3 unsensed rooms inherit house scale without pulling 5 sensed rooms off-target",
+        all(row["status"] == "prior" for row in _p5_diag8_prior["zones"])
+        and all(abs(float(_p5_lr8.scales[i]) - 1.4) < 0.01 for i in range(5))
+        and all(1.35 < float(_p5_lr8.scales[i]) < 1.41 for i in range(5, 8))
+        and [_p5_diag8["zones"][i]["status"] for i in range(8)] == ["learned"] * 5 + ["pooled"] * 3,
+        f"scales={np.round(_p5_lr8.scales, 4)} statuses={[r['status'] for r in _p5_diag8['zones']]}")
+
+# Deviation-shrinkage preserves per-zone sizing ratios from prior_scales.
+_p5_lr8_ratio = _p3_el.EmitterLearner()
+_p5_lr8_ratio.ensure_specs(_p5_8p)
+_p5_lr8_ratio._prior_scales = np.array([1.2, 1.2, 1.2, 1.2, 1.2, 0.8, 1.0, 1.3], dtype=float)
+for _i in range(5):
+    _p5_lr8_ratio.A_data[_i, _i] = 400.0
+    _p5_lr8_ratio.B_data[_i] = 400.0 * 1.6
+_p5_lr8_ratio.scales = _p3_el.solve_bounded(*_p3_el._posterior_mats(_p5_lr8_ratio))
+R.check("P5 deviation-shrinkage preserves relative prior_scales offsets across unsensed zones",
+        abs((float(_p5_lr8_ratio.scales[7]) - float(_p5_lr8_ratio.scales[5])) - 0.5) < 1e-6,
+        f"unsensed={_p5_lr8_ratio.scales[5:]}")
+
+# 3. _fade decays data only (never A_0) and _reset_changed_zones preserves strict SPD of A_0 + A_data.
+_p5_a0_before, _ = _p3_el._prior_mats(_p5_lr8._prior_scales)
+_p5_a_data_before = _p5_lr8.A_data.copy()
+_p5_lr8._last_h = 0.0
+_p3_el._fade(_p5_lr8, _p3_el.HALF_LIFE_H)
+_p5_half_ok = np.allclose(_p5_lr8.A_data, 0.5 * _p5_a_data_before)
+_p5_sp8 = _p3_el.zone_specs(_p5_8p)
+_p3_el._reset_changed_zones(_p5_lr8, _p5_sp8, [0])
+_p5_a_post_rst, _ = _p3_el._posterior_mats(_p5_lr8)
+_p5_min_eig = float(np.linalg.eigvalsh(0.5 * (_p5_a_post_rst + _p5_a_post_rst.T)).min())
+_p5_a0_after, _ = _p3_el._prior_mats(_p5_lr8._prior_scales)
+R.check("P5 _fade decays A_data only and _reset_changed_zones keeps A_0 intact and A_0+A_data strictly SPD",
+        _p5_half_ok
+        and np.allclose(_p5_lr8.A_data[0, :], 0.0) and np.allclose(_p5_lr8.A_data[:, 0], 0.0)
+        and float(_p5_lr8.B_data[0]) == 0.0
+        and np.allclose(_p5_a0_after, _p5_a0_before)
+        and _p5_min_eig > 0.0
+        and float(_p5_lr8.scales[0]) > 1.3,
+        f"min_eig={_p5_min_eig:.6f} z0_scale={_p5_lr8.scales[0]:.4f}")
+
+# 4. v2 round-trip, store_schema admission, and legacy v1 -> v2 migration (including rounding & negative-eigenvalue reset).
+_p5_v2_doc = _p5_lr8.as_dict()
+_p5_lr8_rt = _p3_el.EmitterLearner()
+_p5_lr8_rt.load(_p5_v2_doc, _p5_8p)
+_p5_off = _p5_ss.off_domain("heatpump_optimizer_x_thermal_learning", {"emitter_output": _p5_v2_doc})
+_p5_v1_zones = {
+    zid: {"count": 4, "fingerprint": list(_p5_lr8._fingerprints[zid])}
+    for zid in _p5_lr8.zone_ids
+}
+_p5_v1_prior = np.ones(8, dtype=float)
+_p5_v1_data = np.diag([50.0, 50.0, 50.0, 50.0, 50.0, 0.0, 0.0, 0.0])
+_p5_v1_rhs = np.array([70.0, 70.0, 70.0, 70.0, 70.0, 0.0, 0.0, 0.0])
+_p5_v1_good = {
+    "zones": _p5_v1_zones, "count": 4,
+    "prior_scales": _p5_v1_prior.tolist(),
+    "precision": (np.diag(np.full(8, _p5_inv1 - 1e-6)) + _p5_v1_data).tolist(),
+    "rhs": (_p5_inv1 * _p5_v1_prior + _p5_v1_rhs).tolist(),
+}
+_p5_lr_mig = _p3_el.EmitterLearner()
+_p5_lr_mig.load(_p5_v1_good, _p5_8p)
+_p5_v1_corrupt = {
+    **_p5_v1_good,
+    "precision": np.diag(np.full(8, _p5_inv1 - 0.1)).tolist(),
+}
+_p5_lr_corrupt = _p3_el.EmitterLearner()
+_p5_lr_corrupt.load(_p5_v1_corrupt, _p5_8p)
+_p5_off_v1 = _p5_ss.off_domain("heatpump_optimizer_x_thermal_learning", {"emitter_output": _p5_v1_good})
+R.check("P5 v2 schema round-trips and v1->v2 migration projects rounding noise and resets corrupted matrices",
+        _p5_v2_doc["schema_version"] == 2 and _p5_v2_doc["prior_split"] is True
+        and "A_data" in _p5_v2_doc and "B_data" in _p5_v2_doc
+        and "precision" not in _p5_v2_doc and "rhs" not in _p5_v2_doc
+        and _p5_off == [] and _p5_off_v1 == []
+        and np.allclose(_p5_lr8_rt.A_data, _p5_lr8.A_data, atol=1e-5)
+        and np.allclose(_p5_lr_mig.A_data, _p5_v1_data, atol=1e-5)
+        and np.allclose(_p5_lr_mig.B_data, _p5_v1_rhs, atol=1e-5)
+        and _p5_lr_mig.count == 4
+        and np.allclose(_p5_lr_corrupt.A_data, 0.0)
+        and np.allclose(_p5_lr_corrupt.B_data, 0.0)
+        and _p5_lr_corrupt.count == 0 and all(c == 0 for c in _p5_lr_corrupt.zone_counts),
+        f"off={_p5_off} off_v1={_p5_off_v1} mig_cnt={_p5_lr_mig.count} corrupt_cnt={_p5_lr_corrupt.count}")
+
+# 5. Huber outlier down-weighting reduces influence of open-door anomaly residuals.
+_p5_lr_h = _p3_el.EmitterLearner()
+_p5_lr_h.ensure_specs(_p3_p)
+_p5_s_day = _p3_el.make_sample(
+    _p3_p, 24.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0, 21.0), outdoor_c=0.0,
+    pump_heat_kw=2.0, pump_on=True, has_heat_meter=True, has_outlet=True,
+)
+_p5_w_anom = _p3_el._DayWindow(
+    0.0, [21.0, 21.0], [None, None],
+    unit_kwh=np.array([10.0, 10.0]), loss_kwh=np.array([10.0, 10.0]),
+    ex_kwh=np.array([0.0, 0.0]), gains_kwh=np.array([0.0, 0.0]),
+)
+# Large room drop simulates open-door cooling anomaly (~10x sigma residual).
+_p5_s_anom = _p5_s_day._replace(rooms_c=(35.0, 21.0))
+_p5_w_anom.start_rooms = [21.0, 21.0]
+_p3_el._commit_day(_p5_lr_h, _p3_el.zone_specs(_p3_p), _p5_s_anom, _p5_w_anom, [21.0, 21.0])
+_p5_step_kwh = _p3_el.HALF_STEP_K * math.sqrt(2.0) * _p3_el.zone_specs(_p3_p)[0].air_mass_kwh_per_k
+_p5_var_anom = ((_p3_el.LOSS_ERR_FRAC * 10.0) ** 2 + _p5_step_kwh ** 2) * _p3_el.DAY_CORR_FACTOR
+_p5_unw_info = 100.0 / _p5_var_anom
+R.check("P5 Huber down-weighting caps open-door anomaly influence beyond 3.5*sigma",
+        _p3_el._huber_weight(3.5 * 2.0, 2.0) == 1.0
+        and abs(_p3_el._huber_weight(20.0, 2.0) - 0.25) < 1e-12
+        and _p3_el._huber_weight(10.0, 0.0) == 1.0
+        and float(_p5_lr_h.A_data[0, 0]) < 0.5 * _p5_unw_info,
+        f"a00={_p5_lr_h.A_data[0, 0]:.4f} unw={_p5_unw_info:.4f}")
+
+# 6. Realized valve-opening telemetry guard rejects NaN, inf, bool, and out-of-range values as None.
+_p5_tel_state = SimpleNamespace(zone_temperatures=(20.0,) * 6)
+_p5_tel_watch = SimpleNamespace(read=(True,) * 6, calls=(0.0, 0.4, 1.0, float("nan"), True, 1.5))
+_p5_tel_p = _oe_replace(_p5_8p, zone_groups=_p5_8p.zone_groups[:6])
+_, _p5_tel_calls, _p5_tel_moves = _p3_el._nzone_vectors(_p5_tel_p, _p5_tel_state, _p5_tel_watch)
+R.check("P5 _nzone_vectors accepts observed [0, 1] valve telemetry and rejects invalid/bool values as None",
+        _p5_tel_calls == (0.0, 0.4, 1.0, None, None, None)
+        and _p5_tel_moves == (False, True, True, True, True, True),
+        f"calls={_p5_tel_calls} moves={_p5_tel_moves}")
+
+# 7. K=1 status reports "prior" without evidence and "learned" when count >= 3 and sd <= 0.30.
+_p5_k1_p = _oe_P(mixing_valve_mode="manual", buffer_tank_volume=500.0)
+_p5_k1_lr = _p3_el.EmitterLearner()
+_p5_k1_lr.ensure_specs(_p5_k1_p)
+_p5_k1_prior = _p5_k1_lr.diagnostics_view(_p5_k1_p)["zones"][0]["status"]
+_p5_k1_lr.A_data = np.array([[400.0]], dtype=float)
+_p5_k1_lr.B_data = np.array([400.0], dtype=float)
+_p5_k1_lr.count = 3
+_p5_k1_lr.scales = _p3_el.solve_bounded(*_p3_el._posterior_mats(_p5_k1_lr))
+_p5_k1_learned = _p5_k1_lr.diagnostics_view(_p5_k1_p)["zones"][0]["status"]
+R.check("P5 K=1 zone status transitions from prior to learned once count>=3 and posterior SD<=0.30",
+        _p5_k1_prior == "prior" and _p5_k1_learned == "learned",
+        f"prior={_p5_k1_prior} learned={_p5_k1_learned}")
 
 
 R.section("The setpoint sweep, on its own (#9)")

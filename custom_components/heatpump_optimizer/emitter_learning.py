@@ -44,6 +44,12 @@ if TYPE_CHECKING:
 SCALE_MIN, SCALE_MAX = 0.1, 5.0
 #: Prior relative uncertainty on the starting value (Part 1's position or 1.0).
 PRIOR_REL_SD = 0.7
+#: Within-house zone deviation SD around the shared house scale (Sherman-Morrison prior).
+ZONE_PRIOR_SD = 0.25
+#: Persisted payload schema version (v2 stores data precision only, separated from A_0).
+EMITTER_SCHEMA_VERSION = 2
+#: Negative eigenvalue cutoff below which a legacy/corrupted matrix resets to zeros.
+_LEGACY_PSD_TOL = 1e-4
 #: Store-balance window bounds (hours) and minimum draw (kWh).
 WINDOW_MIN_H, WINDOW_MAX_H, WINDOW_MIN_KWH = 0.99, 6.0, 0.5
 #: Daily per-zone balance window (hours).
@@ -54,6 +60,8 @@ SETTLE_H, MAX_GAP_H = 2.0, 1.25
 STORE_ERR_BASE_KWH, STORE_ERR_DRAW_FRAC, STORE_CORR_FACTOR = 0.1, 0.15, 9.0
 #: Daily zone-use relative errors (loss, exchange), half-step sensor K, and repeat factor.
 LOSS_ERR_FRAC, EXCHANGE_ERR_FRAC, HALF_STEP_K, DAY_CORR_FACTOR = 0.3, 0.7, 0.25, 7.0
+#: Huber outlier guard for daily open-door anomalies: trigger and clip in sigma units.
+HUBER_TRIGGER_SIGMA, HUBER_CLIP_SIGMA = 3.5, 2.5
 #: A closed thermostat leaves this share of open-circuit emitter draw.
 CLOSED_THERMOSTAT_PART = 0.1
 #: One-year exponential forgetting half-life (hours).
@@ -66,6 +74,8 @@ DISAGREE_MIN_WINDOWS, DISAGREE_MAX_GAP = 10, 0.30
 UNMETERED_RISE_K = 0.05
 #: Relative uncertainty above which a zone is reported as ``total_only``.
 TOTAL_ONLY_SD = 0.30
+#: Minimum observation count required alongside posterior SD <= TOTAL_ONLY_SD for status="learned".
+MIN_LEARNED_COUNT = 3
 #: Water temperatures published in diagnostics (°C, at a 21 °C room).
 PUBLISH_WATER_C = (35.0, 45.0, 55.0)
 PUBLISH_ROOM_C = 21.0
@@ -116,6 +126,7 @@ class Sample(NamedTuple):
     house_loss_scale: float
     exchange_kw_per_k: tuple[tuple[float, ...], ...]
     water_moves: tuple[bool, ...]
+    #: Observed valve opening or confirmed thermostat action in [0, 1]; never an unconfirmed command.
     thermostat_open: tuple[float | None, ...]
     separable: tuple[bool, ...]
     refused: bool = False
@@ -309,17 +320,27 @@ def make_sample(
     )
 
 
+def _observed_open(value: Any) -> float | None:
+    """Return a validated observed valve opening or action fraction in ``[0, 1]``, else ``None``."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    fval = float(value)
+    return fval if math.isfinite(fval) and 0.0 <= fval <= 1.0 else None
+
+
 def _nzone_vectors(params: ThermalParameters, state: Any, watch: Any) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
+    """Extract room temperatures, observed valve/call telemetry (never unconfirmed commands), and flow flags."""
     groups = params.zone_groups
     temps = tuple(state.zone_temperatures or ())
     read = tuple(watch.read) if watch is not None else ()
+    # watch.calls carries observed hvac_action / valve state from GroupWatch -> RoomReading, never commands.
     raw_calls = tuple(watch.calls) if watch is not None else ()
     rooms = tuple(
         temps[k] if k < len(temps) and k < len(read) and read[k] else None
         for k in range(len(groups))
     )
     calls: tuple[float | None, ...] = tuple(
-        raw_calls[k] if k < len(raw_calls) else None
+        _observed_open(raw_calls[k]) if k < len(raw_calls) else None
         for k in range(len(groups))
     )
     moves = tuple((c is None or c > 0.0) and g.group_id not in params.still_fans for g, c in zip(groups, calls))
@@ -383,17 +404,37 @@ def build_cycle_sample(
 
 
 def _prior_mats(prior_scales: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    inv_var = np.full(len(prior_scales), 1.0 / (PRIOR_REL_SD ** 2), dtype=float)
-    return np.diag(inv_var), inv_var * prior_scales
+    """Sherman-Morrison hierarchical partial-pooling prior ``(A_0, b_0)`` with exact K=1 parity."""
+    k = len(prior_scales)
+    if k == 0:
+        return np.zeros((0, 0), dtype=float), np.zeros(0, dtype=float)
+    if k == 1:
+        a0 = np.array([[1.0 / (PRIOR_REL_SD ** 2)]], dtype=float)
+        return a0, a0 @ prior_scales
+    sigma_z2 = ZONE_PRIOR_SD ** 2
+    sigma_h2 = max(0.0, PRIOR_REL_SD ** 2 - sigma_z2)
+    coeff = sigma_h2 / (sigma_z2 + k * sigma_h2)
+    a0 = (np.eye(k, dtype=float) - coeff * np.ones((k, k), dtype=float)) / sigma_z2
+    return a0, a0 @ prior_scales
+
+
+def _posterior_mats(lr: EmitterLearner) -> tuple[np.ndarray, np.ndarray]:
+    """Combine on-demand hierarchical prior with persisted data-only normal equations."""
+    a0, b0 = _prior_mats(lr._prior_scales)
+    return a0 + lr.A_data, b0 + lr.B_data
 
 
 def _fade(lr: EmitterLearner, now_h: float) -> None:
     if lr._last_h is not None and now_h > lr._last_h:
         w = 0.5 ** ((now_h - lr._last_h) / HALF_LIFE_H)
-        a0, b0 = _prior_mats(lr._prior_scales)
-        lr.A = a0 + w * (lr.A - a0)
-        lr.B = b0 + w * (lr.B - b0)
+        lr.A_data = lr.A_data * w
+        lr.B_data = lr.B_data * w
     lr._last_h = now_h
+
+
+def _clear_counts(lr: EmitterLearner, n_zones: int) -> None:
+    lr.count, lr.zone_counts = 0, [0] * n_zones
+    lr.excess_sum = lr.excess_weight = lr.excess_max = 0.0
 
 
 def _sync_specs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], prior_override: dict[str, float] | None = None) -> None:
@@ -406,9 +447,9 @@ def _sync_specs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], prior_override:
             for z in ids
         ], dtype=float)
         lr.scales = lr._prior_scales.copy()
-        lr.A, lr.B = _prior_mats(lr._prior_scales)
-        lr.count, lr.zone_counts = 0, [0] * len(ids)
-        lr.excess_sum = lr.excess_weight = lr.excess_max = 0.0
+        lr.A_data = np.zeros((len(ids), len(ids)), dtype=float)
+        lr.B_data = np.zeros(len(ids), dtype=float)
+        _clear_counts(lr, len(ids))
         lr.on_residuals.clear()
         lr.off_residuals.clear()
         lr.states_disagree = False
@@ -425,12 +466,11 @@ def _reset_changed_zones(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], change
     for i in changed:
         lr._fingerprints[specs[i].zone_id] = specs[i].ua_fingerprint
         lr._prior_scales[i] = 1.0
-        lr.A[i, :] = lr.A[:, i] = 0.0
-        lr.A[i, i] = 1.0 / (PRIOR_REL_SD ** 2)
-        lr.B[i] = lr.A[i, i]
+        lr.A_data[i, :] = lr.A_data[:, i] = 0.0
+        lr.B_data[i] = 0.0
         lr.zone_counts[i] = 0
         lr._slabs_c.pop(i, None)
-    lr.scales = solve_bounded(lr.A, lr.B)
+    lr.scales = solve_bounded(*_posterior_mats(lr))
     lr._store_win = lr._day_win = None
 
 
@@ -550,9 +590,9 @@ def _commit_store_window(lr: EmitterLearner, s: Sample, w: _StoreWindow, el: flo
     _fade(lr, s.hour)
     h_vec = w.unit_kwh
     var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn) ** 2)
-    lr.A = lr.A + np.outer(h_vec, h_vec) / var
-    lr.B = lr.B + h_vec * drawn / var
-    lr.scales = solve_bounded(lr.A, lr.B)
+    lr.A_data = lr.A_data + np.outer(h_vec, h_vec) / var
+    lr.B_data = lr.B_data + h_vec * drawn / var
+    lr.scales = solve_bounded(*_posterior_mats(lr))
     lr.count += 1
     lr._draw_kw = drawn / el
     lr.excess_sum += w.rad_excess_num
@@ -581,6 +621,14 @@ def _accumulate_day(specs: tuple[ZoneSpec, ...], s: Sample, w: _DayWindow, dt_h:
         w.gains_kwh[k] += sp.internal_gain_kw * dt_h
 
 
+def _huber_weight(residual: float, sigma: float) -> float:
+    """Huber weight down-weighting daily residuals past ``HUBER_TRIGGER_SIGMA * sigma``."""
+    abs_r = abs(residual)
+    if sigma <= 0.0 or abs_r <= HUBER_TRIGGER_SIGMA * sigma:
+        return 1.0
+    return min(1.0, HUBER_CLIP_SIGMA * sigma / abs_r)
+
+
 def _commit_day(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, w: _DayWindow, nodes: list[float]) -> bool:
     if lr.states_disagree:
         return False
@@ -597,12 +645,13 @@ def _commit_day(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, w: _
         step_kwh = HALF_STEP_K * math.sqrt(2.0) * sp.air_mass_kwh_per_k
         var = ((LOSS_ERR_FRAC * w.loss_kwh[k]) ** 2 + (EXCHANGE_ERR_FRAC * w.ex_kwh[k]) ** 2 + step_kwh ** 2) * DAY_CORR_FACTOR
         h_k = float(w.unit_kwh[k])
-        lr.A[k, k] += (h_k * h_k) / var
-        lr.B[k] += (h_k * used) / var
+        huber_w = _huber_weight(used - h_k * float(lr.scales[k]), math.sqrt(var))
+        lr.A_data[k, k] += huber_w * (h_k * h_k) / var
+        lr.B_data[k] += huber_w * (h_k * used) / var
         lr.zone_counts[k] += 1
         updated = True
     if updated:
-        lr.scales = solve_bounded(lr.A, lr.B)
+        lr.scales = solve_bounded(*_posterior_mats(lr))
     return updated
 
 
@@ -671,10 +720,12 @@ def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
         for k, zid in enumerate(lr.zone_ids)
     }
     return {
+        "schema_version": EMITTER_SCHEMA_VERSION,
+        "prior_split": True,
         "zones": zones, "count": int(lr.count),
         "prior_scales": [round(float(x), 6) for x in lr._prior_scales],
-        "precision": [[round(float(v), 6) for v in row] for row in lr.A],
-        "rhs": [round(float(v), 6) for v in lr.B],
+        "A_data": [[round(float(v), 6) for v in row] for row in lr.A_data],
+        "B_data": [round(float(v), 6) for v in lr.B_data],
         "excess_sum": round(float(lr.excess_sum), 4),
         "excess_weight": round(float(lr.excess_weight), 4),
         "excess_max": round(float(lr.excess_max), 3),
@@ -685,15 +736,34 @@ def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
     }
 
 
-def _parse_matrices(raw: dict[str, Any], n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    a_mat = np.array(raw["precision"], dtype=float)
-    b_vec = np.array(raw["rhs"], dtype=float)
+def _project_psd(mat: np.ndarray) -> tuple[np.ndarray, bool]:
+    """Symmetrize and project PSD; return ``(zeros, True)`` if minimum eigenvalue < ``-_LEGACY_PSD_TOL``."""
+    sym = 0.5 * (mat + mat.T)
+    eigvals, eigvecs = np.linalg.eigh(sym)
+    if float(eigvals.min()) < -_LEGACY_PSD_TOL:
+        return np.zeros_like(sym), True
+    return np.asarray((eigvecs * np.maximum(eigvals, 0.0)) @ eigvecs.T, dtype=float), False
+
+
+def _parse_matrices(raw: dict[str, Any], n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, bool]:
     prior = np.array(raw["prior_scales"], dtype=float)
-    if a_mat.shape != (n, n) or b_vec.shape != (n,) or prior.shape != (n,):
+    if prior.shape != (n,) or not np.isfinite(prior).all():
+        raise ValueError("invalid prior_scales")
+    prior_clipped = np.clip(prior, SCALE_MIN, SCALE_MAX)
+    is_v2 = "A_data" in raw
+    a_raw = np.array(raw["A_data" if is_v2 else "precision"], dtype=float)
+    b_raw = np.array(raw["B_data" if is_v2 else "rhs"], dtype=float)
+    if a_raw.shape != (n, n) or b_raw.shape != (n,):
         raise ValueError("shape mismatch")
-    if not (np.isfinite(a_mat).all() and np.isfinite(b_vec).all() and np.isfinite(prior).all()):
+    if not (np.isfinite(a_raw).all() and np.isfinite(b_raw).all()):
         raise ValueError("non-finite")
-    return a_mat, b_vec, prior
+    if not is_v2:
+        inv_var = 1.0 / (PRIOR_REL_SD ** 2)
+        a_raw = 0.5 * (a_raw + a_raw.T) - np.diag(np.full(n, inv_var, dtype=float))
+        b_raw = b_raw - inv_var * prior_clipped
+    a_data, was_reset = _project_psd(a_raw)
+    b_data = np.zeros(n, dtype=float) if was_reset else b_raw
+    return a_data, b_data, prior_clipped, was_reset
 
 
 def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
@@ -707,25 +777,39 @@ def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_eviden
         _sync_specs(lr, specs)
         return
     try:
-        a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
+        a_data, b_data, prior, was_reset = _parse_matrices(raw, len(ids))
         lr.zone_ids, lr._specs = ids, specs
         lr._fingerprints = {zid: tuple(float(x) for x in zones[zid].get("fingerprint", ())) for zid in ids}
-        lr._prior_scales = np.clip(prior, SCALE_MIN, SCALE_MAX)
-        lr.A, lr.B = a_mat, b_vec
-        lr.scales = solve_bounded(a_mat, b_vec)
-        lr.count = max(0, int(raw.get("count", 0)))
-        lr.zone_counts = [max(0, int(zones[zid].get("count", 0))) for zid in ids]
-        lr.excess_sum = max(0.0, float(raw.get("excess_sum", 0.0)))
-        lr.excess_weight = max(0.0, float(raw.get("excess_weight", 0.0)))
-        lr.excess_max = max(0.0, float(raw.get("excess_max", 0.0)))
+        lr._prior_scales = prior
+        lr.A_data, lr.B_data = a_data, b_data
+        lr.scales = solve_bounded(*_posterior_mats(lr))
+        if was_reset:
+            _clear_counts(lr, len(ids))
+            lr.seeded_from_evidence = False
+        else:
+            lr.count = max(0, int(raw.get("count", 0)))
+            lr.zone_counts = [max(0, int(zones[zid].get("count", 0))) for zid in ids]
+            lr.excess_sum = max(0.0, float(raw.get("excess_sum", 0.0)))
+            lr.excess_weight = max(0.0, float(raw.get("excess_weight", 0.0)))
+            lr.excess_max = max(0.0, float(raw.get("excess_max", 0.0)))
+            lr.seeded_from_evidence = bool(raw.get("seeded_from_evidence", False))
         lr.states_disagree = bool(raw.get("states_disagree", False))
         lr.on_residuals = [float(x) for x in raw.get("on_residuals", ()) if math.isfinite(float(x))][-50:]
         lr.off_residuals = [float(x) for x in raw.get("off_residuals", ()) if math.isfinite(float(x))][-50:]
-        lr.seeded_from_evidence = bool(raw.get("seeded_from_evidence", False))
         _sync_specs(lr, specs)
         _update_reason(lr)
     except (KeyError, TypeError, ValueError, OverflowError):
         _sync_specs(lr, specs)
+
+
+def _zone_status(lr: EmitterLearner, k: int, sd: float) -> str:
+    """Return ``"learned"``, ``"pooled"`` (shrunk via ``A_0``), or ``"prior"``."""
+    n_zones = len(lr.zone_ids)
+    obs_count = (lr.count + lr.zone_counts[k]) if n_zones == 1 else lr.zone_counts[k]
+    if sd <= TOTAL_ONLY_SD and obs_count >= MIN_LEARNED_COUNT:
+        return "learned"
+    has_house_data = lr.count > 0 or any(lr.zone_counts) or bool(lr.A_data.size and np.any(lr.A_data > 0.0))
+    return "pooled" if (n_zones > 1 and has_house_data) else "prior"
 
 
 def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dict[str, Any]:
@@ -748,6 +832,7 @@ def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dic
         "value": round(float(lr.scales[k]) * spec.first_total, 4),
         "first_value": round(float(spec.first_total), 4), "uncertainty": round(float(sd), 4),
         "source": "learned" if has_learned else ("size" if spec.sized else "first_value"),
+        "status": _zone_status(lr, k, sd),
         "count": int(lr.count), "zone_count": int(lr.zone_counts[k]), "reason": why, "help": help_hint,
         "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
     }
@@ -776,10 +861,10 @@ class EmitterLearner:
         self.zone_ids: tuple[str, ...] = ()
         self._specs: tuple[ZoneSpec, ...] = ()
         self._fingerprints: dict[str, tuple[float, ...]] = {}
-        self._prior_scales: np.ndarray = np.zeros(0)
-        self.scales: np.ndarray = np.zeros(0)
-        self.A: np.ndarray = np.zeros((0, 0))
-        self.B: np.ndarray = np.zeros(0)
+        self._prior_scales: np.ndarray = np.zeros(0, dtype=float)
+        self.scales: np.ndarray = np.zeros(0, dtype=float)
+        self.A_data: np.ndarray = np.zeros((0, 0), dtype=float)
+        self.B_data: np.ndarray = np.zeros(0, dtype=float)
         self.count: int = 0
         self.zone_counts: list[int] = []
         self.excess_sum: float = 0.0
@@ -826,12 +911,13 @@ class EmitterLearner:
         return _observe_sample(self, p, s)
 
     def covariance(self) -> np.ndarray:
-        if len(self.A) == 0:
-            return np.zeros((0, 0))
+        if len(self._prior_scales) == 0:
+            return np.zeros((0, 0), dtype=float)
+        a_post, _ = _posterior_mats(self)
         try:
-            return np.asarray(np.linalg.inv(self.A), dtype=float)
+            return np.asarray(np.linalg.inv(a_post), dtype=float)
         except np.linalg.LinAlgError:
-            return np.diag(1.0 / np.maximum(np.diag(self.A), 1e-12))
+            return np.diag(1.0 / np.maximum(np.diag(a_post), 1e-12))
 
     def rel_uncertainties(self) -> list[float]:
         cov = self.covariance()
