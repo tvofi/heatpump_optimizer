@@ -1,0 +1,15 @@
+{
+  "id": "r12-ciproxy-i2-r9-v2",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-ciproxy-i2-r9-v2",
+  "pr": null,
+  "head": "f62ee438e9ffcb453757278049522273ca8f8942",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-i2-r9-v2.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-ciproxy-i2-r9-v2",
+    "refs/heads/handoff-body/r12-ciproxy-i2-r9-v2"
+  ],
+  "created_at": "2026-12-29T13:41:54Z"
+}
