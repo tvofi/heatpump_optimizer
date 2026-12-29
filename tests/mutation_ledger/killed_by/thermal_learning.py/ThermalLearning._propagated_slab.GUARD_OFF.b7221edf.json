@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._propagated_slab GUARD_OFF b7221edf",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if (carried := zone_learning.house_slab_c(self._ports.params(), self._last_house_sample)) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}
