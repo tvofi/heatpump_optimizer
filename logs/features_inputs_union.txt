@@ -1,0 +1,12 @@
+6987:R.section("R12-MOVE-M8-LEARNER-STATE: the learners fold on plain ports, with no coordinator")
+7073:R.section("N-missing-unit-scale barrier: table-driven normaliser checks")
+7105:    "N-missing-unit-scale precondition: every declared unit table is non-empty, "
+7130:    "N-missing-unit-scale: normalize_price_per_kwh divides every PRICE_MINOR_UNITS x PRICE_ENERGY_TO_KWH pair by 100",
+7143:    "N-missing-unit-scale: uppercase minor price units (incl. 3-letter codes) still divide by 100 before ISO matching",
+7157:    "N-missing-unit-scale: normalize_price_per_kwh scales every PRICE_MAJOR_SYMBOLS and ISO code (SEK/EUR/NOK) x PRICE_ENERGY_TO_KWH without /100",
+7169:    "N-missing-unit-scale: normalize_price_per_kwh returns None for unparseable units",
+7187:        f"N-missing-unit-scale: {_mus_label} applies every declared factor and returns None for unknown units",
+7202:    "N-missing-unit-scale: normalize_temperature_c applies every (offset, factor) in TEMPERATURE_UNIT_TO_C and returns None for unknown units",
+7214:    "N-missing-unit-scale: temperature_from_c inverts every (offset, factor) in TEMPERATURE_UNIT_TO_C",
+7234:    "N-missing-unit-scale: read_temperature_delta_k applies every factor (no offset) in TEMPERATURE_UNIT_TO_C and returns None for unknown units",
+7261:    "N-missing-unit-scale: _forecast_in_model_units applies every row of TEMPERATURE_UNIT_TO_C, _WIND_UNIT_TO_MS and _PRECIPITATION_UNIT_TO_MM",
