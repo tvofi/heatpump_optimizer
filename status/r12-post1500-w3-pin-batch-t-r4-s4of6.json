@@ -1,0 +1,6 @@
+{
+  "state": "superseded",
+  "worker": "local-orch",
+  "updated_at": "2026-12-29T09:56:29Z",
+  "note": "Superseded by clean split Batch R+Combi-Layered (bd31cd4bf8b9) and R12-OWNER-SLOW-DEVICE-FALLBACK (503fab534bdaa) in Plan v22"
+}
