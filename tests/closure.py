@@ -615,6 +615,9 @@ INERT_EXCEPT = (
     # R10-CI-PRIORITY-PAUSE: that self-test reads the tier setting (owed-line ranks);
     # dev/audit/ is INERT by prefix, so the file moves to the recorded closure.
     "dev/audit/config/ci_priority.json",
+    # tests/entities.py reads the bundle registry; dev/audit/ stays INERT by
+    # prefix while this file joins the recorded closure so an edit selects entities.py.
+    "dev/audit/config/bundles.json",
     # R11-PRE-SECURITY-PRIVACY: governance.yml and prepr.sh run check-wave-script.mjs,
     # which reads each dimension's owner_only flag here; CI's closures job said
     # INERT READS UNDER-APPROXIMATED, and inert_reads alone leaves it UNDER-SCOPED.
