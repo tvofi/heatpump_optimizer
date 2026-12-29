@@ -22874,7 +22874,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-move-m6-solve-frame",
-    "commit": "b170718fa5aad1f289709b6bb3cf0154c3984b61",
+    "commit": "11d04935b443af7a1801468afa55df1c2b9137e9",
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): 161aeadf goes in batch E, after D2.",
     "pr": 4964,
@@ -23531,7 +23531,7 @@
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py'] -> ['custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['optimizer.py', 'config_flow.py', 'const.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "pr": 4964,
-    "commit": "b170718fa5aad1f289709b6bb3cf0154c3984b61"
+    "commit": "11d04935b443af7a1801468afa55df1c2b9137e9"
    },
    "hot_files": [
     "optimizer.py",
