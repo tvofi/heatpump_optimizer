@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours GUARD_OFF fd0497c0",
+  "killed_by": "tests/features_model.py",
+  "old": "        if to_temp >= from_temp:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/features_model.py (FAIL:1:thermal model: DHW coast is 0 h when target is at or above tank temperature even with zero UA)."
+}
