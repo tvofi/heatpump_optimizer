@@ -1,13 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T10:11:47Z",
+  "updated_at": "2026-12-29T10:11:51Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-pins-batche-c487dd0e"
+    "r12-pins-batche-c487dd0e",
+    "r13-nzone-proto-p5"
   ],
-  "load_avg": "1.59",
-  "mem_free_mb": 15122,
-  "note": "1 active subagent(s); claimed r12-pins-batche-c487dd0e"
+  "load_avg": "1.54",
+  "mem_free_mb": 15096,
+  "note": "2 active subagent(s); claimed r13-nzone-proto-p5"
 }
