@@ -9037,7 +9037,7 @@ R.check(
     "space_pump_should_run stays off at exactly 0.0 C outside and at exactly floor + margin inside",
     _r12a_ps.space_pump_should_run(
         plan_heat_now=False, plan_heat_next=False, curve_driven=False,
-        zone_temps=[19.0 + _R12A_MARGIN], floor_temp=19.0, outdoor_temp=0.0,
+        rails=[(19.0 + _R12A_MARGIN, 19.0)], outdoor_temp=0.0,
     )[0] is False,
 )
 R.check(

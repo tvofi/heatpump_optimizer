@@ -3729,17 +3729,17 @@ R.check(
 # _dhw_legionella_ceilings: CLAMP_DROP cb09571d, CMP_BOUND 8496f2c5 (c_dhw > 0 and n_steps > 0)
 _s1d_pleak = _s1d_planner(dhw_tank_volume=10.0, dhw_cooling_rate=100.0, dhw_setpoint=55.0, dhw_legionella_temp=65.0)
 _s1d_cleak = _s1d_try(
-    _s1d_pleak._dhw_legionella_ceilings, _s1d_h(4, dt=10.0), params=_s1d_pleak.model.params,
+    _s1d_pleak._dhw_legionella_ceilings, _s1d_h(4, dt=10.0),
     draw_rates=np.zeros(4), floor_temps=np.full(4, 40.0), p_dhw_run=3.0,
     legionella_due=True, legionella_hour=20.0, legionella_step=2)
 _s1d_pzc = _s1d_planner(dhw_tank_volume=0.0, dhw_setpoint=55.0, dhw_legionella_temp=65.0)
 _s1d_czc = _s1d_try(
-    _s1d_pzc._dhw_legionella_ceilings, _s1d_h(3), params=_s1d_pzc.model.params,
+    _s1d_pzc._dhw_legionella_ceilings, _s1d_h(3),
     draw_rates=np.zeros(3), floor_temps=np.full(3, 40.0), p_dhw_run=3.0,
     legionella_due=True, legionella_hour=0.25, legionella_step=1)
 _s1d_pzn = _s1d_planner(dhw_tank_volume=200.0, dhw_setpoint=55.0, dhw_legionella_temp=65.0)
 _s1d_czn = _s1d_try(
-    _s1d_pzn._dhw_legionella_ceilings, _s1d_h(0), params=_s1d_pzn.model.params,
+    _s1d_pzn._dhw_legionella_ceilings, _s1d_h(0),
     draw_rates=np.zeros(0), floor_temps=np.zeros(0), p_dhw_run=3.0,
     legionella_due=True, legionella_hour=0.0, legionella_step=0)
 R.check(
