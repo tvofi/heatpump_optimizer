@@ -9182,7 +9182,6 @@ class _LearnPersist:
     _heat_loss_anchors = LEARNERS_CODE._anchors
     _void_heat_loss_learners = LEARNERS_CODE._void
     _apply_learner_payloads = Coord._apply_learner_payloads
-    _clear_additive_learners = Coord._clear_additive_learners
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:

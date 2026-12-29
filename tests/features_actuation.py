@@ -9509,7 +9509,7 @@ async def _ts_asked(pump, tripped=False, **extra):
     for minutes in (0, 15):
         await _ts_pass(coord, minutes)
         hass.states.set("switch.circ", FakeState(pump, last_updated=_TS_T0 - timedelta(hours=3)))
-    coord._vent_cusum.tripped = tripped
+    learners_of(coord).vent_cusum.tripped = tripped
     return coord._learning_frozen("indoor_temp_entity")
 
 
