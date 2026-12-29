@@ -4201,6 +4201,7 @@
    "custom_components/heatpump_optimizer/zone_solver.py",
    "dev/audit/README.md",
    "dev/audit/config/bugclasses.json",
+   "dev/audit/config/bundles.json",
    "dev/audit/config/ci_priority.json",
    "dev/audit/config/objective.json",
    "dev/audit/config/scopes.json",
@@ -11351,7 +11352,6 @@
   "tests/entities.py": [
    ".github/CODEOWNERS",
    "LICENSE",
-   "dev/audit/config/bundles.json",
    "dev/audit/config/objective.json",
    "dev/audit/harnesses/r10_ci_layout_u5/run_part.py",
    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
