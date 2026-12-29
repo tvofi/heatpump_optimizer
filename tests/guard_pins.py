@@ -9845,6 +9845,7 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write")
     vfs_dir = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), direct=True)
     vfs_mix = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, (0.2, 0.1), direct=False)
+    vfs_no_rk = vs.valve_flow_set(p_2z, 21.0, 0.0, 0.15, 0.8, 0.10, None)
     tbd1 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 1e-6)
     tbd2 = vs.tank_bounded_draw(100.0, 0.0, 0.0, 0.5, 40.0, 39.0, 5e-7)
     st0 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
@@ -9870,7 +9871,9 @@ def _r12_4952_valve_pins() -> dict[str, bool]:
     return {
         "valve_store: tank_charge_rate clamps stop and dt floor": ref1 > 0.0 and dt1 < 20.0 and dt2 == dt3 and dt_ns > dt1,
         "valve_store: limits_at & direct_limits valid": la_none is None and la_val is not None and la_val.need_c == 52.0 and dl.sure > 0.0,
-        "valve_store: valve_flow_set direct vs mixed differs": vfs_dir != vfs_mix and vfs_dir > 21.0 and vfs_mix > 21.0,
+        "valve_store: valve_flow_set direct matches mixed and room_heat lowers it": (
+            vfs_dir == vfs_mix and vfs_mix < vfs_no_rk and vfs_dir > 21.0
+        ),
         "valve_store: tank_bounded_draw clamps tiny dt": tbd1 == tbd2 and tbd1 > 0.0,
         "valve_store: settled_floors converges valved and direct": (
             sf_v.buffer_tank_temperature <= 55.0 and abs(sf_v.upper_floor_temperature - 21.0) < 0.2
