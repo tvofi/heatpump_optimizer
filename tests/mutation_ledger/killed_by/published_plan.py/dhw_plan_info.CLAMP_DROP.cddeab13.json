@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CLAMP_DROP cddeab13",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            float(max(plan.floor_temps[0], plan.ready_temps[0])) if n_steps else float(params.dhw_min_temp)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`float((plan.floor_temps[0])) if n_steps else float(params.dhw_min_temp)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

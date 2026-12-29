@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CMP_BOUND a381f1ee",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    params, in_window, heats = model.params, plan.in_window, schedule > 0.1",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`params, in_window, heats = model.params, plan.in_window, schedule >= 0.1`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}
