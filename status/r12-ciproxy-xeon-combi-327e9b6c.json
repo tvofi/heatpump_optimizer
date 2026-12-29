@@ -1,7 +1,10 @@
 {
   "job_id": "r12-ciproxy-xeon-combi-327e9b6c",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T17:18:48Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-combi-327e9b6c"
+  ],
+  "updated_at": "2026-12-29T17:40:40Z",
+  "note": "FAIL receipt pushed: env_drift --all passed (0 unclaimed, 0 stale, 1 MAY-DRIFT: direct_flow_carnot); mypy missing stubs; entities.py & run.sh timed out at 10m"
 }
