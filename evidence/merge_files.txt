@@ -1,0 +1,17 @@
+commit 10ad63edeb65690c551e9fcf73223a6b6f2d08d6
+Merge: 7051b43eca ae18a63e4d
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Tue Dec 29 00:08:24 2026 +0000
+
+    Merge remote-tracking branch 'origin/main' into HEAD
+    
+    # Conflicts:
+    #       tests/features_inputs.py
+
+dev/audit/config/scopes.json
+dev/audit/harnesses/r11_no_indoor_learners.py
+tests/card.mjs
+tests/closures.json
+tests/entities.py
+tests/features_inputs.py
+tests/replay.py
