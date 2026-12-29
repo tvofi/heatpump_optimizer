@@ -7035,15 +7035,24 @@ R.check("the standing loss is the whole house's: its one figure, its two floors'
 
 def _zr_flow(coord):
     """(refused a flow target for the valve, the supply's fold past its valve gate) of ``coord``."""
+    from dataclasses import replace as _zr_replace
     held, past = {}, []
+    learned = coord._learned
+    ports = _zr_replace(
+        learned._ports,
+        draw_distorted=lambda: False,
+        draw=lambda: _zr_cm.draw_range.DrawRange(),
+        frozen=lambda *_a, **_k: past.append(True) or "held",
+    )
     with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
-            _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
-            _zr_mock.patch.object(_zr_cm, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(_zr_cm, "_space_evidence", lambda *_a, **_k: None), \
-            _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
-            _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
+            _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), \
+            _zr_mock.patch.object(learned, "_ports", ports), \
+            _zr_mock.patch.object(learned, "_store_admitted", lambda *_a: False), \
+            _zr_mock.patch.object(learned, "space_evidence", lambda *_a, **_k: None), \
+            _zr_mock.patch.object(learned._meter, "attribution", lambda _s: SimpleNamespace(space=1.0, dhw=0.0)):
         _asyncio.run(coord._command_valve_target())
-        coord._flow_bias.last_supply_c = 35.0
-        _zr_cm._fold_flow_lift(coord, (2.0, 0.0))
+        learned.flow_bias.last_supply_c = 35.0
+        learned.fold_flow_lift((2.0, 0.0))
     return held.get("valve_flow_needs_two_zone"), past == [True]
 
 
@@ -9501,7 +9510,7 @@ R.check(
 
 
 R.section("Hybrid source balance and replay")
-from heatpump_optimizer import boost as _hy_boost, switch as _hy_sw  # noqa: E402,F401
+from heatpump_optimizer import boost as _hy_boost, mixing_valve as _mv, switch as _hy_sw  # noqa: E402,F401
 import math as _hy_math  # noqa: E402
 from dataclasses import replace as _hy_replace  # noqa: E402
 

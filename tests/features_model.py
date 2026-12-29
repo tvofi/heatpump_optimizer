@@ -3535,6 +3535,17 @@ _HB_ZONES = {"one zone": _HB_ONE, "two zones on": _HB_2Z, "auto, no zone key": {
              "auto, a zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto", _hb_c.CONF_RADIATOR_POWER_FRACTION: 0.4}}
 
 
+from heatpump_optimizer import valve_store as _hy_vs  # noqa: E402
+
+def _hy_params(two_zone, design_dt=15.0, litres=750.0):
+    p = ThermalParameters()
+    p.mixing_valve_mode = _mv.MODE_MANUAL
+    p.mixing_valve_target = 21.0
+    p.buffer_tank_volume = litres
+    p.emitter_design_delta_t = design_dt
+    p.two_zone_enabled = two_zone
+    return p
+
 def _hb_curve(**cfg):
     """The curve the valve holds on the fixture's interval, degC: the flow the source lifts to
     (``hold_temp_c`` unset), from the kernel's own law for the layout ``cfg`` resolves to."""
