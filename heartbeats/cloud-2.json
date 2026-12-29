@@ -4,9 +4,9 @@
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
-    "r12-post1500-w3-pin-4962-r6",
     "r12-post1500-p0-pin-4952-r9g-m12of12",
-    "r12-post1500-p0-pin-4952-r9g-m11of12"
+    "r12-post1500-p0-pin-4952-r9g-m11of12",
+    "r12-post1500-w3-pin-batch-t-r4-s6of6"
   ],
-  "updated_at": "2026-12-29T09:22:03Z"
+  "updated_at": "2026-12-29T09:24:46Z"
 }
