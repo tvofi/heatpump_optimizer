@@ -34,4 +34,16 @@
   line: a reviewer owes that commit. It runs none of the jobs it lists.
   An uninstalled merge driver, an unclean checkout for `build` or an open
   merge exits 2. Reads refs only; pushes nothing.
+  Round 13 routing (`tools/ci/prelude.py`): `plan` partitions candidates into
+  Track A (coverage stood down) vs Track B (production, `.github/`, `tests/`,
+  `tools/coverage/`), refusing cross-track mixing unless `--track A|B` or
+  `--allow-mixed` is passed; auto-excludes Track S heads (`*_budgets.json` cap
+  raises, `.github/CODEOWNERS` paths, `tests/golden/*claimed_drift.txt`) with
+  `SERIAL <sha> <reason>`; and enforces `--max-prod-files` (default `45`) and
+  `--max-prod-loc` (default `3500`) on Track B plans. `check --body FILE`
+  refuses omitted constituent closing references (`Fixes #<N>` / `Closes #<N>`)
+  from the active roster (`fixes`/`issues`) and member `handoff-body/*` refs;
+  on Track B heads, `check` also enforces `tests/mutation_table.py --scope
+  changed --base <base> --max 0` unless `--skip-mutation-gate` is given for
+  offline unit tests.
   `--self-test` (`batch_build_selftest.py`) drives each in throwaway repositories.

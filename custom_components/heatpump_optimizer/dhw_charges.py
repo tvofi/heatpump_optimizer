@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 import pickle
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple
@@ -27,7 +28,7 @@ from weakref import WeakKeyDictionary
 import numpy as np
 
 from . import runs
-from .const import DHW_LEGIONELLA_HOLD_MINUTES
+from .const import CREDIT_HOLD_MARGIN_K, DHW_LEGIONELLA_HOLD_MINUTES
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
@@ -644,8 +645,23 @@ def combi_shortfall_steps(
             sp_t, dw_t, ht_t = trim(space, dhw)
             if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):
                 space, dhw = sp_t, dw_t
-    for _ in range(2):
+    for _ in range(rounds * 3):
         if not short(space, dhw):
             break
-        space, status, _ = space_of(dhw, space)
+        nxt, status, _ = space_of(dhw, space)
+        if np.allclose(nxt, space, atol=1e-4):
+            space = nxt
+            break
+        space = nxt
     return space, dhw, status, space_of
+
+
+def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
+    """Whether a plan's own tank reaches the disinfection temperature and holds it as the credit asks. A tank of its own
+    is held by the pump once there; a combi store has the heating's draw in the plan, so the plan must show the hold."""
+    run, wanted = 0, 1 + hold_steps(store, dt)
+    for temp in tank_c[1:]:
+        run = run + 1 if temp >= target_c - CREDIT_HOLD_MARGIN_K else 0
+        if run >= wanted:
+            return True
+    return False

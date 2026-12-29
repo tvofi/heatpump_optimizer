@@ -137,6 +137,8 @@ def in_domain(domain: Domain, value: Any, key: bool = False) -> bool:
 #: every entry through the real loaders), so this table only declares.
 #: Shorthands for the table below.
 _POS = math.nextafter(0.0, 1.0)
+#: A completion is its time and its confirmation together.
+_CONFIRMED = "a completion without both its time and its confirmation is not one"
 UNDECLARED = Domain("text")
 _R, _Z, _N = Domain("real"), Domain("real", 0.0), Domain("real", null=True)
 _Z0 = Domain("real", 0.0, null=True)
@@ -162,10 +164,10 @@ _REFIT = "Cusum.load drops a fit with any unreadable cell, and the detector re-s
 _LEADS = tuple(str(h) for h in LEAD_BUCKETS)
 #: R9-UX-6: a receipt's total and basis are re-derived from its lines on load.
 _RESTATED = "ledger.restate_total re-derives them from the receipt's own lines on load"
-#: The DHW profile: normalize_profile's clip is [0.2, 3.5], but a fresh
-#: install stores the configured draw pattern verbatim (cells of 0.1) until
-#: the first fold, so the writer's floor is zero. dhw_learning imports this
-#: module, so the ceiling is a literal, held equal to its own by Arm 6.
+#: The DHW profile: normalize_profile's clip is [0.2, 3.5]. Fresh installs
+#: seed via normalize_profile (dhw_learning.py); floor stays zero for stored
+#: pre-projection records. dhw_learning imports this module, so the ceiling
+#: is a literal, held equal to its own by Arm 6.
 _DHW_INTENSITY = Domain("real", 0.0, 3.5, whole=_PROFILE)
 
 _WRITTEN = "an unreadable value or time drops the slot's (value, at) pair"
@@ -326,6 +328,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "re-derived from the group's configured sensor on save; the load reads it to void "
             "a ratio whose sensor changed")),
         c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
+        "cop_nominal_anchor": Domain("real", _POS, unread=(
+            "compared with the nominal COP in force, never installed (ThermalLearning._load_scalars)")),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.
         # The measurement (at, cop, and the tank temperature it was taken at)
@@ -358,6 +362,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
+        "solar_aperture_anchor": _Z._replace(unread=(
+            "compared with the configured solar aperture product, never installed (ThermalLearning._load_folds)")),
         "internal_gains_profile": _ABSENT, "internal_gains_profile/#": Domain(
             "real", 0.0, whole="an unreadable hour drops the learned profile whole to the fallback"),
         "curve_learner/bias": Domain("real", BIAS_MIN, BIAS_MAX),
@@ -495,6 +501,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
         "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
                                      unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
+        "cooling_tank_volume": Domain("real", _POS,
+                                      unread="compared with the tank volume in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,
     },
@@ -506,9 +514,14 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "dhw_legionella": {
         # The attempt and its peak are one record: the peak is read only
         # beside a readable attempt (``LegionellaGuard.async_load``).
-        "last_cycle": _AT0, "last_attempt_peak": _R,
+        "last_cycle": _AT0._replace(whole=_CONFIRMED), "last_attempt_peak": _R,
         "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
         "disinfection_owned/#": _TEXT, "disinfection_lost/#": _TEXT, "disinfection_latched": _FLAG,
+        "confirmed": _FLAG._replace(whole=_CONFIRMED),
+        "counted_from": _AT0,
+        # A running boost, resumed while younger than its bound.
+        "cycle_started": _AT0, "cycle_peak": _R, "cycle_programme_on": _FLAG, "cycle_programme_off": _FLAG,
+        "overdue_periods": _COUNT, "last_attempt_stalled": _FLAG,
     },
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
@@ -588,6 +601,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     # slab_keep.py: the last slab estimate and the instant it held (#4239).
     "slab_state": {"slab_c": _R, "at": _AT._replace(ahead_told=True)},
+    # tank_memory.py: each tank's last real reading, its instant and its sensor.
+    "tank_memory": {f"{tank}/{leaf}": domain for tank in ("dhw", "buffer") for leaf, domain in {
+        "level_c": _R, "at": _AT._replace(ahead_told=True), "entity_id": _TEXT}.items()},
     # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244), and the
     # learned surface coefficient and decay time with their sample counts (D3b).
     "room_source": {

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:<module> CONST 2f3acd0a",
+  "killed_by": "tests/features_dhw.py",
+  "old": "TANK_MEMORY_STORE_VERSION = 1",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`TANK_MEMORY_STORE_VERSION = 2`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

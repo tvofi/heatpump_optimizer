@@ -243,13 +243,13 @@ def ranked_starts(
         try:
             vals = batch_scores(candidates, score_of, batch_score)
             scored = [(s, g) for s, g in zip(vals, candidates) if np.isfinite(s)]
-        except Exception:
+        except (ValueError, ArithmeticError, RuntimeError):
             _LOGGER.debug("Batch start scoring failed; falling back to scalar", exc_info=True)
     if not scored:
         for guess in candidates:
             try:
                 score = score_of(guess)
-            except Exception:
+            except (ValueError, ArithmeticError, RuntimeError):
                 _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
                 continue
             if np.isfinite(score):
