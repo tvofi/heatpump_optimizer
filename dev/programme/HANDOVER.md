@@ -1,6 +1,6 @@
 # Handover — the open-issues programme
 
-updated-for: df1b732a1bc45d6b2878ac481414872bb517ddec
+updated-for: 0028090ae3103fbb7befac23ce97f565176c5000
 
 This file is ruled by `dev/governance/rules/writing-for-agents.md` (generated
 into `.claude/rules/`, which the harness loads on this path). It holds durable
