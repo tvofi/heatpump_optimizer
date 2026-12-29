@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF c58ef9ab",
+  "old": "    if per_window <= 1:",
+  "reason": "Equivalent (GUARD_OFF, `if per_window <= 1:` -> `if False:`): `_window_partition` clamps `per_window = max(1, ...)`, so the guard triggers only at `per_window == 1`, where `head_steps == 0`, `full == house.size`, `tail.size == 0`, and `rest.reshape(full, 1).mean(axis=1)` yields `house` identically.",
+  "verdict": "equivalent"
+}

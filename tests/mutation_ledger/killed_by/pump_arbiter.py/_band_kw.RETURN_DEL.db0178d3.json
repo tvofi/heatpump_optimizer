@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_band_kw RETURN_DEL db0178d3",
+  "killed_by": "tests/block_duty.py",
+  "old": "    return inp.params.min_electrical_power, inp.params.max_electrical_power",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}

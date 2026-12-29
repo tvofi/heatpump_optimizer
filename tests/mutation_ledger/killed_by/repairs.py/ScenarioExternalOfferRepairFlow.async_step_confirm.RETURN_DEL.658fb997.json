@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow.async_step_confirm RETURN_DEL 658fb997",
+  "killed_by": "tests/features_surface.py",
+  "old": "                return self.async_create_entry(data={})",
+  "reason": "RETURN_DEL (`pass`) killed by checking async_step_confirm's returned type == 'create_entry' on decline in tests/features_surface.py (verified in isolated copy: fell through to _apply_connect, rc=1)."
+}

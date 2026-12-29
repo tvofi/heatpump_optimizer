@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 882f6ce6",
+  "old": "        if abs(count - k) < 1e-6:",
+  "reason": "Equivalent (CMP_BOUND, `abs(count - k) < 1e-6` -> `<= 1e-6`): lines 808-810 enforce integer `k >= 1` (`k <= x.size`). For any binary64 `count` in `[k/2, 2*k]`, `count - k` is exact (Sterbenz) and an integer multiple of `2**-53` since `count >= 0.5`. Outside `[k/2, 2*k]`, `abs(count - k) > 0.5`. Because `Fraction(1e-6) == 4722366482869645 / 2**72` is an odd multiple of `2**-72`, it is not an integer multiple of `2**-53`, so `abs(count - k) == 1e-6` never holds.",
+  "verdict": "equivalent"
+}

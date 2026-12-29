@@ -1437,7 +1437,7 @@ import sys
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as C
 c = object.__new__(C)
 for name in ("_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
-             "_current_action", "_fuse_advisor", "_fuse_advisor_at"):
+             "_current_action", "_fuse_advisor", "_fuse_advisor_due"):
     try:
         setattr(c, name, None)
     except AttributeError:
@@ -1458,6 +1458,8 @@ for _sp_module in ("solve_pipeline", "fuse_advisor"):
 R.section("R12-MOVE-M2-SOLVE-PIPELINE: the fuse advisor")
 
 from heatpump_optimizer.fuse_advisor import FuseQuestion, FuseWatch  # noqa: E402
+import json as _fa_json  # noqa: E402
+from homeassistant.helpers import storage as _fa_storage  # noqa: E402
 
 _FA_OK = {"power_cap_breach_c": 0.0, "projected_peak_kw": 3.0, "min_room_temperature": 20.0,
           "baseline_min_room_temperature": 20.0}
@@ -1467,7 +1469,7 @@ _FA_THIS = {**_FA_OLD, "month": "2026-01"}
 
 
 def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admit=True, stored=None):
-    """One ``_maybe_run_fuse_advisor`` on a coordinator: (verdict, days since its instant, caps asked, loads)."""
+    """One ``_maybe_run_fuse_advisor``: (verdict, days until it is due, caps asked, loads). ``age``: days since asked."""
     _fh_dt.freeze(_R9F13_NOW)
     c = _r9f13_make("fa_" + name.replace(" ", "_").replace(",", ""), {
         "fuse_guard_enabled": True, "main_fuse_amperes": amps, "main_fuse_phases": 1})[2]
@@ -1480,11 +1482,11 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
 
     async def load(_store):
         loads.append(1)
-        return None if stored is None else (dict(stored[0]), _R9F13_NOW - timedelta(days=stored[1]))
+        return None if stored is None else (dict(stored[0]), _R9F13_NOW + timedelta(days=7 - stored[1]))
 
     c.async_simulate = simulate
     if verdict is not None:
-        c._fuse_advisor, c._fuse_advisor_at = dict(verdict), _R9F13_NOW - timedelta(days=age)
+        c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
     if blocked:
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
@@ -1493,7 +1495,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
-    at = c._fuse_advisor_at
+    at = c._fuse_advisor_due
     return c._fuse_advisor, None if at is None else (at - _R9F13_NOW) / timedelta(days=1), asked, len(loads)
 
 
@@ -1504,37 +1506,73 @@ def _fa_verdict(feasible=True, shortfall=0.0):
 
 
 _FA_FAILED = {"candidate_fuse_a": 20, "error": "boom", "month": "2026-01"}
-_FA_CASES = [  # name, arguments, (verdict, instant in days from now, caps asked)
-    ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 0, [3.6])),
-    ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 0, [3.6])),
-    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, 0, [3.6])),
-    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, ({**_FA_OLD, "error": "boom"}, 0, [3.6])),
-    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, ({**_FA_OLD, "error": "rate_limited"}, 0, [3.6])),
-    ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, -2, [])),
-    ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 0, [3.6])),
-    ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 0, [3.6])),
-    ("channel blocked", (_FA_OK, _FA_OLD, 8), {"blocked": True}, (_FA_OLD, -8, [])),
-    ("not admitted", (_FA_OK, _FA_OLD, 8), {"admit": False}, (_FA_OLD, -8, [])),
-    ("stored verdict, fresh", (_FA_OK,), {"stored": (_FA_THIS, 1)}, (_FA_THIS, -1, [])),
-    ("stored verdict, old", (_FA_OK,), {"stored": (_FA_OLD, 9)}, (_fa_verdict(), 0, [3.6])),
+_FA_CASES = [  # name, arguments, (verdict, days until due, caps asked)
+    ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 7, [3.6])),
+    ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 7, [3.6])),
+    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, 1, [3.6])),
+    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, (_FA_OLD, 1, [3.6])),
+    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, (_FA_OLD, 1, [3.6])),
+    ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, 5, [])),
+    ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 7, [3.6])),
+    ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 7, [3.6])),
+    ("channel blocked", (_FA_OK, _FA_OLD, 8), {"blocked": True}, (_FA_OLD, -1, [])),
+    ("not admitted", (_FA_OK, _FA_OLD, 8), {"admit": False}, (_FA_OLD, -1, [])),
+    ("stored verdict, fresh", (_FA_OK,), {"stored": (_FA_THIS, 1)}, (_FA_THIS, 6, [])),
+    ("stored verdict, old", (_FA_OK,), {"stored": (_FA_OLD, 9)}, (_fa_verdict(), 7, [3.6])),
     ("no fuse", (_FA_OK,), {"amps": 0}, ({}, None, [])),
     ("smallest fuse", (_FA_OK,), {"amps": 6}, ({}, None, [])),
 ]
 _fa_bad = [(name, got, want) for name, args, kw, want in _FA_CASES
            if (got := _fa_house(name, *args, **kw)[:3]) != want]
-R.check("the fuse advisor's fourteen cases: verdict, instant and caps asked", not _fa_bad,
+R.check("the fuse advisor's fourteen cases: verdict, due instant and caps asked", not _fa_bad,
         f"differing (case, got, want): {_fa_bad}")
 _fa_got = _fa_house("no fuse stored", _FA_OK, amps=0, stored=(_FA_OLD, 9))
 R.check("a house with no fuse asks nothing, not even the store", _fa_got == ({}, None, [], 0), repr(_fa_got))
 _fa_got = _fa_house("verdict over store", _FA_OK, _FA_THIS, 2, stored=(_FA_OLD, 9))
-R.check("a verdict in hand is not replaced from the store", _fa_got == (_FA_THIS, -2, [], 0), repr(_fa_got))
+R.check("a verdict in hand is not replaced from the store", _fa_got == (_FA_THIS, 5, [], 0), repr(_fa_got))
+
+
+def _fa_stored(entry):
+    """Days until due, read off a ledger file holding ``entry`` through the real store and reader."""
+    _fh_dt.freeze(_R9F13_NOW)
+    c = _r9f13_make("fa_disk_" + "_".join(entry), {})[2]
+    _fa_storage._DISK[c._ledger_store._key] = _fa_json.dumps({"fuse_advisor": _FA_THIS, **entry})
+    try:
+        got = _asyncio.run(_fh_coordinator._stored_fuse_advisor(c._ledger_store))
+    finally:
+        _fh_dt.freeze(None)
+        _fa_storage._DISK.clear()
+    return None if got is None or got[1] is None else (got[1] - _R9F13_NOW) / timedelta(days=1)
+
+
+_fa_days = [_fa_stored({key: (_R9F13_NOW + timedelta(days=d)).isoformat()})
+            for key, d in (("fuse_advisor_due", 6), ("fuse_advisor_due", 30), ("fuse_advisor_at", -2),
+                           ("fuse_advisor_at", 3))]
+R.check("a stored due instant is kept a week ahead and no further; an older file's stamp is due a week after it",
+        _fa_days == [6, 7, 5, 7], repr(_fa_days))
+
+
+def _fa_saved(due):
+    """The ``fuse_advisor_due`` the real ledger save writes for ``due``."""
+    c = _r9f13_make(f"fa_save_{due is None}", {})[2]
+    c._fuse_advisor_due = due
+    try:
+        _asyncio.run(c._async_save_ledger())
+        return _fa_json.loads(_fa_storage._DISK[c._ledger_store._key])["fuse_advisor_due"]
+    finally:
+        _fa_storage._DISK.clear()
+
+
+_fa_got = [_fa_saved(_R9F13_NOW), _fa_saved(None)]
+R.check("the ledger saves the due instant as an ISO string, and null when there is none",
+        _fa_got == [_R9F13_NOW.isoformat(), None], repr(_fa_got))
 
 
 def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None):
     """``FuseWatch.review`` alone: the watch and the caps asked. ``age`` is a timedelta."""
     watch, asked = FuseWatch(), []
     if verdict is not None:
-        watch.verdict, watch.at = dict(verdict), _R9F13_NOW - age
+        watch.verdict, watch.due = dict(verdict), _R9F13_NOW - age + timedelta(days=7)
 
     async def load():
         return None
@@ -1550,17 +1588,14 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
 
 
 _fa_w = _fa_run({"error": "boom"}, _FA_OLD, timedelta(days=8))[0]
-R.check("a failed what-if keeps the verdict in hand beside the error at the ask's instant",
-        _fa_w.verdict == {**_FA_OLD, "error": "boom"} and _fa_w.at == _R9F13_NOW, f"{_fa_w.verdict} {_fa_w.at}")
+R.check("a failed what-if keeps the verdict in hand and moves only the due instant, to a day ahead",
+        _fa_w.verdict == _FA_OLD and _fa_w.due == _R9F13_NOW + timedelta(days=1), f"{_fa_w.verdict} {_fa_w.due}")
 _fa_w = _fa_run({"error": "again"}, _FA_FAILED, timedelta(days=8))[0]
 R.check("a stored failure is no verdict: the next failure replaces it",
         _fa_w.verdict == {**_FA_FAILED, "error": "again"}, repr(_fa_w.verdict))
-_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(0), timedelta(days=7), timedelta(days=7, seconds=-1), timedelta(seconds=-1))]
-R.check("a verdict of this month is fresh at age 0 and one second short of seven days, due at seven, and due when stamped ahead of now", _fa_asks == [0, 1, 0, 1],
-        f"asks at 0, 7 d, 7 d less 1 s, and 1 s ahead: {_fa_asks}")
-_fa_fail_asks = [len(_fa_run(verdict={**_FA_THIS, "error": "boom"}, age=a)[1]) for a in (timedelta(days=1), timedelta(days=1, seconds=-1))]
-R.check("a failed verdict retries at one day and stands one second short of it", _fa_fail_asks == [1, 0],
-        f"asks at 1 d and 1 d less 1 s: {_fa_fail_asks}")
+_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(days=7), timedelta(days=7, seconds=-1))]
+R.check("a verdict of this month is fresh one second short of seven days and due at seven", _fa_asks == [1, 0],
+        f"asks at 7 d and 7 d less 1 s: {_fa_asks}")
 _fa_feasible = [_fa_run({"power_cap_breach_c": b})[0].verdict["feasible"] for b in (0.05, 0.0501)]
 R.check("a breach of exactly 0.05 C is feasible, above it is not", _fa_feasible == [True, False], repr(_fa_feasible))
 _fa_caps = _fa_run(baseline=6.0)[1]
@@ -1648,7 +1683,7 @@ R.check(
 # ``solve_state`` gives the suites a setter, so a production line that still assigned one of
 # these names would pass every suite and raise in Home Assistant. The source is read instead.
 _SP_VIEWS = {"_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
-             "_current_action", "_fuse_advisor", "_fuse_advisor_at"}
+             "_current_action", "_fuse_advisor", "_fuse_advisor_due"}
 
 
 def _sp_view_stores(source):
@@ -2077,5 +2112,44 @@ def _ek_cycle(state):
 _ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
 R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
         _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
+
+
+R.section("R12 survivor checks: cycle seam (__init__, const)")
+import heatpump_optimizer as _r12c_init  # noqa: E402
+from datetime import timezone as _r12c_tz  # noqa: E402
+from homeassistant.util import dt as _r12c_dt  # noqa: E402
+from heatpump_optimizer import const as _r12c_const  # noqa: E402
+
+_r12c_t0 = datetime(2026, 6, 10, 12, 0, tzinfo=_r12c_tz.utc)
+_r12c_orig_now = _r12c_dt.now
+try:
+    _r12c_dt.now = lambda: _r12c_t0
+    _r12c_hass = FakeHass()
+    _r12c_payload = {"plan": "exact-boundary"}
+    _r12c_init._plan_handovers(_r12c_hass)["e1"] = _r12c_payload
+    _r12c_init._handover_stamps(_r12c_hass)["e1"] = _r12c_t0 - timedelta(minutes=15)
+    _r12c_exact = _r12c_init._take_fresh_handover(_r12c_hass, "e1", 15.0)
+    _r12c_init._plan_handovers(_r12c_hass)["e2"] = _r12c_payload
+    _r12c_init._handover_stamps(_r12c_hass)["e2"] = _r12c_t0 - timedelta(minutes=15, seconds=1)
+    _r12c_stale = _r12c_init._take_fresh_handover(_r12c_hass, "e2", 15.0)
+finally:
+    _r12c_dt.now = _r12c_orig_now
+R.check(
+    "handover at exact update-interval age is still accepted; one second older is dropped",
+    _r12c_exact is _r12c_payload and _r12c_stale is None,
+    f"exact={_r12c_exact!r} stale={_r12c_stale!r}",
+)
+R.check(
+    "buffer cooling bounds and default fall back on NaN tank volume",
+    _r12c_const.buffer_cooling_rate_bounds(float("nan"))
+    == (_r12c_const.BUFFER_COOLING_RATE_MIN, _r12c_const.BUFFER_COOLING_RATE_MAX)
+    and _r12c_const.default_buffer_cooling_rate(float("nan"))
+    == _r12c_const.DEFAULT_BUFFER_COOLING_RATE,
+)
+R.check(
+    "topology_layout_valid returns False for unmodelled and unknown layouts",
+    _r12c_const.topology_layout_valid("slab_shunt", throttling=True, two_zone=True, wood_probe=True) is False
+    and _r12c_const.topology_layout_valid("no_such_layout", throttling=False, two_zone=False, wood_probe=False) is False,
+)
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

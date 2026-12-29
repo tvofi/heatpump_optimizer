@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:_apply_return CMP_BOUND a4138d66",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if hours_left <= recovery_hours + RECOVERY_MARGIN_HOURS:",
+  "reason": "Killed by R12-SURVIVORS-B1 check in tests/features_actuation.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `<` on recovery+margin boundary exited rc=1."
+}

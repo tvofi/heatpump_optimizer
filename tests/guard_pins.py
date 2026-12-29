@@ -448,7 +448,7 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.4, max_electrical_power=None)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -902,7 +902,7 @@ def _slider_count(*, hold=False, on_step=None, steps=_SLIDER_STEPS, rows=_slider
     return driven, raised
 
 
-def _standing(hass):
+def _standing_ids(hass):
     """The issue ids standing on the stub registry (``hass.issues``)."""
     return {i[1] for i in getattr(hass, "issues", [])}
 
@@ -920,11 +920,11 @@ def _unreachable_yields_to_the_step_notice() -> bool:
     )
     unreachable = "dhw_legionella_unreachable"
     guard.raise_unreachable_issue(58.0, 62.0)
-    raised_before = unreachable in _standing(hass)
+    raised_before = unreachable in _standing_ids(hass)
     asyncio.run(guard.async_observe(None, None))
-    cleared = unreachable not in _standing(hass)
+    cleared = unreachable not in _standing_ids(hass)
     guard.raise_unreachable_issue(58.0, 62.0)
-    return raised_before and cleared and unreachable not in _standing(hass) and _STEP_ISSUE in _standing(hass)
+    return raised_before and cleared and unreachable not in _standing_ids(hass) and _STEP_ISSUE in _standing_ids(hass)
 
 
 def _credit_edges() -> dict[str, bool]:
@@ -980,10 +980,10 @@ def _off_step_notice_clears() -> bool:
         dhw_blocked=lambda: False,
     )
     asyncio.run(guard.async_observe(None, None))
-    raised = _STEP_ISSUE in _standing(hass)
+    raised = _STEP_ISSUE in _standing_ids(hass)
     params.dhw_legionella_temp = 65.0
     asyncio.run(guard.async_observe(None, None))
-    return raised and _STEP_ISSUE not in _standing(hass)
+    return raised and _STEP_ISSUE not in _standing_ids(hass)
 
 
 def _off_step_notice_pins() -> dict[str, bool]:
@@ -1090,7 +1090,7 @@ def _shortfall_standing(attrs, disinfection) -> set:
     )
     asyncio.run(guard.async_observe(None, None))
     guard.raise_unreachable_issue(58.0, disinfection)
-    return _standing(hass)
+    return _standing_ids(hass)
 
 
 def _range_census():
@@ -2118,6 +2118,22 @@ def _batch_k_pins() -> dict[str, bool]:
         _bkm8_empty and _bkm8_c._ecl110_displace_min == -7.5 and _bkm8_c._ecl110_displace_max == 7.5 and _bkm8_l(_bkm8_c).buffer_cooling_samples == 0
     )
 
+    # Pin R12-PR4951-R8 mold floor guard & cap
+    from heatpump_optimizer import whatif as _p4951_wi
+    import unittest.mock as _p4951_mock
+    _p4951_c = SimpleNamespace(
+        _ctx=SimpleNamespace(_config=SimpleNamespace(mold_guard_enabled=True, thermal_bridge_frsi=0.7, target_temperature=21.0),
+                             _current_state=SimpleNamespace(room_temperature=21.0)),
+        _indoor_humidity_value=lambda: 60.0,
+    )
+    with _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=None):
+        _mf_none = _Bkm8C._mold_floor_series(_p4951_c, np.array([0.0]), target_cap=20.0)
+    with _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=np.array([18.0, 22.0])):
+        _mf_cap = _Bkm8C._mold_floor_series(_p4951_c, np.array([0.0, 0.0]), target_cap=20.0)
+    out["R12-PR4951-R8 _mold_floor returns None when unset and clamps to cap"] = (
+        _mf_none is None and _mf_cap is not None and list(_mf_cap) == [18.0, 20.0]
+    )
+
     # 6. thermal_learning.py:191 CLAMP_DROP
     ap_stub = SimpleNamespace(
         _ports=SimpleNamespace(params=lambda: tp),
@@ -2564,13 +2580,13 @@ def _crp_fuse_answer(breach, base=None, sim=None):
 
 def _crp_pin_ceee2440():
     """A failed what-if on a fresh advisor records the error; on an advisor
-    that holds a verdict it keeps the verdict beside it."""
+    that holds a verdict it keeps the verdict."""
     fresh, n = _crp_fuse({"error": "solver_failed"})
     verdict = {"month": "2026-06", "candidate_kw": 13.8, "feasible": True}
     kept, _ = _crp_fuse({"error": "x"}, prior=verdict)
     return (n == 1 and fresh.get("error") == "solver_failed"
             and fresh.get("month") == "2026-07" and "candidate_fuse_a" in fresh
-            and kept == {**verdict, "error": "x"})
+            and kept == verdict)
 
 
 def _crp_pin_341d807c():
@@ -4095,7 +4111,7 @@ def _lrn_pin_f2a191b4():
             return SimpleNamespace(active=active, source="wood", evidence=["wood top rising 3.0 C/h"])
 
         with mock.patch.object(c._external_heat, "update", update):
-            return _lrn_logged("External heat source active", c._update_external_heat_detection)
+            return _lrn_logged("External heat source active", lambda: c._update_external_heat_detection(coordinator_mod._live_reader(c)))
     return debugs(True) == ["DEBUG"] and debugs(False) == []
 
 
@@ -6438,7 +6454,7 @@ def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
     if setback == "away":
         coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0)
     holidays = frozenset({_ACT_T0.date()}) if setback == "holiday" else frozenset()
-    coord._mold_floor_series = lambda outdoor_c, target_cap=None: None if mold is None else np.array([mold])
+    coord._mold_floor_series = lambda outdoor_c: None if mold is None else np.array([mold])
     coord._current_state = replace(
         coord._current_state, room_temperature=room, outdoor_temperature=outdoor,
         upper_floor_temperature=zone, lower_floor_temperature=21.0)
@@ -6778,7 +6794,7 @@ def _inp_inlet(value, age, *, polled=False):
         kw["last_reported"] = _LRN_T0 - age
     hass = FakeHass({"sensor.inlet": FakeState(str(value), **kw)})
     with mock.patch.object(coordinator_mod.dt_util, "utcnow", lambda: _LRN_T0):
-        return coordinator_mod._dhw_inlet_c(hass, "sensor.inlet")
+        return coordinator_mod._dhw_inlet_c(coordinator_mod.entry_reader(hass, coordinator_mod.EntryConfig.from_mapping({}), now=coordinator_mod.dt_util.utcnow), "sensor.inlet")
 
 
 def _inp_pin_4fd094e9():
@@ -7085,7 +7101,7 @@ def _lgm_boost(peak, *, credit_at_start, free=True):
     # With a probe the boost holds until the bound closes it.
     with _lgm_at(legionella_mod.DHW_LEGIONELLA_BOOST_MAX_HOURS * 60.0 + 1.0):
         asyncio.run(guard.async_track_cycle(peak))
-    return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
+    return guard.attempt, "dhw_legionella_unreachable" in _standing_ids(hass)
 
 
 def _lgm_mode_block(hours_since):
@@ -7397,7 +7413,7 @@ def _pin_mpc_16fff8db_lower():
 def _mpc_forecast_humidity(rh):
     """_forecast_arrays' humidity with Open-Meteo reporting ``rh`` % for every step."""
     c = _mpc_coord()
-    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n))
+    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n), np.array([]))
     c._weather_series = lambda n, midnight, offset: ([0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n, [80.0] * n)
     c._apply_open_meteo = lambda solar, n, midnight, offset: solar
     c._open_meteo = SimpleNamespace(available=True, humidity_for=lambda start, step: rh,
@@ -7793,20 +7809,20 @@ def _topology_pins() -> dict[str, bool]:
 
     pulse = {"name": "Tibber Pulse", "device_class": "power", "domain": "sensor"}
     return {
-        # _slot_lines: `if slot["place"] != place` (766)
+        # _slot_lines: `if slot["place"] != place`
         "each heading lists only the slots at its own place":
             full_sec["Outside"] == labels(full, "outdoor")
             and full_sec["Heat pump"] == labels(full, "heat_pump"),
-        # _slot_lines: the manual-setpoint arm (769)
+        # _slot_lines: the manual-setpoint arm
         "a valve target with no entity shows its manual setpoint":
             f"  - {valve_row['label']}: 21 °C" in full_text.split("\n"),
-        # render_text_summary: `if setup["two_zone"]` (812)
+        # render_text_summary: `if setup["two_zone"]`
         "a two-zone house lists the lower zone and floor loop, one zone does not":
             full_sec["House: two zones"]
             == labels(full, "upper_zone") + labels(full, "lower_zone")
             + labels(full, "floor_loop")
             and one_sec["House: one zone"] == labels(one, "upper_zone"),
-        # render_text_summary: `if valve` (833)
+        # render_text_summary: `if valve`
         "a throttling valve is named with its mode and its slots":
             "  * Mixing valve: manual" in full_text.split("\n")
             and "none (delivery is not throttled)" not in full_text
@@ -7818,17 +7834,17 @@ def _topology_pins() -> dict[str, bool]:
             and tank_rows(one_sec, "Buffer tank") is None
             and "Mixing valve" in (tank_rows(store_sec, "Buffer tank") or [])
             and tank_rows(store_sec, "System water") is None,
-        # render_text_summary: `if gap_lines` (873)
+        # render_text_summary: `if gap_lines`
         "a priced sensor gap adds the gap panel; an unpriced one does not":
             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
             and "  - Whole-house power: 60" in priced_text.split("\n")
             and "Sensor-gap cost" not in full_text,
-        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0` (915)
+        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0`
         "a zero or negative COP prices no miss instead of dividing by it":
             cop_miss(0.0, 2.6) == 0.0 and cop_miss(3.2, 0.0) == 0.0
             and cop_miss(-1.0, 2.6) == 0.0 and cop_miss(3.2, -1.0) == 0.0
             and cop_miss(3.2, 2.6) > 0.0,
-        # suggest_house_power_entity: `if not entity_id` (1037)
+        # suggest_house_power_entity: `if not entity_id`
         "a Pulse-shaped candidate with no entity id is skipped, not proposed":
             topology.suggest_house_power_entity(
                 None, ({**pulse, "entity_id": ""},
@@ -8381,8 +8397,7 @@ def _mpo_8d062eb9():
 
 def _mpo_dhw_floor_level():
     """Two plans from 02:00, ahead of the 06:00 window. One is on a 0.125 kW nameplate, so its
-    blocks sit at the planner's 0.1 kW floor, which dhw_planner.py calls an infeasibility, not a
-    plan. The other is the default pump, and its block is real heating."""
+    blocks sit at the planner's 0.1 kW floor, below the planner's minimum power floor. The other is the default pump, and its block is real heating."""
     return _mpo_dhw_plan(0.125, hour=2), _mpo_dhw_plan(hour=2)
 
 
@@ -9012,6 +9027,9 @@ def main() -> int:
         R.check(f"R12-BATCH-E-D {name}", ok)
     for name, ok in _r12_batch_e_tail_pins().items():
         R.check(f"R12-BATCH-E-TAIL {name}", ok)
+
+    for name, ok in _r12_pr4962_pins().items():
+        R.check(f"R12-MUTATION pr4962 {name}", ok)
     for name, ok in _r12_4952_pins().items():
         R.check(f"R12-4952 {name}", ok)
 
@@ -9020,6 +9038,10 @@ def main() -> int:
     for name, ok in _r12_batch_e_kill36_pins().items():
         R.check(name, ok)
     for name, ok in _r12_batch_e_v13_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_pr4951_r9_duty_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_frenck_worker_env_pins().items():
         R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
@@ -12236,6 +12258,87 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
 
     return out
 
+
+
+
+def _r12_pr4962_pins() -> dict[str, bool]:
+    """Pin away._planned_fields, rooms.highest_target_c, pump_schedule.tank_stop, and off_restore.async_let_go."""
+    from heatpump_optimizer import away, off_restore, pump_arbiter, pump_schedule as ps, rooms as rooms_mod
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    _ = pump_arbiter  # registers pump_arbiter_supply stop=True consumer
+
+    t0 = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+    t_ret = t0 + timedelta(hours=10)
+    opt_cfg = OptimizationConfig(horizon_hours=24.0)
+    planned = away._planned_fields(opt_cfg, away.AwayState(active=True, return_time=t_ret, hours_until_return=10.0), (0.0,))
+    away_ok = (isinstance(planned, dict)
+               and planned.get("away_until") == t_ret - timedelta(hours=away.RECOVERY_MARGIN_HOURS)
+               and isinstance(planned.get("away_band"), dict))
+
+    r_hi = rooms_mod.RoomReading("climate.a", 21.0, target_c=25.0, hvac_mode="heat")
+    r_lo = rooms_mod.RoomReading("climate.b", 21.0, target_c=19.0, hvac_mode="heat")
+    rooms_ok = rooms_mod.highest_target_c([r_hi], 22.0) == 22.0 and rooms_mod.highest_target_c([r_lo], 22.0) == 19.0
+
+    house = ps.TankHouse(allowed=True, rails=((22.0, 20.0),), outdoor_c=5.0, fired_c=35.0, ceiling_c=45.0, target_c=21.0, top_c=22.0)
+    was = ps.TankStop(False, t0, exercising=True)
+    t_end = t0 + timedelta(seconds=ps.EXERCISE_S)
+    stop_ok = (ps.tank_stop(house, was, t0 + timedelta(seconds=ps.EXERCISE_S - 1)) is was
+               and ps.tank_stop(house, was, t_end) == ps.TankStop(True, t_end))
+
+    async def _run_let_go() -> tuple[bool, bool, bool]:
+        async def _prep(eid: str, off_by_user: bool = False):
+            hass = FakeHass({"switch.hp": FakeState("on")})
+            entry = FakeEntry(data={"heat_pump_switch_entity": "switch.hp"}, entry_id=eid)
+            cfg = EntryConfig.from_mapping(entry.data)
+            await off_restore.async_arm(hass, entry, cfg, "pump_arbiter_supply")
+            st = FakeState("off")
+            if off_by_user:
+                st.context = SimpleNamespace(user_id="alice")
+                st.last_changed = st.last_updated = t0
+            hass.states.set("switch.hp", st)
+            calls = []
+            real = hass.services.async_call
+
+            async def rec(domain, service, data=None, **kw):
+                calls.append((domain, service, dict(data or {})))
+                if service == "turn_on":
+                    hass.states.set("switch.hp", FakeState("on"))
+                return await real(domain, service, data, **kw)
+
+            hass.services.async_call = rec
+            return hass, entry, cfg, calls
+
+        # 1. stop restores armed stop=True switch (kills 822 GUARD_OFF, 826 GUARD_OFF)
+        hass1, entry1, cfg1, calls1 = await _prep("gp_4962_stop")
+        await off_restore.async_let_go(hass1, entry1, cfg1, "stop")
+        restored_ok = any(s == "turn_on" for _d, s, _p in calls1) and "pump_arbiter_supply" not in off_restore.diagnostics(entry1)["armed"]
+
+        # 2. exact deadline boundary now == let_go_by returns early without restoring (kills 816 CMP_BOUND, 816 GUARD_OFF)
+        hass2, entry2, cfg2, calls2 = await _prep("gp_4962_deadline")
+        held2 = await off_restore._armed_record(hass2, entry2)
+        loop = asyncio.get_running_loop()
+        held2.let_go_by = 1234.5
+        with mock.patch.object(loop, "time", return_value=1234.5):
+            await off_restore.async_let_go(hass2, entry2, cfg2, "stop")
+        deadline_ok = calls2 == [] and "pump_arbiter_supply" in off_restore.diagnostics(entry2)["armed"]
+
+        # 3. remove disarms user-turned-off unwatched switch so it is not turned back on (kills 820 GUARD_OFF)
+        hass3, entry3, cfg3, calls3 = await _prep("gp_4962_remove", off_by_user=True)
+        await off_restore.async_let_go(hass3, entry3, cfg3, "remove")
+        remove_ok = calls3 == [] and "pump_arbiter_supply" not in off_restore.diagnostics(entry3)["armed"]
+
+        return restored_ok, deadline_ok, remove_ok
+
+    restored_ok, deadline_ok, remove_ok = asyncio.run(_run_let_go())
+    return {
+        "away._planned_fields returns away_until and away_band when return falls inside horizon": away_ok,
+        "rooms.highest_target_c clamps thermostat target to top_c": rooms_ok,
+        "pump_schedule.tank_stop ends exercising at exact EXERCISE_S boundary": stop_ok,
+        "off_restore.async_let_go restores armed stop switch on stop": restored_ok,
+        "off_restore.async_let_go returns early at exact let_go_by deadline": deadline_ok,
+        "off_restore.async_let_go disarms user-switched-off hold on remove": remove_ok,
+    }
 
 
 def _r12_4952_env_drift_pins() -> dict[str, bool]:
@@ -16960,6 +17063,75 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     }
 
 
+def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
+    """Pin _step_fresh, _update_run_open, and _effective override/open guard."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from heatpump_optimizer import boost, duty_switch as ds, pump_arbiter as pa
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    t0 = datetime(2026, 1, 15, 8, 0, tzinfo=timezone.utc)
+    fresh_ok = (
+        ds._step_fresh(t0, t0)
+        and ds._step_fresh(t0, t0 + timedelta(minutes=15))
+        and not ds._step_fresh(t0, t0 - timedelta(seconds=1))
+        and not ds._step_fresh(t0, t0 + timedelta(minutes=15, seconds=1))
+        and not ds._step_fresh(None, t0)
+    )
+    r_hold = ds._Record(None, None)
+    r_hold.run_step, r_hold.run_open = t0, True
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0)
+    hold_kept = r_hold.run_open is True and r_hold.run_step == t0
+    r_hold.run_step, r_hold.run_open = t0, True
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0 + timedelta(minutes=30))
+    hold_stale = r_hold.run_open is None and r_hold.run_step is None
+    r_hold.run_step, r_hold.run_open = t0, False
+    ds._update_run_open(r_hold, 45.0, 50.0, False, None, t0)
+    hold_closed = r_hold.run_open is None and r_hold.run_step is None
+
+    r_norm = ds._Record(None, None)
+    ds._update_run_open(r_norm, 45.0, 50.0, True, t0, None)
+    norm_opened = r_norm.run_open is True and r_norm.run_step == t0
+    r_norm.run_open = False
+    ds._update_run_open(r_norm, 45.0, 50.0, True, t0, None)
+    norm_stayed_closed = r_norm.run_open is False
+
+    hass = SimpleNamespace(states=SimpleNamespace(get=lambda _e: None))
+    plan = SimpleNamespace(
+        timestamps=[t0, t0 + timedelta(minutes=15)],
+        dhw_power_schedule=[2.0, 2.0],
+        power_schedule=[0.0, 0.0],
+        optimal_setpoints=[21.0, 21.0],
+        dhw_setpoint_schedule=[55.0, 55.0],
+    )
+    inp = SimpleNamespace(
+        hass=hass,
+        config=EntryConfig.from_mapping({}),
+        params=ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_min_temp=45.0),
+        plan=plan,
+        action={"dhw_reason": ""},
+        disinfecting=False,
+        plan_stale=False,
+        inputs_unhealthy=False,
+        target_temperature=21.0,
+        state=SimpleNamespace(),
+        mode="optimize",
+        entry_released=False,
+    )
+    held_b = SimpleNamespace(active=lambda ch, _now: ch == boost.CHANNEL_DHW)
+    r_eff = ds._Record(hass, None)
+    r_eff.run_step, r_eff.run_open = t0, True
+    eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)) is inp
+
+    return {
+        "r12-4951-r9 duty_switch _step_fresh bounds": fresh_ok,
+        "r12-4951-r9 duty_switch _update_run_open hold_at & normal": (
+            hold_kept and hold_stale and hold_closed and norm_opened and norm_stayed_closed
+        ),
+        "r12-4951-r9 pump_arbiter _effective override returns inp": eff_same,
+    }
+
+
 def _r12_pr4952_zero_sites_pins() -> dict[str, bool]:
     """Direct unit pins for the remaining PR #4952 mutation sites."""
     from types import SimpleNamespace
@@ -17444,7 +17616,51 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
         and float(b2_sm_l["refused"][0, 0]) > 0.01
         and float(b2_sm_u["refused"][0, 0]) > 0.01
     )
+    from heatpump_optimizer import slab_seed as _ss_pin, presets as _pr_pin
+    _ss_cfg = {'upper_floor_thermal_mass': 4.0, 'lower_floor_thermal_mass': 4.0, 'upper_floor_area_ratio': 0.6, 'upper_floor_emitter': 'floor', 'lower_floor_emitter': 'radiators'}
+    _ss_p = ThermalParameters.from_config(_ss_cfg)
+    _ss_p = replace(_ss_p, slab_thermal_mass=_pr_pin.radiator_loop_mass(_pr_pin.preset_from_config(_ss_cfg, _ss_cfg)))
+    checks['slab_seed.above_room_limit radiator_power_fraction >= 1.0 boundary'] = (
+        _ss_pin.above_room_limit(_ss_cfg, replace(_ss_p, radiator_power_fraction=1.0)) in (_ss_pin.SLAB_SEED_MAX_ABOVE_ROOM_K,)
+        and math.isinf(_ss_pin.above_room_limit(_ss_cfg, replace(_ss_p, radiator_power_fraction=0.99)))
+    )
     return checks
+
+
+def _r12_frenck_worker_env_pins() -> dict[str, bool]:
+    """Pin coordinator._worker_env against probing <config>/tests (hacs/default#14201)."""
+    import os
+    from pathlib import Path
+    from unittest import mock
+    from heatpump_optimizer import coordinator as cm
+
+    here = Path(cm.__file__).resolve().parent
+    tests_dir = str(here.parent.parent / "tests")
+    hastub_dir = str(here.parent.parent / "tests" / "hastub")
+    clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    with mock.patch.dict(os.environ, clean_env, clear=True):
+        parts_unset = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
+    no_tests_ok = (
+        Path(tests_dir).is_dir()
+        and str(here.parent) in parts_unset
+        and str(here.parent.parent) in parts_unset
+        and tests_dir not in parts_unset
+        and hastub_dir not in parts_unset
+    )
+    fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    with mock.patch.dict(os.environ, {**clean_env, "PYTHONPATH": fake_pp}, clear=True):
+        parts_set = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
+    preserves_ok = (
+        str(here.parent) in parts_set
+        and str(here.parent.parent) in parts_set
+        and "/tmp/fake_tests" in parts_set
+        and "/tmp/fake_tests/hastub" in parts_set
+    )
+    return {
+        "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
+        "hacs-14201 _worker_env preserves caller PYTHONPATH (null control)": preserves_ok,
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

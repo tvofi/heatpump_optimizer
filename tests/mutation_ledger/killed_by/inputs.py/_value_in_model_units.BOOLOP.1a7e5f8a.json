@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:_value_in_model_units BOOLOP 1a7e5f8a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    elif unit is not None and str(unit).strip() not in POWER_UNIT_TO_KW:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`elif unit is not None or str(unit).strip() not in POWER_UNIT_TO_KW:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

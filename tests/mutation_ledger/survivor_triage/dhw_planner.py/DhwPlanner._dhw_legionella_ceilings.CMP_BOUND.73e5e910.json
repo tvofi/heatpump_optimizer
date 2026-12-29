@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 73e5e910",
+  "old": "                if need > everyday:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): `max_temp[m]` starts at `everyday = float(store.charge_max_temp)` and line 703 guarantees `boost_top > everyday`. At `need == everyday`, `min(boost_top, need)` assigns `everyday`, leaving `max_temp[m]` unchanged.",
+  "verdict": "equivalent"
+}
