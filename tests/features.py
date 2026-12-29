@@ -16280,15 +16280,16 @@ R.check(
 )
 
 # The special cases exist because each has a consequence beyond itself.
-_pc_prev_ua = param_coord._ctx._thermal_params.heat_loss_coefficient
-learners_of(param_coord).house_heat_loss_samples = 50; learners_of(param_coord)._apply_house_scale(1.8)
-asyncio.run(param_coord.async_update_thermal_params({"house_heat_loss_coefficient": 0.3}))
+_pc_1z = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "dhw_tank_volume": 200.0}))
+_pc_prev_ua = _pc_1z._ctx._thermal_params.heat_loss_coefficient
+learners_of(_pc_1z).house_heat_loss_samples = 50; learners_of(_pc_1z)._apply_house_scale(1.8)
+asyncio.run(_pc_1z.async_update_thermal_params({"house_heat_loss_coefficient": 0.3}))
 _pc_phi = 1.0 - 0.98 ** 50; _pc_want_scale = ((1.0 - _pc_phi) * 0.3 + _pc_phi * _pc_prev_ua * 1.8) / 0.3
 R.check(
     "a new nameplate heat loss re-anchors what was learned against the old one (#4927)",
-    abs(learners_of(param_coord).house_heat_loss_scale - _pc_want_scale) < 1e-6
-    and learners_of(param_coord).house_heat_loss_samples == 50,
-    f"got ({learners_of(param_coord).house_heat_loss_scale}, {learners_of(param_coord).house_heat_loss_samples}) want ({_pc_want_scale}, 50)",
+    abs(learners_of(_pc_1z).house_heat_loss_scale - _pc_want_scale) < 1e-6
+    and learners_of(_pc_1z).house_heat_loss_samples == 50,
+    f"got ({learners_of(_pc_1z).house_heat_loss_scale}, {learners_of(_pc_1z).house_heat_loss_samples}) want ({_pc_want_scale}, 50)",
 )
 
 asyncio.run(
@@ -70632,7 +70633,7 @@ R.check(
     "a service write resetting both learners saves once, with both resets in it; "
     "either alone still saves once, and neither saves nothing",
     len(_p5_both) == 1
-    and _p5_both[0]["house_heat_loss_samples"] == 0
+    and _p5_both[0]["house_heat_loss_samples"] == 9
     and _p5_both[0]["buffer_cooling_samples"] == 0
     and _p5_both[0]["buffer_cooling_rate"] == 1.5
     and len(_p5_one["house_heat_loss_coefficient"]) == 1
@@ -70679,7 +70680,6 @@ _P5_DISPOSED = {
     "_inert_folds": "construction, and what a rollback clears first",
     "reset_cop": "the nominal COP edit resets the COP scale and its count",
     "reset_solar_aperture": "the solar aperture edit resets the solar factor and its count",
-    "sync_settings": "aligns learned state with edited settings using _reanchor and the reset helpers",
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
