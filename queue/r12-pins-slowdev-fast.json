@@ -1,0 +1,15 @@
+{
+  "id": "r12-pins-slowdev-fast",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-pins-slowdev-fast",
+  "pr": null,
+  "head": "503fab534bdaa337eaddc4c062f84d6242e5fbf6",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-pins-slowdev-fast.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pins-slowdev-fast",
+    "refs/heads/handoff-body/r12-pins-slowdev-fast"
+  ],
+  "created_at": "2026-12-29T12:22:01Z"
+}
