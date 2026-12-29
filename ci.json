@@ -1,0 +1,22 @@
+{
+  "head_sha": "f3a8cd8d8d48ab02e25f938cecf6c648dbd781a0",
+  "merge_base": "ae18a63e4df35cc7dcfc8ab00ca944a005c95529",
+  "origin_main": "0028090ae3103fbb7befac23ce97f565176c5000",
+  "verdict": "merge",
+  "checks": {
+    "tests/typing_ruler.py": { "rc": 0, "summary": "ALL 11 typing-ruler source checks PASSED" },
+    "tests/doc_claims.py": { "rc": 0, "summary": "ALL 490 checks PASSED" },
+    "tests/closure.py no-copies": { "rc": 0, "summary": "passed" },
+    "closure.orphan_files()": { "rc": 0, "summary": "[]" },
+    "node tools/policy/policy_lint.mjs": { "rc": 0, "summary": "TOTAL: 0 error(s) across 58 policy file(s)" },
+    "tests/structure.py": { "rc": 0, "summary": "STRUCTURE RATCHET PASSED (module_excess_loc 19625 <= 19625)" },
+    "tests/mutation_table.py --scope changed --base ae18a63e4df35cc7dcfc8ab00ca944a005c95529 --max 0": { "rc": 0, "summary": "MUTATION TABLE PASSED (empty pool; 247 unpinned sites)" },
+    "tests/guard_pins.py": { "rc": 0, "summary": "ALL 668 GUARD PIN CHECKS PASSED" },
+    "quality_scale_census": { "rc": 0, "summary": "54 rules (done: 50, exempt: 4), manifest quality_scale=platinum" }
+  },
+  "notes": [
+    "tests/platinum_rules.py absent in tree (rc=2)",
+    "tests/entities.py 3483/3488 (5 unrelated pre-existing failures at ae18a63e4df)",
+    "tests/harness_headers.py 119/120 (1 unrelated CPU contention timeout on sysid_estimator_frontier.py)"
+  ]
+}
