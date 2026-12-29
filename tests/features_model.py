@@ -12469,12 +12469,6 @@ for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 2
     R.check("... and the learned mean of the sampled hours is that solved mean",
             abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
 
-# #4926: an edit of a setting a learner owns counts from the next start, and an
-# unchanged one keeps what was learned.
-R.section("#4926: an edit of a setting a learner owns counts; an unchanged one keeps what was learned")
-import json as _le_json
-from types import SimpleNamespace as _le_ns
-
 R.section("thermal_model: boundary guards for holiday windows, psychrometrics, coil, coast and learner step")
 import math as _tm2_math  # noqa: E402
 from heatpump_optimizer import thermal_model as _tm2_mod  # noqa: E402
@@ -12615,6 +12609,13 @@ from heatpump_optimizer import dhw_learning as _le_dl
 _LE_KEY = "dhw_cooling_rate"
 _LE_BASE = {"tibber_token": "x", "weather_entity": "weather.home",
             "dhw_temp_entity": "sensor.tank", "dhw_tank_volume": 300.0}
+
+# #4926: an edit of a setting a learner owns counts from the next start, and an
+# unchanged one keeps what was learned.
+R.section("#4926: an edit of a setting a learner owns counts; an unchanged one keeps what was learned")
+import json as _le_json
+from types import SimpleNamespace as _le_ns
+
 
 
 def _le_boot(entry_id, rate, *, tank=True):
