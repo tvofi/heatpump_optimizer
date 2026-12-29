@@ -25755,9 +25755,9 @@
    ],
    "brief": "Owner group (tvofi, 28 December), production, owner class, above the cap. Restore Platinum tier in `custom_components/heatpump_optimizer/manifest.json` and `custom_components/heatpump_optimizer/quality_scale.yaml` (`strict-typing` row to done) by replacing the runtime BLAS thread-pin import in `custom_components/heatpump_optimizer/optimizer.py` (`_scoped_minimize` and `_blas_threads`) with an in-package strictly typed ctypes BLAS thread controller built once at module import, dropping the untyped third-party requirement from `custom_components/heatpump_optimizer/manifest.json` so `dev/audit/rounds/round11/D10/s3/platinum_rules.py` measures zero untyped requirements, and updating `README.md`, `docs/index.html`, `NOTICE`, `tests/features.py` and `tests/typing_budgets.json` while `tests/entities.py` derives platinum.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "handoff/r12-owner-platinum-strict-typing",
-    "commit": null,
+    "commit": "a3e096eafddf831dd5ee68ae49285adeef60cbde",
     "last_step": "dispatched fixer seat f7fb91a6 on hpo-burst",
     "next_step": "verify platinum_rules.py, typing_ruler.py, entities.py, structure.py, and mutation_table --max 0",
     "note": "owner order tvofi 2026-12-28T22:48Z; overlap admitted (R12-TEXT-comments-tests, R12-TEXT-verify-docs): owner order tvofi 2026-12-28T22:48Z",
