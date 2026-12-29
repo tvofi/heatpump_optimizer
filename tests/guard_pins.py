@@ -9023,6 +9023,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_slow_device_last17_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_last12_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12841,6 +12843,70 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         "r12-sd-17 optimizer 2314 _played_plan walked iff whole": opt2314_ok,
         "r12-sd-17 coordinator 1460 transport raises broken": c1460_ok,
         "r12-sd-17 coordinator 1650 worker_stopping skips fallback": c1650_ok,
+    }
+
+
+
+def _r12_slow_device_last12_pins() -> dict[str, bool]:
+    """Precision boundary pins for the last 12 R12-OWNER-SLOW-DEVICE-FALLBACK sites."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import dhw_charges, work
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalParameters
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    p_base = ThermalParameters(
+        dhw_enabled=False, two_zone_enabled=False, room_thermal_mass=10.0,
+        heat_loss_coefficient=0.25, max_electrical_power=5.0, min_electrical_power=1.0,
+    )
+    c_base = OptimizationConfig(target_temp=21.0, min_temp=19.0, max_temp=24.0)
+    inp_0 = SimpleNamespace(
+        forecast=SimpleNamespace(prices=np.linspace(0.5, 2.5, 96), outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=None),
+        state=SimpleNamespace(dhw_temperature=55.0),
+        limits=SimpleNamespace(off_steps=None, power_caps_extra=None, work_budget=None, min_temp_margins=None),
+    )
+
+    g_zero_m = ZoneGroupSpec("a", "a", ("r1",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=0.0, slab_transfer_kw_per_k=1.0)
+    g_real = ZoneGroupSpec("b", "b", ("r2",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=1.0)
+    g_zero_u = ZoneGroupSpec("c", "c", ("r3",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.0)
+    rk_expected = work.reserve_k(replace(p_base, zone_groups=(g_zero_m, g_real)), 15.0)
+    w269_ok = (
+        abs(rk_expected - 0.012461018753210538) < 1e-12
+        and abs(work.reserve_k(replace(p_base, zone_groups=(g_zero_u, g_real)), 15.0) - 0.012461018753210538) < 1e-12
+    )
+
+    p_need8 = replace(p_base, heat_loss_coefficient=(8.0 / 24.0 + 0.3) / 21.0, room_thermal_mass=0.1, slab_thermal_mass=0.0)
+    w317_ok = work._day_refusal(p_need8, c_base, inp_0) == ""
+
+    def _w(plan):
+        return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
+    s_eq_least_eps = dhw_charges.hold_to_the_hour(
+        np.array([0.0, 0.8, 0.8, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.5 - 1e-9, 0.8, 5.0]), 5.0,
+    )
+    s_left_eq = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.001, 55.0, 55.0]),
+        np.array([52.0, 52.0, 50.0, 50.0]), np.full(4, 60.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
+    )
+    s_sum_eq = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 0.001, 55.0, 55.0, 55.0]),
+        np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
+    )
+    dc_ok = (
+        float(s_eq_least_eps[1]) == 0.5 - 1e-9
+        and float(s_eq_least_eps[2]) == 0.8
+        and float(s_left_eq[0]) == 1.0
+        and float(s_sum_eq[0]) == 0.0
+    )
+
+    return {
+        "r12-sd-12 work 269 exact reserve_k value": w269_ok,
+        "r12-sd-12 work 317 exact need=8.0": w317_ok,
+        "r12-sd-12 dhw_charges 761 & 764 exact boundaries": dc_ok,
     }
 
 if __name__ == "__main__":
