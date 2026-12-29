@@ -1,0 +1,15 @@
+{
+  "id": "r12-ciproxy-batch-v-211f64dc",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-ciproxy-batch-v-211f64dc",
+  "pr": null,
+  "head": "211f64dcdcde194295dc57f7bbeb786ce8b61729",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-batch-v-211f64dc.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-ciproxy-batch-v-211f64dc",
+    "refs/heads/handoff-body/r12-ciproxy-batch-v-211f64dc"
+  ],
+  "created_at": "2026-12-29T09:59:11Z"
+}
