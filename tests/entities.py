@@ -19083,7 +19083,7 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    light = entry.runtime_data.data is not None and not [q for q in hass.background if q.rsplit(".", 1)[-1] in ("async_refresh", "_async_refresh", "async_request_refresh", "_handle_timer_finish") and q != "DataUpdateCoordinator.async_refresh"]
+    light = entry.runtime_data.data is not None and not [q for q in hass.background if q.rsplit(".", 1)[-1] in ("_async_refresh", "_handle_timer_finish")] and hass.background[:3] == ["HeatPumpOptimizerCoordinator.async_request_refresh", "async_repairs", "DataUpdateCoordinator.async_refresh"]
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)

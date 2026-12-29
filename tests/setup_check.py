@@ -1466,6 +1466,10 @@ def _qag7_zero5_pins() -> None:
     ev_ord = sc.Evidence(entity={}, c={"house_supply": np.full(24, 35.0), "house_return": np.full(24, 30.0)}, one_circuit=False, kw=np.full(24, 2.0))
     res_ord = list(sc.order(ev_ord))
     R.check("zero5 order house_supply two_circuits", len(res_ord) == 1 and res_ord[0].why == "two_circuits", str(res_ord))
+    ev_ord1 = sc.Evidence(entity={}, c={"house_supply": np.full(24, 35.0), "house_return": np.full(24, 30.0)}, one_circuit=True, kw=np.full(24, 2.0))
+    res_ord1 = list(sc.order(ev_ord1))
+    R.check("zero5 order house_supply one_circuit not two_circuits", len(res_ord1) == 1 and res_ord1[0].why != "two_circuits", str(res_ord1))
+    R.check("zero5 sh._cooling no_cooling_circuit zeroes unknown word", sh._cooling({"no_cooling_circuit": True}, [None], []).tolist() == [0.0])
 
     # setup_check:257 outlet_limit CMP_BOUND*3
     def _outlet_run(tank_end_list, supply_top_list):
