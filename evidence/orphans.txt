@@ -1,0 +1,6 @@
+orphan_files= []
+disinfection_cycle.py closures ['tests/class_ratchet.py', 'tests/entities.py', 'tests/harness_headers.py']
+disinfection_guarded.py closures ['tests/class_ratchet.py', 'tests/entities.py', 'tests/harness_headers.py']
+disinfection_reopen.py closures ['tests/class_ratchet.py', 'tests/entities.py', 'tests/harness_headers.py']
+disinfection_solve.py closures ['tests/class_ratchet.py', 'tests/entities.py', 'tests/harness_headers.py']
+ORPHAN_CHECK=PASS
