@@ -100,7 +100,7 @@ unset HPO_CI_METRICS
 if [ -z "$PYTHON" ]; then
   if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
 fi
-export PYTHONPATH="$PWD/tests/hastub:${PYTHONPATH:-}"
+export PYTHONPATH="$PWD/tests:$PWD/tests/hastub:${PYTHONPATH:-}"
 
 GOLDEN_MODE="${GOLDEN_MODE:-strict}"
 GOLDEN_REF="${GOLDEN_REF:-origin/main}"
