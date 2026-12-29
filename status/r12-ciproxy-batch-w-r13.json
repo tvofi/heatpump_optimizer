@@ -1,7 +1,10 @@
 {
   "job_id": "r12-ciproxy-batch-w-r13",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T14:29:00Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-batch-w-r13-verified"
+  ],
+  "updated_at": "2026-12-29T14:35:06Z",
+  "note": "pushed handoff/r12-batch-w-r13-verified (916ab6e31d); check_scopes/lint/closure/structure PASS; loop_ledger RC=2, entities.py missing homeassistant"
 }
