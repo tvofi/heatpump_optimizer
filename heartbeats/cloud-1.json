@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-29T17:17:21Z",
+  "updated_at": "2026-12-29T17:17:49Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-ciproxy-4951-r9-d03a88e8",
     "r12-ciproxy-4962-r9-eb4cb4d9"
   ],
-  "load_avg": "1.19",
-  "mem_free_mb": 14377,
-  "note": "3 active subagent(s); claimed r12-ciproxy-4962-r9-eb4cb4d9"
+  "load_avg": "1.27",
+  "mem_free_mb": 14376,
+  "note": "3 active subagent(s); last r12-ciproxy-4951-r9-d03a88e8 -> claimed"
 }
