@@ -1,0 +1,15 @@
+{
+  "id": "r12-pins-i2-r9-56f2e5b9",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-pins-i2-r9-56f2e5b9",
+  "pr": null,
+  "head": "56f2e5b9016ae4805f326dd07f6c5076ff4f71ff",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-pins-i2-r9-56f2e5b9.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pins-i2-r9-56f2e5b9",
+    "refs/heads/handoff-body/r12-pins-i2-r9-56f2e5b9"
+  ],
+  "created_at": "2026-12-29T09:58:45Z"
+}
