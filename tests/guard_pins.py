@@ -8817,6 +8817,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in _r12_batch_r_pins().items():
+        R.check(f"R12-BATCH-R {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -9128,6 +9130,159 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
             dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
     }
+
+
+def _r12_batch_r_pins() -> dict[str, bool]:
+    """Fast behavioral pins for Batch R r4 one-engine, tank-credit, and CPU helpers."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import (
+        batchmath as bm, dhw_learning as dl, heat_price as hp,
+        learner_progress as lp, lockstep as ls, optimizer as opt,
+        sysid as sid, thermal_model as tm, valve_store as vs,
+        zone_groups as zg, zone_learning as zl, zone_physics as zp, zone_solver as zs,
+    )
+
+    out: dict[str, bool] = {}
+
+    # 1. batchmath.rounded_hinge (5 sites: width<=0 clamp/return, width>0 clip/max/return)
+    arr = np.array([-2.0, -0.1, 0.0, 0.1, 2.0])
+    h0 = bm.rounded_hinge(arr, 0.0)
+    hw = bm.rounded_hinge(arr, 0.4)
+    out["batchmath.rounded_hinge hard & smooth"] = (
+        np.allclose(h0, [0.0, 0.0, 0.0, 0.1, 2.0])
+        and hw[0] == 0.0 and 0.0 < hw[1] < hw[2] < hw[3] < hw[4] and abs(hw[4] - 2.0) < 1e-12
+    )
+
+    # 2. heat_price.tank_refill_per_cop (2 sites: positive deficit vs zero/negative)
+    fn_hp = hp.tank_refill_per_cop(lambda t: 4.0 - 0.02 * max(t - 20.0, 0.0), 55.0, 0.23)
+    out["heat_price.tank_refill_per_cop positive & non-positive"] = (
+        fn_hp(2.0) > fn_hp(1.0) > 0.0 and fn_hp(0.0) == 0.0 and fn_hp(-1.0) == 0.0
+    )
+
+    # 3. dhw_learning.StandbyCooling.load (1 site: rate None or superseded)
+    sc = dl.StandbyCooling(lambda: SimpleNamespace(dhw_cooling_rate=0.5), lambda **_k: None, lambda: None)
+    sc.load({"cooling_rate": None, "cooling_samples": 10})
+    r_none = (sc.rate, sc.samples)
+    sc.load({"cooling_rate": 0.9, "cooling_samples": 10, "cooling_configured": 0.3})
+    out["dhw_learning.StandbyCooling.load skips None & superseded"] = (r_none == (0.5, 0) and (sc.rate, sc.samples) == (0.5, 0))
+
+    # 4. zone_learning & learner_progress (5 sites)
+    g2 = (
+        zg.ZoneGroupSpec("g0", "Up", thermal_mass_kwh_per_k=3.0, ua_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6, sensor_entity="sensor.g0"),
+        zg.ZoneGroupSpec("g1", "Down", thermal_mass_kwh_per_k=2.5, ua_share=0.4, emitter_kind="radiator", sensor_entity="sensor.g1"),
+    )
+    p_tz = tm.ThermalParameters.from_config({"two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.08})
+    p_ng = tm.ThermalParameters(zone_groups=g2)
+    cfg_tz_on = SimpleNamespace(lower_floor_temp_entity="sensor.low")
+    cfg_tz_off = SimpleNamespace(lower_floor_temp_entity=None)
+    st_tz = tm.ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0, outdoor_temperature=0.0)
+    rows_on = lp._split_rows(st_tz, p_tz, cfg_tz_on, {zl.LOWER: (5, None)}, {"lower": 0.08})
+    rows_off = lp._split_rows(st_tz, p_tz, cfg_tz_off, {zl.LOWER: (5, None)}, {"lower": 0.08})
+    out["zone_learning & learner_progress splits"] = (
+        zl.split_keys(p_tz) == (zl.LOWER,) and zl.split_keys(p_ng) == ("g1",)
+        and zl.inputs_set(zl.LOWER, cfg_tz_on) and not zl.inputs_set(zl.LOWER, cfg_tz_off)
+        and zl.inputs_set("g1", cfg_tz_off)
+        and len(zl.split_zones(p_tz, cfg_tz_on)) == 1 and len(zl.split_zones(p_tz, cfg_tz_off)) == 0
+        and len(zl.split_zones(p_ng, cfg_tz_off)) == 1
+        and lp._split_row(zl.LOWER) == "lower" and lp._split_row("g1") != "lower"
+        and rows_on["lower"][0].enabled and not rows_off["lower"][0].enabled
+    )
+
+    # 5. lockstep._step_drive (2 sites: multi-lane completion)
+    ran: list[int] = []
+    def _worker(tag: int) -> int:
+        ran.append(tag)
+        return tag * 2
+    res_ls = ls.run_together([lambda _b: _worker(1), lambda _b: _worker(2)])
+    out["lockstep multi-lane completion"] = (res_ls == [2, 4] and sorted(ran) == [1, 2])
+
+    # 6. zone_solver.comfort_terms_batch (7 sites: width>0, all-in-band skip, breach low & high, chunking)
+    air_in = np.full((3, 2, 4), 21.0)
+    air_out = np.array([[[17.0, 21.0, 25.0, 21.0], [21.0, 17.5, 21.0, 24.5]]] * 3)
+    comfort = (21.0, 19.0, 23.0, 1.0)
+    zt_tbl = zs.zone_table(p_tz)
+    pen_in, pull_in = zs.comfort_terms(air_in, comfort, zt_tbl, 1.0, (5.0, 1.0), 0.2)
+    pen_out, pull_out = zs.comfort_terms(air_out, comfort, zt_tbl, 1.0, (5.0, 1.0), 0.2)
+    out["zone_solver.comfort_terms_batch in-band vs breach"] = (
+        np.allclose(pen_in, 0.0) and np.allclose(pull_in, 0.0)
+        and bool(np.all(pen_out > 0.0)) and bool(np.all(pull_out > 0.0))
+    )
+
+    # 7. zone_groups (13 sites: zero weights, sum_circuits/sum_groups, empty zone_loss, zone_temperatures, house_temperatures)
+    g_zero = (zg.ZoneGroupSpec("z0", "Z0", thermal_mass_kwh_per_k=3.0, ua_share=0.0, emitter_share=0.0, solar_share=0.0, area_share=0.0, emitter_kind="radiator"),)
+    za_z = zg.zone_arrays(g_zero)
+    m_ng = tm.ThermalModel(p_ng)
+    zl_empty = zg.zone_loss(m_ng, [], [])
+    zl_some = zg.zone_loss(m_ng, [2.0, 4.0], [0.0, 1.0])
+    zt_legacy = zg.zone_temperatures(p_tz, st_tz)
+    zt_ng = zg.zone_temperatures(p_ng, tm.ThermalState(zone_temperatures=(20.5, 21.5), zone_slab_temperatures=(23.0, 21.5)))
+    za_ng = zg.zone_arrays(p_ng.zones)
+    ht_1d = zg.house_temperatures(za_ng, np.array([20.0, 22.0]), np.array([24.0, 22.0]))
+    ht_2d = zg.house_temperatures(za_ng, np.array([[20.0, 22.0], [19.0, 21.0]]), np.array([[24.0, 22.0], [23.0, 21.0]]))
+    ht_noslab = zg.house_temperatures(za_z, np.array([[20.0]]), np.array([[20.0]]))
+    out["zone_groups arrays, loss & house_temperatures"] = (
+        float(za_z.ua_share[0]) == 0.0
+        and float(zg.sum_circuits(np.array([1.0, 2.0]))) == 3.0
+        and float(zg.sum_groups(np.array([1.0, 2.0]))) == 3.0
+        and zl_empty.shape == (0, 2) and zl_some.shape == (2, 2) and bool(np.all(zl_some > 0.0))
+        and zt_legacy[0].tolist() == [21.0, 20.0] and zt_ng[0].tolist() == [20.5, 21.5]
+        and float(ht_1d[0]) > 20.0 and ht_2d[0].shape == (2,) and ht_noslab[3] is None
+    )
+
+    # 8. thermal_model + valve_store + zone_physics (73 sites: single/two-zone/n-zone, valve+buffer+wood, apart, full_tracks, end_only, empty)
+    from dataclasses import replace as _dc_replace
+    p_val = _dc_replace(tm.ThermalParameters.from_config({
+        "topology_layout": "two_tank_4way", "mixing_valve_mode": "smart_read",
+        "buffer_tank_volume": 300.0, "wood_tank_volume": 500.0, "wood_enabled": True,
+    }), zone_groups=(
+        zg.ZoneGroupSpec("g0", "Slab", thermal_mass_kwh_per_k=3.0, ua_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6, bypasses_valve=True),
+        zg.ZoneGroupSpec("g1", "Rad", thermal_mass_kwh_per_k=2.5, ua_share=0.4, emitter_kind="radiator"),
+    ))
+    m_val = tm.ThermalModel(p_val)
+    st_val = tm.ThermalState(room_temperature=20.0, slab_temperature=23.0, outdoor_temperature=-2.0, buffer_tank_temperature=48.0, wood_tank_temperature=60.0, zone_temperatures=(20.0, 19.5), zone_slab_temperatures=(23.0, 19.5))
+    wx4 = tm.WeatherSeries(outdoor_temps=np.full(10, -2.0), wind_speeds=np.full(10, 2.0), precipitation=np.zeros(10), solar_radiation=np.full(10, 50.0))
+    pw_batch = np.array([[2.0] * 10, [0.0] * 4 + [3.0] * 6])
+    vt_batch = np.full(10, 38.0)
+    heat_fn = lambda i, buf, rows: pw_batch[rows, i] * 3.0
+    run_full = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (2, 10), 0.25, valve_targets=vt_batch, apart=np.array([0, 4]), full_tracks=True)
+    run_end = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (2, 10), 0.25, valve_targets=vt_batch, full_tracks=False)
+    run_empty = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (0, 10), 0.25)
+    run_0step = zp.simulate_nzone(m_val, st_val, heat_fn, tm.WeatherSeries(outdoor_temps=np.zeros(0)), (2, 0), 0.25)
+    tr_full = zp.house_tracks(p_val, st_val, run_full, False)
+    tr_end = zp.house_tracks(p_val, st_val, run_end, False)
+    tr_tm = m_val.simulate_trajectory_batch(st_val, pw_batch, wx4, dt_hours=0.25, valve_targets=vt_batch)
+    tr_step = m_val.simulate_step(st_val, 2.0, -2.0, 2.0, 0.0, 50.0, dt_hours=0.25, valve_target=38.0)
+    out["thermal_model, valve_store & zone_physics batch/step"] = (
+        len(p_val.zones) == 2 and p_val.house_heat_loss_base > 0.0 and p_val.envelope_thermal_mass > 0.0
+        and vs.zone_bypasses_valve(p_val) and not vs.zone_bypasses_valve(p_tz)
+        and run_full.air.shape == (2, 2, 11) and run_end.slab.shape == (2, 2, 1)
+        and run_empty.air.shape[0] == 0 and run_0step.air.shape[2] == 1
+        and tr_full["room"].shape == (2, 11) and tr_end["room"].shape == (2, 1)
+        and tr_tm["room"].shape == (2, 11) and tr_step.room_temperature > 15.0
+    )
+
+    # 9. sysid._held_groups & HousePlant.of_params (4 sites)
+    hs_st, hs_kw = sid._held_groups(m_val, 21.0, -2.0)
+    hp_ng = sid.HousePlant.of_params(p_ng)
+    hp_tz = sid.HousePlant.of_params(p_tz)
+    hp_1z = sid.HousePlant.of_params(tm.ThermalParameters())
+    out["sysid._held_groups & HousePlant.of_params"] = (
+        hs_kw > 0.0 and hs_st.buffer_tank_temperature > 21.0
+        and abs(hp_ng.capacity - 5.5) < 1e-9
+        and hp_tz.capacity > 0.0 and hp_1z.capacity > 0.0
+    )
+
+    # 10. optimizer helpers (8 sites: _CONTINUATION_WIDTH_K, _comfort_terms_batch with zone_air=None)
+    m_1z = tm.ThermalModel(tm.ThermalParameters())
+    o_1z = opt.HeatPumpOptimizer(m_1z, opt.OptimizationConfig())
+    p_c, q_c = o_1z._comfort_terms_batch(
+        np.full((2, 5), 20.5), np.full((2, 5), 20.5), np.full((2, 5), 20.5),
+        np.full(4, 21.0), np.full(4, 19.0), np.full(4, 23.0), np.full(4, 1.0),
+    )
+    out["optimizer continuation width & comfort_terms_batch"] = (
+        opt._CONTINUATION_WIDTH_K == 0.05 and p_c.shape == (2,) and q_c.shape == (2,)
+    )
+    return out
 
 
 if __name__ == "__main__":
