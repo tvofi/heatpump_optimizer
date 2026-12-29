@@ -2842,7 +2842,7 @@ R.check(
 )
 _ctx_fields = {f.name for f in fields(_Ctx)} if _Ctx is not None else set()
 R.check(
-    "CoordinatorContext is a frozen dataclass over the five write-once hubs",
+    "CoordinatorContext is a frozen dataclass over the six write-once hubs",
     _Ctx is not None
     and is_dataclass(_Ctx)
     and getattr(_Ctx, "__dataclass_params__").frozen
@@ -2852,6 +2852,7 @@ R.check(
         "hass",
         "_current_state",
         "_opt_config",
+        "tanks",
     },
     f"fields={sorted(_ctx_fields)}",
 )
@@ -3191,13 +3192,18 @@ R.check(
     f"core-seam assignments: { {k: sorted(set(v)) for k, v in _s8_core_writers.items()} }",
 )
 
-# The premise, stated in production's own terms: with nothing sensing the
-# tank, the buffer or the lower floor, what gets published IS the dataclass
-# default. No magic numbers here -- they are read off `ThermalState()`.
+# With no tank sensor the level is unpublished and the solve starts from one
+# that needs heat. With no buffer or lower-floor sensor the stand-in is
+# published. No magic numbers here.
+_blind_params = _blind_coord._thermal_params
+_blind_need = _blind_params.dhw_store.store_temp_for_tap(_blind_params.dhw_min_temp)
 R.check(
-    "with no tank sensor the published tank temperature is the model default",
-    _blind["dhw_temperature"] == _DEFAULTS.dhw_temperature,
-    f'{_blind["dhw_temperature"]} vs default {_DEFAULTS.dhw_temperature}',
+    "with no tank sensor no tank temperature or mixed water is published, "
+    "and the assumed level is one that needs heat",
+    _blind["dhw_temperature"] is None and _blind["dhw_mixed"] == {}
+    and _blind_coord._current_state.dhw_temperature == _blind_need,
+    f'{_blind["dhw_temperature"]} {_blind["dhw_mixed"]} state '
+    f'{_blind_coord._current_state.dhw_temperature} vs {_blind_need}',
 )
 R.check(
     "with no buffer probe the published buffer temperature is the default too",
@@ -4246,7 +4252,7 @@ def _p2_registry(sources):
                  "optimizer.py::HeatPumpOptimizer.get_current_action":
                      "dhw_heating_active: the DHW circuit's own activity, not "
                      "the pump's running verdict",
-                 "optimizer.py::HeatPumpOptimizer._optimize_with_dhw":
+                 "optimizer.py::HeatPumpOptimizer._solve_with_dhw":
                      "DHW-active step counts for the log and the out-of-window "
                      "figure: the DHW circuit's activity",
              }),
@@ -4743,6 +4749,11 @@ def _p2_registry(sources):
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # R12-OWNER-LEARNED-EDITS (#4926, #4927, #4928, nominal COP): every numeric
+    # options-page setting matches its repair rule on reload and action.
+    "options_edit_learned_settings": (
+        "tests/features_model.py",
+        "options-edit census: every numeric options-page setting matches its repair rule on reload and action across 1-zone and 2-zone houses"),
     # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
     "plant_identity_held": (
         "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
@@ -16039,7 +16050,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_cooling_rate", "dhw_cooling_rate_learned", "dhw_cooling_samples",
         "dhw_enabled", "dhw_heating_active", "dhw_hold_hours",
         "dhw_idle_min_temperature", "dhw_in_demand_window",
-        "dhw_legionella_due_in_hours", "dhw_min_temperature",
+        "dhw_legionella_due_in_hours", "dhw_legionella_last_confirmed",
+        "dhw_min_temperature",
         "dhw_next_window_in_hours", "dhw_required_temperature",
         "dhw_setpoint", "dhw_windows"
     }),
@@ -17887,7 +17899,7 @@ _band_cases = (
         "a night comfort below the band floor",
         {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
         const.CONF_COMFORT_TEMP_NIGHT,
-        "comfort_outside_band",
+        "night_below_limit",
     ),
 )
 
@@ -41005,15 +41017,18 @@ for _sp_p, _sp_f in _SP_FAULTS.items():
     print(f"  cited  {_sp_p} by {', '.join(sorted(set(_SP_CITED[_sp_p])))}: "
           f"{'runs' if not _sp_f else '; '.join(_sp_f)}")
 _sp_unit = "dev/audit/rounds/round4/D12/units.py"
+_sp_dora = "dev/audit/rounds/round4/D11/dora_keys.py"
 R.check(
     "every program live policy or a carry's remeasure tells a seat to run, under a "
     "historical prefix, loads and resolves the paths it opens (#2227)",
     len(_SP_POLICY) >= 20
-    and len(_SP_CITED) >= 2 and not any(_SP_FAULTS.values()) and not _SP_STALE_RUN
+    and len(_SP_CITED) >= 1 and not any(_SP_FAULTS.values()) and not _SP_STALE_RUN
     # Design choice: a carry is the brief of a stage with no roster group and is
     # discharged at closure, so the live tree may hold no carry citing a historical
-    # program; the carry source is pinned by a planted carry's JSON (the cited-program
-    # control below), not by a live file whose existence the arm cannot require.
+    # program, and policy prose now cites only D13.md's dora_keys.py by full path
+    # (COMMON.md tightened #961 D12/units.py); the carry source is pinned by a
+    # planted carry's JSON (the cited-program control below), not by a live file
+    # whose existence the arm cannot require.
     and _sp_cited([("carry-0.json", "\n".join(_sp_remeasures(json.loads(
         '{"carries": [{"remeasure": "run the D12 instrument '
         '(dev/audit/rounds/round4/D12/units.py)"}]}'))))]) == {_sp_unit: ["carry-0.json"]},
@@ -41046,7 +41061,8 @@ R.check(
     "the cited-program arm: a cited harness that runs passes, a planted opened stale "
     "path and a planted unloadable citation are refused, a stale path a program only "
     "holds is not (null controls, perturbation)",
-    _sp_unit in _SP_CITED and not _sp_faults(_sp_unit)
+    _sp_dora in _SP_CITED and not _sp_faults(_sp_dora)
+    and not _sp_faults(_sp_unit)
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open({_sp_old!r})\n")
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_P = {_sp_old!r}\n_X = os.path.join('.', _P)\n")
     and _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_main():\n    import _hpo_moved_module\n")
@@ -41054,8 +41070,9 @@ R.check(
     and not _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_ok():\n    import json\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open(locate({_sp_old!r}))\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = ({_sp_old!r},)\n")
-    # codeowners_gap's leg: no live carry or policy file cites it any more, so its
-    # citation source is a planted one (as dora_keys' and units' below), not a live file.
+    # codeowners_gap's and units' legs: no live carry or policy file cites them any
+    # more, so their citation sources are planted ones below, while dora_keys stays
+    # live in _SP_CITED.
     and _sp_cited([("x.md", f"run `{_sp_cog}`")]) == {_sp_cog: ["x.md"]}
     and len(_sp_cog_held) > 0 and not _sp_faults(_sp_cog)
     and _sp_faults("dev/audit/rounds/round4/D11/no_such_harness.py")
@@ -41065,6 +41082,7 @@ R.check(
     and _sp_cited([("c.json", "run the D12 instrument (dev/audit/rounds/round4/D12/units.py)")])
     == {_sp_unit: ["c.json"]}
     and _sp_check_stale(_sp_unit),
+    f"dora_keys.py in_cited={_sp_dora in _SP_CITED} faults={_sp_faults(_sp_dora)}; "
     f"units.py faults {_sp_faults(_sp_unit)}; codeowners_gap holds "
     f"{len(_sp_cog_held)} stale literal(s), opens-faults {_sp_faults(_sp_cog)}",
 )
@@ -49519,7 +49537,8 @@ def _egb3_top(fn, names=("data", "out")):
 # How each merge source in a producer resolves: the one hand-written part, and it
 # is checked: an unlisted source fails, so a new spread cannot slip past.
 _egb3_resolve = {
-    "self._legionella.disinfect.view()": ("disinfection", "view"),
+    "self._legionella.view()": ("legionella", "view"),
+    "self.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
@@ -50750,7 +50769,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
-        ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "_judged"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
         # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
         ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
@@ -50819,7 +50839,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
-        ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
+        ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "_warn_unless_stopping"): 1,
         ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
@@ -52598,7 +52618,7 @@ R.check(
 sys.path.insert(0, str(_FFZ_ROOT / "tools" / "policy"))
 import budget_raise_gate as _ffz_brg  # noqa: E402
 
-_ffz_relaunder = json.dumps(dict(_FFZ_MAN, lines=_ffz_append.count("\n"),
+_ffz_relaunder = json.dumps(dict(_FFZ_MAN, lines=max(_FFZ_MAN["lines"] + 1, _ffz_append.count("\n")),
                                  spans=_ffz.measure(_ffz_append)["spans"]), indent=1) + "\n"
 _ffz_raises = _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _ffz_relaunder)
 _ffz_rules = _ffz_brg.SCHEMA.get(_ffz.MANIFEST)
@@ -53306,6 +53326,8 @@ _R11_CL_REGISTRY = {
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
@@ -53396,7 +53418,9 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
-    ('thermal_learning.py', 'ThermalLearning.reset_house'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_buffer'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.observe_frequency'): ('routed', (('freq_control.py', 'FrequencyMap.observe'),), 'hands the reading to the frequency map'),
@@ -53405,6 +53429,8 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
+    ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
+    ('running_cycle.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
     ('whatif.py', '_price_reference'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('whatif.py', 'reference_cost'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
@@ -53965,7 +53991,7 @@ _OW_PLANTS = {
     "a learner renamed": "bias = coord._learned.flow_bias", "a learner handed on": "f(coord._learned.flow_bias)", "the whole object": "f(coord._learned)",
     "a method by path": "attrgetter('_learned.vent_cusum.update')(coord)(1, 2)"}
 _ow_seen = {k: len(_one_way_in({"planted.py": ast.parse(v)}, *_ow_rule)) for k, v in _OW_PLANTS.items()}
-_ow_reads = "x = coord._learned.cop_scale; y = coord._learned.splits['g'].ratio; z = dict(coord._learned.splits); coord._learned.reset_house(); w = coord._learned.freq_map.summary(1, 2)"
+_ow_reads = "x = coord._learned.cop_scale; y = coord._learned.splits['g'].ratio; z = dict(coord._learned.splits); coord._learned.reset_cop(); w = coord._learned.freq_map.summary(1, 2)"
 R.check("... each planted change is refused; null control: reads, a copy and a named method are not",
         all(n >= 1 for n in _ow_seen.values()) and not _one_way_in({"planted.py": ast.parse(_ow_reads)}, *_ow_rule), f"{_ow_seen}")
 

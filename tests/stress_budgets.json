@@ -262,6 +262,9 @@
     "traced_peak_mb": 1.82
   },
   "winter/tariff+cycle": {
+    "blas_ratios": {
+      "Haswell": 229.15
+    },
     "ratio": 69.09,
     "rss_attrib_mb": 8.1,
     "rss_peak_mb": 83.9,
@@ -274,6 +277,9 @@
     "traced_peak_mb": 1.82
   },
   "winter/tariff+pv+cycle": {
+    "blas_ratios": {
+      "Haswell": 233.1
+    },
     "ratio": 70.67,
     "rss_attrib_mb": 9.1,
     "rss_peak_mb": 84.9,

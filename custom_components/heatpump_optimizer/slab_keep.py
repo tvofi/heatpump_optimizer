@@ -17,11 +17,10 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
 from .drift import utc_elapsed_seconds
 from .emitters import held_slabs, modelled_slabs, read_fields
 from .slab_seed import kept, recorded
-from .store import QuarantiningStore, save_held
+from .store import EntryRecord, QuarantiningStore, save_held
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,18 +31,13 @@ SLAB_STATE_STORE_VERSION = 1
 SAVE_EVERY_H = 1.0
 
 
-class SlabKeep:
-    """One coordinator's last slab estimate and its instant; the store is built per call.
-
-    Built per call, as ``save_held`` allows, so the record holds no loaded store and
-    its read future: a coordinator copied with ``copy.deepcopy`` copies it as data.
-    """
+class SlabKeep(EntryRecord):
+    """One coordinator's last slab estimate and its instant."""
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
-        self.hass, self.key = hass, f"{DOMAIN}_{entry_id}_slab_state"
+        super().__init__(hass, entry_id, "slab_state")
         #: This setup's last (degC by the record's key, instant); None until its first cycle noted one.
         self.noted: tuple[dict[str, float], datetime] | None = None
-        self.saved_at: datetime | None = None
 
     async def async_first_seed(self, now: datetime, state: Any, params: Any, unsensed: bool = True) -> dict[str, float]:
         """The modelled slabs (:func:`emitters.modelled_slabs`), by the state's fields, for a setup's first cycle with no propagated seed.

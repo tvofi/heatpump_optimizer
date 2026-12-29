@@ -972,7 +972,7 @@ def _probe_ciproxy(run, base_ref: str, pr: int, live: str) -> dict:
     """Resolve `refs/heads/probe/ci-<pr>-<head8>` with decision-0017 `ours` guard,
     symmetric bus-signature verification, exact-head isolation, and ancestor tie-breaking."""
     import head_ready as hr
-    empty = {"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": []}
+    empty = {"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": [], "selftest_status": ""}
     rc_ls, ls_out = run(["git", "ls-remote", "--heads", "origin", f"refs/heads/probe/ci-{pr}-*"])
     if rc_ls != 0 or not (ls_out or "").strip():
         return empty
@@ -1002,6 +1002,7 @@ def _probe_ciproxy(run, base_ref: str, pr: int, live: str) -> dict:
         return {
             "state": res.state, "ref": ref, "head": res.head or None,
             "carried_from": carried_from, "reds": reds, "notes": notes,
+            "selftest_status": (getattr(res, "selftest_status", "") or "").lower(),
         }
 
     # 1. Exact ref evaluated alone: NEVER fall back to an ancestor receipt.
@@ -1077,10 +1078,9 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     state, pending, red = t.classify_at(sha, runs, req)
     unit_req = [n for n in judged(gating_names(req)) if n != MUTATION_CONTEXT]
     _ustate, unit_pend, unit_red = t.classify_at(sha, runs, unit_req)
-    intro, _how = t.introduced(sha, runs)
-    why = approval_owed(t, pr, sha, runs, req) if (state == "red" or RAISE_GATE in unit_red) else None
     last = latest_runs(runs)
     reds = sorted(n for n, c in last.items() if run_state(c) == "red")
+    concl = {n: last[n].get("conclusion") or "" for n in reds}
     raw = ""
     if row is None:
         raw = t.out("gh", "pr", "view", str(pr), "--repo", t.repo, "--json", "headRefOid,mergeStateStatus")
@@ -1095,17 +1095,67 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     claimnotes_only = (_claimnotes_only_dirty(t.run, f"origin/{t.base}", sha)
                        if merge_state == "DIRTY" else False)
     cp_ignored = os.environ.get("HPO_IGNORE_CIPROXY") == "1"
-    cp = ({"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": []}
+    cp = ({"state": "none", "ref": None, "head": None, "carried_from": None, "reds": {}, "notes": [], "selftest_status": ""}
           if (cp_ignored or sha != live or merge_state == "DIRTY")
           else _probe_ciproxy(t.run, f"origin/{t.base}", pr, live))
+    # P-R12-CIPROXY-SELFTEST-CANCELLED (fail-closed across 2a-2e):
+    # - 2e: exact-head signed ciproxy PASS only (never carried_from)
+    # - 2a: selftest_status must not be fail/skipped ("pass" or "" with Gate-Status/Status PASS)
+    # - 2b: allowlist completed non-gate conclusions strictly to success/skipped/neutral/cancelled
+    # - 2c: only ciproxy-covered contexts (tests/*, SELFTESTS, gate) may move to pending;
+    #       governance gates (pr-contract, budget-raise-gate, arch-score, CodeQL, hassfest, validate)
+    #       stay in required_reds/unit_reds blocking merge=ready even on ciproxy_lane=True
+    # - 2d: waived cancelled SELFTESTS sets intro=None so it remains in pending_t/unit_pending_t
+    #       when ciproxy_lane=False (never silently dropped to ready with pending=()).
+    exact_cp_pass = (
+        cp.get("state") == "pass"
+        and cp.get("carried_from") is None
+        and cp.get("head") == live
+    )
+    exact_cp_selftest_pass = exact_cp_pass and cp.get("selftest_status", "") in ("pass", "")
+    waivable_concl = ("success", "skipped", "neutral", "cancelled")
+    non_gate_ok = all(
+        n == GATE or c.get("status") != "completed" or (c.get("conclusion") or "") in waivable_concl
+        for n, c in last.items()
+    )
+    ciproxy_covered = lambda n: n == GATE or n == SELFTESTS or n.startswith("tests / ")
+    extra_notes: list[str] = []
+    try:
+        intro, _how = t.introduced(sha, runs)
+    except Stop as exc:
+        msg = str(exc)
+        if (
+            msg.startswith("selftests:")
+            and "concluded cancelled, which reads no step" in msg
+            and exact_cp_selftest_pass
+            and non_gate_ok
+        ):
+            intro = None
+            extra_notes.append("selftests-waived-by-ciproxy")
+        else:
+            raise
+    why = approval_owed(t, pr, sha, runs, req) if (state == "red" or RAISE_GATE in unit_red) else None
     main_at = (main or t.main_reading)() if (reds or intro) else None
-    concl = {n: last[n].get("conclusion") or "" for n in reds}
     if why:
         required_reds: dict[str, str] = {}
         unit_reds: dict[str, str] = {}
     else:
         required_reds = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         unit_reds = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in unit_red}
+    waived_req: list[str] = []
+    waived_unit: list[str] = []
+    all_red_keys = set(required_reds) | set(unit_reds)
+    if exact_cp_pass and non_gate_ok and all(ciproxy_covered(n) for n in all_red_keys):
+        for n in list(required_reds):
+            if n == GATE or concl.get(n) == "cancelled":
+                required_reds.pop(n, None)
+                waived_req.append(n)
+        for n in list(unit_reds):
+            if n == GATE or concl.get(n) == "cancelled":
+                unit_reds.pop(n, None)
+                waived_unit.append(n)
+        if waived_req or waived_unit:
+            extra_notes.append("cancelled-only-waived-by-ciproxy")
     if intro:
         required_reds[SELFTESTS] = hr.INTRODUCED
         unit_reds[SELFTESTS] = hr.INTRODUCED
@@ -1117,8 +1167,8 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
     other = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in reds
              if n not in judged_req and n not in all_check_reds}
     red_sources = {n: "github" for n in (all_check_reds | set(other))}
-    pending_t = tuple(pending) + ((SELFTESTS,) if intro is None else ())
-    unit_pending_t = tuple(unit_pend) + ((SELFTESTS,) if intro is None else ())
+    pending_t = tuple(pending) + ((SELFTESTS,) if intro is None else ()) + tuple(waived_req)
+    unit_pending_t = tuple(unit_pend) + ((SELFTESTS,) if intro is None else ()) + tuple(waived_unit)
     facts = hr.Facts(
         asked=sha, live=live, merge_state=merge_state,
         required_reds=required_reds, other_reds=other, named=frozenset(named),
@@ -1128,7 +1178,7 @@ def _build_readiness_facts(t: "Train", sha: str, pr: int, runs, req, row, main, 
         ciproxy_state=cp["state"], ciproxy_ref=cp["ref"], ciproxy_head=cp["head"],
         ciproxy_carried_from=cp["carried_from"], ciproxy_reds=cp["reds"],
         ciproxy_lane=ciproxy_lane, ciproxy_ignored=cp_ignored,
-        red_sources=red_sources, notes=tuple(cp["notes"]),
+        red_sources=red_sources, notes=tuple(cp["notes"]) + tuple(extra_notes),
     )
     return facts, state, pending, red
 
@@ -11986,6 +12036,103 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
                   and fork_res["state"] == "none"
                   and f_ign.ciproxy_ignored is True and f_ign.ciproxy_state == "none"
                   and adm_aborted)
+            # P-R12-CIPROXY-SELFTEST-CANCELLED: positive exact-head PASS + all 6 adversarial fail-closed probes (2a-2e).
+            mk_rcpt(50, sha_c, "PASS", sign_key=key)
+            t_cp = Train("o/r", Path("."), None, "", (), 1, run=w_run)
+            t_cp.base = "main"
+            t_cp.required = lambda pr_head=True: [GATE, "tests / fast"]
+            t_cp.main_reading = lambda: {"tests / fast": "green", GATE: "green"}
+            t_cp.pr_body = lambda pr_n: ""
+            row_c = {"headRefOid": sha_c, "mergeStateStatus": "CLEAN"}
+            main_g = lambda: {"tests / fast": "green", GATE: "green", "pr-contract / pr-contract": "green",
+                              RAISE_GATE: "green"}
+            runs_cancelled = [
+                cr(GATE, conclusion="failure", cid=11),
+                cr("tests / fast", conclusion="cancelled", cid=12),
+                cr(SELFTESTS, conclusion="cancelled", cid=13),
+            ]
+            # Positive: exact-head ciproxy PASS + cancelled tests/* & SELFTESTS -> ready on ciproxy_lane=True
+            f_pos, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_cancelled, [GATE, "tests / fast"], row_c,
+                                                    main_g, lambda _: "", True)
+            ans_rev = stage_answer(f_pos, "review")
+            ans_mrg = stage_answer(f_pos, "merge")
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED positive: exact signed ciproxy PASS waives cancelled selftests & tests/* reds",
+                  "selftests-waived-by-ciproxy" in f_pos.notes
+                  and "cancelled-only-waived-by-ciproxy" in f_pos.notes
+                  and SELFTESTS in f_pos.pending and not f_pos.required_reds and not f_pos.unit_reds
+                  and ans_rev.answer == "ready" and ans_mrg.answer == "ready")
+            # 2d (A4/A9): ciproxy_lane=False keeps cancelled SELFTESTS in pending even when gate+fast are green
+            runs_a4 = [cr(GATE, conclusion="success", cid=14), cr("tests / fast", conclusion="success", cid=15),
+                       cr(SELFTESTS, conclusion="cancelled", cid=16)]
+            f_a4, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_a4, [GATE, "tests / fast"], row_c,
+                                                   main_g, lambda _: "", False)
+            ans_a4_mrg = stage_answer(f_a4, "merge")
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2d (A4): ciproxy_lane=False keeps cancelled SELFTESTS pending (never merge=ready)",
+                  SELFTESTS in f_a4.pending and ans_a4_mrg.answer == "pending" and SELFTESTS in ans_a4_mrg.waits)
+            # 2c (A2 & A3): cancelled pr-contract / budget-raise-gate MUST NOT be waived to merge=ready even on ciproxy_lane=True
+            runs_a2 = [cr(GATE, conclusion="failure", cid=17), cr("tests / fast", conclusion="cancelled", cid=18),
+                       cr("pr-contract / pr-contract", conclusion="cancelled", cid=19),
+                       cr(SELFTESTS, conclusion="cancelled", cid=20)]
+            f_a2, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_a2,
+                                                   [GATE, "tests / fast", "pr-contract / pr-contract"], row_c,
+                                                   main_g, lambda _: "", True)
+            runs_a3 = [cr(GATE, conclusion="failure", cid=31), cr("tests / fast", conclusion="cancelled", cid=32),
+                       cr(RAISE_GATE, conclusion="cancelled", cid=33),
+                       cr(SELFTESTS, conclusion="cancelled", cid=34)]
+            f_a3, _, _, _ = _build_readiness_facts(t_cp, sha_c, 50, runs_a3,
+                                                   [GATE, "tests / fast", RAISE_GATE], row_c,
+                                                   main_g, lambda _: "", True)
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2c (A2/A3): cancelled pr-contract & budget-raise-gate block merge even on ciproxy_lane=True",
+                  "pr-contract / pr-contract" in f_a2.required_reds and stage_answer(f_a2, "merge").answer == "not-ready"
+                  and RAISE_GATE in f_a3.required_reds and stage_answer(f_a3, "merge").answer == "not-ready")
+            # 2b (A1 startup_failure, A6 action_required, plus real failure & timed_out) MUST refuse waiver
+            def _stopped_selftests(pr_num, rlist):
+                try:
+                    _build_readiness_facts(t_cp, sha_c, pr_num, rlist, [GATE, "tests / fast"], row_c,
+                                           main_g, lambda _: "", True)
+                    return False
+                except Stop as exc:
+                    return str(exc).startswith("selftests:")
+
+            runs_a1 = [cr(GATE, conclusion="failure", cid=21), cr("tests / fast", conclusion="startup_failure", cid=22),
+                       cr(SELFTESTS, conclusion="cancelled", cid=23)]
+            runs_a6 = [cr(GATE, conclusion="failure", cid=24), cr("tests / fast", conclusion="success", cid=25),
+                       cr("other-check", conclusion="action_required", cid=26),
+                       cr(SELFTESTS, conclusion="cancelled", cid=27)]
+            runs_real_fail = [cr(GATE, conclusion="failure", cid=28), cr("tests / fast", conclusion="failure", cid=29),
+                              cr(SELFTESTS, conclusion="cancelled", cid=30)]
+            runs_to = [cr(GATE, conclusion="failure", cid=35), cr("tests / fast", conclusion="timed_out", cid=36),
+                       cr(SELFTESTS, conclusion="cancelled", cid=37)]
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2b (A1/A6/failure/timed_out) + no-receipt fail closed",
+                  _stopped_selftests(50, runs_a1) and _stopped_selftests(50, runs_a6)
+                  and _stopped_selftests(50, runs_real_fail) and _stopped_selftests(50, runs_to)
+                  and _stopped_selftests(52, runs_cancelled))
+            # 2a: Selftest-Status: FAIL with Gate-Status: PASS & Status: FAIL MUST NOT waive cancelled SELFTESTS
+            gw("checkout", "-q", "--orphan", "tmp-rcpt-sf"); gw("rm", "-rfq", ".")
+            (work / "CI-RECEIPT.md").write_text(
+                f"PR: #50\nHead: {sha_c}\nMain: {main_sha}\nStatus: FAIL\nGate-Status: PASS\n"
+                "Selftest-Status: FAIL\nGate-Checks: tests / fast\n"
+            )
+            gw("add", "CI-RECEIPT.md"); sftree = gw("write-tree")
+            ps_sf = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
+                                   input=f"hpo-bus ciproxy 50 {sftree}\n".encode(), check=True, capture_output=True)
+            c_sf = gw("commit-tree", sftree, "-m", f"sf\n\nbus-signature: {base64.b64encode(ps_sf.stdout).decode('ascii')}\n")
+            gw("push", "-qf", "origin", f"{c_sf}:refs/heads/probe/ci-50-{sha_c[:8]}")
+            gw("checkout", "-q", "main")
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2a: Selftest-Status: FAIL receipt refuses waiving cancelled SELFTESTS",
+                  _stopped_selftests(50, runs_cancelled))
+            # 2e (A5): carried ancestor receipt (carried_from != None) MUST NOT waive cancelled SELFTESTS
+            real_probe = globals()["_probe_ciproxy"]
+            globals()["_probe_ciproxy"] = lambda *a, **k: {
+                "state": "pass", "ref": f"refs/heads/probe/ci-50-{sha_a[:8]}",
+                "head": sha_a, "carried_from": sha_a, "reds": {}, "notes": [], "selftest_status": "pass",
+            }
+            try:
+                stopped_carried = _stopped_selftests(50, runs_cancelled)
+            finally:
+                globals()["_probe_ciproxy"] = real_probe
+            check("P-R12-CIPROXY-SELFTEST-CANCELLED 2e (A5): carried ancestor PASS receipt refuses waiving cancelled SELFTESTS",
+                  stopped_carried)
         finally:
             if saved_id is None:
                 os.environ.pop("HPO_IDENTITY_DIR", None)

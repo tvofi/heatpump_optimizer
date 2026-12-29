@@ -34,9 +34,13 @@ from homeassistant.util import dt as dt_util
 from custom_components.heatpump_optimizer import coordinator as cm
 from custom_components.heatpump_optimizer import rooms
 from custom_components.heatpump_optimizer.accuracy import AccuracySample, AccuracyTracker
-from custom_components.heatpump_optimizer.coordinator import HOUSE_LOSS_MAX_RESIDUAL, _loss_residual_rejected
 from custom_components.heatpump_optimizer.curve_learning import worst_zone_margin_k
-from custom_components.heatpump_optimizer.fabric_learning import HOUSE_LOSS_MAX_STEP, fold_house_heat_loss
+from custom_components.heatpump_optimizer.fabric_learning import (
+    HOUSE_LOSS_MAX_RESIDUAL,
+    HOUSE_LOSS_MAX_STEP,
+    fold_house_heat_loss,
+    loss_residual_rejected,
+)
 from custom_components.heatpump_optimizer.snapshots import SnapshotRing
 from custom_components.heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
 
@@ -106,7 +110,7 @@ for truth in (0.0, -0.3):
                 print(f"{case} | {name} | none | - | 1.0 (no evidence)")
                 continue
             res = e1 - e0  # the house exactly as predicted: any residual is the evidence's
-            rej = _loss_residual_rejected(res, "probe")
+            rej = loss_residual_rejected(res, "probe")
             fold = None if rej else fold_house_heat_loss(1.0, p, res, DT, DTH)
             print(f"{case} | {name} | {res:+.3f} | {rej} | {('%.4f' % fold[1]) if fold else '-'}")
 

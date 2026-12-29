@@ -821,14 +821,7 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
         return 0.0
     peak = float(np.max(x))
     scale = max(tau * peak, 1e-9)
-    # The tie root sits at peak + scale*ln((n-k)/k), which moves with the
-    # peak's own magnitude: a bracket padded by a constant 1 kW stops
-    # containing it once the plateau is high enough, the bisection parks on
-    # the bracket end, and every tied window keeps weight sigmoid(-1/scale)
-    # -- charging a multiple of the billed top-k instead of approximating
-    # it (#925). Pad by the temperature itself; ln((n-k)/k) is under 5.25
-    # for any horizon this optimizer plans, so 40*scale holds the root with
-    # an order of magnitude to spare.
+    # Pad bracket by 40*scale so the tie root peak + scale*ln((n-k)/k) stays inside (#925).
     pad = 40.0 * scale
     lo, hi = float(np.min(x)) - 1.0 - pad, peak + 1.0 + pad
     mid = 0.5 * (lo + hi)
@@ -1108,20 +1101,31 @@ def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
     return exact
 
 
-def _descent_topk_sum(excess: np.ndarray, k: int) -> float:
-    """The top-k a descent prices: smooth at every spread of the windows.
+_DESCENT_MAX_TAU = 0.03
 
-    Off a tie the plateau-aware sum has a slope in the highest ``k`` windows
-    only, so a descent lowers those until the next ones pass them and stops
-    on that edge, at a level the CPU's rounding picks. The plan is scored,
-    and its levels re-solved, on the plateau-aware sum.
-    """
-    return _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
+
+def _descent_topk_sum(excess: np.ndarray, k: int) -> float:
+    """The top-k a descent prices: closed-form LogSumExp for k = 1, smooth top-k above."""
+    x = np.asarray(excess, dtype=float)
+    return float(_descent_topk_sum_batch(x.reshape(1, -1), 1)[0]) if k == 1 else _smooth_topk_sum(x, k, _PEAK_SMOOTH_TAU)
 
 
 def _descent_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
-    """:func:`_descent_topk_sum` for each row."""
-    return _smooth_topk_sum_batch(x, k, _PEAK_SMOOTH_TAU)
+    """:func:`_descent_topk_sum` for each row: C^inf convex LogSumExp for k = 1, else smooth top-k."""
+    if k != 1:
+        return _smooth_topk_sum_batch(x, k, _PEAK_SMOOTH_TAU)
+    n_rows, m = x.shape
+    out = np.zeros(n_rows)
+    if m == 0 or (pos := _rows_with_positive(x)).size == 0:
+        return out
+    px = x[pos]
+    if m == 1:
+        out[pos] = px[:, 0]
+        return out
+    peak = np.max(px, axis=1)
+    scale = np.maximum(_DESCENT_MAX_TAU * peak, 1e-9)
+    out[pos] = peak + scale * np.log(row_sums(np.exp(np.clip((px - peak[:, None]) / scale[:, None], -60.0, 0.0))))
+    return out
 
 
 def _peak_charge(

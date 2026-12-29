@@ -967,6 +967,47 @@ def run_checks():
     rc, out = w.sweep()
     ok("W1 stale pin, fresh's leave-rule: a code unit red at the head leaves the deferred run, its line printed",
        w.posts == [] and "STALE-PIN P0: run 1 left: tests / fast (3.14) failed at this head" in out)
+    # SLOW_RUNNER single-attempt retry consumer (R12-OWNER-MERGE-METHODS)
+    def slow_run(rid, attempt=1, step_name=sweep.SLOW_RUNNER_STEP, extra_jobs=()):
+        r = run(rid, "1", g="failure", started="5", attempt=attempt)
+        r["units"] = [{
+            "id": rid * 100 + 7, "name": sweep.SLOW_RUNNER_JOB, "status": "completed",
+            "conclusion": "failure", "started_at": "2", "completed_at": "3",
+            "steps": [{"name": step_name, "conclusion": "failure"}],
+        }, *extra_jobs]
+        return r
+
+    w = World([slow_run(11, attempt=1)], 11)
+    rc, out = w.sweep()
+    ok("SLOW_RUNNER: attempt-1 coverage slow-runner failure re-runs failed jobs once",
+       rc == 0 and w.posts == ["repos/o/r/actions/runs/11/rerun-failed-jobs"]
+       and "SLOW_RUNNER" in out and "reruns=1" in out)
+    w = World([slow_run(12, attempt=2)], 12)
+    rc, out = w.sweep()
+    ok("SLOW_RUNNER livelock cap (null): attempt-2 slow-runner failure does NOT rerun-failed-jobs",
+       w.posts == [] and "SLOW_RUNNER" not in out)
+    w = World([slow_run(13, attempt=1, step_name="Measure the tree")], 13)
+    rc, out = w.sweep()
+    ok("SLOW_RUNNER null: coverage failure on another step (Measure the tree) is NOT retried as SLOW_RUNNER",
+       w.posts == [] and "SLOW_RUNNER" not in out)
+    w = World([slow_run(14, attempt=1, extra_jobs=[{
+        "id": 1409, "name": "tests / fast (3.14)", "status": "completed",
+        "conclusion": "failure", "started_at": "2", "completed_at": "4", "steps": [],
+    }])], 14)
+    rc, out = w.sweep()
+    ok("SLOW_RUNNER null: unrelated code job failure (tests / fast) blocks SLOW_RUNNER retry",
+       w.posts == [] and "SLOW_RUNNER" not in out)
+    bad_concls = []
+    for idx, concl in enumerate(("startup_failure", "action_required", "timed_out"), 15):
+        w = World([slow_run(idx, attempt=1, extra_jobs=[{
+            "id": idx * 100 + 9, "name": "tests / fast (3.14)", "status": "completed",
+            "conclusion": concl, "started_at": "2", "completed_at": "4", "steps": [],
+        }])], idx)
+        _, out_c = w.sweep()
+        if w.posts != [] or "SLOW_RUNNER" in out_c:
+            bad_concls.append(concl)
+    ok("SLOW_RUNNER null: unrelated startup_failure, action_required, or timed_out blocks SLOW_RUNNER retry",
+       not bad_concls)
     return checks
 
 

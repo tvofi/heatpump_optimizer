@@ -6916,21 +6916,23 @@ def _sb_guard(last, attempt=None, days=8):
     c._thermal_params.dhw_legionella_enabled = True
     c._thermal_params.dhw_legionella_interval_days = 7.0
     g = c._legionella
-    saves, save = [], g.async_save
+    saves, save, at_hour = [], g.async_save, 0
 
     async def counted():
-        saves.append(1)
+        saves.append(at_hour)
         await save()
 
     reader = _InReader(FakeHass({}), {}, now=_wp_dt.now)
     seen = []
 
     async def run():
+        nonlocal at_hour
         await g.async_load()
         g.async_save = counted
         g.last_cycle = _SB_T0 + last
         g.attempt = None if attempt is None else _SB_T0 + attempt
         for hour in range(days * 24 + 1):
+            at_hour = hour
             _wp_dt.freeze(_SB_T0 + timedelta(hours=hour))
             seen.append(await g.async_observe(None, reader))
 
@@ -6938,7 +6940,7 @@ def _sb_guard(last, attempt=None, days=8):
         _sb_asyncio.run(run())
         stored = _sb_json.loads(_sb_storage._DISK.get(g.store._key, "{}"))
         return _SbNs(seen=seen, due=g.due_in_hours(), last=g.last_cycle, attempt=g.attempt,
-                     stored=stored.get("last_cycle"), saves=len(saves))
+                     stored=stored.get("last_cycle"), saves=saves)
     finally:
         _wp_dt.freeze(None)
         _sb_storage._DISK.clear()
@@ -6948,12 +6950,13 @@ _sb_g = _sb_guard(timedelta(days=400))
 R.check("a completion stamped 400 days ahead counts from the first cycle and falls due after one interval",
         _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 192.0 and _sb_g.due == -24.0,
         f"hours_since {_sb_g.seen[0]} .. {_sb_g.seen[-1]}, due in {_sb_g.due}")
-R.check("and the re-anchored stamp is saved, once",
-        _sb_g.saves == 1 and _sb_g.stored is not None and datetime.fromisoformat(_sb_g.stored) == _SB_T0, f"{_sb_g.stored}")
+R.check("and the re-anchored stamp is saved, once (before the overdue-period save past the interval)",
+        _sb_g.saves == [0, 169] and _sb_g.stored is not None and datetime.fromisoformat(_sb_g.stored) == _SB_T0,
+        f"saves={_sb_g.saves} stored={_sb_g.stored}")
 _sb_g = _sb_guard(timedelta(days=-1))
-R.check("null: a stamp in the past counts as it did, and is not rewritten",
-        _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == 0,
-        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last}")
+R.check("null: a stamp in the past counts as it did, and is not rewritten before the overdue-period save",
+        _sb_g.seen[0] == 24.0 and _sb_g.seen[-1] == 216.0 and _sb_g.last == _SB_T0 - timedelta(days=1) and _sb_g.saves == [145],
+        f"{_sb_g.seen[0]} .. {_sb_g.seen[-1]} {_sb_g.last} saves={_sb_g.saves}")
 _sb_g = _sb_guard(timedelta(days=390), timedelta(days=400), days=1)
 R.check("completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest",
         _sb_g.seen[0] == 0.0 and _sb_g.seen[-1] == 24.0 and _sb_g.attempt == _SB_T0 == _sb_g.last,
@@ -6995,8 +6998,8 @@ _sb_why = []
 for _sb_below in ("unread", 1.0, 1.5):
     _sb_short(True, _sb_below, _sb_why)
 R.check("a probe's close says why: unread, at temperature within 1 K of the target, else short of it",
-        [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
-         for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
+        [next((w for w in ("no usable tank reading", "could not be confirmed", "was not confirmed") if w in m), m)
+         for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "was not confirmed"], str(_sb_why))
 
 
 
@@ -7119,5 +7122,198 @@ def _m8_said(fold):
 _m8_got, _m8_today = _m8_said(_m8_alone), _m8_said(_m8_hub)
 R.check("one dark interval on plain ports, no coordinator, folds the scale a coordinator's learners fold, to the last bit",
         _m8_got == _m8_today and _m8_got[1:] == (1, True, 0.5) and _m8_got[0] > 1.0, f"{_m8_got} {_m8_today}")
+
+R.section("N-missing-unit-scale barrier: table-driven normaliser checks")
+import math as _mus_math  # noqa: E402
+from heatpump_optimizer import coordinator as _mus_cm  # noqa: E402
+from heatpump_optimizer.inputs import (  # noqa: E402
+    normalize_energy_kwh as _mus_energy_kwh,
+    normalize_flow_kg_s as _mus_flow_kg_s,
+    normalize_power_kw as _mus_power_kw,
+    normalize_price_per_kwh as _mus_price_per_kwh,
+    normalize_temperature_c as _mus_temp_c,
+    read_temperature_delta_k as _mus_temp_delta_k,
+    temperature_from_c as _mus_temp_from_c,
+)
+
+
+def _mus_close(got, want):
+    return isinstance(got, float) and _mus_math.isfinite(got) and _mus_math.isclose(
+        got, want, rel_tol=1e-12, abs_tol=0.0
+    )
+
+
+_mus_val, _mus_temp = 2.0, 20.0
+_mus_price_energy = _in_const.PRICE_ENERGY_TO_KWH
+_mus_price_minor = _in_const.PRICE_MINOR_UNITS
+_mus_price_major = _in_const.PRICE_MAJOR_SYMBOLS
+_mus_power_tbl = _in_const.POWER_UNIT_TO_KW
+_mus_flow_tbl = _in_const.FLOW_UNIT_TO_KG_S
+_mus_temp_tbl = _in_const.TEMPERATURE_UNIT_TO_C
+_mus_energy_tbl = _in_const.ENERGY_UNIT_TO_KWH
+_mus_wind_tbl = _mus_cm._WIND_UNIT_TO_MS
+_mus_rain_tbl = _mus_cm._PRECIPITATION_UNIT_TO_MM
+
+R.check(
+    "N-missing-unit-scale precondition: every declared unit table is non-empty, "
+    "carries a non-identity scale (and offset for temperature), and price keys are lowercase and disjoint",
+    bool(_mus_price_energy) and any(f != 1.0 for f in _mus_price_energy.values())
+    and all(k == k.lower() for k in _mus_price_energy)
+    and bool(_mus_price_minor) and all(m == m.lower() for m in _mus_price_minor)
+    and bool(_mus_price_major) and _mus_price_minor.isdisjoint({s.lower() for s in _mus_price_major})
+    and bool(_mus_power_tbl) and any(f != 1.0 for f in _mus_power_tbl.values())
+    and bool(_mus_flow_tbl) and any(f != 1.0 for f in _mus_flow_tbl.values())
+    and bool(_mus_temp_tbl)
+    and any(f != 1.0 for _o, f in _mus_temp_tbl.values())
+    and any(o != 0.0 for o, _f in _mus_temp_tbl.values())
+    and bool(_mus_energy_tbl) and any(f != 1.0 for f in _mus_energy_tbl.values())
+    and bool(_mus_wind_tbl) and any(f != 1.0 for f in _mus_wind_tbl.values())
+    and bool(_mus_rain_tbl) and any(f != 1.0 for f in _mus_rain_tbl.values()),
+    f"sizes={(len(_mus_price_energy), len(_mus_price_minor), len(_mus_price_major), len(_mus_power_tbl), len(_mus_flow_tbl), len(_mus_temp_tbl), len(_mus_energy_tbl), len(_mus_wind_tbl), len(_mus_rain_tbl))}",
+)
+
+_mus_minor_bad = [
+    (f"{m}/{e}", got, _mus_val * per_kwh / 100.0)
+    for m in sorted(_mus_price_minor)
+    for e, per_kwh in sorted(_mus_price_energy.items())
+    for got in (_mus_price_per_kwh(_mus_val, f"{m}/{e}"),)
+    if not _mus_close(got, _mus_val * per_kwh / 100.0)
+]
+R.check(
+    "N-missing-unit-scale: normalize_price_per_kwh divides every PRICE_MINOR_UNITS x PRICE_ENERGY_TO_KWH pair by 100",
+    not _mus_minor_bad,
+    f"{len(_mus_minor_bad)} mismatch(es): {_mus_minor_bad[:5]}",
+)
+
+_mus_minor_upper_bad = [
+    (f"{m.upper()}/{e.upper()}", got, _mus_val * per_kwh / 100.0)
+    for m in sorted(_mus_price_minor)
+    for e, per_kwh in sorted(_mus_price_energy.items())
+    for got in (_mus_price_per_kwh(_mus_val, f"{m.upper()}/{e.upper()}"),)
+    if not _mus_close(got, _mus_val * per_kwh / 100.0)
+]
+R.check(
+    "N-missing-unit-scale: uppercase minor price units (incl. 3-letter codes) still divide by 100 before ISO matching",
+    not _mus_minor_upper_bad,
+    f"{len(_mus_minor_upper_bad)} mismatch(es): {_mus_minor_upper_bad[:5]}",
+)
+
+_mus_major_units = sorted(_mus_price_major) + ["SEK", "EUR", "NOK"]
+_mus_major_bad = [
+    (f"{m}/{e}", got, _mus_val * per_kwh)
+    for m in _mus_major_units
+    for e, per_kwh in sorted(_mus_price_energy.items())
+    for got in (_mus_price_per_kwh(_mus_val, f"{m}/{e}"),)
+    if not _mus_close(got, _mus_val * per_kwh)
+]
+R.check(
+    "N-missing-unit-scale: normalize_price_per_kwh scales every PRICE_MAJOR_SYMBOLS and ISO code (SEK/EUR/NOK) x PRICE_ENERGY_TO_KWH without /100",
+    not _mus_major_bad
+    and all(_mus_close(_mus_price_per_kwh(_mus_val, u), _mus_val) for u in (None, "", "   ")),
+    f"{len(_mus_major_bad)} mismatch(es): {_mus_major_bad[:5]}",
+)
+
+_mus_price_unk_bad = [
+    (u, _mus_price_per_kwh(_mus_val, u))
+    for u in ("kWh", "SEK", "SEK/GJ", "bananas/kWh", "12/kWh", "se/kWh", "euro/kWh")
+    if _mus_price_per_kwh(_mus_val, u) is not None
+]
+R.check(
+    "N-missing-unit-scale: normalize_price_per_kwh returns None for unparseable units",
+    not _mus_price_unk_bad,
+    f"unknown={_mus_price_unk_bad}",
+)
+
+for _mus_label, _mus_fn, _mus_tbl, _mus_unknown in (
+    ("POWER_UNIT_TO_KW", _mus_power_kw, _mus_power_tbl, (None, "", "kVA")),
+    ("FLOW_UNIT_TO_KG_S", _mus_flow_kg_s, _mus_flow_tbl, (None, "", "gal/min")),
+    ("ENERGY_UNIT_TO_KWH", _mus_energy_kwh, _mus_energy_tbl, (None, "", "kJ")),
+):
+    _mus_bad = [
+        (u, got, _mus_val * f)
+        for u, f in _mus_tbl.items()
+        for got in (_mus_fn(_mus_val, u),)
+        if not _mus_close(got, _mus_val * f)
+    ]
+    _mus_unk_bad = [(u, _mus_fn(_mus_val, u)) for u in _mus_unknown if _mus_fn(_mus_val, u) is not None]
+    R.check(
+        f"N-missing-unit-scale: {_mus_label} applies every declared factor and returns None for unknown units",
+        not _mus_bad and not _mus_unk_bad,
+        f"{len(_mus_bad)} mismatch(es): {_mus_bad[:5]} unknown={_mus_unk_bad}",
+    )
+
+_mus_temp_bad = [
+    (u, got, (_mus_temp + off) * f)
+    for u, (off, f) in _mus_temp_tbl.items()
+    for got in (_mus_temp_c(_mus_temp, u),)
+    if not _mus_close(got, (_mus_temp + off) * f)
+]
+_mus_temp_unk_bad = [
+    (u, _mus_temp_c(_mus_temp, u)) for u in (None, "", "degR") if _mus_temp_c(_mus_temp, u) is not None
+]
+R.check(
+    "N-missing-unit-scale: normalize_temperature_c applies every (offset, factor) in TEMPERATURE_UNIT_TO_C and returns None for unknown units",
+    not _mus_temp_bad and not _mus_temp_unk_bad,
+    f"{len(_mus_temp_bad)} mismatch(es): {_mus_temp_bad[:5]} unknown={_mus_temp_unk_bad}",
+)
+
+_mus_inv_bad = [
+    (u, got, _mus_temp / f - off)
+    for u, (off, f) in _mus_temp_tbl.items()
+    for got in (_mus_temp_from_c(_mus_temp, u),)
+    if not _mus_close(got, _mus_temp / f - off)
+]
+R.check(
+    "N-missing-unit-scale: temperature_from_c inverts every (offset, factor) in TEMPERATURE_UNIT_TO_C",
+    not _mus_inv_bad and _mus_close(_mus_temp_from_c(_mus_temp, "degR"), _mus_temp),
+    f"{len(_mus_inv_bad)} mismatch(es): {_mus_inv_bad[:5]}",
+)
+
+_mus_delta_hass = FakeHass({
+    **{
+        f"sensor.mus_d_{i}": FakeState(str(_mus_val), attributes={"unit_of_measurement": u})
+        for i, u in enumerate(_mus_temp_tbl)
+    },
+    "sensor.mus_d_unk": FakeState(str(_mus_val), attributes={"unit_of_measurement": "degR"}),
+    "sensor.mus_d_none": FakeState(str(_mus_val), attributes={}),
+})
+_mus_delta_bad = [
+    (u, got, _mus_val * f)
+    for i, (u, (_off, f)) in enumerate(_mus_temp_tbl.items())
+    for got in (_mus_temp_delta_k(_mus_delta_hass, f"sensor.mus_d_{i}"),)
+    if not _mus_close(got, _mus_val * f)
+]
+R.check(
+    "N-missing-unit-scale: read_temperature_delta_k applies every factor (no offset) in TEMPERATURE_UNIT_TO_C and returns None for unknown units",
+    not _mus_delta_bad
+    and _mus_temp_delta_k(_mus_delta_hass, "sensor.mus_d_unk") is None
+    and _mus_close(_mus_temp_delta_k(_mus_delta_hass, "sensor.mus_d_none"), _mus_val),
+    f"{len(_mus_delta_bad)} mismatch(es): {_mus_delta_bad[:5]}",
+)
+
+_mus_fc_bad = []
+for _mus_u, (_mus_off, _mus_f) in _mus_temp_tbl.items():
+    _mus_row = _mus_cm._forecast_in_model_units(
+        FakeState("cloudy", attributes={"temperature_unit": _mus_u}),
+        [{"temperature": _mus_temp}],
+    )[0]
+    if not _mus_close(_mus_row["temperature"], (_mus_temp + _mus_off) * _mus_f):
+        _mus_fc_bad.append(("temperature", _mus_u, _mus_row["temperature"], (_mus_temp + _mus_off) * _mus_f))
+for _mus_attr, _mus_field, _mus_tbl in (
+    ("wind_speed_unit", "wind_speed", _mus_wind_tbl),
+    ("precipitation_unit", "precipitation", _mus_rain_tbl),
+):
+    for _mus_u, _mus_f in _mus_tbl.items():
+        _mus_row = _mus_cm._forecast_in_model_units(
+            FakeState("cloudy", attributes={_mus_attr: _mus_u}),
+            [{_mus_field: _mus_val}],
+        )[0]
+        if not _mus_close(_mus_row[_mus_field], _mus_val * _mus_f):
+            _mus_fc_bad.append((_mus_field, _mus_u, _mus_row[_mus_field], _mus_val * _mus_f))
+R.check(
+    "N-missing-unit-scale: _forecast_in_model_units applies every row of TEMPERATURE_UNIT_TO_C, _WIND_UNIT_TO_MS and _PRECIPITATION_UNIT_TO_MM",
+    not _mus_fc_bad,
+    f"{len(_mus_fc_bad)} mismatch(es): {_mus_fc_bad[:5]}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
