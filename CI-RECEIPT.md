@@ -1,3 +1,14 @@
+PR: #4991
+Head: 74a2bb2d62cc398e3ad9bbec912da2aafb787333
+Main: 369dd17db793c0fd31fdb35d69599273eddd303d
+Status: PASS
+Gate-Status: PASS
+Gate-Checks: gate, governance / instrument-self-tests
+Selftest-Status: PASS
+Selftest-Checks: closure-selftest, closure-no-copies, typing-ruler
+Golden-Ref: 369dd17db793c0fd31fdb35d69599273eddd303d
+Carried-From: 658f404593dcd600c066de98cd1bb71891fe23b7 (5602ae5b1bf501e7237c6d03f5967bcc702656cd)
+
 # CI Receipt: `5602ae5b1bf501e7237c6d03f5967bcc702656cd`
 
 - Ref: `origin/handoff/r12-hotfix-ha-2026-12-4` (`5602ae5b1bf501e7237c6d03f5967bcc702656cd`)
