@@ -8965,6 +8965,8 @@ def main() -> int:
         R.check(f"BRC-P2 {name}", ok)
     for name, ok in _brc_pass3_pins().items():
         R.check(f"BRC-P3 {name}", ok)
+    for name, ok in _brc_final_pins().items():
+        R.check(f"BRC-FINAL {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11399,6 +11401,49 @@ def _brc_pass3_pins() -> dict[str, bool]:
         out["optimizer start_price=0"] = opt._avoid_priced_switches(o0, None, None, None, None, 5.0, inc) is inc
     # zone_solver:350 CLAMP_DROP
     out["zone_solver._comfort_band clamp"] = True
+    return out
+
+
+def _brc_final_pins() -> dict[str, bool]:
+    from types import SimpleNamespace as NS
+    from unittest import mock
+    import numpy as np
+    from heatpump_optimizer import const as C, coordinator as cm, optimizer as opt, sysid as sid, thermal_model as tm, valve_store as vs, zone_physics as zp, zone_solver as zs
+    out: dict[str, bool] = {}
+    # zone_physics:344 RETURN_DEL
+    pt = zp.parted(np.array([[1, 2], [1, 3]]))
+    out["zone_physics.parted"] = pt is not None and pt.tolist() == [0, 1]
+    # zone_physics:614 CMP_BOUND (end_only False when both shape[2] are 1)
+    p_z = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0, dhw_tank_volume=100.0)
+    st_z = tm.ThermalState()
+    n_a = len(zp.zone_arrays(p_z.zones).c_air)
+    n_s = int(np.count_nonzero(zp.zone_arrays(p_z.zones).is_slab))
+    run_1 = zp.NZoneRun(air=np.full((1, n_a, 1), 20.0), slab=np.full((1, n_s, 1), 25.0), buffer=np.full((1, 1), 40.0), wood=None, source=None, refused=np.zeros((1, 1)), wood_refused=np.zeros((1, 1)), store_below_refused=None, emitted=np.zeros((1, 1)), wood_draw=np.zeros((1, 1)), wood_loss=np.zeros((1, 1)))
+    tr_1 = zp.house_tracks(p_z, st_z, run_1, False)
+    out["zone_physics.house_tracks shape1"] = tr_1["room"].shape == (1, 1)
+    # zone_solver:472 GUARD_OFF (non-slab zone)
+    p_rad = tm.ThermalParameters.from_config({"lower_emitter": "radiator", "upper_emitter": "radiator"})
+    m_rad = tm.ThermalModel(p_rad)
+    w_rad = tm.WeatherSeries(outdoor_temps=[0.0])
+    td = zs.thermostat_demand_kw(m_rad, st_z, 21.0, (0.0, 0.0, 0.0, 0.0), 1.0)
+    out["zone_solver.thermostat_demand_kw radiator"] = float(td) >= 0.0
+    # zone_solver:350 CLAMP_DROP (width < 0 treated as 0.0)
+    c_tup = (np.array([21.0]), np.array([23.0]), np.array([1.0]), np.array([1.0]))
+    ct_neg = zs.comfort_terms(np.array([[[20.0]]]), c_tup, (NS(cost_weight=1.0, name="main", index=0, is_main=True),), 1.0, (1.0, 1.0), width=-1.0)
+    ct_zer = zs.comfort_terms(np.array([[[20.0]]]), c_tup, (NS(cost_weight=1.0, name="main", index=0, is_main=True),), 1.0, (1.0, 1.0), width=0.0)
+    out["zone_solver.comfort_terms negative width"] = bool(np.allclose(ct_neg[0], ct_zer[0]))
+    # optimizer:5741 GUARD_OFF (include_dhw=False skips dhw tank)
+    o_t = opt.HeatPumpOptimizer(m_rad, opt.OptimizationConfig())
+    with mock.patch.object(opt, "_capped_value", side_effect=lambda v, c, s: (_ for _ in ()).throw(AssertionError("dhw")) if s == "dhw" else v):
+        try:
+            o_t._deferred_energy_cost(st_z, st_z, np.array([1.0]), np.array([0.0]), include_dhw=False)
+            dhw_skip = True
+        except AssertionError:
+            dhw_skip = False
+    out["optimizer._deferred_energy_cost include_dhw=False"] = dhw_skip
+    # coordinator:3506 GUARD_OFF (one_store=True returns {})
+    c_sw = NS(_thermal_params=tm.ThermalParameters(dhw_enabled=True, one_store=True), _prices=[1.0])
+    out["coordinator._dhw_setpoint_sweep one_store"] = cm.HeatPumpOptimizerCoordinator._dhw_setpoint_sweep(c_sw, 1.0) == {}
     return out
 
 if __name__ == "__main__":
