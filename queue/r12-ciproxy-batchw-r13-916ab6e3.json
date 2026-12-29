@@ -1,0 +1,18 @@
+{
+  "id": "r12-ciproxy-batchw-r13-916ab6e3",
+  "kind": "ci-runner",
+  "role": "ci-runner",
+  "model": "helium",
+  "priority": 2,
+  "topic": "r12-ciproxy-batchw-r13-916ab6e3",
+  "pr": null,
+  "ref": "refs/heads/handoff/r12-batch-w-r13-verified",
+  "head": "916ab6e31d6d43364d4d0afc14a4695f33e19499",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-batchw-r13-916ab6e3.md",
+  "prompt": "Stamp 4 Batch W + R13 Readiness (916ab6e31d6d43364d4d0afc14a4695f33e19499) Xeon full verification including tests/entities.py (validating the 5 new R12 described houses in bundles.json!). Checkout origin/handoff/r12-batch-w-r13-verified. Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub. Run: (1) python3 tools/audit/check_scopes.py --repo . (2) node tools/policy/policy_lint.mjs && node tools/policy/brief_lint.mjs (3) python3 tools/audit/fold_ledger.py check (4) python3 tools/audit/seat/loop_ledger.py --require-recorded --round 12 (5) python3 tests/closure.py selftest && python3 tests/closure.py no-copies (6) python3 tests/structure.py (7) python3 tests/entities.py. Publish CI-RECEIPT.md to refs/heads/probe/ci-batchw-916ab6e3.",
+  "return_refs": [
+    "refs/heads/probe/ci-batchw-916ab6e3"
+  ],
+  "created_at": "2026-12-29T17:24:20Z"
+}

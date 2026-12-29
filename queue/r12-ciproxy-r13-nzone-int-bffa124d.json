@@ -1,0 +1,18 @@
+{
+  "id": "r12-ciproxy-r13-nzone-int-bffa124d",
+  "kind": "ci-runner",
+  "role": "ci-runner",
+  "model": "helium",
+  "priority": 3,
+  "topic": "r12-ciproxy-r13-nzone-int-bffa124d",
+  "pr": null,
+  "ref": "refs/heads/handoff/r13-nzone-integrated-v1",
+  "head": "bffa124db3",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-ciproxy-r13-nzone-int-bffa124d.md",
+  "prompt": "Verify newly integrated Round 13 True N-Zone prototype (origin/handoff/r13-nzone-integrated-v1 @ bffa124db3) before pre-closeout archival. Checkout origin/handoff/r13-nzone-integrated-v1. Export TMPDIR=/var/tmp OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub. Run: (1) python3 tests/structure.py (2) python3 tests/typing_ruler.py --mypy (3) python3 tests/guard_pins.py (4) python3 tests/features_model.py (5) python3 tests/optimality.py. Publish CI-RECEIPT.md with exact rc and pass counts to refs/heads/probe/ci-r13-nzone-bffa124d.",
+  "return_refs": [
+    "refs/heads/probe/ci-r13-nzone-bffa124d"
+  ],
+  "created_at": "2026-12-29T17:24:20Z"
+}
