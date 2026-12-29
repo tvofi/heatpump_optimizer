@@ -1,0 +1,15 @@
+{
+  "id": "r12-pins-batche-c487dd0e",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-pins-batche-c487dd0e",
+  "pr": null,
+  "head": "c487dd0e98505e88eef54a8cd1319c60051a386d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-pins-batche-c487dd0e.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-pins-batche-c487dd0e",
+    "refs/heads/handoff-body/r12-pins-batche-c487dd0e"
+  ],
+  "created_at": "2026-12-29T10:10:54Z"
+}
