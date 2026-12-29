@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-29T12:47:55Z",
+  "updated_at": "2026-12-29T12:50:08Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-pins-slowdev-fast",
     "r12-pins-i2-r9-fast"
   ],
-  "load_avg": "6.40",
-  "mem_free_mb": 13911,
-  "note": "3/3 fresh jobs active"
+  "load_avg": "4.59",
+  "mem_free_mb": 14337,
+  "note": "polling tick 2"
 }
