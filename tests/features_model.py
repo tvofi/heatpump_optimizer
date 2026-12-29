@@ -1449,10 +1449,8 @@ R.check(
     f"p12={_hy_stiff_outp[3]:.3f} ref={_hy_ref_t:.3f} clip={float(_hy_clip2[0]+_hy_clip2[1]):.3f} par={_hy_par_diff}",
 )
 
-# The single-zone step's balance: emitter heat is the store's share plus the
-# source's (invariant iii), and the tank pays only its share; at equilibrium
-# (thermal_power == q_buf_loss) with the tank at the return, the source carries
-# the whole curve delivery and the tank stays put.
+# Single-zone balance (invariant iii): emitter heat is store plus source share.
+# At equilibrium with tank at return, the source carries the curve delivery.
 _hy_p = _hy_params(False)
 _hy_flow = _hy_vs.valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p))
 _hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
