@@ -1,8 +1,7 @@
 {
   "job_id": "r12-post1500-p0-pin-4952-r9g-m01of12",
-  "state": "failed",
-  "requeue": true,
+  "state": "claimed",
   "worker": "cloud-6",
-  "updated_at": "2026-12-29T09:15:46Z",
-  "note": "sandbox time allowance exhausted at 23:12Z; requeued"
+  "updated_at": "2026-12-29T09:17:01Z",
+  "note": "claimed"
 }
