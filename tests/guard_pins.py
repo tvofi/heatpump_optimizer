@@ -9027,6 +9027,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_slow_device_exact4_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_slow_device_last8_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -12955,6 +12957,43 @@ def _r12_slow_device_exact4_pins() -> dict[str, bool]:
         "r12-sd-exact4 work 317 ask == 5.0 exact": w317_ok,
         "r12-sd-exact4 dhw_charges 761 room == trial kept": float(s_761_eq[1]) == 0.4,
         "r12-sd-exact4 dhw_charges 764 left == short + 1e-3 accepted": float(s_764_eq[0]) == 1.0,
+    }
+
+
+def _r12_slow_device_last8_pins() -> dict[str, bool]:
+    """Exact boundary pins for work:269 (slab mass/transfer > 0) and dhw_charges:764 (sum(left) < sum(short) - 1e-3)."""
+    import math
+    from types import SimpleNamespace
+    import numpy as np
+    from heatpump_optimizer import dhw_charges, work
+
+    # Bypass ThermalParameters.__post_init__ so g_real retains slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=1.0
+    g_zero_m = SimpleNamespace(slab_mass_kwh_per_k=0.0, slab_transfer_kw_per_k=1.0)
+    g_zero_u = SimpleNamespace(slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=0.0)
+    g_real = SimpleNamespace(slab_mass_kwh_per_k=2.0, slab_transfer_kw_per_k=1.0)
+    loss = 0.05
+    expected_269 = 2.0 * -math.expm1(-2.25 * loss / 10.0)
+    p_zm = SimpleNamespace(zone_groups=(g_zero_m, g_real), house_heat_loss_base=loss, house_heat_loss_scale=1.0, envelope_thermal_mass=10.0)
+    p_zu = SimpleNamespace(zone_groups=(g_zero_u, g_real), house_heat_loss_base=loss, house_heat_loss_scale=1.0, envelope_thermal_mass=10.0)
+    w269_ok = (
+        math.isclose(work.reserve_k(p_zm, 15.0), expected_269, rel_tol=0.0, abs_tol=1e-12)
+        and math.isclose(work.reserve_k(p_zu, 15.0), expected_269, rel_tol=0.0, abs_tol=1e-12)
+    )
+
+    # Exact IEEE 754 boundary: short = [1.0, 0, 0, 0], left = [1.0 - 1e-3, 0, 0, 0]
+    # float(np.sum(left)) == float(np.sum(short)) - 1e-3 bit-for-bit => `<` is False, `<=` is True
+    s_sum_exact = dhw_charges.hold_to_the_hour(
+        np.zeros(4),
+        lambda p_: np.array([0.0, float(p_[0]) * 1e-3, 5.0, 5.0, 5.0]),
+        np.array([1.0, 0.0, 0.0, 0.0]),
+        np.full(4, 10.0),
+        1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
+    )
+    dc764_ok = float(s_sum_exact[0]) == 0.0
+
+    return {
+        "r12-sd-last8 work 269 slab_mass/transfer > 0 excludes zero": w269_ok,
+        "r12-sd-last8 dhw_charges 764 sum(left) == sum(short) - 1e-3 rejected": dc764_ok,
     }
 
 if __name__ == "__main__":
