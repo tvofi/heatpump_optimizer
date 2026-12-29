@@ -1,7 +1,10 @@
 {
   "job_id": "r12-xeon-batche-all-c487dd0e",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-29T10:33:44Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/probe/ci-batche-xeon-all-c487dd0e"
+  ],
+  "updated_at": "2026-12-29T10:53:21Z",
+  "note": "DRIFT-CAPTURED: env_drift.py --all captured 2 unclaimed (config_flow, dhw_cold_tank), 1 stale fixture (config_flow), 1 stale claim (start_below_band), 8 may-drift moves"
 }
