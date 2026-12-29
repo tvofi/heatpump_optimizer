@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:read_zone_emitters RETURN_DEL 2ed1fb36",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return tuple(zones), tuple(dict.fromkeys(unknown))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
