@@ -148,7 +148,7 @@ def _tank_hours(
     return kept & np.array([at.timestamp() >= start and _asked(params, plan, at) for at in when])
 
 
-def _power(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:
+def _power_series(at: Mapping[str, Sequence[Any]]) -> np.ndarray | None:
     """The meter in kW, NaN where unread; None without one."""
     read = [None if state is None else state_power_kw(state, sign="positive") for state in at.get("power", ())]
     return np.array([np.nan if value is None else value for value in read]) if read else None
@@ -206,7 +206,7 @@ def _evidence(
     return Evidence(
         c={role: np.array([_temperature(key, state) for state in at[role]]) for key, role in ROLES.items() if role in at},
         entity=entity,
-        kw=_power(at),
+        kw=_power_series(at),
         hot_water=hot_water, cooling=cooling,
         heater=heater, heater_unseen=unseen,
         heater_metered={const.HEATER_ON_METER_YES: True, const.HEATER_ON_METER_NO: False}.get(str(config.get(const.CONF_HEATER_ON_POWER_METER))),

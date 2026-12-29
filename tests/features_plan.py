@@ -38,7 +38,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
+from harness import with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -93,9 +93,8 @@ def _br_slab_now(hours):
     async def replay(_coord, since, _label, _heat):
         return _br_replace(_br_start, slab_temperature=30.0 + since.dt_h)
 
-    with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's"):
-        return _br_at_noon(lambda: _br_co._propagated_slab(
-            coord, _br_start, None if hours is None else _br_min(-60.0 * hours)))
+    with _BrSwap(_br_co, _open_loop_plan_value=lambda *_args: "the plan's"), _BrSwap(LEARNERS_CODE, _replay_interval=replay):
+        return _br_at_noon(lambda: learners_of(coord)._propagated_slab(_br_start, None if hours is None else _br_min(-60.0 * hours)))
 
 
 _br_table("the slab is carried over an interval of up to an hour and a half, that one included, and read off the plan over none or a longer one",
@@ -109,20 +108,17 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
     coord = _br_coord("taught")
     coord._ctx._thermal_params.two_zone_enabled = probe
     coord._ctx = _br_replace(coord._ctx, _current_state=_br_replace(_br_start, lower_floor_temperature=20.0 + off))
-    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
+    learners_of(coord).splits[_br_zl.LOWER] = _br_zl.Split(1.0, 0) if was is None else was
     coord._learner_freezes = SimpleNamespace(note_freeze=lambda *args: notes.append(args))
-    coord._async_save_thermal_learning = lambda: _br_answer(saves.append(1))
+    learners_of(coord).async_save = lambda: _br_answer(saves.append(1))
     began = _br_replace(_br_start, lower_floor_temperature=21.0, outdoor_temperature=out)
     span = SimpleNamespace(state=began, dt_h=0.5, power=1.0, start=_br_min(-30), end=_R9F13_NOW)
     zones = _br_zl.split_zones(_br_two, _br_probe) if probe else ()
-    with _BrSwap(_br_co, _replay_gate=lambda *_args: (None, clean, frozen, fold),
-                 _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None),
-                 learner_room_unread=lambda *_args: None), \
-            _BrSwap(_br_co.learning_freeze, space_evidence=lambda *_args, **_kw: None), \
+    with _BrSwap(LEARNERS_CODE, _replay_gate=lambda *_args: (None, clean, frozen, fold), _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None), space_evidence=lambda *_args, **_kw: None, learner_room_unread=lambda *_args: None), \
             _BrSwap(_br_co.zone_learning, split_zones=lambda *_args: zones), \
             _BrSwap(coord, _learning_frozen=lambda *_args, **_kw: None):
-        answer = _br_at_noon(lambda: _br_co._async_learn_splits(coord, span))
-    held = coord._splits[_br_zl.LOWER]
+        answer = _br_at_noon(lambda: learners_of(coord)._async_learn_splits(span))
+    held = learners_of(coord).splits[_br_zl.LOWER]
     way = "warmer than expected: less loss" if held.ratio < 1.0 else "cooler than expected: more loss" if held.ratio > 1.0 else "as it was"
     return answer, held.samples, way, len(saves), notes
 
@@ -143,8 +139,8 @@ _br_table("the lower floor's loss follows its own temperature, and only an inter
 
 def _br_applied(ratio):
     coord = _br_coord("applied")
-    _br_co._apply_split(coord, _br_zl.LOWER, _br_zl.Split(ratio, 3))
-    held = coord._splits[_br_zl.LOWER]
+    learners_of(coord)._apply_split(_br_zl.LOWER, _br_zl.Split(ratio, 3))
+    held = learners_of(coord).splits[_br_zl.LOWER]
     return held.ratio, held.samples, _br_co._ctx_of(coord)._thermal_params.lower_floor_loss_ratio
 
 
@@ -155,7 +151,7 @@ _br_table("a learned ratio is held and planned with inside its bounds, and one t
 
 def _br_learned(samples):
     coord = _br_coord("learned")
-    coord._splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
+    learners_of(coord).splits[_br_zl.LOWER] = _br_zl.Split(1.2, samples)
     view = _br_at_noon(lambda: coord._learning_view())
     return view["lower_floor_loss_ratio"], view["lower_floor_loss_samples"], view["lower_floor_loss_learned"]
 
@@ -1512,8 +1508,9 @@ R.check(
 )
 
 
-# D17-s2-02: a live outdoor sensor plans the current hour; later hours stay
-# forecast, and with no live reading the forecast is the whole series.
+# D17-s2-02 / #4934: a live outdoor sensor plans the current hour; the next
+# hour decays exponentially from step 0 toward forecast (tau=OUTDOOR_ANCHOR_TAU_HOURS),
+# decay_hours=0.0 leaves later hours forecast, and with no live reading the forecast is unchanged.
 def _ifr_outdoor(reading):
     c = _ifr_coord()
     c._weather_forecast = [dict(r, temperature=-5.0) for r in _ifr_rows(-1)]
@@ -1528,13 +1525,24 @@ def _ifr_outdoor(reading):
     return out[0], out[3], out[4]
 
 
+import math as _ifr_math  # noqa: E402
+from heatpump_optimizer import plan_step as _ifr_ps  # noqa: E402
 _ifr_out_live = _ifr_outdoor("-25.0")
 _ifr_out_none = _ifr_outdoor(None)
+_ifr_hr = _ifr_now.astimezone().replace(minute=0, second=0, microsecond=0)
+_ifr_no_decay = _ifr_ps.hold_current_hour(
+    [-5.0] * 5, [_ifr_hr + timedelta(minutes=15 * i) for i in range(5)], -25.0, decay_hours=0.0
+)
+_ifr_exp_h1 = -5.0 + (-25.0 - (-5.0)) * _ifr_math.exp(-1.0 / _ifr_ps.OUTDOOR_ANCHOR_TAU_HOURS)
 R.check(
-    "a live outdoor sensor plans the current hour, the next hour stays "
-    "forecast (D17-s2-02)",
-    _ifr_out_live == (-25.0, -25.0, -5.0) and _ifr_out_none == (-5.0, -5.0, -5.0),
-    f"live {_ifr_out_live}, none {_ifr_out_none}",
+    "a live outdoor sensor plans the current hour, the next hour decays toward "
+    "forecast (D17-s2-02 / #4934)",
+    _ifr_out_live[:2] == (-25.0, -25.0)
+    and -25.0 < _ifr_out_live[2] < -5.0
+    and abs(_ifr_out_live[2] - _ifr_exp_h1) < 1e-12
+    and _ifr_out_none == (-5.0, -5.0, -5.0)
+    and _ifr_no_decay == [-25.0, -25.0, -25.0, -25.0, -5.0],
+    f"live {_ifr_out_live}, exp_h1 {_ifr_exp_h1}, none {_ifr_out_none}, no_decay {_ifr_no_decay}",
 )
 
 # The covering row's edges: no rows, untimestamped rows (positional), before
@@ -1619,7 +1627,7 @@ def _rb_freq(attrs=True, **extra):
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(FREQ_MIN_SAMPLES + 1):
-        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+        learners_of(c).freq_map.observe(45.0, 2.0, 20.0, 120.0)
     c._freq_last_write = None
     return c
 
@@ -1663,7 +1671,7 @@ R.check(
 _rb_cl = {}
 for _rb_ans in (130.0, 60.0):
     _rb_c = _rb_freq(attrs=False, compressor_freq_min_hz=20.0, compressor_freq_max_hz=100.0)
-    _rb_c._freq_map.recommend = lambda *_a, _v=_rb_ans: _v
+    learners_of(_rb_c).freq_map.recommend = lambda *_a, _v=_rb_ans: _v
     _rb_asyncio.run(_rb_c._command_frequency())
     _rb_cl[_rb_ans] = _rb_sent(_rb_c)
 R.check(
@@ -3580,7 +3588,7 @@ R.check(
 # it as off its ask; the same fold with no learned approach does not.
 def _sa_cop(c):
     c._measured_power = 1.2
-    return c._fold_measured_cop(c._accuracy.draw)
+    return learners_of(c)._fold_cop(c._accuracy.draw)
 
 
 _sa_cop1, _sa_cop0 = _sa_cop(_sa_c1), _sa_cop(_sa_c0)
@@ -4659,7 +4667,7 @@ _cc_env_host = SimpleNamespace(
     _capacity_envelope={b: (0.5, 10_000) for b in range(-20, 20)},
 )
 _cc_env_row = _cc_golden.make(param_overrides={"min_electrical_power": _CC_PMIN, "max_electrical_power": _CC_PMAX})
-_cc_env_caps = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
+_cc_env_caps = Coord._capacity_caps(with_learners(_cc_env_host), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
 _cc_holds(_cc_solve(_cc_env_caps), "envelope-sourced (_capacity_caps on its floor)")
 
 # The modulation and floor axes: a pump that can duty-cycle, or whose floor is
@@ -4807,8 +4815,8 @@ R.check(
 from heatpump_optimizer import dhw_charges as _cf_dch  # noqa: E402
 from heatpump_optimizer.plan_step import plan_step_start as _cf_pss  # noqa: E402
 
-_cf_env_floor = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, _CC_PMIN)
-_cf_env_high = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, 5.0)
+_cf_env_floor = Coord._capacity_caps(with_learners(_cc_env_host), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, _CC_PMIN)
+_cf_env_high = Coord._capacity_caps(with_learners(_cc_env_host), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, 5.0)
 R.check(
     "clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate "
     "(2.1) with no floor handed in, and a floor over nameplate caps nothing",
@@ -4818,10 +4826,10 @@ R.check(
     f"none={None if _cc_env_caps is None else float(_cc_env_caps.min())} high={_cf_env_high}",
 )
 # A small nameplate (1.5 kW) with no floor handed in: the envelope keeps 0.6 of it, 0.9 kW.
-_cf_env_small = Coord._capacity_caps(SimpleNamespace(
+_cf_env_small = Coord._capacity_caps(with_learners(SimpleNamespace(
     _config=SimpleNamespace(capacity_curve_enabled=True), _current_state=_cc_env_host._current_state,
     _thermal_params=SimpleNamespace(max_electrical_power=1.5, charge_offset_space_k=0.0, pump_max_outlet_c=None),
-    _capacity_envelope=_cc_env_host._capacity_envelope), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
+    _capacity_envelope=learners_of(_cc_env_host).capacity_envelope)), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
 R.check(
     "clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)",
     _cf_env_small is not None and abs(float(_cf_env_small.min()) - 0.9) < 1e-9,
@@ -4849,7 +4857,7 @@ def _cf_coord(modulation):
     coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
                                 "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
     coord._solar_radiation_forecast = [0.0] * 48
-    coord._capacity_envelope = {b: [0.1, 10] for b in range(-20, 20)}
+    learners_of(coord).capacity_envelope = {b: [0.1, 10] for b in range(-20, 20)}
     now = _sa_dt.now()
     return coord._solve_record(_cf_pss(now), coord._forecast_arrays(now)).inputs.limits.power_caps_extra
 
@@ -5558,14 +5566,20 @@ _CL_BAND_CASES = (
     ("weekday empty day", {"day_start_hour": 22, "day_end_hour": 6}, ("day_window_empty", {"start": "22", "end": "6"})),
     ("weekday day outside", {"comfort_temp_day": 23.5},
      ("day_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
-    ("weekday night outside", {"comfort_temp_night": 18.0, "min_temperature": 18.5, "target_temperature": 21.0},
-     ("night_outside_band", {"value": "18", "minimum": "18.5", "maximum": "23"})),
+    ("weekday night below limit", {"comfort_temp_night": 18.0},
+     ("night_below_limit", {"night": "18", "limit": "18.5"})),
+    # Over the maximum the day is over it too and leads, so this is what a
+    # service raises when only the night is newly over it.
+    ("weekday night outside", {"comfort_temp_day": 23.5, "comfort_temp_night": 23.5},
+     ("night_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
     ("weekend pair", _cl_wk, ("night_above_day", {"night": "26", "day": "25"})),
     ("holiday pair", _cl_hol, ("day_outside_band", {"value": "24", "minimum": "19", "maximum": "23"})),
 )
 _cl_band_bad, _cl_band_counts = [], {}
 for _cl_label, _cl_upd, (_cl_var, _cl_nums) in _CL_BAND_CASES:
     _cl_found = _cl_band.violations(_cl_upd, _CL_BASE)
+    if _cl_label == "weekday night outside":
+        _cl_found = [v for v in _cl_found if v.field == "comfort_temp_night"]
     _cl_ph = _cl_band.numbers(_cl_found)
     _cl_band_counts[_cl_label] = len(_cl_found)
     _cl_want = {**_cl_nums, "count": str(len(_cl_found))}
@@ -5583,7 +5597,7 @@ R.check(
     "both families with digits and the count; the log message keeps every finding (#3798)",
     not _cl_band_bad and {c[2][0] for c in _CL_BAND_CASES} == {
         "min_above_target", "max_below_target", "night_above_day", "day_window_empty", "day_outside_band",
-        "night_outside_band"}
+        "night_outside_band", "night_below_limit"}
     and _cl_band_counts["weekend pair"] == 4
     and _cl_band.describe(_cl_band.violations(_cl_wk, _CL_BASE)).count("; ") == 3,
     f"{_cl_band_bad} counts {_cl_band_counts}",
@@ -9946,8 +9960,8 @@ async def _r12sc_offloop_copies():
     try:
         st = _r12sc_TS(room_temperature=21.0, slab_temperature=26.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
         now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
-        iv = _r12sc_cm.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
-        await _r12sc_cm._replay_interval(coord, iv, "test", None)
+        iv = LEARNERS_CODE.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
+        await learners_of(coord)._replay_interval(iv, "test", None)
         await _r12sc_cm._hybrid_replayed(coord, iv, object(), None)
         est = _r12sc_cm._recovery_off_loop(hass, coord._thermal_model, st)
         await est(21.0)
@@ -10129,8 +10143,8 @@ from heatpump_optimizer import solve_gate as _wm_gate  # noqa: E402
 
 _WM_STATES = {
     "home": None,
-    "away": _MtAway(active=True, target_temperature=16.0, setback_temperature=16.0),
-    "back in 6 h": _MtAway(active=True, target_temperature=16.0, setback_temperature=16.0, return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
+    "away": _MtAway(active=True, target_temperature=16.0),
+    "back in 6 h": _MtAway(active=True, target_temperature=16.0, return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
 }
 
 
@@ -10674,7 +10688,7 @@ def _aw_return(attributes):
     state = asyncio.run(_ec_away.resolve(
         _ec_away.AwayConfig(presence_entity="calendar.trip"),
         now=datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc), presence_raw="on",
-        presence_attributes=attributes, return_raw=None, comfort_at=lambda _at: 21.0,
+        presence_attributes=attributes, return_raw=None, comfort_temp=21.0,
         estimate_recovery=_aw_recovery))
     return None if state.return_time is None else state.return_time.day
 
@@ -10909,7 +10923,7 @@ def _rs_warnings(stopping):
     coord, records = Coord(FakeHass(), _rs_Entry(data={})), []
     coord.hass.data[_rs_sg.WORKER_STOPPING] = stopping
     start = _rs_dt(2026, 1, 5, 6, tzinfo=_rs_tz.utc)
-    interval = _rs_cm.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
+    interval = LEARNERS_CODE.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
 
     async def _dead(*_a):  # the worker, and without the mark the executor it degrades to
         raise _rs_Unavailable("process worker exited rc=None: write to closed file")
@@ -10920,7 +10934,7 @@ def _rs_warnings(stopping):
     _rs_logging.getLogger("heatpump_optimizer").addHandler(handler)
     try:
         with _rs_mock.patch.object(_rs_cm, "_await_process", _dead):
-            got = [_rs_asyncio.run(_rs_cm._replay_interval(coord, interval, "House", None)) for _ in range(2)]
+            got = [_rs_asyncio.run(learners_of(coord)._replay_interval(interval, "House", None)) for _ in range(2)]
     finally:
         _rs_logging.getLogger("heatpump_optimizer").removeHandler(handler)
     return got, records
@@ -11382,11 +11396,20 @@ _cbs_tail = {(c, sign): _cbs_tied(sign, (c, (0.5, 1.5), 55.0)) for c in (21.2, 2
 R.check("a combi store is not heated on to the day's end: no late heat, the lower objective and no miss in four cells, whichever way the processor orders equal prices",
         all(_cbs_late(r) < 0.05 and r.objective_value < 40.0 and r.predicted_cost < 31.0 and r.dhw_breach_cost == 0.0 for r in _cbs_tail.values()),
         repr({k: (round(_cbs_late(r), 2), round(r.objective_value, 2), round(r.predicted_cost, 2)) for k, r in _cbs_tail.items()}))
-_cbs_big = _cbs_tied(1, (23.0, (0.5, 1.5), 55.0), volume=1000.0)
+_cbs_big = [_cbs_tied(sign, (23.0, (0.5, 1.5), 55.0), volume=1000.0) for sign in (1, -1)]
 # A plan of 41.4 at 27.9 SEK exists here and no arm finds it. Main ships 42.8 to 43.7 at 28.3 to 29.2 SEK and leaves hot water out.
 R.check("nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK",
-        _cbs_late(_cbs_big) < 0.05 and _cbs_big.objective_value < 44.0 and _cbs_big.predicted_cost < 30.5 and _cbs_big.dhw_breach_cost == 0.0,
-        repr((_cbs_big.objective_value, _cbs_big.predicted_cost)))
+        all(_cbs_late(r) < 0.05 and r.objective_value < 44.0 and r.predicted_cost < 30.5 and r.dhw_breach_cost == 0.0 for r in _cbs_big),
+        repr([(r.objective_value, r.predicted_cost, r.dhw_breach_cost) for r in _cbs_big]))
+_cbs_rc = []
+for _cbs_step in (0.1, 0.0):
+    _cbs_n = [0]
+    _cbs_sp_out, *_ = _cbs_dc.combi_shortfall_steps(
+        lambda d, s, **k: (_cbs_n.__setitem__(0, _cbs_n[0] + 1), (s + _cbs_step, "optimal", 0.0))[1], None, "arm",
+        (np.zeros(2), np.zeros(2), "optimal"), (1.0, 100.0, 2), (lambda s, d: float(s[0]) < 0.75, lambda s, d: (s, d, s)))
+    _cbs_rc.append((_cbs_n[0], round(float(_cbs_sp_out[0]), 2)))
+R.check("the combi shortfall recenter keeps stepping past two rounds until the store clears, and stops once the plan stops moving",
+        _cbs_rc == [(8, 0.8), (3, 0.0)], repr(_cbs_rc))
 
 _cbs_hot, _cbs_sp = np.array([2.0, 2.0, 0.0, 0.0]), np.array([1.0, 1.0, 3.0, 4.0])
 
@@ -11607,7 +11630,7 @@ from heatpump_optimizer import away as _nz_away, price_tiles as _nz_tiles, whati
 from heatpump_optimizer.zone_groups import ZoneGroupSpec as _NzSpec, serialize_zone_groups as _nz_stored  # noqa: E402
 
 _NZ_DAY = datetime(2026, 12, 24)  # a Thursday
-_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0)
+_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0)
 _NZ_TANK = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0)
 _NZ_HOLIDAY = {"holiday_dates": frozenset({_NZ_DAY.date()}), "holiday_comfort_day": 17.0, "holiday_comfort_night": 16.0}
 _NZ_GROUPS = {
@@ -12344,7 +12367,7 @@ R.check(
 
 # A return from away inside the plan, at step 4 of 8: each group's figures stand twice.
 _nz_return = _nz_away.AwayState(
-    active=True, target_temperature=16.0, setback_temperature=16.0, return_time=_nz_noon + timedelta(hours=2), hours_until_return=2.0)
+    active=True, target_temperature=16.0, return_time=_nz_noon + timedelta(hours=2), hours_until_return=2.0)
 
 
 def _nz_halves(base=_nz_k4, model=_nz_k4_opt.model, widen=()):
@@ -13437,5 +13460,307 @@ for _sm_name, _sm_extra, _sm_moving in (
     R.check(f"the cycle's end publishes every key as a full build of that moment gives it ({_sm_name})",
             _sm_wrong == [[], []] and all(end.get(k) for *_, end, _full in _sm_cycles
                                           for k in ("insight", "battery", "energy_totals_counting_since", "currency")), str(_sm_wrong))
+
+R.section("one frame around both solve paths (R12-MOVE-M6-SOLVE-FRAME)")
+# Both paths take their shared steps from ``_framed``. The steps are counted in the source, and what crosses
+# the frame is read off real solves: a path that hands on another load, or a frame that drops one, moves a
+# figure below. A learned approach is what tells the draw received from the draw shipped.
+import ast as _fr_ast  # noqa: E402
+from collections import Counter as _FrCounter  # noqa: E402
+from pathlib import Path as _FrPath  # noqa: E402
+
+_FR_STEPS = {
+    "_compute_baseline_power", "_settle_horizon", "_planned_fuel_sek", "_solve_objectives",
+    "_anticipatory_weights", "_build_result",
+}
+
+
+def _fr_sites(source):
+    """Each shared step's call sites, and where the saving is worked out; the reference day is no solve path."""
+    found = _FrCounter()
+    for fn in _fr_ast.walk(_fr_ast.parse(source)):
+        if isinstance(fn, _fr_ast.FunctionDef) and fn.name != "reference_day":
+            for node in _fr_ast.walk(fn):
+                if isinstance(node, _fr_ast.Call):
+                    found[getattr(node.func, "attr", getattr(node.func, "id", None))] += 1
+                elif isinstance(node, _fr_ast.Assign) and isinstance(node.targets[0], _fr_ast.Name) and node.targets[0].id == "savings":
+                    found["savings"] += 1
+    return {step: found[step] for step in sorted(_FR_STEPS | {"savings"})}
+
+
+_fr_counted = _fr_sites(_FrPath(_dsp_om.__file__).read_text(encoding="utf-8"))
+R.check(
+    "each step the two solve paths share has one call site; a step that is not found reads 0 and fails too",
+    set(_fr_counted.values()) == {1}, repr(_fr_counted))
+
+
+def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
+    """One solve of a cold winter morning, and what each step of it was handed (``got``) and gave (``gave``)."""
+    hot = params.get("dhw_enabled", False)
+    plant = _dsp_om.ThermalParameters.from_config(_un_house(dhw=hot))
+    for key, value in {"dhw_enabled": hot, **params}.items():
+        setattr(plant, key, value)
+    opt = _DspOpt(_dsp_om.ThermalModel(plant), _DspCfg(horizon_hours=8, time_step_minutes=15))
+    n, begins, got, gave = opt.config.n_steps, datetime(2026, 1, 10, tzinfo=UTC), {}, {}
+    out, wind, rain, sun = (np.asarray(series, dtype=float)[:n] for series in _un_weather("winter_cold", begins))
+    inputs = solve_inputs(
+        initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+                                           **{"buffer_tank_temperature": 40.0, "dhw_temperature": 50.0, **(state or {})}),
+        prices=np.asarray(_un_prices("winter_typical", begins), dtype=float)[:n], outdoor_temps=out, wind_speeds=wind,
+        precipitation=rain, solar_radiation=sun, start_time=begins, dhw_blocked=blocked)
+    if approach:
+        inputs = replace(inputs, approach=_dsp_om.runs.Approach(
+            entry=np.full(8, 3.0), ramp=np.zeros(0), age_h=0.0, bin_h=0.25))
+    if fuel:
+        inputs = replace(inputs, forecast=replace(
+            inputs.forecast, second_source=_dsp_om.SecondSource(capacity_kw=np.full(n, 2.0), design_spread_k=5.0),
+            source_cost=np.full(n, 0.02), external_heat_kw=np.full(n, 1.0), fuel_sek_per_kwh={"wood": 0.4}))
+
+    def spied(owner, name):
+        real = getattr(owner, name)
+
+        def call(*args, **kwargs):
+            out = real(*args, **kwargs)
+            got[name], gave[name] = (args, kwargs), out
+            if name == "_shipped_and_received" and args[2] is None:
+                got.setdefault("_shipped_space", []).append((args[1], out[2]))
+            return out
+        return _sa_mk.patch.object(owner, name, call)
+
+    with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), \
+            spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
+            spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
+        return opt.optimize(inputs=inputs), got, gave
+
+
+_FR_COMBI = {**_SA_MOD, "max_electrical_power": 5.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True,
+             "buffer_tank_volume": 504.0, "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_combi_tank_enabled": True,
+             "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0}
+_fr_runs = {
+    "space": _fr_solve({}, approach=True),
+    "space, a fuel beside the pump": _fr_solve({}, fuel=True),
+    "hot water": _fr_solve({"dhw_enabled": True}, approach=True),
+    "hot water, a fuel beside the pump": _fr_solve({"dhw_enabled": True}, fuel=True),
+    "hot water blocked on a cold tank": _fr_solve({"dhw_enabled": True}, state={"dhw_temperature": 15.0}, blocked=True),
+    "combi store": _fr_solve(_FR_COMBI),
+}
+
+
+def _fr_paid(name):
+    """The figures of one solve worked out from the steps' own answers, beside the published ones."""
+    result, got, gave = _fr_runs[name]
+    bill, reference = gave["_solve_objectives"][3], gave["_compute_baseline_power"][0]
+    if "_baseline_dhw_economics" in gave:
+        received, (extra, base, paid, _hot) = got["_baseline_dhw_economics"][0][6], gave["_baseline_dhw_economics"]
+    else:
+        shipped = np.asarray(result.power_schedule)
+        received = next(recv for sent, recv in got["_shipped_space"] if np.array_equal(sent, shipped))
+        extra = 0.0
+        base, paid = float(bill(reference)), float(bill(received))
+    return SimpleNamespace(
+        result=result, got=got, gave=gave, reference=reference, received=received, extra=extra, bill=bill,
+        figures=(paid, base, base - paid - gave["_settle_horizon"] - sum(gave["_planned_fuel_sek"].values())))
+
+
+_fr_all = {name: _fr_paid(name) for name in _fr_runs}
+R.check(
+    "a published bill is the draw as received, the reference's bill is the thermostat's, and the saving is what is "
+    "left of the two after the settlement and the fuels",
+    all((s.result.predicted_cost, s.result.baseline_cost, s.result.predicted_savings) == s.figures for s in _fr_all.values())
+    and all(sum(_fr_all[name].gave["_planned_fuel_sek"].values()) > 0.0 for name in _fr_all if "a fuel" in name),
+    repr({name: (s.result.predicted_cost, s.result.baseline_cost, s.result.predicted_savings, s.figures)
+          for name, s in _fr_all.items()}))
+_fr_space = _fr_all["space"]
+R.check(
+    "the space path bills the draw the house receives, not the one shipped: under a learned approach the two pay "
+    "differently (null: without one, they are the same draw)",
+    _fr_space.result.predicted_cost == float(_fr_space.bill(_fr_space.received))
+    != float(_fr_space.bill(np.asarray(_fr_space.result.power_schedule)))
+    and np.array_equal(_fr_all["space, a fuel beside the pump"].received,
+                       np.asarray(_fr_all["space, a fuel beside the pump"].result.power_schedule)),
+    f"{_fr_space.result.predicted_cost} {_fr_space.bill(np.asarray(_fr_space.result.power_schedule))}")
+R.check(
+    "the published baseline is the thermostat's draw; with hot water it is that and the always-hot tank's",
+    all(np.allclose(s.result.baseline_power_schedule, s.reference + s.extra, atol=1e-9) for s in _fr_all.values())
+    and all(np.any(np.asarray(s.extra) > 0.0) == ("space" not in name) for name, s in _fr_all.items()),
+    repr({name: float(np.sum(s.result.baseline_power_schedule)) for name, s in _fr_all.items()}))
+_fr_ends = {name: (s.got["_settle_horizon"][0], s.got["_settle_horizon"][1].get("dhw_caps")) for name, s in _fr_all.items()}
+R.check(
+    "the settlement is handed the tank's cap where there is a tank, and a reference that ends with it at the setpoint "
+    "without writing that into the baseline's own end",
+    all((caps is None) == ("space" in name) for name, (_a, caps) in _fr_ends.items())
+    and all("dhw" in caps and args[4].dhw_temperature == _fr_runs[name][1]["_solve_objectives"][0][0].model.params.dhw_setpoint
+            for name, (args, caps) in _fr_ends.items() if caps is not None)
+    and all(s.gave["_compute_baseline_power"][1].dhw_temperature != s.got["_settle_horizon"][0][4].dhw_temperature
+            for name, s in _fr_all.items() if "space" not in name),
+    repr({name: (args[4].dhw_temperature, caps) for name, (args, caps) in _fr_ends.items()}))
+_fr_stamped = {name: (s.result.dhw_breach_cost > 0.0, len(s.result.dhw_cop))
+               for name, s in _fr_all.items()}
+R.check(
+    "what the hot-water path alone works out reaches the result: the shortfall of a tank that may not heat, and the "
+    "tank's COP per step",
+    _fr_stamped["hot water"] == (False, 32) and _fr_stamped["hot water blocked on a cold tank"] == (True, 32)
+    and _fr_stamped["space"] == (False, 0), repr(_fr_stamped))
+
+R.section("R12-OWNER-NIGHT-MINIMUM: night_min_offset floor and comfort band")
+from datetime import date as _no_date  # noqa: E402
+from heatpump_optimizer import away as _no_away  # noqa: E402
+from heatpump_optimizer import const as _no_const  # noqa: E402
+
+_NO_DHW = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+# The night floor sits night_min_offset K under min_temperature.
+from heatpump_optimizer import comfort_band as _no_band  # noqa: E402
+
+
+def _no_floors(**stored):
+    cfg = _DspCfg.from_mapping({"min_temperature": 19.0, **stored})
+    return cfg.get_temp_bounds(3.0)[0], cfg.get_temp_bounds(12.0)[0]
+
+
+_no_got = [_no_floors(), _no_floors(night_min_offset=0), _no_floors(night_min_offset=1), _no_floors(night_min_offset=3)]
+R.check(
+    "the night floor is min_temperature less night_min_offset, 0.5 K unset; the day floor is not moved",
+    _no_got == [(18.5, 19.0), (19.0, 19.0), (18.0, 19.0), (16.0, 19.0)],
+    repr(_no_got),
+)
+_no_wide = [
+    _DspCfg(min_temp=m, unwidened_min_temp=u, night_min_offset=off).get_temp_bounds(3.0)[0]
+    for m, u, off in ((15.0, 16.0, 1.0), (16.5, 18.0, 1.0), (15.0, 15.5, 1.0), (15.0, 16.0, 0.0), (15.0, 16.0, 3.0))
+]
+R.check(
+    "a widened night floor stops at the lower of 15 C and the unwidened night floor across offsets",
+    _no_wide == [15.0, 15.5, 14.5, 15.0, 13.0],
+    repr(_no_wide),
+)
+_no_wide_solved = []
+for _no_m, _no_o in ((15.5, 1.0), (17.0, 1.0)):
+    _no_wc = _DspCfg(horizon_hours=1, min_temp=_no_m, night_min_offset=_no_o)
+    _no_wb, _ = _no_away.solve_bands(_no_wc, _NO_DHW, _no_away.AwayState(), (_no_const.ECONOMY_MIN_TEMP_WIDENING,))
+    _no_wide_solved.append(replace(_no_wc, **_no_wb).get_temp_bounds(3.0)[0])
+R.check(
+    "solve_bands widening applies night_min_offset on the unwidened night floor",
+    _no_wide_solved == [14.5, 15.0],
+    repr(_no_wide_solved),
+)
+_no_hol = _DspCfg(
+    horizon_hours=1, min_temp=19.0, night_min_offset=3.0, holiday_comfort_day=18.0, holiday_comfort_night=14.0,
+    holiday_dates=frozenset({_no_date(2026, 12, 25)}),
+)
+_no_hol_night = _no_hol.get_temp_bounds(3.0, when=datetime(2026, 12, 25, 3, 0, tzinfo=UTC))[0]
+R.check(
+    "a holiday setback below the night floor still wins at a 3 K offset",
+    _no_hol_night == 14.0 and _no_hol.get_temp_bounds(3.0)[0] == 16.0,
+    repr(_no_hol_night),
+)
+
+
+def _no_judged(night, key=_no_const.CONF_COMFORT_TEMP_NIGHT, **extra):
+    candidate = {_no_const.CONF_MIN_TEMP: 19.0, key: night, **extra}
+    return _no_band.errors(candidate, {}), _no_band.numbers(_no_band.violations(candidate, {}))
+
+
+_no_night = _no_const.CONF_COMFORT_TEMP_NIGHT
+_no_off = _no_const.CONF_NIGHT_MIN_OFFSET
+_no_under = _no_judged(18.0)
+R.check(
+    "a night temperature under the night limit is night_below_limit, with the night and the limit",
+    _no_under == ({_no_night: "night_below_limit"}, {"night": "18", "limit": "18.5", "count": "1"}),
+    repr(_no_under),
+)
+_no_zero = _no_judged(18.8, **{_no_off: 0})
+R.check(
+    "at offset 0 the night limit is the minimum itself",
+    _no_zero == ({_no_night: "night_below_limit"}, {"night": "18.8", "limit": "19", "count": "1"}),
+    repr(_no_zero),
+)
+_no_between = [_no_judged(18.5)[0], _no_judged(18.8)[0], _no_judged(18.0, **{_no_off: 1.0})[0]]
+R.check(
+    "from the night limit up to the minimum the night temperature is accepted",
+    _no_between == [{}] * 3,
+    repr(_no_between),
+)
+_no_float = _no_judged(18.9, **{_no_off: 0.1})[0]
+R.check(
+    "a night temperature on a limit that rounds in binary (19 - 0.1) is not below it",
+    _no_float == {},
+    repr(_no_float),
+)
+_no_day = _no_judged(18.8, key=_no_const.CONF_COMFORT_TEMP_DAY, **{_no_const.CONF_COMFORT_TEMP_NIGHT: 18.8})[0]
+R.check(
+    "the day temperature under the minimum is refused as before, whatever the night may do",
+    _no_day == {_no_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band"},
+    repr(_no_day),
+)
+_no_over = _no_judged(23.5, **{_no_const.CONF_COMFORT_TEMP_DAY: 23.5})[0]
+R.check(
+    "a night temperature over the maximum is still comfort_outside_band",
+    _no_over == {_no_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band", _no_night: "comfort_outside_band"},
+    repr(_no_over),
+)
+_no_clean = [_no_judged(19.0)[0], _no_judged(16.0, key=_no_const.CONF_HOLIDAY_COMFORT_NIGHT)[0]]
+R.check(
+    "a night on the minimum, and a holiday night under the limit, are no error",
+    _no_clean == [{}, {}],
+    repr(_no_clean),
+)
+
+
+
+# Helpers moved with #4934 from tests/features_model.py
+import math as _oa_math  # noqa: E402
+from datetime import timezone as _oa_tz  # noqa: E402
+from heatpump_optimizer import optimizer as _pl_opt  # noqa: E402
+from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
+from profiles import solve_inputs as _lx_inputs  # noqa: E402
+_lx_start = datetime(2026, 1, 15, tzinfo=_oa_tz.utc)
+R.section("#4934: outdoor forecast anchoring to live thermometer via plan_step.hold_current_hour")
+from heatpump_optimizer import plan_step as _oa_ps  # noqa: E402
+_oa_starts = [_lx_start + timedelta(minutes=15 * i) for i in range(16)]
+_oa_ot = [12.0] * 16
+_oa_same = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 12.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_cold = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 10.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_warm = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 14.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_none = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, None, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_nan = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, float("nan"), decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_short = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts[:6], 10.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS)
+_oa_no_decay = _oa_ps.hold_current_hour(list(_oa_ot), _oa_starts, 10.0)
+R.check("#4934 null control: matching live thermometer or None leaves forecast unchanged; decay_hours=0 keeps later hours raw",
+        _oa_same == _oa_ot and _oa_none == _oa_ot and _oa_no_decay == [10.0] * 4 + [12.0] * 12
+        and all(v == 12.0 for v in _oa_short[6:]) and _oa_short[4] < 12.0 and _oa_nan[4] == 12.0)
+R.check("#4934: 2 K colder live thermometer anchors hour 0 to 10 C and decays exponentially into hours 1+",
+        _oa_cold[:4] == [10.0] * 4
+        and abs(_oa_cold[4] - (12.0 - 2.0 * _oa_math.exp(-1.0 / _oa_ps.OUTDOOR_ANCHOR_TAU_HOURS))) < 1e-12
+        and 10.0 < _oa_cold[4] < _oa_cold[8] < _oa_cold[15] < 12.0
+        and 12.0 < _oa_warm[15] < _oa_warm[8] < 14.0,
+        f"cold={_oa_cold[:10]}")
+
+# Live coordinator._weather_series end-to-end check (the exact path hold_current_hour owns):
+_oa_p = _hm_tm.ThermalParameters.from_config({
+    "target_temperature": 21.0, "min_temperature": 17.0, "max_temperature": 23.0,
+    "heat_pump_max_power": 6.0, "heat_pump_min_power": 1.0,
+    "house_heat_loss_coefficient": 1.0, "dhw_tank_volume": 50.0, "buffer_tank_volume": 200.0,
+})
+_oa_m = _hm_tm.ThermalModel(_oa_p)
+_oa_cfg = _pl_opt.OptimizationConfig(target_temp=21.0, min_temp=17.0, max_temp=23.0)
+_oa_fc_starts = [_lx_start + timedelta(minutes=15 * i) for i in range(96)]
+_oa_fc_raw = [12.0] * 96
+_oa_fc_anchored = np.asarray(_oa_ps.hold_current_hour(_oa_fc_raw, _oa_fc_starts, 10.0, decay_hours=_oa_ps.OUTDOOR_ANCHOR_TAU_HOURS), dtype=float)
+_oa_px = np.concatenate([np.full(24, 1.5), np.full(24, 1.0), np.full(24, 1.8), np.full(24, 1.1)])
+_oa_st_cold = _hm_tm.ThermalState(room_temperature=17.3, slab_temperature=18.5, outdoor_temperature=10.0, buffer_tank_temperature=30.0, dhw_temperature=50.0)
+_oa_r_raw = _pl_opt.HeatPumpOptimizer(_oa_m, _oa_cfg).optimize(inputs=_lx_inputs(
+    initial_state=_oa_st_cold, prices=_oa_px, outdoor_temps=np.asarray(_oa_fc_raw, dtype=float), start_time=_lx_start))
+_oa_r_anc = _pl_opt.HeatPumpOptimizer(_oa_m, _oa_cfg).optimize(inputs=_lx_inputs(
+    initial_state=_oa_st_cold, prices=_oa_px, outdoor_temps=_oa_fc_anchored, start_time=_lx_start))
+_oa_sim_anc = _oa_m.simulate_trajectory_with_dhw(
+    _oa_st_cold, np.asarray(_oa_r_anc.power_schedule[:16]), np.asarray(_oa_r_anc.dhw_power_schedule[:16]),
+    _hm_tm.WeatherSeries(outdoor_temps=np.full(16, 10.0)), step_hours=np.arange(16) / 4.0)[0]
+_oa_sim_raw = _oa_m.simulate_trajectory_with_dhw(
+    _oa_st_cold, np.asarray(_oa_r_raw.power_schedule[:16]), np.asarray(_oa_r_raw.dhw_power_schedule[:16]),
+    _hm_tm.WeatherSeries(outdoor_temps=np.full(16, 10.0)), step_hours=np.arange(16) / 4.0)[0]
+R.check("#4934: anchored forecast plans more near-term heat and keeps light house warmer under real 10 C",
+        float(np.sum(_oa_r_anc.power_schedule[:16])) > float(np.sum(_oa_r_raw.power_schedule[:16]))
+        and float(np.min(_oa_sim_anc)) > float(np.min(_oa_sim_raw)),
+        f"anc_kwh={float(np.sum(_oa_r_anc.power_schedule[:16]))/4:.3f} raw_kwh={float(np.sum(_oa_r_raw.power_schedule[:16]))/4:.3f} min_anc={float(np.min(_oa_sim_anc)):.2f} min_raw={float(np.min(_oa_sim_raw)):.2f}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

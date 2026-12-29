@@ -62,7 +62,7 @@ from .const import (
     HEAT_CURVE_PERSISTENT_BAND_RANGE_K, HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES,
     HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE, HEAT_CURVE_TARGET_KINDS, CONF_ECL110_STATE_TOPIC,
     CONF_ECL110_QOS, CONF_ECL110_RETAIN, CONF_ECL110_DISPLACE_MIN, CONF_ECL110_DISPLACE_MAX,
-    CONF_ECL110_PID_TIME_CONSTANT, CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_COMFORT_TEMP_DAY,
+    CONF_ECL110_PID_TIME_CONSTANT, CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_NIGHT_MIN_OFFSET, CONF_MAX_TEMP, CONF_COMFORT_TEMP_DAY,
     CONF_COMFORT_TEMP_NIGHT, CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND,
     CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND, CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_HOLIDAY_DHW_WINDOWS, CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT,
@@ -138,6 +138,7 @@ from .const import (
     CONF_COMFORT_WEIGHT,
     DEFAULT_TARGET_TEMP,
     DEFAULT_MIN_TEMP,
+    DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_MAX_TEMP,
     DEFAULT_COMFORT_TEMP_DAY,
     DEFAULT_COMFORT_TEMP_NIGHT,
@@ -1697,6 +1698,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- comfort
     _F("comfort", CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP, _number(15, 28, 0.5, '°C', slider=True), required=True, group="band"),
     _F("comfort", CONF_MIN_TEMP, DEFAULT_MIN_TEMP, _number(14, 25, 0.5, '°C', slider=True), required=True, group="band"),
+    _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, 3, 0.1, 'K', slider=True), required=True, group="band"),
     _F("comfort", CONF_MAX_TEMP, DEFAULT_MAX_TEMP, _number(18, 28, 0.5, '°C', slider=True), required=True, group="band"),
     _F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
     _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
@@ -2623,18 +2625,18 @@ def _store_emptied(
     """``flat`` with each field the user emptied at the value its row declares.
 
     Emptied: it had a value, the last form, drawn from ``rendered``, held it, and
-    this submit still shows its row. An entity slot whose switch this submit flips
-    is judged by that form alone: one it held and the submit lacks is cleared, one
-    it did not hold keeps its value. The other slots are ``_clear_absent``'s.
+    this submit still shows its row. A slot whose switch flips is judged by that
+    form; one already cleared in ``rendered`` stays ``None`` while hidden.
     """
     held = {row.key for row in _page_rows(step, rendered)}
     shown = _page_rows(step, {**stored, **flat})
-    flipped = held ^ {row.key for row in shown}
-    slots = {row.key: None if row.key in held else rendered.get(row.key) for row in _OPTION_FIELDS
-             if row.step == step and row.default is _STORED and row.key in flipped}
-    return {**slots, **{row.key: row.default.emptied for row in shown
-                        if row.key in held and isinstance(row.default, _Suggested)
-                        and row.default.emptied not in (_STORED, stored.get(row.key, row.default.fallback))}, **flat}
+    shown_keys = {row.key for row in shown}
+    page_slots = {row.key for row in _OPTION_FIELDS if row.step == step and row.default is _STORED}
+    slots = {k: None if k in held else rendered.get(k) for k in page_slots & (held ^ shown_keys)}
+    cleared = {k: None for k in page_slots - held - shown_keys if rendered.get(k, False) is None and stored.get(k)}
+    emptied = {row.key: row.default.emptied for row in shown if row.key in held and isinstance(row.default, _Suggested)
+               and row.default.emptied not in (_STORED, stored.get(row.key, row.default.fallback))}
+    return {**cleared, **slots, **emptied, **flat}
 
 
 async def _fault_text_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
@@ -3096,6 +3098,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                     {
                         CONF_TARGET_TEMP: DEFAULT_TARGET_TEMP,
                         CONF_MIN_TEMP: DEFAULT_MIN_TEMP,
+                        CONF_NIGHT_MIN_OFFSET: DEFAULT_NIGHT_MIN_OFFSET,
                         CONF_MAX_TEMP: DEFAULT_MAX_TEMP,
                         CONF_COMFORT_TEMP_DAY: DEFAULT_COMFORT_TEMP_DAY,
                         CONF_COMFORT_TEMP_NIGHT: DEFAULT_COMFORT_TEMP_NIGHT,
@@ -3525,6 +3528,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
         self._rendered = {**self._rendered, step_id: current}
+        if step_id in settings_index.LEARNED_PAGES:
+            placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
         return self.async_show_form(
             step_id=step_id,
             errors=errors,

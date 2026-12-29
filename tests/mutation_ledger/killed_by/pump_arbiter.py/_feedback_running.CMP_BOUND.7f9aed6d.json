@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback_running CMP_BOUND 7f9aed6d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`rec.ask_k = wanted if wanted * sent >= 0 and level >= _heating_floor_c(inp)[0] else 0.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

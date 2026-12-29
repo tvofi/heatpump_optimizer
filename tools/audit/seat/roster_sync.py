@@ -206,7 +206,7 @@ def load_prs(repo: str, pr_state: str | None, limit: int) -> tuple[list[PR], str
     else:
         r = subprocess.run(
             ["gh", "pr", "list", "--repo", repo, "--state", "all", "--limit",
-             str(limit), "--json", "number,state,headRefName,mergeCommit"],
+             str(limit), "--json", "number,state,headRefName,mergeCommit,body"],
             capture_output=True, text=True)
         if r.returncode:
             raise Refuse(f"UNREADABLE gh pr list ({repo}): "
@@ -254,8 +254,70 @@ def topic_of(group: dict) -> str:
     return str(group.get("group") or "").lower()
 
 
+WHAT_IT_HOLDS = re.compile(r"(?im)^##\s+What it holds\b[^\n]*\n(.*?)(?=^##\s+|\Z)", re.S)
+
+
+def batch_members_of(body: str) -> list[tuple[str, str]]:
+    """(item, reviewed_sha) rows from batch_build.py's `## What it holds` table."""
+    m = WHAT_IT_HOLDS.search(body or "")
+    if not m:
+        return []
+    rows: list[tuple[str, str]] = []
+    for raw in m.group(1).splitlines():
+        line = raw.strip()
+        if not (line.startswith("|") and line.endswith("|")):
+            continue
+        cells = [c.strip().strip("`").strip() for c in line.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        first = cells[0]
+        if not first or first.lower() in ("item", "group", "member", "pr"):
+            continue
+        if all(set(c) <= set("-: ") for c in cells if c):
+            continue
+        sha = cells[1] if SHA_RE.match(cells[1]) else ""
+        rows.append((first, sha))
+    return rows
+
+
+def resolve_batch_groups(roster: dict, body: str) -> list[str]:
+    """Ordered deduplicated roster group ids named in a batch PR's `## What it holds` table."""
+    members = batch_members_of(body)
+    if not members:
+        return []
+    groups = roster.get("groups", [])
+    by_id = {g["group"]: g for g in groups}
+    by_norm = {roster_lib.norm_group(g["group"]): g["group"] for g in groups}
+    topics = {g["group"]: topic_of(g) for g in groups}
+    found: list[str] = []
+    for item, sha in members:
+        gids: list[str] = []
+        if item in by_id:
+            gids = [item]
+        elif roster_lib.norm_group(item) in by_norm:
+            gids = [by_norm[roster_lib.norm_group(item)]]
+        elif sha:
+            hits = [g["group"] for g in groups
+                    if (c := (g.get("resume") or {}).get("commit") or "")
+                    and (c == sha or c.startswith(sha) or sha.startswith(c))]
+            if len(hits) == 1:
+                gids = hits
+        pr_tok = re.sub(r"^(?:pr-|#)", "", item, flags=re.I)
+        if not gids and pr_tok.isdigit():
+            g = roster_lib.group_for_pr(roster, pr_tok)
+            if g:
+                gids = [g]
+        if not gids:
+            gids = topic_grammar.owner_topic(norm_head(topic_grammar.base(item)), topics)
+        for gid in gids:
+            if gid not in found:
+                found.append(gid)
+    return found
+
+
 def matches(roster: dict, prs: list[PR]) -> dict[str, list[PR]]:
-    """group id -> the pull requests whose normalized head answers for it.
+    """group id -> the pull requests whose normalized head or merged batch
+    `## What it holds` table answers for it.
 
     A head is the longest matching topic's alone: `r10-stale-paths-2` is
     R10-STALE-PATHS-2's, never also R10-STALE-PATHS's, whose topic it only
@@ -266,6 +328,12 @@ def matches(roster: dict, prs: list[PR]) -> dict[str, list[PR]]:
         name = norm_head(pr.head)
         for gid in topic_grammar.owner_topic(name, topics):
             out[gid].append(pr)
+    for pr in prs:
+        if pr.state == MERGED and pr.body:
+            for gid in resolve_batch_groups(roster, pr.body):
+                hits = out.get(gid)
+                if hits is not None and pr not in hits:
+                    hits.append(pr)
     return {gid: sorted(v, key=lambda p: p.number) for gid, v in out.items()}
 
 
@@ -390,7 +458,8 @@ def derive(roster: dict, prs: list[PR], legacy: dict | None = None
         closed, _ = roster_lib.closing_stage(g, "done", legacy or {})
         changes.append(Change(gid, closed, pr.number, pr.merge_commit,
                               stage, pr.state))
-        transitions.append(pr)
+        if pr not in transitions:
+            transitions.append(pr)
     return changes, skips, transitions
 
 
@@ -1662,6 +1731,65 @@ def self_test() -> int:
           unmodelled_sizes(sizes_seen, model))
     check("the size scan covers the tree's rosters at all",
           bool(sizes_seen), sorted(sizes_seen))
+
+    # Batch PR `## What it holds` parsing (R12-OWNER-MERGE-METHODS): feeds each
+    # constituent group through the existing MERGED transition (`closing_stage`,
+    # `pending_carries`, `hold_open` -> `carries-open`, `#2733`), never unconditionally `done`.
+    bsha = "f" * 40
+    batch_body = (
+        "Joined batch.\n\n"
+        "## What it holds\n\n"
+        "| item | reviewed sha | merged by | its body | its verdict |\n"
+        "|---|---|---|---|---|\n"
+        "| r12-clean | `1111111111111111111111111111111111111111` | `aaaa11112222` | hb | v1 |\n"
+        "| R12-CARRY | `2222222222222222222222222222222222222222` | `bbbb11112222` | hb | v2 |\n"
+        "| r12-held | `3333333333333333333333333333333333333333` | `cccc11112222` | hb | v3 |\n"
+        "| r12-def | `4444444444444444444444444444444444444444` | `dddd11112222` | hb | v4 |\n"
+    )
+    b_roster = {"groups": [
+        {"group": "R12-CLEAN", "issues": [901], "carry": [],
+         "resume": {"stage": "in-progress", "branch": "fix/r12-clean", "commit": "1" * 40}},
+        {"group": "R12-CARRY", "issues": [], "carry": ["unmarked carry item"],
+         "resume": {"stage": "review", "branch": "fix/r12-carry", "commit": "2" * 40}},
+        {"group": "R12-HELD", "issues": [902], "carry": [],
+         "resume": {"stage": "in-progress", "branch": "fix/r12-held", "commit": "3" * 40}},
+        {"group": "R12-DEF", "issues": [], "carry": [],
+         "resume": {"stage": "deferred", "branch": "fix/r12-def", "commit": "4" * 40}},
+    ]}
+    b_pr_merged = PR(900, MERGED, "fix/r12-batch-z", bsha, batch_body)
+    b_pr_open = PR(901, OPEN, "fix/r12-batch-z", None, batch_body)
+    # Null control: OPEN batch PR does not close constituent groups
+    o_chg, _, _ = derive(b_roster, [b_pr_open], {})
+    check("batch What-it-holds null: OPEN batch PR makes no stage change", o_chg == [], o_chg)
+    # Merged batch PR: transitions clean -> done, pending carry -> carries-open, deferred -> skipped, transitions deduped
+    b_chg, b_skips, b_trans = derive(b_roster, [b_pr_merged], {})
+    by_g = {c.group: c for c in b_chg}
+    check("batch What-it-holds: clean group transitions to done at batch merge commit",
+          "R12-CLEAN" in by_g and by_g["R12-CLEAN"].stage == "done" and by_g["R12-CLEAN"].merge_commit == bsha,
+          b_chg)
+    pr_roster = {"groups": [{"group": "R12-PRITEM", "issues": [], "carry": [],
+                             "resume": {"stage": "in-progress", "pr": 4812}}]}
+    pr_body_t = "## What it holds\n\n| item | reviewed sha |\n|---|---|\n| pr-4812 | `5555555555555555555555555555555555555555` |\n"
+    check("batch What-it-holds: pr-<N> item resolves via group_for_pr",
+          resolve_batch_groups(pr_roster, pr_body_t) == ["R12-PRITEM"],
+          resolve_batch_groups(pr_roster, pr_body_t))
+    check("batch What-it-holds: pending_carries group transitions to carries-open, never unconditionally done (#2733)",
+          "R12-CARRY" in by_g and by_g["R12-CARRY"].stage == "carries-open", b_chg)
+    check("batch What-it-holds: deferred constituent group stays protected (skipped)",
+          any(s[0] == "R12-DEF" for s in b_skips) and "R12-DEF" not in by_g, (b_skips, b_chg))
+    check("batch What-it-holds: transitions deduplicates the shared batch PR",
+          len(b_trans) == 1 and b_trans[0].number == 900, b_trans)
+    # hold_open over batch changes: R12-HELD owns open #902 -> carries-open; R12-CLEAN's #901 closed -> stays done
+    b_held = hold_open(
+        b_roster, b_chg,
+        lambda proj: carry_audit.Dests(proj, set(), issue_state=lambda i: "closed" if i == 901 else "open"),
+        {},
+    )
+    by_gh = {c.group: c for c in b_held}
+    check("batch What-it-holds: hold_open holds group owning open issue at carries-open while closed sibling stays done",
+          by_gh["R12-HELD"].stage == "carries-open" and by_gh["R12-HELD"].held == (902,)
+          and by_gh["R12-CLEAN"].stage == "done" and by_gh["R12-CARRY"].stage == "carries-open",
+          b_held)
 
     print(f"roster_sync self-test: {n[0]} checks, {len(fails)} failed")
     return 1 if fails else 0
