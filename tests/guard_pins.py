@@ -12291,7 +12291,7 @@ def _r12_slow_device_tight_pins() -> dict[str, bool]:
     # work.py:269 slab_mass / slab_transfer == 0.0 edge
     rk_zero_slab = work.reserve_k(replace(p_base, slab_thermal_mass=0.0, slab_heat_transfer=1.0), 15.0)
     rk_zero_ua = work.reserve_k(replace(p_base, slab_thermal_mass=1.0, slab_heat_transfer=0.0), 15.0)
-    rk_ok = rk_zero_slab > 0.0 and rk_zero_ua > 0.0 and rk_zero_slab == rk_zero_ua
+    rk_ok = rk_zero_slab > rk_zero_ua > 0.0
     # work.py:287 exact reserve_k == target_temp - min_temp refuses
     rk_val = work.reserve_k(p_base, 15.0)
     band_eq_ok = work.refusal(p_base, replace(c_base, target_temp=18.0 + rk_val, min_temp=18.0), _mk_inp(), 15.0) == "house_cools_too_fast"
@@ -12329,7 +12329,7 @@ def _r12_slow_device_tight_pins() -> dict[str, bool]:
     async def _chk_sp_sup():
         g_sp = solve_gate.SolveGate(); g_sp.rerun = True; g_sp.solve_mode = "auto"
         reads = SimpleNamespace(
-            clock=lambda: None, gate=lambda: g_sp, mode=lambda: "fixed",
+            clock=lambda: None, gate=lambda: g_sp, mode=lambda: "off",
             released=lambda: False, stopping=lambda: False,
             horizon=lambda _n: SimpleNamespace(has_min_prices=lambda: False),
             provenance=lambda: None, pinned=lambda: None,
@@ -12346,8 +12346,9 @@ def _r12_slow_device_tight_pins() -> dict[str, bool]:
             tail=lambda *_a: asyncio.sleep(0),
         )
         hub = SimpleNamespace(result=None, commit=lambda *_a: None)
-        await solve_pipeline.SolvePipeline(reads, eff, hub).run_solve()
-        return solve_calls == ["ann"]
+        with mock.patch.object(solve_gate, "mode_superseded", lambda *_a: True):
+            await solve_pipeline.SolvePipeline(reads, eff, hub).run_solve()
+        return solve_calls == ["ann", "fail", "ann"]
     sp_sup_ok = asyncio.run(_chk_sp_sup())
 
     return {
