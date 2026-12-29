@@ -1,7 +1,10 @@
 {
   "job_id": "r13-nzone-proto-p4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-29T10:19:09Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r13-nzone-p4-v1"
+  ],
+  "updated_at": "2026-12-29T10:43:45Z",
+  "note": "done: joint (P,u) L-BFGS-B driver, optimizer.py -13 class/-16 module LOC, 0 budget raises, 42/42 tests PASS, strict mypy 0 errors in zone_solver.py/tests"
 }

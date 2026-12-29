@@ -1,15 +1,14 @@
 {
   "worker": "cloud-8",
-  "updated_at": "2026-12-29T10:19:09Z",
+  "updated_at": "2026-12-29T10:43:45Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-ciproxy-combi-bd31cd4b",
-    "r13-nzone-proto-p4",
     "r13-nzone-proto-p6b"
   ],
-  "load_avg": 9.9,
-  "mem_free_mb": 9946,
-  "note": "claimed r12-ciproxy-combi-bd31cd4b, r13-nzone-proto-p4, r13-nzone-proto-p6b"
+  "load_avg": 11.13,
+  "mem_free_mb": 12112,
+  "note": "r13-nzone-proto-p4 done; 2 active"
 }
