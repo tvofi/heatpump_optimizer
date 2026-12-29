@@ -8946,6 +8946,8 @@ def main() -> int:
 
     for name, ok in _blas_threads_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_batch_i2_r10_pins().items():
+        R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -11683,6 +11685,18 @@ def _blas_threads_pins() -> dict[str, bool]:
         "blas_threads limit clamps to >=1, skips equal, restores on exit/exception": limit_ok,
     }
 
+
+def _r12_batch_i2_r10_pins() -> dict[str, bool]:
+    """Pin valve_store.valve_flow_set two-zone indirect room_heat_kw guard."""
+    from heatpump_optimizer import thermal_model as tm, valve_store as vs
+    p = tm.ThermalParameters(
+        two_zone_enabled=True,
+        mixing_valve_mode="manual",
+        buffer_tank_volume=500.0,
+    )
+    f_none = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=None, direct=False)
+    f_gain = vs.valve_flow_set(p, 21.0, 0.0, 0.25, 0.4, lower_heat_loss_coefficient=0.2, room_heat_kw=(1.0, 1.0), direct=False)
+    return {"valve_flow_set two-zone indirect applies room_heat_kw": f_gain < f_none - 0.1}
 
 if __name__ == "__main__":
     raise SystemExit(main())
